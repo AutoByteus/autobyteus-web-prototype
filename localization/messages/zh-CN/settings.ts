@@ -7,6 +7,10 @@ const settingsMessages = {
   'settings.voiceInput.controls.start': '开始语音输入',
   'settings.page.backAriaLabel': '返回工作区',
   'settings.page.backLabel': '返回工作区',
+  'settings.page.title': '设置', // settings-narrow-navigation (design)
+  'settings.page.breadcrumb': '导航路径', // settings-narrow-navigation (design)
+  'settings.page.allSections': '全部设置', // settings-narrow-navigation (design)
+  'settings.page.closeSections': '关闭设置列表', // settings-narrow-navigation (design)
   'settings.page.resizeNavigationLabel': '调整设置菜单宽度',
   'settings.page.empty.title': '设置',
   'settings.page.empty.description': '选择一个分类以配置设置。',

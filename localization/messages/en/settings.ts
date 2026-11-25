@@ -7,6 +7,10 @@ const settingsMessages = {
   'settings.voiceInput.controls.start': 'Start voice input',
   'settings.page.backAriaLabel': 'Back to workspace',
   'settings.page.backLabel': 'Back to Workspace',
+  'settings.page.title': 'Settings', // settings-narrow-navigation (design)
+  'settings.page.breadcrumb': 'Breadcrumb', // settings-narrow-navigation (design)
+  'settings.page.allSections': 'All settings', // settings-narrow-navigation (design)
+  'settings.page.closeSections': 'Close settings list', // settings-narrow-navigation (design)
   'settings.page.resizeNavigationLabel': 'Resize Settings menu',
   'settings.page.empty.title': 'Settings',
   'settings.page.empty.description': 'Select a category to configure settings.',
