@@ -50,6 +50,13 @@
       >
         {{ $t('applications.components.applications.ApplicationConfigurationSection.cancelChanges') }}
       </button>
+      <p
+        v-if="runningNote && (configuration.dirty || configuration.saving)"
+        data-testid="application-running-changes-note"
+        class="basis-full text-sm text-slate-500"
+      >
+        {{ runningNote }}
+      </p>
       <p v-if="configuration.saveMessage" class="text-sm text-emerald-700">{{ configuration.saveMessage }}</p>
       <p
         v-else-if="configuration.saveError"
@@ -71,8 +78,11 @@ import { useLocalization } from '~/composables/useLocalization'
 const props = withDefaults(defineProps<{
   configuration: ReturnType<typeof useApplicationConfiguration>
   presentation?: 'page' | 'panel'
+  /** While the application runs: when saved changes take effect (shown with Save). */
+  runningNote?: string
 }>(), {
   presentation: 'page',
+  runningNote: '',
 })
 
 const { t: $t } = useLocalization()

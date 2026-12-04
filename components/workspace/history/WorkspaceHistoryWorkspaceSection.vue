@@ -65,11 +65,19 @@
           class="mr-1.5 h-4 w-4 text-gray-400 transition-transform"
           :class="state.isWorkspaceExpanded(workspacePresentationId) ? 'rotate-0' : '-rotate-90'"
         />
-        <Icon icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
+        <!-- application-full-mode-exit-732 (Solution Designer review, change 3): an application's own folder (listed only
+             with "Show application runs" on) carries the application's tile and name, not "workspace". -->
+        <span
+          v-if="owningApplication"
+          data-test="workspace-row-application-tile"
+          class="mr-1.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded bg-slate-200 text-[8px] font-semibold leading-none text-slate-700"
+          aria-hidden="true"
+        >{{ owningApplicationInitials }}</span>
+        <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
         <span class="truncate">{{ workspaceDisplayName }}</span>
       </button>
       <button
-        v-if="workspaceNode.canRemoveFromWorkspaces"
+        v-if="workspaceNode.canRemoveFromWorkspaces && !owningApplication"
         type="button"
         class="mr-1 inline-flex h-6 w-6 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-red-50 hover:text-red-600 focus:opacity-100 md:opacity-0 md:group-hover/workspace-row:opacity-100 md:group-focus-within/workspace-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
         :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.remove_from_workspaces')"
@@ -160,8 +168,9 @@
             <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
           </button>
           <!-- agent-definition-reconnect-ui: no new run with an agent that no longer exists. -->
+          <!-- application-full-mode-exit-732: no new run in an application's own folder (it would be the user's run there). -->
           <button
-            v-if="!reconnect.isDefinitionMissing(agentNode.agentDefinitionId)"
+            v-if="!reconnect.isDefinitionMissing(agentNode.agentDefinitionId) && !owningApplication"
             type="button"
             class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
             :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.new_run_with_this_agent')"
@@ -452,6 +461,7 @@ import type {
 import type { WorkspaceHistoryWorkspaceNode } from '~/stores/runHistoryTypes';
 import { NO_WORKSPACE_HISTORY_ROOT } from '~/utils/runTreeProjection';
 import { useLocalization } from '~/composables/useLocalization';
+import { applicationOfFolder } from '~/prototype/applications/applicationAgentRuns.mjs';
 import { useAgentReconnect } from '~/composables/agentReconnect/useAgentReconnect';
 import {
   agentGroupArchiveKey,
@@ -482,9 +492,11 @@ const workspacePresentationId = computed(() => props.workspaceNode.stableKey);
 const createGroupRun = (agentDefinitionId: string) => props.projectScope
   ? props.actions.onCreateProjectRun?.(props.projectScope.projectId, { kind: 'agent', definitionId: agentDefinitionId })
   : props.actions.onCreateRun(props.workspaceNode.workspaceRootPath, agentDefinitionId);
+const owningApplication = computed(() => applicationOfFolder(props.workspaceNode.workspaceRootPath));
+const owningApplicationInitials = computed(() => (owningApplication.value?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join(''));
 const workspaceDisplayName = computed(() => props.workspaceNode.workspaceRootPath === NO_WORKSPACE_HISTORY_ROOT
   ? t('workspace.agentOrg.history.noWorkspace')
-  : props.workspaceNode.workspaceName);
+  : owningApplication.value?.name ?? props.workspaceNode.workspaceName);
 const isGroupArchiving = (groupKey: string): boolean => props.state.isGroupArchiving?.(groupKey) ?? false;
 
 const groupedTeamDefinitions = computed<WorkspaceHistoryTeamDefinitionDisplayGroup[]>(() =>

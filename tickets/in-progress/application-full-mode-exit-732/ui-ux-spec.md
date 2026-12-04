@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder; **awaiting the Solution Designer's review** (founder's instruction, 2026-12-04: "send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves").
+- Status: `Approved` by the founder; under the Solution Designer's review, as the founder instructed on 2026-12-04 ("send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves"). Revision 2 applies the Solution Designer's round-1 review (five changes; see the end of Problem And Design Rationale).
 - Request / ticket: autobyteus-732, design package `application-full-mode-exit-732`
 - Related requirements revision: SR-001 (`requirements-doc.md`) plus DEC-013, DEC-014 and the founder's design rounds below
 - Related IDs: REQ-001…REQ-013, AC-001…AC-010, DEC-001…DEC-014
@@ -36,6 +36,12 @@
      - the agent or team is shown by name only;
      - Folder is "Default folder" or "Custom folder";
      - a secret saves like any field.
+  7. **Solution Designer review, round 1:**
+     - **(a) Note by Save while the app runs.** "Changes apply to Signal Desk's new work. Agents working now keep their current settings." It shows only by Save (when there are changes to save), in Configure and on the page. It shows nothing when the app isn't running. Reason: the note matters at the moment of saving, and showing it all the time would add noise to every visit.
+     - **(b) Teams get Default folder | Custom folder like agents.** The default is the app's folder.
+     - **(c) The app's own folder in Workspaces.** It is listed only with "Show application runs" on, with the app's tile and name (not "workspace"), and it holds the app's runs. It has no × (remove) and no "+" (new run). A Custom folder the user chose stays listed as his own.
+     - **(d) The read-only notice holds however an app's run is opened.** The header "+" is hidden. The ⚙ stays read-only, and the run's own stop stays. After the app is removed, its runs are ordinary history.
+     - **(e) One status rule** (see State Behavior).
 - **Alternatives rejected** (in words only):
   - A bigger floating button: it still covers the app.
   - Full mode by default with a back button (round 1): replaced by the founder's round 3, because the navigation is a better way out than a special button.
@@ -104,6 +110,7 @@
 - **Card running mark:** a chip `Running · N agents working` (`emerald` tint). It wraps under the name when both don't fit; the name is never cut for it.
 - **Agent line:** a bordered `slate-50` row with initials, the name, and a tag ("comes with the app" and so on). An optional slot has an `emerald-500` switch on the right.
 - **Folder:** a segmented control ("Default folder" | "Custom folder"; selected is white with `blue-700` text).
+  - The same choice for an agent and for a team (the team's members use the app's folder by default).
   - Default shows the path in a `slate-50` row, cut from the start (`direction: rtl`).
   - Custom shows a text field and "Browse" (desktop app only).
   - A missing folder is shown in `amber-700` with the "Use the default folder" link.
@@ -120,7 +127,10 @@
 | Agent activity list | The app's runs, newest first | Working, Done, Stopped, Failed; empty | `components/applications/ApplicationAgentActivityList.vue` |
 | App-owned run notice | Replaces the message box on an app's run | — | `components/applications/ApplicationOwnedRunNotice.vue` |
 | Agent line | The app's agent or team by name | comes with the app, your earlier choice, isn't available any more, not used (switch), names none (dropdown) | `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue` |
-| Folder choice | Default or Custom folder | default, custom, custom missing, no default (team) | `components/applications/setup/ApplicationWorkspaceRootSelector.vue` |
+| Folder choice | Default or Custom folder, for agents and teams | default, custom, custom missing | `components/applications/setup/ApplicationWorkspaceRootSelector.vue`; team: `ApplicationTeamLaunchProfileEditor.vue` |
+| Running changes note | While the app runs: when saved changes take effect | shown by Save only | `ApplicationLaunchSetupPanel.vue`, `setup/ApplicationConfigurationSection.vue` |
+| App folder row in Workspaces | The app's own folder, listed only with "Show application runs" on | app tile (initials, `slate-200`, 16 px) and the app's name; no × and no "+" | `components/workspace/history/WorkspaceHistoryWorkspaceSection.vue` |
+| Run header actions | No "+" on an app's run | ⚙ read-only | `components/workspace/common/WorkspaceHeaderActions.vue`, `agent/AgentWorkspaceSurface.vue` |
 | Secret field | Saves like any field | saved, not set, remove pending (Undo), store unavailable | `components/applications/setup/ApplicationConfigurationFieldInput.vue` |
 | Applications settings card | Applications on/off and "Show application runs" | on/off; the switch is disabled while Applications are off | `components/settings/ApplicationsFeatureToggleCard.vue` |
 
@@ -167,8 +177,8 @@
 | UIS-002 | Application page | `/applications/:id` | Enter; set up | Back link; header card; Agent activity (when there are runs); Agents; Settings | VIS-002, 003, 015–017, 020, 023 |
 | UIS-003 | Entered app | `/applications/:id?view=app` (route unchanged) | Use the app | Bar and page in the main area beside the navigation | VIS-004–006, 008–010, 014, 018 |
 | UIS-004 | Entered app, Full screen | same route; the remembered preference | Use the app with full width | Bar and page over the whole window | VIS-007, 021 |
-| UIS-005 | App's run, read-only | `/workspace`, run opened from Agent activity | See an app agent's work | Normal run view; the owned-run notice replaces the composer | VIS-011 |
-| UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | App runs under their agent, as other runs | VIS-013 |
+| UIS-005 | App's run, read-only | `/workspace`, a run opened from Agent activity, the run history or a link | See an app agent's work | Normal run view; the owned-run notice replaces the composer; no "+"; ⚙ read-only; the run's own stop stays | VIS-011, VIS-024 |
+| UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | The app's folder is listed as "Signal Desk" (app tile) with its runs under their agent. With the switch off, the folder isn't listed | VIS-013 |
 | UIS-007 | Applications settings card | Settings → Server Settings → Basics | Applications on/off; Show application runs | Card with a toggle and an inner row with a switch | VIS-012 |
 
 ## Interaction And State Transitions
@@ -182,7 +192,7 @@
 | TR-005 | Full screen | Exit full screen | Navigation returns | Beside navigation | Preference saved |
 | TR-006 | Entered | "N agents working" or ⋯ → Agent activity | Side panel | Activity open | None |
 | TR-007 | Activity row | Click | Run view | Read-only run | App keeps running |
-| TR-008 | Entered | ⋯ → Configure | Side panel with Agents and Settings | Configure open | Saving applies per the open question below |
+| TR-008 | Entered | ⋯ → Configure; change a field | Side panel; Save + Cancel with the running note | Saved | Applies to the app's new work; agents working now keep their settings |
 | TR-009 | Entered | ⋯ → Reload page | Page reloads | Running | Backend untouched |
 | TR-010 | Any Stop | Confirm | "Stopping…" | Not running | Backend and the app's runs end; marks go |
 | TR-011 | Starting | Backend fails | "{{name}} couldn't start", with "Nothing was changed. Try again, or go back to AutoByteus.", Details and Try again | Failed | None |
@@ -194,6 +204,8 @@
 | --- | --- | --- |
 | Entered / starting | Bar (name, Full screen, ⋯); centred spinner with "Starting Signal Desk…" | VIS-004 |
 | Entered / running, agents working | "● 2 agents working" in the bar | VIS-005 |
+| Agent status words (one rule) | **Working**: the agent is doing work now (pulsing `emerald` dot). **Done**: it finished and waits (`slate-300` dot). **Stopped**: Stop or a single-run stop ended it while it was working (`slate-300` dot). **Failed**: it ended with an error (`red-500` dot). "N agents working" counts Working only. After Stop, Working rows become Stopped and Done rows stay Done | VIS-003, VIS-008 |
+| Page or Configure / app running, unsaved changes | Under Save + Cancel: "Changes apply to Signal Desk's new work. Agents working now keep their current settings." (`text-sm slate-500`). Nothing when the app isn't running | VIS-009 |
 | Entered / couldn't start | Card with a red triangle, "Signal Desk couldn't start", "Nothing was changed. Try again, or go back to AutoByteus.", Details (folded) and **Try again** | VIS-014 |
 | Card and page / running | "Running · 2 agents working" chip, Stop, Enter | VIS-001, VIS-003 |
 | Page / setup incomplete | Enter disabled; the reason under it in `amber-700` | VIS-015 |
@@ -224,6 +236,7 @@
   - comes with the app / 应用自带
   - Use the app's agent
   - Show application runs
+  - Changes apply to {{name}}'s new work. Agents working now keep their current settings. / 更改将用于 {{name}} 的新工作。正在工作的智能体保持当前设置。
 - **Removed:** the slot's manifest description (developer wording; founder question, round 3). An app's own one-line description in the header stays, because it is the app developer's text.
 
 ### Form And Input Validation
@@ -268,7 +281,9 @@
 | Stop ends the app and its runs, and it stays stopped | Timer and state | **Unproven** (new node work, REQ-007) |
 | Full screen preference | `localStorage` key `autobyteus.applications.fullScreen` | A per-window UI preference; local storage is fine |
 | App's agent runs | Fixed synthetic runs (live at +4 s and +9 s) | From run metadata (`applicationExecutionContext` / `applicationBinding`) |
-| Run view of an app run | Says "Offline", with no single-run stop | The run view's own live status and stop apply |
+| Run view of an app run | Says "Offline", with no single-run stop | The run view's own live status and stop apply; the notice and no "+" hold however it is opened; after the app is removed, its runs are ordinary history |
+| App folder in Workspaces | Listed from the app-run history group when the switch is on | Listed by the node only with "Show application runs" on (like internal agents' folders); named after the app |
+| Changes saved while running | Note only (the reference has no effect to show) | The app reads its setup and settings live for each new work (Solution Designer, round 1 answer) |
 | Folder exists | "absolute or a known workspace" stands in | The node checks the path |
 | Selection preview | Synthetic REST answer | The existing endpoint |
 
@@ -291,14 +306,14 @@ All 1440×900 unless noted. Illustrative throughout:
 | VIS-006 | Bar menu | 1440 | `visual-references/VIS-006-bar-menu.png` | Item order; divider; red Stop |
 | VIS-007 | Full screen | 1440 | `visual-references/VIS-007-full-screen.png` | No navigation; "← AutoByteus"; Exit full screen |
 | VIS-008 | Agent activity panel | 1440 | `visual-references/VIS-008-agent-activity-panel.png` | Title, intro, rows; scrim over the app area only |
-| VIS-009 | Configure panel | 1440 | `visual-references/VIS-009-configure-panel.png` | Same sections as the page; secret placeholder |
+| VIS-009 | Configure panel, a change while running | 1440 | `visual-references/VIS-009-configure-panel.png` | Same sections as the page; secret placeholder; Save + Cancel; the running note |
 | VIS-010 | Stop confirmation | 1440 | `visual-references/VIS-010-stop-confirmation.png` | Title, count sentence, buttons |
 | VIS-011 | App's run, read-only | 1440 | `visual-references/VIS-011-application-run-read-only.png` | Notice replaces the composer; "Open Signal Desk". ("Offline" is a reference limit) |
 | VIS-012 | Settings Applications card | 1440 | `visual-references/VIS-012-settings-applications-card.png` | "Use applications on this node."; the Show application runs row |
-| VIS-013 | Run history with app runs | 1440 | `visual-references/VIS-013-run-list-with-application-runs.png` | Documentation Writer (3) listed when on |
+| VIS-013 | Run history with app runs | 1440 | `visual-references/VIS-013-run-list-with-application-runs.png` | "Signal Desk" with its app tile as a workspace row; its runs under Documentation Writer; no × and no "+" on it. (Row times and dots are fixture values) |
 | VIS-014 | Couldn't start | 1440 | `visual-references/VIS-014-could-not-start.png` | Card copy; Try again |
 | VIS-015 | Setup incomplete | 1440 | `visual-references/VIS-015-setup-incomplete.png` | Disabled Enter with reason; "Not set" secret |
-| VIS-016 | Two slots, optional team | 1440 | `visual-references/VIS-016-two-slots-optional-team.png` | Slot names as headings; team switch; "Different model for each member" |
+| VIS-016 | Two slots, optional team | 1440 | `visual-references/VIS-016-two-slots-optional-team.png` | Slot names as headings; team switch; the team's Default folder (the app's folder); "Different model for each member" below |
 | VIS-017 | Custom folder missing | 1440 | `visual-references/VIS-017-custom-folder-missing.png` | Field + Browse; warning + link; Save/Cancel; Enter disabled reason |
 | VIS-018 | Entered, narrow | 390×844 | `visual-references/VIS-018-narrow-entered.png` | Strip kept; "● 2"; Full screen; ⋯ |
 | VIS-019 | Drawer with running row | 390×844 | `visual-references/VIS-019-narrow-navigation-running-row.png` | Row under Applications (the grey on the row is pointer hover) |
@@ -306,6 +321,7 @@ All 1440×900 unless noted. Illustrative throughout:
 | VIS-021 | Full screen + menu, narrow | 390×844 | `visual-references/VIS-021-narrow-full-screen-menu.png` | Strip hidden; back + exit full screen; menu |
 | VIS-022 | zh-CN entered + menu | 1440 | `visual-references/VIS-022-zh-entered-menu.png` | Chinese labels |
 | VIS-023 | zh-CN application page | 1440 | `visual-references/VIS-023-zh-application-page.png` | Chinese labels; 应用自带; 默认文件夹 / 自定义文件夹 |
+| VIS-024 | App's run opened from the run history | 1440 | `visual-references/VIS-024-application-run-from-history.png` | The same notice as from Agent activity; no "+" in the header; ⚙ kept |
 
 ## Linked UI Reference Evidence
 
@@ -340,8 +356,7 @@ All 1440×900 unless noted. Illustrative throughout:
 
 ## Open Decisions And Risks
 
-- **For the Solution Designer:** do agent or setting changes saved while an app runs apply at once or at its next start? This decides whether Configure needs a note such as "Applies the next time Signal Desk starts."
-- **For the Solution Designer:** round 3 changes REQ-001, AC-001 and AC-002 (no back button beside the navigation, no "Running" word in the bar, the app opens beside the navigation, Full screen optional). The requirements need that update.
+- None open. Answered by the Solution Designer: changes saved while an app runs apply to its new work. Round 3's requirement updates (REQ-001, REQ-003, AC-001, AC-002) are with the Solution Designer.
 - **Risks (unproven):**
   - the page kept alive in Electron (REQ-004);
   - Stop holding (REQ-007);

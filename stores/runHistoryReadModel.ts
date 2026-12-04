@@ -28,7 +28,7 @@ import {
   summarizeTeamDraft,
 } from '~/stores/runHistoryTeamHelpers';
 import { flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
-import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs';
+import { applicationAgentRunById, applicationOfFolder } from '~/prototype/applications/applicationAgentRuns.mjs';
 
 export const UNASSIGNED_TEAM_WORKSPACE_KEY = 'unassigned-team-workspace';
 export const UNASSIGNED_TEAM_WORKSPACE_LABEL = 'Unassigned Team Workspace';
@@ -221,7 +221,13 @@ export const buildRunHistoryTreeNodes = (params: {
     }
   }
 
-  const workspaceDescriptors = buildVisibleRunWorkspaceDescriptors(params.allWorkspaces);
+  // application-full-mode-exit-732 (Solution Designer review, change 3): an application's own folder is listed only while
+  // its runs are shown ("Show application runs"); the reference stands in for the node's listing with the history group.
+  const applicationFolderWorkspaces = params.workspaceGroups
+    .map((group) => ({ group, app: applicationOfFolder(group.workspaceRootPath) }))
+    .filter(({ app }) => app)
+    .map(({ group, app }) => ({ workspaceId: `application-folder-${app!.id}`, workspaceRootPath: group.workspaceRootPath, name: 'workspace', displayName: 'workspace', kind: 'filesystem', isTemp: false }));
+  const workspaceDescriptors = buildVisibleRunWorkspaceDescriptors([...params.allWorkspaces, ...applicationFolderWorkspaces]);
 
   const persistedWorkspaces = params.workspaceGroups.map((workspace) => ({
     ...workspace,

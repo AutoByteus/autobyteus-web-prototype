@@ -255,6 +255,7 @@ const applicationMessages = {
   'applications.fullMode.menu': '更多',
   'applications.fullMode.menuAria': '{{name}} 的更多操作',
   'applications.fullMode.configure': '配置',
+  'applications.fullMode.changesApplyNote': '更改将用于 {{name}} 的新工作。正在工作的智能体保持当前设置。',
   'applications.fullMode.fullScreen': '全屏',
   'applications.fullMode.exitFullScreen': '退出全屏',
   'applications.fullMode.configureTitle': '配置 {{name}}',

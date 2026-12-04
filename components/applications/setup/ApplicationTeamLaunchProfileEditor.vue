@@ -55,12 +55,15 @@
       </div>
     </div>
 
-    <div v-if="supportsWorkspaceRootPath">
+    <!-- application-full-mode-exit-732 (Solution Designer review, change 2): a team's folder offers the application's
+         own folder as its default, exactly like an agent's (the server falls back to it for the team and its members). -->
+    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
       <label class="mb-1 block text-sm font-medium text-slate-700">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
       </label>
       <ApplicationWorkspaceRootSelector
         :model-value="draft.defaults.workspaceRootPath"
+        :default-path="inheritedTeamFolder"
         :disabled="disabled || preserveInvalidSavedOverride"
         @update:model-value="updateDefaults({ workspaceRootPath: $event })"
       />
@@ -173,6 +176,8 @@ const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGE
 const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmModelIdentifier === true)
 const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmConfig === true)
 const supportsWorkspaceRootPath = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.workspaceRootPath === true)
+/** The application's own folder: the folder the team's members use when nothing else is chosen. */
+const inheritedTeamFolder = computed(() => props.inheritedProfiles.map((profile) => profile.workspaceRootPath?.trim() ?? '').find(Boolean) || null)
 const supportsMemberRuntimeOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.runtimeKind === true)
 const supportsMemberModelOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmModelIdentifier === true)
 const supportsMemberLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmConfig === true)

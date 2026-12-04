@@ -6,6 +6,8 @@
 // with Stop); the others are finished runs from an earlier session. Opening one answers its GraphQL reads from these
 // records (see `applicationAgentRunFixture`).
 
+import { APPLICATIONS, applicationFolderOf } from './applicationsWorld.mjs'
+
 export const APPLICATION_AGENT_RUNS = Object.freeze({
   'signal-desk': [
     {
@@ -76,7 +78,7 @@ export const applicationAgentRunFixture = (operationName, variables = {}) => {
         runId: run.runId,
         // Stored view: the reference does not simulate a live stream for these runs (the run view header says Offline).
         isActive: false,
-        metadataConfig: { agentDefinitionId: run.agentDefinitionId, workspaceRootPath: '/synthetic/prototype-workspace', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: {}, autoExecuteTools: true, runtimeKind: 'autobyteus', runtimeReference: null },
+        metadataConfig: { agentDefinitionId: run.agentDefinitionId, workspaceRootPath: applicationFolderOf(found.applicationId), llmModelIdentifier: 'mock/gpt-prototype', llmConfig: {}, autoExecuteTools: true, runtimeKind: 'autobyteus', runtimeReference: null },
         editableFields: { llmModelIdentifier: false, llmConfig: false, autoExecuteTools: false, workspaceRootPath: false, runtimeKind: false },
         modelConfigEditability: { editable: false, reason: null },
       },
@@ -88,30 +90,45 @@ export const applicationAgentRunFixture = (operationName, variables = {}) => {
 /** The server setting that lists application runs in the run history too (the developer view, beside Internal agents). */
 export const SHOW_APPLICATION_RUNS_KEY = 'AUTOBYTEUS_SHOW_APPLICATION_RUNS'
 
-/** With the setting on, the run history lists the application runs too, under their agent, as any other run. */
+/** The application whose own folder this is, or null: the Workspaces list names such a folder after the application. */
+export const applicationOfFolder = (workspaceRootPath) => {
+  const match = /\/server-data\/applications\/([^/]+)\/workspace\/?$/.exec(String(workspaceRootPath ?? ''))
+  if (!match) return null
+  const app = APPLICATIONS.find((entry) => entry.id === match[1])
+  return app ? { id: app.id, name: app.name } : null
+}
+
+/**
+ * With the setting on, the run history lists the application runs too: each application's own folder is a workspace
+ * named after the application, holding its runs under their agent (Solution Designer review, change 3). With the
+ * setting off, that folder is not listed at all (the rule for internal agents' folders).
+ */
 export const withApplicationRunsInHistory = (operationName, data, show) => {
   if (!show || !data) return data
   const listKey = operationName === 'ListWorkspaceRunHistory' ? 'listWorkspaceRunHistory' : operationName === 'GetWorkspaceRunHistory' ? 'workspaceRunHistory' : null
-  if (!listKey || !data[listKey]) return data
-  const items = Object.values(APPLICATION_AGENT_RUNS).flat().map((run) => ({
-    __typename: 'RunHistoryItemObject',
-    runId: run.runId,
-    summary: run.request,
-    createdAt: '2026-08-22T03:00:00.000Z',
-    lastUpdatedAt: '2026-08-22T03:00:00.000Z',
-    archivedAt: null,
-    terminatedAt: null,
-    status: 'IDLE',
-    isActive: false,
-    shouldConnectStream: false,
-    statusSource: 'stored',
-    hasCollaboration: false,
-  }))
-  const addTo = (group) => ({
-    ...group,
-    agentDefinitions: [...(group.agentDefinitions ?? []), { __typename: 'RunHistoryAgentGroupObject', agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', runs: items }],
+  if (!listKey || !data[listKey] || !Array.isArray(data[listKey])) return data
+  const groups = Object.entries(APPLICATION_AGENT_RUNS).map(([applicationId, list]) => {
+    const app = APPLICATIONS.find((entry) => entry.id === applicationId)
+    const byAgent = new Map()
+    for (const run of list) {
+      const items = byAgent.get(run.agentDefinitionId) ?? { __typename: 'RunHistoryAgentGroupObject', agentDefinitionId: run.agentDefinitionId, agentName: run.agentName, runs: [] }
+      items.runs.push({
+        __typename: 'RunHistoryItemObject',
+        runId: run.runId,
+        summary: run.request,
+        createdAt: '2026-08-22T03:00:00.000Z',
+        lastUpdatedAt: '2026-08-22T03:00:00.000Z',
+        archivedAt: null,
+        terminatedAt: null,
+        status: 'IDLE',
+        isActive: false,
+        shouldConnectStream: false,
+        statusSource: 'stored',
+        hasCollaboration: false,
+      })
+      byAgent.set(run.agentDefinitionId, items)
+    }
+    return { workspaceRootPath: applicationFolderOf(applicationId), workspaceName: app?.name ?? applicationId, agentDefinitions: [...byAgent.values()], teamDefinitions: [] }
   })
-  const next = structuredClone(data)
-  next[listKey] = Array.isArray(next[listKey]) ? next[listKey].map((group, index) => (index === 0 ? addTo(group) : group)) : addTo(next[listKey])
-  return next
+  return { ...data, [listKey]: [...structuredClone(data[listKey]), ...groups] }
 }

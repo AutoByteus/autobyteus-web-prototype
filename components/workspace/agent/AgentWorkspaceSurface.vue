@@ -20,6 +20,7 @@
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
         :show-edit-config="showEditConfig"
+        :show-new-run="!isApplicationRun"
         @new-agent="$emit('new-agent')"
         @edit-config="$emit('edit-config')"
       />
@@ -61,6 +62,7 @@ import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue'
 import { useRemoteRunView } from '~/composables/remoteRuns/useRemoteRunView'
 import { useStandaloneRunTitle } from '~/composables/chat/useStandaloneRunTitle'
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu'
+import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
 
 const props = withDefaults(defineProps<{
   target: ActiveAgentWorkspaceTarget
@@ -76,6 +78,8 @@ const props = withDefaults(defineProps<{
 defineEmits<{ (event: 'new-agent'): void; (event: 'edit-config'): void }>()
 
 const definitions = useAgentDefinitionStore()
+/** application-full-mode-exit-732: a run an application started, however it was opened (Agent activity, the run history, a link). */
+const isApplicationRun = computed(() => Boolean(applicationAgentRunById(props.target.context.state.runId)))
 const avatarFailed = ref(false)
 const agentName = computed(() => props.target.context.config.agentDefinitionName || 'Agent')
 // autobyteus-278: a run another node runs shows its node, has no ⚙ or ＋, a notice when its node did not answer, and a box naming it.

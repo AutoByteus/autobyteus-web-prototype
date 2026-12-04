@@ -51,4 +51,11 @@
 - Founder approval (2026-12-04, after round 3): "okayyy. Yeah, you will send it to Solution Designer, ask Solution Designer to review… until Solution Designer approves."
 - Final check (2026-12-04): the journeys walked again through `/applications`: enter, leave, come back, Full screen and back, Agent activity, the run view, Stop, the Settings switch and the run list, couldn't start, setup incomplete, custom folder, 390 px, zh-CN. One fix found: the secret placeholder was clipped in the Configure panel, so it was shortened. No page errors.
 - Integration: Pending until the Solution Designer approves (the ticket branch is kept; not yet on `personal`). Cleanup: Pending (the worktree is kept for revisions; the dev server on 4732 is stopped and restarts with the runbook).
-- Next expected action: the Solution Designer's review.
+- Solution Designer review, round 1 (2026-12-04): five changes, all applied in revision 2:
+  1. The running note by Save, in Configure and on the page; nothing when the app isn't running.
+  2. Teams get the Default folder; Atlas's team slot offers a folder, like Brief Studio's and Socratic Math Teacher's.
+  3. The app's folder is listed in Workspaces only with the switch on, as "Signal Desk" with its tile, with no × and no "+".
+  4. No "+" on an app's run, however it is opened.
+  5. The status rule is in the spec.
+  Checked: VIS-009, VIS-011, VIS-013, VIS-016, VIS-024 recaptured; the switch off still lists no app folder (VIS-001, VIS-011).
+- Next expected action: the Solution Designer's review of revision 2.

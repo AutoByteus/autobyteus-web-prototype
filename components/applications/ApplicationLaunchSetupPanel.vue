@@ -94,6 +94,14 @@
                 {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.cancelChanges') }}
               </button>
             </template>
+            <!-- Solution Designer review, change 1: while the application runs, Save says when changes take effect. -->
+            <p
+              v-if="runningNote && (isSlotDirty(view) || isSaving(view.slot.slotKey))"
+              data-testid="application-running-changes-note"
+              class="basis-full text-sm text-slate-500"
+            >
+              {{ runningNote }}
+            </p>
             <p v-if="saveMessages[view.slot.slotKey]" class="text-sm text-emerald-700">
               {{ saveMessages[view.slot.slotKey] }}
             </p>
@@ -114,7 +122,7 @@
         </article>
       </section>
 
-      <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" />
+      <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" :running-note="runningNote" />
     </template>
   </section>
 </template>
@@ -133,6 +141,7 @@ import ApplicationConfigurationSection from '~/components/applications/setup/App
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
 import { buildApplicationSetupHeader, type ApplicationSetupKind } from '~/utils/application/applicationSetupHeader'
 import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
@@ -164,6 +173,16 @@ const emit = defineEmits<{
 
 const { t: $t } = useLocalization()
 const windowNodeContextStore = useWindowNodeContextStore()
+const applicationRuns = useApplicationRunsStore()
+/**
+ * Solution Designer review, change 1: an application reads its agent setup and settings each time it starts new work,
+ * so changes saved while it runs apply to its new work; agents already working keep theirs. Shown by Save, only then.
+ */
+const runningNote = computed(() => {
+  if (!applicationRuns.isRunning(props.applicationId)) return ''
+  const name = applicationRuns.applicationOf(props.applicationId)?.name ?? ''
+  return $t('applications.fullMode.changesApplyNote', { name })
+})
 
 // application-full-mode-exit-732: one look for the page (cards) and the Configure panel (plain sections).
 const isPanel = computed(() => props.presentation === 'panel')

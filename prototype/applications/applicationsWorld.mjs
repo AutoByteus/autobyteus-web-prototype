@@ -154,17 +154,18 @@ const reviewTeamSlot = () => ({
   slot: {
     slotKey: 'reviewTeam', name: 'Review team', description: 'Reviews the synthetic notebook pages.',
     allowedExecutionResourceKinds: ['AGENT_TEAM'], allowedExecutionResourceSources: ['shared'], required: false,
-    supportedLaunchConfig: { AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: false, memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true } } },
+    supportedLaunchConfig: { AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true, memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true } } },
     defaultExecutionResourceRef: reviewTeamRef,
   },
-  packageBaseline: reviewTeamBaseline,
-  selectedResourceBaseline: reviewTeamBaseline,
+  // Real team slots (Brief Studio, Socratic Math Teacher) offer a folder; the team's members default to the app's folder.
+  packageBaseline: withApplicationFolder(reviewTeamBaseline, 'sample-app'),
+  selectedResourceBaseline: withApplicationFolder(reviewTeamBaseline, 'sample-app'),
   savedOverride: null,
   savedOverrideState: 'ABSENT',
   effectiveConfiguration: {
     slotKey: 'reviewTeam', executionResourceRef: reviewTeamRef, resourceDefinitionId: 'team-product', resourceKind: 'AGENT_TEAM',
-    leaves: reviewTeamBaseline.leaves.map((leaf) => ({ ...leaf, workspaceRootPath: '/synthetic/applications/sample-app', provenance: { ...leaf.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } })),
-    teamScopes: [{ ...teamScope, workspaceRootPath: '/synthetic/applications/sample-app', provenance: { ...teamScope.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } }],
+    leaves: reviewTeamBaseline.leaves.map((leaf) => ({ ...leaf, workspaceRootPath: applicationFolderOf('sample-app'), provenance: { ...leaf.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } })),
+    teamScopes: [{ ...teamScope, workspaceRootPath: applicationFolderOf('sample-app'), provenance: { ...teamScope.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } }],
   },
   issues: [],
   canResetToPackageDefaults: false,

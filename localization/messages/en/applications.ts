@@ -256,6 +256,7 @@ const applicationMessages = {
   'applications.fullMode.menu': 'More',
   'applications.fullMode.menuAria': 'More for {{name}}',
   'applications.fullMode.configure': 'Configure',
+  'applications.fullMode.changesApplyNote': 'Changes apply to {{name}}\'s new work. Agents working now keep their current settings.',
   'applications.fullMode.fullScreen': 'Full screen',
   'applications.fullMode.exitFullScreen': 'Exit full screen',
   'applications.fullMode.configureTitle': 'Configure {{name}}',
