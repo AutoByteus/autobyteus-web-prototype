@@ -3,12 +3,12 @@
 ## Start
 
 ```bash
-cd /Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732
+cd /Users/normy/autobyteus_org/autobyteus-web-design   # branch personal; the ticket worktree is removed
 corepack pnpm install   # first time only
 corepack pnpm dev --port 4732 --host 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4732/applications`. Port 4732 belongs to this ticket.
+Open `http://127.0.0.1:4732/applications`. Port 4732 was this ticket's port.
 
 ## Walk the journeys
 
