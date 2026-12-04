@@ -1,0 +1,363 @@
+# UI/UX Specification: application-full-mode-exit-732
+
+## Status And User Confirmation
+
+- Status: `Approved` by the founder; **awaiting the Solution Designer's review** (founder's instruction, 2026-12-04: "send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves").
+- Request / ticket: autobyteus-732, design package `application-full-mode-exit-732`
+- Related requirements revision: SR-001 (`requirements-doc.md`) plus DEC-013, DEC-014 and the founder's design rounds below
+- Related IDs: REQ-001…REQ-013, AC-001…AC-010, DEC-001…DEC-014
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
+- Review URL: `http://127.0.0.1:4732/applications` (start it with `ui-reference-runbook.md`)
+- Explicit user confirmation: the founder, 2026-12-04, after round 3: "okayyy. Yeah, you will send it to Solution Designer, ask Solution Designer to review."
+- Final check date: 2026-12-04
+
+## Repository And Baseline Provenance
+
+- Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, frontend `autobyteus-web` (read only)
+- Pinned source revision: `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a` for the Applications surfaces
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`, branch `design/application-full-mode-exit-732`
+- Accepted baseline: `1b061933` on `personal` (Applications baseline refresh); report `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
+- UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
+- Ticket folder: `tickets/in-progress/application-full-mode-exit-732/`
+
+## Problem And Design Rationale
+
+- **The problem.** Today an entered application covers all of AutoByteus. The only way out is a small floating icon over the app's own header. Leaving looks like it might stop the app. There is no visible Stop. The application page is full of developer wording.
+- **Key decisions:**
+  1. **The app opens beside the AutoByteus navigation; Full screen is optional** (founder, round 3). The left panel stays usable, so leaving is ordinary navigation and coming back is one click on the app's row. Full screen hides the navigation. The bar then leads back ("← AutoByteus") and exits full screen. The choice is remembered.
+  2. **One slim AutoByteus bar above the app**, never over it (DEC-003). It shows the app's name, "N agents working", Full screen and a ⋯ menu: Agent activity, Configure, Reload page, Stop application.
+  3. **Running is visible everywhere** (DEC-006):
+     - a row under Applications in the navigation (bold while shown);
+     - a dot on the collapsed strip;
+     - "Running · N agents working" on the card and the page, with Stop and Enter.
+  4. **Stop asks once**, says how many working agents stop with the app, and is the only thing that ends the app (DEC-001, DEC-004).
+  5. **The app's own agent runs are not in the run list** (DEC-013). They are listed under the app as "Agent activity" and open read-only in the normal run view. A Settings switch "Show application runs" lists them in the run history too.
+  6. **A plain application page** (DEC-012). It has a header, Agent activity, Agents and Settings:
+     - the agent or team is shown by name only;
+     - Folder is "Default folder" or "Custom folder";
+     - a secret saves like any field.
+- **Alternatives rejected** (in words only):
+  - A bigger floating button: it still covers the app.
+  - Full mode by default with a back button (round 1): replaced by the founder's round 3, because the navigation is a better way out than a special button.
+  - A chooser for "use a different agent": the founder removed it, because rare cases get a one-way "Use the app's agent".
+  - Folder suggestions: removed by the founder.
+  - Replace/Set secret buttons: removed by the founder.
+
+## Scope And Experience Goal
+
+- User: the person using AutoByteus on the desktop app or a desktop browser.
+- Goal: use an application, leave it to do other work while it keeps running, find it again in one click, and stop it on purpose.
+- Observable success:
+  - the app's page is as it was left;
+  - "running" is visible from anywhere;
+  - Stop ends the app and the agents it started.
+- In-scope surfaces:
+  - Applications list;
+  - application page (Agent activity, Agents, Settings);
+  - entered app (bar, menu, side panels, starting, failed);
+  - Full screen;
+  - left navigation running rows and strip dot;
+  - Stop confirmation;
+  - the run view of an application's run;
+  - the run history with "Show application runs";
+  - Settings → Server Settings → Basics → Applications card.
+- Non-goals:
+  - the applications themselves (Lead Radar, Proofline);
+  - the Application SDK contract;
+  - the phone (no Applications there, DEC-010);
+  - auto-start after restart (DEC-011);
+  - the folder migration's own UI (none; REQ-013);
+  - any release.
+
+## Related Requirements And Acceptance Criteria
+
+| ID | UI/UX Obligation | Covered |
+| --- | --- | --- |
+| REQ-001 / AC-001 | A slim bar always above the app, never over it: name, working count, Full screen, ⋯ menu (Agent activity, Configure, Reload page, Stop application). **Changed by the founder (round 3):** the bar has "← AutoByteus" only in Full screen. Beside the navigation, the navigation is the way out. There is no "Running" word in the bar; the green count and the navigation row carry it. | UXJ-001, UXJ-002; VIS-005…007, VIS-018, VIS-021 |
+| REQ-002 / AC-002 | Leaving by any navigation, the browser's Back, or "← AutoByteus" keeps the app running. | UXJ-001, UXJ-002 |
+| REQ-003 | "← AutoByteus" (Full screen) returns to the screen used before entering, or to Applications. | UXJ-002 |
+| REQ-004 | The page is kept while away and shown as left on return. | UXJ-001 |
+| REQ-005 / AC-003 | A running row under Applications, a dot on the collapsed strip, and "Running · N agents working" with Stop and Enter on the card and the page. | VIS-001, VIS-003, VIS-019 |
+| REQ-006 / AC-004 | The running row or Enter goes straight in, with no setup page. | UXJ-001 |
+| REQ-007 / AC-005 | Stop (bar menu, card, page) asks once, with the count of working agents, then "Stopping…". The running marks go. | UXJ-004; VIS-010 |
+| REQ-008 / AC-006 | "Reload page" in the menu reloads only the page. | VIS-006 |
+| REQ-009 / AC-007 | The application page shows only the header, Agent activity, Agents and Settings. Enter is disabled with the plain reason when setup is incomplete. | VIS-002, VIS-003, VIS-015…017 |
+| REQ-010 | Plain en and zh-CN wording; no developer slot description. | VIS-022, VIS-023 |
+| REQ-011 / DEC-013 | App runs are not in the run list; they are listed under Agent activity and open read-only. Settings has "Show application runs". | UXJ-003; VIS-008, VIS-011…013 |
+| REQ-012 / REQ-013 | The Default folder shows `~/.autobyteus/server-data/applications/<app id>/workspace`. | VIS-002, VIS-009 |
+
+## Visual Language
+
+- **Preserved:** the AutoByteus shell (left panel, strip, slate/gray palette, `blue-600` primary buttons, white cards with `slate-200` borders and `rounded-xl` corners), the run view, the Settings cards and `ConfirmationModal`.
+- **Layout:** the entered app fills the main area (the `<main>` region right of the left panel). The bar is a 40 px row (`h-10`, white, bottom border `gray-200`, `px-2`). The app's page fills the rest, on `slate-50` while loading.
+  - Beside the navigation, the left panel keeps its width and drag handle.
+  - In Full screen, the left panel, its drag handle and the strip are hidden, and the app area spans the window.
+- **Bar contents, in order:**
+  1. Full screen only: "← [AutoByteus icon] AutoByteus" (`text-sm font-medium gray-700`, hover `gray-100`), then a 1×20 px `gray-200` divider.
+  2. The app tile (`size="bar"`) and name (`text-sm font-semibold gray-900`, truncates).
+  3. "● N agents working" (`text-xs font-medium emerald-700`, a pulsing 6 px `emerald-500` dot; under `sm`, the dot and number only).
+  4. The Full screen button: 32×32, icon `heroicons:arrows-pointing-out` (18 px, `gray-500`). In Full screen the icon is `arrows-pointing-in` and the button is `aria-pressed`.
+  5. ⋯ (32×32).
+- **Menu:** 208 px wide, `rounded-lg`, shadow. Items have icons in `gray-400`. "Stop application" is `red-600`, after a divider.
+- **Side panels** (Agent activity, Configure): from the right, `max-w-xl`, over a `slate-900/20` scrim on the app area only (the navigation stays clear). A 48 px header holds the title and ×.
+- **Running row in the navigation:** an 8 px `emerald-500` dot and the name, at `0.8125rem`. It is `font-semibold gray-900` with `aria-current="page"` while the app is shown.
+- **Card running mark:** a chip `Running · N agents working` (`emerald` tint). It wraps under the name when both don't fit; the name is never cut for it.
+- **Agent line:** a bordered `slate-50` row with initials, the name, and a tag ("comes with the app" and so on). An optional slot has an `emerald-500` switch on the right.
+- **Folder:** a segmented control ("Default folder" | "Custom folder"; selected is white with `blue-700` text).
+  - Default shows the path in a `slate-50` row, cut from the start (`direction: rtl`).
+  - Custom shows a text field and "Browse" (desktop app only).
+  - A missing folder is shown in `amber-700` with the "Use the default folder" link.
+
+### New Or Changed Components
+
+| Component | Purpose | Variants And States | UI Reference Location |
+| --- | --- | --- | --- |
+| Application bar | Way out, status and actions above an entered app | beside navigation / Full screen; with or without working count; narrow | `components/applications/fullMode/ApplicationFullModeBar.vue` |
+| Entered-app host | Kept pages, starting, couldn't start, side panels, Stop dialog | starting, running, stopping, failed; side panel configure / activity | `components/applications/fullMode/ApplicationFullModeHost.vue`, mounted in `<main>` of `layouts/default.vue` |
+| Running rows | Running apps under Applications | normal, shown (bold) | `components/applications/RunningApplicationRows.vue`, `components/layout/LeftSidebarStrip.vue` |
+| Running chip | "Running · N agents working" | 0 / 1 / N working | `components/applications/ApplicationRunningChip.vue` |
+| Application card | Running: Stop + Enter; otherwise: Open | running, stopping, not running | `components/applications/ApplicationCard.vue` |
+| Agent activity list | The app's runs, newest first | Working, Done, Stopped, Failed; empty | `components/applications/ApplicationAgentActivityList.vue` |
+| App-owned run notice | Replaces the message box on an app's run | — | `components/applications/ApplicationOwnedRunNotice.vue` |
+| Agent line | The app's agent or team by name | comes with the app, your earlier choice, isn't available any more, not used (switch), names none (dropdown) | `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue` |
+| Folder choice | Default or Custom folder | default, custom, custom missing, no default (team) | `components/applications/setup/ApplicationWorkspaceRootSelector.vue` |
+| Secret field | Saves like any field | saved, not set, remove pending (Undo), store unavailable | `components/applications/setup/ApplicationConfigurationFieldInput.vue` |
+| Applications settings card | Applications on/off and "Show application runs" | on/off; the switch is disabled while Applications are off | `components/settings/ApplicationsFeatureToggleCard.vue` |
+
+## Journey Inventory
+
+| Journey ID | Starting State | Goal | Completion State | IDs |
+| --- | --- | --- | --- | --- |
+| UXJ-001 | Applications, app not running | Enter, leave to other work, come back | The app is shown as left; it kept running | REQ-001…006 |
+| UXJ-002 | App entered | Use Full screen and leave from it | Back on the earlier screen; the app is running; Full screen is remembered | REQ-001…003 |
+| UXJ-003 | App running with agents | See what its agents do | An app's run is open read-only in the run view | REQ-011, DEC-013 |
+| UXJ-004 | App running | Stop it | Not running anywhere; its working agents stopped | REQ-007 |
+| UXJ-005 | Application page | Set up agents, folder and settings | Saved; Enter becomes available | REQ-009, REQ-012 |
+
+## Journey Details
+
+- **UXJ-001: enter, leave, come back.**
+  1. On Applications, click a card (Open) to reach the app's page, then press **Enter**.
+  2. The main area shows the bar and "Starting Signal Desk…" with a spinner (VIS-004). The navigation stays.
+  3. When the app is running, its page appears and a running row "● Signal Desk" appears under Applications, bold while shown (VIS-005). "N agents working" appears in the bar when its agents work.
+  4. Click any navigation item, for example Agent Teams. That screen shows; the app keeps running; the row stays, now normal weight.
+  5. Click the row (or Enter on the card or page). The app shows at once, its page as left (typed text kept), with no starting state.
+- **UXJ-002: Full screen.**
+  1. Click the Full screen button (VIS-005 → VIS-007). The navigation hides and the bar gains "← AutoByteus" on the left; the button shows "Exit full screen".
+  2. Either "Exit full screen" returns to beside the navigation, or "← AutoByteus" returns to the screen used before entering (Applications when none).
+  3. Either way the app keeps running. The next app entered opens in the mode last chosen.
+- **UXJ-003: Agent activity.**
+  1. Click "● N agents working" in the bar, or ⋯ → Agent activity. A side panel opens, titled "Signal Desk: agent activity". It shows the intro "The agents Signal Desk started. They aren't in your run list. Open one to see its work." and rows of agent, status, time and what it was asked (VIS-008).
+  2. Clicking a row opens the normal run view (VIS-011). The message box is replaced by "🔒 Signal Desk runs this agent. Use Signal Desk to change its work." and "Open Signal Desk". The app keeps running, and its row stays in the navigation.
+  3. The same list is on the application page as "Agent activity" (VIS-003).
+- **UXJ-004: Stop.**
+  1. ⋯ → Stop application, or Stop on the card or page.
+  2. The dialog "Stop Signal Desk?" says "Signal Desk and its 2 working agents stop now. What it saved is kept. It starts again the next time you enter it." (VIS-010). With one working agent it says "and its working agent". With none, it doesn't mention agents. The buttons are Cancel and Stop application.
+  3. On confirm, the button shows "Stopping…". The app's page closes, its running marks and row go, and its working agents show Stopped under Agent activity. If the user was in the app, they land on the screen used before entering.
+- **UXJ-005: setup.**
+  - The page shows Agents with the app's agent by name (VIS-002) and the Folder default. Choosing Custom folder shows a path field and Browse. A path that can't be found shows the warning (VIS-017).
+  - Settings fields edit in place. One save row (Save, Cancel) appears only with unsaved changes. While changes are unsaved, Enter is disabled with "Save or cancel your changes first."
+  - When setup is incomplete, Enter is disabled with the reason, such as "Service token is not set." (VIS-015).
+
+## Screen And Surface Specification
+
+| Surface ID | Surface | Route / Entry | Purpose And Primary Action | Layout | Visual ID |
+| --- | --- | --- | --- | --- | --- |
+| UIS-001 | Applications | `/applications` | Find an app; Enter or Stop a running one | Card grid; a running card has an emerald border, the chip, and Stop + Enter | VIS-001 |
+| UIS-002 | Application page | `/applications/:id` | Enter; set up | Back link; header card; Agent activity (when there are runs); Agents; Settings | VIS-002, 003, 015–017, 020, 023 |
+| UIS-003 | Entered app | `/applications/:id?view=app` (route unchanged) | Use the app | Bar and page in the main area beside the navigation | VIS-004–006, 008–010, 014, 018 |
+| UIS-004 | Entered app, Full screen | same route; the remembered preference | Use the app with full width | Bar and page over the whole window | VIS-007, 021 |
+| UIS-005 | App's run, read-only | `/workspace`, run opened from Agent activity | See an app agent's work | Normal run view; the owned-run notice replaces the composer | VIS-011 |
+| UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | App runs under their agent, as other runs | VIS-013 |
+| UIS-007 | Applications settings card | Settings → Server Settings → Basics | Applications on/off; Show application runs | Card with a toggle and an inner row with a switch | VIS-012 |
+
+## Interaction And State Transitions
+
+| ID | From | Trigger | Feedback | Result | Side Effect |
+| --- | --- | --- | --- | --- | --- |
+| TR-001 | App page, not running | Enter | Bar + "Starting {{name}}…" | Running, page shown | Backend starts; running row appears |
+| TR-002 | Entered | Any navigation, Back, or "← AutoByteus" | Other screen | App running, page kept | None |
+| TR-003 | Elsewhere | Running row, card Enter, or page Enter | App shown at once | Entered, as left | None |
+| TR-004 | Entered | Full screen button | Navigation hides; "← AutoByteus" appears | Full screen | Preference saved |
+| TR-005 | Full screen | Exit full screen | Navigation returns | Beside navigation | Preference saved |
+| TR-006 | Entered | "N agents working" or ⋯ → Agent activity | Side panel | Activity open | None |
+| TR-007 | Activity row | Click | Run view | Read-only run | App keeps running |
+| TR-008 | Entered | ⋯ → Configure | Side panel with Agents and Settings | Configure open | Saving applies per the open question below |
+| TR-009 | Entered | ⋯ → Reload page | Page reloads | Running | Backend untouched |
+| TR-010 | Any Stop | Confirm | "Stopping…" | Not running | Backend and the app's runs end; marks go |
+| TR-011 | Starting | Backend fails | "{{name}} couldn't start", with "Nothing was changed. Try again, or go back to AutoByteus.", Details and Try again | Failed | None |
+| TR-012 | Settings | "Show application runs" on | Switch on | App runs listed in the run history | Server setting saved; the list refreshes |
+
+## State Behavior
+
+| Surface / State | Required Presentation And Copy | Visual ID |
+| --- | --- | --- |
+| Entered / starting | Bar (name, Full screen, ⋯); centred spinner with "Starting Signal Desk…" | VIS-004 |
+| Entered / running, agents working | "● 2 agents working" in the bar | VIS-005 |
+| Entered / couldn't start | Card with a red triangle, "Signal Desk couldn't start", "Nothing was changed. Try again, or go back to AutoByteus.", Details (folded) and **Try again** | VIS-014 |
+| Card and page / running | "Running · 2 agents working" chip, Stop, Enter | VIS-001, VIS-003 |
+| Page / setup incomplete | Enter disabled; the reason under it in `amber-700` | VIS-015 |
+| Page / unsaved changes | Save + Cancel row; Enter disabled with "Save or cancel your changes first." | VIS-017 |
+| Agent activity / empty | "{{name}} hasn't started any agents yet." | — |
+| Agent line / optional off | "not used"; the fields hide | — (built; shown in round 2 as h05) |
+| Agent line / earlier choice, gone, names none | "your earlier choice" with "Use the app's agent"; "isn't available any more" with "Use the app's agent"; "Choose an agent" dropdown | — (built; no synthetic app shows them) |
+| Secret / saved, not set, store unavailable | Placeholder "Saved. Type to change it." or "Not set"; when the store is unavailable, the field is off with "Can't be saved right now: the secret store isn't available." | VIS-009, VIS-015 |
+
+## Content, Labels, Validation, And Feedback
+
+- **Voice:** plain, short sentences; the app's name; the name "AutoByteus". No developer terms: slot, manifest, execution resource, runtime orchestration.
+- **Labels (en / zh-CN):**
+  - Full screen / 全屏
+  - Exit full screen / 退出全屏
+  - AutoByteus (back)
+  - Agent activity / 智能体活动
+  - Configure / 配置
+  - Reload page / 重新加载页面
+  - Stop application / 停止应用
+  - Stop, Enter, Open
+  - N agents working / N 个智能体工作中
+  - Running
+  - Default folder / 默认文件夹
+  - Custom folder / 自定义文件夹
+  - Browse
+  - Use the default folder
+  - comes with the app / 应用自带
+  - Use the app's agent
+  - Show application runs
+- **Removed:** the slot's manifest description (developer wording; founder question, round 3). An app's own one-line description in the header stays, because it is the app developer's text.
+
+### Form And Input Validation
+
+| Field | Rule | Trigger | Message |
+| --- | --- | --- | --- |
+| Custom folder | Must exist on the node | On input | "This folder can't be found." with "Use the default folder" |
+| Required setting / secret | Must be set | On load and on edit | "{{label}} is not set." (under the field and under Enter) |
+
+## Responsive And Platform Behavior
+
+| Context | Layout | Interaction |
+| --- | --- | --- |
+| Desktop ≥ `md`, beside navigation | Left panel docked; the app in the main area | The navigation is the way out |
+| Narrow (390 px) | The left strip of icons stays; the app gets the rest; the bar shows the name (truncated), "● N", Full screen and ⋯ (VIS-018) | The strip's Applications icon opens the drawer with the running row (VIS-019) |
+| Full screen, any width | The strip hides too (VIS-021) | "← AutoByteus" and Exit full screen |
+| Phone app | N/A (no Applications, DEC-010) | — |
+| Desktop browser vs desktop app | Same, except Browse appears only in the desktop app | — |
+
+## Accessibility And Keyboard Behavior
+
+- The Full screen button is a `button` with an `aria-label` and title ("Full screen" / "Exit full screen") and `aria-pressed`.
+- The running row has `aria-current="page"` while shown.
+- The menu has `role="menu"`; arrow keys move between items, Esc closes and returns focus to ⋯, and the first item gets focus on open.
+- Side panels are `role="dialog"` with `aria-modal`. Focus moves into the panel, and Esc or × closes it.
+- The folder choice is a `radiogroup` of two `radio` buttons. The optional-slot switch has `role="switch"`.
+- The working count has a full `aria-label` when only the number shows.
+- Contrast: the new text uses the existing `emerald-700`, `gray-700`, `amber-700` and `red-600` on white.
+
+## Motion And Transitions
+
+- The working dot pulses (`animate-pulse`); with reduced motion it doesn't.
+- The spinner while starting and stopping is the shell's existing spinner; it doesn't spin with reduced motion.
+- The left panel hides and returns in Full screen with the shell's existing panel transition. There is no new animation.
+
+## Data, Contract, And Mock Boundaries
+
+| Boundary | UI Reference | Production: Required Or Unknown |
+| --- | --- | --- |
+| Running status | `localStorage` stands in for the node | From the node (DEC-008); every window agrees |
+| Page kept alive while away | A hidden mounted iframe | **Unproven in Electron** (REQ-004): must be checked |
+| Stop ends the app and its runs, and it stays stopped | Timer and state | **Unproven** (new node work, REQ-007) |
+| Full screen preference | `localStorage` key `autobyteus.applications.fullScreen` | A per-window UI preference; local storage is fine |
+| App's agent runs | Fixed synthetic runs (live at +4 s and +9 s) | From run metadata (`applicationExecutionContext` / `applicationBinding`) |
+| Run view of an app run | Says "Offline", with no single-run stop | The run view's own live status and stop apply |
+| Folder exists | "absolute or a known workspace" stands in | The node checks the path |
+| Selection preview | Synthetic REST answer | The existing endpoint |
+
+## Final Visual Reference Inventory
+
+All 1440×900 unless noted. Illustrative throughout:
+- app names and descriptions;
+- the synthetic app page inside the frame (the "Sorting incoming signals" content);
+- run texts;
+- counts and times;
+- paths other than the folder pattern.
+
+| Visual ID | Surface / State | Viewport | Image Path | Requirements-Defining Details |
+| --- | --- | --- | --- | --- |
+| VIS-001 | Applications, one running | 1440 | `visual-references/VIS-001-applications-running.png` | Chip under the name; Stop + Enter; running row under Applications |
+| VIS-002 | Application page, not running | 1440 | `visual-references/VIS-002-application-page.png` | Header + Enter; Agent activity; agent by name; Runtime, Model; Default folder path; Settings |
+| VIS-003 | Application page, running | 1440 | `visual-references/VIS-003-application-page-running.png` | Chip; Stop + Enter; Working / Done rows |
+| VIS-004 | Starting | 1440 | `visual-references/VIS-004-starting.png` | Bar beside navigation; no count yet; spinner and text |
+| VIS-005 | Entered beside navigation | 1440 | `visual-references/VIS-005-entered-beside-navigation.png` | Bold running row; bar: name, count, Full screen, ⋯; no back button |
+| VIS-006 | Bar menu | 1440 | `visual-references/VIS-006-bar-menu.png` | Item order; divider; red Stop |
+| VIS-007 | Full screen | 1440 | `visual-references/VIS-007-full-screen.png` | No navigation; "← AutoByteus"; Exit full screen |
+| VIS-008 | Agent activity panel | 1440 | `visual-references/VIS-008-agent-activity-panel.png` | Title, intro, rows; scrim over the app area only |
+| VIS-009 | Configure panel | 1440 | `visual-references/VIS-009-configure-panel.png` | Same sections as the page; secret placeholder |
+| VIS-010 | Stop confirmation | 1440 | `visual-references/VIS-010-stop-confirmation.png` | Title, count sentence, buttons |
+| VIS-011 | App's run, read-only | 1440 | `visual-references/VIS-011-application-run-read-only.png` | Notice replaces the composer; "Open Signal Desk". ("Offline" is a reference limit) |
+| VIS-012 | Settings Applications card | 1440 | `visual-references/VIS-012-settings-applications-card.png` | "Use applications on this node."; the Show application runs row |
+| VIS-013 | Run history with app runs | 1440 | `visual-references/VIS-013-run-list-with-application-runs.png` | Documentation Writer (3) listed when on |
+| VIS-014 | Couldn't start | 1440 | `visual-references/VIS-014-could-not-start.png` | Card copy; Try again |
+| VIS-015 | Setup incomplete | 1440 | `visual-references/VIS-015-setup-incomplete.png` | Disabled Enter with reason; "Not set" secret |
+| VIS-016 | Two slots, optional team | 1440 | `visual-references/VIS-016-two-slots-optional-team.png` | Slot names as headings; team switch; "Different model for each member" |
+| VIS-017 | Custom folder missing | 1440 | `visual-references/VIS-017-custom-folder-missing.png` | Field + Browse; warning + link; Save/Cancel; Enter disabled reason |
+| VIS-018 | Entered, narrow | 390×844 | `visual-references/VIS-018-narrow-entered.png` | Strip kept; "● 2"; Full screen; ⋯ |
+| VIS-019 | Drawer with running row | 390×844 | `visual-references/VIS-019-narrow-navigation-running-row.png` | Row under Applications (the grey on the row is pointer hover) |
+| VIS-020 | Application page, narrow | 390×844 | `visual-references/VIS-020-narrow-application-page.png` | Stacked fields; Enter under the description |
+| VIS-021 | Full screen + menu, narrow | 390×844 | `visual-references/VIS-021-narrow-full-screen-menu.png` | Strip hidden; back + exit full screen; menu |
+| VIS-022 | zh-CN entered + menu | 1440 | `visual-references/VIS-022-zh-entered-menu.png` | Chinese labels |
+| VIS-023 | zh-CN application page | 1440 | `visual-references/VIS-023-zh-application-page.png` | Chinese labels; 应用自带; 默认文件夹 / 自定义文件夹 |
+
+## Linked UI Reference Evidence
+
+- Runnable UI reference: the ticket worktree above; run it with `ui-reference-runbook.md`.
+- Ticket record: `product-ticket.md` (every round and its checks).
+- Change history: `design-change-log.md`.
+- Scenario switches: `autobyteus.prototype.scenario=apps_start_fails` (couldn't start); `autobyteus.prototype.context=electron_internal` (Browse).
+
+## Implementation Fidelity Boundary
+
+- **Must preserve:**
+  - the app in the main area beside the navigation by default;
+  - Full screen hiding the navigation and the strip, and remembering the choice;
+  - the bar's order and contents in each mode;
+  - leaving never stopping;
+  - running rows, dot, chip and the card actions;
+  - the menu items and order;
+  - the Stop dialog copy with the count;
+  - app runs out of the run list, Agent activity, and the read-only notice;
+  - the page sections and the removed items;
+  - the folder choice and secret behaviour;
+  - the en/zh wording.
+- **Not prescriptive:** how the reference stores state (`localStorage`, timers, fixtures) and how the kept page is implemented.
+- **May vary:** all fixture content (see the inventory note).
+
+## Out Of Scope
+
+- Single-run stop from Agent activity.
+- A screen for removing an application (its past runs then return to the list).
+- Auto-start after restart (FU-732-01).
+- The phone.
+
+## Open Decisions And Risks
+
+- **For the Solution Designer:** do agent or setting changes saved while an app runs apply at once or at its next start? This decides whether Configure needs a note such as "Applies the next time Signal Desk starts."
+- **For the Solution Designer:** round 3 changes REQ-001, AC-001 and AC-002 (no back button beside the navigation, no "Running" word in the bar, the app opens beside the navigation, Full screen optional). The requirements need that update.
+- **Risks (unproven):**
+  - the page kept alive in Electron (REQ-004);
+  - Stop holding (REQ-007);
+  - the run view's live status for app runs.
+
+## Final Consistency Check
+
+- User confirmation is recorded: Yes
+- Design repository/root, source pin and UI reference revision are recorded: Yes
+- Ticket record, ticket folder and linked artifacts agree: Yes
+- Every in-scope journey is specified: Yes
+- Every surface and state needed has a final visual reference: Yes, except the rare agent-line cases, which are built and described but not shown by any synthetic app
+- Every section covers the affected scope: Yes
+- Recorded values come from the product or the approved change: Yes
+- UI reference, screenshots and this specification agree: Yes
+- Final visuals have no unintended clipping or overlap: Yes (the secret placeholder was shortened to fit the Configure panel)
+- Illustrative content is marked: Yes
+- Mocked boundaries and unproven behaviour are explicit: Yes
+- Artifact paths agree: Yes

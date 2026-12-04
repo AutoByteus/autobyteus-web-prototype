@@ -240,7 +240,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationConfigurationSection.setSecret': 'Set secret',
   'applications.components.applications.ApplicationConfigurationSection.replaceSecret': 'Replace',
   'applications.components.applications.ApplicationConfigurationSection.removeSecret': 'Remove',
-  'applications.components.applications.ApplicationConfigurationSection.secretSet': 'Saved. Type a new one to change it.',
+  'applications.components.applications.ApplicationConfigurationSection.secretSet': 'Saved. Type to change it.',
   'applications.components.applications.ApplicationConfigurationSection.secretNotSet': 'Not set',
   'applications.components.applications.ApplicationConfigurationSection.secretUnavailable': 'Can\'t be saved right now: the secret store isn\'t available.',
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
