@@ -194,6 +194,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.staleMemberMissing': '已保存的路由已不在此团队中',
   'applications.components.applications.ApplicationExecutionResourceSlotEditor.noEditorForSelection': '当前资源类型下，此槽位只会保存所选运行时资源。',
   'applications.components.applications.ApplicationWorkspaceRootSelector.loadedWorkspaces': '你的文件夹',
+  'applications.components.applications.ApplicationWorkspaceRootSelector.applicationFolder': '应用文件夹',
   'applications.components.applications.ApplicationWorkspaceRootSelector.customPath': '其他文件夹',
   'applications.components.applications.ApplicationWorkspaceRootSelector.selectWorkspacePlaceholder': '选择已加载的工作区路径',
   'applications.components.applications.ApplicationWorkspaceRootSelector.searchWorkspacePlaceholder': '搜索已加载工作区…',

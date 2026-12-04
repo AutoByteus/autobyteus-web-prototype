@@ -56,12 +56,13 @@
       </p>
     </div>
 
-    <div v-if="supportsWorkspaceRootPath">
+    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
       <label class="mb-1 block text-sm font-medium text-slate-700">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
       </label>
       <ApplicationWorkspaceRootSelector
         :model-value="draft.workspaceRootPath"
+        :default-path="inheritedProfile?.workspaceRootPath ?? null"
         :disabled="disabled"
         @update:model-value="updateWorkspaceRootPath"
       />

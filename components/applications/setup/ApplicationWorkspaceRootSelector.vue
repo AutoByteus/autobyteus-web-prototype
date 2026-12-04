@@ -1,10 +1,22 @@
 <template>
-  <!-- application-full-mode-exit-732: no help sentences under the folder choice. -->
+  <!-- application-full-mode-exit-732: no help sentences under the folder choice. With a default folder (REQ-012/013),
+       "App's folder" comes first and shows the application's short folder; choosing it clears the override. -->
   <div class="space-y-2">
     <div class="flex rounded-lg bg-slate-100 p-0.5" role="tablist">
       <button
+        v-if="defaultPath"
         type="button"
-        class="flex-1 rounded-md px-3 py-1 text-xs font-medium transition-colors"
+        data-testid="application-folder-default-tab"
+        class="flex-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors"
+        :class="mode === 'app' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+        :disabled="disabled"
+        @click="chooseApplicationFolder"
+      >
+        {{ $t('applications.components.applications.ApplicationWorkspaceRootSelector.applicationFolder') }}
+      </button>
+      <button
+        type="button"
+        class="flex-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors"
         :class="mode === 'existing' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
         :disabled="disabled || existingOptions.length === 0"
         @click="mode = 'existing'"
@@ -13,7 +25,7 @@
       </button>
       <button
         type="button"
-        class="flex-1 rounded-md px-3 py-1 text-xs font-medium transition-colors"
+        class="flex-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors"
         :class="mode === 'custom' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
         :disabled="disabled"
         @click="mode = 'custom'"
@@ -22,7 +34,18 @@
       </button>
     </div>
 
-    <div v-if="mode === 'existing'" class="space-y-2">
+    <p
+      v-if="mode === 'app' && defaultPath"
+      data-testid="application-folder-default-path"
+      class="flex min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+      :title="defaultPath"
+    >
+      <Icon icon="heroicons:folder" class="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+      <!-- Cut from the start, so the application's own name stays visible. -->
+      <span class="min-w-0 flex-1 truncate text-left [direction:rtl]"><span dir="ltr">{{ defaultPath }}</span></span>
+    </p>
+
+    <div v-else-if="mode === 'existing'" class="space-y-2">
       <SearchableSelect
         :model-value="selectedExistingPath"
         :options="existingOptions"
@@ -72,8 +95,11 @@ import { canUseLocalFolderPicker } from '~/utils/mobileFeatureGates'
 const props = withDefaults(defineProps<{
   modelValue: string
   disabled?: boolean
+  /** The application's own folder, used when nothing else is chosen (empty value). */
+  defaultPath?: string | null
 }>(), {
   disabled: false,
+  defaultPath: null,
 })
 
 const emit = defineEmits<{
@@ -89,7 +115,7 @@ const canBrowseForFolder = computed(() => canUseLocalFolderPicker({
   hasElectronFolderDialog: typeof window !== 'undefined' && Boolean(window.electronAPI?.showFolderDialog),
 }))
 
-const mode = ref<'existing' | 'custom'>('custom')
+const mode = ref<'app' | 'existing' | 'custom'>('custom')
 const customPath = ref(props.modelValue)
 
 void workspaceStore.fetchAllWorkspaces().catch(() => undefined)
@@ -113,12 +139,14 @@ watch(
   () => props.modelValue,
   (value) => {
     customPath.value = value
-    mode.value = existingOptions.value.some((option) => option.id === value.trim()) ? 'existing' : 'custom'
+    if (props.defaultPath && !value.trim()) mode.value = 'app'
+    else mode.value = existingOptions.value.some((option) => option.id === value.trim()) ? 'existing' : 'custom'
   },
   { immediate: true },
 )
 
 watch(existingOptions, (options) => {
+  if (mode.value === 'app') return
   if (options.length === 0) {
     mode.value = 'custom'
     return
@@ -127,6 +155,11 @@ watch(existingOptions, (options) => {
     mode.value = 'existing'
   }
 })
+
+const chooseApplicationFolder = () => {
+  mode.value = 'app'
+  emit('update:modelValue', '')
+}
 
 const selectExistingPath = (value: string) => {
   emit('update:modelValue', value)

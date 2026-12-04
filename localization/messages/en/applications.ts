@@ -195,6 +195,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.staleMemberMissing': 'The saved route is no longer in this team',
   'applications.components.applications.ApplicationExecutionResourceSlotEditor.noEditorForSelection': 'This slot only saves the selected execution resource for the current resource kind.',
   'applications.components.applications.ApplicationWorkspaceRootSelector.loadedWorkspaces': 'Your folders',
+  'applications.components.applications.ApplicationWorkspaceRootSelector.applicationFolder': 'App\'s folder',
   'applications.components.applications.ApplicationWorkspaceRootSelector.customPath': 'Other folder',
   'applications.components.applications.ApplicationWorkspaceRootSelector.selectWorkspacePlaceholder': 'Choose a loaded workspace path',
   'applications.components.applications.ApplicationWorkspaceRootSelector.searchWorkspacePlaceholder': 'Search loaded workspaces...',

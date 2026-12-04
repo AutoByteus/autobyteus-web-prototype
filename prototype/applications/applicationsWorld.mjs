@@ -90,22 +90,30 @@ const draftingBaseline = {
   }],
 }
 
+export const applicationFolderOf = (applicationId) => `~/.autobyteus/server-data/applications/${applicationId}/workspace`
+const withApplicationFolder = (baseline, applicationId) => ({
+  ...baseline,
+  leaves: baseline.leaves.map((leaf) => ({ ...leaf, workspaceRootPath: applicationFolderOf(applicationId) })),
+})
+
 const draftingSlot = (applicationId, description) => ({
   slot: {
     slotKey: 'draftingAgent', name: 'Drafting agent', description,
     allowedExecutionResourceKinds: ['AGENT'], allowedExecutionResourceSources: ['bundle', 'shared'], required: true,
-    supportedLaunchConfig: { AGENT: { llmModelIdentifier: true, runtimeKind: true, llmConfig: true, workspaceRootPath: false } },
+    supportedLaunchConfig: { AGENT: { llmModelIdentifier: true, runtimeKind: true, llmConfig: true, workspaceRootPath: true } },
     defaultExecutionResourceRef: draftingAgentRef,
   },
-  packageBaseline: draftingBaseline,
-  selectedResourceBaseline: draftingBaseline,
+  // application-full-mode-exit-732 (design, REQ-012/REQ-013): the agents work by default in the application's own short
+  // folder, `~/.autobyteus/server-data/applications/<app id>/workspace` (not `bundle-app__<hex>/runtime`).
+  packageBaseline: withApplicationFolder(draftingBaseline, applicationId),
+  selectedResourceBaseline: withApplicationFolder(draftingBaseline, applicationId),
   savedOverride: null,
   savedOverrideState: 'ABSENT',
   effectiveConfiguration: {
     slotKey: 'draftingAgent', executionResourceRef: draftingAgentRef, resourceDefinitionId: 'agent-writer', resourceKind: 'AGENT',
     leaves: [{
       memberAddress: null, displayName: 'Documentation Writer', agentDefinitionId: 'agent-writer',
-      runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, workspaceRootPath: `/synthetic/applications/${applicationId}`,
+      runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, workspaceRootPath: applicationFolderOf(applicationId),
       provenance: {
         runtimeKind: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
         llmModelIdentifier: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
