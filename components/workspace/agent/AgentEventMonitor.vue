@@ -37,7 +37,10 @@
         {{ filePreviewStatus }}
       </p>
     </div>
-    <div v-if="!readOnly" class="shrink-0">
+    <!-- application-full-mode-exit-732 (DEC-013): a run an application started is read-only here; the application
+         gives it its work. -->
+    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplicationId" class="shrink-0" :application-id="owningApplicationId" />
+    <div v-else-if="!readOnly" class="shrink-0">
       <!-- agent-definition-reconnect-ui: the run's agent no longer exists → Reconnect; then "Reconnected". -->
       <AgentReconnectComposerNotice />
       <slot name="composerContext" />
@@ -59,6 +62,8 @@ import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
+import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
+import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
@@ -90,6 +95,8 @@ const props = defineProps<{
 
 const activityStore = useAgentActivityStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
+/** The application that started this run, if any (the node records it on the run; DEC-013). */
+const owningApplicationId = computed(() => applicationAgentRunById(effectiveRunId.value)?.applicationId ?? null);
 const compactionActivities = computed(() => activityStore.getCompactionActivities(effectiveRunId.value));
 const filePreviewStatus = ref('');
 const revealTool = useWorkspaceToolReveal();

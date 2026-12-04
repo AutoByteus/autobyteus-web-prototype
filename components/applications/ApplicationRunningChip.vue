@@ -1,6 +1,6 @@
 <template>
   <!-- application-full-mode-exit-732 (REQ-005): the running mark on the Applications card and the application page.
-       Green dot + "Running"; "Starting…" and "Stopping…" while the node changes it. Nothing when not running. -->
+       Green dot + "Running" and, when its agents work, "· 2 agents working" (DEC-013); "Starting…" and "Stopping…" while the node changes it. Nothing when not running. -->
   <span
     v-if="status"
     data-testid="application-running-chip"
@@ -13,7 +13,7 @@
       :class="status === 'running' ? 'bg-emerald-500' : 'animate-pulse bg-slate-400 motion-reduce:animate-none'"
       aria-hidden="true"
     ></span>
-    {{ label }}
+    {{ label }}<template v-if="working"> · {{ working }}</template>
   </span>
 </template>
 
@@ -30,6 +30,13 @@ const runs = useApplicationRunsStore()
 const status = computed(() => {
   const value = runs.statusOf(props.applicationId)
   return value === 'failed' ? null : value
+})
+/** "2 agents working" (DEC-013), while running. */
+const working = computed(() => {
+  if (status.value !== 'running') return ''
+  const count = runs.workingCountOf(props.applicationId)
+  if (!count) return ''
+  return count === 1 ? t('applications.agentActivity.workingOne') : t('applications.agentActivity.workingMany', { count })
 })
 const label = computed(() => t({
   running: 'applications.fullMode.running',

@@ -81,6 +81,16 @@
           </div>
         </section>
 
+        <!-- DEC-013: the agents this application started (they are not in the run list). Only when there are any. -->
+        <section
+          v-if="runs.agentRunsNow(application.id).length"
+          data-testid="application-page-activity"
+          class="mt-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <h2 class="mb-3 text-base font-semibold text-slate-900">{{ $t('applications.agentActivity.title') }}</h2>
+          <ApplicationAgentActivityList :application-id="application.id" />
+        </section>
+
         <ApplicationLaunchSetupPanel
           class="mt-5"
           :application-id="application.id"
@@ -95,6 +105,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
 import ApplicationRunningChip from '~/components/applications/ApplicationRunningChip.vue'

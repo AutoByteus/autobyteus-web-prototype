@@ -10,8 +10,19 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
+import { APPLICATION_AGENT_RUNS } from '~/prototype/applications/applicationAgentRuns.mjs'
 
 export type ApplicationRunStatus = 'starting' | 'running' | 'failed' | 'stopping'
+
+/** One agent run an application started (DEC-013): listed under the application, not in the run list. */
+export interface ApplicationAgentRunRow {
+  runId: string
+  agentName: string
+  summary: string
+  status: 'working' | 'done' | 'stopped' | 'failed'
+  /** When it started (ms). */
+  since: number
+}
 
 export interface ApplicationRun {
   status: ApplicationRunStatus
@@ -52,8 +63,11 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
   const frontId = ref<string | null>(null)
   /** The AutoByteus screen the user was on before entering (DEC-005). */
   const returnTo = ref<string>('/applications')
-  /** The Configure panel inside full mode. */
-  const configureOpen = ref(false)
+  /** The side panel open over the application in full mode: Configure (DEC-012) or Agent activity (DEC-013). */
+  const sidePanel = ref<'configure' | 'activity' | null>(null)
+  /** When each application last started and stopped in this design session: its agent runs follow them. */
+  const lastStartedAt = ref<Record<string, number>>(Object.fromEntries(Object.entries(persisted).map(([id, entry]) => [id, entry.startedAt])))
+  const lastStoppedAt = ref<Record<string, number>>({})
   /** The application whose Stop confirmation is open, and whether its stop is under way. */
   const stopAskId = ref<string | null>(null)
   const stopPending = ref(false)
@@ -79,7 +93,9 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
         runs.value = { ...runs.value, [id]: { status: 'failed', startedAt: null, failure: 'The backend stopped while starting (exit code 1).' } }
         return
       }
-      runs.value = { ...runs.value, [id]: { status: 'running', startedAt: Date.now(), failure: null } }
+      const startedAt = Date.now()
+      runs.value = { ...runs.value, [id]: { status: 'running', startedAt, failure: null } }
+      lastStartedAt.value = { ...lastStartedAt.value, [id]: startedAt }
       persist()
     }, START_MS)
   }
@@ -90,7 +106,7 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
     const record = useApplicationStore().getApplicationById(id)
     if (record) known.value = { ...known.value, [id]: JSON.parse(JSON.stringify(record)) }
     frontId.value = id
-    configureOpen.value = false
+    sidePanel.value = null
     if (!isRunning(id) && runs.value[id]?.status !== 'starting') startBackend(id)
     if (!openPages.value.includes(id)) openPages.value = [...openPages.value, id]
   }
@@ -98,7 +114,7 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
   /** Back to AutoByteus: the application keeps running and its page stays open (REQ-002, REQ-004). */
   const leave = (): void => {
     frontId.value = null
-    configureOpen.value = false
+    sidePanel.value = null
   }
 
   const retry = (id: string): void => startBackend(id)
@@ -118,11 +134,44 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
         delete next[id]
         runs.value = next
         openPages.value = openPages.value.filter((pageId) => pageId !== id)
+        lastStoppedAt.value = { ...lastStoppedAt.value, [id]: Date.now() }
         if (frontId.value === id) frontId.value = null
         persist()
         resolve()
       }, STOP_MS)
     })
+  }
+
+  /**
+   * The agent runs an application started, newest first (DEC-013). Its live runs exist once it has started: they work
+   * while it runs and show Stopped after Stop. Earlier finished runs are always listed.
+   */
+  const agentRunsOf = (id: string): ApplicationAgentRunRow[] => {
+    const list = (APPLICATION_AGENT_RUNS as Record<string, any[]>)[id] ?? []
+    const started = lastStartedAt.value[id]
+    const rows: ApplicationAgentRunRow[] = []
+    for (const run of list) {
+      if (run.live) {
+        if (!started) continue
+        const since = started + run.startOffsetMs
+        if (isRunning(id) && runs.value[id]?.status === 'running' && Date.now() < since) continue
+        rows.push({ runId: run.runId, agentName: run.agentName, summary: run.summary, status: isRunning(id) ? 'working' : 'stopped', since })
+      } else {
+        rows.push({ runId: run.runId, agentName: run.agentName, summary: run.summary, status: 'done', since: Date.now() - run.ageMs })
+      }
+    }
+    return rows.sort((a, b) => b.since - a.since)
+  }
+  /** Ticks every second while any application runs, so its runs appear as it starts them. */
+  const clock = ref(Date.now())
+  if (typeof window !== 'undefined') window.setInterval(() => { if (runningIds.value.length) clock.value = Date.now() }, 1000)
+  const workingCountOf = (id: string): number => {
+    void clock.value
+    return agentRunsOf(id).filter((row) => row.status === 'working').length
+  }
+  const agentRunsNow = (id: string): ApplicationAgentRunRow[] => {
+    void clock.value
+    return agentRunsOf(id)
   }
 
   const askStop = (id: string): void => { stopAskId.value = id }
@@ -150,7 +199,9 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
     pageGeneration,
     frontId,
     returnTo,
-    configureOpen,
+    sidePanel,
+    agentRunsNow,
+    workingCountOf,
     runningIds,
     isRunning,
     statusOf,

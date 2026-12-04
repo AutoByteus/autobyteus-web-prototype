@@ -1,5 +1,6 @@
 import { createTokenUsageSummary } from '../shared/token-usage-fixture.js'
 import { APPLICATIONS, APPLICATION_SCENARIOS } from '../applications/applicationsWorld.mjs'
+import { applicationAgentRunFixture, withApplicationRunsInHistory, SHOW_APPLICATION_RUNS_KEY } from '../applications/applicationAgentRuns.mjs'
 import { createNetworkWorld, NODE_IDS, phoneStateOf } from '../nodes/network-world.mjs'
 import { NODE_SETTINGS_MUTATIONS, agentPackageUpdate, markNotificationHandled, nodeSettingsOperation } from './node-settings-fixtures.mjs'
 import { githubOperation } from './github-integration-fixtures.mjs'
@@ -1114,7 +1115,11 @@ export const mcpImportResult = (jsonString) => {
 
 // package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
 export function operationFixture(operationName, variables = {}, state) {
-  return personalSettingsOperation(operationName, variables, baseOperationFixture(operationName, variables, state), state, name => baseOperationFixture(name, {}, state))
+  // application-full-mode-exit-732 (design, DEC-013): a run an application started opens with its own conversation.
+  const applicationRun = applicationAgentRunFixture(operationName, variables)
+  if (applicationRun) return applicationRun
+  const showApplicationRuns = serverSettingsOf(state).some(setting => setting.key === SHOW_APPLICATION_RUNS_KEY && String(setting.value).trim().toLowerCase() === 'true')
+  return withApplicationRunsInHistory(operationName, personalSettingsOperation(operationName, variables, baseOperationFixture(operationName, variables, state), state, name => baseOperationFixture(name, {}, state)), showApplicationRuns)
 }
 
 

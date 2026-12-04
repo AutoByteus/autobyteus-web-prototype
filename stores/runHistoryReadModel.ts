@@ -28,6 +28,7 @@ import {
   summarizeTeamDraft,
 } from '~/stores/runHistoryTeamHelpers';
 import { flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
+import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs';
 
 export const UNASSIGNED_TEAM_WORKSPACE_KEY = 'unassigned-team-workspace';
 export const UNASSIGNED_TEAM_WORKSPACE_LABEL = 'Unassigned Team Workspace';
@@ -245,6 +246,9 @@ export const buildRunHistoryTreeNodes = (params: {
 
   const localRuns: LocalRunSnapshot[] = [];
   for (const [runId, context] of params.agentContexts.entries()) {
+    // application-full-mode-exit-732 (design, DEC-013): a run an application started does not become a row when it is
+    // opened; the run list shows it only through the history, with "Show application runs" on.
+    if (applicationAgentRunById(runId)) continue;
     const workspaceRootPath =
       context.config.workspaceMetadata?.workspaceRootPath ||
       resolveWorkspaceRootPath(

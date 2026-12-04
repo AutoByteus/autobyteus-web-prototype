@@ -26,6 +26,20 @@
       <span data-testid="application-full-mode-name" class="truncate text-sm font-semibold text-gray-900">{{ application.name }}</span>
     </div>
 
+    <!-- DEC-013: how much the application has working; opens Agent activity. -->
+    <button
+      v-if="workingCount"
+      type="button"
+      data-testid="application-full-mode-working"
+      class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      :title="t('applications.agentActivity.title')"
+      @click="emit('activity')"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+      <span class="hidden sm:inline">{{ workingLabel }}</span>
+      <span class="sm:hidden" :aria-label="workingLabel">{{ workingCount }}</span>
+    </button>
+
     <div class="relative shrink-0">
       <button
         ref="menuButton"
@@ -52,6 +66,10 @@
         @keydown.down.prevent="moveFocus(1)"
         @keydown.up.prevent="moveFocus(-1)"
       >
+        <button type="button" role="menuitem" data-testid="application-full-mode-activity" :class="itemClasses" @click="choose('activity')">
+          <Icon icon="heroicons:queue-list" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          {{ t('applications.agentActivity.title') }}
+        </button>
         <button type="button" role="menuitem" :class="itemClasses" @click="choose('configure')">
           <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.configure') }}
@@ -77,21 +95,28 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import { Icon } from '@iconify/vue'
 import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
 
-defineProps<{ application: ApplicationCatalogEntry }>()
+const props = defineProps<{ application: ApplicationCatalogEntry }>()
 const emit = defineEmits<{
   (e: 'back'): void
   (e: 'configure'): void
+  (e: 'activity'): void
   (e: 'reload'): void
   (e: 'stop'): void
 }>()
 
 const { t } = useLocalization()
+const runs = useApplicationRunsStore()
+const workingCount = computed(() => runs.workingCountOf(props.application.id))
+const workingLabel = computed(() => (workingCount.value === 1
+  ? t('applications.agentActivity.workingOne')
+  : t('applications.agentActivity.workingMany', { count: workingCount.value })))
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
 const menuButton = ref<HTMLButtonElement | null>(null)
@@ -108,9 +133,10 @@ const closeMenu = (restoreFocus = false): void => {
   if (restoreFocus) menuButton.value?.focus()
 }
 const toggleMenu = (): void => { menuOpen.value = !menuOpen.value }
-const choose = (action: 'configure' | 'reload' | 'stop'): void => {
+const choose = (action: 'activity' | 'configure' | 'reload' | 'stop'): void => {
   closeMenu()
-  if (action === 'configure') emit('configure')
+  if (action === 'activity') emit('activity')
+  else if (action === 'configure') emit('configure')
   else if (action === 'reload') emit('reload')
   else emit('stop')
 }

@@ -10,7 +10,8 @@
       v-if="frontApplication"
       :application="frontApplication"
       @back="goBack"
-      @configure="runs.configureOpen = true"
+      @configure="runs.sidePanel = 'configure'"
+      @activity="runs.sidePanel = 'activity'"
       @reload="frontId && runs.reloadPage(frontId)"
       @stop="frontId && runs.askStop(frontId)"
     />
@@ -69,32 +70,37 @@
         </div>
       </div>
 
-      <!-- Configure (DEC-012): the same sections as the application page, over the page on the right. -->
-      <template v-if="frontApplication && runs.configureOpen">
-        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="runs.configureOpen = false"></div>
+      <!-- Side panel over the page on the right: Configure (DEC-012, the same sections as the application page) or
+           Agent activity (DEC-013, the runs the application started). -->
+      <template v-if="frontApplication && runs.sidePanel">
+        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="runs.sidePanel = null"></div>
         <aside
           ref="configurePanel"
-          data-testid="application-configure-panel"
+          :data-testid="runs.sidePanel === 'configure' ? 'application-configure-panel' : 'application-activity-panel'"
           role="dialog"
           aria-modal="true"
-          :aria-label="t('applications.fullMode.configureTitle', { name: frontApplication.name })"
+          :aria-label="sidePanelTitle"
           tabindex="-1"
           class="absolute inset-y-0 right-0 z-20 flex w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl focus:outline-none"
-          @keydown.esc="runs.configureOpen = false"
+          @keydown.esc="runs.sidePanel = null"
         >
           <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5">
-            <h2 class="truncate text-sm font-semibold text-gray-900">{{ t('applications.fullMode.configureTitle', { name: frontApplication.name }) }}</h2>
+            <h2 class="truncate text-sm font-semibold text-gray-900">{{ sidePanelTitle }}</h2>
             <button
               type="button"
               class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               :aria-label="t('applications.fullMode.closeConfigure')"
-              @click="runs.configureOpen = false"
+              @click="runs.sidePanel = null"
             >
               <Icon icon="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-            <ApplicationLaunchSetupPanel :application-id="frontApplication.id" presentation="panel" />
+            <ApplicationLaunchSetupPanel v-if="runs.sidePanel === 'configure'" :application-id="frontApplication.id" presentation="panel" />
+            <template v-else>
+              <p class="mb-4 text-sm text-slate-500">{{ t('applications.agentActivity.intro', { name: frontApplication.name }) }}</p>
+              <ApplicationAgentActivityList :application-id="frontApplication.id" />
+            </template>
           </div>
         </aside>
       </template>
@@ -111,7 +117,7 @@
     @confirm="confirmStop"
     @cancel="runs.cancelStop()"
   >
-    <p class="text-sm text-gray-600">{{ stopApplication ? t('applications.fullMode.stopBody', { name: stopApplication.name }) : '' }}</p>
+    <p class="text-sm text-gray-600">{{ stopBody }}</p>
   </ConfirmationModal>
 </template>
 
@@ -120,6 +126,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
+import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
 import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
@@ -141,6 +148,20 @@ const frontApplication = computed(() => (frontId.value ? runs.applicationOf(fron
 const frontRun = computed(() => (frontId.value ? runs.runs[frontId.value] ?? null : null))
 const frontStatus = computed(() => frontRun.value?.status ?? null)
 const stopApplication = computed(() => (runs.stopAskId ? runs.applicationOf(runs.stopAskId) : null))
+/** Stop says how many of its agents stop with it (DEC-004, DEC-013). */
+const stopBody = computed(() => {
+  if (!stopApplication.value) return ''
+  const name = stopApplication.value.name
+  const count = runs.workingCountOf(stopApplication.value.id)
+  if (!count) return t('applications.fullMode.stopBodyNone', { name })
+  return count === 1 ? t('applications.fullMode.stopBodyOne', { name }) : t('applications.fullMode.stopBody', { name, count })
+})
+const sidePanelTitle = computed(() => {
+  if (!frontApplication.value) return ''
+  return runs.sidePanel === 'activity'
+    ? t('applications.agentActivity.panelTitle', { name: frontApplication.value.name })
+    : t('applications.fullMode.configureTitle', { name: frontApplication.value.name })
+})
 
 // The catalog names the running applications (navigation rows, bar), so read it once when any application runs.
 watch(() => runs.runningIds.length + (frontId.value ? 1 : 0), (count) => {
@@ -162,7 +183,7 @@ watch(frontId, (id) => {
   else appLayoutStore.resetHostShellPresentation()
 }, { immediate: true })
 
-watch(() => runs.configureOpen, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
+watch(() => runs.sidePanel, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
 
 const goBack = (): void => { void navigateTo(runs.returnTo) }
 
