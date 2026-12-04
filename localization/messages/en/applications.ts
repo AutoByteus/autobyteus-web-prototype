@@ -256,6 +256,8 @@ const applicationMessages = {
   'applications.fullMode.menu': 'More',
   'applications.fullMode.menuAria': 'More for {{name}}',
   'applications.fullMode.configure': 'Configure',
+  'applications.fullMode.fullScreen': 'Full screen',
+  'applications.fullMode.exitFullScreen': 'Exit full screen',
   'applications.fullMode.configureTitle': 'Configure {{name}}',
   'applications.fullMode.closeConfigure': 'Close',
   'applications.fullMode.reloadPage': 'Reload page',

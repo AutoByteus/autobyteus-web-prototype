@@ -50,10 +50,10 @@
           class="border-t border-slate-100 pt-5 first-of-type:border-t-0 first-of-type:pt-0"
           :class="configurationViews.length > 1 ? '' : 'border-t-0 pt-0'"
         >
-          <div v-if="configurationViews.length > 1 || view.slot.description" class="mb-4">
-            <h3 v-if="configurationViews.length > 1" class="text-sm font-semibold text-slate-900">{{ view.slot.name }}</h3>
-            <p v-if="view.slot.description" class="text-sm text-slate-500">{{ view.slot.description }}</p>
-          </div>
+          <!-- application-full-mode-exit-732: the slot's manifest description is developer wording ("Team resource used
+               when…"), so it is not shown; the agent line below already says what the app uses. The slot name stays as a
+               heading only when the app has more than one slot. -->
+          <h3 v-if="configurationViews.length > 1" class="mb-4 text-sm font-semibold text-slate-900">{{ view.slot.name }}</h3>
 
           <ApplicationExecutionResourceSlotEditor
             v-if="drafts[view.slot.slotKey]"

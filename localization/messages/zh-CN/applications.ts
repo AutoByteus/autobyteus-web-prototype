@@ -255,6 +255,8 @@ const applicationMessages = {
   'applications.fullMode.menu': '更多',
   'applications.fullMode.menuAria': '{{name}} 的更多操作',
   'applications.fullMode.configure': '配置',
+  'applications.fullMode.fullScreen': '全屏',
+  'applications.fullMode.exitFullScreen': '退出全屏',
   'applications.fullMode.configureTitle': '配置 {{name}}',
   'applications.fullMode.closeConfigure': '关闭',
   'applications.fullMode.reloadPage': '重新加载页面',

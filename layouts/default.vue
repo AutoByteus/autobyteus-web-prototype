@@ -42,10 +42,10 @@
 
       <main :class="mainContentClasses">
         <slot></slot>
+        <!-- application-full-mode-exit-732: the entered application and the kept application pages live here, over the
+             routed page in the main area, beside the navigation (founder round 3); Full screen hides the navigation. -->
+        <ClientOnly><ApplicationFullModeHost /></ClientOnly>
       </main>
-
-      <!-- application-full-mode-exit-732: full mode and the kept application pages live here, above the routed page. -->
-      <ClientOnly><ApplicationFullModeHost /></ClientOnly>
     </div>
   </div>
 </template>
@@ -72,11 +72,12 @@ const leftDrawerRef = ref<HTMLElement | null>(null)
 const { responsiveWorkspaceShellState } = useResponsiveWorkspaceShell()
 provide(RESPONSIVE_WORKSPACE_SHELL_KEY, responsiveWorkspaceShellState)
 
-// application-full-mode-exit-732: an application in front (full mode) hides the AutoByteus navigation; the bar above the
-// application is the way back.
+// application-full-mode-exit-732 (founder round 3): an entered application stays beside the AutoByteus navigation; only
+// Full screen hides it, and the bar above the application is then the way back.
 const applicationRuns = useApplicationRunsStore()
 const isApplicationImmersive = computed(
-  () => appLayoutStore.hostShellPresentation === 'application_immersive' || applicationRuns.frontId !== null,
+  () => appLayoutStore.hostShellPresentation === 'application_immersive'
+    || (applicationRuns.frontId !== null && applicationRuns.fullScreen),
 )
 
 const isLeftDocked = computed(() => responsiveWorkspaceShellState.value.leftPanel.presentation === 'docked')

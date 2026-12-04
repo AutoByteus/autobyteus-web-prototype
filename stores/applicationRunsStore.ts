@@ -32,6 +32,7 @@ export interface ApplicationRun {
 }
 
 const STORAGE_KEY = 'autobyteus.prototype.runningApps'
+const FULL_SCREEN_KEY = 'autobyteus.applications.fullScreen'
 const START_MS = 1600
 const STOP_MS = 800
 
@@ -65,6 +66,15 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
   const returnTo = ref<string>('/applications')
   /** The side panel open over the application in full mode: Configure (DEC-012) or Agent activity (DEC-013). */
   const sidePanel = ref<'configure' | 'activity' | null>(null)
+  /**
+   * Founder round 3: an entered application sits in the main area beside the AutoByteus navigation; Full screen hides the
+   * navigation. The choice is remembered for the next application the user enters (a UI preference of this window).
+   */
+  const fullScreen = ref(typeof localStorage !== 'undefined' && localStorage.getItem(FULL_SCREEN_KEY) === '1')
+  const setFullScreen = (on: boolean): void => {
+    fullScreen.value = on
+    localStorage.setItem(FULL_SCREEN_KEY, on ? '1' : '0')
+  }
   /** When each application last started and stopped in this design session: its agent runs follow them. */
   const lastStartedAt = ref<Record<string, number>>(Object.fromEntries(Object.entries(persisted).map(([id, entry]) => [id, entry.startedAt])))
   const lastStoppedAt = ref<Record<string, number>>({})
@@ -200,6 +210,8 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
     frontId,
     returnTo,
     sidePanel,
+    fullScreen,
+    setFullScreen,
     agentRunsNow,
     workingCountOf,
     runningIds,

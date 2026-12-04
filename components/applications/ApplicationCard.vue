@@ -28,8 +28,9 @@
       </div>
 
       <div class="min-w-0 flex-1">
-        <div class="flex min-w-0 items-center gap-2">
-          <h3 class="truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
+        <!-- The running mark goes under the name when both do not fit, so the name is never cut short for it. -->
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 class="max-w-full truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
           <ApplicationRunningChip :application-id="application.id" />
         </div>
         <p class="mt-2 line-clamp-3 text-sm text-slate-600">{{ descriptionText }}</p>

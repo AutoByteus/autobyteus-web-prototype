@@ -9,7 +9,9 @@
     <ApplicationFullModeBar
       v-if="frontApplication"
       :application="frontApplication"
+      :full-screen="runs.fullScreen"
       @back="goBack"
+      @full-screen="runs.setFullScreen($event)"
       @configure="runs.sidePanel = 'configure'"
       @activity="runs.sidePanel = 'activity'"
       @reload="frontId && runs.reloadPage(frontId)"
@@ -178,8 +180,8 @@ watch(() => route.fullPath, (_to, from) => {
   }
 }, { immediate: true })
 
-watch(frontId, (id) => {
-  if (id) appLayoutStore.setHostShellPresentation('application_immersive')
+watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
+  if (immersive) appLayoutStore.setHostShellPresentation('application_immersive')
   else appLayoutStore.resetHostShellPresentation()
 }, { immediate: true })
 
