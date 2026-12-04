@@ -1,154 +1,70 @@
 <template>
-  <div class="space-y-4">
+  <!-- application-full-mode-exit-732 (DEC-012): only the choices a user makes. The baseline / override / effective grid,
+       the issue scope and code, and "Use manifest default ·" are gone; the fields share one two-column grid. -->
+  <div class="grid gap-x-6 gap-y-4 md:grid-cols-2">
     <div
       v-if="view.issues.length"
       data-testid="application-launch-slot-issues"
-      class="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 md:col-span-2"
     >
-      <div
-        v-for="(issue, issueIndex) in view.issues"
-        :key="`${issue.scope}:${issue.code}:${issueIndex}`"
-      >
-        <p class="font-medium">{{ issue.scope }} / {{ issue.code }}</p>
-        <p class="mt-1">{{ issue.message }}</p>
-        <ul
-          v-if="issue.staleMembers?.length"
-          data-testid="application-stale-team-members"
-          class="mt-2 space-y-2"
-        >
-          <li
-            v-for="member in issue.staleMembers"
-            :key="`${member.memberAddress}:${member.agentDefinitionId}`"
-            class="rounded-lg border border-amber-200 bg-white/70 px-3 py-2"
-          >
-            <span class="font-semibold">{{ member.memberAddress }}</span>
-            <span class="block">{{ member.displayName }} · {{ member.agentDefinitionId }}</span>
-            <span class="block text-xs">
-              {{ formatStaleMemberReason(member.reason) }}
-              <template v-if="member.currentAgentDefinitionId">
-                · {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.currentAgentDefinition') }}:
-                {{ member.currentAgentDefinitionId }}
-              </template>
-            </span>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <div
-      v-if="view.packageBaseline || selectedBaseline || view.savedOverride || view.effectiveConfiguration"
-      data-testid="application-launch-authority-summary"
-      class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 md:grid-cols-2 xl:grid-cols-4"
-    >
-      <div v-if="view.packageBaseline">
-        <p class="font-semibold uppercase tracking-wide text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.packageBaseline') }}
-        </p>
-        <p
-          v-for="leaf in view.packageBaseline.leaves"
-          :key="`baseline:${leaf.memberAddress ?? leaf.agentDefinitionId}`"
-          class="mt-2"
-        >
-          {{ leaf.memberAddress ?? leaf.displayName }} · {{ runtimeLabel(leaf.runtimeKind) }} · {{ leaf.llmModelIdentifier }}
-        </p>
-      </div>
-      <div v-if="selectedBaseline">
-        <p class="font-semibold uppercase tracking-wide text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.selectedResourceBaseline') }}
-        </p>
-        <p
-          v-for="leaf in selectedBaseline.leaves"
-          :key="`selected:${leaf.memberAddress ?? leaf.agentDefinitionId}`"
-          class="mt-2"
-        >
-          {{ leaf.memberAddress ?? leaf.displayName }} · {{ runtimeLabel(leaf.runtimeKind) }} · {{ leaf.llmModelIdentifier }}
-        </p>
-      </div>
-      <div>
-        <p class="font-semibold uppercase tracking-wide text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.savedOverride') }}
-        </p>
-        <p class="mt-2 font-medium text-slate-700">{{ view.savedOverrideState }}</p>
-        <p v-if="view.savedOverride" class="mt-1">
-          {{ describeResourceRefForView(view.savedOverride.executionResourceRef) }}
-        </p>
-        <p v-else class="mt-1">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.noSavedOverride') }}
-        </p>
-      </div>
-      <div v-if="view.effectiveConfiguration">
-        <p class="font-semibold uppercase tracking-wide text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.effectiveConfiguration') }}
-        </p>
-        <p
-          v-for="leaf in view.effectiveConfiguration.leaves"
-          :key="`effective:${leaf.memberAddress ?? leaf.agentDefinitionId}`"
-          class="mt-2"
-        >
-          {{ leaf.memberAddress ?? leaf.displayName }} · {{ runtimeLabel(leaf.runtimeKind) }} · {{ leaf.llmModelIdentifier }}
-          <span class="mt-1 block text-slate-500">
-            {{ formatProvenance(leaf.provenance.runtimeKind) }} · {{ formatProvenance(leaf.provenance.llmModelIdentifier) }}
-          </span>
-          <span class="mt-1 block text-slate-500">
-            llmConfig: {{ formatOptionalProvenance(leaf.provenance.llmConfig) }} ·
-            workspace: {{ leaf.provenance.workspaceRootPath }}
-          </span>
-        </p>
-      </div>
+      <p v-for="(issue, issueIndex) in view.issues" :key="`${issue.scope}:${issue.code}:${issueIndex}`">{{ issue.message }}</p>
     </div>
 
     <label class="block">
       <span class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.resourceLabel') }}
+        {{ $t(resourceLabelKey) }}
       </span>
-      <select
-        :value="draft.selection"
-        class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-        :disabled="disabled"
-        @change="updateSelection(($event.target as HTMLSelectElement).value)"
-      >
-        <option
-          v-if="unavailableSavedSelection"
-          :value="draft.selection"
-          disabled
+      <div class="relative">
+        <select
+          :value="displayedSelection"
+          class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+          :disabled="disabled"
+          @change="updateSelection(($event.target as HTMLSelectElement).value)"
         >
-          {{ describeResourceRefForView(unavailableSavedSelection) }} · {{ view.issues[0]?.message }}
-        </option>
-        <option
-          v-if="view.slot.defaultExecutionResourceRef"
-          :value="MANIFEST_DEFAULT_SELECTION"
-        >
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.useManifestDefault', {
-            resource: describeResourceRefForView(view.slot.defaultExecutionResourceRef),
-          }) }}
-        </option>
-        <option
-          v-if="!view.slot.required"
-          value=""
-        >
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.noResourceSelected') }}
-        </option>
-        <option
-          v-for="resource in slotResources"
-          :key="buildResourceRefKey(summaryToResourceRef(resource))"
-          :value="buildResourceRefKey(summaryToResourceRef(resource))"
-        >
-          {{ describeResourceSummaryForView(resource) }}
-        </option>
-      </select>
+          <option
+            v-if="unavailableSavedSelection"
+            :value="draft.selection"
+            disabled
+          >
+            {{ describeResourceRefForView(unavailableSavedSelection) }} · {{ view.issues[0]?.message }}
+          </option>
+          <option
+            v-if="view.slot.defaultExecutionResourceRef"
+            :value="MANIFEST_DEFAULT_SELECTION"
+          >
+            {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.useManifestDefault', {
+              resource: resourceNameForRef(view.slot.defaultExecutionResourceRef),
+            }) }}
+          </option>
+          <option
+            v-if="!view.slot.required"
+            value=""
+          >
+            {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.noResourceSelected') }}
+          </option>
+          <option
+            v-for="resource in choosableResources"
+            :key="buildResourceRefKey(summaryToResourceRef(resource))"
+            :value="buildResourceRefKey(summaryToResourceRef(resource))"
+          >
+            {{ resource.name }}
+          </option>
+        </select>
+        <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+      </div>
     </label>
 
     <p
       v-if="selectionProjectionPending"
       data-testid="application-selection-preview-pending"
-      class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"
+      class="self-end pb-2 text-sm text-slate-500"
     >
       {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
     </p>
     <p
       v-else-if="selectionProjectionError"
       data-testid="application-selection-preview-error"
-      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      class="self-end pb-2 text-sm text-red-700"
     >
       {{ selectionProjectionError }}
     </p>
@@ -180,7 +96,7 @@
 
     <p
       v-else-if="selectedResourceRef"
-      class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600"
+      class="hidden"
     >
       {{ $t('applications.components.applications.ApplicationExecutionResourceSlotEditor.noEditorForSelection') }}
     </p>
@@ -188,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { Icon } from '@iconify/vue'
 import { computed, ref, watch } from 'vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type {
@@ -241,6 +158,21 @@ const emit = defineEmits<{
 
 const { t: $t } = useLocalization()
 const slotResources = computed(() => resourcesForSlot(props.view.slot, props.availableResources))
+// application-full-mode-exit-732: each choice once. The app's default is the "(default)" entry; the same resource is not
+// listed a second time, and a saved selection equal to the default shows as the default.
+const defaultRefKey = computed(() => (props.view.slot.defaultExecutionResourceRef ? buildResourceRefKey(props.view.slot.defaultExecutionResourceRef) : null))
+const choosableResources = computed(() => slotResources.value.filter((resource) => buildResourceRefKey(summaryToResourceRef(resource)) !== defaultRefKey.value))
+const displayedSelection = computed(() => (defaultRefKey.value && props.draft.selection === defaultRefKey.value ? MANIFEST_DEFAULT_SELECTION : props.draft.selection))
+const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
+  props.availableResources.find((resource) => buildResourceRefKey(summaryToResourceRef(resource)) === buildResourceRefKey(ref))?.name
+  ?? describeResourceRefForView(ref)
+)
+const resourceLabelKey = computed(() => {
+  const kinds = new Set(slotResources.value.map((resource) => resource.kind))
+  if (kinds.size === 1 && kinds.has('AGENT_TEAM')) return 'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel'
+  if (kinds.size === 1 && kinds.has('AGENT')) return 'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel'
+  return 'applications.components.applications.ApplicationLaunchSetupPanel.resourceLabel'
+})
 const selectedResourceRef = computed(() => resolveEffectiveResourceRef(props.view, props.draft, props.availableResources))
 const agentDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT' ? props.draft.launchProfile as ApplicationAgentLaunchProfileDraft : null)
 const teamDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT_TEAM' ? props.draft.launchProfile as ApplicationTeamLaunchProfileDraft : null)

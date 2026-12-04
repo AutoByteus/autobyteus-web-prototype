@@ -1,9 +1,10 @@
 <template>
-  <div class="space-y-3">
-    <div class="flex rounded-lg bg-slate-100 p-1" role="tablist">
+  <!-- application-full-mode-exit-732: no help sentences under the folder choice. -->
+  <div class="space-y-2">
+    <div class="flex rounded-lg bg-slate-100 p-0.5" role="tablist">
       <button
         type="button"
-        class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors"
+        class="flex-1 rounded-md px-3 py-1 text-xs font-medium transition-colors"
         :class="mode === 'existing' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
         :disabled="disabled || existingOptions.length === 0"
         @click="mode = 'existing'"
@@ -12,7 +13,7 @@
       </button>
       <button
         type="button"
-        class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors"
+        class="flex-1 rounded-md px-3 py-1 text-xs font-medium transition-colors"
         :class="mode === 'custom' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
         :disabled="disabled"
         @click="mode = 'custom'"
@@ -31,9 +32,6 @@
         :empty-message="$t('applications.components.applications.ApplicationWorkspaceRootSelector.noLoadedWorkspaces')"
         @update:model-value="selectExistingPath"
       />
-      <p class="text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationWorkspaceRootSelector.loadedWorkspaceHelp') }}
-      </p>
     </div>
 
     <div v-else class="space-y-2">
@@ -56,9 +54,6 @@
           <Icon icon="heroicons:folder-open-20-solid" class="h-5 w-5" />
         </button>
       </div>
-      <p class="text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationWorkspaceRootSelector.customPathHelp') }}
-      </p>
     </div>
   </div>
 </template>

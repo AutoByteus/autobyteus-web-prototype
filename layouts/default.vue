@@ -43,6 +43,9 @@
       <main :class="mainContentClasses">
         <slot></slot>
       </main>
+
+      <!-- application-full-mode-exit-732: full mode and the kept application pages live here, above the routed page. -->
+      <ClientOnly><ApplicationFullModeHost /></ClientOnly>
     </div>
   </div>
 </template>
@@ -50,8 +53,10 @@
 <script setup lang="ts">
 import AppLeftPanel from '@/components/AppLeftPanel.vue'
 import LeftSidebarStrip from '~/components/layout/LeftSidebarStrip.vue'
+import ApplicationFullModeHost from '~/components/applications/fullMode/ApplicationFullModeHost.vue'
 import { computed, provide, ref, watch } from 'vue'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import { useRoute } from 'vue-router'
 import { useLeftPanel } from '~/composables/useLeftPanel'
 import { useAccessibleDrawer } from '~/composables/useAccessibleDrawer'
@@ -67,8 +72,11 @@ const leftDrawerRef = ref<HTMLElement | null>(null)
 const { responsiveWorkspaceShellState } = useResponsiveWorkspaceShell()
 provide(RESPONSIVE_WORKSPACE_SHELL_KEY, responsiveWorkspaceShellState)
 
+// application-full-mode-exit-732: an application in front (full mode) hides the AutoByteus navigation; the bar above the
+// application is the way back.
+const applicationRuns = useApplicationRunsStore()
 const isApplicationImmersive = computed(
-  () => appLayoutStore.hostShellPresentation === 'application_immersive',
+  () => appLayoutStore.hostShellPresentation === 'application_immersive' || applicationRuns.frontId !== null,
 )
 
 const isLeftDocked = computed(() => responsiveWorkspaceShellState.value.leftPanel.presentation === 'docked')

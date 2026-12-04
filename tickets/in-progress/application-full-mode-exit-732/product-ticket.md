@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-full-mode-exit-732` (package `application-full-mode-exit-732`, autobyteus-732, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Application full mode: leave, keep running, enter again, Stop; a simple application page
-- Status: `Baseline Needed` (waiting for `applications-baseline-refresh-732`)
+- Status: `Awaiting User Review` (design round 1, 2026-12-04)
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("lets first work on the UI design" → "product team"), 2026-12-04
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval)
 - Related IDs: REQ-001…REQ-010, AC-001…AC-008, SCN-001…SCN-007, BEH-001…BEH-010, DEC-002, DEC-003, DEC-004, DEC-012 (founder), DEC-005…DEC-011 (decided by the Solution Designer)
@@ -21,7 +21,7 @@
 - Design ticket branch: `design/application-full-mode-exit-732`
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only)
 - Pinned source revision: `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a` for the Applications surfaces (after the refresh)
-- Accepted baseline revision: pending (`applications-baseline-refresh-732`); opened from `69f0ad18`
+- Accepted baseline revision: `1b061933` on `personal` (`applications-baseline-refresh-732`, accepted and integrated); merged into this branch as `d25dd024`
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation record: dev server port 4732 (this ticket); review share via Tailscale Serve on a free port when needed
 - Ticket folder: `tickets/in-progress/application-full-mode-exit-732/`
@@ -30,9 +30,12 @@
 ## Delivery
 
 - UI/UX specification: pending
-- Runnable UI reference entry point: pending
+- Runnable UI reference entry point: `http://127.0.0.1:4732/applications` (dev server of this worktree; Tailscale was stopped on this computer, so no phone share was made)
 - Visual-reference directory: `visual-references/` (after approval)
 
 ## Outcome And Handoff
 
-- Next expected action: accept the Applications baseline refresh, merge `personal`, then design.
+- Round 1 presented to the founder: bar with "← AutoByteus" and a ⋯ menu (Configure, Reload page, Stop application); the page is kept while away (DEC-002, unproven in Electron); running rows under Applications in the navigation, a dot on the collapsed strip, Running chip and Stop/Enter on the card and page; Stop asks once (DEC-004, unproven); the application page reduced to header + Agents + Settings (DEC-012); Configure in full mode opens the same sections in a side panel.
+- Checked in the browser before review: the journey j01–j11 (enter, back, running row, re-enter with typed text kept, menu, Stop dialog, stopping, after stop), Configure (1440 and 390), the failed start (`apps_start_fails` in `autobyteus.prototype.scenario`), setup incomplete (Tide Planner), 390 px page/full mode/menu, zh-CN page and menu.
+- Open question for the Solution Designer (not the founder): do agent/setting changes saved while an application runs apply at once or at its next start?
+- Next expected action: the founder's feedback or approval.

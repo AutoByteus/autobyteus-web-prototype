@@ -1,0 +1,173 @@
+<template>
+  <!-- application-full-mode-exit-732: full mode lives at the layout level, so an application's page survives leaving
+       (DEC-002). The route decides which application is in front (`/applications/:id?view=app`). -->
+  <div
+    v-show="frontApplication"
+    data-testid="application-full-mode"
+    class="absolute inset-0 z-30 flex flex-col bg-white"
+  >
+    <ApplicationFullModeBar
+      v-if="frontApplication"
+      :application="frontApplication"
+      @back="goBack"
+      @configure="runs.configureOpen = true"
+      @reload="frontId && runs.reloadPage(frontId)"
+      @stop="frontId && runs.askStop(frontId)"
+    />
+
+    <div class="relative min-h-0 flex-1 bg-slate-50">
+      <!-- Kept pages: one per entered, running application; only the front one is shown. -->
+      <template v-for="id in runs.openPages" :key="id">
+        <div
+          v-if="runs.statusOf(id) === 'running' || runs.statusOf(id) === 'stopping'"
+          v-show="id === frontId && runs.statusOf(id) === 'running'"
+          class="absolute inset-0"
+          :data-testid="`application-kept-page-${id}`"
+        >
+          <ApplicationKeptPage :application-id="id" :generation="runs.pageGeneration[id] ?? 0" />
+        </div>
+      </template>
+
+      <div
+        v-if="frontApplication && (frontStatus === 'starting' || frontStatus === 'stopping')"
+        data-testid="application-full-mode-progress"
+        :data-status="frontStatus"
+        class="absolute inset-0 flex items-center justify-center px-6"
+      >
+        <div class="flex flex-col items-center gap-3 text-center">
+          <span class="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true"></span>
+          <p class="text-sm font-medium text-slate-700" role="status">
+            {{ frontStatus === 'starting'
+              ? t('applications.fullMode.starting', { name: frontApplication.name })
+              : t('applications.fullMode.stoppingName', { name: frontApplication.name }) }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-else-if="frontApplication && frontStatus === 'failed'"
+        data-testid="application-full-mode-failed"
+        class="absolute inset-0 flex items-center justify-center px-6"
+      >
+        <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <Icon icon="heroicons:exclamation-triangle" class="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h2 class="mt-3 text-base font-semibold text-slate-900">{{ t('applications.fullMode.failedTitle', { name: frontApplication.name }) }}</h2>
+          <p class="mt-1 text-sm text-slate-500">{{ t('applications.fullMode.failedBody') }}</p>
+          <details class="mt-3 text-left text-xs text-slate-500">
+            <summary class="cursor-pointer text-center text-slate-500 hover:text-slate-700">{{ t('applications.fullMode.failedDetails') }}</summary>
+            <p class="mt-2 break-words rounded-md bg-slate-50 px-3 py-2 font-mono">{{ frontRun?.failure }}</p>
+          </details>
+          <button
+            type="button"
+            class="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            @click="frontId && runs.retry(frontId)"
+          >
+            {{ t('applications.fullMode.tryAgain') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Configure (DEC-012): the same sections as the application page, over the page on the right. -->
+      <template v-if="frontApplication && runs.configureOpen">
+        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="runs.configureOpen = false"></div>
+        <aside
+          ref="configurePanel"
+          data-testid="application-configure-panel"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="t('applications.fullMode.configureTitle', { name: frontApplication.name })"
+          tabindex="-1"
+          class="absolute inset-y-0 right-0 z-20 flex w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl focus:outline-none"
+          @keydown.esc="runs.configureOpen = false"
+        >
+          <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5">
+            <h2 class="truncate text-sm font-semibold text-gray-900">{{ t('applications.fullMode.configureTitle', { name: frontApplication.name }) }}</h2>
+            <button
+              type="button"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              :aria-label="t('applications.fullMode.closeConfigure')"
+              @click="runs.configureOpen = false"
+            >
+              <Icon icon="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+            <ApplicationLaunchSetupPanel :application-id="frontApplication.id" presentation="panel" />
+          </div>
+        </aside>
+      </template>
+    </div>
+  </div>
+
+  <ConfirmationModal
+    :show="Boolean(stopApplication)"
+    :title="stopApplication ? t('applications.fullMode.stopTitle', { name: stopApplication.name }) : ''"
+    :pending="runs.stopPending"
+    :confirm-button-text="runs.stopPending ? t('applications.fullMode.stopping') : t('applications.fullMode.stopApplication')"
+    variant="danger"
+    layer-class="z-[60]"
+    @confirm="confirmStop"
+    @cancel="runs.cancelStop()"
+  >
+    <p class="text-sm text-gray-600">{{ stopApplication ? t('applications.fullMode.stopBody', { name: stopApplication.name }) : '' }}</p>
+  </ConfirmationModal>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { Icon } from '@iconify/vue'
+import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
+import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
+import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
+import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
+import { fullModeApplicationIdOf, returnPathFor } from '~/composables/useApplicationEntry'
+import { useLocalization } from '~/composables/useLocalization'
+import { useAppLayoutStore } from '~/stores/appLayoutStore'
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
+import { useApplicationStore } from '~/stores/applicationStore'
+
+const { t } = useLocalization()
+const route = useRoute()
+const runs = useApplicationRunsStore()
+const applicationStore = useApplicationStore()
+const appLayoutStore = useAppLayoutStore()
+const configurePanel = ref<HTMLElement | null>(null)
+
+const frontId = computed(() => runs.frontId)
+const frontApplication = computed(() => (frontId.value ? runs.applicationOf(frontId.value) : null))
+const frontRun = computed(() => (frontId.value ? runs.runs[frontId.value] ?? null : null))
+const frontStatus = computed(() => frontRun.value?.status ?? null)
+const stopApplication = computed(() => (runs.stopAskId ? runs.applicationOf(runs.stopAskId) : null))
+
+// The catalog names the running applications (navigation rows, bar), so read it once when any application runs.
+watch(() => runs.runningIds.length + (frontId.value ? 1 : 0), (count) => {
+  if (count > 0 && applicationStore.applications.length === 0) void applicationStore.fetchApplications()
+}, { immediate: true })
+
+// The route decides full mode: entering, leaving (bar button, browser Back, any navigation).
+watch(() => route.fullPath, (_to, from) => {
+  const id = fullModeApplicationIdOf(route)
+  if (id) {
+    if (runs.frontId !== id) runs.enter(id, returnPathFor(from, id))
+  } else if (runs.frontId) {
+    runs.leave()
+  }
+}, { immediate: true })
+
+watch(frontId, (id) => {
+  if (id) appLayoutStore.setHostShellPresentation('application_immersive')
+  else appLayoutStore.resetHostShellPresentation()
+}, { immediate: true })
+
+watch(() => runs.configureOpen, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
+
+const goBack = (): void => { void navigateTo(runs.returnTo) }
+
+const confirmStop = async (): Promise<void> => {
+  const stoppedId = await runs.confirmStop()
+  if (stoppedId && fullModeApplicationIdOf(route) === stoppedId) await navigateTo(runs.returnTo)
+}
+</script>

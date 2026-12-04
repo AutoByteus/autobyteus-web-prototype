@@ -16,8 +16,8 @@
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isPrimaryNavActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
         :data-nav-key="item.key"
-        :title="t(item.labelKey)"
-        :aria-label="t(item.labelKey)"
+        :title="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
+        :aria-label="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
         @click="handlePrimaryClick(item.key, $event)"
       >
         <svg
@@ -40,9 +40,16 @@
           <path d="M7 15v-1a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1" />
         </svg>
         <Icon v-else :icon="item.icon" class="h-5 w-5" />
+        <!-- application-full-mode-exit-732: a running application marks the Applications icon (REQ-005). -->
+        <span
+          v-if="item.key === 'applications' && runningNames"
+          data-test="strip-applications-running-dot"
+          class="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"
+          aria-hidden="true"
+        ></span>
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ t(item.labelKey) }}
+          {{ item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey) }}
         </div>
       </button>
 
@@ -101,6 +108,8 @@ import { computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { useProjectsTreeStore } from '~/stores/projectsTreeStore';
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore';
+import { useApplicationStore } from '~/stores/applicationStore';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
 import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
 import { useShellPrimaryNavigation, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
@@ -109,6 +118,13 @@ import type { StripBehavior, StripActivation } from '~/utils/layout/responsiveLa
 
 const { t } = useLocalization();
 const projectsTree = useProjectsTreeStore();
+// application-full-mode-exit-732: the names of the running applications, for the Applications icon's dot and tooltip.
+const applicationRuns = useApplicationRunsStore();
+const applicationCatalog = useApplicationStore();
+const runningNames = computed(() => applicationRuns.runningIds
+  .map((id) => applicationRuns.applicationOf(id)?.name)
+  .filter(Boolean)
+  .join(', '));
 const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
 const {
   primaryNavItems,

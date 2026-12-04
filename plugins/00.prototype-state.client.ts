@@ -13,7 +13,9 @@ import { defineNuxtPlugin } from '#app'
 import { installHostScenario } from '~/prototype/shared/install-host-scenario.js'
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
 import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
-import { applicationPageHtml, applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
+// application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
+import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
 import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
@@ -61,7 +63,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // stores/privateNetworkStore.ts); they run their own code.
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['application', 'applicationHost', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'privateNetwork'])
+const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'privateNetwork'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -915,7 +917,12 @@ export default defineNuxtPlugin({
     if (iframeSrc?.set && iframeSrc.get) {
       const pageFrameSrc = (value: string): string => {
         const match = /^[a-z]+:\/\/[^/]+\/rest\/application-pages\/([^/]+)\/[^/]+\/assets\/ui\/index\.html(\?.*)?$/.exec(String(value))
-        return match ? `data:text/html;charset=utf-8,${encodeURIComponent(applicationPageHtml(decodeURIComponent(match[1]), match[2] ?? ''))}` : value
+        if (!match) return value
+        // application-full-mode-exit-732: the page's job counts from the backend's start (the design's running state).
+        const applicationId = decodeURIComponent(match[1])
+        let startedAt: number | null = null
+        try { startedAt = JSON.parse(localStorage.getItem('autobyteus.prototype.runningApps') || '{}')[applicationId]?.startedAt ?? null } catch { startedAt = null }
+        return `data:text/html;charset=utf-8,${encodeURIComponent(fullModePageHtml(applicationId, match[2] ?? '', startedAt))}`
       }
       Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
         configurable: true,

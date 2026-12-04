@@ -1,0 +1,131 @@
+<template>
+  <!-- application-full-mode-exit-732 (DEC-003, REQ-001): the AutoByteus bar above the application in full mode. Always
+       visible, one line, never over the application's page. Replaces the floating host-controls icon. -->
+  <header
+    data-testid="application-full-mode-bar"
+    class="relative z-20 flex h-10 shrink-0 items-center gap-2 border-b border-gray-200 bg-white px-2"
+  >
+    <button
+      ref="backButton"
+      type="button"
+      data-testid="application-full-mode-back"
+      class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      :title="t('applications.fullMode.backTitle', { name: application.name })"
+      :aria-label="t('applications.fullMode.backAria', { name: application.name })"
+      @click="emit('back')"
+    >
+      <Icon icon="heroicons:arrow-left" class="h-4 w-4" aria-hidden="true" />
+      <img src="/autobyteus-icon.svg" alt="" class="h-4 w-4" aria-hidden="true" />
+      <span>AutoByteus</span>
+    </button>
+
+    <span class="h-5 w-px shrink-0 bg-gray-200" aria-hidden="true"></span>
+
+    <div class="flex min-w-0 flex-1 items-center gap-2 px-1">
+      <ApplicationIconTile :application="application" size="bar" />
+      <span data-testid="application-full-mode-name" class="truncate text-sm font-semibold text-gray-900">{{ application.name }}</span>
+    </div>
+
+    <div class="relative shrink-0">
+      <button
+        ref="menuButton"
+        type="button"
+        data-testid="application-full-mode-menu-button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        :class="menuOpen ? 'bg-gray-100 text-gray-800' : ''"
+        :title="t('applications.fullMode.menu')"
+        :aria-label="t('applications.fullMode.menuAria', { name: application.name })"
+        aria-haspopup="menu"
+        :aria-expanded="menuOpen"
+        @click="toggleMenu"
+      >
+        <Icon icon="heroicons:ellipsis-horizontal" class="h-5 w-5" aria-hidden="true" />
+      </button>
+
+      <div
+        v-if="menuOpen"
+        ref="menuRef"
+        role="menu"
+        data-testid="application-full-mode-menu"
+        class="absolute right-0 top-9 z-40 w-52 rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
+        @keydown.esc.stop="closeMenu(true)"
+        @keydown.down.prevent="moveFocus(1)"
+        @keydown.up.prevent="moveFocus(-1)"
+      >
+        <button type="button" role="menuitem" :class="itemClasses" @click="choose('configure')">
+          <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          {{ t('applications.fullMode.configure') }}
+        </button>
+        <button type="button" role="menuitem" :class="itemClasses" @click="choose('reload')">
+          <Icon icon="heroicons:arrow-path" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          {{ t('applications.fullMode.reloadPage') }}
+        </button>
+        <div class="my-1 h-px bg-gray-100" role="separator"></div>
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="application-full-mode-stop"
+          class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+          @click="choose('stop')"
+        >
+          <Icon icon="heroicons:stop-circle" class="h-4 w-4" aria-hidden="true" />
+          {{ t('applications.fullMode.stopApplication') }}
+        </button>
+      </div>
+    </div>
+  </header>
+</template>
+
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
+import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue'
+import { useLocalization } from '~/composables/useLocalization'
+import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
+
+defineProps<{ application: ApplicationCatalogEntry }>()
+const emit = defineEmits<{
+  (e: 'back'): void
+  (e: 'configure'): void
+  (e: 'reload'): void
+  (e: 'stop'): void
+}>()
+
+const { t } = useLocalization()
+const menuOpen = ref(false)
+const menuRef = ref<HTMLElement | null>(null)
+const menuButton = ref<HTMLButtonElement | null>(null)
+const itemClasses = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 focus:bg-gray-100 focus:outline-none'
+
+const items = (): HTMLElement[] => Array.from(menuRef.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+const moveFocus = (step: number): void => {
+  const list = items()
+  const index = list.indexOf(document.activeElement as HTMLElement)
+  list[(index + step + list.length) % list.length]?.focus()
+}
+const closeMenu = (restoreFocus = false): void => {
+  menuOpen.value = false
+  if (restoreFocus) menuButton.value?.focus()
+}
+const toggleMenu = (): void => { menuOpen.value = !menuOpen.value }
+const choose = (action: 'configure' | 'reload' | 'stop'): void => {
+  closeMenu()
+  if (action === 'configure') emit('configure')
+  else if (action === 'reload') emit('reload')
+  else emit('stop')
+}
+
+const onDocumentPointer = (event: PointerEvent): void => {
+  const target = event.target as Node
+  if (!menuRef.value?.contains(target) && !menuButton.value?.contains(target)) closeMenu()
+}
+watch(menuOpen, (open) => {
+  if (open) {
+    document.addEventListener('pointerdown', onDocumentPointer)
+    void nextTick(() => items()[0]?.focus())
+  } else {
+    document.removeEventListener('pointerdown', onDocumentPointer)
+  }
+})
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointer))
+</script>

@@ -1,13 +1,14 @@
 <template>
   <div
     :data-testid="`application-configuration-field-${field.key}`"
-    class="space-y-2"
+    class="space-y-1.5"
   >
+    <!-- application-full-mode-exit-732: the label matches the Agents fields; "Required" is a quiet word, not a badge. -->
     <div class="flex flex-wrap items-center gap-2">
-      <label :for="inputId" class="text-sm font-semibold text-slate-900">{{ field.label }}</label>
+      <label :for="inputId" class="text-sm font-medium text-slate-700">{{ field.label }}</label>
       <span
         v-if="field.required"
-        class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
+        class="text-xs text-slate-400"
       >
         {{ $t('applications.components.applications.ApplicationConfigurationSection.requiredField') }}
       </span>
@@ -20,7 +21,7 @@
         {{ secretStateLabel }}
       </span>
     </div>
-    <p v-if="field.description" class="text-sm text-slate-600">{{ field.description }}</p>
+    <p v-if="field.description" class="text-xs text-slate-500">{{ field.description }}</p>
 
     <input
       v-if="draft.kind === 'text'"
@@ -55,17 +56,19 @@
       <span>{{ $t('applications.components.applications.ApplicationConfigurationSection.enabled') }}</span>
     </label>
 
-    <select
-      v-else-if="draft.kind === 'choice' && field.kind === 'choice'"
-      :id="inputId"
-      class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
-      :value="draft.value"
-      :disabled="disabled"
-      @change="update({ kind: 'choice', value: ($event.target as HTMLSelectElement).value })"
-    >
-      <option value="">{{ $t('applications.components.applications.ApplicationConfigurationSection.noChoice') }}</option>
-      <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-    </select>
+    <div v-else-if="draft.kind === 'choice' && field.kind === 'choice'" class="relative">
+      <select
+        :id="inputId"
+        class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+        :value="draft.value"
+        :disabled="disabled"
+        @change="update({ kind: 'choice', value: ($event.target as HTMLSelectElement).value })"
+      >
+        <option value="">{{ $t('applications.components.applications.ApplicationConfigurationSection.noChoice') }}</option>
+        <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
+      </select>
+      <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+    </div>
 
     <fieldset v-else-if="draft.kind === 'multiChoice' && field.kind === 'multiChoice'" :id="inputId" class="space-y-1">
       <label v-for="option in field.options" :key="option.value" class="flex items-center gap-2 text-sm text-slate-700">
@@ -151,6 +154,7 @@
 </template>
 
 <script setup lang="ts">
+import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 import type {
   ApplicationConfigurationFieldDeclaration,
