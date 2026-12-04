@@ -42325,8 +42325,8 @@
             {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [
@@ -44632,7 +44632,7 @@
           ]
         }
       },
-      "bodyText": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nWorkspaces\nprototype-workspace\nTemp Workspace\nSettings\nApplications\n\nBrowse bundled applications and open their iframe hosts. Runtime orchestration now belongs to each application.\n\nRefresh catalog\nBS\nBrief Studio\n\nA synthetic embedded application for current-shell parity validation.\n\nOpen app →",
+      "bodyText": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nWorkspaces\nprototype-workspace\nTemp Workspace\nSettings\nApplications\n\nBrowse bundled applications and open their iframe hosts. Runtime orchestration now belongs to each application.\n\nRefresh catalog\nAN\nAtlas Notebook\n\nA synthetic notebook application for the baseline's slots-only setup.\n\nOpen app →",
       "primaryNavHeight": "380",
       "errors": []
     },
@@ -44793,8 +44793,8 @@
             {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [
@@ -44813,8 +44813,8 @@
             "sample-app": {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [
@@ -47425,7 +47425,7 @@
           ]
         }
       },
-      "bodyText": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nWorkspaces\nprototype-workspace\nTemp Workspace\nSettings\n← Back to applications\nLaunch setup\nBrief Studio\n\nA synthetic embedded application for current-shell parity validation.\n\nThe generic host now boots only the application backend and iframe. Runtime runs are created from inside the application through its own orchestration flows.\n\nEnter the app when setup is ready. Technical metadata stays hidden unless you explicitly open it.\n\nShow technical details\nLaunch setup\nSaved resource and launch defaults\n\nChoose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run.\n\nRefresh setup\nDrafting agent\nRequired\n\nDrafts the synthetic product brief.\n\nCURRENT SELECTION\n\nDocumentation Writer · Bundled · Single agent\n\nUsing manifest defaults only\n\nPACKAGE BASELINE\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\n\nSELECTED RESOURCE BASELINE\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\n\nSAVED HOST OVERRIDE\n\nABSENT\n\nNo saved override\n\nEFFECTIVE CONFIGURATION\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\nPACKAGE_AGENT_DEFAULT:agent-writer · PACKAGE_AGENT_DEFAULT:agent-writer\nllmConfig: none · workspace: APPLICATION_RUNTIME\n\nExecution resource\nUse manifest default · Documentation Writer · Bundled · Single agent\nDocumentation Writer · Bundled · Single agent\nResearch Assistant · Shared · Single agent\nDefault runtime\nUse application default runtime\nAutoByteus\nCodex App Server\nClaude Agent SDK\n\nOptional: save a preferred runtime for later launches from inside the application.\n\nDefault model\nSelect a default model\n\nOptional: save a preferred model for later application-owned launches.\n\nSave setup\nCancel draft changes\nConfirm launch setup before opening the app\n\nReview or save the host-managed resource and launch defaults below, then enter the application. This gate never starts a run by itself.\n\nEnter application",
+      "bodyText": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nWorkspaces\nprototype-workspace\nTemp Workspace\nSettings\n← Back to applications\nLaunch setup\nAtlas Notebook\n\nA synthetic notebook application for the baseline's slots-only setup.\n\nThe generic host now boots only the application backend and iframe. Runtime runs are created from inside the application through its own orchestration flows.\n\nEnter the app when setup is ready. Technical metadata stays hidden unless you explicitly open it.\n\nShow technical details\nLaunch setup\nSaved resource and launch defaults\n\nChoose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run.\n\nRefresh setup\nDrafting agent\nRequired\n\nDrafts the synthetic product brief.\n\nCURRENT SELECTION\n\nDocumentation Writer · Bundled · Single agent\n\nUsing manifest defaults only\n\nPACKAGE BASELINE\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\n\nSELECTED RESOURCE BASELINE\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\n\nSAVED HOST OVERRIDE\n\nABSENT\n\nNo saved override\n\nEFFECTIVE CONFIGURATION\n\nDocumentation Writer · autobyteus · mock/gpt-prototype\nPACKAGE_AGENT_DEFAULT:agent-writer · PACKAGE_AGENT_DEFAULT:agent-writer\nllmConfig: none · workspace: APPLICATION_RUNTIME\n\nExecution resource\nUse manifest default · Documentation Writer · Bundled · Single agent\nDocumentation Writer · Bundled · Single agent\nResearch Assistant · Shared · Single agent\nDefault runtime\nUse application default runtime\nAutoByteus\nCodex App Server\nClaude Agent SDK\n\nOptional: save a preferred runtime for later launches from inside the application.\n\nDefault model\nSelect a default model\n\nOptional: save a preferred model for later application-owned launches.\n\nSave setup\nCancel draft changes\nConfirm launch setup before opening the app\n\nReview or save the host-managed resource and launch defaults below, then enter the application. This gate never starts a run by itself.\n\nEnter application",
       "primaryNavHeight": "380",
       "errors": []
     },

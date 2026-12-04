@@ -145,7 +145,7 @@ Workspace and mobile scenarios populate real Pinia presentation objects and the 
 
 ## Representative Fixture Values
 
-`Research Assistant`, `Documentation Writer`, `Product Review Team`, `Prototype Workspace`, `Brief Studio`, `mock/gpt-prototype`, `/synthetic/prototype-workspace`, deterministic token/cost values, fixture files and fixed timestamps. These values exist only to give the runnable source and prototype identical visible content.
+`Research Assistant`, `Documentation Writer`, `Product Review Team`, `Prototype Workspace`, `Atlas Notebook`, `Tide Planner`, `Signal Desk`, `mock/gpt-prototype`, `/synthetic/prototype-workspace`, deterministic token/cost values, fixture files and fixed timestamps. These values exist only to give the runnable source and prototype identical visible content.
 
 ## Scenarios added or changed by WEB-BASELINE-REFRESH-013 (source `d74f75a`)
 

@@ -1,6 +1,128 @@
 # UI Baseline Report
 
-## Scoped refresh `extensions-nodes-baseline-refresh-516` (read this first)
+## Scoped refresh `applications-baseline-refresh-732` (read this first)
+
+**The Applications surfaces now reflect `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a`.** That covers the Applications list, an application's page with its setup and its own settings, full mode, and the primary navigation of the left panel, collapsed strip and narrow drawer on these routes, in English and zh-CN. The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only). The pin is the request's explicit constraint. `origin/personal` has since moved to `e46b225c78`, but `git diff --stat` shows that range touches no file of these surfaces. Every other surface keeps its earlier pin. One exception inside the named scope applies: the **run section** of the docked left panel (see "Run section kept at its pin" below).
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- One decision is left to the Product UI/UX Designer. In the docked left panel, the source's run section ("Workspaces ⋯" with a Runs | Workspaces | Projects menu) replaced the baseline's "Workspaces | Projects" tabs. That panel is shared with the Workspace page and every run screen, which the request keeps at their pin. Bringing it over pulls in the source's run and stream stack, about 290 differing files. So it was left at its pin and recorded as a known gap. It needs its own refresh, which also has to reconcile `workspace-tree-vs-chooser` (approved, not integrated) and `flat-run-list-648` (in progress). These are inventory items L01–L03 below.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer. Ticket: `tickets/in-progress/applications-baseline-refresh-732/product-ticket.md`.
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, and decides on the run-section refresh.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/applications-baseline-refresh-732` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-baseline-refresh-732`, dedicated to this ticket.
+- Accepted design base: `69f0ad18cdfb22ae332ce7c1b6ef3715abcb69a5`. The worktree `HEAD` is `c3fc54e3`, the ticket-opening commit on top of it.
+- Previous pin of these surfaces: desktop `d74f75a51a`.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4733`, then open `http://127.0.0.1:4733/applications` (1440×900). `package.json`, `pnpm-lock.yaml` and `nuxt.config.ts` are unchanged; the contracts package is a `file:` dependency whose content changed. Entries, applications and starting states are in `ui-reference-runbook.md`, section "applications-baseline-refresh-732".
+
+### What the source changed and what was done
+
+Copied unchanged from `0ce9abf` (47 files byte-identical; audit `evidence/applications-baseline-refresh-732/copied-files-audit.txt`):
+- Pages and host: `components/applications/{ApplicationShell,ApplicationSurface,ApplicationIframeHost,ApplicationLaunchSetupPanel}.vue`.
+- Setup: `components/applications/setup/{ApplicationAgentLaunchProfileEditor,ApplicationExecutionResourceSlotEditor,ApplicationTeamLaunchProfileEditor,ApplicationTeamMemberOverrideItem,ApplicationWorkspaceRootSelector}.vue`, plus the new `ApplicationConfigurationSection.vue` and `ApplicationConfigurationFieldInput.vue`.
+- Shared picker: `components/common/SearchableSelect.vue`. The source removed its folder icons; its only user is the workspace root selector.
+- Logic the UI runs:
+  - `composables/useApplicationConfiguration.ts` (new) and `stores/applicationStore.ts`;
+  - `utils/application/{applicationAssetUrl,applicationHostTransport,applicationLaunchDescriptor,applicationLaunchProfile,applicationSetupGate}.ts`;
+  - the new `applicationRestClient.ts` and `applicationSetupHeader.ts`;
+  - `graphql/queries/applicationQueries.ts`.
+- Catalogs: `localization/messages/{en,zh-CN}/applications.ts`.
+- `vendor/autobyteus-application-sdk-contracts/`: `src`, `package.json`, README, LICENSE and tsconfig come from the pin (new `application-configuration.ts` and `application-page.ts`). `dist` was rebuilt with tsc and equals the source checkout's build.
+- Removed: `utils/application/applicationLaunch.ts`. The source removed it and nothing imports it.
+
+What changed for the user (the source wins):
+- An application's own settings. The setup panel has a settings section with these field kinds: text (with maximum length), number (range and whole-number checks), yes/no, a single choice, a multiple choice, and secrets. A secret can be set, replaced, removed with "Keep it", or shown as not readable. The section also shows the required-field messages, Save/Cancel changes, the save failure, the load failure with Retry, Refresh, and technical details.
+- The setup header follows the application's kind:
+  - "Launch setup / Saved resource and launch defaults" for resources only;
+  - "App setup / Before you start" for settings only;
+  - "App setup / Resources and settings" for both.
+- Full mode: the page loads after the application's backend is ready ("Starting application…", then "Initializing application…"). The host controls include the panel, details, configure (with the unsaved-changes gate), reload and exit. "Page unavailable" offers Retry.
+- Slots: the team slot shows member overrides. The model pickers offer "Refresh models".
+
+### Reconciliation with accepted design changes
+
+- Left navigation (`AppLeftPanel.vue`, `LeftSidebarStrip.vue`, `useShellPrimaryNavigation.ts`): the accepted design changes to the primary navigation, strip and drawer were already shipped by the source. On the Applications routes the comparison found no difference there (L04–L15).
+- `components/AppLeftPanel.vue` is the one file of the closure intentionally kept different from the source (DIFFERS in the audit): the difference is the run section.
+- `LeftSidebarStrip.vue` and `useShellPrimaryNavigation.ts` differ from the source in two places, and neither shows on these routes:
+  - The strip names its run entry from the baseline's projects tree mode; the source uses its run-section mode store. That is part of the run section, and both show "Workspaces" here.
+  - The source also hides Integrations in the phone runtime. That runtime has no Applications entry, so this never shows on these routes; it belongs to a `/mobile` refresh.
+- No accepted design layer touches the Applications files. The Settings → Applications card (Application Packages) is out of scope and unchanged.
+
+#### Run section kept at its pin (known gap, L01–L03)
+
+- What the source shows: "Workspaces" with a ⋯ menu (Runs | Workspaces | Projects), rendered by `RunSectionPanel`.
+- What the baseline shows: the "Workspaces | Projects" tabs of its accepted state.
+- Why it was not copied:
+  - The source's run section cannot render against the baseline's run fixtures (a zod schema error).
+  - Its import closure differs in about 290 files across the run and stream stores and the Workspace page.
+  - That page keeps its pin under this request.
+  - The open designs `workspace-tree-vs-chooser` and `flat-run-list-648` change the same panel.
+- Everything else in L01–L03 matches. The rest of the panel (application entries, primary navigation, footer) is equal in text and layout.
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/applications/applicationsWorld.mjs` (new) is the one synthetic world. Both the baseline (through the `window.fetch` wrapper in `plugins/00.prototype-state.client.ts`) and the source-side observation node (`prototype/source-observation/mock-node.mjs`) answer from it.
+- It has three applications in the package `prototype-app-package`:
+  - **Atlas Notebook** (`sample-app`): resources only. A "Drafting agent" slot, and an optional "Review team" slot with the shared team "Product Review Team".
+  - **Tide Planner** (`tide-planner`): settings only. Crew name (required, 40 characters at most), reminder minutes (5–120, whole numbers), weekend planning, planning style, channels, and a service token (required, starts not set).
+  - **Signal Desk** (`signal-desk`): both. A "Drafting agent" slot, and the settings desk label (24 characters at most), API key (set) and archive key (not readable).
+- Answers are fixture state only. Saving a setting updates the in-memory world. The readiness lines are the copy the UI shows ("… is not set.", "… is required.", "… cannot be read: …"). Each answer the UI asks for comes back as fixture data:
+  - `backend/ensure-ready` answers ready;
+  - `/page` answers a page path;
+  - the page frame loads a small synthetic page as a `data:` URL. It is sandboxed and labelled "Synthetic application page", and it posts the SDK's ready message (`autobyteus.application.ui.ready`, contract version 4).
+- The stores `application` and `applicationHost` now run the source's own code in the baseline (`sourceLoadedStores`). Their requests are answered by the world.
+- Scenarios (the runbook gives the switch):
+  - `populated` (default);
+  - `empty` (no applications);
+  - `apps_settings_load_fails`;
+  - `apps_settings_save_fails` (the save is refused with "The secret vault is not available; the secret was not saved.");
+  - `apps_page_unavailable`;
+  - `apps_disabled` (no Applications entry).
+  The world lives in memory: a reload or a scenario change resets it.
+
+### Mock data origin
+
+- All names, descriptions, slots, settings and values were invented for this refresh. None was copied from a real application package.
+- The earlier fixture's application name "Brief Studio" is the name of a real package, so it was replaced by "Atlas Notebook" in `prototype/fixtures/runtime-state.json`, `source-state-snapshots.json` and `prototype-scenarios.md`. Earlier tickets' accepted evidence (`evidence/interactions/`, `evidence/WEB-BASELINE-REFRESH-002/`) still records the old name. It was left as it is because it is history, not something the baseline runs.
+- The agent "Documentation Writer", the team "Product Review Team" and the model `mock/gpt-prototype` are the baseline's existing synthetic fixtures.
+- No credentials, live services or production writes are involved. Everything resets by changing the scenario.
+- Illustrative values: every application, slot, agent, team, model and setting name and value in the inventory below. UI-controlled copy is exact.
+
+### Inventory and results
+
+Comparison conditions:
+- Source: the pin's `git archive` with the contracts package, installed outside the repo and served by `nuxt dev --port 4735` with `BACKEND_NODE_BASE_URL=http://127.0.0.1:4734 ENABLE_APPLICATIONS=true`.
+- Observation node for the source: `PROTOTYPE_MOCK_PORT=4734 PROTOTYPE_SCHEMA_PATH=<export>/generated/graphql.ts node prototype/source-observation/mock-node.mjs`.
+- Baseline: `:4733`.
+- Browser: Playwright-core driving system Chrome, headless, with a fresh context per side, UTC, reduced motion, 1440×900 unless stated, and the same scenario on both sides.
+- What was compared for each state: the region screenshot (pixel difference), the UI text with digits masked, the element signature (tags and classes of visible elements) and the route.
+- Evidence: `evidence/applications-baseline-refresh-732/<ID>.png` shows the baseline on the left and the source on the right. All rows are in `results-latest.json`.
+
+| IDs | What | Result |
+| --- | --- | --- |
+| A01–A04 | List; the page for each kind (resources, settings, both) | text, structure and route identical; pixels identical (A04: 11 px antialiasing, Δ≤19) |
+| B01–B16 | Settings journeys: required empty, number invalid or fractional, secret entry and cancel, saved, cancel changes, remove secret, Keep it, removed and saved, replace, too long, multiple choice, save fails, load fails, refresh, technical details | identical; ≤11 px antialiasing (Δ≤19) in B08–B12, B15, B16 |
+| C01–C10 | Full mode: page, panel, details, configure (both, and settings with the unsaved-changes gate), reload, exit, page unavailable, Retry, loading overlay | identical (C04: 17 px antialiasing) |
+| D01–D07 | zh-CN: list, settings, both with changes, resources, full configure, page unavailable, saved | identical (D03, D05: antialiasing) |
+| E01–E05 | 700 px: settings, list, full panel; empty list; Applications turned off | identical |
+| F01–F05 | Team slot, agent and team model pickers open (Refresh models), zh-CN team slot, full configure of resources | identical (antialiasing ≤17 px) |
+| L04–L15 | Left navigation: full mode, primary navigation docked, collapsed strip and its tooltip, redock, narrow strip and drawer (into an application), zh-CN strip and navigation, full mode with strip | identical |
+| L01–L03 | Docked left panel on the list, an application and full mode | **differs in the run section only** (known gap above); everything else matches |
+
+No side logged a page error. Quick load-and-look pass of the unchanged rest (no page errors): `/`, `/workspace`, `/agents`, `/agent-teams`, `/agent-orgs`, `/projects`, `/skills`, `/memory`, `/nodes`, `/integrations`, `/settings`, `/settings?section=application-packages` and `/mobile`.
+
+### Known gaps
+
+- The docked left panel's run section is still at its pin (L01–L03). It needs a separate refresh.
+- Settings → Applications (Application Packages) was not refreshed (out of scope). Its card still counts "Applications: 1" from its earlier fixture, while the list now has three.
+- Not simulated: the secret vault, page tokens, application backends, real application pages and the SDK beyond the ready message. The page frame is a stand-in.
+- As design work, no typecheck, lint or tests were run or added. The comparison scripts were disposable and kept outside the repository.
+
+## Scoped refresh `extensions-nodes-baseline-refresh-516`
 
 **Settings → Extensions (the Voice Input card) and the Nodes page's Manage Nodes and Phone Setup tabs now reflect `origin/personal@b768c503f9761242089cdee35e47dc2bf65ab8ea`** (selected frontend `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web`, read only; the pin is the explicit constraint of the request, verified with `git cat-file`; `origin/personal` is now `50af37b59b`, whose range from the pin touches none of these surfaces' files, checked with `git diff --stat`). Every other surface keeps its earlier pin (desktop `d74f75a51a` with the scoped exceptions below, Memory `8430d9ef12`, the phone `f7b4d68711`), including the Nodes page's Memory Sync, Docker Guide and NFS Guide tabs.
 

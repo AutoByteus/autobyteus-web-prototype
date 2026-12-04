@@ -4,10 +4,10 @@ export const ApplicationCatalogFields = gql`
   fragment ApplicationCatalogFields on Application {
     __typename
     id
+    packageId
     name
     description
     iconAssetPath
-    entryHtmlAssetPath
     executionResourceSlots {
       slotKey
       required
@@ -19,7 +19,6 @@ export const ApplicationTechnicalDetailsFields = gql`
   fragment ApplicationTechnicalDetailsFields on Application {
     __typename
     localApplicationId
-    packageId
     writable
     bundleResources {
       kind

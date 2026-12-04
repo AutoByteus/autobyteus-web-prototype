@@ -21669,8 +21669,8 @@
             {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [
@@ -22943,8 +22943,8 @@
             {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [
@@ -22963,8 +22963,8 @@
             "sample-app": {
               "__typename": "Application",
               "id": "sample-app",
-              "name": "Brief Studio",
-              "description": "A synthetic embedded application for current-shell parity validation.",
+              "name": "Atlas Notebook",
+              "description": "A synthetic notebook application for the baseline's slots-only setup.",
               "iconAssetPath": "icons/prototype-app.svg",
               "entryHtmlAssetPath": "ui/index.html",
               "executionResourceSlots": [

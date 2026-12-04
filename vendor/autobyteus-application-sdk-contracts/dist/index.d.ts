@@ -2,6 +2,7 @@ import type { ApplicationEffectiveLaunchConfiguration, ApplicationExecutionResou
 import type { ApplicationAgentEventStreamObserver, ApplicationAgentEventStreamOptions, ApplicationAgentEventStreamSubscription } from "./application-agent-communication.js";
 import type { ApplicationAgentBinding, ApplicationAgentBindingListFilter, ApplicationAgentInput, ApplicationAgentTeamBinding, ApplicationAgentTargetAddress, ApplicationExecutionProducer, ApplicationRuntimeInputContextFile } from "./application-agent-bindings.js";
 import type { ApplicationWebSocketRouteDefinition } from "./application-websockets.js";
+import type { ApplicationConfiguration } from "./application-configuration.js";
 import type { ApplicationAgentToolHandlerContext, ApplicationAgentToolResult } from "./application-agent-tools.js";
 export * from "./manifests.js";
 export * from "./execution-resources.js";
@@ -15,6 +16,8 @@ export * from "./application-websockets.js";
 export * from "./application-runtime-bootstrap.js";
 export * from "./standalone-application-bootstrap.js";
 export * from "./application-agent-tools.js";
+export * from "./application-configuration.js";
+export * from "./application-page.js";
 export declare const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION: "1";
 export declare const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION: "7";
 export declare const APPLICATION_FRONTEND_SDK_CONTRACT_VERSION: "6";
@@ -201,6 +204,7 @@ export type ApplicationHandlerContext = {
     agentExecution: ApplicationAgentExecution;
     agentResources: ApplicationAgentResources;
     publishedArtifacts: ApplicationPublishedArtifacts;
+    configuration: ApplicationConfiguration;
 };
 export type ApplicationAgentToolContext = ApplicationHandlerContext & ApplicationAgentToolHandlerContext;
 export type ApplicationAgentToolHandler = (input: Readonly<Record<string, unknown>>, context: ApplicationAgentToolContext) => Promise<ApplicationAgentToolResult> | ApplicationAgentToolResult;

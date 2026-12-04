@@ -10,6 +10,8 @@ export * from "./application-websockets.js";
 export * from "./application-runtime-bootstrap.js";
 export * from "./standalone-application-bootstrap.js";
 export * from "./application-agent-tools.js";
+export * from "./application-configuration.js";
+export * from "./application-page.js";
 export const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION = "1";
 export const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION = "7";
 export const APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "6";

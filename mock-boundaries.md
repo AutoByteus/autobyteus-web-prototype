@@ -22,7 +22,7 @@ The prototype preserves the exact observable current UI while replacing all prod
 | Token usage/cost | Exact unavailable/populated presentation required by each controlled scenario | Synthetic local summary/error state | Billing store, usage ingestion, price service |
 | Models/providers/tools/MCP | Catalogs, editors, required validation, save/delete/import feedback | Synthetic records and UI-local state mutations | Credentials, model calls, MCP processes/tools |
 | Messaging | Provider/scope/binding/verification/recovery UI | Synthetic provider/account/binding state | Gateway, messaging transport, external account |
-| Applications | Catalog/detail/setup/retry UI | Synthetic application and locally scripted response | Application server/iframe backend/orchestration |
+| Applications | Catalog, setup kinds, the application's own settings (values, secrets, save/cancel, refusals), entering full mode and its host controls, retry | Three synthetic applications and their settings in memory (`prototype/applications/applicationsWorld.mjs`, applications-baseline-refresh-732); the application's page is a synthetic sandboxed frame that sends the SDK ready signal | Application server, page tokens, secret vault, iframe backend, orchestration |
 | Packages/extensions/updates | Inventory, enable/disable/install/remove/import/update feedback | Local host/action fixtures | Download, installer, package or extension writes |
 | Media | Categories, viewer and delete confirmation | Local synthetic SVG/text metadata | Media repository/storage |
 | Icons/fonts/assets | Exact source visual assets and Monaco-backed viewers | Reused checked-in assets, local Iconify collections, and `/public/prototype-assets/monaco/vs` | Icon/font/editor CDN request |

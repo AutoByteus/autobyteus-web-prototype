@@ -1,4 +1,5 @@
 import { createTokenUsageSummary } from '../shared/token-usage-fixture.js'
+import { APPLICATIONS, APPLICATION_SCENARIOS } from '../applications/applicationsWorld.mjs'
 import { createNetworkWorld, NODE_IDS, phoneStateOf } from '../nodes/network-world.mjs'
 import { NODE_SETTINGS_MUTATIONS, agentPackageUpdate, markNotificationHandled, nodeSettingsOperation } from './node-settings-fixtures.mjs'
 import { githubOperation } from './github-integration-fixtures.mjs'
@@ -99,6 +100,8 @@ export const scenarioCatalog = Object.freeze({
   remote_states: 'Populated data where the Project Task Manager run is live with one run on another node in every state: working, idle, waiting, offline and not reachable.',
   live_runs: 'Populated data where the stored Research Assistant run and the stored Product Review Team run are live: a delegated copy is running, a copy Team has an agent in error, and the Team run is busy.',
   definition_issues: 'Populated data where some agent package definitions could not be read: card load-issue badges, list problem notices and package auto-refresh states.',
+  // applications-baseline-refresh-732: the Applications setup and page states (prototype/applications/applicationsWorld.mjs).
+  ...APPLICATION_SCENARIOS,
 })
 
 /** The node this window is bound to: the embedded node, or Docker 8001 in the external window of the Nodes scenarios. */
@@ -244,25 +247,8 @@ const tempWorkspace = {
   isTemp: true,
 }
 
-const application = {
-  __typename: 'Application',
-  id: 'sample-app',
-  localApplicationId: 'sample-app',
-  packageId: 'prototype-app-package',
-  name: 'Brief Studio',
-  description: 'A synthetic embedded application for current-shell parity validation.',
-  iconAssetPath: 'icons/prototype-app.svg',
-  entryHtmlAssetPath: 'ui/index.html',
-  writable: true,
-  executionResourceSlots: [
-    { slotKey: 'draftingAgent', required: true },
-    { slotKey: 'reviewTeam', required: false },
-  ],
-  bundleResources: [
-    { kind: 'agentDefinition', localId: 'drafting-agent', definitionId: 'agent-writer' },
-    { kind: 'agentTeamDefinition', localId: 'review-team', definitionId: 'team-product' },
-  ],
-}
+// applications-baseline-refresh-732: the synthetic applications live in prototype/applications/applicationsWorld.mjs.
+const application = APPLICATIONS[0]
 
 const run = {
   runId: 'run-research-001',
@@ -1029,7 +1015,7 @@ export function fixtureContext(state) {
   const showInternal = serverSettingsOf(state).some(setting => setting.key === SHOW_INTERNAL_AGENTS_KEY && String(setting.value).trim().toLowerCase() === 'true')
   const agents = empty ? [] : withDefinitionIssues(state, 'agents', [agent, secondAgent, dailyAssistant, ...(showInternal ? [internalAgent, modelRouterAgent] : [])])
   const teams = empty ? [] : withDefinitionIssues(state, 'teams', [team])
-  const applications = empty ? [] : [application]
+  const applications = empty ? [] : [...APPLICATIONS]
   const workspaces = empty ? [] : [workspace, tempWorkspace]
   const skills = empty ? [] : [skill]
   const tools = empty ? [] : [tool]
@@ -1476,67 +1462,6 @@ function baseOperationFixture(operationName, variables = {}, state) {
   return state.scenario === 'live_runs' ? liveRunsOverlay(operationName, variables, result) : result
 }
 
-const draftingAgentRef = { source: 'bundle', kind: 'AGENT', localId: 'drafting-agent' }
-const draftingBaseline = {
-  slotKey: 'draftingAgent',
-  executionResourceRef: draftingAgentRef,
-  resourceDefinitionId: 'agent-writer',
-  resourceKind: 'AGENT',
-  leaves: [{
-    memberAddress: null, displayName: 'Documentation Writer', agentDefinitionId: 'agent-writer',
-    runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null,
-    provenance: {
-      runtimeKind: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
-      llmModelIdentifier: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
-      llmConfig: null,
-    },
-  }],
-}
-
-/** Current `ApplicationLaunchConfigurationView` REST contract for the synthetic application. */
-export function applicationLaunchConfigurationView() {
-  return {
-    applicationId: 'sample-app',
-    slots: [{
-      slot: {
-        slotKey: 'draftingAgent', name: 'Drafting agent', description: 'Drafts the synthetic product brief.',
-        allowedExecutionResourceKinds: ['AGENT'], allowedExecutionResourceSources: ['bundle', 'shared'], required: true,
-        supportedLaunchConfig: { AGENT: { llmModelIdentifier: true, runtimeKind: true, llmConfig: true, workspaceRootPath: false } },
-        defaultExecutionResourceRef: draftingAgentRef,
-      },
-      packageBaseline: draftingBaseline,
-      selectedResourceBaseline: draftingBaseline,
-      savedOverride: null,
-      savedOverrideState: 'ABSENT',
-      effectiveConfiguration: {
-        slotKey: 'draftingAgent', executionResourceRef: draftingAgentRef, resourceDefinitionId: 'agent-writer', resourceKind: 'AGENT',
-        leaves: [{
-          memberAddress: null, displayName: 'Documentation Writer', agentDefinitionId: 'agent-writer',
-          runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, workspaceRootPath: '/synthetic/applications/sample-app',
-          provenance: {
-            runtimeKind: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
-            llmModelIdentifier: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'agent-writer' },
-            llmConfig: null, workspaceRootPath: 'APPLICATION_RUNTIME',
-          },
-        }],
-      },
-      issues: [],
-      canResetToPackageDefaults: false,
-      updatedAt: null,
-    }],
-    readiness: { status: 'RUNNABLE', issues: [] },
-  }
-}
-
-export function applicationAvailableExecutionResources() {
-  return [
-    { source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Documentation Writer', applicationId: 'sample-app' },
-    { source: 'shared', kind: 'AGENT', localId: null, definitionId: 'agent-researcher', name: 'Research Assistant', applicationId: null },
-  ]
-}
-
-export function syntheticApplicationHtml() {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#f8fafc;color:#0f172a;font:14px system-ui,sans-serif}.shell{min-height:100vh;padding:32px}.badge{color:#2563eb;font-weight:700;text-transform:uppercase;letter-spacing:.12em}.card{margin-top:20px;max-width:760px;padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:white;box-shadow:0 12px 30px #0f172a12}textarea{box-sizing:border-box;width:100%;min-height:180px;margin-top:16px;padding:12px;border:1px solid #94a3b8;border-radius:10px}button{margin-top:12px;border:0;border-radius:9px;background:#2563eb;color:white;padding:10px 16px;font-weight:650}</style></head><body><main class="shell"><div class="badge">Synthetic application fixture</div><section class="card"><h1>Brief Studio</h1><p>Draft a concise product brief using deterministic prototype resources.</p><textarea aria-label="Brief draft">Current-state baseline review</textarea><br><button type="button" onclick="this.textContent='Saved locally'">Save draft</button></section></main></body></html>`
-}
+export { applicationLaunchConfigurationView, applicationAvailableExecutionResources, applicationPageHtml } from '../applications/applicationsWorld.mjs'
 
 export const exposedFixtures = Object.freeze({ agent, secondAgent, dailyAssistant, team, org, orgExecutionTree, project, projectTasks, workspace, tempWorkspace, application, run, teamRun, createdTeamExecutionTree, provider, model, thinkingModel, tool, skill, fixedNow })

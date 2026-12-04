@@ -12,7 +12,8 @@ import heroiconsCollection from '@iconify-json/heroicons/icons.json'
 import { defineNuxtPlugin } from '#app'
 import { installHostScenario } from '~/prototype/shared/install-host-scenario.js'
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
-import { applicationAvailableExecutionResources, applicationLaunchConfigurationView, taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
+import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
+import { applicationPageHtml, applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
 import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
@@ -58,7 +59,9 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // semantic-memory-view-554 (design): `semanticMemory` reads the semantic memory view through utils/apolloClient.ts.
 // extensions-ui-516 (design): `extensions` and `privateNetwork` are the design's own scripted stores (stores/extensionsStore.ts,
 // stores/privateNetworkStore.ts); they run their own code.
-const sourceLoadedStores = new Set(['mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'privateNetwork'])
+// applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
+// source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
+const sourceLoadedStores = new Set(['application', 'applicationHost', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'privateNetwork'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -905,6 +908,22 @@ export default defineNuxtPlugin({
       if (['api.iconify.design', 'api.simplesvg.com', 'api.unisvg.com'].includes(resolved.hostname)) return null
       return networkWorldOf(state).windowRequest(resolved.href, request)
     })
+    // applications-baseline-refresh-732: an application's page lives on the bound node (`<node>/rest/application-pages/…`),
+    // which does not exist here, so a browser frame cannot load it. The frame gets the same synthetic page as a data: document instead, with the
+    // address's launch hints; like the real page it runs in the sandboxed, opaque-origin frame and announces itself.
+    const iframeSrc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src')
+    if (iframeSrc?.set && iframeSrc.get) {
+      const pageFrameSrc = (value: string): string => {
+        const match = /^[a-z]+:\/\/[^/]+\/rest\/application-pages\/([^/]+)\/[^/]+\/assets\/ui\/index\.html(\?.*)?$/.exec(String(value))
+        return match ? `data:text/html;charset=utf-8,${encodeURIComponent(applicationPageHtml(decodeURIComponent(match[1]), match[2] ?? ''))}` : value
+      }
+      Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
+        configurable: true,
+        enumerable: iframeSrc.enumerable,
+        get(this: HTMLIFrameElement) { return iframeSrc.get!.call(this) },
+        set(this: HTMLIFrameElement, value: string) { iframeSrc.set!.call(this, pageFrameSrc(value)) },
+      })
+    }
     window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
       const resolved = new URL(url, window.location.href)
@@ -928,11 +947,16 @@ export default defineNuxtPlugin({
         }
         return Promise.resolve(new Response('# Synthetic file\n\nFixture content only.', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }))
       }
-      if (/\/applications\/[^/]+\/execution-resource-configurations$/.test(resolved.pathname)) {
-        return Promise.resolve(new Response(JSON.stringify(applicationLaunchConfigurationView()), { status: 200, headers: { 'content-type': 'application/json' } }))
-      }
-      if (/\/applications\/[^/]+\/available-execution-resources$/.test(resolved.pathname)) {
-        return Promise.resolve(new Response(JSON.stringify(applicationAvailableExecutionResources()), { status: 200, headers: { 'content-type': 'application/json' } }))
+      // applications-baseline-refresh-732: an application's setup, its own settings and its page descriptor are answered
+      // from the synthetic Applications world (prototype/applications/applicationsWorld.mjs), as the observation node does.
+      if (resolved.pathname.includes('/application')) {
+        const answer = applicationsRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname,
+          typeof init?.body === 'string' ? JSON.parse(init.body) : null, currentFixtureState())
+        if (answer) {
+          return Promise.resolve(answer.html !== undefined
+            ? new Response(answer.html, { status: answer.status, headers: { 'content-type': 'text/html; charset=utf-8' } })
+            : new Response(JSON.stringify(answer.json), { status: answer.status, headers: { 'content-type': 'application/json' } }))
+        }
       }
       // Project Task context files (0a32261): draft begin/upload/remove/discard
       // return small synthetic records; nothing is uploaded or stored.

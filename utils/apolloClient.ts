@@ -61,6 +61,7 @@ const fixtureState = (): Record<string, any> => {
     localFixtureState.taskContextFiles = {}
     localFixtureState.archivedAgentGroup = false
     localFixtureState.delegatedSelections = null
+    localFixtureState.applicationsWorld = null
     localFixtureState.embedding = null
     localFixtureState.nodeSettings = null
     localFixtureState.github = null

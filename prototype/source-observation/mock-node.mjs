@@ -3,7 +3,8 @@ import http from 'node:http'
 import { URL } from 'node:url'
 import { WebSocketServer } from 'ws'
 import { liveStreamFrames } from './live-streams.mjs'
-import { applicationAvailableExecutionResources, applicationLaunchConfigurationView, baseState, networkWorldOf, operationFixture, scenarioCatalog, syntheticApplicationHtml, taskContextUpload } from './fixtures.mjs'
+import { baseState, networkWorldOf, operationFixture, scenarioCatalog, taskContextUpload } from './fixtures.mjs'
+import { applicationsRestAnswer } from '../applications/applicationsWorld.mjs'
 import { createSchemaFiller } from './schema-filler.mjs'
 import { restFixture } from './rest-fixtures.mjs'
 import { subscribeNotificationChanges } from './node-settings-fixtures.mjs'
@@ -35,6 +36,7 @@ function applyScenario(name) {
   state.network = null
   state.restState = null
   state.personalResets = null
+  state.applicationsWorld = null
 }
 
 applyScenario(process.env.PROTOTYPE_SCENARIO || 'populated')
@@ -134,6 +136,11 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith('/rest/')) requestLog.push({ at: new Date().toISOString(), method: req.method, path: url.pathname, scenario: state.scenario })
 
+  // applications-baseline-refresh-732: setup, settings, page descriptor and the application's page (applicationsWorld.mjs).
+  if (url.pathname.includes('/application')) {
+    const answer = applicationsRestAnswer(req.method, url.pathname, req.method === 'PUT' ? await readBody(req) : null, state)
+    if (answer) return answer.html !== undefined ? send(res, answer.status, answer.html, 'text/html; charset=utf-8') : send(res, answer.status, answer.json)
+  }
   if (url.pathname.startsWith('/rest/') && url.pathname !== '/rest/remote-access/status' && url.pathname !== '/rest/remote-access/pairing-exchanges') {
     const body = req.method === 'GET' ? {} : await readBody(req)
     const answer = restFixture(req.method, url.pathname.slice('/rest'.length), body, state, networkWorldOf(state))
@@ -162,9 +169,6 @@ const server = http.createServer(async (req, res) => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><rect width="640" height="640" fill="#dbeafe"/><circle cx="320" cy="250" r="110" fill="#2563eb"/><text x="320" y="430" text-anchor="middle" font-family="system-ui" font-size="42" fill="#0f172a">Prototype media</text></svg>`
     return send(res, 200, svg, 'image/svg+xml')
   }
-  if (/\/execution-resource-configurations$/.test(url.pathname)) return send(res, 200, applicationLaunchConfigurationView())
-  if (url.pathname.includes('/available-execution-resources')) return send(res, 200, applicationAvailableExecutionResources())
-  if (url.pathname.includes('/application-bundles/') && url.pathname.endsWith('/ui/index.html')) return send(res, 200, syntheticApplicationHtml(), 'text/html; charset=utf-8')
   if (url.pathname.includes('/application-bundles/') && url.pathname.endsWith('prototype-app.svg')) {
     return send(res, 200, '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="14" fill="#2563eb"/><path d="M18 20h28v24H18z" fill="white"/><path d="M23 27h18M23 33h14M23 39h10" stroke="#2563eb" stroke-width="3"/></svg>', 'image/svg+xml')
   }
