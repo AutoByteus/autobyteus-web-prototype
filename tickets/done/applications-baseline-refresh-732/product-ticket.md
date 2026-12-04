@@ -32,7 +32,9 @@
 
 ## Integration record
 
-- Integration: pending (this commit), then `personal` merged into `design/application-full-mode-exit-732`.
+- Integration: `Completed`. `design/applications-baseline-refresh-732` (`9ccb0ca6`) pushed to `origin/personal` as a fast-forward from `69f0ad18`; the canonical checkout fast-forwarded to the same revision; this record and the move to `tickets/done/` follow the same push. `/applications` opens from the default branch's normal entry.
+- Next: `personal` merged into `design/application-full-mode-exit-732`.
+- Cleanup: the review server (port 4733) stopped; worktree removed and branch deleted after this record.
 
 ## Outcome And Handoff
 
