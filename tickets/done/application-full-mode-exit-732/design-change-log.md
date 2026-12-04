@@ -12,3 +12,4 @@
 | 3 | 2026-12-04 | The entered app sits in the main area beside the navigation. Full screen is a bar button; "← AutoByteus" appears only in Full screen; the choice is remembered; the shown app's row is bold | Founder round 3 |
 | 3 | 2026-12-04 | The card's running chip wraps under a long name; the secret placeholder is shortened to "Saved. Type to change it." | Visual fixes (designer) |
 | SD-1 | 2026-12-04 | Solution Designer review, round 1: (1) the running note by Save; (2) teams get Default/Custom folder (Atlas's team slot now offers a folder, as real team slots do); (3) the app's folder in Workspaces only with "Show application runs" on, named and tiled after the app, with no × and no "+"; (4) no "+" in an app run's header, however it is opened; (5) the one status rule in the spec | Solution Designer |
+| SD-2 | 2026-12-04 | Solution Designer review, round 2: no delete on an installed app's run rows (Archive stays); VIS-024 recaptured | Solution Designer |

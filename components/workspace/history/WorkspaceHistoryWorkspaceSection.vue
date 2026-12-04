@@ -237,8 +237,11 @@
               >
                 <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
               </button>
+              <!-- application-full-mode-exit-732 (Solution Designer review, round 2): no delete on a run an installed
+                   application started (the app keeps a record of it; Agent activity lists from those records). Archive stays;
+                   after the app is removed its runs can be deleted like any other. -->
               <button
-                v-if="run.source === 'history' && !run.isActive"
+                v-if="run.source === 'history' && !run.isActive && !isInstalledApplicationRun(run.runId)"
                 type="button"
                 class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover/run-row:opacity-100 md:group-focus-within/run-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
                 :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.delete_run_permanently')"
@@ -461,7 +464,7 @@ import type {
 import type { WorkspaceHistoryWorkspaceNode } from '~/stores/runHistoryTypes';
 import { NO_WORKSPACE_HISTORY_ROOT } from '~/utils/runTreeProjection';
 import { useLocalization } from '~/composables/useLocalization';
-import { applicationOfFolder } from '~/prototype/applications/applicationAgentRuns.mjs';
+import { applicationAgentRunById, applicationOfFolder } from '~/prototype/applications/applicationAgentRuns.mjs';
 import { useAgentReconnect } from '~/composables/agentReconnect/useAgentReconnect';
 import {
   agentGroupArchiveKey,
@@ -492,6 +495,8 @@ const workspacePresentationId = computed(() => props.workspaceNode.stableKey);
 const createGroupRun = (agentDefinitionId: string) => props.projectScope
   ? props.actions.onCreateProjectRun?.(props.projectScope.projectId, { kind: 'agent', definitionId: agentDefinitionId })
   : props.actions.onCreateRun(props.workspaceNode.workspaceRootPath, agentDefinitionId);
+/** A run an application started; in this reference every application is installed. */
+const isInstalledApplicationRun = (runId: string): boolean => Boolean(applicationAgentRunById(runId));
 const owningApplication = computed(() => applicationOfFolder(props.workspaceNode.workspaceRootPath));
 const owningApplicationInitials = computed(() => (owningApplication.value?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join(''));
 const workspaceDisplayName = computed(() => props.workspaceNode.workspaceRootPath === NO_WORKSPACE_HISTORY_ROOT

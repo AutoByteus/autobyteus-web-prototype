@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-full-mode-exit-732` (package `application-full-mode-exit-732`, autobyteus-732, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Application full mode: leave, keep running, enter again, Stop; a simple application page
-- Status: `Awaiting User Review`: approved by the founder (round 3, 2026-12-04); sent to the Solution Designer for review, as the founder asked; revise until the Solution Designer approves, then integrate
+- Status: `Completed` (2026-12-04): approved by the founder and by the Solution Designer (review rounds 1 and 2); integrated into `personal`
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("lets first work on the UI design" → "product team"), 2026-12-04
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval)
 - Related IDs: REQ-001…REQ-010, AC-001…AC-008, SCN-001…SCN-007, BEH-001…BEH-010, DEC-002, DEC-003, DEC-004, DEC-012, DEC-013 (founder), DEC-005…DEC-011 (decided by the Solution Designer)
@@ -24,12 +24,12 @@
 - Accepted baseline revision: `1b061933` on `personal` (`applications-baseline-refresh-732`, accepted and integrated); merged into this branch as `d25dd024`
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation record: dev server port 4732 (this ticket); review share via Tailscale Serve on a free port when needed
-- Ticket folder: `tickets/in-progress/application-full-mode-exit-732/`
-- Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/`
+- Ticket folder: `tickets/done/application-full-mode-exit-732/`
+- Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/done/application-full-mode-exit-732/`
 
 ## Delivery
 
-- UI/UX specification: `tickets/in-progress/application-full-mode-exit-732/ui-ux-spec.md`
+- UI/UX specification: `tickets/done/application-full-mode-exit-732/ui-ux-spec.md`
 - Runbook: `ui-reference-runbook.md`; change log: `design-change-log.md`
 - Runnable UI reference entry point: `http://127.0.0.1:4732/applications` (dev server of this worktree; Tailscale was stopped on this computer, so no phone share was made)
 - Visual-reference directory: `visual-references/` (VIS-001…VIS-023, captured 2026-12-04 after the founder's approval)
@@ -50,7 +50,7 @@
 - Open question for the Solution Designer (not the founder): do agent/setting changes saved while an application runs apply at once or at its next start?
 - Founder approval (2026-12-04, after round 3): "okayyy. Yeah, you will send it to Solution Designer, ask Solution Designer to review… until Solution Designer approves."
 - Final check (2026-12-04): the journeys walked again through `/applications`: enter, leave, come back, Full screen and back, Agent activity, the run view, Stop, the Settings switch and the run list, couldn't start, setup incomplete, custom folder, 390 px, zh-CN. One fix found: the secret placeholder was clipped in the Configure panel, so it was shortened. No page errors.
-- Integration: Pending until the Solution Designer approves (the ticket branch is kept; not yet on `personal`). Cleanup: Pending (the worktree is kept for revisions; the dev server on 4732 is stopped and restarts with the runbook).
+- Integration: Completed. The ticket branch was fast-forwarded into `personal` (local and `origin`), and the approved experience was opened once from the canonical checkout (`/applications`, Enter). Cleanup: the worktree and the ticket branch were removed after integration; the dev server is stopped.
 - Solution Designer review, round 1 (2026-12-04): five changes, all applied in revision 2:
   1. The running note by Save, in Configure and on the page; nothing when the app isn't running.
   2. Teams get the Default folder; Atlas's team slot offers a folder, like Brief Studio's and Socratic Math Teacher's.
@@ -58,4 +58,4 @@
   4. No "+" on an app's run, however it is opened.
   5. The status rule is in the spec.
   Checked: VIS-009, VIS-011, VIS-013, VIS-016, VIS-024 recaptured; the switch off still lists no app folder (VIS-001, VIS-011).
-- Next expected action: the Solution Designer's review of revision 2.
+- Solution Designer review, round 2 (2026-12-04): revision 2 accepted; one change: no delete on an installed app's run rows, Archive stays. Applied in revision 3; VIS-013 and VIS-024 recaptured. The Solution Designer's approval: "Once that's in, I approve." 

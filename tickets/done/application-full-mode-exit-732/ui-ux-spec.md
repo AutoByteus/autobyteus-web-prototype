@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder; under the Solution Designer's review, as the founder instructed on 2026-12-04 ("send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves"). Revision 2 applies the Solution Designer's round-1 review (five changes; see the end of Problem And Design Rationale).
+- Status: `Approved` by the founder; under the Solution Designer's review, as the founder instructed on 2026-12-04 ("send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves"). Revisions 2 and 3 apply the Solution Designer's review rounds 1 and 2. The Solution Designer approved once the round 2 change was in (2026-12-04: "Once that's in, I approve.").
 - Request / ticket: autobyteus-732, design package `application-full-mode-exit-732`
 - Related requirements revision: SR-001 (`requirements-doc.md`) plus DEC-013, DEC-014 and the founder's design rounds below
 - Related IDs: REQ-001…REQ-013, AC-001…AC-010, DEC-001…DEC-014
@@ -18,7 +18,7 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`, branch `design/application-full-mode-exit-732`
 - Accepted baseline: `1b061933` on `personal` (Applications baseline refresh); report `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
-- Ticket folder: `tickets/in-progress/application-full-mode-exit-732/`
+- Ticket folder: `tickets/done/application-full-mode-exit-732/`
 
 ## Problem And Design Rationale
 
@@ -42,6 +42,7 @@
      - **(c) The app's own folder in Workspaces.** It is listed only with "Show application runs" on, with the app's tile and name (not "workspace"), and it holds the app's runs. It has no × (remove) and no "+" (new run). A Custom folder the user chose stays listed as his own.
      - **(d) The read-only notice holds however an app's run is opened.** The header "+" is hidden. The ⚙ stays read-only, and the run's own stop stays. After the app is removed, its runs are ordinary history.
      - **(e) One status rule** (see State Behavior).
+  8. **Solution Designer review, round 2:** an app's run rows in the run history have no delete while the app is installed, because the app keeps a record of each run it started and Agent activity lists from those records. Archive stays. After the app is removed, its runs can be deleted like any other run.
 - **Alternatives rejected** (in words only):
   - A bigger floating button: it still covers the app.
   - Full mode by default with a back button (round 1): replaced by the founder's round 3, because the navigation is a better way out than a special button.
@@ -178,7 +179,7 @@
 | UIS-003 | Entered app | `/applications/:id?view=app` (route unchanged) | Use the app | Bar and page in the main area beside the navigation | VIS-004–006, 008–010, 014, 018 |
 | UIS-004 | Entered app, Full screen | same route; the remembered preference | Use the app with full width | Bar and page over the whole window | VIS-007, 021 |
 | UIS-005 | App's run, read-only | `/workspace`, a run opened from Agent activity, the run history or a link | See an app agent's work | Normal run view; the owned-run notice replaces the composer; no "+"; ⚙ read-only; the run's own stop stays | VIS-011, VIS-024 |
-| UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | The app's folder is listed as "Signal Desk" (app tile) with its runs under their agent. With the switch off, the folder isn't listed | VIS-013 |
+| UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | The app's folder is listed as "Signal Desk" (app tile) with its runs under their agent. A run row has Archive but no delete while the app is installed. With the switch off, the folder isn't listed | VIS-013, VIS-024 |
 | UIS-007 | Applications settings card | Settings → Server Settings → Basics | Applications on/off; Show application runs | Card with a toggle and an inner row with a switch | VIS-012 |
 
 ## Interaction And State Transitions
@@ -282,6 +283,7 @@
 | Full screen preference | `localStorage` key `autobyteus.applications.fullScreen` | A per-window UI preference; local storage is fine |
 | App's agent runs | Fixed synthetic runs (live at +4 s and +9 s) | From run metadata (`applicationExecutionContext` / `applicationBinding`) |
 | Run view of an app run | Says "Offline", with no single-run stop | The run view's own live status and stop apply; the notice and no "+" hold however it is opened; after the app is removed, its runs are ordinary history |
+| Deleting an app's run | No delete on its row (every app in the reference is installed) | No delete while the app is installed; Archive allowed; after removal, delete as for any run |
 | App folder in Workspaces | Listed from the app-run history group when the switch is on | Listed by the node only with "Show application runs" on (like internal agents' folders); named after the app |
 | Changes saved while running | Note only (the reference has no effect to show) | The app reads its setup and settings live for each new work (Solution Designer, round 1 answer) |
 | Folder exists | "absolute or a known workspace" stands in | The node checks the path |
@@ -321,7 +323,7 @@ All 1440×900 unless noted. Illustrative throughout:
 | VIS-021 | Full screen + menu, narrow | 390×844 | `visual-references/VIS-021-narrow-full-screen-menu.png` | Strip hidden; back + exit full screen; menu |
 | VIS-022 | zh-CN entered + menu | 1440 | `visual-references/VIS-022-zh-entered-menu.png` | Chinese labels |
 | VIS-023 | zh-CN application page | 1440 | `visual-references/VIS-023-zh-application-page.png` | Chinese labels; 应用自带; 默认文件夹 / 自定义文件夹 |
-| VIS-024 | App's run opened from the run history | 1440 | `visual-references/VIS-024-application-run-from-history.png` | The same notice as from Agent activity; no "+" in the header; ⚙ kept |
+| VIS-024 | App's run opened from the run history | 1440 | `visual-references/VIS-024-application-run-from-history.png` | The same notice as from Agent activity; no "+" in the header; ⚙ kept; the run row offers Archive only (no delete) |
 
 ## Linked UI Reference Evidence
 
