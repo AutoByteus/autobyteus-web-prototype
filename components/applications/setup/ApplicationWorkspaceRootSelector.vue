@@ -136,8 +136,8 @@ const selectedExistingPath = computed(() => {
 })
 
 watch(
-  () => props.modelValue,
-  (value) => {
+  () => [props.modelValue, props.defaultPath] as const,
+  ([value]) => {
     customPath.value = value
     if (props.defaultPath && !value.trim()) mode.value = 'app'
     else mode.value = existingOptions.value.some((option) => option.id === value.trim()) ? 'existing' : 'custom'

@@ -311,6 +311,34 @@ export function applicationsRestAnswer(method, pathname, body, state) {
   if (match && method === 'GET') return { status: 200, html: applicationPageHtml(decodeURIComponent(match[1])) }
   match = pathname.match(/\/applications\/([^/]+)\/execution-resource-configurations$/)
   if (match && method === 'GET') return json(200, applicationLaunchConfigurationView(decodeURIComponent(match[1])))
+  // application-full-mode-exit-732 (design, Addition 2): choosing a different agent previews its launch baseline. The
+  // chosen agent's own defaults (synthetic), working in the application's folder; a team keeps the app's team baseline.
+  match = pathname.match(/\/applications\/([^/]+)\/execution-resource-configurations\/([^/]+)\/selection-preview$/)
+  if (match && method === 'POST') {
+    const applicationId = decodeURIComponent(match[1])
+    const slotKey = decodeURIComponent(match[2])
+    const ref = body?.executionResourceRef ?? null
+    const resource = applicationAvailableExecutionResources(applicationId).find((entry) => entry.definitionId === ref?.definitionId || (ref?.localId && entry.localId === ref.localId))
+    if (!ref || !resource) {
+      return json(200, { status: 'INVALID_SELECTION', applicationId, slotKey, executionResourceRef: ref, selectedResourceBaseline: null, issues: [{ code: 'RESOURCE_NOT_FOUND', message: 'This agent is not available.' }] })
+    }
+    if (resource.kind === 'AGENT_TEAM') {
+      return json(200, { status: 'RESOLVED', applicationId, slotKey, executionResourceRef: ref, selectedResourceBaseline: { ...reviewTeamBaseline, slotKey, executionResourceRef: ref }, issues: [] })
+    }
+    const source = { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: resource.definitionId }
+    return json(200, {
+      status: 'RESOLVED', applicationId, slotKey, executionResourceRef: ref,
+      selectedResourceBaseline: {
+        slotKey, executionResourceRef: ref, resourceDefinitionId: resource.definitionId, resourceKind: 'AGENT',
+        leaves: [{
+          memberAddress: null, displayName: resource.name, agentDefinitionId: resource.definitionId,
+          runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, workspaceRootPath: applicationFolderOf(applicationId),
+          provenance: { runtimeKind: source, llmModelIdentifier: source, llmConfig: null },
+        }],
+      },
+      issues: [],
+    })
+  }
   match = pathname.match(/\/applications\/([^/]+)\/available-execution-resources$/)
   if (match && method === 'GET') return json(200, applicationAvailableExecutionResources(decodeURIComponent(match[1])))
   return null

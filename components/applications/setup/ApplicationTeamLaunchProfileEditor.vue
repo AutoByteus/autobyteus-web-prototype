@@ -17,10 +17,10 @@
             <option value="">
               {{ hasMixedInheritedRuntimes
                 ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-                : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
+                : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime')) }}
             </option>
             <option
-              v-for="option in runtimeOptions"
+              v-for="option in runtimeOptions.filter((entry) => hasMixedInheritedRuntimes || entry.value !== inheritedRuntimeKind)"
               :key="option.value"
               :value="option.value"
               :disabled="!option.enabled"
@@ -119,6 +119,7 @@ import { Icon } from '@iconify/vue'
 import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
 import ApplicationTeamMemberOverrideItem from '~/components/applications/setup/ApplicationTeamMemberOverrideItem.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { useLocalization } from '~/composables/useLocalization'
 import { formatRuntimeCurrentModelDisplay, loadRuntimeCurrentModelDescriptors, type RuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
 import {
@@ -163,6 +164,11 @@ const runtimeModelCatalogs = ref<TeamLaunchProfileRuntimeModelCatalogs>({})
 const exactCurrentByRuntime = ref<Record<string, Record<string, RuntimeCurrentModelDescriptor | null>>>({})
 const catalogReadError = ref<string | null>(null)
 
+// Addition 2: the runtime the app sets for the team, by its name (no "App's default"); one runtime shared by every member.
+const inheritedRuntimeKind = computed(() => {
+  const kinds = new Set(props.inheritedProfiles.map((profile) => profile.runtimeKind?.trim() ?? '').filter(Boolean))
+  return kinds.size === 1 ? [...kinds][0] : ''
+})
 const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.runtimeKind === true)
 const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmModelIdentifier === true)
 const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmConfig === true)

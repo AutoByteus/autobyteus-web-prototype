@@ -10,49 +10,88 @@
       <p v-for="(issue, issueIndex) in view.issues" :key="`${issue.scope}:${issue.code}:${issueIndex}`">{{ issue.message }}</p>
     </div>
 
-    <label class="block">
-      <span class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t(resourceLabelKey) }}
-      </span>
-      <div class="relative">
-        <select
-          :value="displayedSelection"
-          class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-          :disabled="disabled"
-          @change="updateSelection(($event.target as HTMLSelectElement).value)"
-        >
-          <option
-            v-if="unavailableSavedSelection"
-            :value="draft.selection"
-            disabled
+    <!-- Addition 2 (founder): the app decides which agent or team a slot uses, and the page says so plainly. The one the
+         app comes with is a fixed name; a different one is chosen only on purpose ("Use a different agent…"), and only
+         where the app allows others. "Don't use" is offered in that chooser for a slot that is not required. -->
+    <div class="min-w-0 md:col-span-2" data-testid="application-slot-resource">
+      <span class="mb-1 block text-sm font-medium text-slate-700">{{ $t(resourceLabelKey) }}</span>
+
+      <div
+        v-if="!chooserOpen"
+        class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
+        :class="unavailableSavedSelection ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-slate-50'"
+      >
+        <span class="flex min-w-0 flex-1 basis-56 items-center gap-2">
+          <span
+            v-if="currentName"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[0.625rem] font-semibold text-slate-600 ring-1 ring-slate-200"
+            aria-hidden="true"
+          >{{ initialsOf(currentName) }}</span>
+          <span class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+            <span class="min-w-0 max-w-full truncate text-sm font-medium" :class="currentName ? 'text-slate-900' : 'italic text-slate-500'">
+              {{ currentName || $t('applications.components.applications.ApplicationExecutionResourceSlotEditor.notUsed') }}
+            </span>
+            <span
+              v-if="currentTag"
+              data-testid="application-slot-resource-tag"
+              class="whitespace-nowrap text-xs"
+              :class="unavailableSavedSelection ? 'text-amber-800' : usingAppResource ? 'text-slate-500' : 'text-blue-700'"
+            >{{ currentTag }}</span>
+          </span>
+        </span>
+        <span class="-mx-2 flex shrink-0 flex-wrap items-center gap-1">
+          <button
+            v-if="!usingAppResource && hasAppResource"
+            type="button"
+            data-testid="application-slot-use-app-resource"
+            :class="linkClasses"
+            :disabled="disabled"
+            @click="useAppResource"
           >
-            {{ describeResourceRefForView(unavailableSavedSelection) }} · {{ view.issues[0]?.message }}
-          </option>
-          <option
-            v-if="view.slot.defaultExecutionResourceRef"
-            :value="MANIFEST_DEFAULT_SELECTION"
+            {{ $t(useAppResourceKey) }}
+          </button>
+          <button
+            v-if="canChooseOther"
+            type="button"
+            data-testid="application-slot-choose-other"
+            :class="linkClasses"
+            :disabled="disabled"
+            @click="chooserOpen = true"
           >
-            {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.useManifestDefault', {
-              resource: resourceNameForRef(view.slot.defaultExecutionResourceRef),
-            }) }}
-          </option>
-          <option
-            v-if="!view.slot.required"
-            value=""
-          >
-            {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.noResourceSelected') }}
-          </option>
-          <option
-            v-for="resource in choosableResources"
-            :key="buildResourceRefKey(summaryToResourceRef(resource))"
-            :value="buildResourceRefKey(summaryToResourceRef(resource))"
-          >
-            {{ resource.name }}
-          </option>
-        </select>
-        <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+            {{ $t(chooseOtherKey) }}
+          </button>
+        </span>
       </div>
-    </label>
+
+      <div v-else class="flex min-w-0 items-center gap-2">
+        <div class="relative min-w-0 flex-1">
+          <select
+            ref="chooser"
+            data-testid="application-slot-chooser"
+            :value="chooserValue"
+            class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="chooseFromList(($event.target as HTMLSelectElement).value)"
+            @keydown.esc="chooserOpen = false"
+          >
+            <option value="__choose__" disabled>{{ $t(choosePlaceholderKey) }}</option>
+            <option
+              v-for="resource in choosableResources"
+              :key="buildResourceRefKey(summaryToResourceRef(resource))"
+              :value="buildResourceRefKey(summaryToResourceRef(resource))"
+            >
+              {{ resource.name }}
+            </option>
+            <option v-if="!view.slot.required" value="">
+              {{ $t('applications.components.applications.ApplicationExecutionResourceSlotEditor.dontUse') }}
+            </option>
+          </select>
+          <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        </div>
+        <button v-if="hasAppResource || displayedSelection" type="button" :class="linkClasses" @click="chooserOpen = false">
+          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.cancelChanges') }}
+        </button>
+      </div>
+    </div>
 
     <p
       v-if="selectionProjectionPending"
@@ -105,7 +144,7 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type {
   ApplicationExecutionResourceRef,
@@ -167,6 +206,47 @@ const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
   props.availableResources.find((resource) => buildResourceRefKey(summaryToResourceRef(resource)) === buildResourceRefKey(ref))?.name
   ?? describeResourceRefForView(ref)
 )
+/** Addition 2: what the slot uses now, said plainly. */
+const hasAppResource = computed(() => Boolean(defaultRefKey.value))
+const usingAppResource = computed(() => hasAppResource.value && displayedSelection.value === MANIFEST_DEFAULT_SELECTION)
+const isTeamSlot = computed(() => resourceLabelKey.value.endsWith('teamLabel'))
+const currentName = computed(() => {
+  if (usingAppResource.value && props.view.slot.defaultExecutionResourceRef) return resourceNameForRef(props.view.slot.defaultExecutionResourceRef)
+  if (unavailableSavedSelection.value) return describeResourceRefForView(unavailableSavedSelection.value)
+  const ref = selectedResourceRef.value
+  return ref ? resourceNameForRef(ref) : ''
+})
+const currentTag = computed(() => {
+  const key = 'applications.components.applications.ApplicationExecutionResourceSlotEditor'
+  if (unavailableSavedSelection.value) return $t(`${key}.notAvailable`)
+  if (!currentName.value) return ''
+  return usingAppResource.value ? $t(`${key}.comesWithApp`) : $t(`${key}.yourChoice`)
+})
+/** The chooser exists only where the app allows something other than its own (another fitting one, or not using it). */
+const canChooseOther = computed(() => choosableResources.value.length > 0 || !props.view.slot.required)
+const chooserOpen = ref(false)
+const chooser = ref<HTMLSelectElement | null>(null)
+watch(chooserOpen, (open) => { if (open) void nextTick(() => chooser.value?.focus()) })
+// A slot without an app agent/team starts with its chooser open: the user has to pick one.
+watch(() => [hasAppResource.value, displayedSelection.value] as const, ([hasApp, selection]) => {
+  if (!hasApp && !selection && props.view.slot.required) chooserOpen.value = true
+}, { immediate: true })
+const chooserValue = computed(() => (usingAppResource.value || unavailableSavedSelection.value ? '__choose__' : displayedSelection.value))
+const chooseFromList = (value: string): void => {
+  chooserOpen.value = false
+  updateSelection(value)
+}
+const useAppResource = (): void => {
+  chooserOpen.value = false
+  updateSelection(MANIFEST_DEFAULT_SELECTION)
+}
+const editorKey = 'applications.components.applications.ApplicationExecutionResourceSlotEditor'
+const useAppResourceKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useAppTeam' : 'useAppAgent'}`)
+const chooseOtherKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useDifferentTeam' : 'useDifferentAgent'}`)
+const choosePlaceholderKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'chooseTeam' : 'chooseAgent'}`)
+const linkClasses = 'rounded-md px-2 py-1 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50'
+const initialsOf = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')
+
 const resourceLabelKey = computed(() => {
   const kinds = new Set(slotResources.value.map((resource) => resource.kind))
   if (kinds.size === 1 && kinds.has('AGENT_TEAM')) return 'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel'

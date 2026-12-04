@@ -12,11 +12,12 @@
           class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           @change="updateRuntimeKind(($event.target as HTMLSelectElement).value)"
         >
+          <!-- Addition 2: the runtime the app sets, by its name (no "App's default"), and not listed twice. -->
           <option value="">
-            {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
+            {{ inheritedRuntimeName || $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
           </option>
           <option
-            v-for="option in runtimeOptions"
+            v-for="option in runtimeOptions.filter((entry) => entry.value !== inheritedProfile?.runtimeKind)"
             :key="option.value"
             :value="option.value"
             :disabled="!option.enabled"
@@ -80,6 +81,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
 import { computed, watch } from 'vue'
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -110,6 +112,7 @@ const emit = defineEmits<{
 
 const { t: $t } = useLocalization()
 
+const inheritedRuntimeName = computed(() => (props.inheritedProfile?.runtimeKind ? agentRuntimeName(props.inheritedProfile.runtimeKind) : ''))
 const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT?.runtimeKind === true)
 const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmModelIdentifier === true)
 const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmConfig === true)
