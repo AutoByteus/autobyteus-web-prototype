@@ -10,15 +10,10 @@
     >
       <div class="min-w-0 space-y-2">
         <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-          <span class="i-heroicons-adjustments-horizontal-20-solid h-4 w-4"></span>
-          <span>{{ $t('applications.components.applications.ApplicationLaunchSetupPanel.title') }}</span>
+          <span data-testid="application-launch-setup-title">{{ $t(header.titleKey) }}</span>
         </div>
-        <h2 class="text-xl font-semibold text-slate-900">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
-        </h2>
-        <p class="max-w-3xl text-sm leading-6 text-slate-600">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.description') }}
-        </p>
+        <h2 v-if="header.headingKey" data-testid="application-launch-setup-heading" class="text-xl font-semibold text-slate-900">{{ $t(header.headingKey) }}</h2>
+        <p v-if="header.descriptionKey" data-testid="application-launch-setup-description" class="max-w-3xl text-sm leading-6 text-slate-600">{{ $t(header.descriptionKey) }}</p>
       </div>
 
       <button
@@ -55,7 +50,7 @@
     </div>
 
     <div
-      v-else-if="configurationViews.length === 0"
+      v-else-if="configurationViews.length === 0 && !configuration.hasFields"
       class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600"
     >
       <p class="font-semibold text-slate-900">
@@ -189,6 +184,7 @@
           </p>
         </div>
       </article>
+      <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" />
     </div>
   </section>
 </template>
@@ -203,12 +199,15 @@ import type {
   ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSummary,
 } from '@autobyteus/application-sdk-contracts'
+import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
+import { buildApplicationSetupHeader, type ApplicationSetupKind } from '~/utils/application/applicationSetupHeader'
 import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
 import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
-import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
+import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import {
   MANIFEST_DEFAULT_SELECTION,
   buildDraftFromView,
@@ -219,10 +218,7 @@ import {
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
-import {
-  buildLaunchSetupGateState,
-  type ApplicationLaunchSetupGateState,
-} from '~/utils/application/applicationSetupGate'
+import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
 const props = withDefaults(defineProps<{
   applicationId: string
@@ -232,6 +228,7 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   (e: 'setup-state-change', value: ApplicationLaunchSetupGateState): void
+  (e: 'setup-kind-change', value: ApplicationSetupKind): void
 }>()
 
 const { t: $t } = useLocalization()
@@ -258,18 +255,9 @@ const saveErrors = ref<Record<string, string | null>>({})
 
 const restBaseUrl = computed(() => windowNodeContextStore.getBoundEndpoints().rest.replace(/\/+$/, ''))
 
-const readErrorMessage = async (response: Response): Promise<string> => {
-  const payload = await response.json().catch(() => null) as { detail?: string; message?: string } | null
-  return payload?.detail || payload?.message || `Request failed with status ${response.status}.`
-}
-
-const fetchJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
-  const response = await authorizedFetch(`${restBaseUrl.value}${path}`, init)
-  if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
-  }
-  return await response.json() as T
-}
+const fetchJson = <T>(path: string, init?: RequestInit): Promise<T> => fetchApplicationJson<T>(restBaseUrl.value, path, init)
+const configuration = useApplicationConfiguration({ applicationId: computed(() => props.applicationId.trim()), restBaseUrl })
+const header = computed(() => buildApplicationSetupHeader({ loaded: !loading.value && !loadError.value && !configuration.loading && !configuration.loadError, slotCount: configurationViews.value.length, hasSettings: configuration.hasFields }))
 
 const {
   stateBySlot: selectionPreviewBySlot,
@@ -304,6 +292,7 @@ const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSet
   slotReadinessByKey: slotReadinessByKey.value,
   savingSlotKeys: savingSlotKeys.value,
   saveErrors: saveErrors.value,
+  configuration: configuration.gateInput,
   t: $t,
 }))
 
@@ -321,6 +310,7 @@ const loadSetup = async (): Promise<void> => {
 
   loading.value = true
   loadError.value = null
+  void configuration.load()
   clearSelectionPreviews()
   resetTransientMessages()
 
@@ -520,13 +510,9 @@ const formatUpdatedAtForView = (updatedAt: string | null): string => (
   formatUpdatedAt(updatedAt, $t)
 )
 
-watch(
-  () => props.applicationId,
-  () => {
-    void loadSetup()
-  },
-  { immediate: true },
-)
+watch(() => props.applicationId, () => { void loadSetup() }, { immediate: true })
+// The setup kind is decided here only; the shell takes its card pill and entry gate texts from it (DEC-009).
+watch(() => header.value.kind, (kind) => emit('setup-kind-change', kind), { immediate: true })
 
 watch(
   gateState,

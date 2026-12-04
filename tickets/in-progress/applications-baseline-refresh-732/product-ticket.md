@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-baseline-refresh-732` (baseline ticket for the design ticket `application-full-mode-exit-732`, package `application-full-mode-exit-732`, autobyteus-732)
 - Title: Scoped baseline refresh of the Applications surfaces and the left navigation
-- Status: `Baseline Needed`
+- Status: `Completed` (baseline accepted by the Product UI/UX Designer, 2026-12-04; integration below)
 - Mode: baseline refresh (Bootstrapper), scoped, requested by the Product UI/UX Designer
 - Why (git check, 2026-12-04): the Applications surfaces of the design repository reflect `d74f75a51a` (WEB-BASELINE-REFRESH-013, load-and-look MTX-017/018). Between `d74f75a51a` and `origin/personal@0ce9abfd1c` the source changed the UI files of the surfaces the design ticket will change. Compared file by file (design repo vs `git show 0ce9abfd1c:autobyteus-web/<file>`):
   - differ: `components/applications/{ApplicationIframeHost,ApplicationLaunchSetupPanel,ApplicationShell,ApplicationSurface}.vue`, `components/applications/setup/{ApplicationAgentLaunchProfileEditor,ApplicationExecutionResourceSlotEditor,ApplicationTeamLaunchProfileEditor,ApplicationTeamMemberOverrideItem,ApplicationWorkspaceRootSelector}.vue`, `components/AppLeftPanel.vue`, `components/layout/LeftSidebarStrip.vue`, `composables/useShellPrimaryNavigation.ts`, `stores/applicationStore.ts`, the `applications.ts` catalogs (en, zh-CN);
@@ -24,7 +24,16 @@
 - Runtime isolation: the Bootstrapper's own choice, recorded in its report (port 4733 suggested; the design ticket uses 4732)
 - After acceptance: commit, integrate into `personal`, then merge `personal` into `design/application-full-mode-exit-732`.
 
+## Bootstrapper result and acceptance (2026-12-04)
+
+- Result: `Completed`, scoped Refresh of the Applications list, an application's page (every setup kind, the application's own settings), full mode, and the left navigation on these routes; source `origin/personal@0ce9abfd1c` (`origin/personal` later `e46b225c78`, no file of these surfaces in that range). Report: `ui-baseline-report.md` first section; runbook section `applications-baseline-refresh-732`; evidence `evidence/applications-baseline-refresh-732/` (62 states, 59 identical in text, structure and route; pixels within antialiasing).
+- Accepted. Checked: the copied UI files are byte-identical to `0ce9abfd1c` (my own re-run of `cmp` against `git show 0ce9abfd1c:` for the 32 `autobyteus-web` files of the audit: all identical); the data boundary (`prototype/applications/applicationsWorld.mjs`: invented applications Atlas Notebook, Tide Planner, Signal Desk, invented agents, settings and values; the earlier fixture name "Brief Studio", a real package name, was replaced; no Lead Radar / Proofline content); the running baseline on :4733 (Applications list, Signal Desk's setup page with the setup grid, full mode with the synthetic page and the round host-controls icon) beside the reproduction screenshots of the source.
+- Recorded gap, accepted (not in this design's scope): the docked left panel's run section (L01–L03) stays at its earlier pin (`WorkspaceAgentRunsTreePanel` with "Workspaces | Projects"; the source has `RunSectionPanel` with "Workspaces ⋯"). That panel is shared with every run screen, and the open designs `workspace-tree-vs-chooser` and `flat-run-list-648` change it. The design ticket adds its running row to the primary navigation (identical to the source), so no separate run-section refresh is requested now. Also outside scope: the phone runtime hides Integrations (`useShellPrimaryNavigation.ts`), Settings → Applications.
+
+## Integration record
+
+- Integration: pending (this commit), then `personal` merged into `design/application-full-mode-exit-732`.
+
 ## Outcome And Handoff
 
-- Next expected action: the Bootstrapper returns `Completed` or `Blocked`; the Product UI/UX Designer reviews and accepts.
-- Handoff outcome: `Baseline Needed` -> `/ui_baseline_bootstrapper`
+- Handoff outcome of the request: `Baseline Needed` -> `/ui_baseline_bootstrapper` (sent 2026-12-04); returned `Completed`, accepted.

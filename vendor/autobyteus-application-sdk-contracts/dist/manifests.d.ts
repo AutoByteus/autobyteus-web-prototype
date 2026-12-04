@@ -1,5 +1,6 @@
 import type { ApplicationExecutionResourceKind, ApplicationExecutionResourceSource, ApplicationExecutionResourceRef } from "./execution-resources.js";
 import type { ApplicationAgentToolDeclaration } from "./application-agent-tools.js";
+import type { ApplicationConfigurationFieldDeclaration } from "./application-configuration.js";
 export declare const APPLICATION_MANIFEST_VERSION: "5";
 export type ApplicationSupportedAgentLaunchConfigDeclaration = {
     llmModelIdentifier?: boolean | null;
@@ -48,5 +49,6 @@ export type ApplicationManifest = {
     };
     executionResourceSlots?: ApplicationExecutionResourceSlotDeclaration[] | null;
     agentTools?: readonly ApplicationAgentToolDeclaration[] | null;
+    configurationFields?: readonly ApplicationConfigurationFieldDeclaration[] | null;
 };
 //# sourceMappingURL=manifests.d.ts.map
