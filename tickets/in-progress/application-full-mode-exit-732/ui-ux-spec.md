@@ -2,14 +2,14 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder; under the Solution Designer's review, as the founder instructed on 2026-12-04 ("send it to Solution Designer, ask Solution Designer to review … until Solution Designer approves"). Revisions 2 and 3 apply the Solution Designer's review rounds 1 and 2. The Solution Designer approved once the round 2 change was in (2026-12-04: "Once that's in, I approve.").
+- Status: `Approved` by the founder, including round 4 (2026-12-05); awaiting the Solution Designer's consistency check of round 4. Revisions 2 and 3 applied the Solution Designer's review rounds 1 and 2, which were approved on 2026-12-04 and integrated at `44dc73f0`. The ticket was reopened on 2026-12-05 for round 4.
 - Request / ticket: autobyteus-732, design package `application-full-mode-exit-732`
 - Related requirements revision: SR-001 (`requirements-doc.md`) plus DEC-013, DEC-014 and the founder's design rounds below
 - Related IDs: REQ-001…REQ-013, AC-001…AC-010, DEC-001…DEC-014
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:4732/applications` (start it with `ui-reference-runbook.md`)
-- Explicit user confirmation: the founder, 2026-12-04, after round 3: "okayyy. Yeah, you will send it to Solution Designer, ask Solution Designer to review."
-- Final check date: 2026-12-04
+- Explicit user confirmation: the founder, 2026-12-04, after round 3: "okayyy. Yeah, you will send it to Solution Designer, ask Solution Designer to review." Round 4, 2026-12-05: "this seems much cleaner now. ask solution designer to validate the consistencies. if everythign works, then its one approval."
+- Final check date: 2026-12-05
 
 ## Repository And Baseline Provenance
 
@@ -18,13 +18,13 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`, branch `design/application-full-mode-exit-732`
 - Accepted baseline: `1b061933` on `personal` (Applications baseline refresh); report `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
-- Ticket folder: `tickets/done/application-full-mode-exit-732/`
+- Ticket folder: `tickets/in-progress/application-full-mode-exit-732/` (moves to `tickets/done/` at integration)
 
 ## Problem And Design Rationale
 
 - **The problem.** Today an entered application covers all of AutoByteus. The only way out is a small floating icon over the app's own header. Leaving looks like it might stop the app. There is no visible Stop. The application page is full of developer wording.
 - **Key decisions:**
-  1. **The app opens beside the AutoByteus navigation; Full screen is optional** (founder, round 3). The left panel stays usable, so leaving is ordinary navigation and coming back is one click on the app's row. Full screen hides the navigation. The bar then leads back ("← AutoByteus") and exits full screen. The choice is remembered.
+  1. **The app opens beside the AutoByteus navigation; Full screen is optional** (founder, round 3). The left panel stays usable, so leaving is ordinary navigation and coming back is one click on the app's row. **Round 4 (founder):** Enter always opens the app beside the navigation. Full screen shows the app alone: no bar, the app fills the window, and AutoByteus is one floating button in the top-right corner. This is the product's earlier host-controls button, in the same look and place. Full screen lasts for that visit only.
   2. **One slim AutoByteus bar above the app**, never over it (DEC-003). It shows the app's name, "N agents working", Full screen and a ⋯ menu: Agent activity, Configure, Reload page, Stop application.
   3. **Running is visible everywhere** (DEC-006):
      - a row under Applications in the navigation (bold while shown);
@@ -80,9 +80,9 @@
 
 | ID | UI/UX Obligation | Covered |
 | --- | --- | --- |
-| REQ-001 / AC-001 | A slim bar always above the app, never over it: name, working count, Full screen, ⋯ menu (Agent activity, Configure, Reload page, Stop application). **Changed by the founder (round 3):** the bar has "← AutoByteus" only in Full screen. Beside the navigation, the navigation is the way out. There is no "Running" word in the bar; the green count and the navigation row carry it. | UXJ-001, UXJ-002; VIS-005…007, VIS-018, VIS-021 |
-| REQ-002 / AC-002 | Leaving by any navigation, the browser's Back, or "← AutoByteus" keeps the app running. | UXJ-001, UXJ-002 |
-| REQ-003 | "← AutoByteus" (Full screen) returns to the screen used before entering, or to Applications. | UXJ-002 |
+| REQ-001 / AC-001 | A slim bar always above the app, never over it: name, working count, Full screen, ⋯ menu (Agent activity, Configure, Reload page, Stop application). **Changed by the founder (rounds 3 and 4):** the bar exists only beside the navigation, and the navigation is the way out. In Full screen there is no bar: one floating button opens a menu with Exit full screen, Back to AutoByteus and the same actions. The floating button covers the app's top-right corner, which is the founder's accepted trade-off. There is no "Running" word in the bar; the green count and the navigation row carry it. | UXJ-001, UXJ-002; VIS-005…007, VIS-018, VIS-021 |
+| REQ-002 / AC-002 | Leaving by any navigation, the browser's Back, or "Back to AutoByteus" (Full screen menu) keeps the app running. | UXJ-001, UXJ-002 |
+| REQ-003 | "Back to AutoByteus" (Full screen menu) returns to the screen used before entering, or to Applications. | UXJ-002 |
 | REQ-004 | The page is kept while away and shown as left on return. | UXJ-001 |
 | REQ-005 / AC-003 | A running row under Applications, a dot on the collapsed strip, and "Running · N agents working" with Stop and Enter on the card and the page. | VIS-001, VIS-003, VIS-019 |
 | REQ-006 / AC-004 | The running row or Enter goes straight in, with no setup page. | UXJ-001 |
@@ -98,13 +98,25 @@
 - **Preserved:** the AutoByteus shell (left panel, strip, slate/gray palette, `blue-600` primary buttons, white cards with `slate-200` borders and `rounded-xl` corners), the run view, the Settings cards and `ConfirmationModal`.
 - **Layout:** the entered app fills the main area (the `<main>` region right of the left panel). The bar is a 40 px row (`h-10`, white, bottom border `gray-200`, `px-2`). The app's page fills the rest, on `slate-50` while loading.
   - Beside the navigation, the left panel keeps its width and drag handle.
-  - In Full screen, the left panel, its drag handle and the strip are hidden, and the app area spans the window.
-- **Bar contents, in order:**
-  1. Full screen only: "← [AutoByteus icon] AutoByteus" (`text-sm font-medium gray-700`, hover `gray-100`), then a 1×20 px `gray-200` divider.
-  2. The app tile (`size="bar"`) and name (`text-sm font-semibold gray-900`, truncates).
-  3. "● N agents working" (`text-xs font-medium emerald-700`, a pulsing 6 px `emerald-500` dot; under `sm`, the dot and number only).
-  4. The Full screen button: 32×32, icon `heroicons:arrows-pointing-out` (18 px, `gray-500`). In Full screen the icon is `arrows-pointing-in` and the button is `aria-pressed`.
-  5. ⋯ (32×32).
+  - In Full screen, the left panel, its drag handle, the strip and the bar are hidden, and the app's page spans the window.
+- **Bar contents (beside the navigation only), in order:**
+  1. The app tile (`size="bar"`) and name (`text-sm font-semibold gray-900`, truncates).
+  2. "● N agents working" (`text-xs font-medium emerald-700`, a pulsing 6 px `emerald-500` dot; under `sm`, the dot and number only).
+  3. The Full screen button: 32×32, icon `heroicons:arrows-pointing-out` (18 px, `gray-500`).
+  4. ⋯ (32×32).
+- **Full screen floating button** (the product's earlier host-controls button):
+  - 48×48, white, `rounded-2xl`, `slate-200` border, `shadow-md`, with the sliders icon (20 px, `slate-700`).
+  - Placed `right-5 top-5` (`md:right-6 md:top-6`) over the app's page.
+  - An 8 px `emerald-500` dot with a white ring sits at its top-right while agents work.
+- **Full screen menu:**
+  - 256 px wide, `rounded-xl`, shadow, 56 px below the button's top, right-aligned.
+  - Contents in order:
+    1. the app tile and name;
+    2. "● N agents working" (opens Agent activity); when none work, "Agent activity" moves to the action group below;
+    3. a divider, then Exit full screen (`arrows-pointing-in`) and Back to AutoByteus (`arrow-left`);
+    4. a divider, then Configure and Reload page;
+    5. a divider, then Stop application (`red-600`).
+  - The button hides while a side panel is open.
 - **Menu:** 208 px wide, `rounded-lg`, shadow. Items have icons in `gray-400`. "Stop application" is `red-600`, after a divider.
 - **Side panels** (Agent activity, Configure): from the right, `max-w-xl`, over a `slate-900/20` scrim on the app area only (the navigation stays clear). A 48 px header holds the title and ×.
 - **Running row in the navigation:** an 8 px `emerald-500` dot and the name, at `0.8125rem`. It is `font-semibold gray-900` with `aria-current="page"` while the app is shown.
@@ -120,7 +132,8 @@
 
 | Component | Purpose | Variants And States | UI Reference Location |
 | --- | --- | --- | --- |
-| Application bar | Way out, status and actions above an entered app | beside navigation / Full screen; with or without working count; narrow | `components/applications/fullMode/ApplicationFullModeBar.vue` |
+| Application bar | Status and actions above an entered app, beside the navigation | with or without working count; narrow | `components/applications/fullMode/ApplicationFullModeBar.vue` |
+| Full screen control | The only AutoByteus element in Full screen | closed (with or without the working dot); menu open | `components/applications/fullMode/ApplicationFullScreenControl.vue` |
 | Entered-app host | Kept pages, starting, couldn't start, side panels, Stop dialog | starting, running, stopping, failed; side panel configure / activity | `components/applications/fullMode/ApplicationFullModeHost.vue`, mounted in `<main>` of `layouts/default.vue` |
 | Running rows | Running apps under Applications | normal, shown (bold) | `components/applications/RunningApplicationRows.vue`, `components/layout/LeftSidebarStrip.vue` |
 | Running chip | "Running · N agents working" | 0 / 1 / N working | `components/applications/ApplicationRunningChip.vue` |
@@ -140,7 +153,7 @@
 | Journey ID | Starting State | Goal | Completion State | IDs |
 | --- | --- | --- | --- | --- |
 | UXJ-001 | Applications, app not running | Enter, leave to other work, come back | The app is shown as left; it kept running | REQ-001…006 |
-| UXJ-002 | App entered | Use Full screen and leave from it | Back on the earlier screen; the app is running; Full screen is remembered | REQ-001…003 |
+| UXJ-002 | App entered | Use Full screen and leave from it | Back beside the navigation, or on the earlier screen; the app is running | REQ-001…003 |
 | UXJ-003 | App running with agents | See what its agents do | An app's run is open read-only in the run view | REQ-011, DEC-013 |
 | UXJ-004 | App running | Stop it | Not running anywhere; its working agents stopped | REQ-007 |
 | UXJ-005 | Application page | Set up agents, folder and settings | Saved; Enter becomes available | REQ-009, REQ-012 |
@@ -154,8 +167,9 @@
   4. Click any navigation item, for example Agent Teams. That screen shows; the app keeps running; the row stays, now normal weight.
   5. Click the row (or Enter on the card or page). The app shows at once, its page as left (typed text kept), with no starting state.
 - **UXJ-002: Full screen.**
-  1. Click the Full screen button (VIS-005 → VIS-007). The navigation hides and the bar gains "← AutoByteus" on the left; the button shows "Exit full screen".
-  2. Either "Exit full screen" returns to beside the navigation, or "← AutoByteus" returns to the screen used before entering (Applications when none).
+  1. Click the Full screen button on the bar (VIS-005 → VIS-007). The navigation and the bar hide; the app fills the window, and only the floating button remains in the top-right corner.
+  2. Click the floating button to open its menu (VIS-025). "Exit full screen" returns to beside the navigation. "Back to AutoByteus" returns to the screen used before entering (Applications when none). Agent activity, Configure, Reload page and Stop work as from the bar.
+  3. Full screen is not remembered. Enter, or the running row, always opens the app beside the navigation.
   3. Either way the app keeps running. The next app entered opens in the mode last chosen.
 - **UXJ-003: Agent activity.**
   1. Click "● N agents working" in the bar, or ⋯ → Agent activity. A side panel opens, titled "Signal Desk: agent activity". It shows the intro "The agents Signal Desk started. They aren't in your run list. Open one to see its work." and rows of agent, status, time and what it was asked (VIS-008).
@@ -177,7 +191,7 @@
 | UIS-001 | Applications | `/applications` | Find an app; Enter or Stop a running one | Card grid; a running card has an emerald border, the chip, and Stop + Enter | VIS-001 |
 | UIS-002 | Application page | `/applications/:id` | Enter; set up | Back link; header card; Agent activity (when there are runs); Agents; Settings | VIS-002, 003, 015–017, 020, 023 |
 | UIS-003 | Entered app | `/applications/:id?view=app` (route unchanged) | Use the app | Bar and page in the main area beside the navigation | VIS-004–006, 008–010, 014, 018 |
-| UIS-004 | Entered app, Full screen | same route; the remembered preference | Use the app with full width | Bar and page over the whole window | VIS-007, 021 |
+| UIS-004 | Entered app, Full screen | same route; for this visit only | Use the app with the whole window | The app's page over the whole window; one floating button top-right with its menu | VIS-007, 021, 025 |
 | UIS-005 | App's run, read-only | `/workspace`, a run opened from Agent activity, the run history or a link | See an app agent's work | Normal run view; the owned-run notice replaces the composer; no "+"; ⚙ read-only; the run's own stop stays | VIS-011, VIS-024 |
 | UIS-006 | Run history with app runs | Left panel → Workspaces, with "Show application runs" on | Debugging | The app's folder is listed as "Signal Desk" (app tile) with its runs under their agent. A run row has Archive but no delete while the app is installed. With the switch off, the folder isn't listed | VIS-013, VIS-024 |
 | UIS-007 | Applications settings card | Settings → Server Settings → Basics | Applications on/off; Show application runs | Card with a toggle and an inner row with a switch | VIS-012 |
@@ -187,10 +201,10 @@
 | ID | From | Trigger | Feedback | Result | Side Effect |
 | --- | --- | --- | --- | --- | --- |
 | TR-001 | App page, not running | Enter | Bar + "Starting {{name}}…" | Running, page shown | Backend starts; running row appears |
-| TR-002 | Entered | Any navigation, Back, or "← AutoByteus" | Other screen | App running, page kept | None |
+| TR-002 | Entered | Any navigation, Back, or "Back to AutoByteus" (Full screen menu) | Other screen | App running, page kept | Full screen ends |
 | TR-003 | Elsewhere | Running row, card Enter, or page Enter | App shown at once | Entered, as left | None |
-| TR-004 | Entered | Full screen button | Navigation hides; "← AutoByteus" appears | Full screen | Preference saved |
-| TR-005 | Full screen | Exit full screen | Navigation returns | Beside navigation | Preference saved |
+| TR-004 | Entered | Full screen button (bar) | Navigation and bar hide; floating button appears | Full screen | None (not remembered) |
+| TR-005 | Full screen | Floating button → Exit full screen | Navigation and bar return | Beside navigation | None |
 | TR-006 | Entered | "N agents working" or ⋯ → Agent activity | Side panel | Activity open | None |
 | TR-007 | Activity row | Click | Run view | Read-only run | App keeps running |
 | TR-008 | Entered | ⋯ → Configure; change a field | Side panel; Save + Cancel with the running note | Saved | Applies to the app's new work; agents working now keep their settings |
@@ -253,13 +267,14 @@
 | --- | --- | --- |
 | Desktop ≥ `md`, beside navigation | Left panel docked; the app in the main area | The navigation is the way out |
 | Narrow (390 px) | The left strip of icons stays; the app gets the rest; the bar shows the name (truncated), "● N", Full screen and ⋯ (VIS-018) | The strip's Applications icon opens the drawer with the running row (VIS-019) |
-| Full screen, any width | The strip hides too (VIS-021) | "← AutoByteus" and Exit full screen |
+| Full screen, any width | The strip and bar hide; the floating button stays top-right (VIS-021) | The floating button's menu: Exit full screen, Back to AutoByteus |
 | Phone app | N/A (no Applications, DEC-010) | — |
 | Desktop browser vs desktop app | Same, except Browse appears only in the desktop app | — |
 
 ## Accessibility And Keyboard Behavior
 
-- The Full screen button is a `button` with an `aria-label` and title ("Full screen" / "Exit full screen") and `aria-pressed`.
+- The bar's Full screen button is a `button` with an `aria-label` and title ("Full screen").
+- The floating button has the label "AutoByteus controls for {{name}}", `aria-haspopup="menu"` and `aria-expanded`. Its menu works like the bar's: focus moves to the first item, arrow keys move between items, and Esc closes the menu and returns focus to the button.
 - The running row has `aria-current="page"` while shown.
 - The menu has `role="menu"`; arrow keys move between items, Esc closes and returns focus to ⋯, and the first item gets focus on open.
 - Side panels are `role="dialog"` with `aria-modal`. Focus moves into the panel, and Esc or × closes it.
@@ -280,7 +295,7 @@
 | Running status | `localStorage` stands in for the node | From the node (DEC-008); every window agrees |
 | Page kept alive while away | A hidden mounted iframe | **Unproven in Electron** (REQ-004): must be checked |
 | Stop ends the app and its runs, and it stays stopped | Timer and state | **Unproven** (new node work, REQ-007) |
-| Full screen preference | `localStorage` key `autobyteus.applications.fullScreen` | A per-window UI preference; local storage is fine |
+| Full screen | Per visit, in memory | Per visit; ends on leaving; never remembered |
 | App's agent runs | Fixed synthetic runs (live at +4 s and +9 s) | From run metadata (`applicationExecutionContext` / `applicationBinding`) |
 | Run view of an app run | Says "Offline", with no single-run stop | The run view's own live status and stop apply; the notice and no "+" hold however it is opened; after the app is removed, its runs are ordinary history |
 | Deleting an app's run | No delete on its row (every app in the reference is installed) | No delete while the app is installed; Archive allowed; after removal, delete as for any run |
@@ -306,7 +321,7 @@ All 1440×900 unless noted. Illustrative throughout:
 | VIS-004 | Starting | 1440 | `visual-references/VIS-004-starting.png` | Bar beside navigation; no count yet; spinner and text |
 | VIS-005 | Entered beside navigation | 1440 | `visual-references/VIS-005-entered-beside-navigation.png` | Bold running row; bar: name, count, Full screen, ⋯; no back button |
 | VIS-006 | Bar menu | 1440 | `visual-references/VIS-006-bar-menu.png` | Item order; divider; red Stop |
-| VIS-007 | Full screen | 1440 | `visual-references/VIS-007-full-screen.png` | No navigation; "← AutoByteus"; Exit full screen |
+| VIS-007 | Full screen | 1440 | `visual-references/VIS-007-full-screen.png` | No navigation, no bar; the app's page fills the window; the floating button top-right with the working dot. (The app's header is the app's own) |
 | VIS-008 | Agent activity panel | 1440 | `visual-references/VIS-008-agent-activity-panel.png` | Title, intro, rows; scrim over the app area only |
 | VIS-009 | Configure panel, a change while running | 1440 | `visual-references/VIS-009-configure-panel.png` | Same sections as the page; secret placeholder; Save + Cancel; the running note |
 | VIS-010 | Stop confirmation | 1440 | `visual-references/VIS-010-stop-confirmation.png` | Title, count sentence, buttons |
@@ -320,9 +335,10 @@ All 1440×900 unless noted. Illustrative throughout:
 | VIS-018 | Entered, narrow | 390×844 | `visual-references/VIS-018-narrow-entered.png` | Strip kept; "● 2"; Full screen; ⋯ |
 | VIS-019 | Drawer with running row | 390×844 | `visual-references/VIS-019-narrow-navigation-running-row.png` | Row under Applications (the grey on the row is pointer hover) |
 | VIS-020 | Application page, narrow | 390×844 | `visual-references/VIS-020-narrow-application-page.png` | Stacked fields; Enter under the description |
-| VIS-021 | Full screen + menu, narrow | 390×844 | `visual-references/VIS-021-narrow-full-screen-menu.png` | Strip hidden; back + exit full screen; menu |
+| VIS-021 | Full screen + menu, narrow | 390×844 | `visual-references/VIS-021-narrow-full-screen-menu.png` | Strip and bar hidden; the floating button's menu |
 | VIS-022 | zh-CN entered + menu | 1440 | `visual-references/VIS-022-zh-entered-menu.png` | Chinese labels |
 | VIS-023 | zh-CN application page | 1440 | `visual-references/VIS-023-zh-application-page.png` | Chinese labels; 应用自带; 默认文件夹 / 自定义文件夹 |
+| VIS-025 | Full screen menu | 1440 | `visual-references/VIS-025-full-screen-menu.png` | Menu order, dividers and labels; red Stop |
 | VIS-024 | App's run opened from the run history | 1440 | `visual-references/VIS-024-application-run-from-history.png` | The same notice as from Agent activity; no "+" in the header; ⚙ kept; the run row offers Archive only (no delete) |
 
 ## Linked UI Reference Evidence
@@ -336,8 +352,9 @@ All 1440×900 unless noted. Illustrative throughout:
 
 - **Must preserve:**
   - the app in the main area beside the navigation by default;
-  - Full screen hiding the navigation and the strip, and remembering the choice;
-  - the bar's order and contents in each mode;
+  - Enter always beside the navigation;
+  - Full screen showing only the app and the one floating button (not remembered);
+  - the bar's order and contents, and the floating menu's order and contents;
   - leaving never stopping;
   - running rows, dot, chip and the card actions;
   - the menu items and order;

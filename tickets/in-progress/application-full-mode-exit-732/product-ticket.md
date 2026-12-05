@@ -66,4 +66,6 @@
   - The bar beside the navigation is unchanged, except that its full-screen-only "← AutoByteus" is gone.
   - Checked: r1 (Enter beside navigation), r2 (Full screen), r3 (menu), r4 (Exit full screen), r5 (390 px menu), r6 (Back, then re-enter by the row: beside navigation), r7 (Configure from Full screen).
   - Known trade-off, as in the earlier product: the floating button sits over the app's top-right corner, here the app's "Runs on your node" pill.
-- Next expected action: the founder's feedback; then the Solution Designer's review of this change before re-integration.
+- Founder approval of round 4 (2026-12-05): "this seems much cleaner now. ask solution designer to validate the consistencies. if everythign works, then its one approval." The app header in Full screen is the app's own; an app without one shows none.
+- Spec updated; VIS-007 and VIS-021 recaptured; VIS-025 (Full screen menu) added.
+- Next expected action: the Solution Designer's consistency check of round 4; then integrate.
