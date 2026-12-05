@@ -17,7 +17,7 @@
 ## Design & Repository Context
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
-- Design ticket worktree: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`
+- Design ticket worktree: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732` (removed after integration)
 - Design ticket branch: `design/application-full-mode-exit-732`
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only)
 - Pinned source revision: `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a` for the Applications surfaces (after the refresh)
@@ -25,7 +25,7 @@
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation record: dev server port 4732 (this ticket); review share via Tailscale Serve on a free port when needed
 - Ticket folder: `tickets/done/application-full-mode-exit-732/`
-- Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/done/application-full-mode-exit-732/`
+- Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/` (the Solution Designer's folder)
 
 ## Delivery
 

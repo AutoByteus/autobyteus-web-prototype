@@ -15,7 +15,7 @@
 
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, frontend `autobyteus-web` (read only)
 - Pinned source revision: `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a` for the Applications surfaces
-- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`, branch `design/application-full-mode-exit-732`
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket branch `design/application-full-mode-exit-732` (worktree and branch removed after integration)
 - Accepted baseline: `1b061933` on `personal` (Applications baseline refresh); report `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
 - Ticket folder: `tickets/done/application-full-mode-exit-732/`
