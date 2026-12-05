@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder, including round 4 (2026-12-05); awaiting the Solution Designer's consistency check of round 4. Revisions 2 and 3 applied the Solution Designer's review rounds 1 and 2, which were approved on 2026-12-04 and integrated at `44dc73f0`. The ticket was reopened on 2026-12-05 for round 4.
+- Status: `Approved` by the founder, including round 4 (2026-12-05); approved by the Solution Designer (round 3 review, 2026-12-05: "approved, with 4 text-only fixes … integrate with them"); the fixes are applied. Revisions 2 and 3 applied the Solution Designer's review rounds 1 and 2, which were approved on 2026-12-04 and integrated at `44dc73f0`. The ticket was reopened on 2026-12-05 for round 4.
 - Request / ticket: autobyteus-732, design package `application-full-mode-exit-732`
 - Related requirements revision: SR-001 (`requirements-doc.md`) plus DEC-013, DEC-014 and the founder's design rounds below
 - Related IDs: REQ-001…REQ-013, AC-001…AC-010, DEC-001…DEC-014
@@ -18,7 +18,7 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-full-mode-exit-732`, branch `design/application-full-mode-exit-732`
 - Accepted baseline: `1b061933` on `personal` (Applications baseline refresh); report `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
-- Ticket folder: `tickets/in-progress/application-full-mode-exit-732/` (moves to `tickets/done/` at integration)
+- Ticket folder: `tickets/done/application-full-mode-exit-732/`
 
 ## Problem And Design Rationale
 
@@ -44,7 +44,7 @@
      - **(e) One status rule** (see State Behavior).
   8. **Solution Designer review, round 2:** an app's run rows in the run history have no delete while the app is installed, because the app keeps a record of each run it started and Agent activity lists from those records. Archive stays. After the app is removed, its runs can be deleted like any other run.
 - **Alternatives rejected** (in words only):
-  - A bigger floating button: it still covers the app.
+  - A floating button as the only way out (the product before rounds 1–2): it is unlabeled and covers the app, so it was rejected as the default. Since round 4 the same button appears only in Full screen, which the user chooses for that visit. The navigation stays the default way out, and the button has a visible hover tooltip.
   - Full mode by default with a back button (round 1): replaced by the founder's round 3, because the navigation is a better way out than a special button.
   - A chooser for "use a different agent": the founder removed it, because rare cases get a one-way "Use the app's agent".
   - Folder suggestions: removed by the founder.
@@ -80,13 +80,13 @@
 
 | ID | UI/UX Obligation | Covered |
 | --- | --- | --- |
-| REQ-001 / AC-001 | A slim bar always above the app, never over it: name, working count, Full screen, ⋯ menu (Agent activity, Configure, Reload page, Stop application). **Changed by the founder (rounds 3 and 4):** the bar exists only beside the navigation, and the navigation is the way out. In Full screen there is no bar: one floating button opens a menu with Exit full screen, Back to AutoByteus and the same actions. The floating button covers the app's top-right corner, which is the founder's accepted trade-off. There is no "Running" word in the bar; the green count and the navigation row carry it. | UXJ-001, UXJ-002; VIS-005…007, VIS-018, VIS-021 |
+| REQ-001 / AC-001 | Beside the navigation, a slim bar above the app, never over it: name, working count, Full screen, ⋯ menu (Agent activity, Configure, Reload page, Stop application). **Changed by the founder (rounds 3 and 4):** the bar exists only beside the navigation, and the navigation is the way out. In Full screen there is no bar: one floating button opens a menu with Exit full screen, Back to AutoByteus and the same actions. The floating button covers the app's top-right corner, which is the founder's accepted trade-off. There is no "Running" word in the bar; the green count and the navigation row carry it. | UXJ-001, UXJ-002; VIS-005…007, VIS-018, VIS-021 |
 | REQ-002 / AC-002 | Leaving by any navigation, the browser's Back, or "Back to AutoByteus" (Full screen menu) keeps the app running. | UXJ-001, UXJ-002 |
 | REQ-003 | "Back to AutoByteus" (Full screen menu) returns to the screen used before entering, or to Applications. | UXJ-002 |
 | REQ-004 | The page is kept while away and shown as left on return. | UXJ-001 |
 | REQ-005 / AC-003 | A running row under Applications, a dot on the collapsed strip, and "Running · N agents working" with Stop and Enter on the card and the page. | VIS-001, VIS-003, VIS-019 |
 | REQ-006 / AC-004 | The running row or Enter goes straight in, with no setup page. | UXJ-001 |
-| REQ-007 / AC-005 | Stop (bar menu, card, page) asks once, with the count of working agents, then "Stopping…". The running marks go. | UXJ-004; VIS-010 |
+| REQ-007 / AC-005 | Stop (bar menu, Full screen menu, card, page) asks once, with the count of working agents, then "Stopping…". The running marks go. | UXJ-004; VIS-010 |
 | REQ-008 / AC-006 | "Reload page" in the menu reloads only the page. | VIS-006 |
 | REQ-009 / AC-007 | The application page shows only the header, Agent activity, Agents and Settings. Enter is disabled with the plain reason when setup is incomplete. | VIS-002, VIS-003, VIS-015…017 |
 | REQ-010 | Plain en and zh-CN wording; no developer slot description. | VIS-022, VIS-023 |
@@ -274,7 +274,7 @@
 ## Accessibility And Keyboard Behavior
 
 - The bar's Full screen button is a `button` with an `aria-label` and title ("Full screen").
-- The floating button has the label "AutoByteus controls for {{name}}", `aria-haspopup="menu"` and `aria-expanded`. Its menu works like the bar's: focus moves to the first item, arrow keys move between items, and Esc closes the menu and returns focus to the button.
+- The floating button has the label "AutoByteus controls for {{name}}", shown as a visible hover tooltip (`title`) and as its `aria-label`, with `aria-haspopup="menu"` and `aria-expanded`. Its menu works like the bar's: focus moves to the first item, arrow keys move between items, and Esc closes the menu and returns focus to the button.
 - The running row has `aria-current="page"` while shown.
 - The menu has `role="menu"`; arrow keys move between items, Esc closes and returns focus to ⋯, and the first item gets focus on open.
 - Side panels are `role="dialog"` with `aria-modal`. Focus moves into the panel, and Esc or × closes it.

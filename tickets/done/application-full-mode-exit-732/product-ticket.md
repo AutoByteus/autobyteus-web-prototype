@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-full-mode-exit-732` (package `application-full-mode-exit-732`, autobyteus-732, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Application full mode: leave, keep running, enter again, Stop; a simple application page
-- Status: `Awaiting User Review` (reopened 2026-12-05 for founder round 4; it was completed and integrated at `44dc73f0`)
+- Status: `Completed` (2026-12-05): round 4 approved by the founder and by the Solution Designer (review round 3, with four text fixes applied); integrated into `personal`
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("lets first work on the UI design" → "product team"), 2026-12-04
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval)
 - Related IDs: REQ-001…REQ-010, AC-001…AC-008, SCN-001…SCN-007, BEH-001…BEH-010, DEC-002, DEC-003, DEC-004, DEC-012, DEC-013 (founder), DEC-005…DEC-011 (decided by the Solution Designer)
@@ -68,4 +68,5 @@
   - Known trade-off, as in the earlier product: the floating button sits over the app's top-right corner, here the app's "Runs on your node" pill.
 - Founder approval of round 4 (2026-12-05): "this seems much cleaner now. ask solution designer to validate the consistencies. if everythign works, then its one approval." The app header in Full screen is the app's own; an app without one shows none.
 - Spec updated; VIS-007 and VIS-021 recaptured; VIS-025 (Full screen menu) added.
-- Next expected action: the Solution Designer's consistency check of round 4; then integrate.
+- Solution Designer review, round 3 (2026-12-05): round 4 approved, with four text fixes in the spec (REQ-001 wording, Stop from the Full screen menu, the rejected alternative reworded, the hover tooltip recorded). All applied.
+- Integration of round 4: the ticket branch was fast-forwarded into `personal` (local and `origin`) and opened once from the canonical checkout. The worktree and branch were removed afterwards.
