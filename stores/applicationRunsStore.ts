@@ -32,7 +32,6 @@ export interface ApplicationRun {
 }
 
 const STORAGE_KEY = 'autobyteus.prototype.runningApps'
-const FULL_SCREEN_KEY = 'autobyteus.applications.fullScreen'
 const START_MS = 1600
 const STOP_MS = 800
 
@@ -67,14 +66,12 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
   /** The side panel open over the application in full mode: Configure (DEC-012) or Agent activity (DEC-013). */
   const sidePanel = ref<'configure' | 'activity' | null>(null)
   /**
-   * Founder round 3: an entered application sits in the main area beside the AutoByteus navigation; Full screen hides the
-   * navigation. The choice is remembered for the next application the user enters (a UI preference of this window).
+   * Founder round 3: an entered application sits in the main area beside the AutoByteus navigation. Full screen (founder
+   * round 4) shows the application alone, with one floating button; it is for this visit only: Enter always opens the
+   * application beside the navigation.
    */
-  const fullScreen = ref(typeof localStorage !== 'undefined' && localStorage.getItem(FULL_SCREEN_KEY) === '1')
-  const setFullScreen = (on: boolean): void => {
-    fullScreen.value = on
-    localStorage.setItem(FULL_SCREEN_KEY, on ? '1' : '0')
-  }
+  const fullScreen = ref(false)
+  const setFullScreen = (on: boolean): void => { fullScreen.value = on }
   /** When each application last started and stopped in this design session: its agent runs follow them. */
   const lastStartedAt = ref<Record<string, number>>(Object.fromEntries(Object.entries(persisted).map(([id, entry]) => [id, entry.startedAt])))
   const lastStoppedAt = ref<Record<string, number>>({})
@@ -117,6 +114,7 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
     if (record) known.value = { ...known.value, [id]: JSON.parse(JSON.stringify(record)) }
     frontId.value = id
     sidePanel.value = null
+    fullScreen.value = false
     if (!isRunning(id) && runs.value[id]?.status !== 'starting') startBackend(id)
     if (!openPages.value.includes(id)) openPages.value = [...openPages.value, id]
   }
@@ -125,6 +123,7 @@ export const useApplicationRunsStore = defineStore('applicationRuns', () => {
   const leave = (): void => {
     frontId.value = null
     sidePanel.value = null
+    fullScreen.value = false
   }
 
   const retry = (id: string): void => startBackend(id)

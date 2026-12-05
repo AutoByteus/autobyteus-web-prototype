@@ -6,11 +6,11 @@
     data-testid="application-full-mode"
     class="absolute inset-0 z-30 flex flex-col bg-white"
   >
+    <!-- Founder round 4: beside the navigation, the bar above the application; in Full screen, no bar: the application is
+         the whole window with one floating button (ApplicationFullScreenControl, below). -->
     <ApplicationFullModeBar
-      v-if="frontApplication"
+      v-if="frontApplication && !runs.fullScreen"
       :application="frontApplication"
-      :full-screen="runs.fullScreen"
-      @back="goBack"
       @full-screen="runs.setFullScreen($event)"
       @configure="runs.sidePanel = 'configure'"
       @activity="runs.sidePanel = 'activity'"
@@ -72,6 +72,12 @@
         </div>
       </div>
 
+      <ApplicationFullScreenControl
+        v-if="frontApplication && runs.fullScreen && !runs.sidePanel"
+        :application="frontApplication"
+        @action="onFullScreenAction"
+      />
+
       <!-- Side panel over the page on the right: Configure (DEC-012, the same sections as the application page) or
            Agent activity (DEC-013, the runs the application started). -->
       <template v-if="frontApplication && runs.sidePanel">
@@ -131,6 +137,7 @@ import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
 import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
+import ApplicationFullScreenControl from '~/components/applications/fullMode/ApplicationFullScreenControl.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
 import { fullModeApplicationIdOf, returnPathFor } from '~/composables/useApplicationEntry'
 import { useLocalization } from '~/composables/useLocalization'
@@ -188,6 +195,15 @@ watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
 watch(() => runs.sidePanel, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
 
 const goBack = (): void => { void navigateTo(runs.returnTo) }
+
+const onFullScreenAction = (action: 'activity' | 'exitFullScreen' | 'back' | 'configure' | 'reload' | 'stop'): void => {
+  if (action === 'exitFullScreen') runs.setFullScreen(false)
+  else if (action === 'back') goBack()
+  else if (action === 'activity') runs.sidePanel = 'activity'
+  else if (action === 'configure') runs.sidePanel = 'configure'
+  else if (action === 'reload') { if (frontId.value) runs.reloadPage(frontId.value) }
+  else if (frontId.value) runs.askStop(frontId.value)
+}
 
 const confirmStop = async (): Promise<void> => {
   const stoppedId = await runs.confirmStop()

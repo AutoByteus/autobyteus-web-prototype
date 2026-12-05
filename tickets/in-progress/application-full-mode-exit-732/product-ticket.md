@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-full-mode-exit-732` (package `application-full-mode-exit-732`, autobyteus-732, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Application full mode: leave, keep running, enter again, Stop; a simple application page
-- Status: `Completed` (2026-12-04): approved by the founder and by the Solution Designer (review rounds 1 and 2); integrated into `personal`
+- Status: `Awaiting User Review` (reopened 2026-12-05 for founder round 4; it was completed and integrated at `44dc73f0`)
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("lets first work on the UI design" → "product team"), 2026-12-04
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval)
 - Related IDs: REQ-001…REQ-010, AC-001…AC-008, SCN-001…SCN-007, BEH-001…BEH-010, DEC-002, DEC-003, DEC-004, DEC-012, DEC-013 (founder), DEC-005…DEC-011 (decided by the Solution Designer)
@@ -59,3 +59,11 @@
   5. The status rule is in the spec.
   Checked: VIS-009, VIS-011, VIS-013, VIS-016, VIS-024 recaptured; the switch off still lists no app folder (VIS-001, VIS-011).
 - Solution Designer review, round 2 (2026-12-04): revision 2 accepted; one change: no delete on an installed app's run rows, Archive stays. Applied in revision 3; VIS-013 and VIS-024 recaptured. The Solution Designer's approval: "Once that's in, I approve." 
+- Reopened (2026-12-05), founder round 4: "when i click enter, i would like to go in this screen directly. If we go into full screen mode, then i think it should show completely the app … only one button on the top right corner, and the complete UI is the application itself."
+  - Enter (and the running row) always opens the app beside the navigation. Full screen is for that visit only and is no longer remembered.
+  - Full screen has no bar. The app fills the window, with one floating button in the top-right corner: the product's earlier host-controls button, same look and place (48 px, white, `rounded-2xl`, sliders icon, `right-5 top-5`, `md:right-6 md:top-6`). It shows a small green dot while agents work.
+  - The button opens a menu: app name; "● N agents working" (opens Agent activity), or "Agent activity" when none work; Exit full screen; Back to AutoByteus; Configure; Reload page; Stop application.
+  - The bar beside the navigation is unchanged, except that its full-screen-only "← AutoByteus" is gone.
+  - Checked: r1 (Enter beside navigation), r2 (Full screen), r3 (menu), r4 (Exit full screen), r5 (390 px menu), r6 (Back, then re-enter by the row: beside navigation), r7 (Configure from Full screen).
+  - Known trade-off, as in the earlier product: the floating button sits over the app's top-right corner, here the app's "Runs on your node" pill.
+- Next expected action: the founder's feedback; then the Solution Designer's review of this change before re-integration.

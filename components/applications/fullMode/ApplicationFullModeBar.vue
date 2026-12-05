@@ -1,28 +1,11 @@
 <template>
-  <!-- application-full-mode-exit-732 (DEC-003, REQ-001): the AutoByteus bar above the application. Always visible, one
-       line, never over the application's page. Founder round 3: beside the navigation it has no back button (the
-       navigation is the way out); in Full screen "AutoByteus" leads back and the full-screen button turns it off. -->
+  <!-- application-full-mode-exit-732 (DEC-003, REQ-001): the AutoByteus bar above the application beside the navigation:
+       one line, never over the application's page, no back button (the navigation is the way out). Full screen (founder
+       round 4) has no bar; ApplicationFullScreenControl is its one button. -->
   <header
     data-testid="application-full-mode-bar"
     class="relative z-20 flex h-10 shrink-0 items-center gap-2 border-b border-gray-200 bg-white px-2"
   >
-    <template v-if="fullScreen">
-    <button
-      ref="backButton"
-      type="button"
-      data-testid="application-full-mode-back"
-      class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      :title="t('applications.fullMode.backTitle', { name: application.name })"
-      :aria-label="t('applications.fullMode.backAria', { name: application.name })"
-      @click="emit('back')"
-    >
-      <Icon icon="heroicons:arrow-left" class="h-4 w-4" aria-hidden="true" />
-      <img src="/autobyteus-icon.svg" alt="" class="h-4 w-4" aria-hidden="true" />
-      <span>AutoByteus</span>
-    </button>
-
-    <span class="h-5 w-px shrink-0 bg-gray-200" aria-hidden="true"></span>
-    </template>
 
     <div class="flex min-w-0 flex-1 items-center gap-2 px-1">
       <ApplicationIconTile :application="application" size="bar" />
@@ -47,12 +30,11 @@
       type="button"
       data-testid="application-full-screen-toggle"
       class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      :title="fullScreen ? t('applications.fullMode.exitFullScreen') : t('applications.fullMode.fullScreen')"
-      :aria-label="fullScreen ? t('applications.fullMode.exitFullScreen') : t('applications.fullMode.fullScreen')"
-      :aria-pressed="fullScreen"
-      @click="emit('full-screen', !fullScreen)"
+      :title="t('applications.fullMode.fullScreen')"
+      :aria-label="t('applications.fullMode.fullScreen')"
+      @click="emit('full-screen', true)"
     >
-      <Icon :icon="fullScreen ? 'heroicons:arrows-pointing-in' : 'heroicons:arrows-pointing-out'" class="h-[18px] w-[18px]" aria-hidden="true" />
+      <Icon icon="heroicons:arrows-pointing-out" class="h-[18px] w-[18px]" aria-hidden="true" />
     </button>
 
     <div class="relative shrink-0">
@@ -117,9 +99,8 @@ import ApplicationIconTile from '~/components/applications/ApplicationIconTile.v
 import { useLocalization } from '~/composables/useLocalization'
 import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
 
-const props = defineProps<{ application: ApplicationCatalogEntry; fullScreen: boolean }>()
+const props = defineProps<{ application: ApplicationCatalogEntry }>()
 const emit = defineEmits<{
-  (e: 'back'): void
   (e: 'full-screen', on: boolean): void
   (e: 'configure'): void
   (e: 'activity'): void
