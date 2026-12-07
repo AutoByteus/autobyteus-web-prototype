@@ -1,0 +1,12 @@
+# Design Change Log: application-header-and-links-749
+
+Changes to the approved autobyteus-732 design. IDs are stable and never reused.
+
+| ID | Round | Date | Change | Preserved / changed / removed | Source |
+| --- | --- | --- | --- | --- | --- |
+| DC-749-01 | 1 | 2026-12-07 | The AutoByteus bar above an entered application is removed. The application's page starts at the top of the main area; its own header is the only header | Removed (732 bar, VIS-004…006, VIS-018) | Founder rule 1 |
+| DC-749-02 | 1 | 2026-12-07 | The bar's controls move into the navigation row of the application on screen: "N working" (opens Agent activity), Full screen, ⋯ (Agent activity, Configure, Reload page, Stop application). Other running rows show "N working" as status only | Changed | Founder rule 3; Solution Designer's starting point |
+| DC-749-03 | 1 | 2026-12-07 | The application on screen has its row from Enter on: a small spinner while starting or stopping, a red dot when it couldn't start, the green dot while running; its controls are there in every state, as the bar's were | Changed (732: the row appeared once running) | Rule 3 (the starting and failed states had the bar) |
+| DC-749-04 | 1 | 2026-12-07 | Collapsed panel and narrow window: the application on screen has its tile in the strip right under Applications, with a green count badge while agents work. The tile opens the menu, which then also names the application and holds "N agents working" and Full screen. In the narrow drawer the row has the same controls as on desktop; choosing one closes the drawer | New | Solution Designer's starting point |
+| DC-749-05 | 1 | 2026-12-07 | Full screen: the floating button over the page's top-right corner is removed. Nothing of AutoByteus is over the application. A 40 px strip slides down from the window's top edge when the pointer rests there (150 ms), and hides 500 ms after the pointer leaves: "← Back to AutoByteus" at the left; "● N agents working", "Exit full screen" and ⋯ (Agent activity, Configure, Reload page, Stop application) at the right. It shows by itself for 2 s when Full screen starts. Keyboard: the strip is before the page in the tab order (Shift+Tab from the page reaches it), focus keeps it shown, Esc hides it and returns to the page | Changed (732 VIS-007, VIS-021, VIS-025) | Founder rules 2 and 3 |
+| DC-749-06 | 1 | 2026-12-07 | Focus: Full screen moves focus into the application's page; Exit full screen returns it to the Full screen button in the row (or the strip tile) | New | Accessibility |

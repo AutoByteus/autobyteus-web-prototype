@@ -9,9 +9,8 @@
   >
     <!-- On short windows the icons sit closer so Settings still fits (REQ-010). -->
     <div class="flex flex-col space-y-2 [@media(max-height:540px)]:space-y-1">
+      <template v-for="item in primaryNavItems" :key="item.key">
       <button
-        v-for="item in primaryNavItems"
-        :key="item.key"
         type="button"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isPrimaryNavActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
@@ -52,6 +51,41 @@
           {{ item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey) }}
         </div>
       </button>
+      <!-- application-header-and-links-749: the application on screen has its tile right under Applications. The tile
+           opens AutoByteus's controls for it (the menu names it and holds the working count and Full screen), because
+           there is no bar above the application any more. A count badge shows while its agents work. -->
+      <ApplicationControlsMenu
+        v-if="item.key === 'applications' && shownApplication"
+        :application="shownApplication"
+        variant="strip"
+        @open-change="stripMenuOpen = $event"
+      >
+        <template #trigger="{ toggle, setRef, aria }">
+          <button
+            :ref="setRef"
+            type="button"
+            data-test="strip-shown-application"
+            data-full-screen-return
+            class="group relative flex items-center justify-center rounded-md p-1.5 transition-colors"
+            :class="stripMenuOpen ? 'bg-gray-200' : 'hover:bg-gray-100'"
+            v-bind="aria"
+            :title="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
+            :aria-label="shownWorking
+              ? `${t('applications.fullMode.stripTileTitle', { name: shownApplication.name })} · ${t('applications.fullMode.workingShort', { count: shownWorking })}`
+              : t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
+            @click.stop="toggle"
+          >
+            <ApplicationIconTile :application="shownApplication" size="bar" />
+            <span
+              v-if="shownWorking"
+              data-test="strip-shown-application-working"
+              class="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.625rem] font-semibold leading-none text-white ring-2 ring-white"
+              aria-hidden="true"
+            >{{ shownWorking }}</span>
+          </button>
+        </template>
+      </ApplicationControlsMenu>
+      </template>
 
       <!-- The Workspaces tree's place in the strip, after the pages as in the panel. Lit while a run is
            shown; opens the panel on that run and never navigates (REQ-001, REQ-002, REQ-008). -->
@@ -104,8 +138,10 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, nextTick, onMounted } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
+import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue';
+import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { useProjectsTreeStore } from '~/stores/projectsTreeStore';
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore';
@@ -125,6 +161,10 @@ const runningNames = computed(() => applicationRuns.runningIds
   .map((id) => applicationRuns.applicationOf(id)?.name)
   .filter(Boolean)
   .join(', '));
+// application-header-and-links-749: the application on screen, for its tile and controls under Applications.
+const shownApplication = computed(() => (applicationRuns.frontId ? applicationRuns.applicationOf(applicationRuns.frontId) : null));
+const shownWorking = computed(() => (applicationRuns.frontId ? applicationRuns.workingCountOf(applicationRuns.frontId) : 0));
+const stripMenuOpen = ref(false);
 const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
 const {
   primaryNavItems,

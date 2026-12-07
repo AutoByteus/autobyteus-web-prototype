@@ -1,0 +1,40 @@
+# Product Ticket: application-header-and-links-749
+
+## Identity And Scope
+
+- Ticket / request ID: `application-header-and-links-749` (package `application-header-and-links-749`, autobyteus-749, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
+- Title: One header for an entered application: AutoByteus's controls beside the navigation and at the top edge in Full screen
+- Status: `Awaiting User Review` (round 1, 2026-12-07)
+- Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("we could try, but send to product team to work on ui first"), 2026-12-07
+- Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); DEC-001 waits for this design
+- Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. REQ-003…REQ-005 (links) need no visible element and are out of this design.
+- Changes: the approved autobyteus-732 design (`tickets/done/application-full-mode-exit-732/`): its bar (VIS-004…006, VIS-018, VIS-022) and its Full screen floating button (VIS-007, VIS-021, VIS-025).
+- Decision question: how AutoByteus shows its controls for an entered application with no second header row and nothing covering the application's page, keeping every control reachable.
+- Founder's rules: (1) one header, the application's own; (2) nothing of AutoByteus covers an application's page (his rejected corner button; also today's Full screen button); (3) every control the bar has today stays reachable.
+- Critical journey: Applications → Enter → the application beside the navigation with its controls in its navigation row → Agent activity / Configure / Reload / Stop → Full screen → the strip at the top edge (pointer or keyboard) → Exit full screen or Back to AutoByteus.
+- Non-goals: the applications (Applications Project); the phone (no Applications); links inside applications (engineering part of the Task, no visible element); every other approved 732 behavior.
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
+- Design ticket worktree: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-header-and-links-749`
+- Design ticket branch: `design/application-header-and-links-749`
+- Accepted design base: `origin/personal@b8408807` (the approved 732 design, integrated)
+- Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only)
+- Source pin for this surface: `origin/personal@032c69e8e1` (1.5.15-beta.13)
+- Baseline check (no bootstrap needed): the 732 design is shipped. The in-scope files at `032c69e8e1` (`ApplicationFullModeBar.vue`, `ApplicationFullScreenControl.vue`, `ApplicationFullModeHost.vue`, `RunningApplicationRows.vue`, `LeftSidebarStrip.vue`) differ from the design only in store wiring and comments (the source uses `applicationHostStore`/`runningApplicationsStore` and passes `workingCount` as a prop; the reference uses its `applicationRunsStore`). Templates, classes and copy are the same; `LeftSidebarStrip`'s run-section label is another ticket's and outside this scope. The reference shows today's duplication (`review/` has none of it; see the founder's 20/21.png and the Solution Designer's R1).
+- Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
+- Runtime isolation record: dev server port 4749 on 127.0.0.1 (this ticket, started detached, log `/tmp/ah749/dev.log`); disposable capture script `/tmp/ah749/shot.mjs` (not committed). Tailscale is stopped on this computer, so no phone share was made (nothing was changed in Serve; the configuration before is saved at `/tmp/ah749/serve-before.json`).
+- Ticket folder: `tickets/in-progress/application-header-and-links-749/`
+- Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/tickets/in-progress/application-header-and-links-749/`
+
+## Delivery
+
+- Runnable UI reference entry point: `http://127.0.0.1:4749/applications`
+- Change log: `design-change-log.md`
+- Interim review screenshots (not normative): `review/`
+- UI/UX specification and final `visual-references/`: after the founder's approval
+
+## Outcome And Handoff
+
+- Round 1 presented to the founder (2026-12-07). Checked in the browser before review: enter (starting row with spinner and controls), running with 1 and 2 working agents, the row's ⋯ menu, Agent activity from "N working", Stop confirmation from the row menu, couldn't start (`apps_start_fails`), two running applications (Atlas Notebook and Signal Desk), the collapsed strip tile and its menu, 390 px (strip tile, menu, drawer row), Full screen (the strip shows for 2 s, hides, shows at the top edge, its ⋯ menu), keyboard: Shift+Tab from the application's page reaches the strip's ⋯ and shows the strip.
