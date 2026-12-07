@@ -11,8 +11,6 @@ import { ref } from 'vue'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 
 const TRUST_KEY = 'autobyteus.prototype.linkTrust'
-/** Applications built with the Application SDK that passes links to AutoByteus (illustrative: Signal Desk). */
-const LINK_CAPABLE = new Set(['signal-desk'])
 
 const readTrust = (): Record<string, true> => {
   try {
@@ -34,7 +32,6 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
   const pending = ref<PendingLink | null>(null)
 
   const persist = (): void => { localStorage.setItem(TRUST_KEY, JSON.stringify(trusted.value)) }
-  const canOpenLinks = (id: string): boolean => LINK_CAPABLE.has(id)
   const asksBeforeOpening = (id: string): boolean => !trusted.value[id]
   const setAskBeforeOpening = (id: string, ask: boolean): void => {
     const next = { ...trusted.value }
@@ -69,5 +66,5 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
   }
   const cancel = (): void => { pending.value = null }
 
-  return { trusted, pending, canOpenLinks, asksBeforeOpening, setAskBeforeOpening, request, confirm, cancel }
+  return { trusted, pending, asksBeforeOpening, setAskBeforeOpening, request, confirm, cancel }
 })

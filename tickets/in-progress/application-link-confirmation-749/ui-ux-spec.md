@@ -8,7 +8,7 @@
 - Related IDs: REQ-006, REQ-007, AC-006, DEC-003; under REQ-004's rules. Part 1 (the header, VIS-001…VIS-020) is `tickets/done/application-header-and-links-749/ui-ux-spec.md`; this part numbers its references VIS-021…VIS-030 so that IDs stay unique in the package.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:4759/applications` (ticket worktree dev server; see `ui-reference-runbook.md`)
-- Explicit user-confirmation reference: the founder, 2026-12-07, round 1 ("approved"; condition quoted above). His question before it: "Basically for any clickable links, right?" was answered with the scope in Journey Details (UXJ-101, step 1) and the open note on `mailto:` (Open Decisions).
+- Explicit user-confirmation reference: the founder, 2026-12-07, round 1 ("approved"; condition quoted above). Consistency check round 1 (2026-12-07): two fixes applied (DC-749-16). His question before it: "Basically for any clickable links, right?" was answered with the scope in Journey Details (UXJ-101, step 1) and the open note on `mailto:` (Open Decisions).
 - Final check date: 2026-12-07
 
 ## Repository And Baseline Provenance
@@ -29,13 +29,13 @@
   2. **The app is named, the site stands out.** "Signal Desk wants to open this address in your browser." says who asks. The full address follows, with its host (`x.com`, `www.theverge.com`) in bold dark text and the rest grey, so a misleading link text can't hide the destination. "In your browser" is true for both platforms (desktop app: the default browser; remote access: a new tab), so the copy is the same.
   3. **Open is the default.** Open has focus when the box opens, so Enter opens. Esc cancels.
   4. **"Don't ask again for <app>" counts only with Open.** Ticking it and pressing Cancel remembers nothing.
-  5. **Taking it back where the app's other settings are.** Configure (and the application page, which shows the same sections) gets a **Links** section with one switch, "Ask before opening". It's on by default, turns off with "Don't ask again", and applies at once. It shows only for an application that can open links.
+  5. **Taking it back where the app's other settings are.** Configure (and the application page, which shows the same sections) gets a **Links** section with one switch, "Ask before opening". It's on by default, turns off with "Don't ask again", and applies at once. It shows for every application (consistency check: AutoByteus can't tell from a package whether the app can open links); for an app built with today's SDK the switch does nothing, because that app never asks.
 - **Alternatives rejected (in words):**
   - A message after "Don't ask again" ("Links from Signal Desk now open without asking…"): it adds noise for little gain, because the switch is one click away in the ⋯ menu's Configure.
   - The site on its own line above the full address (as some apps do): it repeats the host. Emphasis within the one address says the same once.
   - A description under "Ask before opening": under the "Links" heading the label is clear. A "Links" heading with the label "Ask before opening links" repeats "links"; the switch's accessible name keeps the full phrase.
   - The Links switch inside "Settings": that section holds the application's own fields. This setting is AutoByteus's.
-  - Showing the Links section for every application: for an app built with today's SDK the switch does nothing (it never asks).
+  - Showing the Links section only for applications that can open links (round 1): AutoByteus can't tell them apart (the SDK change raises no contract version, and the package declares nothing), so the section is for every application (consistency check).
 
 ## Scope And Experience Goal
 
@@ -77,7 +77,7 @@
 | --- | --- | --- | --- |
 | Link box (new) | Ask before an application's link opens | short / long address; "Don't ask again" unticked / ticked | `components/applications/fullMode/ApplicationLinkConfirm.vue` (mounted by `ApplicationFullModeHost.vue`) |
 | Links section (new) | Ask before opening links, per application | on / off; panel / page | `components/applications/setup/ApplicationLinksSection.vue` (in `ApplicationLaunchSetupPanel.vue`, after Settings) |
-| Link trust (design state) | Pending link; which applications don't ask; which can open links | — | `stores/applicationLinksStore.ts` |
+| Link trust (design state) | Pending link; which applications don't ask | — | `stores/applicationLinksStore.ts` |
 | Signal Desk's page (fixture) | An application built with the new SDK: a "Latest signals" list with links | — | `prototype/applications/fullModePage.mjs` |
 
 ## Journey Inventory
@@ -131,9 +131,9 @@
 | Configure, after "Don't ask again" | Links · Ask before opening, off | VIS-025 |
 | Configure, default / taken back | Links · Ask before opening, on | VIS-026 |
 | Application page | The same section as a card | VIS-027 |
-| Application that can't open links (current SDK; e.g. Atlas Notebook) | No Links section; its links stay blocked as today; never a box | — |
+| Application built with today's SDK (e.g. Atlas Notebook) | The Links section shows as for every application; its switch does nothing, because the app never asks. Its links stay blocked as today; never a box | — |
 | Refused (REQ-004) | No box and nothing opens when: a ⋯ / strip menu, a side panel, the Stop question or the narrow drawer is open; another link box is open; the request isn't from the application on screen or is still starting/stopping; the address isn't `http`/`https` (`mailto:`, `file:`, `javascript:`, `data:`) or is AutoByteus's own; no recent click | — |
-| Full screen | The box shows over the application in Full screen. Browser: Esc is the browser's, so one press both leaves Full screen and cancels the box. Desktop app: Esc cancels the box, Full screen stays (engineering wires Esc) | — |
+| Full screen | The box shows over the application in Full screen. In the browser and the desktop app alike, Esc while in Full screen is the screen's (Chromium's, A-02): one press leaves Full screen and cancels the box. Nothing opens; focus returns as after Cancel (to the application's page, now beside the navigation) | — |
 | Narrow (390 px) | The box fits with 16 px margins; buttons stay on one row | VIS-028 |
 
 ## Content, Labels, Validation, And Feedback
@@ -177,7 +177,7 @@
 | Link request | Signal Desk's synthetic page catches link clicks and posts `autobyteus.application.link.open` with the URL to the host (origin `"null"`); the host hears only the application on screen | The SDK passes the click (REQ-005); engineering owns the message and the checks (REQ-004) |
 | Opening | `window.open(url, '_blank', 'noopener,noreferrer')` in both contexts | Desktop app: the default browser; browser: a new tab |
 | Trust per application | `localStorage` `autobyteus.prototype.linkTrust` | Kept on the node per application; forgotten when the application is removed |
-| Which apps can open links | Fixture: Signal Desk only | From the application's package (the SDK it is built with). If engineering can't tell that before the app runs, show the Links section for every application |
+| Which apps ask | Fixture: only Signal Desk's page sends link requests | The Links section is for every application; only apps built with the new SDK ever ask |
 | Recent-click rule | Not simulated (every request comes from a real click) | REQ-004 |
 
 ## Final Visual Reference Inventory
@@ -204,7 +204,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 
 ## Implementation Fidelity Boundary
 
-- **Must preserve:** the box's copy, order (title, line, address, checkbox, Cancel · Open), the bold host within the complete address, Open as the focused default, Enter/Esc behaviour, focus back to the application's page; "Don't ask again" only with Open; the Links section's place (last, after Settings), its label, its switch applying at once; the section only for applications that can open links (or for all, if that can't be told); en and zh-CN labels; the refusals (State Behavior).
+- **Must preserve:** the box's copy, order (title, line, address, checkbox, Cancel · Open), the bold host within the complete address, Open as the focused default, Enter/Esc behaviour, focus back to the application's page; "Don't ask again" only with Open; the Links section's place (last, after Settings), its label, its switch applying at once; the section for every application; en and zh-CN labels; the refusals (State Behavior).
 - **Not prescriptive:** the message name and how the host hears the page; how trust is stored on the node.
 - **May vary:** fixture content (see the inventory note).
 
@@ -215,8 +215,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 ## Open Decisions And Risks
 
 - **For the Solution Designer (requirement scope, not changed here):** a `mailto:` link in an application does nothing (REQ-004 allows only `http`/`https`). The founder was told this when he asked "Basically for any clickable links, right?" and approved without asking for email links. If email links should open the mail app, that changes REQ-004.
-- **Engineering premise:** knowing before the app runs whether it can open links (the Links section's visibility). Fallback: show it for every application.
-- **Not checked visually:** the box in real Full screen (the capture browser can't enter it). The behaviour is specified in State Behavior.
+- **Checked after the consistency check:** the box in Full screen, browser and desktop-app contexts: leaving the screen's full screen (what Esc does there) closes the box, nothing opens, focus is in the application's page. The real Esc key is the screen's and can't be pressed by the capture browser; engineering's probe covers it (A-02).
 
 ## Final Consistency Check
 

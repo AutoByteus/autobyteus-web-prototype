@@ -18,7 +18,7 @@ Open `http://127.0.0.1:4759/applications`. Port 4759 is this ticket's port.
 4. ⋯ → **Configure**: Links · Ask before opening is off. Switch it on; the next link shows the box again.
 5. Open the ⋯ menu and click a link through the keyboard or a script: no box (refused while a menu is open).
 6. Narrow (390 px) and zh-CN (browser language) for the box's layout and copy.
-7. Atlas Notebook (built with today's SDK in this fixture) has no links and no Links section.
+7. Atlas Notebook (built with today's SDK in this fixture) has no links; its Configure still shows the Links section, as every application does.
 
 ## Reset
 

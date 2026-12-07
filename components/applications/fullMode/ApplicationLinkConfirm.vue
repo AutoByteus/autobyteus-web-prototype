@@ -148,8 +148,16 @@ const onMessage = (event: MessageEvent): void => {
 onMounted(() => window.addEventListener('message', onMessage))
 onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
-// In Full screen the browser takes Esc to leave it; the same press cancels the box (one press, both gone).
-const onFullscreenChange = (): void => { if (!document.fullscreenElement && link.value) cancel() }
+// In Full screen, Esc is the screen's (the browser's, and Chromium's in the desktop app, A-02): it leaves Full screen,
+// and the same press cancels the box (one press, both gone).
+// Focus then returns as after Cancel (the application's page, now beside the navigation), after the host's own Full screen
+// focus return (to ⋯), which runs on the same event.
+const onFullscreenChange = (): void => {
+  if (document.fullscreenElement || !link.value) return
+  const id = link.value.applicationId
+  links.cancel()
+  window.setTimeout(() => document.querySelector<HTMLIFrameElement>(`[data-kept-application-id="${id}"] iframe`)?.focus(), 0)
+}
 onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange))
 onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
 </script>

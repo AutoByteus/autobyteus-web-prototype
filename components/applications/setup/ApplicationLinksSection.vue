@@ -1,10 +1,10 @@
 <template>
-  <!-- application-link-confirmation-749 (REQ-007): taking back "Don't ask again". Only for an application that can open
-       links (built with the Application SDK that passes links to AutoByteus). On by default; "Don't ask again for <app>"
+  <!-- application-link-confirmation-749 (REQ-007): taking back "Don't ask again". For every application: AutoByteus can't
+       tell from a package whether the app can open links (consistency check); for an app built with today's SDK the switch
+       does nothing, because it never asks. On by default; "Don't ask again for <app>"
        in the link box turns it off. It applies at once (no Save), like the product's other switches, and is kept on the
        node for this application. -->
   <article
-    v-if="links.canOpenLinks(applicationId)"
     data-testid="application-links-section"
     :class="articleClasses"
   >
