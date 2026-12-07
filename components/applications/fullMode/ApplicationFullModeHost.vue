@@ -6,18 +6,9 @@
     data-testid="application-full-mode"
     class="absolute inset-0 z-30 flex flex-col bg-white"
   >
-    <!-- Founder round 4: beside the navigation, the bar above the application; in Full screen, no bar: the application is
-         the whole window with one floating button (ApplicationFullScreenControl, below). -->
-    <ApplicationFullModeBar
-      v-if="frontApplication && !runs.fullScreen"
-      :application="frontApplication"
-      @full-screen="runs.setFullScreen($event)"
-      @configure="runs.sidePanel = 'configure'"
-      @activity="runs.sidePanel = 'activity'"
-      @reload="frontId && runs.reloadPage(frontId)"
-      @stop="frontId && runs.askStop(frontId)"
-    />
-
+    <!-- application-header-and-links-749: no AutoByteus bar above the application (founder: one header, the
+         application's own). Beside the navigation, the controls are in the application's navigation row (or its strip
+         tile). Full screen is the application alone on the screen with nothing of AutoByteus; Esc leaves it. -->
     <div class="relative min-h-0 flex-1 bg-slate-50">
       <!-- Kept pages: one per entered, running application; only the front one is shown. -->
       <template v-for="id in runs.openPages" :key="id">
@@ -26,6 +17,7 @@
           v-show="id === frontId && runs.statusOf(id) === 'running'"
           class="absolute inset-0"
           :data-testid="`application-kept-page-${id}`"
+          :data-kept-application-id="id"
         >
           <ApplicationKeptPage :application-id="id" :generation="runs.pageGeneration[id] ?? 0" />
         </div>
@@ -62,21 +54,46 @@
             <summary class="cursor-pointer text-center text-slate-500 hover:text-slate-700">{{ t('applications.fullMode.failedDetails') }}</summary>
             <p class="mt-2 break-words rounded-md bg-slate-50 px-3 py-2 font-mono">{{ frontRun?.failure }}</p>
           </details>
-          <button
-            type="button"
-            class="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-            @click="frontId && runs.retry(frontId)"
-          >
-            {{ t('applications.fullMode.tryAgain') }}
-          </button>
+          <!-- application-header-and-links-749 (consistency check): the user is already beside the navigation, so the card
+               points to the likely fix instead of "go back to AutoByteus": Configure (the side panel) next to Try again. -->
+          <div class="mt-5 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              data-testid="application-full-mode-failed-configure"
+              class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              @click="runs.sidePanel = 'configure'"
+            >
+              {{ t('applications.fullMode.configure') }}
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              @click="frontId && runs.retry(frontId)"
+            >
+              {{ t('applications.fullMode.tryAgain') }}
+            </button>
+          </div>
         </div>
       </div>
 
-      <ApplicationFullScreenControl
-        v-if="frontApplication && runs.fullScreen && !runs.sidePanel"
-        :application="frontApplication"
-        @action="onFullScreenAction"
-      />
+      <!-- application-header-and-links-749 (consistency check): in the desktop app the window shows no "Press Esc to exit
+           full screen" note of its own (a browser does), so AutoByteus shows the same short note for 3 s on entering Full
+           screen, then it fades. It never takes clicks (pointer-events: none). Not shown in a browser. -->
+      <Transition
+        enter-active-class="transition-opacity duration-200 motion-reduce:transition-none"
+        leave-active-class="transition-opacity duration-300 motion-reduce:transition-none"
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="escNoteShown"
+          data-testid="application-full-screen-esc-note"
+          role="status"
+          class="pointer-events-none absolute left-1/2 top-6 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-gray-900/85 px-4 py-2 text-sm text-white shadow-lg"
+        >
+          {{ t('applications.fullMode.escNoteBefore') }}<kbd class="mx-1.5 rounded border border-white/40 px-1.5 py-px font-sans text-xs font-medium">Esc</kbd>{{ t('applications.fullMode.escNoteAfter') }}
+        </div>
+      </Transition>
 
       <!-- Side panel over the page on the right: Configure (DEC-012, the same sections as the application page) or
            Agent activity (DEC-013, the runs the application started). -->
@@ -127,17 +144,18 @@
   >
     <p class="text-sm text-gray-600">{{ stopBody }}</p>
   </ConfirmationModal>
+
+  <ApplicationLinkConfirm />
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
-import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
-import ApplicationFullScreenControl from '~/components/applications/fullMode/ApplicationFullScreenControl.vue'
+import ApplicationLinkConfirm from '~/components/applications/fullMode/ApplicationLinkConfirm.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
 import { fullModeApplicationIdOf, returnPathFor } from '~/composables/useApplicationEntry'
 import { useLocalization } from '~/composables/useLocalization'
@@ -192,18 +210,29 @@ watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
   else appLayoutStore.resetHostShellPresentation()
 }, { immediate: true })
 
-watch(() => runs.sidePanel, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
-
-const goBack = (): void => { void navigateTo(runs.returnTo) }
-
-const onFullScreenAction = (action: 'activity' | 'exitFullScreen' | 'back' | 'configure' | 'reload' | 'stop'): void => {
-  if (action === 'exitFullScreen') runs.setFullScreen(false)
-  else if (action === 'back') goBack()
-  else if (action === 'activity') runs.sidePanel = 'activity'
-  else if (action === 'configure') runs.sidePanel = 'configure'
-  else if (action === 'reload') { if (frontId.value) runs.reloadPage(frontId.value) }
-  else if (frontId.value) runs.askStop(frontId.value)
+// application-header-and-links-749: Full screen is the screen's full screen. Esc (the screen's own way out) ends it and
+// returns the application beside the navigation, focus on the row's Full screen button (or the strip tile). Leaving the
+// application any other way (browser Back, Stop) also ends the screen's full screen.
+watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
+  if (!on && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+})
+const isDesktopApp = typeof window !== 'undefined' && Boolean((window as any).electronAPI)
+const escNoteShown = ref(false)
+let escNoteTimer: number | undefined
+watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
+  window.clearTimeout(escNoteTimer)
+  escNoteShown.value = on && isDesktopApp
+  if (escNoteShown.value) escNoteTimer = window.setTimeout(() => { escNoteShown.value = false }, 3000)
+})
+const onFullscreenChange = (): void => {
+  if (document.fullscreenElement || !runs.fullScreen) return
+  runs.setFullScreen(false)
+  void nextTick(() => document.querySelector<HTMLElement>('[data-full-screen-return]')?.focus())
 }
+onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange))
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
+
+watch(() => runs.sidePanel, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
 
 const confirmStop = async (): Promise<void> => {
   const stoppedId = await runs.confirmStop()
