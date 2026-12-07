@@ -123,6 +123,7 @@
       </section>
 
       <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" :running-note="runningNote" />
+      <ApplicationLinksSection :application-id="applicationId" :presentation="presentation" />
     </template>
   </section>
 </template>
@@ -137,6 +138,7 @@ import type {
   ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSummary,
 } from '@autobyteus/application-sdk-contracts'
+import ApplicationLinksSection from '~/components/applications/setup/ApplicationLinksSection.vue'
 import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import { useLocalization } from '~/composables/useLocalization'

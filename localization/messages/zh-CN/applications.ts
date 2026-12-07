@@ -294,6 +294,15 @@ const applicationMessages = {
   'applications.fullMode.rowTitle': '{{name}} 正在运行。点击进入。',
   'applications.fullMode.stripTooltip': '应用程序 · {{names}} 运行中',
   'applications.fullMode.openPageAria': '打开 {{name}}',
+  // application-link-confirmation-749: the link box and the Links setting.
+  'applications.links.title': '打开链接？',
+  'applications.links.body': '{{name}} 想在你的浏览器中打开此地址。',
+  'applications.links.dontAskAgain': '不再为 {{name}} 询问',
+  'applications.links.open': '打开',
+  'applications.links.cancel': '取消',
+  'applications.links.heading': '链接',
+  'applications.links.askBeforeOpening': '打开链接前询问',
+  'applications.links.askBeforeOpeningShort': '打开前询问',
 } satisfies TranslationCatalog;
 
 export default applicationMessages;

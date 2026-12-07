@@ -295,6 +295,15 @@ const applicationMessages = {
   'applications.fullMode.rowTitle': '{{name}} is running. Click to enter.',
   'applications.fullMode.stripTooltip': 'Applications · {{names}} running',
   'applications.fullMode.openPageAria': 'Open {{name}}',
+  // application-link-confirmation-749: the link box and the Links setting.
+  'applications.links.title': 'Open link?',
+  'applications.links.body': '{{name}} wants to open this address in your browser.',
+  'applications.links.dontAskAgain': "Don't ask again for {{name}}",
+  'applications.links.open': 'Open',
+  'applications.links.cancel': 'Cancel',
+  'applications.links.heading': 'Links',
+  'applications.links.askBeforeOpening': 'Ask before opening links',
+  'applications.links.askBeforeOpeningShort': 'Ask before opening',
 } satisfies TranslationCatalog;
 
 export default applicationMessages;

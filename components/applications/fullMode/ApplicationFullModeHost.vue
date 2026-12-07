@@ -144,6 +144,8 @@
   >
     <p class="text-sm text-gray-600">{{ stopBody }}</p>
   </ConfirmationModal>
+
+  <ApplicationLinkConfirm />
 </template>
 
 <script setup lang="ts">
@@ -153,6 +155,7 @@ import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
+import ApplicationLinkConfirm from '~/components/applications/fullMode/ApplicationLinkConfirm.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
 import { fullModeApplicationIdOf, returnPathFor } from '~/composables/useApplicationEntry'
 import { useLocalization } from '~/composables/useLocalization'

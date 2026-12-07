@@ -7,11 +7,26 @@
 // is kept alive (DEC-002), and is empty after Reload page, Stop or a window reload.
 //
 // The page announces itself to the host with the SDK's ready envelope, as the baseline's page does.
+//
+// application-link-confirmation-749: Signal Desk is built with the Application SDK that passes link clicks to AutoByteus
+// (REQ-005). Its "Latest signals" list has web links (new-tab and plain); a click on one is sent to the host as a link
+// request, as the SDK does, and AutoByteus decides (its box, or open at once when trusted). Invented titles and addresses.
+
+const SIGNALS = [
+  { title: 'Agents that run on your own machine', href: 'https://x.com/signaldesk_demo/status/1865020418820517', newTab: true },
+  { title: 'Show HN: a local-first agent workspace', href: 'https://news.ycombinator.com/item?id=42318807', newTab: false },
+  { title: 'Why on-device agents are winning, and what it means for small teams', href: 'https://www.theverge.com/2026/12/6/24310482/on-device-ai-agents-local-first-small-teams?utm_source=signaldesk&utm_medium=app&utm_campaign=weekly-digest', newTab: true },
+]
+
+const signalsCard = () => `<section class="card"><div class="job">Latest signals</div><ul class="signals">${SIGNALS.map((s) => {
+  const host = new URL(s.href).hostname.replace(/^www\./, '')
+  return `<li><a href="${s.href}"${s.newTab ? ' target="_blank" rel="noopener"' : ''}>${s.title}</a><span class="src">${host}</span></li>`
+}).join('')}</ul></section>`
 
 const PAGES = {
   'sample-app': { title: 'Atlas Notebook', mark: 'AN', color: '#0f766e', tagline: 'Notes stay on this node', job: 'Summarising notebook pages…', unit: 'Summarised:', field: 'New note' },
   'tide-planner': { title: 'Tide Planner', mark: 'TP', color: '#0369a1', tagline: 'Plans stay on this node', job: 'Planning the week…', unit: 'Planned:', field: 'Plan note' },
-  'signal-desk': { title: 'Signal Desk', mark: 'SD', color: '#7c3aed', tagline: 'Runs on your node · nothing is posted', job: 'Sorting incoming signals…', unit: 'Sorted:', field: 'Reply draft' },
+  'signal-desk': { title: 'Signal Desk', mark: 'SD', color: '#7c3aed', tagline: 'Runs on your node · nothing is posted', job: 'Sorting incoming signals…', unit: 'Sorted:', field: 'Reply draft', links: true },
 }
 
 export function fullModePageHtml(applicationId, launchSearch = '', startedAt = null) {
@@ -28,15 +43,19 @@ main{max-width:880px;margin:0 auto;padding:28px 24px}.card{padding:22px 24px;bor
 .bar{height:6px;border-radius:9px;background:#ede9fe;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;width:30%;background:${page.color};border-radius:9px;animation:s 2.4s ease-in-out infinite alternate}
 @keyframes s{from{margin-left:0}to{margin-left:70%}}@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
 label{display:block;font-weight:600;margin-bottom:8px}textarea{width:100%;min-height:120px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
-.hint{color:#64748b;font-size:13px;margin-top:8px}@media (max-width:640px){.tag{display:none}header{padding:0 16px}main{padding:20px 16px}}
+.hint{color:#64748b;font-size:13px;margin-top:8px}
+.signals{list-style:none;margin:12px 0 0;padding:0}.signals li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid #f1f5f9}.signals li:first-child{border-top:0}
+.signals a{color:#5b21b6;text-decoration:none;font-weight:500;min-width:0}.signals a:hover{text-decoration:underline}.src{flex-shrink:0;color:#94a3b8;font-size:13px}@media (max-width:640px){.tag{display:none}header{padding:0 16px}main{padding:20px 16px}}
 </style></head><body>
 <header><div class="brand"><span class="mark">${page.mark}</span><span>${page.title}</span></div><span class="tag">${page.tagline}</span></header>
 <main>
 <section class="card"><div class="row"><span class="job">${page.job}</span><span class="count">${page.unit} <b id="n">0</b></span></div><div class="bar"><i></i></div>
 <p class="hint">This keeps going on your node while you use AutoByteus.</p></section>
+${page.links ? signalsCard() : ''}
 <section class="card"><label for="t">${page.field}</label><textarea id="t" placeholder="Type something, leave, and come back…"></textarea></section>
 </main>
 <script>(function(){var s=${started};var n=document.getElementById('n');function tick(){n.textContent=String(Math.max(0,Math.floor((Date.now()-s)/1500)))}tick();setInterval(tick,500);
-var q=new URLSearchParams(${JSON.stringify(launchSearch)}||location.search);var id=q.get('autobyteusApplicationId');var launch=q.get('autobyteusIframeLaunchId');if(!id||!launch)return;parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.ui.ready',payload:{applicationId:id,iframeLaunchId:launch}},'*');})();</script>
+var q=new URLSearchParams(${JSON.stringify(launchSearch)}||location.search);var id=q.get('autobyteusApplicationId');var launch=q.get('autobyteusIframeLaunchId');if(!id||!launch)return;parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.ui.ready',payload:{applicationId:id,iframeLaunchId:launch}},'*');
+${page.links ? `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!/^https?:/.test(a.href))return;e.preventDefault();parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.link.open',payload:{applicationId:id,iframeLaunchId:launch,url:a.href}},'*');});` : ''}})();</script>
 </body></html>`
 }
