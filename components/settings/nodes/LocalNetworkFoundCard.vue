@@ -1,8 +1,8 @@
 <template>
-  <!-- private-network-661 (design, D-6, REQ-018/019; pairing-contract §4b): AutoByteus nodes announcing on this local network,
-       in neither Controlled nodes nor Paired nodes, and not already under Found on your private network. No accounts here:
+  <!-- private-network-661 (D-6, REQ-018/019; pairing-contract §4b): AutoByteus nodes announcing on this local network, in
+       neither Controlled nodes nor Paired nodes, and not already under Found on your private network. No accounts here:
        each row is "<name> at <address>"; Pair is pairing by address (its owner accepts); Control takes the node's access code. -->
-  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="local-network-found-card">
+  <section class="lnf-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="local-network-found-card">
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
       <div class="min-w-0">
         <h3 class="text-base font-semibold text-slate-900">{{ t('nodes.localNetwork.foundTitle') }}</h3>
@@ -21,24 +21,26 @@
     </div>
     <ul v-if="shown.length" class="divide-y divide-slate-100 border-t border-slate-100" data-testid="local-network-found">
       <li v-for="node in shown" :key="node.nodeId" class="px-5 py-3.5" :data-testid="`local-network-found-${node.name}`">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="lnf-split gap-3">
           <div class="flex min-w-0 items-start gap-3">
             <span class="mt-[7px] inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full bg-emerald-500" role="img" :aria-label="t('nodes.privateNetwork.found.online')" />
-            <p class="min-w-0 break-words text-sm leading-6 text-slate-500"><span class="font-semibold text-slate-900">{{ node.name }}</span> {{ t('nodes.localNetwork.at') }} <span class="font-mono text-xs">{{ node.address }}</span></p>
+            <p class="min-w-0 break-words text-sm leading-6 text-slate-500"><span class="font-semibold text-slate-900">{{ node.name }}</span> {{ t('nodes.localNetwork.at') }} <span class="font-mono text-xs">{{ plain(node.address) }}</span></p>
           </div>
-          <div class="flex flex-shrink-0 items-center gap-2 pl-5 sm:pl-0">
-            <template v-if="node.phase === 'waiting'">
+          <div class="lnf-actions flex flex-shrink-0 items-center gap-2">
+            <template v-if="network.phases[node.nodeId] === 'waiting'">
               <span class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.waitingUnknown') }}</span>
-              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`local-network-cancel-${node.name}`" @click="network.cancelLocal(node.nodeId)">{{ t('nodes.privateNetwork.found.cancel') }}</button>
+              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`local-network-cancel-${node.name}`" @click="network.cancel(node.nodeId)">{{ t('nodes.privateNetwork.found.cancel') }}</button>
             </template>
+            <span v-else-if="network.phases[node.nodeId] === 'reaching'" class="inline-flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.found.pairing') }}</span>
             <template v-else-if="controlOpen !== node.nodeId">
-              <span v-if="node.phase === 'declined'" class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.declinedUnknown') }}</span>
+              <span v-if="network.phases[node.nodeId] === 'declined'" class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.declinedUnknown') }}</span>
               <button type="button" :class="BUTTON" :data-testid="`local-network-control-${node.name}`" @click="openControl(node)">{{ t('nodes.sections.control') }}</button>
-              <button type="button" :class="BUTTON" :data-testid="`local-network-pair-${node.name}`" @click="pair(node)">{{ node.phase === 'declined' ? t('nodes.privateNetwork.found.pairAgain') : t('nodes.privateNetwork.found.pair') }}</button>
+              <button type="button" :class="BUTTON" :data-testid="`local-network-pair-${node.name}`" @click="pair(node)">{{ network.phases[node.nodeId] === 'declined' ? t('nodes.privateNetwork.found.pairAgain') : t('nodes.privateNetwork.found.pair') }}</button>
             </template>
           </div>
         </div>
-        <LocalAllowPrompt v-if="askingFor === node.nodeId" class="ml-5 mt-2" @allowed="askingFor = null; network.pairLocal(node.nodeId)" @cancel="askingFor = null" />
+        <p v-if="pairError[node.nodeId]" class="ml-5 mt-2 text-sm text-red-600" role="alert">{{ pairError[node.nodeId] }}</p>
+        <LocalAllowPrompt v-if="askingFor === node.nodeId" class="ml-5 mt-2" @allowed="askingFor = null; sendPair(node)" @cancel="askingFor = null" />
         <!-- Control: the node's access code, inline (as under Found on your private network) -->
         <form v-if="controlOpen === node.nodeId" class="ml-5 mt-2 max-w-3xl" :data-testid="`local-network-control-form-${node.name}`" @submit.prevent="control(node)">
           <p class="mb-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-5 text-amber-900"><NodeNoticeIcon class="mt-0.5" tone="warn" />{{ t('nodes.sections.unknownWarning') }}</p>
@@ -58,11 +60,9 @@
             <button type="submit" class="h-9 rounded-md bg-blue-600 px-3.5 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-50" :disabled="controlBusy || !controlCode.trim()">{{ t('nodes.sections.controlAdd') }}</button>
             <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :disabled="controlBusy" @click="closeControl">{{ t('nodes.privateNetwork.found.cancel') }}</button>
           </div>
-          <p v-if="controlError" class="mt-1.5 text-sm text-red-600" role="alert">{{ controlError }}</p>
+          <p v-if="controlError" class="mt-1.5 text-sm text-red-600" role="alert" :data-testid="`local-network-control-error-${node.name}`">{{ controlError }}</p>
           <p v-else-if="controlStep" class="mt-1.5 flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ controlStep }}</p>
           <p v-else class="mt-1.5 text-xs leading-5 text-slate-500">{{ t('nodes.sections.controlHint', { name: node.name }) }}</p>
-          <!-- Design reference only: what access-code prints on that machine, so the flow can be tried here. -->
-          <button type="button" class="mt-1.5 rounded border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:text-slate-800" :data-testid="`local-network-control-sample-${node.name}`" @click="controlCode = makeNodeCode(node.nodeId, node.address).text">{{ t('nodes.sections.controlSample', { name: node.name }) }}</button>
         </form>
       </li>
     </ul>
@@ -71,32 +71,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
+import { computed, reactive, ref } from 'vue'
 import LocalAllowPrompt from '~/components/settings/nodes/LocalAllowPrompt.vue'
+import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
+import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
 import { useLocalization } from '~/composables/useLocalization'
-import { makeNodeCode } from '~/prototype/nodes/nodeCode'
-import { useAddWithAccessCode } from '~/prototype/nodes/addWithAccessCode'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { usePrivateNetworkStore, type LocalNode } from '~/stores/privateNetworkStore'
+import { usePrivateNetworkNodesStore, type FoundOnLocalNetwork } from '~/stores/privateNetworkNodesStore'
 
 const { t } = useLocalization()
-const network = usePrivateNetworkStore()
+const network = usePrivateNetworkNodesStore()
 const nodeStore = useNodeStore()
 const list = useNodeListStore()
 const BUTTON = 'h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
-const hostPort = (url: string | null | undefined): string => String(url ?? '').replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+const plain = (url: string | null | undefined): string => String(url ?? '').replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 /** Minus the nodes this app controls, the nodes this node is paired with, and those already found on the private network. */
-const shown = computed(() => network.localFound.filter((node) => !network.localShownIds.has(node.nodeId)
-  && !nodeStore.nodes.some((entry) => entry.nodeId === node.nodeId)
-  && !list.rows.some((row) => row.nodeId === node.nodeId || [row.windowAddress, row.peer?.baseUrl].some((u) => u && hostPort(u) === node.address))))
+const shown = computed(() => network.localShown.filter((node) => !nodeStore.nodes.some((entry) => entry.nodeId === node.nodeId)
+  && !list.rows.some((row) => row.nodeId === node.nodeId
+    || [row.windowAddress, row.peer?.address].some((url) => url && plain(url) === plain(node.address)))))
 
 /** F-5: Pair while this node does not accept local-network connections asks first. */
 const askingFor = ref<string | null>(null)
-const pair = (node: LocalNode): void => { if (network.needsLocalAllow(node.address)) askingFor.value = node.nodeId; else void network.pairLocal(node.nodeId) }
+const pairError = reactive<Record<string, string>>({})
+const pair = (node: FoundOnLocalNetwork): void => {
+  if (network.needsLocalAllow(node.address)) askingFor.value = node.nodeId
+  else void sendPair(node)
+}
+async function sendPair(node: FoundOnLocalNetwork): Promise<void> {
+  delete pairError[node.nodeId]
+  try {
+    await network.requestPair({ key: node.nodeId, address: node.address, nodeId: node.nodeId, name: node.name }, () => list.askAll())
+  } catch (error) {
+    pairError[node.nodeId] = error instanceof Error ? error.message : String(error)
+  }
+}
 const looking = ref(false)
-const lookAgain = async (): Promise<void> => { looking.value = true; await new Promise((done) => setTimeout(done, 900)); looking.value = false }
+const lookAgain = async (): Promise<void> => {
+  looking.value = true
+  try { await network.loadFound() } finally { looking.value = false }
+}
 
 const controlOpen = ref<string | null>(null)
 const controlCode = ref('')
@@ -104,16 +118,18 @@ const controlError = ref('')
 const controlStep = ref('')
 const controlBusy = ref(false)
 const adder = useAddWithAccessCode()
-const openControl = (node: LocalNode): void => { controlOpen.value = node.nodeId; controlCode.value = ''; controlError.value = '' }
+const openControl = (node: FoundOnLocalNetwork): void => { controlOpen.value = node.nodeId; controlCode.value = ''; controlError.value = '' }
 const closeControl = (): void => { controlOpen.value = null; controlCode.value = ''; controlError.value = '' }
-async function control(node: LocalNode): Promise<void> {
+async function control(node: FoundOnLocalNetwork): Promise<void> {
   if (controlBusy.value) return
   controlBusy.value = true
   controlError.value = ''
   try {
     const result = await adder.add(controlCode.value, { expectNodeId: node.nodeId, expectName: node.name, onStep: (step) => { controlStep.value = step } })
-    if (!result.ok) { controlError.value = result.field === 'duplicate' ? t('settings.components.settings.NodesPage.add.duplicate', { name: result.existing }) : result.message; return }
-    network.localFound = network.localFound.filter((n) => n.nodeId !== node.nodeId)
+    if (!result.ok) {
+      controlError.value = result.field === 'duplicate' ? t('settings.components.settings.NodesPage.add.duplicate', { name: result.existing }) : result.message
+      return
+    }
     closeControl()
   } finally {
     controlStep.value = ''
@@ -121,3 +137,15 @@ async function control(node: LocalNode): Promise<void> {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.lnf-section { container-type: inline-size; }
+.lnf-split { display: flex; flex-direction: column; }
+.lnf-actions { padding-left: 1.25rem; }
+@container (min-width: 36rem) {
+  .lnf-split { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .lnf-actions { padding-left: 0; }
+}
+</style>

@@ -8,13 +8,13 @@
       <NodeNoticeIcon class="mt-0.5" tone="warn" />
       <p class="min-w-0 flex-1 leading-5">
         <span class="font-medium">{{ t(k('access.needsConnecting')) }}</span>
-        {{ ' ' }}{{ t('nodes.nodeCode.needsText', { name: row.name }) }}
+        {{ ' ' }}{{ t('nodes.nodeCode.needsText', { name: row.name, port }) }}
       </p>
     </div>
     <form class="mt-2 flex flex-wrap items-center gap-2 pl-6" @submit.prevent="connect">
-      <label class="sr-only" :for="`setup-code-${row.key}`">{{ t('nodes.nodeCode.codeLabel', { name: row.name }) }}</label>
+      <label class="sr-only" :for="`access-code-${row.key}`">{{ t('nodes.nodeCode.codeLabel', { name: row.name }) }}</label>
       <input
-        :id="`setup-code-${row.key}`"
+        :id="`access-code-${row.key}`"
         v-model="code"
         type="text"
         autocomplete="off"
@@ -37,19 +37,25 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import NodeJoinFirstNotice from '~/components/settings/nodes/NodeJoinFirstNotice.vue'
-import { usePrivateNetworkStore } from '~/stores/privateNetworkStore'
+import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { isNodeCodeUsed, markNodeCodeUsed, readNodeCode } from '~/prototype/nodes/nodeCode'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
-import { causeText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { checkAccessCode, looksLikeAccessCode, readAccessCode, type AccessCodeRefusal } from '~/utils/accessCode'
+import { connectRefusalText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import { portOfBaseUrl } from '~/utils/phoneAccess/phoneConnectionWays'
 
 /**
- * A remote or Docker node this AutoByteus holds no credential for (autobyteus-437 NAS-02, NAS-30): "Needs connecting",
- * where to get an access code for the node (the access-code command, or This node → Create access code) (pairing-contract §6; no terminal), and the field to paste it. Connected, the row is asked again.
+ * A remote or Docker node this desktop holds no credential for (autobyteus-437 NAS-02, NAS-30): "Needs connecting",
+ * where to get an access code (the node's access-code command, or This node → Create access code in an AutoByteus that
+ * controls it), and the field to paste it. Connected, the row is asked again.
+ *
+ * autobyteus-661 (REQ-021): an access code (`abps_…`) is read and checked here first: malformed, expired, or for
+ * another node than this row's is refused before connecting; the setup code inside is exchanged, and a used one is
+ * refused by the node. A bare setup code, as a node older than access codes prints, is exchanged as it is.
  */
 const props = defineProps<{ row: NodeRow }>()
 const { t } = useLocalization()
@@ -59,36 +65,48 @@ const list = useNodeListStore()
 
 const entryId = computed(() => (props.row.isEmbedded ? null : props.row.entryIds[0] ?? null))
 const state = computed(() => (entryId.value ? access.stateOf(entryId.value) : null))
+/** autobyteus-22 D.1: the port of the node's address, by which `autobyteus-docker status` tells its node name. */
+const port = computed(() => (props.row.windowAddress ? portOfBaseUrl(props.row.windowAddress) : ''))
 const code = ref('')
-const network = usePrivateNetworkStore()
-const read = computed(() => (code.value.trim() ? readNodeCode(code.value) : null))
-/** private-network-661 (REQ-010): a code with a private-network address needs this computer's node on the private network first. */
-const needsJoin = computed(() => network.needsJoinFor(read.value?.address))
 const busy = ref(false)
 const error = ref('')
+
+const network = usePrivateNetworkNodesStore()
+const read = computed(() => {
+  const reading = looksLikeAccessCode(code.value) ? readAccessCode(code.value) : null
+  return reading?.ok ? reading.fields : null
+})
+/** private-network-661 (REQ-010): a code with a private-network address needs this computer's node on the private network first. */
+const needsJoin = computed(() => network.needsJoinFor(read.value?.address))
+
+const refusalText = (reason: AccessCodeRefusal): string =>
+  reason === 'expired' ? t('nodes.nodeCode.errorExpired')
+    : reason === 'anotherNode' ? t('nodes.nodeCode.errorOtherNode', { name: props.row.name })
+      : t('nodes.nodeCode.errorNotCode')
 
 const connect = async (): Promise<void> => {
   if (!entryId.value || busy.value) return
   busy.value = true
   error.value = ''
   try {
-    // extensions-ui-516 (design, pairing-contract §6): an access code made on the node replaces the terminal's setup code.
-    const read = readNodeCode(code.value)
-    if (!read) { error.value = t('nodes.nodeCode.errorNotCode'); return }
-    if (Date.parse(read.expiresAt) < Date.now()) { error.value = t('nodes.nodeCode.errorExpired'); return }
-    if (isNodeCodeUsed(read.setupCode)) { error.value = t('nodes.nodeCode.errorUsed'); return }
-    if (network.needsJoinFor(read.address)) return
-    if (props.row.nodeId && read.nodeId !== props.row.nodeId) { error.value = t('nodes.nodeCode.errorOtherNode', { name: props.row.name }); return }
-    const result = await access.connect(entryId.value, read.setupCode)
+    let setupCode = code.value.trim()
+    if (needsJoin.value) return
+    if (looksLikeAccessCode(setupCode)) {
+      const reading = checkAccessCode(setupCode, { forNodeId: props.row.nodeId })
+      if (!reading.ok) {
+        error.value = refusalText(reading.reason)
+        return
+      }
+      setupCode = reading.fields.setupCode
+    }
+    const result = await access.connect(entryId.value, setupCode)
     if (result.ok) {
-      markNodeCodeUsed(read.setupCode)
       code.value = ''
       list.askAgain(props.row.key)
       return
     }
     error.value = result.code === 'NODE_SETUP_CODE_INVALID' ? t(k('access.errorCode'))
-      : result.code === 'NODE_NETWORK_REFUSED' ? causeText(t, 'network_refused', '')
-        : t(k('access.errorOther'), { name: props.row.name, message: result.message })
+      : t(k('access.errorOther'), { name: props.row.name, message: connectRefusalText(t, result, props.row.windowAddress ?? '') })
   } finally {
     busy.value = false
   }

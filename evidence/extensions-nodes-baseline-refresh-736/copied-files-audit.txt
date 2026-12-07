@@ -1,0 +1,102 @@
+extensions-nodes-baseline-refresh-736: copied-files audit (2026-12-07)
+Every file this refresh changed in the worktree, compared byte for byte with the selected source
+origin/personal@032c69e8e15c3040e8160600bb4aa118b148a30b (autobyteus-web/<path>):
+  identical    = the file equals the source's file (copied unchanged)
+  DIFFERS      = a design file of the same path (catalog indexes that also list the design's own catalogs; the local Apollo stub)
+  design-only  = no such file in the source: the simulation, the plugin, design files removed (D) because the source now ships them,
+                 and the two extension pages (byte-identical to autobyteus-extensions@7df8b5c <id>/ui/index.html, checked separately)
+Status letters are git's: M modified, D deleted, A added, ?? new.
+
+identical M components/settings/ExtensionsManager.vue
+identical M components/settings/NodeManager.vue
+identical M components/settings/extensions/ExtensionCard.vue
+identical M components/settings/extensions/ExtensionDialogs.vue
+identical M components/settings/extensions/ExtensionPageFrame.vue
+design-only D components/settings/extensions/PrivateNetworkFindingPanel.vue
+identical M components/settings/extensions/VoiceMicrophonePanel.vue
+identical M components/settings/nodes/AddNodePanel.vue
+identical M components/settings/nodes/LocalAllowPrompt.vue
+identical M components/settings/nodes/LocalNetworkFoundCard.vue
+identical M components/settings/nodes/LocalNetworkVisibility.vue
+identical M components/settings/nodes/NodeAccessNotice.vue
+identical M components/settings/nodes/NodeChangeDialog.vue
+identical M components/settings/nodes/NodeCodePanel.vue
+design-only D components/settings/nodes/NodeCollaborationSwitch.vue
+identical M components/settings/nodes/NodeConnectionDetails.vue
+identical M components/settings/nodes/NodeJoinFirstNotice.vue
+identical M components/settings/nodes/NodeList.vue
+identical M components/settings/nodes/NodeRow.vue
+identical M components/settings/nodes/PairByAddressPanel.vue
+identical M components/settings/nodes/PrivateNetworkCard.vue
+identical M components/settings/nodes/ThisNodeCard.vue
+identical M components/settings/nodes/ThisNodeControllers.vue
+identical M graphql/mutations/remoteCollaborationMutations.ts
+identical M graphql/queries/remoteCollaborationQueries.ts
+design-only M localization/messages/en/extensionsDesign.ts
+DIFFERS M localization/messages/en/index.ts
+identical M localization/messages/en/nodesPage.ts
+design-only M localization/messages/zh-CN/extensionsDesign.ts
+DIFFERS M localization/messages/zh-CN/index.ts
+identical M localization/messages/zh-CN/nodesPage.ts
+design-only M plugins/00.prototype-state.client.ts
+design-only D prototype/extensions/extensionPages.ts
+design-only D prototype/nodes/addWithAccessCode.ts
+design-only M prototype/nodes/network-world.mjs
+design-only M prototype/shared/install-host-scenario.js
+design-only M prototype/shared/node-network-fetch.js
+design-only M prototype/source-observation/fixtures.mjs
+design-only M prototype/source-observation/mock-node.mjs
+design-only M prototype/source-observation/rest-fixtures.mjs
+identical M services/api.ts
+identical M services/nodeCollaboration/nodeChangePlan.ts
+identical M services/nodeCollaboration/nodeCollaborationApi.ts
+identical M services/nodeCollaboration/nodeCollaborationConnector.ts
+identical M services/nodeCollaboration/windowNodeCollaborationConnector.ts
+identical M shared/nodeAccessTypes.ts
+identical M stores/extensionsStore.ts
+identical M stores/nodeAccessStore.ts
+identical M stores/nodeChangeDialogStore.ts
+identical M stores/nodeListStore.ts
+identical M stores/nodeRowStatus.ts
+identical M stores/nodeStore.ts
+design-only D stores/privateNetworkStore.ts
+identical M stores/remoteCollaborationOffersStore.ts
+identical M stores/remoteCollaborationStore.ts
+identical M stores/voiceInputStore.ts
+design-only M tickets/in-progress/extensions-nodes-baseline-refresh-736/product-ticket.md
+identical M types/node.ts
+identical M types/remoteAccess.ts
+identical M types/voiceInput.ts
+DIFFERS M utils/apolloClient.ts
+identical M utils/nodeConnectionErrorText.ts
+identical M utils/nodeEndpoints.ts
+identical M utils/nodeIdentityProbe.ts
+identical M utils/nodeSettingsError.ts
+identical ?? components/settings/extensions/PrivateNetworkBlockedNotice.vue
+identical ?? composables/useAddWithAccessCode.ts
+identical ?? graphql/mutations/extensionsMutations.ts
+identical ?? graphql/mutations/privateNetworkNodesMutations.ts
+identical ?? graphql/queries/extensionsQueries.ts
+identical ?? graphql/queries/privateNetworkNodesQueries.ts
+identical ?? localization/messages/en/extensions.ts
+identical ?? localization/messages/en/privateNetworkNodes.ts
+identical ?? localization/messages/zh-CN/extensions.ts
+identical ?? localization/messages/zh-CN/privateNetworkNodes.ts
+design-only ?? prototype/extensions/pages/private-network-tailscale/index.html
+design-only ?? prototype/extensions/pages/voice-input/index.html
+design-only ?? prototype/nodes/private-network-world.mjs
+identical ?? services/extensions/extensionActionClient.ts
+identical ?? services/extensions/extensionPageBridge.ts
+identical ?? stores/privateNetworkNodesStore.ts
+identical ?? stores/thisNodeAccessStore.ts
+identical ?? stores/voiceInput/localVoiceInput.ts
+identical ?? stores/voiceInput/voiceRecording.ts
+identical ?? types/extensions.ts
+identical ?? utils/accessCode.ts
+identical ?? utils/nodeCredentialRefusal.ts
+identical ?? utils/ownerRefusal.ts
+identical ?? utils/privateNetworkMachines.ts
+identical ?? utils/privateNetworkReachability.ts
+
+autobyteus-extensions@7df8b5c: prototype/extensions/pages/voice-input/index.html identical to voice-input/ui/index.html
+autobyteus-extensions@7df8b5c: prototype/extensions/pages/private-network-tailscale/index.html identical to private-network-tailscale/ui/index.html

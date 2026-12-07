@@ -44,9 +44,8 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     const key = current.target.rowKey
     const failed = current.steps.find((entry) => entry.status === 'failed')
     list.setUnfinishedStep(key, (current.kind === 'connect' || current.kind === 'finish') && failed ? { ...failed } : null)
-    // Turning this node's switch on re-asks every row (TR-713); otherwise the row is asked again.
-    if (current.steps.some((entry) => entry.id === 'turnOnHere' && entry.status === 'done')) list.askAll()
-    else if (current.kind !== 'remove' || failed) list.askAgain(key)
+    // The row is asked again.
+    if (current.kind !== 'remove' || failed) list.askAgain(key)
   }
 
   /** Turn on / Make these changes / Turn off / Remove, and Try again: runs what is not done yet. */
@@ -62,13 +61,9 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
   }
 
   /**
-   * extensions-ui-516 (design, founder 2026-11-25): Unpair of a node paired by address is confirmed below its row, like
-   * every Unpair; the app removes the pairing on both sides without showing the steps.
-   */
-  /**
-   * extensions-ui-516 (design, Solution Designer 2026-11-25; pairing-contract §3 case 1): Pair on a Controlled nodes row is the
-   * decision for both sides of a node this AutoByteus controls: no confirmation; the row shows "Pairing…", then
-   * Paired, or the unfinished step with Try again.
+   * extensions-ui-516 (Solution Designer 2026-11-25; pairing-contract §3 case 1): Pair on a Controlled nodes row is the
+   * decision for both sides of a node this AutoByteus controls: no confirmation; the row shows "Pairing…", then Paired,
+   * or the unfinished step with Try again.
    */
   const pairing = ref<string[]>([])
   const pairDirect = async (key: string): Promise<void> => {
@@ -82,10 +77,11 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     } catch {
       list.askAgain(key)
     } finally {
-      pairing.value = pairing.value.filter((k) => k !== key)
+      pairing.value = pairing.value.filter((entry) => entry !== key)
     }
   }
 
+  /** Unpair, confirmed below its row (like every Unpair): the app removes the pairing on both sides without showing the steps. */
   const unpairDirect = async (key: string): Promise<void> => {
     const list = useNodeListStore()
     const subject = list.changeSubjectOf(key)
@@ -103,5 +99,5 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     if (plan.value?.phase !== 'running') plan.value = null
   }
 
-  return { plan, preparing, request, confirm, cancel, unpairDirect, pairDirect, pairing }
+  return { plan, preparing, request, confirm, cancel, pairDirect, unpairDirect, pairing }
 })

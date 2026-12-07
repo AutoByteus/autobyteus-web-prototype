@@ -1,10 +1,10 @@
 <template>
-  <!-- extensions-ui-516 (design, founder 2026-11-25): one form; the access code is a field of it, not a second mode. Pasting a
-       code fills in the address (and the name when it is empty); without a code the node is listed and asks for one. -->
+  <!-- extensions-ui-516 (founder 2026-11-25), autobyteus-661 REQ-021: one form; the access code is a field of it, not a second
+       mode. Pasting a code fills in the address; without a code the node is listed and asks for one ("Needs connecting"). -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="add-node-panel" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ network.joined ? t('nodes.sections.addTitle') : t('nodes.sections.addTitlePlain') }}</h4>
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] xl:items-start">
-      <div>
+    <div class="anp-grid gap-3" data-testid="add-node-grid">
+      <div class="anp-address">
         <input
           v-model="draft.address"
           type="text"
@@ -32,7 +32,7 @@
         >
         <p v-if="errors.name" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-name-error">{{ errors.name }}</p>
       </div>
-      <div class="md:col-span-2 xl:col-span-1">
+      <div>
         <input
           v-model="draft.code"
           type="text"
@@ -62,7 +62,7 @@
       </button>
     </div>
 
-    <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's Private Network -->
+    <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's private network -->
     <NodeJoinFirstNotice v-if="needsJoin && !codeError && codeRead" class="mt-3" :address="codeRead.address" />
     <p v-else-if="codeStep" class="mt-2 flex items-center gap-2 text-sm text-slate-600" role="status" data-testid="add-node-code-step">
       <span class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ codeStep }}
@@ -78,22 +78,22 @@ import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { isValidNodeName, useNodeListStore } from '~/stores/nodeListStore'
 import { NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
-import { readNodeCode } from '~/prototype/nodes/nodeCode'
-import { accessCodeAddress, useAddWithAccessCode } from '~/prototype/nodes/addWithAccessCode'
-import { usePrivateNetworkStore } from '~/stores/privateNetworkStore'
 import NodeJoinFirstNotice from '~/components/settings/nodes/NodeJoinFirstNotice.vue'
+import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { looksLikeAccessCode, readAccessCode } from '~/utils/accessCode'
 
 /**
- * The always-open add form (UIS-003; extensions-ui-516 design, founder 2026-11-25): Address, Name, Access code, Pair with it,
- * Add node, in one form (no "Pair with it": the row's Pair is the only pairing control, DEC-015). An access code (pairing-contract §6) fills in the address; its setup code is exchanged for this app's
- * owner credential, so the node is added under this AutoByteus's control. Without a code the node is listed and its row asks
- * for one ("Needs connecting").
+ * The always-open add form (UIS-003; extensions-ui-516, founder 2026-11-25): Address, Name, Access code, Add node in one form
+ * (no "Pair with it": the row's Pair is the only pairing control, DEC-015). An access code (pairing-contract §6) fills in
+ * the address; its setup code is exchanged for this app's owner credential, so the node is added under this AutoByteus's
+ * control (`useAddWithAccessCode`). Without a code the node is listed and its row asks for one ("Needs connecting").
  */
 const { t } = useLocalization()
 const k = (key: string): string => `${NODES_PAGE_KEY}${key}`
 const store = useNodeListStore()
 /** "Add a node that isn't found" while a private network finds nodes; plain "Add a node" without one. */
-const network = usePrivateNetworkStore()
+const network = usePrivateNetworkNodesStore()
 
 const draft = reactive({ address: '', name: '', code: '' })
 const errors = reactive({ address: '', name: '' })
@@ -101,7 +101,10 @@ const duplicate = ref('')
 const busy = ref(false)
 const codeError = ref('')
 const codeStep = ref('')
-const codeRead = computed(() => (draft.code.trim() ? readNodeCode(draft.code) : null))
+const codeRead = computed(() => {
+  const reading = draft.code.trim() ? readAccessCode(draft.code) : null
+  return reading?.ok ? reading.fields : null
+})
 /** The code carries a private-network address, and this computer's node is not on the private network (REQ-010, G1). */
 const needsJoin = computed(() => network.needsJoinFor(codeRead.value?.address))
 
@@ -110,8 +113,8 @@ const onCode = (): void => {
   codeError.value = ''
   if (!draft.code.trim()) return
   const code = codeRead.value
-  if (!code) { codeError.value = t('nodes.nodeCode.errorNotCode'); return }
-  draft.address = accessCodeAddress(code.address)
+  if (!code || !looksLikeAccessCode(draft.code)) { codeError.value = t('nodes.nodeCode.errorNotCode'); return }
+  draft.address = code.address
 }
 
 const reset = (): void => { draft.address = ''; draft.name = ''; draft.code = '' }
@@ -164,3 +167,19 @@ const submit = async (): Promise<void> => {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: the add band follows the Controlled nodes card's width, not the window's (autobyteus-685 C-2):
+   one column below 36rem of the card; from 36rem the address takes the whole line (its example address needs it), the
+   name and the access code share the next; from 56rem one line, the address the widest. Each input shows its whole
+   placeholder wherever the band has more than one column (remote-nodes-page probe MN-C2). */
+.anp-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 36rem) {
+  .anp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anp-address { grid-column: span 2 / span 2; }
+}
+@container (min-width: 56rem) {
+  .anp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; }
+  .anp-address { grid-column: span 1 / span 1; }
+}
+</style>

@@ -115,7 +115,12 @@ export const networkWorldOf = (state) => {
     const bound = boundNodeIdOf(state)
     // The addresses at which this window reaches its own node (the observation node, the dev servers, the desktop's address).
     const own = Object.fromEntries(['localhost:8000', '127.0.0.1:8000', 'localhost:4823', '127.0.0.1:4823', 'localhost:4820', '127.0.0.1:4820', 'localhost:4822', '127.0.0.1:4822', 'localhost:4391', '127.0.0.1:4391'].map(key => [key, bound]))
-    state.world = createNetworkWorld(state.scenario, { boundNodeId: bound, extraListeners: own, phone: state.phonePairing })
+    // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing.
+    state.world = createNetworkWorld(state.scenario, {
+      boundNodeId: bound, extraListeners: own, phone: state.phonePairing,
+      extensions: state.extensions || '', catalog: state.catalog || '', pairing: state.pairing || '', localDiscovery: state.localDiscovery || '',
+      thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
+    })
   }
   return state.world
 }

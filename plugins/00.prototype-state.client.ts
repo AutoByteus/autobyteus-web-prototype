@@ -18,6 +18,10 @@ import { applicationsRestAnswer } from '~/prototype/applications/applicationsWor
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
 import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
+// extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
+import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
+import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
+const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
@@ -59,11 +63,12 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // extensions-nodes-baseline-refresh-516 (origin/personal@b768c50): this desktop's node access and automatic node updates read the
 // simulated desktop shell (prototype/shared/install-host-scenario.js), as the source's stores do.
 // semantic-memory-view-554 (design): `semanticMemory` reads the semantic memory view through utils/apolloClient.ts.
-// extensions-ui-516 (design): `extensions` and `privateNetwork` are the design's own scripted stores (stores/extensionsStore.ts,
-// stores/privateNetworkStore.ts); they run their own code.
+// extensions-nodes-baseline-refresh-736 (origin/personal@032c69e8e1): Settings → Extensions and Manage Nodes run the source's own
+// `extensions`, `voiceInput`, `privateNetworkNodes` and `thisNodeAccess` stores; each node's extensions, private network, pairing
+// and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'privateNetwork'])
+const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -153,8 +158,6 @@ const localActions: Record<string, Set<string>> = {
   server: new Set(['initialize', 'waitForServerReady', 'handleElectronServerInitialization', 'handleBrowserServerConnection', 'attemptServerConnection', 'updateServerStatus', 'restartServer', 'resetServerDataAndRestart', 'checkServerHealth']),
   // WEB-BASELINE-REFRESH-012: the Notification Center marks the app update read and clears it through the host bridge.
   appUpdate: new Set(['initialize', 'checkForUpdates', 'downloadUpdate', 'installUpdateAndRestart', 'dismissNotice', 'applyRemoteState', 'markNotificationRead', 'clearNotification', 'setAutoCheck', 'setAutomaticUpdate']),
-  extensions: new Set(['startInstallPolling', 'stopInstallPolling', 'refreshInstallState', 'applyRemoteState', 'updateLocalExtension', 'initialize', 'installExtension', 'enableExtension', 'disableExtension', 'updateVoiceInputSettings', 'updateVoiceInputLanguageMode', 'updateVoiceInputAudioInputDevice', 'removeExtension', 'reinstallExtension', 'openExtensionFolder']),
-  voiceInput: new Set(['setLatestResult', 'clearLatestResult', 'clearCaptureWatchdog', 'armCaptureWatchdog', 'handleCaptureStartupTimeout', 'initialize', 'queryMicrophonePermission', 'registerMediaDeviceListener', 'refreshAudioInputDevices', 'startRecording', 'stopRecording', 'cancelOperationForSource', 'cleanup']),
   browserShell: new Set(['initialize', 'openTab', 'navigateTab', 'reloadTab', 'focusSession', 'setActiveSession', 'updateHostBounds', 'setDeviceEmulation', 'closeSession']),
   agentContexts: new Set(['createRunFromTemplate', 'removeRun', 'lockConfig', 'promoteTemporaryId', 'upsertProjectionContext', 'patchConfigOnly']),
   fileExplorer: new Set([
@@ -726,6 +729,15 @@ export default defineNuxtPlugin({
       // ios-demo-mode-279 (R5-02): the phone's runtime/model rows (copied from f7b4d68711) call the catalog store's
       // refreshCatalog / refreshModelList, which the pinned desktop store lacks. Stand-ins re-read the local catalog,
       // as the source's do ("Refresh models" and opening a Model sheet), so choosing a model raises no error.
+      // extensions-nodes-baseline-refresh-736: the voice store is the source's (it records from the synthetic microphone below and the
+      // simulated node transcribes); Memory → Search keeps its accepted scripted capture (prototype/memory-search/memorySearchVoice.ts).
+      if (store.$id === 'voiceInput') {
+        const voice = store as any
+        const toggle = voice.toggleRecording.bind(voice)
+        const cancelTarget = voice.cancelOperationForTarget.bind(voice)
+        voice.toggleRecording = async (...args: any[]) => (isMemorySearchVoice(voice, 'toggleRecording', args) ? memorySearchVoice(voice, 'toggleRecording', args) : toggle(...args))
+        voice.cancelOperationForTarget = async (...args: any[]) => (isMemorySearchVoice(voice, 'cancelOperationForTarget', args) ? memorySearchVoice(voice, 'cancelOperationForTarget', args) : cancelTarget(...args))
+      }
       if (store.$id === 'llmProviderConfig') {
         const local = store as any
         if (typeof local.refreshCatalog !== 'function') local.refreshCatalog = async (runtime: string) => (await local.fetchProvidersWithModels(runtime)) ?? local.catalogByRuntimeKind?.[runtime]
@@ -894,6 +906,28 @@ export default defineNuxtPlugin({
       await new Promise<void>(done => setTimeout(done, 40))
       return { data: structuredClone(answer.json), status: answer.status, statusText: 'OK', headers: {}, config, request: {} }
     }) as any
+    // extensions-nodes-baseline-refresh-736: this computer's microphone is synthetic: a recording hears a generated tone that rises and
+    // falls like speech. Nothing is recorded from a real device; the simulated node's Voice Input transcribes it (invented text).
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.getUserMedia = async (constraints?: MediaStreamConstraints) => {
+        if (!constraints?.audio || constraints.video) throw new DOMException('Only the synthetic microphone is available here.', 'NotFoundError')
+        const audio = new AudioContext()
+        await audio.resume().catch(() => undefined)
+        const tone = audio.createOscillator(); tone.frequency.value = 220
+        const gain = audio.createGain(); gain.gain.value = 0.25
+        const swell = audio.createOscillator(); swell.frequency.value = 2.5
+        const depth = audio.createGain(); depth.gain.value = 0.2
+        swell.connect(depth).connect(gain.gain)
+        const out = audio.createMediaStreamDestination()
+        tone.connect(gain).connect(out)
+        tone.start(); swell.start()
+        for (const track of out.stream.getTracks()) {
+          const stop = track.stop.bind(track)
+          track.stop = () => { stop(); tone.stop(); swell.stop(); void audio.close() }
+        }
+        return out.stream
+      }
+    }
     const nativeFetch = window.fetch.bind(window)
     // extensions-ui-516 (design): the simulated private network adds the nodes it pairs to the simulated network of nodes.
     ;(window as any).__designNetworkWorld = () => networkWorldOf(currentFixtureState())
@@ -903,6 +937,12 @@ export default defineNuxtPlugin({
       const resolved = new URL(url, window.location.href)
       const state = currentFixtureState()
       if (resolved.origin === window.location.origin) {
+        // extensions-nodes-baseline-refresh-736: this node's extensions, pages and access codes, from the simulated network.
+        if (resolved.pathname.startsWith('/rest/')) {
+          const world = networkWorldOf(state)
+          const answer = world.privateNetwork.rest(world.boundNodeId, String(request.method ?? 'GET').toUpperCase(), resolved.pathname.slice('/rest'.length), request.body)
+          if (answer) return { ...answer, delayMs: answer.delayMs ?? 60 }
+        }
         return resolved.pathname === '/rest/remote-access/status'
           ? networkWorldOf(state).windowRequest('http://localhost:8000/rest/remote-access/status', request)
           : { failure: 'refused', delayMs: 0 }
@@ -916,6 +956,15 @@ export default defineNuxtPlugin({
     const iframeSrc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src')
     if (iframeSrc?.set && iframeSrc.get) {
       const pageFrameSrc = (value: string): string => {
+        // extensions-nodes-baseline-refresh-736: an installed extension's own page (`<node>/rest/extensions/:id/ui/index.html`), copied
+        // unchanged from its package (prototype/extensions/pages/), in the same sandboxed frame; it talks to the app through the bridge.
+        const extensionPage = /^[a-z]+:\/\/[^/]+\/rest\/extensions\/([^/]+)\/ui\/index\.html$/.exec(String(value))
+        if (extensionPage) {
+          const id = decodeURIComponent(extensionPage[1])
+          const answer = networkWorldOf(currentFixtureState()).privateNetwork.rest(networkWorldOf(currentFixtureState()).boundNodeId, 'GET', `/extensions/${id}/ui/index.html`, null)
+          const html = answer?.extensionPage ? EXTENSION_PAGES[answer.extensionPage] : null
+          return `data:text/html;charset=utf-8,${encodeURIComponent(html ?? '<!doctype html><title>Not found</title>')}`
+        }
         const match = /^[a-z]+:\/\/[^/]+\/rest\/application-pages\/([^/]+)\/[^/]+\/assets\/ui\/index\.html(\?.*)?$/.exec(String(value))
         if (!match) return value
         // application-full-mode-exit-732: the page's job counts from the backend's start (the design's running state).

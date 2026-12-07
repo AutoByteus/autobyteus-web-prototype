@@ -46,6 +46,9 @@ const base64Url = (text) => {
  * simulated network of nodes; this node is its bound node.
  */
 export const restFixture = (method, pathname, body, state, world) => {
+  // extensions-nodes-baseline-refresh-736: this node's extensions (pages, actions) and its owner's access codes and credentials.
+  const own = world?.privateNetwork?.rest(world.boundNodeId, method, pathname, body)
+  if (own) return own
   const rest = restStateOf(state)
   const settings = () => ({ settings: { phoneAccessEnabled: rest.phoneAccessEnabled, updatedAt: rest.updatedAt, updatedBy: 'loopback-desktop' } })
   if (pathname === '/remote-access/settings') {

@@ -1,10 +1,10 @@
 <template>
-  <!-- private-network-661 (design, D-5, REQ-008): pair with someone else's node by its plain address; its owner accepts. It replaces
-       today's invite text. Same band as "Add a node" above the Controlled nodes list. -->
+  <!-- private-network-661 (D-5, REQ-008): pair with someone else's node by its plain address; its owner accepts. Same band as
+       "Add a node" above the Controlled nodes list. -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="pair-by-address" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ t('nodes.pairByAddress.title') }}</h4>
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-      <div class="min-w-0 sm:w-[26rem]">
+    <div class="pba-split gap-3">
+      <div class="pba-field min-w-0">
         <input
           v-model="address"
           type="text"
@@ -38,36 +38,43 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import RemoteCollaborationIcon from '~/components/settings/nodes/RemoteCollaborationIcon.vue'
 import LocalAllowPrompt from '~/components/settings/nodes/LocalAllowPrompt.vue'
+import RemoteCollaborationIcon from '~/components/settings/nodes/RemoteCollaborationIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeListStore } from '~/stores/nodeListStore'
-import { usePrivateNetworkStore } from '~/stores/privateNetworkStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 /**
- * Pair by address (pairing-contract §3 case 2 over a plain address): `/pair` with a request ID; the other node shows
- * "<name> at <address> wants to pair" until its owner Accepts or Rejects. A node this AutoByteus controls pairs from its own
- * row (one Pair per node, DC-068); this node and nodes already paired are named, not asked.
+ * Pair by address (pairing-contract §3 case 2 over a plain address): the other node shows "<name> at <address> wants to
+ * pair" until its owner Accepts or Rejects. A node this AutoByteus controls pairs from its own row (one Pair per node,
+ * DC-068); this node and nodes already paired are named, not asked.
  */
 const { t } = useLocalization()
-const network = usePrivateNetworkStore()
+const network = usePrivateNetworkNodesStore()
 const list = useNodeListStore()
 const address = ref('')
 const error = ref('')
 const busy = ref(false)
+const asking = ref<string | null>(null)
 
 const hostPort = (url: string | null | undefined): string => String(url ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase()
-const THIS_NODE = ['localhost:29695', '127.0.0.1:29695', '192.168.2.10:29695', '100.88.10.10:29695']
+/** This node's own addresses: its window address, its local-network address and its private-network address. */
+const thisNodeAddresses = (): string[] => [
+  hostPort(list.currentNode?.baseUrl),
+  network.localAddress ?? '',
+  network.thisMachine ? `${network.thisMachine.ip}:8000` : '',
+].filter(Boolean).map((value) => network.addressFormOf(value) ?? value)
 
 async function submit(): Promise<void> {
   if (busy.value) return
   error.value = ''
   const typed = network.addressFormOf(address.value)
   if (!typed) { error.value = t('nodes.pairByAddress.errorFormat'); return }
-  if (THIS_NODE.includes(typed)) { error.value = t('nodes.pairByAddress.errorThisNode'); return }
-  const row = list.rows.find((r) => [r.windowAddress, r.peer?.baseUrl].some((u) => u && hostPort(u) === typed))
+  if (thisNodeAddresses().includes(typed)) { error.value = t('nodes.pairByAddress.errorThisNode'); return }
+  const row = list.rows.find((candidate) => [candidate.windowAddress, candidate.peer?.address]
+    .some((url) => url && network.addressFormOf(url) === typed))
   if (row) {
-    const legacy = network.legacyOf(row.nodeId)
+    const legacy = row.peer !== null && !row.peer.paired
     error.value = row.entryIds.length
       ? t(legacy ? 'nodes.pairByAddress.errorControlledAgain' : 'nodes.pairByAddress.errorControlled', { name: row.name })
       : legacy ? t('nodes.pairByAddress.errorLegacy', { name: row.name }) : t('nodes.pairByAddress.errorPaired', { name: row.name })
@@ -77,17 +84,28 @@ async function submit(): Promise<void> {
   if (network.needsLocalAllow(typed)) { asking.value = typed; return }
   await send(typed)
 }
-const asking = ref<string | null>(null)
 const sendAsked = async (): Promise<void> => { const typed = asking.value; asking.value = null; if (typed) await send(typed) }
 async function send(typed: string): Promise<void> {
   busy.value = true
   try {
-    const result = await network.pairByAddress(typed)
+    const result = await network.pairByAddress(typed, () => list.askAll())
     if (result.ok) { address.value = ''; return }
     error.value = result.error === 'refused' ? t('nodes.pairByAddress.errorRefused', { address: result.address ?? typed })
       : result.error === 'noNode' ? t('nodes.pairByAddress.errorNoNode', { address: result.address ?? typed }) : t('nodes.pairByAddress.errorFormat')
+  } catch (failure) {
+    error.value = failure instanceof Error ? failure.message : String(failure)
   } finally {
     busy.value = false
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.pba-split { display: flex; flex-direction: column; }
+@container (min-width: 36rem) {
+  .pba-split { flex-direction: row; align-items: flex-start; }
+  .pba-field { width: 26rem; }
+}
+</style>

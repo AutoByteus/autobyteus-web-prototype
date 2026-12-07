@@ -10,6 +10,9 @@
 // The observation node (mock-node.mjs) and the baseline (utils/apolloClient.ts, plugins/00) both answer from here, so
 // both sides show the same scripted outcome. Written as plain ECMAScript with no imports, so the browser harness can
 // also run it.
+// extensions-nodes-baseline-refresh-736: the extensions, the private network, finding and pairing nodes and access codes
+// (source 032c69e8e1) are answered by private-network-world.mjs, attached to every world below.
+import { attachPrivateNetwork, PRIVATE_NODE_IDS as privateNetworkNodeIds } from './private-network-world.mjs'
 
 const id = (tail) => `srv_${(tail + 'Zr3Wq8Mv5Tn2Bc7Hy4Lp9Gs6Jd1Fa0XeKu').slice(0, 36)}`
 export const NODE_IDS = {
@@ -284,6 +287,8 @@ const phoneListeners = (phone) => {
  */
 export const createNetworkWorld = (scenario, options = {}) => {
   const nodes = buildNodes(scenario)
+  // autobyteus-661 D-3 (`pairing: after_update`): the pairings made before node keys keep their rows, unpaired.
+  const afterUpdate = options.pairing === 'after_update'
   const boundNodeId = options.boundNodeId || N.E
   const phone = phoneStateOf(options.phone)
   const extraListeners = { ...phoneListeners(phone), ...(options.extraListeners || {}) }
@@ -310,10 +315,12 @@ export const createNetworkWorld = (scenario, options = {}) => {
 
   /** One node's server answers a GraphQL operation (the settings of remote collaboration). Returns `{ answer, delayMs }`. */
   const graphql = (nodeId, operationName, variables = {}) => {
+    const answered = privateNetwork.graphql(nodeId, operationName, variables)
+    if (answered) return answered
     const self = nodes[nodeId]
     if (!self) return { answer: fail(`Unknown node ${nodeId}.`, 'REMOTE_COLLABORATION_SETTINGS_FAILED'), delayMs: 100 }
     const capability = () => ({ __typename: 'RemoteCollaborationCapabilityGql', enabled: self.switchOn, settingKey: 'ENABLE_REMOTE_COLLABORATION', source: self.switchSet ? 'SERVER_SETTING' : 'DEFAULT_DISABLED' })
-    const peerView = (p) => ({ __typename: 'PeerNodeGql', nodeId: p.nodeId, name: p.name, baseUrl: p.baseUrl, addedAt: p.addedAt, paired: p.paired !== false })
+    const peerView = (p) => privateNetwork.peerView(p)
     const needSwitch = () => self.switchOn ? null : fail('Remote collaboration is off on this node.', 'REMOTE_COLLABORATION_OFF')
     const done = (answer, delayMs = 150) => ({ answer, delayMs })
     switch (operationName) {
@@ -419,9 +426,11 @@ export const createNetworkWorld = (scenario, options = {}) => {
       }
       case 'ChangePeerAddress': {
         const found = self.peers.find((p) => p.nodeId === variables.nodeId)
-        if (!found) return done(fail('That node is not registered here.', 'PEER_NOT_REGISTERED'))
-        if (!isHttpUrl(variables.baseUrl)) return done(fail('The address is not valid.', 'PEER_URL_INVALID'))
-        const address = cleanUrl(variables.baseUrl)
+        if (!found) return done(fail('That node is not registered here.', 'PEER_NOT_FOUND'))
+        // 736: the source sends `address` (http(s)://host:port).
+        const wantedAddress = variables.address ?? variables.baseUrl
+        if (!isHttpUrl(wantedAddress)) return done(fail('The address is not valid.', 'PEER_URL_INVALID'))
+        const address = cleanUrl(wantedAddress)
         const r = reachFrom(address, nodeId)
         if (!r.ok) return done(r.cause === 'notAutobyteus' ? fail('Not an AutoByteus node.', 'PEER_NOT_AUTOBYTEUS') : unreachableError(r, address), r.delayMs)
         if (r.nodeId !== found.nodeId) return done(fail('A different node answers at that address.', 'PEER_IDENTITY_MISMATCH'), r.delayMs)
@@ -464,8 +473,9 @@ export const createNetworkWorld = (scenario, options = {}) => {
   }
 
   /** The operations of `graphql` (a bound node answers these through its own GraphQL endpoint). */
-  const OPERATIONS = new Set(['GetRemoteCollaborationCapability', 'SetRemoteCollaborationEnabled', 'GetRemoteCollaborationSettings', 'GetPeerAddressCandidates',
+  const BASE_OPERATIONS = new Set(['GetRemoteCollaborationCapability', 'SetRemoteCollaborationEnabled', 'GetRemoteCollaborationSettings', 'GetPeerAddressCandidates',
     'ResolvePeerAddress', 'AddPeerNode', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'GetPeerNodeAvailability', 'GetPeerNodeOffer'])
+  const OPERATIONS = new Set(BASE_OPERATIONS)
 
   // A requested update plays on a timeline from the request (seconds): checking, downloading, preparing, restarting, then the
   // node does not answer while it restarts, then it answers with the new version. 'failed' stops after downloading; 'lost' never answers again.
@@ -549,12 +559,19 @@ export const createNetworkWorld = (scenario, options = {}) => {
       setNetworkAllowed(r.nodeId, decodeURIComponent(allow[1]), body?.allowed)
       return { status: 200, json: { networkId: decodeURIComponent(allow[1]), allowed: Boolean(body?.allowed) }, delayMs: 150 }
     }
+    // 736: a node's extensions (their pages and actions) and its owner's access codes and credentials.
+    if (parsed.pathname.startsWith('/rest/')) {
+      const answer = privateNetwork.rest(r.nodeId, request.method, parsed.pathname.slice('/rest'.length), request.body)
+      if (answer) return { ...answer, delayMs: (answer.delayMs ?? 0) + Math.min(r.delayMs, 150) }
+    }
     if (parsed.pathname === '/rest/node-update') return nodeUpdate(r.nodeId === N.SPARE_OTHER ? { server: { ...SAME } } : target, parsed, request, r.delayMs)
     if (r.nodeId === boundNodeId && parsed.pathname !== '/graphql') return { proxy: true, delayMs: 0 }
     if (parsed.pathname === '/graphql') {
       let body = request.body
       if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = {} } }
       const operationName = body?.operationName || String(body?.query || '').match(/\b(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1]
+        // 736: the window asks this computer's node for its private network with an unnamed query.
+        || (/^\s*\{\s*privateNetwork\b/.test(String(body?.query || '')) ? 'AnonymousPrivateNetwork' : undefined)
       // This window's own node answers every other operation itself (its own GraphQL endpoint).
       if (r.nodeId === boundNodeId && !OPERATIONS.has(operationName)) return { proxy: true, delayMs: 0 }
       const isWrite = /\bmutation\b/.test(String(body?.query || ''))
@@ -600,16 +617,37 @@ export const createNetworkWorld = (scenario, options = {}) => {
     for (const p of bound?.peers ?? []) if (p.nodeId === nodeId) p.paired = paired
     for (const p of nodes[nodeId]?.peers ?? []) if (p.nodeId === boundNodeId) p.paired = paired
   }
-  const addPeerAt = ({ nodeId, name, address, paired = true, older = false, offers = EIGHT_THREE_OFFER.slice(0, 2) }) => {
+  const addPeerAt = ({ nodeId, name, address, paired = true, older = false, relation = null, offers = EIGHT_THREE_OFFER.slice(0, 2) }) => {
     if (!nodes[nodeId]) nodes[nodeId] = node({ id: nodeId, selfName: name, lan: true, switchOn: true, delayMs: 700, candidates: [address], offers, peers: [], server: older ? { ...OLDER } : { ...SAME } })
     const { host, port } = hostPortOf(address)
     extraListeners[`${host}:${port}`] = nodeId
     const bound = nodes[boundNodeId]
-    if (bound && !bound.peers.some((p) => p.nodeId === nodeId)) bound.peers.push(peer(nodeId, name, address, paired))
+    if (bound && !bound.peers.some((p) => p.nodeId === nodeId)) bound.peers.push({ ...peer(nodeId, name, address, paired), ...(relation ? { relation } : {}) })
     if (bound && !nodes[nodeId].peers.some((p) => p.nodeId === boundNodeId)) nodes[nodeId].peers.push(peer(boundNodeId, bound.selfName, LAN_THIS, paired))
   }
 
-  return { nodes, boundNodeId, graphql, OPERATIONS, windowRequest, reach: reachFrom, phone, networkOf, setNetworkAllowed, addPrivateNode, addOwnedNode, removePrivatePeer, setPaired, addPeerAt }
+  // 736: another node of the simulated network that answers at its addresses (found nodes, pairing, access codes); `older`: it
+  // does not take a pair request (an older AutoByteus).
+  const addOtherNode = ({ nodeId, name, address, also = [], older = false }) => {
+    if (!nodes[nodeId]) nodes[nodeId] = node({ id: nodeId, selfName: name, lan: true, switchOn: true, delayMs: 700, candidates: [address, ...also.map((a) => `http://${a}`)], offers: EIGHT_THREE_OFFER.slice(0, 2), peers: [], server: { ...SAME }, older })
+    for (const key of [address.replace(/^https?:\/\//, ''), ...also]) if (!LISTENERS[key]) extraListeners[key] = nodeId
+  }
+  const listenAt = (key, nodeId) => { if (!LISTENERS[key]) extraListeners[key] = nodeId }
+  if (!nodes[N.LINUX]) {
+    nodes[N.LINUX] = node({ id: N.LINUX, selfName: 'linux-box', lan: true, switchOn: true, delayMs: 700, candidates: ['http://192.168.2.50:29695'], offers: EIGHT_THREE_OFFER.slice(0, 2), peers: [] })
+    nodes[N.LINUX].server = serverOf(scenario, N.LINUX)
+  }
+  const world = { nodes, boundNodeId, N, reach: reachFrom, networkOf, setNetworkAllowed, addOtherNode, listenAt }
+  const privateNetwork = attachPrivateNetwork(world, options)
+  for (const name of privateNetwork.OPERATIONS) OPERATIONS.add(name)
+  if (afterUpdate) {
+    setPaired(N.D1, false)
+    addPeerAt({ nodeId: N.LINUX, name: 'linux-box', address: 'http://192.168.2.50:29695', paired: false })
+    // bob-laptop: someone else's node, paired by its plain address before the update.
+    addPeerAt({ nodeId: privateNetworkNodeIds.BOB, name: 'bob-laptop', address: 'http://192.168.1.20:29695', paired: false })
+  }
+
+  return { nodes, boundNodeId, graphql, OPERATIONS, windowRequest, reach: reachFrom, phone, networkOf, setNetworkAllowed, addPrivateNode, addOwnedNode, removePrivatePeer, setPaired, addPeerAt, privateNetwork }
 }
 
 /** The desktop's own list of nodes (the entries) at the start of a scenario, as the host bridge returns it. */

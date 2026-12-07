@@ -23,6 +23,7 @@ import tokenUsageSettingsMessages from './token-usage-settings';
 import memorySyncSettingsMessages from './memorySyncSettings';
 import remoteCollaborationSettingsMessages from './remoteCollaborationSettings';
 import nodesPageMessages from './nodesPage';
+import privateNetworkNodesMessages from './privateNetworkNodes';
 import remoteRunsMessages from './remoteRuns';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
@@ -42,6 +43,7 @@ import personalSettingsMessages from './personalSettings';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
 import voiceInputMessages from './voiceInput';
+import extensionsMessages from './extensions';
 import extensionsDesignMessages from './extensionsDesign';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
@@ -73,6 +75,7 @@ const zhCnMessages: TranslationCatalog = {
   ...memorySyncSettingsMessages,
   ...remoteCollaborationSettingsMessages,
   ...nodesPageMessages,
+  ...privateNetworkNodesMessages,
   ...remoteRunsMessages,
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
@@ -92,6 +95,7 @@ const zhCnMessages: TranslationCatalog = {
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,
   ...voiceInputMessages,
+  ...extensionsMessages,
   ...extensionsDesignMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,

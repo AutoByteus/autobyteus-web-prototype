@@ -176,3 +176,19 @@ Selected with `autobyteus.prototype.scenario` (and `autobyteus.prototype.context
   `remote_task_execution_summary` events after it; `REFRESH_REMOTE_TASK_EXECUTIONS` answers Retry after 1.5 s).
 - Project Tasks have a title and a comment thread (`AddProjectTaskComment`); Tasks seeded by earlier designs get their description's first line as title.
 - Server settings are held in memory; "Show internal agents" on lists one internal agent (Agent Architect) in Agents.
+
+## Starting states of extensions-nodes-baseline-refresh-736 (source `032c69e8e1`: Settings → Extensions, Manage Nodes)
+
+Separate keys next to `autobyteus.prototype.scenario` (use `nodes_user` for Manage Nodes) and the context (`electron_internal`); set them,
+then reload; remove them to reset. They seed the simulated network's extensions, private network and pairing
+(`prototype/nodes/private-network-world.mjs`), which both the baseline and the observation node answer from.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.extensions` | (none) Voice Input on, Tailscale not installed · `fresh` · `voice_failed` · `voice_update` · `voice_update_newer_contract` · `voice_newer_contract` · `voice_not_available` · `extension_broken` · `network_off` · `network_not_joined` · `network_approval` · `network_joined` · `network_expired` · `network_signed_out` · `network_unreachable` · `network_blocked` · `network_shared_unknown` · `network_restarting` |
+| `autobyteus.prototype.catalog` | (none) verified · `unverified` · `offline` |
+| `autobyteus.prototype.pairing` | (none) · `after_update` (Paired before the update: Pair again) · `address_request` (dana-mac asks by address) |
+| `autobyteus.prototype.localDiscovery` | comma list of `office` (nodes found on the local network), `allowed` (this node accepts local-network connections), `visible` |
+| `autobyteus.prototype.thisComputerNetwork` | (none) · `off` (with `electron_external`: the window's node is on the private network, this computer's is not) |
+
+The scenarios `extension_missing` and `extension_error` still seed Voice Input not installed and failed on the desktop's own node.

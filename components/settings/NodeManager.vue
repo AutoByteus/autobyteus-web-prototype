@@ -18,11 +18,11 @@
           :node-type-label="currentNodeTypeLabel"
           :base-url="currentNode?.baseUrl"
         />
-        <!-- extensions-ui-516 (design, founder 2026-11-26): This node · Asking to pair · Controlled nodes · Paired nodes · Found -->
+        <!-- extensions-ui-516 (founder 2026-11-26): This node · Asking to pair · Controlled nodes · Paired nodes · Found -->
         <PrivateNetworkCard part="requests" />
         <NodeList @guide="activeTab = 'dockerGuide'" />
         <PrivateNetworkCard part="found" />
-        <!-- private-network-661 (design, D-6): its own section; a node found on both appears once, under the private network -->
+        <!-- private-network-661 (D-6): its own section; a node found on both appears once, under the private network -->
         <LocalNetworkFoundCard />
       </div>
 
@@ -78,8 +78,8 @@ import NfsGuideCard from '~/components/settings/NfsGuideCard.vue';
 import NodeManagerTabs from '~/components/settings/NodeManagerTabs.vue';
 import MemorySyncCard from '~/components/settings/MemorySyncCard.vue';
 import NodeList from '~/components/settings/nodes/NodeList.vue';
-import PrivateNetworkCard from '~/components/settings/nodes/PrivateNetworkCard.vue';
 import LocalNetworkFoundCard from '~/components/settings/nodes/LocalNetworkFoundCard.vue';
+import PrivateNetworkCard from '~/components/settings/nodes/PrivateNetworkCard.vue';
 import ThisNodeCard from '~/components/settings/nodes/ThisNodeCard.vue';
 import PhonesPanel from '~/components/settings/phone/PhonesPanel.vue';
 import { useLocalization } from '~/composables/useLocalization';

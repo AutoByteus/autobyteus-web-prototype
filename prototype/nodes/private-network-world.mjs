@@ -1,0 +1,697 @@
+// extensions-nodes-baseline-refresh-736 (source origin/personal@032c69e8e1, autobyteus-516/661/737): what the nodes of the simulated
+// network answer about their extensions, their private network, finding other nodes, pairing and access codes. UI-reference
+// simulation only: in the product each node's server, its extension manager and the Tailscale extension's server part answer
+// these. Every account, machine, address, node ID, code, version, log line and delay below is invented (most reuse the values of
+// the approved designs extensions-ui-516 and private-network-661). Nothing is contacted, downloaded or stored.
+//
+// `attachPrivateNetwork(world, options)` is called by `createNetworkWorld` (network-world.mjs) and returns
+//   - `graphql(nodeId, operationName, variables)` → `{ answer, delayMs }` or `null` (not one of these operations),
+//   - `rest(nodeId, method, pathname, body)` → `{ status, json }`, `{ status, extensionPage }` or `null` (`pathname` without `/rest`),
+//   - `OPERATIONS`.
+// Starting states (options, from the design's existing keys; the runbook lists them):
+//   extensions: '' (Voice Input on, Tailscale not installed) · fresh · voice_failed · voice_update · voice_update_newer_contract ·
+//     voice_newer_contract · voice_not_available · extension_broken · network_off · network_not_joined · network_approval ·
+//     network_joined · network_expired · network_signed_out · network_unreachable · network_blocked · network_shared_unknown ·
+//     network_restarting
+//   catalog: '' · unverified · offline;  pairing: '' · after_update · address_request;  localDiscovery: list of office, allowed, visible;
+//   thisComputerNetwork: '' · off (a window bound to another node: that node is on the private network, this computer's is not).
+
+const later = (ms) => Date.now() + ms
+const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
+const fail = (message, code, extensions = {}) => ({ errors: [{ message, extensions: { code, ...extensions } }] })
+const nodeIdOf = (tail) => `srv_${(tail + 'Pn7Wq8Mv5Tn2Bc7Hy4Lp9Gs6Jd1Fa0XeKu').slice(0, 36)}`
+
+// ---- The catalog (the extensions' own names, descriptions and platforms)
+const VOICE = 'voice-input'
+const TAILSCALE = 'private-network-tailscale'
+const PRIVATE_NETWORK_ROLE = 'private-network'
+const CATALOG = [
+  {
+    id: VOICE, name: 'Voice Input', version: '1.0.0', offeredOn: 'desktop-node', provides: null,
+    description: 'Dictate instead of typing. Speech becomes text on this computer. Uses the microphone; downloads about 2 GB on install.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'win32-x64'],
+    translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。语音在这台电脑上转成文字。使用麦克风；安装时下载约 2 GB。' } },
+  },
+  {
+    id: TAILSCALE, name: 'Tailscale', version: '1.1.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,
+    description: 'Connect your AutoByteus nodes through your Tailscale account. This computer needs no Tailscale app: AutoByteus joins as a machine of its own. AutoByteus is never opened to the internet. Needs no administrator password; downloads about 30 MB on install.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
+    translations: { 'zh-CN': { name: 'Tailscale', description: '通过你的 Tailscale 账号连接你的 AutoByteus 节点。这台电脑不需要 Tailscale 应用：AutoByteus 以一台独立的机器加入。AutoByteus 永远不会暴露到互联网。无需管理员密码；安装时下载约 30 MB。' } },
+  },
+]
+
+// The extensions' own status words (each extension's server part says them; the card shows them in English).
+const VOICE_TEXT = {
+  ready: 'Ready.',
+  warming: 'Getting ready: the speech model is loading (about 30 seconds).',
+  preparing: 'Preparing the speech model (downloads about 2 GB once; this can take a few minutes)',
+  keeping: 'Keeping your voice runtime, speech model and language',
+}
+const NET_TEXT = {
+  starting: 'Starting the network program…',
+  off: 'Tailscale is installed but turned off on this node.',
+  notJoined: 'Not on your Tailscale network yet. Sign in with Tailscale below.',
+  waitingApproval: 'Waiting for approval in your Tailscale admin console.',
+  expired: 'Your Tailscale sign-in expired. Sign in again.',
+  signedOut: 'Signed out of Tailscale. Sign in again.',
+  unreachable: 'Tailscale can’t be reached from this computer. Trying again by itself.',
+  joined: (name) => `Connected to your Tailscale network as ${name}.`,
+  authKeyRefused: 'Tailscale did not accept that auth key: it may be mistyped, used or expired. Make a new one in the admin console under Settings → Keys.',
+  notSetUp: 'No private network is set up on this node.',
+}
+
+// ---- The owner's tailnet (invented accounts, machines and addresses in 100.88.0.0/16)
+const OWNER = 'alex@example.com'
+const BOB = 'bob@example.com'
+const CAROL = 'carol@example.com'
+const DANA = 'dana@other.example'
+const machinesFor = (seed) => [
+  { id: 'nHm3cT0kCNTRL', name: 'home-mac', ip: '100.88.10.10', account: OWNER, sharedBy: null, online: true },
+  { id: 'nL1nxB0xCNTRL', name: 'linux-box', ip: '100.88.30.30', account: OWNER, sharedBy: null, online: true },
+  { id: 'n0ff1c3MCNTRL', name: 'office-mac', ip: '100.88.20.20', account: OWNER, sharedBy: null, online: false },
+  { id: 'nR4spb3rCNTRL', name: 'raspberrypi', ip: '100.88.60.60', account: OWNER, sharedBy: null, online: true },
+  { id: 'nPr1nt3rCNTRL', name: 'hall-printer', ip: '100.88.50.50', account: OWNER, sharedBy: null, online: true },
+  { id: 'nB0bL4ptCNTRL', name: 'bob-laptop', ip: '100.88.40.40', account: BOB, sharedBy: null, online: true },
+  { id: 'nC4r0lSvCNTRL', name: 'carol-server', ip: '100.88.70.70', account: CAROL, sharedBy: null, online: true },
+  // A machine added with a tagged key belongs to the tag (no account); a machine shared from another tailnet.
+  { id: 'nC1Rnn3rCNTRL', name: 'ci-runner', ip: '100.88.80.80', account: null, sharedBy: null, online: true },
+  { id: 'nD4n4DskCNTRL', name: 'dana-desktop', ip: '100.88.90.90', account: DANA, sharedBy: seed === 'network_shared_unknown' ? '' : DANA, online: true },
+]
+const MACHINE = Object.fromEntries(machinesFor('').map((m) => [m.name, m.id]))
+const HOME = { name: 'home-mac', ip: '100.88.10.10', id: MACHINE['home-mac'], account: OWNER }
+const LINUX_MACHINE = { name: 'linux-box', ip: '100.88.30.30', id: MACHINE['linux-box'], account: OWNER }
+/** `thisComputerNetwork: off`: the window's node (Docker 8001 on another computer) is on the tailnet as a machine of its own. */
+const DOCKER_MACHINE = { name: 'docker-8001', ip: '100.88.31.31', id: 'nD0ck8001CNTRL', account: OWNER }
+
+// Nodes the private and the local network find (their node IDs; linux-box is NODE_IDS.LINUX of network-world.mjs).
+export const PRIVATE_NODE_IDS = {
+  BOB: nodeIdOf('b0bL4pt0pPriv'), PI: nodeIdOf('r4spb3rryPriv'), DANA_DESKTOP: nodeIdOf('d4n4D3skt0pSh'), CAROL: nodeIdOf('c4r0lS3rvPriv'),
+  DANA_MAC: nodeIdOf('d4n4M4cAddr'), EVE: nodeIdOf('3v3B0xAddr'), FRANK: nodeIdOf('fr4nkPcAddr'), STUDIO_MAC: nodeIdOf('stud10M4cL4n'),
+  BOB_OLD: nodeIdOf('b0bL4pt0pL4n'), BUILD: 'srv_bu1ldS3rv3rN0deC0deQx7Rf2Lm9PdZt4Wn',
+}
+const P = PRIVATE_NODE_IDS
+/** Pairing took well under a second on one Mac; a few scripted seconds here, as in the approved designs. */
+const ACCEPTS_MS = 7000
+const DECLINES_MS = 6000
+const SIGN_IN_MS = 3200
+const AUTH_KEY_MS = 1600
+const APPROVAL_MS = 10_000
+const BACK_ONLINE_MS = 12_000
+const RESTART_MS = 8000
+const WARMING_MS = 5000
+
+const LOG_DAY = '2026-11-21T18:4'
+const seededLog = (id, seed) => id === VOICE ? [
+  '2026-11-20T08:14:02.120Z install: voice-input 1.0.0 from https://downloads.example.com/extensions/voice-input-1.0.0.tar.gz',
+  '2026-11-20T08:14:02.480Z package verified: its SHA-256 matches the signed list of extensions',
+  '2026-11-20T08:14:03.010Z install: voice-input 1.0.0 installed',
+  '2026-11-20T08:14:03.020Z start: starting',
+  '2026-11-20T08:14:03.400Z start: started',
+  '2026-11-22T09:02:41.300Z transcribe: 4.8 s of audio, language en, 1.9 s',
+  '2026-11-22T09:05:10.800Z transcribe: 2.1 s of audio, no speech',
+  ...(seed === 'voice_failed' ? ['2026-11-22T09:33:02.000Z install failed: The speech model download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'] : []),
+] : [
+  `${LOG_DAY}0:11.000Z install: private-network-tailscale 1.1.0 from https://downloads.example.com/extensions/private-network-tailscale-1.1.0.tar.gz`,
+  `${LOG_DAY}0:11.900Z package verified: its SHA-256 matches the signed list of extensions`,
+  `${LOG_DAY}1:02.000Z install: private-network-tailscale 1.1.0 installed`,
+  `${LOG_DAY}1:02.010Z start: starting`,
+  `${LOG_DAY}1:04.200Z start: started`,
+  `${LOG_DAY}1:09.000Z joined the tailnet as home-mac (100.88.10.10)`,
+]
+
+/**
+ * @param world the network world (`nodes`, `boundNodeId`, `extraListeners`, `reach`, `NODE_IDS`, `peerOf`, `listenAt`)
+ * @param options the starting states (see above)
+ */
+export const attachPrivateNetwork = (world, options = {}) => {
+  const { nodes, boundNodeId, N } = world
+  const seed = String(options.extensions || '')
+  const catalogSeed = String(options.catalog || '')
+  const pairingSeed = String(options.pairing || '')
+  const localSeed = String(options.localDiscovery || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const thisComputerOff = options.thisComputerNetwork === 'off'
+  const embedded = N.E
+
+  // ---------------------------------------------------------------- extensions (each node's extension manager)
+  const platformOf = (nodeId) => (nodeId === embedded && seed === 'voice_not_available' ? 'linux-arm64' : nodeId === embedded ? 'darwin-arm64' : 'linux-x64')
+  const catalogOf = () => CATALOG.map((entry) => {
+    if (entry.id !== VOICE) return entry
+    if (seed === 'voice_update') return { ...entry, version: '1.1.0' }
+    if (seed === 'voice_update_newer_contract' || seed === 'voice_newer_contract') return { ...entry, version: '2.0.0', contractVersion: 2 }
+    return entry
+  })
+  /** One extension on one node: installed (version, on), a running Install or Update, a failure, the start running. */
+  const record = (installed = null) => ({ installed, op: null, failure: null, startingUntil: 0, updateFailure: null })
+  const tailscaleOn = (nodeId) => {
+    // The window's other node is on the private network while this computer's is not (`thisComputerNetwork: off`).
+    if (thisComputerOff) return nodeId !== embedded && seed.startsWith('network_')
+    return nodeId === embedded && seed.startsWith('network_')
+  }
+  const extensionsOf = {}
+  const logs = {}
+  const ensureNode = (nodeId) => {
+    if (extensionsOf[nodeId]) return extensionsOf[nodeId]
+    const isEmbedded = nodeId === embedded
+    let voice = isEmbedded ? record({ version: '1.0.0', enabled: true }) : record()
+    if (isEmbedded && ['fresh', 'voice_newer_contract', 'voice_not_available'].includes(seed)) voice = record()
+    if (isEmbedded && options.legacyScenario === 'extension_missing') voice = record()
+    if (isEmbedded && (seed === 'voice_failed' || options.legacyScenario === 'extension_error')) {
+      voice = record()
+      voice.failure = 'The speech model download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'
+    }
+    let network = record()
+    if (tailscaleOn(nodeId)) network = record({ version: '1.1.0', enabled: seed !== 'network_off' })
+    if (isEmbedded && seed === 'network_off') network = record({ version: '1.1.0', enabled: false })
+    if (isEmbedded && seed === 'extension_broken') { network = record({ version: '1.1.0', enabled: true }); network.unreadable = 'package/extension.json: "platforms" must be a list' }
+    if (isEmbedded && seed === 'network_restarting') network.startingUntil = later(RESTART_MS)
+    extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network }
+    logs[nodeId] = {
+      [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
+      [TAILSCALE]: network.installed ? seededLog(TAILSCALE, seed) : [],
+    }
+    return extensionsOf[nodeId]
+  }
+  const log = (nodeId, id, line) => { ensureNode(nodeId); logs[nodeId][id].push(`${new Date().toISOString()} ${line}`) }
+
+  // ---------------------------------------------------------------- the private network (the Tailscale extension's server part)
+  /** Each node's membership: its state, its machine while it has one, until when a scripted change waits. */
+  const membership = {}
+  const membershipOf = (nodeId) => {
+    if (membership[nodeId]) return membership[nodeId]
+    const stateOfSeed = {
+      network_not_joined: 'notJoined', network_approval: 'waitingApproval', network_expired: 'expired', network_signed_out: 'signedOut',
+      network_unreachable: 'unreachable',
+    }[seed] ?? 'joined'
+    const onNetwork = tailscaleOn(nodeId) || (nodeId === embedded && ['network_off', 'extension_broken'].includes(seed))
+    const machine = nodeId === embedded ? HOME : nodeId === N.LINUX ? LINUX_MACHINE : DOCKER_MACHINE
+    membership[nodeId] = {
+      state: onNetwork ? (nodeId === embedded || thisComputerOff ? stateOfSeed : 'joined') : 'notJoined',
+      machine: onNetwork && stateOfSeed !== 'notJoined' && stateOfSeed !== 'waitingApproval' ? machine : null,
+      lastMachine: machine,
+      until: 0, next: null,
+      machines: thisComputerOff ? [...machinesFor(seed).map((m) => (m.name === 'home-mac' ? { ...m, online: false } : m)), { ...DOCKER_MACHINE, sharedBy: null, online: true }] : machinesFor(seed),
+    }
+    // linux-box is on the owner's tailnet whenever this computer's node is (it was set up earlier).
+    if (nodeId === N.LINUX && seed.startsWith('network_')) membership[nodeId] = { ...membership[nodeId], state: 'joined', machine: LINUX_MACHINE }
+    return membership[nodeId]
+  }
+  /** The scripted actors: the admin approves, Tailscale comes back, a sign-in finishes in the browser. */
+  const tickNetwork = (nodeId) => {
+    const m = membershipOf(nodeId)
+    if (m.state === 'waitingApproval' && !m.until) { m.until = later(APPROVAL_MS); m.next = 'joined' }
+    if (m.state === 'unreachable' && !m.until) { m.until = later(BACK_ONLINE_MS); m.next = 'joined' }
+    if (m.until && Date.now() >= m.until) {
+      m.state = m.next; m.until = 0; m.next = null
+      if (m.state === 'joined') { m.machine = m.lastMachine; log(nodeId, TAILSCALE, `joined the tailnet as ${m.machine.name} (${m.machine.ip})`) }
+    }
+    return m
+  }
+  const networkProviderOf = (nodeId) => {
+    const rec = ensureNode(nodeId)[TAILSCALE]
+    return rec.installed && !rec.unreadable && !rec.op ? rec : null
+  }
+  const providerRunning = (nodeId) => {
+    const rec = networkProviderOf(nodeId)
+    return Boolean(rec?.installed.enabled && Date.now() >= rec.startingUntil)
+  }
+  /** The extension's `status` action (and its card's status line). */
+  const networkStatus = (nodeId) => {
+    const rec = networkProviderOf(nodeId)
+    if (!rec) return null
+    if (!rec.installed.enabled) return { state: 'notJoined', ready: false, message: NET_TEXT.off, machine: null }
+    if (Date.now() < rec.startingUntil) return { state: 'notJoined', ready: false, message: NET_TEXT.starting, machine: null }
+    const m = tickNetwork(nodeId)
+    const message = m.state === 'joined' ? NET_TEXT.joined(m.machine.name) : NET_TEXT[m.state]
+    return { state: m.state, ready: m.state === 'joined', message, machine: m.state === 'joined' ? m.machine : null, lastMachine: m.lastMachine }
+  }
+  /** The node's private network now (GraphQL `privateNetwork`): `notSetUp` without a provider that is on. */
+  const overviewOf = (nodeId) => {
+    if (!providerRunning(nodeId)) {
+      const rec = networkProviderOf(nodeId)
+      if (rec?.installed.enabled) return { state: 'unreachable', message: NET_TEXT.starting, machine: null, machines: [], possiblyBlocked: [] }
+      return { state: 'notSetUp', message: NET_TEXT.notSetUp, machine: null, machines: [], possiblyBlocked: [] }
+    }
+    const status = networkStatus(nodeId)
+    const m = membershipOf(nodeId)
+    const joined = status.state === 'joined'
+    return {
+      state: status.state, message: status.message, machine: status.machine,
+      machines: joined ? m.machines.map((machine) => ({ ...machine, sharedBy: machine.sharedBy || null })) : [],
+      // autobyteus-661 REQ-017: online on the network, but not answering AutoByteus when last asked (network_blocked: linux-box).
+      possiblyBlocked: joined && seed === 'network_blocked' && nodeId === embedded ? [{ nodeId: N.LINUX, name: 'linux-box' }] : [],
+    }
+  }
+  const actionFailed = (message, code = 'ACTION_FAILED', status = 500) => ({ status, json: { code, message } })
+  /** The Tailscale extension's actions (its page calls them through AutoByteus's bridge). */
+  const tailscaleAction = (nodeId, action, input) => {
+    const m = membershipOf(nodeId)
+    const status = () => { const s = networkStatus(nodeId); return { state: s.state, message: s.message, machine: s.machine, ...(s.machine ? {} : { lastMachine: s.lastMachine }) } }
+    switch (action) {
+      case 'status': return { status: 200, json: { output: status() } }
+      case 'machines': return { status: 200, json: { output: m.state === 'joined' ? structuredClone(m.machines).map((machine) => ({ ...machine, sharedBy: machine.sharedBy || null })) : [] }, delayMs: 200 }
+      case 'relay': return { status: 200, json: { output: { port: 41641, credential: 'relay-credential-invented' } } }
+      case 'signIn': {
+        // The login link opens in the owner's browser; the sign-in finishes there (scripted, a few seconds later).
+        if (m.state !== 'joined') { m.until = later(SIGN_IN_MS); m.next = 'joined' }
+        log(nodeId, TAILSCALE, 'sign-in: the login link was opened')
+        return { status: 200, json: { output: { loginUrl: 'https://login.tailscale.example/a/5f0c2b7e9d41' } }, delayMs: 400 }
+      }
+      case 'useAuthKey': {
+        const key = String(input?.key ?? '').trim()
+        if (!/^tskey-auth-[A-Za-z0-9-]{12,}$/.test(key)) return { ...actionFailed(NET_TEXT.authKeyRefused), delayMs: AUTH_KEY_MS }
+        m.state = 'joined'; m.machine = m.lastMachine; m.until = 0; m.next = null
+        log(nodeId, TAILSCALE, `joined the tailnet with an auth key as ${m.machine.name} (${m.machine.ip})`)
+        return { status: 200, json: { output: status() }, delayMs: AUTH_KEY_MS }
+      }
+      case 'leave': {
+        m.state = 'notJoined'; m.machine = null; m.until = 0; m.next = null
+        visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false }
+        log(nodeId, TAILSCALE, 'left the tailnet')
+        return { status: 200, json: { output: status() }, delayMs: 1200 }
+      }
+      default: return actionFailed(`${TAILSCALE} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
+    }
+  }
+  const voiceLanguage = {}
+  const voiceAction = (nodeId, action, input) => {
+    switch (action) {
+      case 'getSettings': return { status: 200, json: { output: { language: voiceLanguage[nodeId] ?? 'auto', runtimeVersion: '0.3.0', model: 'whisper-small (English and Chinese)', folder: '/Users/alex/.autobyteus/extensions/voice-input' } } }
+      case 'setLanguage': {
+        const language = input?.language
+        if (!['auto', 'en', 'zh'].includes(language)) return actionFailed('The language must be auto, en or zh.')
+        voiceLanguage[nodeId] = language
+        log(nodeId, VOICE, `settings: language ${language}`)
+        return { status: 200, json: { output: { language } }, delayMs: 300 }
+      }
+      case 'transcribe': return { status: 200, json: { output: { text: 'This is a synthetic transcription.', noSpeech: false, detectedLanguage: 'en' } }, delayMs: 900 }
+      default: return actionFailed(`${VOICE} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
+    }
+  }
+
+  // ---------------------------------------------------------------- the extension list as the node's GraphQL answers it
+  const SUPPORTED_CONTRACT = 1
+  const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i += 1) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0); return 0 }
+  const catalogStatus = () => (catalogSeed === 'unverified' ? 'unverified' : catalogSeed === 'offline' ? 'unreachable' : 'verified')
+  /** Finishes the scripted steps whose time has come (an install, an update, a start). */
+  const tickExtensions = (nodeId) => {
+    const all = ensureNode(nodeId)
+    for (const [id, rec] of Object.entries(all)) {
+      if (!rec.op) continue
+      const step = rec.op.steps.find((s) => Date.now() < s.until)
+      if (step) { rec.op.progress = { message: step.message, percent: step.percent }; continue }
+      const entry = catalogOf().find((e) => e.id === id)
+      if (rec.op.kind === 'install') {
+        rec.installed = { version: entry.version, enabled: true }
+        log(nodeId, id, `install: ${id} ${entry.version} installed`)
+        log(nodeId, id, 'start: starting')
+        rec.startingUntil = later(id === VOICE ? WARMING_MS : 2500)
+        if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
+      } else {
+        rec.installed = { ...rec.installed, version: entry.version }
+        log(nodeId, id, `update: ${id} ${entry.version} installed`)
+      }
+      rec.op = null
+    }
+    return all
+  }
+  const itemOf = (nodeId, entry) => {
+    const rec = tickExtensions(nodeId)[entry.id]
+    const platform = platformOf(nodeId)
+    const shown = entry
+    const base = {
+      __typename: 'ExtensionItemGql', id: entry.id, name: shown.name, description: shown.description, translations: shown.translations ?? null,
+      platforms: shown.platforms, provides: shown.provides ?? null, catalogVersion: entry.version, notAvailableReason: null, progress: null,
+      installedVersion: rec.installed?.version ?? null, enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null,
+    }
+    if (rec.op) return { ...base, state: rec.op.kind === 'install' ? 'installing' : 'updating', progress: { __typename: 'ExtensionProgressGql', ...rec.op.progress } }
+    if (rec.failure) return { ...base, state: 'failed', enabled: rec.installed ? rec.installed.enabled : null, failureMessage: rec.failure }
+    if (rec.unreadable) return { ...base, state: 'failed', enabled: true, failureMessage: `Its installed files cannot be read: ${rec.unreadable}` }
+    if (!rec.installed) {
+      if ((entry.contractVersion ?? 1) !== SUPPORTED_CONTRACT) return { ...base, state: 'notAvailableHere', notAvailableReason: 'newerAutoByteus' }
+      if (!entry.platforms.includes(platform)) return { ...base, state: 'notAvailableHere', notAvailableReason: 'platform' }
+      return { ...base, state: 'notInstalled' }
+    }
+    const starting = Date.now() < rec.startingUntil
+    if (!starting && rec.startingUntil) { rec.startingUntil = 0; log(nodeId, entry.id, 'start: started') }
+    let status
+    if (entry.id === VOICE) status = { ready: true, message: starting ? VOICE_TEXT.warming : VOICE_TEXT.ready }
+    else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
+    const newer = compare(entry.version, rec.installed.version) > 0 && entry.platforms.includes(platform)
+    return {
+      ...base, state: 'installed', enabled: rec.installed.enabled, ready: status.ready, message: rec.updateFailure ?? status.message, starting,
+      update: !newer ? 'none' : (entry.contractVersion ?? 1) === SUPPORTED_CONTRACT ? 'available' : 'needsNewerAutoByteus',
+    }
+  }
+  const offeredHere = (nodeId) => catalogOf().filter((entry) => entry.offeredOn === 'every-node' || nodeId === embedded)
+  const listOf = (nodeId) => ({
+    __typename: 'ExtensionListGql', catalog: catalogStatus(), platform: platformOf(nodeId),
+    extensions: offeredHere(nodeId).map((entry) => itemOf(nodeId, entry)),
+  })
+  const extensionError = (message, code) => fail(message, code)
+  const lifecycle = (nodeId, id, kind, enabled) => {
+    const entry = offeredHere(nodeId).find((e) => e.id === id)
+    if (!entry) return extensionError(`${id} is not offered on this node.`, 'EXTENSION_NOT_OFFERED')
+    const rec = tickExtensions(nodeId)[id]
+    if (rec.op) return extensionError(`${id} is being installed, updated or removed.`, 'EXTENSION_BUSY')
+    if (kind === 'install' || kind === 'update') {
+      if (catalogStatus() !== 'verified') return extensionError('The list of extensions could not be verified or reached; nothing can be installed or updated now.', 'EXTENSION_CATALOG_NOT_VERIFIED')
+      const voice = id === VOICE
+      const steps = voice
+        ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
+        : [[`Downloading ${entry.name} ${entry.version}`, null, 1000], ...[0, 35, 70, 100].map((p) => [`Downloading the network program · ${Math.round(31 * p / 100)} of 31 MB`, p, 700]), ['Checking the network program', null, 1200]]
+      let at = Date.now()
+      rec.op = { kind, progress: { message: steps[0][0], percent: steps[0][1] }, steps: steps.map(([message, percent, ms]) => ({ message, percent, until: (at += ms) })) }
+      rec.failure = null; rec.unreadable = null
+      log(nodeId, id, `${kind}: ${kind === 'install' ? `${id} ${entry.version}` : `to ${entry.version}`} from https://downloads.example.com/extensions/${id}-${entry.version}.tar.gz`)
+      log(nodeId, id, 'package verified: its SHA-256 matches the signed list of extensions')
+    } else if (kind === 'remove') {
+      if (!rec.installed && !rec.failure && !rec.unreadable) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
+      Object.assign(rec, record())
+      logs[nodeId][id] = []
+      if (id === TAILSCALE) { membership[nodeId] = null; delete membership[nodeId]; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
+      if (id === VOICE) delete voiceLanguage[nodeId]
+    } else {
+      if (!rec.installed) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
+      rec.installed = { ...rec.installed, enabled }
+      log(nodeId, id, enabled ? 'turned on' : 'turned off')
+      if (enabled) { rec.startingUntil = later(id === VOICE ? WARMING_MS : 1500); log(nodeId, id, 'start: starting') } else rec.startingUntil = 0
+    }
+    return { data: { [{ install: 'installExtension', update: 'updateExtension', remove: 'removeExtension', switch: 'setExtensionEnabled' }[kind]]: itemOf(nodeId, entry) } }
+  }
+
+  // ---------------------------------------------------------------- finding nodes, visibility, pairing
+  const visibility = {}
+  const visibilityOf = (nodeId) => visibility[nodeId] ?? (visibility[nodeId] = {
+    privateNetwork: nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed),
+    localNetwork: nodeId === embedded && localSeed.includes('visible'),
+  })
+  if (localSeed.includes('allowed') || localSeed.includes('visible')) {
+    const facts = world.networkOf(embedded)
+    if (facts.localNetwork) world.setNetworkAllowed(embedded, facts.localNetwork.networkId, true)
+  }
+  const localAllowed = (nodeId) => world.networkOf(nodeId).localNetwork?.allowed === true
+
+  // Who answers a pair request, and how (by node ID): the other owner accepts or declines after a few seconds; an older
+  // AutoByteus does not take the request. Any other node's owner has not answered yet.
+  const ANSWER = { [P.BOB]: 'accept', [P.BOB_OLD]: 'accept', [P.DANA_MAC]: 'accept', [P.PI]: 'decline', [P.EVE]: 'decline', [P.DANA_DESKTOP]: 'accept', [P.STUDIO_MAC]: 'decline' }
+  const FOUND_ON_PRIVATE = [
+    { nodeId: N.LINUX, name: 'linux-box', machine: 'linux-box' },
+    { nodeId: P.BOB, name: 'bob-laptop', machine: 'bob-laptop' },
+    { nodeId: P.PI, name: 'raspberrypi', machine: 'raspberrypi' },
+    { nodeId: P.DANA_DESKTOP, name: 'dana-desktop', machine: 'dana-desktop' },
+  ]
+  const LOCAL_ANNOUNCED = [
+    { nodeId: P.DANA_MAC, name: 'dana-mac', address: '192.168.1.30:29695' },
+    // Also on the tailnet (the same node as under Found on your private network): shown once, under the private network.
+    { nodeId: P.BOB, name: 'bob-laptop', address: '192.168.1.20:29695' },
+    { nodeId: P.EVE, name: 'eve-box', address: '192.168.1.40:29695' },
+    { nodeId: P.STUDIO_MAC, name: 'studio-mac', address: '192.168.1.60:29695' },
+  ]
+  // These nodes answer on the simulated network at their addresses (their identity), as found nodes and pairing need.
+  const otherNodes = [
+    { nodeId: P.BOB, name: 'bob-laptop', addresses: ['100.88.40.40:29695', '192.168.1.20:29695'] },
+    { nodeId: P.PI, name: 'raspberrypi', addresses: ['100.88.60.60:29695'] },
+    { nodeId: P.DANA_DESKTOP, name: 'dana-desktop', addresses: ['100.88.90.90:29695'] },
+    { nodeId: P.CAROL, name: 'carol-server', addresses: ['100.88.70.70:29695'] },
+    { nodeId: P.DANA_MAC, name: 'dana-mac', addresses: ['192.168.1.30:29695'] },
+    { nodeId: P.EVE, name: 'eve-box', addresses: ['192.168.1.40:29695'] },
+    { nodeId: P.FRANK, name: 'frank-pc', addresses: ['192.168.1.50:29695'], older: true },
+    { nodeId: P.STUDIO_MAC, name: 'studio-mac', addresses: ['192.168.1.60:29695'] },
+    { nodeId: P.BUILD, name: 'build-server', addresses: ['100.88.75.75:29695'] },
+  ]
+  for (const other of otherNodes) world.addOtherNode({ nodeId: other.nodeId, name: other.name, address: `http://${other.addresses[0]}`, also: other.addresses.slice(1), older: other.older })
+  // linux-box answers on the tailnet too.
+  world.listenAt('100.88.30.30:29695', N.LINUX)
+
+  const machineOfName = (name, nodeId) => membershipOf(nodeId).machines.find((m) => m.name === name)
+  const foundOf = (nodeId) => {
+    const overview = overviewOf(nodeId)
+    const joined = overview.state === 'joined'
+    const known = new Set((nodes[nodeId]?.peers ?? []).map((p) => p.nodeId))
+    const privateNodes = joined ? FOUND_ON_PRIVATE.filter((f) => f.nodeId !== nodeId && !known.has(f.nodeId)).map((f) => {
+      const machine = machineOfName(f.machine, nodeId)
+      return {
+        __typename: 'FoundOnPrivateNetworkGql', nodeId: f.nodeId, name: f.name, address: `http://${machine.ip}:29695`,
+        mine: machine.account === OWNER && !machine.sharedBy,
+        machine: { __typename: 'FoundMachineGql', id: machine.id, name: machine.name, account: machine.account, sharedBy: machine.sharedBy === undefined ? null : machine.sharedBy },
+      }
+    }) : []
+    const localNodes = nodeId === embedded && localSeed.includes('office')
+      ? LOCAL_ANNOUNCED.filter((n) => !known.has(n.nodeId)).map((n) => ({ __typename: 'FoundOnLocalNetworkGql', ...n, address: `http://${n.address}` }))
+      : []
+    return {
+      __typename: 'FoundNodesGql',
+      privateNetwork: { __typename: 'FoundOnPrivateNetworkListGql', state: overview.state, message: overview.message, nodes: privateNodes },
+      localNetwork: localNodes,
+    }
+  }
+
+  // Pair requests: waiting for this node's owner (pending, by node), and this node's own (outstanding, by node).
+  const pending = {}
+  const outstanding = {}
+  let requestSeq = 0
+  const pendingOf = (nodeId) => {
+    if (pending[nodeId]) return pending[nodeId]
+    pending[nodeId] = []
+    if (nodeId === embedded) {
+      const ready = seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval', 'network_unreachable', 'network_restarting'].includes(seed) && !thisComputerOff
+      if (ready) pending[nodeId].push({ __typename: 'PendingPairRequestGql', id: 'pr-carol-1', nodeId: P.CAROL, name: 'carol-server', address: 'http://100.88.70.70:29695', machine: MACHINE['carol-server'], account: CAROL, receivedAt: '2026-12-07T08:12:00.000Z' })
+      if (pairingSeed === 'address_request') pending[nodeId].push({ __typename: 'PendingPairRequestGql', id: 'pr-dana-1', nodeId: P.DANA_MAC, name: 'dana-mac', address: 'http://192.168.1.30:29695', machine: null, account: null, receivedAt: '2026-12-07T08:20:00.000Z' })
+    }
+    return pending[nodeId]
+  }
+  const outstandingOf = (nodeId) => (outstanding[nodeId] ??= [])
+  const peerView = (p) => ({
+    __typename: 'PeerNodeGql', nodeId: p.nodeId, name: p.name, address: p.baseUrl, machine: p.machine ?? null, account: p.account ?? null,
+    provider: p.provider ?? null, relation: p.paired === false ? (p.relation ?? null) : (p.relation ?? 'own'), sandbox: Boolean(p.sandbox), addedAt: p.addedAt, paired: p.paired !== false,
+  })
+  /** Both nodes hold each other: this node's record of `other`, and (when `other` is in the world) the other's of this one. */
+  const registerPair = (nodeId, other, { name, address, relation, machine = null, account = null, provider = null, backAddress = null }) => {
+    const self = nodes[nodeId]
+    const now = new Date().toISOString()
+    self.peers = [...self.peers.filter((p) => p.nodeId !== other.nodeId), { nodeId: other.nodeId, name, baseUrl: address, addedAt: now, paired: true, relation, machine, account, provider }]
+    const there = nodes[other.nodeId]
+    if (there) {
+      const back = backAddress ?? self.candidates.find((url) => world.reach(url, other.nodeId).ok) ?? self.candidates[0] ?? 'http://100.88.10.10:29695'
+      there.peers = [...there.peers.filter((p) => p.nodeId !== nodeId), { nodeId, name: self.selfName, baseUrl: back, addedAt: now, paired: true, relation, machine: machine ? MACHINE['home-mac'] : null, account: machine ? OWNER : null, provider }]
+    }
+    return self.peers.find((p) => p.nodeId === other.nodeId)
+  }
+  /** Lets due answers of the other owners happen (accept: both register; decline: the request says so). */
+  const tickRequests = (nodeId) => {
+    for (const request of outstandingOf(nodeId)) {
+      if (request.state !== 'waiting' || !request.answerAt || Date.now() < request.answerAt) continue
+      if (request.answer === 'decline') { request.state = 'declined'; continue }
+      request.done = true
+      registerPair(nodeId, { nodeId: request.nodeId }, { name: request.name, address: request.address, relation: 'teammate', machine: request.machine, account: request.account, provider: request.machine ? TAILSCALE : null })
+    }
+    outstanding[nodeId] = outstandingOf(nodeId).filter((request) => !request.done)
+  }
+  const sameAddress = (a, b) => String(a).replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase() === String(b).replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase()
+
+  const grants = new Map()
+  let grantSeq = 0
+  const pairWith = (nodeId, variables) => {
+    const self = nodes[nodeId]
+    const address = String(variables.address || '')
+    const tried = [address, ...(variables.addresses || [])].filter(Boolean)
+    // With the other node's grant (a node the same app controls): at once, both ways.
+    if (variables.grant) {
+      const grant = grants.get(variables.grant)
+      if (!grant || grant.used || grant.forNodeId !== nodeId) return { answer: fail('The grant is not valid any more: pair again.', 'PEER_PAIRING_REFUSED', { address }), delayMs: 300 }
+      let reached = null
+      let delay = 0
+      for (const url of tried) { const r = world.reach(url, nodeId); delay += Math.min(r.delayMs, 700); if (r.ok && r.nodeId === grant.nodeId) { reached = url; break } }
+      if (!reached) {
+        const first = world.reach(tried[0] ?? '', nodeId)
+        return { answer: fail(`That node answers at none of its addresses from this node; the first tried was ${tried[0]}.`, 'PEER_UNREACHABLE', { reason: first.ok ? 'unreachable' : ({ refused: 'refused', timeout: 'timeout', dns: 'not_found', notAutobyteus: 'unreachable' })[first.cause], address: tried[0], ...(first.loopbackInContainer ? { loopbackInContainer: true } : {}) }), delayMs: delay }
+      }
+      grant.used = true
+      const machine = variables.machine ?? null
+      const peer = registerPair(nodeId, { nodeId: grant.nodeId }, { name: String(variables.name || nodes[grant.nodeId]?.selfName || 'node'), address: reached, relation: 'own', machine, account: machine ? OWNER : null, provider: machine ? TAILSCALE : null, backAddress: grant.backAddress })
+      if (nodes[grant.nodeId] && grant.nameForAsker) { const back = nodes[grant.nodeId].peers.find((p) => p.nodeId === nodeId); if (back) back.name = grant.nameForAsker }
+      return { answer: { data: { pairWithNode: { __typename: 'PairOutcomeGql', state: 'paired', requestId: null, peer: peerView(peer) } } }, delayMs: delay + 600 }
+    }
+    // A request its owner accepts: the node at the address (or the found node's machine) must answer.
+    const r = world.reach(address, nodeId)
+    if (!r.ok) {
+      return { answer: fail(`That node answers at none of its addresses from this node; the first tried was ${address}.`, 'PEER_UNREACHABLE', { reason: ({ refused: 'refused', timeout: 'timeout', dns: 'not_found', notAutobyteus: 'unreachable' })[r.cause], address }), delayMs: Math.min(r.delayMs, 2500) }
+    }
+    if (variables.nodeId && r.nodeId !== variables.nodeId) return { answer: fail(`A different node answered at ${address}.`, 'PEER_IDENTITY_MISMATCH', { address }), delayMs: r.delayMs }
+    if (r.nodeId === nodeId) return { answer: fail('That is this node.', 'PEER_IS_THIS_NODE', { address }), delayMs: r.delayMs }
+    const target = nodes[r.nodeId]
+    if (target?.older) return { answer: fail(`The node at ${address.replace(/^https?:\/\//, '')} did not take the pair request.`, 'PEER_PAIRING_REFUSED', { address }), delayMs: r.delayMs + 300 }
+    if (outstandingOf(nodeId).filter((o) => o.state === 'waiting').length >= 20) return { answer: fail('Too many pair requests wait for an answer; cancel one first.', 'PEER_PAIRING_REFUSED'), delayMs: 200 }
+    const requestId = `req-${++requestSeq}`
+    const answer = ANSWER[r.nodeId]
+    const machine = variables.machine ?? null
+    const found = machine ? membershipOf(nodeId).machines.find((m) => m.id === machine) : null
+    outstandingOf(nodeId).push({
+      __typename: 'OutstandingPairRequestGql', requestId, address, state: 'waiting', createdAt: new Date().toISOString(),
+      nodeId: r.nodeId, name: String(variables.name || target?.selfName || 'node'), machine, account: found ? (found.sharedBy || found.account) : null,
+      answer, answerAt: answer ? later(answer === 'accept' ? ACCEPTS_MS : DECLINES_MS) : 0,
+    })
+    // The other node, when it is one of this world's nodes, now has the request waiting for its owner.
+    if (target && !answer) pendingOf(r.nodeId).push({ __typename: 'PendingPairRequestGql', id: requestId, nodeId, name: self.selfName, address: self.candidates[self.candidates.length - 1] ?? '', machine: null, account: null, receivedAt: new Date().toISOString() })
+    return { answer: { data: { pairWithNode: { __typename: 'PairOutcomeGql', state: 'waiting', requestId, peer: null } } }, delayMs: r.delayMs + 400 }
+  }
+
+  // ---------------------------------------------------------------- access codes and owner credentials (REST, this node's owner)
+  const controllers = {}
+  const controllersOf = (nodeId) => (controllers[nodeId] ??= nodeId === embedded
+    ? [
+      { credentialId: 'cred-home-mac', desktopName: 'home-mac', createdAt: '2026-10-20T09:00:00.000Z', lastSeenAt: '2026-12-07T08:00:00.000Z', current: true },
+      { credentialId: 'cred-work-laptop', desktopName: 'work-laptop', createdAt: '2026-11-18T10:30:00.000Z', lastSeenAt: '2026-11-25T16:12:00.000Z', current: false },
+      { credentialId: 'cred-studio-mac', desktopName: 'studio-mac', createdAt: '2026-11-02T14:05:00.000Z', lastSeenAt: null, current: false },
+    ]
+    : [
+      { credentialId: 'cred-home-mac', desktopName: 'home-mac', createdAt: '2026-11-20T09:00:00.000Z', lastSeenAt: '2026-12-07T08:00:00.000Z', current: true },
+      { credentialId: 'cred-work-laptop', desktopName: 'work-laptop', createdAt: '2026-11-22T11:00:00.000Z', lastSeenAt: null, current: false },
+    ])
+  /** Where an access code of this node points: its private address while joined, else its local-network address when it accepts that network. */
+  const codeAddressOf = (nodeId) => {
+    const overview = overviewOf(nodeId)
+    if (overview.state === 'joined' && overview.machine) return `${overview.machine.ip}:29695`
+    if (nodeId === embedded) return localAllowed(nodeId) ? '192.168.2.10:29695' : null
+    const lan = nodes[nodeId]?.candidates.find((url) => /^http:\/\/192\.168\./.test(url))
+    return lan ? lan.replace(/^http:\/\//, '') : null
+  }
+  const b64url = (text) => (typeof btoa === 'function' ? btoa(text) : Buffer.from(text, 'utf8').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  let codeSeq = 0
+  const accessCode = (nodeId) => {
+    const address = codeAddressOf(nodeId)
+    if (!address) return { status: 409, json: { code: 'NODE_NO_REACHABLE_ADDRESS', message: 'No other computer can reach this node now.' } }
+    codeSeq += 1
+    const setupCode = `K7QM-X2PD-R9T${codeSeq % 10}`
+    const expiresAt = iso(30 * 60_000)
+    return { status: 200, json: { accessCode: `abps_${b64url(JSON.stringify({ nodeId, address, setupCode, expiresAt }))}`, expiresAt, address }, delayMs: 400 }
+  }
+
+  // ---------------------------------------------------------------- the two surfaces: GraphQL and REST
+  const OPERATIONS = new Set(['GetExtensions', 'GetExtensionLog', 'InstallExtension', 'UpdateExtension', 'RemoveExtension', 'SetExtensionEnabled',
+    'GetPrivateNetworkOverview', 'GetPrivateNetworkMachines', 'GetNodeVisibility', 'SetNodeVisibility', 'GetFoundNodes', 'GetPairRequests',
+    'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode', 'GetRemoteCollaborationSettings',
+    'RenamePeerNode', 'ChangePeerAddress', 'AnonymousPrivateNetwork'])
+
+  const graphql = (nodeId, operationName, variables = {}) => {
+    const self = nodes[nodeId]
+    if (!self) return null
+    const done = (answer, delayMs = 150) => ({ answer, delayMs })
+    tickRequests(nodeId)
+    switch (operationName) {
+      case 'GetExtensions': return done({ data: { extensions: listOf(nodeId) } }, variables.refreshCatalog ? 500 : 150)
+      case 'GetExtensionLog': return done({ data: { extensionLog: [...(ensureNode(nodeId), logs[nodeId][variables.id] ?? [])].slice(-200) } })
+      case 'InstallExtension': return done(lifecycle(nodeId, variables.id, 'install'), 300)
+      case 'UpdateExtension': return done(lifecycle(nodeId, variables.id, 'update'), 300)
+      case 'RemoveExtension': return done(lifecycle(nodeId, variables.id, 'remove'), 1200)
+      case 'SetExtensionEnabled': return done(lifecycle(nodeId, variables.id, 'switch', Boolean(variables.enabled)), 400)
+      case 'AnonymousPrivateNetwork':
+      case 'GetPrivateNetworkOverview': {
+        const o = overviewOf(nodeId)
+        return done({ data: { privateNetwork: {
+          __typename: 'PrivateNetworkOverviewGql', state: o.state, message: o.message,
+          machine: o.machine ? { __typename: 'PrivateNetworkThisMachineGql', ...o.machine } : null,
+          machines: o.machines.map((m) => ({ __typename: 'PrivateNetworkMachineGql', ...m })),
+          possiblyBlocked: o.possiblyBlocked.map((b) => ({ __typename: 'PossiblyBlockedNodeGql', ...b })),
+        } } }, 250)
+      }
+      case 'GetPrivateNetworkMachines': {
+        const o = overviewOf(nodeId)
+        return done({ data: { privateNetwork: { __typename: 'PrivateNetworkOverviewGql', state: o.state, machine: o.machine ? { __typename: 'PrivateNetworkThisMachineGql', id: o.machine.id } : null, machines: o.machines.map((m) => ({ __typename: 'PrivateNetworkMachineGql', id: m.id })) } } })
+      }
+      case 'GetNodeVisibility': return done({ data: { nodeVisibility: { __typename: 'NodeVisibilityGql', ...visibilityOf(nodeId) } } })
+      case 'SetNodeVisibility': {
+        if (variables.localNetwork === true && !localAllowed(nodeId)) {
+          return done(fail('To be visible on the local network, this node must accept connections from this local network first.', 'LOCAL_NETWORK_NOT_ALLOWED'))
+        }
+        const next = { ...visibilityOf(nodeId) }
+        if (typeof variables.privateNetwork === 'boolean') next.privateNetwork = variables.privateNetwork
+        if (typeof variables.localNetwork === 'boolean') next.localNetwork = variables.localNetwork
+        visibility[nodeId] = next
+        return done({ data: { setNodeVisibility: { __typename: 'NodeVisibilityGql', ...next } } }, 300)
+      }
+      case 'GetFoundNodes': return done({ data: { foundNodes: foundOf(nodeId) } }, 600)
+      case 'GetPairRequests': return done({ data: {
+        pendingPairRequests: structuredClone(pendingOf(nodeId)),
+        outstandingPairRequests: outstandingOf(nodeId).map((o) => ({ __typename: 'OutstandingPairRequestGql', requestId: o.requestId, address: o.address, state: o.state, createdAt: o.createdAt })),
+      } })
+      case 'AcceptPairRequest': {
+        const request = pendingOf(nodeId).find((r) => r.id === variables.id)
+        if (!request) return done(fail('That pair request no longer waits here.', 'PAIR_REQUEST_NOT_FOUND'))
+        pending[nodeId] = pendingOf(nodeId).filter((r) => r.id !== variables.id)
+        const peer = registerPair(nodeId, { nodeId: request.nodeId }, {
+          name: String(variables.name || request.name), address: request.address, relation: nodes[request.nodeId] && !request.account ? 'own' : 'teammate',
+          machine: request.machine, account: request.account, provider: request.machine ? TAILSCALE : null,
+        })
+        // The asking node (in this world) sees its request answered.
+        for (const asked of outstanding[request.nodeId] ?? []) if (asked.requestId === request.id) asked.done = true
+        return done({ data: { acceptPairRequest: peerView(peer) } }, 900)
+      }
+      case 'RejectPairRequest': {
+        pending[nodeId] = pendingOf(nodeId).filter((r) => r.id !== variables.id)
+        return done({ data: { rejectPairRequest: true } }, 300)
+      }
+      case 'CancelPairRequest': {
+        outstanding[nodeId] = outstandingOf(nodeId).filter((o) => o.requestId !== variables.requestId)
+        return done({ data: { cancelPairRequest: true } }, 200)
+      }
+      case 'PairWithNode': return pairWith(nodeId, variables)
+      case 'CreatePairingGrant': {
+        // On node B, for a node the same app controls: one pair, a few minutes; B's own addresses go with it.
+        const grant = `abgr_${nodeId.slice(4, 12)}${++grantSeq}`
+        grants.set(grant, { nodeId, forNodeId: variables.forNodeId, nameForAsker: variables.nameForAsker ?? null, used: false })
+        const o = overviewOf(nodeId)
+        const addresses = [...(o.state === 'joined' && o.machine && variables.forMachine ? [`http://${o.machine.ip}:29695`] : []), ...self.candidates]
+        return done({ data: { createPairingGrant: { __typename: 'PairingGrantGql', grant, expiresAt: iso(5 * 60_000), addresses } } }, 300)
+      }
+      case 'UnpairPeerNode': {
+        const found = self.peers.find((p) => p.nodeId === variables.nodeId)
+        if (!found) return done(fail(`No peer node '${variables.nodeId}' is paired.`, 'PEER_NOT_FOUND'))
+        self.peers = self.peers.filter((p) => p.nodeId !== variables.nodeId)
+        // The other node is told when it can be reached.
+        const there = nodes[variables.nodeId]
+        if (there && world.reach(found.baseUrl, nodeId).ok) there.peers = there.peers.filter((p) => p.nodeId !== nodeId)
+        return done({ data: { unpairPeerNode: true } }, 500)
+      }
+      default: return null
+    }
+  }
+
+  const rest = (nodeId, method, pathname, body) => {
+    if (!nodes[nodeId]) return null
+    const verb = String(method || 'GET').toUpperCase()
+    const page = pathname.match(/^\/extensions\/([^/]+)\/ui\/index\.html$/)
+    if (page) {
+      const id = decodeURIComponent(page[1])
+      const rec = ensureNode(nodeId)[id]
+      return rec?.installed ? { status: 200, extensionPage: id } : { status: 404, json: { code: 'EXTENSION_NOT_INSTALLED', message: `${id} is not installed on this node.` } }
+    }
+    const action = pathname.match(/^\/extensions\/([^/]+)\/actions\/([^/]+)$/)
+    if (action && verb === 'POST') {
+      const id = decodeURIComponent(action[1])
+      const rec = tickExtensions(nodeId)[id]
+      if (!rec?.installed) return actionFailed(`${id} is not installed on this node.`, 'EXTENSION_NOT_INSTALLED', 404)
+      if (rec.op) return actionFailed(`${id} is being installed, updated or removed.`, 'EXTENSION_BUSY', 409)
+      if (!rec.installed.enabled) return actionFailed(`${id} is turned off on this node.`, 'EXTENSION_OFF', 409)
+      let input = body
+      if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
+      return id === TAILSCALE ? tailscaleAction(nodeId, decodeURIComponent(action[2]), input) : voiceAction(nodeId, decodeURIComponent(action[2]), input)
+    }
+    if (pathname === '/node-access/access-codes/address') {
+      const address = codeAddressOf(nodeId)
+      return { status: 200, json: { address } }
+    }
+    if (pathname === '/node-access/access-codes' && verb === 'POST') return accessCode(nodeId)
+    if (pathname === '/node-access/owner-credentials') return { status: 200, json: { credentials: structuredClone(controllersOf(nodeId)) } }
+    const revoke = pathname.match(/^\/node-access\/owner-credentials\/([^/]+)$/)
+    if (revoke && verb === 'DELETE') {
+      const id = decodeURIComponent(revoke[1])
+      if (controllersOf(nodeId).find((c) => c.credentialId === id)?.current) return { status: 409, json: { code: 'NODE_CREDENTIAL_CURRENT', message: 'This AutoByteus gives up control with Remove in its own list.' } }
+      controllers[nodeId] = controllersOf(nodeId).filter((c) => c.credentialId !== id)
+      return { status: 204, json: null, delayMs: 600 }
+    }
+    return null
+  }
+
+  return { graphql, rest, OPERATIONS, peerView }
+}

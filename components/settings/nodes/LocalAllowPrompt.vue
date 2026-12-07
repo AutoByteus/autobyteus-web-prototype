@@ -16,12 +16,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { usePrivateNetworkStore } from '~/stores/privateNetworkStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 /** "Allow and pair": the node accepts this local network (the existing per-network setting), then the Pair goes ahead. */
 const emit = defineEmits<{ allowed: []; cancel: [] }>()
 const { t } = useLocalization()
-const network = usePrivateNetworkStore()
+const network = usePrivateNetworkNodesStore()
 const busy = ref(false)
 const allow = async (): Promise<void> => {
   busy.value = true

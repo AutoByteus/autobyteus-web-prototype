@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import http from 'node:http'
+import fs from 'node:fs'
 import { URL } from 'node:url'
 import { WebSocketServer } from 'ws'
 import { liveStreamFrames } from './live-streams.mjs'
@@ -60,7 +61,8 @@ const readBody = async (req) => {
   try { return JSON.parse(text) } catch { return { raw: text } }
 }
 
-const operationNameFrom = (payload) => payload.operationName || String(payload.query || '').match(/\b(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1] || 'AnonymousOperation'
+const operationNameFrom = (payload) => payload.operationName || String(payload.query || '').match(/\b(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1]
+  || (/^\s*\{\s*privateNetwork\b/.test(String(payload.query || '')) ? 'AnonymousPrivateNetwork' : 'AnonymousOperation')
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || `${host}:${port}`}`)
   if (req.method === 'OPTIONS') return send(res, 204, '')
@@ -83,6 +85,10 @@ const server = http.createServer(async (req, res) => {
       if (typeof input.designLayers === 'string') state.designLayers = input.designLayers
       if (typeof input.hostContext === 'string') { state.hostContext = input.hostContext; state.world = null }
       if (typeof input.phonePairing === 'string') { state.phonePairing = input.phonePairing; state.world = null; state.restState = null }
+      // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing (private-network-world.mjs).
+      for (const key of ['extensions', 'catalog', 'pairing', 'localDiscovery', 'thisComputerNetwork']) {
+        if (typeof input[key] === 'string') { state[key] = input[key]; state.world = null }
+      }
       if (typeof input.applicationsEnabled === 'boolean') state.applicationsEnabled = input.applicationsEnabled
       if (typeof input.managedGatewayEnabled === 'boolean') state.managedGatewayEnabled = input.managedGatewayEnabled
       if (input.operationFailures && typeof input.operationFailures === 'object') state.operationFailures = { ...input.operationFailures }
@@ -144,7 +150,10 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/rest/') && url.pathname !== '/rest/remote-access/status' && url.pathname !== '/rest/remote-access/pairing-exchanges') {
     const body = req.method === 'GET' ? {} : await readBody(req)
     const answer = restFixture(req.method, url.pathname.slice('/rest'.length), body, state, networkWorldOf(state))
-    if (answer) return send(res, answer.status, answer.json)
+    if (answer?.delayMs) await new Promise(resolve => setTimeout(resolve, answer.delayMs))
+    // extensions-nodes-baseline-refresh-736: an installed extension's own page (copied from its package, prototype/extensions/pages/).
+    if (answer?.extensionPage) return send(res, 200, fs.readFileSync(new URL(`../extensions/pages/${answer.extensionPage}/index.html`, import.meta.url), 'utf8'), 'text/html; charset=utf-8')
+    if (answer) return send(res, answer.status, answer.json === null ? '' : answer.json)
   }
   if (url.pathname === '/rest/remote-access/status') {
     const world = networkWorldOf(state)

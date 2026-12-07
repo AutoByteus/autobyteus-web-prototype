@@ -35,7 +35,25 @@ import { withIntegrationSource, withIntegrationSourceInMutation } from '~/protot
 import { PERSONAL_RESET_MUTATIONS, personalSettingsOperation } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
 import { designSkillSourceData, designRegistryError, designSkillSourceMutation } from '~/prototype/skill-sources/skillSourcesDesignFixture'
 
-type OperationRequest = { query?: any, mutation?: any, variables?: Record<string, unknown> }
+type OperationRequest = { query?: any, mutation?: any, variables?: Record<string, unknown>, errorPolicy?: string }
+
+/** extensions-nodes-baseline-refresh-736: the design's starting-state keys of the simulated extensions and private network. */
+const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
+  extensions: 'autobyteus.prototype.extensions', catalog: 'autobyteus.prototype.catalog', pairing: 'autobyteus.prototype.pairing',
+  localDiscovery: 'autobyteus.prototype.localDiscovery', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
+}
+/**
+ * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the
+ * source's Apollo client, a refused answer of one of them rejects unless the caller asked for `errorPolicy: 'all'` (the
+ * Extensions page shows the node's message as a toast).
+ */
+const PRIVATE_NETWORK_MUTATIONS = ['InstallExtension', 'UpdateExtension', 'RemoveExtension', 'SetExtensionEnabled', 'SetNodeVisibility',
+  'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode']
+const REJECTING_OPERATIONS = new Set(['GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS])
+const settle = (name: string | null | undefined, request: OperationRequest, result: { data: any, errors?: any[] }) => {
+  if (!name || !REJECTING_OPERATIONS.has(name) || !result.errors?.length || request.errorPolicy === 'all') return result
+  throw Object.assign(new Error(result.errors.map((error: any) => error.message).join('\n')), { graphQLErrors: result.errors })
+}
 
 const queryOperationNameOf = (document: any): string | null => {
   const definition = document?.definitions?.find((entry: any) => entry.kind === 'OperationDefinition')
@@ -78,6 +96,11 @@ const fixtureState = (): Record<string, any> => {
   localFixtureState.hostContext = (() => { try { return localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { return 'desktop' } })()
   // extensions-nodes-baseline-refresh-516: the Phone Setup starting state (the simulated network's phone facts; a reload applies a change).
   localFixtureState.phonePairing = (() => { try { return localStorage.getItem('autobyteus.prototype.phonePairing') || '' } catch { return '' } })()
+  // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing
+  // (prototype/nodes/private-network-world.mjs; the runbook lists them). A change starts the simulated network again.
+  const seeds = Object.fromEntries(Object.entries(PRIVATE_NETWORK_SEEDS).map(([field, key]) => [field, (() => { try { return localStorage.getItem(key) || '' } catch { return '' } })()]))
+  if (Object.entries(seeds).some(([field, value]) => localFixtureState[field] !== undefined && localFixtureState[field] !== value)) localFixtureState.world = null
+  Object.assign(localFixtureState, seeds)
   // delegated-copy-task-locator (design-only): the Project Task Manager run's Tasks.
   if (designOnlyLayersEnabled()) seedDelegatedCopyTasks(localFixtureState, scenario)
   // task-keys-and-dependencies (design-only): Task keys and "depends on" for the example Projects.
@@ -163,7 +186,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   }
   if (semanticAgent && name === 'SearchFiles') data = { searchFiles: semanticSearch(semanticAgent, String(request.variables?.query ?? ''), scenario) }
   // WEB-BASELINE-REFRESH-011: a scripted read failure (for example the Embedding status) answers as GraphQL errors.
-  if (data?.__projectError) return { data: null, errors: [data.__projectError] }
+  if (data?.__projectError) return settle(name, request, { data: null, errors: [data.__projectError] })
   return { data: data ? structuredClone(data) : {} }
 }
 
@@ -173,7 +196,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS])
+const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS])
 
 const resolveMutationLocally = async (request: OperationRequest = {}) => {
   const definition = request.mutation?.definitions?.find((entry: any) => entry.kind === 'OperationDefinition')
@@ -210,7 +233,7 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   if (state.lastDelayMs) await new Promise<void>(done => setTimeout(done, state.lastDelayMs))
   // run-settings-ui-unification: each Team launch is its own run (launchedTeamFixture.ts).
   if (name === 'CreateAgentTeamRun') { state.launchedTeamRun = true; data = recordTeamLaunch(request.variables || {}, data) }
-  if (data?.__projectError) return { data: null, errors: [data.__projectError] }
+  if (data?.__projectError) return settle(name, request, { data: null, errors: [data.__projectError] })
   // integrations-page (design-only): the Skills page's source list carries the imported integration sources.
   if (designOnlyLayersEnabled() && SKILL_SOURCE_MUTATIONS.has(name)) return withIntegrationSourceInMutation(name, request.variables || {}, { data: structuredClone(data) })
   return { data: data ? structuredClone(data) : {} }

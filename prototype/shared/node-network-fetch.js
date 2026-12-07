@@ -27,7 +27,9 @@ export function createNodeNetworkFetch(nativeFetch, resolve, localBase) {
     }
     await wait(result.delayMs ?? 0, signal)
     if (result.failure) throw new TypeError('Failed to fetch')
-    const body = result.json !== undefined ? JSON.stringify(result.json) : String(result.text ?? '')
-    return new Response(body, { status: result.status ?? 200, headers: { 'content-type': result.json !== undefined ? 'application/json' : 'text/html' } })
+    const status = result.status ?? 200
+    // A null-body status (204 No Content) carries no body.
+    const body = [204, 205, 304].includes(status) ? null : result.json !== undefined ? JSON.stringify(result.json) : String(result.text ?? '')
+    return new Response(body, { status, headers: { 'content-type': result.json !== undefined ? 'application/json' : 'text/html' } })
   }
 }

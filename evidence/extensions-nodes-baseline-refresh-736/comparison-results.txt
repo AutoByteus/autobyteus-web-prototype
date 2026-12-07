@@ -1,0 +1,303 @@
+extensions-nodes-baseline-refresh-736: matched source-versus-baseline comparison (2026-12-07)
+Source: origin/personal@032c69e8e1 (git archive export, Nuxt dev, port 4738) with the disposable browser harness (the same simulated desktop
+shell prototype/shared/install-host-scenario.js and the same simulated network: mock node prototype/source-observation/mock-node.mjs).
+Baseline: this worktree, Nuxt dev, port 4737. Headless Chrome, 1440x900 unless the tag says 700, UTC, reduced motion, locale en unless zh-CN.
+Each line: <flow>[-locale][-width][-tag]/<step>: text of the compared area (digits folded) and the pixel difference of the viewport
+(channel sum > 48), outside the masked out-of-scope left panel (Settings nav x<256; app left panel x<322) where the flow says so.
+Only the final run of each step is listed (earlier runs found the two harness gaps fixed below).
+
+Residual differences, all explained (no known UI parity difference inside the scope):
+- ext-a, ext-a-zh-CN (unmasked runs), cat-refused: only the Settings navigation (x 16-239): the source's nav now has "Profile" and
+  "Applications" (baseline pin: "Application Packages"). Out of scope: the Settings navigation keeps its pin.
+- cat-refused/install-refused: Install is disabled on both sides while the catalog is unverified, so the click cannot happen (equal).
+- n-ctrl/code-made: the access code's characters (it carries its own expiry time): illustrative value.
+- n-unpair/unpaired, n-unpair/pair-linux: timing only. A 400 ms trace (n-unpair-t) shows the same sequence on both sides
+  (paired -> "docker has paired with this node" -> Checking -> "Agents here can't work with docker yet"), the source 0.4-0.8 s later
+  through the harness's HTTP hops; n-unpair2 (end states after 8 s and 20 s) is SAME, 0 px.
+- voice-test/recording: the live input level (synthetic tone in the baseline, Chrome's fake device in the source): illustrative value.
+- tab-phoneSetup, tab-dockerGuide, tab-nfsGuide: out-of-scope tabs that keep their pin; the source changed them since
+  (PhoneWayTab.vue, DockerNodeStartGuideCard.vue, NFS copy). The source's Phone Setup also shows a harness error. Load-and-look only.
+
+Harness gaps found and fixed during the comparison (the baseline was right in both):
+- the source's own axios clients call the bound node's address (http://127.0.0.1:29695/rest): the disposable harness now sends them
+  through the simulated network too (visibility allow prompt, local network).
+- the desktop's registry-change answer is now { snapshot, revocation } (autobyteus-685 E3-1): fixed in the shared host mock for both sides.
+
+ext-a/initial: text SAME; pixels 26552px in 16,86-239,725
+ext-a/voice-page: text SAME; pixels 26552px in 16,86-239,725
+ext-a/log: text SAME; pixels 9304px in 32,86-186,725
+ext-a/remove-dialog: text SAME; pixels 9304px in 32,86-186,725
+ext-a/switch-off: text SAME; pixels 26552px in 16,86-239,725
+ext-a/ts-installing: text SAME; pixels 26552px in 16,86-239,725
+ext-a/ts-installed: text SAME; pixels 26552px in 16,86-239,725
+ext-a/ts-page: text SAME; pixels 26552px in 16,86-239,725
+ext-a/voice-page-2: text SAME; pixels 26552px in 16,86-239,725
+ext-a/ts-page-2: text SAME; pixels 26552px in 16,86-239,725
+ext-state-fresh/initial: text SAME; pixels 0px
+ext-state-fresh/ts-page: text SAME; pixels 0px
+ext-state-voice_failed/initial: text SAME; pixels 0px
+ext-state-voice_failed/ts-page: text SAME; pixels 0px
+ext-state-voice_update/initial: text SAME; pixels 0px
+ext-state-voice_update/ts-page: text SAME; pixels 0px
+ext-state-voice_update_newer_contract/initial: text SAME; pixels 0px
+ext-state-voice_update_newer_contract/ts-page: text SAME; pixels 0px
+ext-state-voice_newer_contract/initial: text SAME; pixels 0px
+ext-state-voice_newer_contract/ts-page: text SAME; pixels 0px
+ext-state-voice_not_available/initial: text SAME; pixels 0px
+ext-state-voice_not_available/ts-page: text SAME; pixels 0px
+ext-state-extension_broken/initial: text SAME; pixels 0px
+ext-state-extension_broken/ts-page: text SAME; pixels 0px
+ext-state-network_off/initial: text SAME; pixels 0px
+ext-state-network_off/ts-page: text SAME; pixels 0px
+ext-state-network_not_joined/initial: text SAME; pixels 0px
+ext-state-network_not_joined/ts-page: text SAME; pixels 0px
+ext-state-network_approval/initial: text SAME; pixels 0px
+ext-state-network_approval/ts-page: text SAME; pixels 0px
+ext-state-network_joined/initial: text SAME; pixels 0px
+ext-state-network_joined/ts-page: text SAME; pixels 0px
+ext-state-network_expired/initial: text SAME; pixels 0px
+ext-state-network_expired/ts-page: text SAME; pixels 0px
+ext-state-network_signed_out/initial: text SAME; pixels 0px
+ext-state-network_signed_out/ts-page: text SAME; pixels 0px
+ext-state-network_unreachable/initial: text SAME; pixels 0px
+ext-state-network_unreachable/ts-page: text SAME; pixels 0px
+ext-state-network_blocked/initial: text SAME; pixels 0px
+ext-state-network_blocked/ts-page: text SAME; pixels 0px
+ext-state-network_shared_unknown/initial: text SAME; pixels 0px
+ext-state-network_shared_unknown/ts-page: text SAME; pixels 0px
+ext-state-network_restarting/initial: text SAME; pixels 0px
+ext-state-network_restarting/ts-page: text SAME; pixels 0px
+ext-state-cat-unverified/initial: text SAME; pixels 0px
+ext-state-cat-unverified/ts-page: text SAME; pixels 0px
+ext-state-cat-offline/initial: text SAME; pixels 0px
+ext-state-cat-offline/ts-page: text SAME; pixels 0px
+ts-join/page: text SAME; pixels 0px
+ts-join/signing: text SAME; pixels 0px
+ts-join/joined: text SAME; pixels 0px
+ts-join/leave-confirm: text SAME; pixels 0px
+ts-join/left: text SAME; pixels 0px
+ts-join/key-mode: text SAME; pixels 0px
+ts-join/key-refused: text SAME; pixels 0px
+ts-join/key-joined: text SAME; pixels 0px
+ts-approval/waiting: text SAME; pixels 0px
+ts-approval/approved: text SAME; pixels 0px
+voice-life/updating: text SAME; pixels 0px
+voice-life/updated: text SAME; pixels 0px
+voice-life/page: text SAME; pixels 0px
+voice-life/lang: text SAME; pixels 0px
+voice-life/removing: text SAME; pixels 0px
+voice-life/removed: text SAME; pixels 0px
+voice-failed/reinstalling: text SAME; pixels 0px
+voice-failed/reinstalled: text SAME; pixels 0px
+cat-refused/install-refused: text DIFF; pixels 0px
+    base only: Application Packages
+    src  only: Profile
+    src  only: Applications
+ext-ctx-owner/initial: text SAME; pixels 0px
+ext-ctx-remote/initial: text SAME; pixels 0px
+ext-ctx-browser/initial: text SAME; pixels 0px
+ext-state-zh-CN-network_blocked/initial: text SAME; pixels 0px
+ext-state-zh-CN-network_blocked/ts-page: text SAME; pixels 0px
+ext-state-zh-CN-voice_failed/initial: text SAME; pixels 0px
+ext-state-zh-CN-voice_failed/ts-page: text SAME; pixels 0px
+ext-a-zh-CN/initial: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/voice-page: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/voice-page-2: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/log: text SAME; pixels 8379px in 32,85-126,724
+ext-a-zh-CN/remove-dialog: text SAME; pixels 8379px in 32,85-126,724
+ext-a-zh-CN/switch-off: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/ts-installing: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/ts-installed: text SAME; pixels 26003px in 16,85-239,724
+ext-a-zh-CN/ts-page: text SAME; pixels 26001px in 16,85-239,724
+ext-a-zh-CN/ts-page-2: text SAME; pixels 26001px in 16,85-239,724
+ext-state-700-network_joined/initial: text SAME; pixels 0px
+ext-state-700-network_joined/ts-page: text SAME; pixels 0px
+nodes-state-s-default/top: text SAME; pixels 0px
+nodes-state-s-default/card: text SAME; pixels 0px
+nodes-state-s-default/found: text SAME; pixels 0px
+nodes-state-s-default/lists: text SAME; pixels 0px
+nodes-state-s-fresh/top: text SAME; pixels 0px
+nodes-state-s-fresh/card: text SAME; pixels 0px
+nodes-state-s-fresh/found: text SAME; pixels 0px
+nodes-state-s-fresh/lists: text SAME; pixels 0px
+nodes-state-s-network_off/top: text SAME; pixels 0px
+nodes-state-s-network_off/card: text SAME; pixels 0px
+nodes-state-s-network_off/found: text SAME; pixels 0px
+nodes-state-s-network_off/lists: text SAME; pixels 0px
+nodes-state-s-extension_broken/top: text SAME; pixels 0px
+nodes-state-s-extension_broken/card: text SAME; pixels 0px
+nodes-state-s-extension_broken/found: text SAME; pixels 0px
+nodes-state-s-extension_broken/lists: text SAME; pixels 0px
+nodes-state-s-network_not_joined/top: text SAME; pixels 0px
+nodes-state-s-network_not_joined/card: text SAME; pixels 0px
+nodes-state-s-network_not_joined/found: text SAME; pixels 0px
+nodes-state-s-network_not_joined/lists: text SAME; pixels 0px
+nodes-state-s-network_approval/top: text SAME; pixels 0px
+nodes-state-s-network_approval/card: text SAME; pixels 0px
+nodes-state-s-network_approval/found: text SAME; pixels 0px
+nodes-state-s-network_approval/lists: text SAME; pixels 0px
+nodes-state-s-network_joined/top: text SAME; pixels 0px
+nodes-state-s-network_joined/card: text SAME; pixels 0px
+nodes-state-s-network_joined/found: text SAME; pixels 0px
+nodes-state-s-network_joined/lists: text SAME; pixels 0px
+nodes-state-s-network_expired/top: text SAME; pixels 0px
+nodes-state-s-network_expired/card: text SAME; pixels 0px
+nodes-state-s-network_expired/found: text SAME; pixels 0px
+nodes-state-s-network_expired/lists: text SAME; pixels 0px
+nodes-state-s-network_unreachable/top: text SAME; pixels 0px
+nodes-state-s-network_unreachable/card: text SAME; pixels 0px
+nodes-state-s-network_unreachable/found: text SAME; pixels 0px
+nodes-state-s-network_unreachable/lists: text SAME; pixels 0px
+nodes-state-s-network_blocked/top: text SAME; pixels 0px
+nodes-state-s-network_blocked/card: text SAME; pixels 0px
+nodes-state-s-network_blocked/found: text SAME; pixels 0px
+nodes-state-s-network_blocked/lists: text SAME; pixels 0px
+nodes-state-s-network_shared_unknown/top: text SAME; pixels 0px
+nodes-state-s-network_shared_unknown/card: text SAME; pixels 0px
+nodes-state-s-network_shared_unknown/found: text SAME; pixels 0px
+nodes-state-s-network_shared_unknown/lists: text SAME; pixels 0px
+nodes-state-s-network_restarting/top: text SAME; pixels 0px
+nodes-state-s-network_restarting/card: text SAME; pixels 0px
+nodes-state-s-network_restarting/found: text SAME; pixels 0px
+nodes-state-s-network_restarting/lists: text SAME; pixels 0px
+n-vis/private-off: text SAME; pixels 0px
+n-vis/private-on: text SAME; pixels 0px
+n-vis/local-on-refused: text SAME; pixels 0px
+n-vis/local-allow: text SAME; pixels 0px
+n-vis/local-on: text SAME; pixels 0px
+n-ctrl/revoke-confirm: text SAME; pixels 0px
+n-ctrl/revoked: text SAME; pixels 0px
+n-ctrl/code-open: text SAME; pixels 0px
+n-ctrl/code-made: text SAME; pixels 7458px in 400,757-517,874
+n-ctrl/code-done: text SAME; pixels 0px
+n-req/accepted: text SAME; pixels 0px
+n-req/paired-list: text SAME; pixels 0px
+n-rej/rejected: text SAME; pixels 0px
+n-found/pair-waiting: text SAME; pixels 0px
+n-found/pair-accepted: text SAME; pixels 0px
+n-found/control-form: text SAME; pixels 0px
+n-found/control-bad: text SAME; pixels 0px
+n-found/pair-dana: text SAME; pixels 0px
+n-found/dana-accepted: text SAME; pixels 0px
+n-local/list: text SAME; pixels 0px
+n-local/eve-waiting: text SAME; pixels 0px
+n-local/eve-declined: text SAME; pixels 0px
+n-local/dana-waiting: text SAME; pixels 0px
+n-local/dana-paired: text SAME; pixels 0px
+n-local/control-form: text SAME; pixels 0px
+n-addr/invalid: text SAME; pixels 0px
+n-addr/older: text SAME; pixels 0px
+n-addr/unreachable: text SAME; pixels 0px
+n-addr/build-waiting: text SAME; pixels 0px
+n-unpair/confirm: text SAME; pixels 0px
+n-unpair/unpaired: text DIFF; pixels 40254px in 355,430-1407,899
+    base only: Checking docker… up to ## seconds.
+    src  only: Update to #.#.#-prototype
+    src  only: Same version as this app
+    src  only: docker has paired with this node. Pair here too so agents on both nodes can work together.
+n-unpair/pair-linux: text DIFF; pixels 24145px in 355,430-1407,899
+    base only: Agents here can't work with docker yet.
+    src  only: Checking docker… up to ## seconds.
+n-unpair/pair-linux-later: text SAME; pixels 0px
+n-unpair/remove-dialog: text SAME; pixels 0px
+n-unpair/removed: text SAME; pixels 0px
+n-again/rows: text SAME; pixels 0px
+n-again/paired: text SAME; pixels 0px
+n-again/again-docker: text SAME; pixels 0px
+n-add/bad-code: text SAME; pixels 0px
+n-add/address-only: text SAME; pixels 0px
+n-again/again-linux: text SAME; pixels 0px
+n-again/again-linux-later: text SAME; pixels 0px
+n-again/again-bob: text SAME; pixels 0px
+n-again/again-bob-later: text SAME; pixels 0px
+n-remove/dialog: text SAME; pixels 0px
+n-remove/dialog-docker: text SAME; pixels 0px
+n-remove/removing: text SAME; pixels 0px
+n-remove/after: text SAME; pixels 0px
+n-joinfirst/top: text SAME; pixels 0px
+n-joinfirst/pair-linux: text SAME; pixels 0px
+n-joinfirst/join-first: text SAME; pixels 0px
+n-joinfirst/code: text SAME; pixels 0px
+n-misc-external/top: text SAME; pixels 0px
+n-misc-external/card: text SAME; pixels 0px
+n-misc-external/found: text SAME; pixels 0px
+n-misc-external/local: text SAME; pixels 0px
+n-misc-external/lists: text SAME; pixels 0px
+n-misc-addrreq/top: text SAME; pixels 0px
+n-misc-addrreq/card: text SAME; pixels 0px
+n-misc-addrreq/found: text SAME; pixels 0px
+n-misc-addrreq/local: text SAME; pixels 0px
+n-misc-addrreq/lists: text SAME; pixels 0px
+n-misc-states/top: text SAME; pixels 0px
+n-misc-states/card: text SAME; pixels 0px
+n-misc-states/found: text SAME; pixels 0px
+n-misc-states/local: text SAME; pixels 0px
+n-misc-states/lists: text SAME; pixels 0px
+n-allowpair/prompt: text SAME; pixels 0px
+n-allowpair/allow-pair: text SAME; pixels 0px
+n-addracc/request: text SAME; pixels 0px
+n-addracc/accepted: text SAME; pixels 0px
+n-addracc/paired: text SAME; pixels 0px
+nodes-state-zh-CN-zh/top: text SAME; pixels 0px
+nodes-state-zh-CN-zh/card: text SAME; pixels 0px
+nodes-state-zh-CN-zh/found: text SAME; pixels 0px
+nodes-state-zh-CN-zh/lists: text SAME; pixels 0px
+n-found-zh-CN/pair-waiting: text SAME; pixels 0px
+n-found-zh-CN/pair-accepted: text SAME; pixels 0px
+n-found-zh-CN/control-form: text SAME; pixels 0px
+n-found-zh-CN/control-bad: text SAME; pixels 0px
+n-found-zh-CN/pair-dana: text SAME; pixels 0px
+n-found-zh-CN/dana-accepted: text SAME; pixels 0px
+nodes-state-zh-CN-zh-nj/top: text SAME; pixels 0px
+nodes-state-zh-CN-zh-nj/card: text SAME; pixels 0px
+nodes-state-zh-CN-zh-nj/found: text SAME; pixels 0px
+nodes-state-zh-CN-zh-nj/lists: text SAME; pixels 0px
+nodes-state-700-narrow/top: text SAME; pixels 0px
+nodes-state-700-narrow/card: text SAME; pixels 0px
+nodes-state-700-narrow/found: text SAME; pixels 0px
+nodes-state-700-narrow/lists: text SAME; pixels 0px
+nodes-narrow-700/top: text SAME; pixels 0px
+nodes-narrow-700/card: text SAME; pixels 0px
+nodes-narrow-700/found: text SAME; pixels 0px
+nodes-narrow-700/lists: text SAME; pixels 0px
+voice-test/ready: text SAME; pixels 0px
+voice-test/recording: text DIFF; pixels 1972px in 454,804-1079,832
+    base only: ##%
+    src  only: #%
+voice-test/transcribing: text SAME; pixels 0px
+voice-test/result: text SAME; pixels 0px
+tab-phoneSetup/top: text DIFF; pixels 55420px in 434,202-1329,899
+    base only: Recommended
+    base only: Ready: Tailscale is on, on this computer.
+    base only: Advanced
+    src  only: Cannot read properties of undefined (reading 'status')
+    src  only: Not set up yet.
+    src  only: Check again
+    src  only: Tailscale builds a private, encrypted connection between your phone and this computer, wherever they are.
+    src  only: When
+    src  only: You want to use your phone away from home, on mobile data or any Wi-Fi.
+    src  only: Setup
+    src  only: Install Tailscale (free) on this computer and on your phone. Get Tailscale.
+    src  only: Sign in to the same account on both, and keep it on.
+    src  only: Safety
+    src  only: The connection is encrypted between your phone and this computer, and only devices signed in to your Tailscale account can reach it.
+tab-memorySync/top: text SAME; pixels 0px
+tab-dockerGuide/top: text DIFF; pixels 9951px in 389,703-1299,899
+    base only: Pulls the latest image and creates the next indexed Docker container, preferring friendly sequential host ports when available. At the end it prints the node's access code.
+    base only: Prints Backend, noVNC, VNC, and debug URLs for all managed nodes by default.
+    base only: Design reference only: show what access-code prints
+    src  only: Pulls the latest image and creates the next indexed Docker container, preferring friendly sequential host ports when available.
+    src  only: Update the server in all Docker nodes
+    src  only: Updates the server inside each running node to the newest release on its image's track, keeping the container and image. Add --version <version> for one version.
+    src  only: autobyteus-docker update --all
+    src  only: Prints the Backend and GraphQL addresses for all managed nodes by default.
+tab-nfsGuide/top: text DIFF; pixels 0px
+    base only: Public CLI documentation and advanced flags (v#.#.#)
+    base only: Use the printed mount path as an ordinary directory. AutoByteus does not check its mount type or storage identity. For the Docker launcher, choose an operator-managed shared root with shared/ and node
+    base only: NFS traffic is unencrypted. Access trusts the allowed computers, not individual users; writes map to the selected nonroot source owner. Connection details are not an access token. Do not expose this s
+    base only: If storage or the network goes offline, file operations, previews and unrelated work may stall. Restore connectivity before retrying; there is no offline copy or local fallback.
+    base only: Mac Docker storage hosting and Windows are not supported. The service does not attach or restart application containers. The Docker Guide configures ordinary directory binds separately.
+    base only: Downloads are available; physical-host, shared-filesystem, independent-client and user testing remains deferred. Availability does not prove host readiness. Checksums do not replace publisher trust, s
+    src  only: Use the printed mount path as a normal folder.
+    src  only: NFS is unencrypted—do not expose it to the internet.
+    src  only: If storage or the network goes offline, file operations and other work may stall. Restore connectivity before retrying.

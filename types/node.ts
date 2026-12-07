@@ -43,6 +43,8 @@ export interface NodeEndpoints {
   agentCollaborationWs: string;
   /** The node's Project and Task change feed. */
   projectsWs: string;
+  /** autobyteus-732 (record F): the node's running applications. Owner windows only. */
+  runningApplicationsWs: string;
   /** autobyteus-461 SR-083: each run's statuses by run ID, and its rows' change notice. */
   runStatusWs: string;
   /** autobyteus-461 G-D1: a peer's run, opened by its own identity, in the agent stream's protocol. */
@@ -110,3 +112,21 @@ export type NodeRegistryChange =
   | RenameNodeRegistryChange
   | IdentifyNodeRegistryChange
   | SetAutoUpdateNodeRegistryChange;
+
+/**
+ * The revocation of this app's owner credential on a node removed from the list (autobyteus-437 REQ-011), as the
+ * desktop carried it out (autobyteus-685 E3-1): `revoked` (the node answered 204, or 404 or 401: nothing of it left
+ * there), `noCredential` (this app held none for that entry), `refused` (the node answered otherwise, with its code and
+ * message), `unreachable` (no answer). The list change itself is made whatever the revocation does.
+ */
+export type NodeCredentialRevocation =
+  | { outcome: 'revoked' }
+  | { outcome: 'noCredential' }
+  | { outcome: 'refused'; code: string; message: string }
+  | { outcome: 'unreachable'; message: string; reason?: 'timeout' | 'refused' | 'not_found' | 'unreachable' };
+
+/** What the desktop answers a registry change with: the new list, and for a removal the credential's revocation. */
+export interface NodeRegistryChangeResult {
+  snapshot: NodeRegistrySnapshot;
+  revocation?: NodeCredentialRevocation;
+}

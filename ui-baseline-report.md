@@ -1,6 +1,95 @@
 # UI Baseline Report
 
-## Scoped refresh `applications-baseline-refresh-732` (read this first)
+## Scoped refresh `extensions-nodes-baseline-refresh-736` (read this first)
+
+**Settings → Extensions (every card state, the Network providers group, the extensions' own pages) and the Nodes page's Manage Nodes tab now reflect `origin/personal@032c69e8e15c3040e8160600bb4aa118b148a30b`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only). The pin is the one the request named. `origin/personal` has since moved to `127bc64358` and then `d93be6519b`; `git diff --name-only` shows that range touches no file of these surfaces (only the composer, the phone, demo and stream files). The extensions' own pages come from the separate repository `/Users/normy/autobyteus_org/autobyteus-extensions` at `7df8b5c`. Every other surface keeps its earlier pin, including the Nodes page's Memory Sync, Phone Setup, Docker Guide and NFS Guide tabs and the Settings navigation.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer, for the design ticket `own-vpn-736`. Ticket: `tickets/in-progress/extensions-nodes-baseline-refresh-736/product-ticket.md`. This run continued the interrupted first run's uncommitted work; nothing was reset.
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, merges the advanced design base (`ff58c087`, ticket 749, no overlap) and integrates into `personal`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/extensions-nodes-baseline-refresh-736` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/extensions-nodes-baseline-refresh-736`, dedicated to this ticket.
+- Accepted design base: `b8408807d1c30e16132cace5280529225a68bd65`. The worktree `HEAD` is `91367bdf`, the ticket-opening commit on top of it.
+- Previous pin of these surfaces: `b768c503f9` plus the approved designs `extensions-ui-516` and `private-network-661`.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4737`, then open `http://127.0.0.1:4737/settings?section=extensions` or `/nodes?nodeTab=manage` (1440×900) in a desktop context. `package.json`, `pnpm-lock.yaml` and `nuxt.config.ts` are unchanged. Starting states: `ui-reference-runbook.md`, section "extensions-nodes-baseline-refresh-736", and `prototype-scenarios.md`.
+
+### What the source changed and what was done
+
+Copied unchanged from `032c69e8e1` (69 files byte-identical; audit `evidence/extensions-nodes-baseline-refresh-736/copied-files-audit.txt`):
+- Screens: `components/settings/{ExtensionsManager,NodeManager}.vue`; `components/settings/extensions/{ExtensionCard,ExtensionDialogs,ExtensionPageFrame,PrivateNetworkBlockedNotice,VoiceMicrophonePanel}.vue`; `components/settings/nodes/{AddNodePanel,LocalAllowPrompt,LocalNetworkFoundCard,LocalNetworkVisibility,NodeAccessNotice,NodeChangeDialog,NodeCodePanel,NodeConnectionDetails,NodeJoinFirstNotice,NodeList,NodeRow,PairByAddressPanel,PrivateNetworkCard,ThisNodeCard,ThisNodeControllers}.vue`.
+- Logic the UI runs: the stores `extensionsStore`, `voiceInputStore` (with `stores/voiceInput/{localVoiceInput,voiceRecording}.ts`), `privateNetworkNodesStore`, `thisNodeAccessStore`, `nodeAccessStore`, `nodeChangeDialogStore`, `nodeListStore`, `nodeRowStatus`, `nodeStore`, `remoteCollaborationStore`, `remoteCollaborationOffersStore`; `services/api.ts`, `services/extensions/{extensionActionClient,extensionPageBridge}.ts`, `services/nodeCollaboration/*`; `composables/useAddWithAccessCode.ts`; `utils/{accessCode,nodeConnectionErrorText,nodeCredentialRefusal,nodeEndpoints,nodeIdentityProbe,nodeSettingsError,ownerRefusal,privateNetworkMachines,privateNetworkReachability}.ts`; the GraphQL documents for extensions, the private network and remote collaboration; `types/{extensions,node,remoteAccess,voiceInput}.ts`; `shared/nodeAccessTypes.ts`.
+- Catalogs: `localization/messages/{en,zh-CN}/{extensions,privateNetworkNodes,nodesPage}.ts`. The design's own `extensionsDesign.ts` keeps four keys used by surfaces outside this refresh (the Docker Guide's design-only "show what access-code prints", and the composer's voice "slow" line). No key is missing.
+- The extensions' own pages: `prototype/extensions/pages/{voice-input,private-network-tailscale}/index.html`, byte-identical to `<id>/ui/index.html` at `autobyteus-extensions@7df8b5c`. The baseline serves them in the same sandboxed frame as the product, as a `data:` document.
+
+What changed for the user (the source wins):
+- Extensions are named by their provider: "Private Network" is now **Tailscale**, listed under **Network providers**. Each card shows its version, state pill, update badge ("1.1.0 available", "2.0.0 needs a newer AutoByteus"), not-available reason, progress, failure, starting spinner, switch, Show settings, View log and Remove. Catalog notices: unverified (Install off) and offline. Notes: owner only, browser window, and "Voice Input belongs to the computer you work at" in another node's window.
+- The extension's settings are its own page in a frame: Voice Input's page (language, installed facts) with AutoByteus's microphone panel and Test Voice Input below it. Tailscale's page covers joining (Sign in, auth key), waiting for approval, the conditions (expired, signed out, unreachable), This machine, My machines and Leave. The "possibly blocked" notice sits above it.
+- Manage Nodes: the Private network card reads the installed provider ("On Tailscale · alex@example.com."), with both visibility switches and the local network's allow prompt. Controlled by has Revoke, and Create access code sits on the This node card. Asking to pair; Found on your private network (Pair, Control with its access code, shared machines); Found on your local network (with "Allow and pair"); Pair by address; Paired before the update with Pair again; join first; and the remove dialog, which now reports the credential's revocation.
+
+### Reconciliation with accepted design changes
+
+- `extensions-ui-516` and `private-network-661` (approved, integrated) were implemented by the source together with autobyteus-737. The source wins, so the design's own versions were removed: `stores/privateNetworkStore.ts`, `prototype/extensions/extensionPages.ts`, `prototype/nodes/addWithAccessCode.ts`, `components/settings/extensions/PrivateNetworkFindingPanel.vue` and `components/settings/nodes/NodeCollaborationSwitch.vue` (the old design `stores/extensionsStore.ts` was replaced by the source's). Their starting-state keys keep working, now answered by the new world. Their invented accounts, machines, addresses and timings were kept, so their review evidence still reads the same.
+- Kept at their pin, as the request scopes: `DockerNodeStartGuideCard.vue` (with its design-only "show what access-code prints"), `MemorySyncCard.vue`, `NfsGuideCard.vue`, the Phone Setup panel, the Settings navigation, the composer's voice controls (`VoiceInputButton.vue`, `VoiceInputStatusRow.vue`, `VoiceTargetStatus.vue`) and `types/electron.d.ts`, a declaration file only, also used by the Updates surface.
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/nodes/private-network-world.mjs` (new) is attached to the existing network of nodes (`prototype/nodes/network-world.mjs`). It holds each node's extensions and the catalog, Tailscale membership and machines, visibility, found nodes, pair requests and their owners' answers, access codes and controllers, with short scripted delays. Answers are fixture data: GraphQL operations (`GetExtensions`, `InstallExtension`, …, `GetFoundNodes`, `PairWithNode`, …) and REST (the extension pages and actions, `node-access/access-codes`, `owner-credentials`).
+- Both the baseline and the source-side observation node (`prototype/source-observation/mock-node.mjs`) answer from it.
+  - In the baseline, the local Apollo stub (`utils/apolloClient.ts`) answers the queries. Mutations rejected by the world throw as the real client does (errorPolicy `none`).
+  - The `window.fetch` wrapper and the axios adapter answer REST.
+  - The iframe `src` override serves the extension pages.
+- The source's stores run unchanged (`sourceLoadedStores` now includes `voiceInput`, `privateNetworkNodes` and `thisNodeAccess`; the old `privateNetwork` entry and the scripted `extensions` and `voiceInput` actions are gone).
+- The microphone is synthetic: `getUserMedia` returns a generated tone. The source's recorder captures it, and the simulated node's Voice Input transcribes it as "This is a synthetic transcription." Memory → Search keeps its accepted scripted capture. Side effect: the composer's microphone, inert in the earlier baseline, now records and inserts the transcript as the product does.
+- The desktop shell mock (`prototype/shared/install-host-scenario.js`) gains `openExtensionPageUrl` and `checkNodeAccess`. It now answers registry changes with `{ snapshot, revocation }` (autobyteus-685 E3-1); a removal revokes the credential through the simulated node.
+- The starting-state keys are listed in `prototype-scenarios.md`. The world lives in memory: a reload or a key change resets it.
+
+### Mock data origin
+
+- Every account (alex@, bob@, carol@example.com; dana@other.example), machine name, 100.88.x.x and 192.168.x.x address, node ID, version, log line, auth key pattern, sign-in URL (`login.tailscale.example`) and transcript was invented. Most reuse the invented values of the approved designs `extensions-ui-516` and `private-network-661`. Nothing was copied from a real tailnet, package or user.
+- The extensions' names, descriptions, platforms and page texts are the extensions' own UI copy (their packages and the source's catalogs), kept exact.
+- No credentials, live services, downloads or production writes. Illustrative values: all accounts, machines, addresses, versions, dates, access codes (each carries its own expiry, so it differs per run), input levels and transcripts. UI-controlled copy is exact.
+
+### Inventory and results
+
+Comparison conditions:
+- Source: the pin's `git archive`, served by `nuxt dev --port 4738`, with a disposable harness plugin. The harness installs the same desktop shell mock and sends every request for another address, including the source's own axios clients, to the observation node (`PROTOTYPE_MOCK_PORT=4391 PROTOTYPE_SCHEMA_PATH=<export>/generated/graphql.ts`).
+- Baseline: `:4737`.
+- Browser: Playwright-core driving system Chrome, headless, with a fresh context per side, UTC, reduced motion and the same starting keys on both sides. The source side ran with Chrome's fake media device. Viewport 1440×900 unless stated.
+- What was compared after each interaction: the UI text of the scope's area, including the text inside the extension page's frame (digits masked), and a viewport pixel difference. The out-of-scope left panel is masked.
+- Evidence: `evidence/extensions-nodes-baseline-refresh-736/<ID>.png` (baseline; `<ID>-source.png` for 12 representative items) and `comparison-results.txt` (every step's final result).
+
+| IDs | What | Result |
+| --- | --- | --- |
+| E01–E08 | Default page; Voice Input page; log; remove dialog; switch off; Tailscale install, installed and its page | identical (outside the Settings navigation, see gaps) |
+| E09–E28 | Every card state: fresh, failed, update, update needs a newer app, needs a newer app, not available here, provider broken, every Tailscale state from off to restarting, approval then approved, catalog unverified and offline | identical, 0 px |
+| E29–E34 | Tailscale journeys: sign in, joined, leave confirm, left, auth key refused, auth key joined | identical, 0 px |
+| E35–E41 | Voice Input: updating, updated, language, removing, removed, install again | identical, 0 px |
+| E42–E44 | Owner-only note, another node's window, browser window | identical, 0 px |
+| E45–E47 | Test Voice Input: recording, transcribing, result | identical; the input level is illustrative |
+| E48–E50 | zh-CN (blocked, failed, the full journey of E01–E08) and 700 px | identical |
+| N01–N15 | Manage Nodes joined (This node, card, found, lists) and the Private network card in every state | identical, 0 px |
+| N16–N25 | Visibility switches and the allow prompt; Revoke; access code; request accepted and rejected | identical; the access code's characters are illustrative |
+| N26–N39 | Found on the private and local network: Pair waiting, accepted, declined; Control with a refused code; Pair by address (invalid, older, no node, waiting) | identical, 0 px |
+| N40–N52 | Unpair; Pair a controlled node; the remove dialogs and the removal; Pair again; Add a node (bad code, needs connecting, a private-network code before and after joining); join first | identical; Unpair's transitions run about 0.5 s later on the source (harness hops), same sequence and end state |
+| N53–N63 | Another node's window with this computer off the network; a request by address and its accept; many nodes; the local network's "Allow and pair"; zh-CN; 700 px | identical, 0 px |
+
+229 of 236 compared steps are identical in text, and their pixels match outside the masked out-of-scope panel. The other 7 are explained in `comparison-results.txt`: the Settings navigation drift, the access code's characters, the input level, Unpair timing, and the pinned tabs. No page error on either side in the scope. Quick load-and-look of the unchanged rest (no page errors): `/workspace`, `/agents`, `/applications`, `/memory` (its voice search still plays the scripted capture), `/settings` (API keys, Updates), the Nodes tabs Memory Sync, Phone Setup, Docker Guide and NFS Guide, a browser window and `/mobile`.
+
+### Known gaps
+
+- Outside the scope, the source has moved on, and these keep their pin:
+  - Settings navigation: the source adds "Profile" and renames "Application Packages" to "Applications".
+  - Phone Setup (`PhoneWayTab.vue`) and the Docker Guide and NFS Guide copy.
+  - The composer's voice controls: the source re-reads Voice Input when the button appears and localizes the "slow" line.
+- Not simulated: Tailscale itself, downloads and package checks, the real microphone and speech model, the desktop's credential store. These are fixture answers and scripted steps.
+- As design work, no typecheck, lint or tests were run or added. The comparison scripts, the source export and its harness were disposable and kept outside the repository (`/tmp`), and were removed afterwards.
+
+## Scoped refresh `applications-baseline-refresh-732`
 
 **The Applications surfaces now reflect `origin/personal@0ce9abfd1cc66d21e7a6daf675b8eed66a8f373a`.** That covers the Applications list, an application's page with its setup and its own settings, full mode, and the primary navigation of the left panel, collapsed strip and narrow drawer on these routes, in English and zh-CN. The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only). The pin is the request's explicit constraint. `origin/personal` has since moved to `e46b225c78`, but `git diff --stat` shows that range touches no file of these surfaces. Every other surface keeps its earlier pin. One exception inside the named scope applies: the **run section** of the docked left panel (see "Run section kept at its pin" below).
 

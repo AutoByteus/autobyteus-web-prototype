@@ -173,6 +173,36 @@ export function installHostScenario(options = {}) {
       await later(750)
     }
   }
+  // extensions-nodes-baseline-refresh-736 (autobyteus-685 E3-1): the revocation of this desktop's credential on a removed node. The node
+  // answers 204, 404 or 401 → revoked; another answer → refused with its code and message; no answer → unreachable. No credential held
+  // for the entry → noCredential.
+  const revokeOn = async (node) => {
+    if (!node || node.nodeType !== 'remote' || !connectedEntries.has(node.id)) return { outcome: 'noCredential' }
+    try {
+      const response = await window.fetch(`${String(node.baseUrl).replace(/\/+$/, '')}/rest/node-access/owner-credentials/${encodeURIComponent(`cred-${node.id}`)}`, { method: 'DELETE' })
+      if ([204, 404, 401].includes(response.status)) return { outcome: 'revoked' }
+      const answer = await response.json().catch(() => null)
+      return { outcome: 'refused', code: typeof answer?.code === 'string' ? answer.code : `HTTP_${response.status}`, message: typeof answer?.message === 'string' ? answer.message : `The node answered HTTP ${response.status}.` }
+    } catch (error) {
+      const text = `${error?.name ?? ''} ${error instanceof Error ? error.message : String(error)}`
+      return { outcome: 'unreachable', message: error instanceof Error ? error.message : String(error), reason: /TimeoutError|TIMED_OUT/.test(text) ? 'timeout' : 'unreachable' }
+    }
+  }
+  const applyRegistryChange = (change) => {
+      if (change.type === 'add') registry = { version: registry.version + 1, nodes: [...registry.nodes, change.node] }
+      if (change.type === 'remove') registry = { version: registry.version + 1, nodes: registry.nodes.filter(node => node.id !== change.entryId) }
+      if (change.type === 'rename') registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, name: change.name, updatedAt: '2026-08-22T04:10:00.000Z' } : node) }
+      if (change.type === 'identify') registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, nodeId: change.nodeId } : node) }
+      if (change.type === 'set-auto-update') {
+        if (scenario === 'nodes_auto_save_fails') throw new Error('The node list could not be saved.')
+        registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, autoUpdate: Boolean(change.enabled) } : node) }
+      }
+      if (change.type === 'remove') { connectedEntries.delete(change.entryId); delete autoUpdates[change.entryId] }
+      emit('node', registry)
+      emit('access', accessStates())
+      if (change.type === 'set-auto-update' && change.enabled) void checkNodeForAutoUpdate(change.entryId)
+      return structuredClone(registry)
+  }
   window.electronAPI = {
     getNodeAccessStates: async () => accessStates(),
     onNodeAccessChanged: callback => cleanup(listeners.access, callback),
@@ -210,20 +240,12 @@ export function installHostScenario(options = {}) {
     openNodeWindow: async () => ({ windowId: 22, created: true }), focusNodeWindow: async () => ({ focused: true }), listNodeWindows: async () => [],
     // extensions-ui-516 (design): `localStorage['autobyteus.prototype.windowEntry']` binds a node window to another entry (e.g. remote-linux-box).
     getWindowContext: async () => ({ windowId: embedded ? 1 : 2, entryId: embedded ? 'embedded-local' : (typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.windowEntry')) || (officeAddress ? 'remote-office' : nodesScenario ? 'remote-docker' : 'remote-prototype') }),
+    // extensions-nodes-baseline-refresh-736 (autobyteus-685 E3-1): the desktop answers `{ snapshot, revocation }`; removing a node this
+    // desktop is connected to revokes its credential there (a DELETE to the simulated node, as the desktop does).
     upsertNodeRegistry: async change => {
-      if (change.type === 'add') registry = { version: registry.version + 1, nodes: [...registry.nodes, change.node] }
-      if (change.type === 'remove') registry = { version: registry.version + 1, nodes: registry.nodes.filter(node => node.id !== change.entryId) }
-      if (change.type === 'rename') registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, name: change.name, updatedAt: '2026-08-22T04:10:00.000Z' } : node) }
-      if (change.type === 'identify') registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, nodeId: change.nodeId } : node) }
-      if (change.type === 'set-auto-update') {
-        if (scenario === 'nodes_auto_save_fails') throw new Error('The node list could not be saved.')
-        registry = { version: registry.version + 1, nodes: registry.nodes.map(node => node.id === change.entryId ? { ...node, autoUpdate: Boolean(change.enabled) } : node) }
-      }
-      if (change.type === 'remove') { connectedEntries.delete(change.entryId); delete autoUpdates[change.entryId] }
-      emit('node', registry)
-      emit('access', accessStates())
-      if (change.type === 'set-auto-update' && change.enabled) void checkNodeForAutoUpdate(change.entryId)
-      return structuredClone(registry)
+      const revocation = change.type === 'remove' ? await revokeOn(registry.nodes.find(node => node.id === change.entryId)) : undefined
+      const snapshot = applyRegistryChange(change)
+      return revocation ? { snapshot, revocation } : { snapshot }
     },
     getNodeRegistrySnapshot: async () => structuredClone(registry), onNodeRegistryUpdated: callback => cleanup(listeners.node, callback),
     getBrowserShellSnapshot: async () => structuredClone(browser),
@@ -274,6 +296,10 @@ export function installHostScenario(options = {}) {
     updateVoiceInputSettings: async (_id, payload) => extensionResult({ settings: { ...extensions[0].settings, ...payload } }),
     removeExtension: async () => extensionResult({ status: 'not-installed', enabled: false, runtimeVersion: null, modelVersion: null, backendKind: null, installedAt: null }),
     reinstallExtension: async () => { await playInstall(); return extensionResult({ status: 'installed', enabled: true, message: 'Voice input is ready.', lastError: null, installProgress: null }) },
+    // extensions-nodes-baseline-refresh-736: an extension page's link opens in the desktop's browser (nothing opens here);
+    // a refused credential is checked again by the desktop and keeps its state.
+    openExtensionPageUrl: async () => ({ success: true }),
+    checkNodeAccess: async () => ({ ok: true, states: accessStates() }),
     openExtensionFolder: async () => ({ success: true }), transcribeVoiceInput: async () => ({ ok: true, text: 'Synthetic transcription.', detectedLanguage: 'en', noSpeech: false, error: null }),
   }
   window.__AUTOBYTEUS_HOST_MOCK__ = {

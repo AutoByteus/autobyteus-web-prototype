@@ -9,7 +9,7 @@
         <button
           type="button"
           class="rounded text-xs font-medium text-blue-700 transition-colors hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-          :disabled="phase !== 'idle'"
+          :disabled="testing"
           data-testid="voice-microphone-refresh"
           @click="refreshDevices"
         >{{ t('extensions.voice.refresh') }}</button>
@@ -17,15 +17,16 @@
       <select
         id="voice-microphone"
         class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50"
-        :value="store.microphoneDeviceId ?? ''"
-        :disabled="phase !== 'idle'"
+        :value="voice.microphoneDeviceId ?? ''"
+        :disabled="testing"
         data-testid="voice-microphone-select"
-        @change="store.setMicrophone(($event.target as HTMLSelectElement).value || null)"
+        @change="voice.setMicrophone(($event.target as HTMLSelectElement).value || null)"
       >
-        <option value="">{{ t('extensions.voice.systemDefault', { name: DEVICES[0]!.label }) }}</option>
-        <option v-for="device in DEVICES" :key="device.id" :value="device.id">{{ device.label }}</option>
+        <option value="">{{ systemDefaultName ? t('extensions.voice.systemDefault', { name: systemDefaultName }) : t('extensions.voice.systemDefaultShort') }}</option>
+        <option v-if="voice.selectedAudioInputUnavailable" :value="voice.microphoneDeviceId ?? ''">{{ voice.selectedAudioInputLabel }}</option>
+        <option v-for="device in voice.audioInputDevices" :key="device.deviceId" :value="device.deviceId">{{ device.label }}</option>
       </select>
-      <p class="text-xs text-gray-500">{{ t('extensions.voice.deviceCount', { count: DEVICES.length }) }}</p>
+      <p class="text-xs" :class="deviceProblem ? 'text-amber-700' : 'text-gray-500'" :role="deviceProblem ? 'alert' : undefined" data-testid="voice-microphone-status">{{ deviceProblem ?? t('extensions.voice.deviceCount', { count: voice.audioInputDevices.length }) }}</p>
     </div>
 
     <div class="mt-4 max-w-2xl space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4" data-testid="voice-test-panel">
@@ -38,10 +39,10 @@
           type="button"
           class="min-w-[7.5rem] self-start rounded-md px-3 py-2 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
           :class="phase === 'recording' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'"
-          :disabled="!usable || phase === 'starting' || phase === 'transcribing'"
+          :disabled="testDisabled"
           :aria-busy="phase === 'starting' ? 'true' : undefined"
           data-testid="voice-test-button"
-          @click="toggleTest"
+          @click="voice.toggleRecording({ source: 'settings-test' })"
         >{{ phase === 'recording' ? t('extensions.voice.stopTest') : phase === 'starting' ? t('extensions.voice.starting') : t('extensions.voice.startTest') }}</button>
       </div>
 
@@ -71,12 +72,13 @@
       <div v-if="result" class="space-y-2 rounded-lg border border-gray-200 bg-white px-3 py-3" data-testid="voice-test-result">
         <div class="flex items-center justify-between gap-3">
           <p class="text-sm font-medium text-gray-900">{{ t('extensions.voice.lastResult') }}</p>
-          <span class="rounded-full bg-green-50 px-2 py-0.5 text-[0.6875rem] font-medium text-green-700">{{ t('extensions.voice.transcriptReady') }}</span>
+          <span class="rounded-full px-2 py-0.5 text-[0.6875rem] font-medium" :class="outcome.class">{{ outcome.label }}</span>
         </div>
-        <p class="text-sm text-gray-800">{{ result.text }}</p>
-        <div class="flex gap-6 text-xs text-gray-600">
-          <span>{{ t('extensions.voice.duration', { value: result.duration }) }}</span>
-          <span>{{ t('extensions.voice.detected', { value: result.language }) }}</span>
+        <p v-if="result.outcome === 'transcript-ready'" class="text-sm text-gray-800">{{ result.transcript }}</p>
+        <p v-else class="text-sm" :class="result.outcome === 'error' ? 'text-red-700' : 'text-gray-600'">{{ result.outcome === 'error' ? result.error : outcome.description }}</p>
+        <div v-if="result.diagnostics || result.detectedLanguage" class="flex gap-6 text-xs text-gray-600">
+          <span v-if="result.diagnostics">{{ t('extensions.voice.duration', { value: t('extensions.voice.seconds', { value: (result.diagnostics.durationMs / 1000).toFixed(1) }) }) }}</span>
+          <span v-if="result.detectedLanguage">{{ t('extensions.voice.detected', { value: languageName(result.detectedLanguage) }) }}</span>
         </div>
       </div>
     </div>
@@ -84,69 +86,82 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
-import { useExtensionsStore } from '~/stores/extensionsStore';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 
 /**
- * Voice Input's microphone connection point, drawn by AutoByteus under the extension's page (extension-contract.md:
- * "the microphone stays with AutoByteus"): this computer's microphone choice and the Test recording. Design: the
- * microphones are invented and the capture and transcription are scripted (no microphone is opened).
+ * Voice Input's microphone connection point, drawn by AutoByteus under the extension's page (contract: the microphone
+ * stays with AutoByteus): this computer's microphone choice, shared by every microphone button, and the Test, which
+ * records here and transcribes with this computer's Voice Input like any dictation (V8).
  */
 const props = defineProps<{ usable: boolean }>();
 const { t } = useLocalization();
-const store = useExtensionsStore();
+const voice = useVoiceInputStore();
+const systemDefaultName = ref<string | null>(null);
 
-const DEVICES = [
-  { id: 'mic-built-in', label: 'Built-in Microphone' },
-  { id: 'mic-usb', label: 'USB Studio Microphone' },
-  { id: 'mic-headset', label: 'Wireless Headset' },
-];
+const ownsCapture = computed(() => voice.recordingSource === 'settings-test');
+const phase = computed(() => (!ownsCapture.value ? 'idle' : voice.isStarting ? 'starting' : voice.isRecording ? 'recording' : voice.isTranscribing ? 'transcribing' : 'idle'));
+const testing = computed(() => phase.value !== 'idle');
+const level = computed(() => (phase.value === 'recording' ? voice.liveInputLevel : 0));
+const result = computed(() => {
+  const latest = voice.latestResult;
+  return latest?.source === 'settings-test' && !['recording', 'transcribing'].includes(latest.outcome) ? latest : null;
+});
+const testDisabled = computed(() => !props.usable
+  || phase.value === 'starting' || phase.value === 'transcribing'
+  || (!ownsCapture.value && (voice.isStarting || voice.isRecording || voice.isTranscribing))
+  || voice.microphonePermissionState === 'denied' || voice.selectedAudioInputUnavailable);
 
-type Phase = 'idle' | 'starting' | 'recording' | 'transcribing';
-const phase = ref<Phase>('idle');
-const level = ref(0);
-const result = ref<{ text: string; duration: string; language: string } | null>(null);
-/**
- * When the voice program is not running yet (first use after the app starts, after turning on, install or update), the
- * transcription waits while it starts; its length varies (up to ~30 s measured). The note appears once a transcription has
- * waited longer than about 2 s, not by prediction. Scripted here: the first test after Voice Input starts waits 5 s.
- */
-const firstAfterStart = ref(true);
+const deviceProblem = computed<string | null>(() => {
+  if (voice.microphonePermissionState === 'denied') return t('extensions.voice.audioStatus.permissionDenied');
+  if (voice.selectedAudioInputUnavailable) return t('extensions.voice.audioStatus.savedUnavailable');
+  if (voice.audioInputDevices.length > 0) return null;
+  if (voice.microphonePermissionState === 'prompt') return t('extensions.voice.audioStatus.permissionPrompt');
+  if (voice.microphonePermissionState === 'unsupported') return t('extensions.voice.audioStatus.unsupported');
+  return t('extensions.voice.audioStatus.noDevices');
+});
+
+const outcome = computed(() => {
+  switch (result.value?.outcome) {
+    case 'transcript-ready': return { label: t('extensions.voice.transcriptReady'), class: 'bg-green-50 text-green-700', description: '' };
+    case 'no-speech': return { label: t('extensions.voice.outcome.noSpeech'), class: 'bg-amber-50 text-amber-700', description: t('extensions.voice.outcomeDescription.noSpeech') };
+    case 'empty-transcript': return { label: t('extensions.voice.outcome.emptyTranscript'), class: 'bg-amber-50 text-amber-700', description: t('extensions.voice.outcomeDescription.emptyTranscript') };
+    default: return { label: t('extensions.voice.outcome.error'), class: 'bg-red-50 text-red-700', description: '' };
+  }
+});
+const languageName = (code: string): string => (code === 'en' ? t('extensions.voice.english') : code === 'zh' ? t('extensions.voice.chinese') : code);
+
+/** The name of the microphone the system records from by default (its `default` device), when the system says. */
+async function readSystemDefault(): Promise<void> {
+  try {
+    const devices = await navigator.mediaDevices?.enumerateDevices?.() ?? [];
+    const label = devices.find((device) => device.kind === 'audioinput' && device.deviceId === 'default')?.label ?? '';
+    systemDefaultName.value = label.replace(/^Default\s*-\s*/i, '').trim() || null;
+  } catch {
+    systemDefaultName.value = null;
+  }
+}
+async function refreshDevices(): Promise<void> {
+  await voice.refreshAudioInputDevices();
+  await readSystemDefault();
+}
+
+/** The transcription waits while the voice program starts (up to ~30 s, measured): said after about 2 s of waiting. */
 const slow = ref(false);
 let slowTimer: ReturnType<typeof setTimeout> | null = null;
-let levelTimer: ReturnType<typeof setInterval> | null = null;
-let startedAt = 0;
-
-watch(() => props.usable, (usable, before) => { if (usable && !before) firstAfterStart.value = true; });
-
-function refreshDevices(): void { /* the list is invented */ }
-
-async function toggleTest(): Promise<void> {
-  if (phase.value === 'recording') return stopTest();
-  result.value = null;
-  phase.value = 'starting';
-  await new Promise((done) => setTimeout(done, 600));
-  phase.value = 'recording';
-  startedAt = Date.now();
-  levelTimer = setInterval(() => { level.value = 0.15 + Math.random() * 0.55; }, 120);
-}
-
-async function stopTest(): Promise<void> {
-  if (levelTimer) clearInterval(levelTimer);
-  levelTimer = null;
-  level.value = 0;
-  const seconds = Math.max(1, (Date.now() - startedAt) / 1000);
-  phase.value = 'transcribing';
-  slow.value = false;
-  slowTimer = setTimeout(() => { slow.value = true; }, 2000);
-  await new Promise((done) => setTimeout(done, firstAfterStart.value ? 5000 : 1200));
+watch(phase, (next) => {
   if (slowTimer) clearTimeout(slowTimer);
   slow.value = false;
-  firstAfterStart.value = false;
-  phase.value = 'idle';
-  result.value = { text: 'Testing the microphone before I dictate my next task.', duration: t('extensions.voice.seconds', { value: seconds.toFixed(1) }), language: t('extensions.voice.english') };
-}
+  if (next === 'transcribing') slowTimer = setTimeout(() => { slow.value = true; }, 2000);
+});
 
-onBeforeUnmount(() => { if (levelTimer) clearInterval(levelTimer); if (slowTimer) clearTimeout(slowTimer); });
+onMounted(async () => {
+  await voice.initialize();
+  await refreshDevices();
+});
+onBeforeUnmount(() => {
+  if (slowTimer) clearTimeout(slowTimer);
+  void voice.resetSettingsTestState();
+});
 </script>
