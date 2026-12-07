@@ -4,7 +4,8 @@
        click enters it as it was left (REQ-006); the one shown in the main area is in bold (founder round 3).
        application-header-and-links-749: there is no AutoByteus bar above an application any more (one header, the
        application's own). The bar's controls moved into the row of the application on screen: "N working" (opens Agent
-       activity), Full screen and ⋯. Other running rows show their working count only. The shown application has its row
+       activity) and ⋯ (Full screen, Agent activity, Configure, Reload page, Stop application; founder round 4: one
+       control in the row). Other running rows show their working count only. The shown application has its row
        from Enter on (starting, couldn't start), so its controls are there in every state. -->
   <ul
     v-if="rows.length"
@@ -56,17 +57,6 @@
             :aria-label="`${workingLabel(row.working)} · ${t('applications.agentActivity.title')}`"
             @click="run(row.id, 'activity')"
           >{{ t('applications.fullMode.workingShort', { count: row.working }) }}</button>
-          <button
-            type="button"
-            data-test="running-application-full-screen"
-            data-full-screen-return
-            class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            :title="t('applications.fullMode.fullScreen')"
-            :aria-label="t('applications.fullMode.fullScreenFor', { name: row.name })"
-            @click="run(row.id, 'fullScreen')"
-          >
-            <Icon icon="heroicons:arrows-pointing-out" class="h-4 w-4" aria-hidden="true" />
-          </button>
           <ApplicationControlsMenu :application="row.application" variant="row" />
         </div>
       </div>
@@ -76,7 +66,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Icon } from '@iconify/vue'
 import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue'
 import { useApplicationControls } from '~/composables/useApplicationControls'
 import { useApplicationEntry } from '~/composables/useApplicationEntry'

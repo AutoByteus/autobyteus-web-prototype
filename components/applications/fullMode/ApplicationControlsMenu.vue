@@ -1,9 +1,10 @@
 <template>
-  <!-- application-header-and-links-749: the ⋯ menu of AutoByteus's controls for the application on screen (it was the
+  <!-- application-header-and-links-749: the controls menu of AutoByteus for the application on screen (it was the
        bar's menu in autobyteus-732). One menu, two places:
-       - `row`: the application's navigation row; the row itself carries the working count and Full screen;
-       - `strip`: the application's tile on the collapsed strip; the menu then names the application and holds the count
-         and Full screen too, because the tile has room for nothing else.
+       - `row`: the controls button in the application's navigation row; the row itself shows the working count;
+       - `strip`: the application's tile on the collapsed strip; the menu then also names the application and holds the
+         working count, because the tile has room for nothing else.
+       Round 4 (founder): Full screen is a menu item, first, so the row keeps one control. Esc leaves Full screen.
        The menu is placed in the document body beside its trigger, so the navigation's scrolling never clips it. -->
   <div class="relative shrink-0">
     <slot name="trigger" :open="menuOpen" :toggle="toggle" :set-ref="setTrigger" :aria="triggerAria">
@@ -11,12 +12,19 @@
         :ref="setTrigger"
         type="button"
         :data-testid="`application-controls-menu-button-${variant}`"
+        data-full-screen-return
         class="inline-flex items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="['h-6 w-6', menuOpen ? 'bg-gray-200 text-gray-800' : 'text-gray-500 hover:bg-gray-200 hover:text-gray-800']"
         v-bind="triggerAria"
         @click.stop="toggle"
       >
-        <Icon icon="heroicons:ellipsis-horizontal" class="h-[18px] w-[18px]" aria-hidden="true" />
+        <!-- Round 4 (founder): the controls icon of autobyteus-732's host-controls button, so the one control reads as
+             "this application's controls" (the ⋯ was faint and generic). -->
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+          <path d="M4 7h4" /><path d="M14 7h6" /><circle cx="11" cy="7" r="2" />
+          <path d="M4 12h9" /><path d="M19 12h1" /><circle cx="16" cy="12" r="2" />
+          <path d="M4 17h2" /><path d="M12 17h8" /><circle cx="9" cy="17" r="2" />
+        </svg>
       </button>
     </slot>
 
@@ -45,12 +53,13 @@
             <span class="text-emerald-700">{{ workingLabel }}</span>
           </button>
           <div class="my-1 h-px bg-gray-100" role="separator"></div>
-          <button type="button" role="menuitem" :class="itemClasses" @click="choose('fullScreen')">
-            <Icon icon="heroicons:arrows-pointing-out" class="h-4 w-4 text-gray-400" aria-hidden="true" />
-            {{ t('applications.fullMode.fullScreen') }}
-          </button>
-          <div class="my-1 h-px bg-gray-100" role="separator"></div>
         </template>
+
+        <button type="button" role="menuitem" data-testid="application-controls-full-screen" :class="itemClasses" @click="choose('fullScreen')">
+          <Icon icon="heroicons:arrows-pointing-out" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          {{ t('applications.fullMode.fullScreen') }}
+        </button>
+        <div class="my-1 h-px bg-gray-100" role="separator"></div>
 
         <button
           v-if="variant !== 'strip' || !workingCount"
@@ -64,7 +73,7 @@
           {{ t('applications.agentActivity.title') }}
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-configure" :class="itemClasses" @click="choose('configure')">
-          <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          <Icon icon="heroicons:cog-6-tooth" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.configure') }}
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-reload" :class="itemClasses" @click="choose('reload')">
@@ -115,8 +124,8 @@ const menuStyle = ref<Record<string, string>>({})
 const itemClasses = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 focus:bg-gray-100 focus:outline-none'
 
 const triggerAria = computed(() => ({
-  title: t('applications.fullMode.menu'),
-  'aria-label': t('applications.fullMode.menuAria', { name: props.application.name }),
+  title: t('applications.fullMode.controlsTitle', { name: props.application.name }),
+  'aria-label': t('applications.fullMode.controlsTitle', { name: props.application.name }),
   'aria-haspopup': 'menu',
   'aria-expanded': menuOpen.value ? 'true' : 'false',
 }))

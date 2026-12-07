@@ -251,8 +251,6 @@ const applicationMessages = {
   'applications.fullMode.stoppingName': '正在停止 {{name}}…',
   'applications.fullMode.starting': '正在启动 {{name}}…',
   'applications.fullMode.controlsTitle': '{{name}} 的 AutoByteus 控制',
-  'applications.fullMode.menu': '更多',
-  'applications.fullMode.menuAria': '{{name}} 的更多操作',
   'applications.fullMode.configure': '配置',
   'applications.fullMode.changesApplyNote': '更改将用于 {{name}} 的新工作。正在工作的智能体保持当前设置。',
   'applications.fullMode.fullScreen': '全屏',
