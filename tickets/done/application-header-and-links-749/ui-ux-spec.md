@@ -2,13 +2,13 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder, on the condition that the Solution Designer's consistency check passes ("lets keep it, send to solution designer to validate to check the consisttencies if all good then its approve automatically", 2026-12-07, after round 6).
+- Status: `Approved` by the founder ("lets keep it, send to solution designer to validate to check the consisttencies if all good then its approve automatically", 2026-12-07, after round 6); the condition is met: the Solution Designer's consistency check answered "consistent" on `8aaa7c7f` (2026-12-07).
 - Request / ticket: autobyteus-749, design package `application-header-and-links-749`
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); this design answers DEC-001
 - Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. It changes the approved autobyteus-732 design (`tickets/done/application-full-mode-exit-732/ui-ux-spec.md`: its REQ-001/AC-001 bar, REQ-003 "Back to AutoByteus", VIS-004…007, VIS-018, VIS-021, VIS-022, VIS-025). Links (REQ-003…REQ-005 of 749) have no visible element and are not covered here.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:4749/applications` (ticket worktree dev server; see `ui-reference-runbook.md`)
-- Explicit user-confirmation reference: the founder, 2026-12-07, round 6 (quoted above). Round history in `design-change-log.md` (DC-749-01…11) and `product-ticket.md`.
+- Explicit user-confirmation reference: the founder, 2026-12-07, round 6 (quoted above). Round history in `design-change-log.md` (DC-749-01…12) and `product-ticket.md`.
 - Final check date: 2026-12-07
 
 ## Repository And Baseline Provenance
@@ -18,7 +18,7 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket branch `design/application-header-and-links-749`, worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-header-and-links-749`
 - Accepted design base: `personal@b8408807` (the 732 design, integrated)
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
-- Ticket folder: `tickets/in-progress/application-header-and-links-749/`
+- Ticket folder: `tickets/done/application-header-and-links-749/`
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 
 ## Problem And Design Rationale
@@ -254,7 +254,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 ## Linked UI Reference Evidence
 
 - Runnable UI reference: the ticket worktree; `ui-reference-runbook.md`.
-- Ticket record: `product-ticket.md`; change history: `design-change-log.md` (DC-749-01…11); interim review captures (not normative): `review/`.
+- Ticket record: `product-ticket.md`; change history: `design-change-log.md` (DC-749-01…12); interim review captures (not normative): `review/`.
 - Scenario switch: `autobyteus.prototype.scenario=apps_start_fails` (couldn't start).
 
 ## Implementation Fidelity Boundary
@@ -274,7 +274,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 
 ## Final Consistency Check
 
-- User confirmation recorded: Yes (conditional on the Solution Designer's consistency check)
+- User confirmation recorded: Yes (founder, conditional on the Solution Designer's consistency check, which passed)
 - Repository, source pin and UI reference revision recorded: Yes
 - Ticket record, folder and artifacts agree: Yes
 - Every in-scope journey specified: Yes

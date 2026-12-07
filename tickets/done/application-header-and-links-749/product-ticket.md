@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-header-and-links-749` (package `application-header-and-links-749`, autobyteus-749, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: One header for an entered application: AutoByteus's controls beside the navigation and at the top edge in Full screen
-- Status: `Awaiting User Review` (2026-12-07): approved by the founder on the condition that the Solution Designer's consistency check passes; final package ready, not yet integrated
+- Status: `Completed` (2026-12-07): approved by the founder after round 6 on the condition of the Solution Designer's consistency check, which passed ("consistent", on `8aaa7c7f`); integrated into `personal`
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("we could try, but send to product team to work on ui first"), 2026-12-07
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); DEC-001 waits for this design
 - Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. REQ-003…REQ-005 (links) need no visible element and are out of this design.
@@ -25,7 +25,7 @@
 - Baseline check (no bootstrap needed): the 732 design is shipped. The in-scope files at `032c69e8e1` (`ApplicationFullModeBar.vue`, `ApplicationFullScreenControl.vue`, `ApplicationFullModeHost.vue`, `RunningApplicationRows.vue`, `LeftSidebarStrip.vue`) differ from the design only in store wiring and comments (the source uses `applicationHostStore`/`runningApplicationsStore` and passes `workingCount` as a prop; the reference uses its `applicationRunsStore`). Templates, classes and copy are the same; `LeftSidebarStrip`'s run-section label is another ticket's and outside this scope. The reference shows today's duplication (`review/` has none of it; see the founder's 20/21.png and the Solution Designer's R1).
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation record: dev server port 4749 on 127.0.0.1 (this ticket, started detached, log `/tmp/ah749/dev.log`); disposable capture script `/tmp/ah749/shot.mjs` (not committed). Tailscale is stopped on this computer, so no phone share was made (nothing was changed in Serve; the configuration before is saved at `/tmp/ah749/serve-before.json`).
-- Ticket folder: `tickets/in-progress/application-header-and-links-749/`
+- Ticket folder: `tickets/done/application-header-and-links-749/`
 - Requirements package (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/tickets/in-progress/application-header-and-links-749/`
 
 ## Delivery
@@ -51,4 +51,5 @@
 - Final check (2026-12-07) through `/applications`: enter (starting row), running with and without working agents, row menu, couldn't start, two running applications, Agent activity and Configure from the menu, Stop confirmation and stopping, collapsed strip tile and menu, Full screen from the row menu and from the strip menu (screen full screen; leaving returns focus to ⋯ / the tile), 390 px strip, strip menu and drawer row (an action closes the drawer), zh-CN menu. No page errors. Two captures (VIS-007, VIS-008) were retaken because a pointer-hover highlight showed on an unrelated navigation row. One unused label (`fullScreenFor`) removed.
 - Solution Designer's consistency check (2026-12-07): "not yet consistent", four fixes: the desktop user's view on entering Full screen; the menu items per state; the couldn't-start copy "go back to AutoByteus"; two State Behavior clarifications (where the red row appears; Esc inside an application that uses Esc).
 - Fixes (DC-749-12): desktop-only 3 s Esc note; per-state menu items (spec "Menu Items By State"); couldn't-start card copy plus Configure; both clarifications recorded. Checked through `/applications`: starting menu, couldn't-start menu and card (Configure opens the side panel), stopping (no ⋯, no strip tile), Full screen in the desktop context (`electron_internal`): note shown, gone after 3 s (checked at 3.9 s), not shown in the browser context. The founder's approval stands; these are consistency corrections within it.
-- Next: the Solution Designer's answer; on "consistent", integrate into `personal`, close the ticket and report.
+- Solution Designer (2026-12-07): "consistent" (checked `8aaa7c7f`: Menu Items By State, VIS-018…020, VIS-005, clarifications (a) and (b)). The founder's conditional approval is therefore final. The Solution Designer integrates the requirement impacts (REQ-002, AC-001/AC-002, 732 REQ-003) and takes Electron Full screen and Esc into the engineering design as an unproven premise.
+- Integration: fast-forward of `personal` from `b8408807` (no base advancement); the integrated revision, the default-entry-point check and cleanup are reported in the handoff to the Solution Designer.
