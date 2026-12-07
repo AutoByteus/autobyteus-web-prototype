@@ -40,3 +40,9 @@
 
 - Next expected action: none for this ticket; the design ticket `own-vpn-736` starts from the integrated `personal`.
 - Handoff outcome: baseline accepted (internal); no external handoff.
+
+## Integration (2026-12-07)
+
+- Accepted baseline committed `a48ec21f`; `origin/personal@ff58c087` (ticket 749) merged in `560e1d93`. One conflict in `plugins/00.prototype-state.client.ts` (`sourceLoadedStores`): kept this refresh's list (`privateNetworkNodes`, `thisNodeAccess`, `voiceInput`; old `privateNetwork` gone) plus 749's `applicationLinks`.
+- After the merge: `/nodes?nodeTab=manage`, `/settings?section=extensions` and `/applications` load with no page error (headless Chrome, 1440×900, port 4736).
+- Pushed to `origin/personal` as a fast-forward and the canonical checkout fast-forwarded; ticket moved to `tickets/done/`. Worktree and branch removed after integration.
