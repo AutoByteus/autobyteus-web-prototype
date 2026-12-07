@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-header-and-links-749` (package `application-header-and-links-749`, autobyteus-749, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: One header for an entered application: AutoByteus's controls beside the navigation and at the top edge in Full screen
-- Status: `Awaiting User Review` (round 1, 2026-12-07)
+- Status: `Awaiting User Review` (round 2, 2026-12-07)
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("we could try, but send to product team to work on ui first"), 2026-12-07
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); DEC-001 waits for this design
 - Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. REQ-003…REQ-005 (links) need no visible element and are out of this design.
@@ -38,3 +38,5 @@
 ## Outcome And Handoff
 
 - Round 1 presented to the founder (2026-12-07). Checked in the browser before review: enter (starting row with spinner and controls), running with 1 and 2 working agents, the row's ⋯ menu, Agent activity from "N working", Stop confirmation from the row menu, couldn't start (`apps_start_fails`), two running applications (Atlas Notebook and Signal Desk), the collapsed strip tile and its menu, 390 px (strip tile, menu, drawer row), Full screen (the strip shows for 2 s, hides, shows at the top edge, its ⋯ menu), keyboard: Shift+Tab from the application's page reaches the strip's ⋯ and shows the strip.
+- Founder feedback on round 1 (2026-12-07), from Full screen in Chrome: "after miximize how do i get out? where is the control on the top right corner of the application itself? i remember we also have control". Cause: in a browser tab (and a desktop window) the page's top edge is not the screen's edge, so the pointer passes it into the browser's toolbar and never rests there; the strip only showed for 2 s at the start; Esc could not work because focus is in the application's page. The corner button was removed by his own rule 2 ("our platform control might hide the menu").
+- Round 2 (DC-749-07): Full screen is the screen's own full screen: Esc always leaves it, the pointer rests at the screen's top edge and shows the strip, the intro shows 3 s. Checked: Full screen requests the screen's full screen; leaving it returns beside the navigation with focus on the row's Full screen button; the strip is gone afterwards. (Esc itself is the browser's; the headless check used the same exit.)

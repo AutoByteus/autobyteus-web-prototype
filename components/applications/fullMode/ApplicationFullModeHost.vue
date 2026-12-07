@@ -123,7 +123,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
@@ -183,6 +183,20 @@ watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
   if (immersive) appLayoutStore.setHostShellPresentation('application_immersive')
   else appLayoutStore.resetHostShellPresentation()
 }, { immediate: true })
+
+// application-header-and-links-749, round 2: Full screen is the screen's full screen. Leaving it any way (Exit full
+// screen, Back to AutoByteus, any navigation, Stop) ends the screen's full screen; Esc (the screen's own way out) ends
+// Full screen and returns the application beside the navigation.
+watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
+  if (!on && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+})
+const onFullscreenChange = (): void => {
+  if (document.fullscreenElement || !runs.fullScreen) return
+  runs.setFullScreen(false)
+  void nextTick(() => document.querySelector<HTMLElement>('[data-full-screen-return]')?.focus())
+}
+onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange))
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
 
 watch(() => runs.sidePanel, (open) => { if (open) void nextTick(() => configurePanel.value?.focus()) })
 

@@ -33,7 +33,14 @@ export function useApplicationControls() {
     else if (action === 'configure') runs.sidePanel = 'configure'
     else if (action === 'reload') runs.reloadPage(id)
     else if (action === 'stop') runs.askStop(id)
-    else if (action === 'fullScreen') { runs.setFullScreen(true); focusApplicationPage(id) }
+    else if (action === 'fullScreen') {
+      // Round 2 (founder: "after maximize how do i get out?"): Full screen is the screen's own full screen, so the
+      // pointer stops at the screen's top edge (the strip) and Esc always leaves it, even with focus in the page. If the
+      // window refuses it, the application still fills the window.
+      void document.documentElement.requestFullscreen?.().catch(() => undefined)
+      runs.setFullScreen(true)
+      focusApplicationPage(id)
+    }
     else if (action === 'exitFullScreen') { runs.setFullScreen(false); focusFullScreenReturn() }
     else void navigateTo(runs.returnTo)
   }

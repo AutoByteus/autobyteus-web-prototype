@@ -5,7 +5,7 @@
        - the pointer resting at the top edge (the 4 px edge line) shows it; leaving it hides it again;
        - keyboard: the strip comes before the application's page in the tab order, so Shift+Tab from the page (or Tab
          from the window's start) reaches it, and focus inside it keeps it shown; Esc hides it and returns to the page;
-       - it shows by itself for 2 s when Full screen starts, so the user sees where AutoByteus went.
+       - it shows by itself for 3 s when Full screen starts, so the user sees where AutoByteus went.
        It replaces autobyteus-732's floating button in the top-right corner. -->
   <div data-testid="application-full-screen-edge" class="contents">
     <div
@@ -100,7 +100,7 @@ const textButtonClasses = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded
 /** Timings: the pointer rests 150 ms at the edge before the strip shows; it hides 500 ms after the pointer leaves. */
 const REVEAL_DELAY_MS = 150
 const HIDE_DELAY_MS = 500
-const INTRO_MS = 2000
+const INTRO_MS = 3000
 
 const stripRef = ref<HTMLElement | null>(null)
 const shown = ref(false)
