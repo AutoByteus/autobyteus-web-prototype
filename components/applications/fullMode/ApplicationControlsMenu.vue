@@ -1,9 +1,8 @@
 <template>
   <!-- application-header-and-links-749: the controls menu of AutoByteus for the application on screen (it was the
        bar's menu in autobyteus-732). One menu, two places:
-       - `row`: the controls button in the application's navigation row; the row itself shows the working count;
-       - `strip`: the application's tile on the collapsed strip; the menu then also names the application and holds the
-         working count, because the tile has room for nothing else.
+       - `row`: the ⋯ button in the application's navigation row;
+       - `strip`: the application's tile on the collapsed strip; the menu then also names the application.
        Round 4 (founder): Full screen is a menu item, first, so the row keeps one control. Esc leaves Full screen.
        The menu is placed in the document body beside its trigger, so the navigation's scrolling never clips it. -->
   <div class="relative shrink-0">
@@ -32,7 +31,7 @@
         :aria-label="t('applications.fullMode.controlsTitle', { name: application.name })"
         :data-testid="`application-controls-menu-${variant}`"
         class="fixed z-[70] rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
-        :class="variant === 'strip' ? 'w-60' : 'w-52'"
+        :class="variant === 'strip' ? 'w-60' : 'w-56'"
         :style="menuStyle"
         @keydown.esc.stop.prevent="close(true)"
         @keydown.down.prevent="moveFocus(1)"
@@ -44,10 +43,6 @@
             <ApplicationIconTile :application="application" size="bar" />
             <span class="min-w-0 truncate text-sm font-semibold text-gray-900">{{ application.name }}</span>
           </div>
-          <button v-if="workingCount" type="button" role="menuitem" :class="itemClasses" @click="choose('activity')">
-            <span class="flex h-4 w-4 items-center justify-center" aria-hidden="true"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none"></span></span>
-            <span class="text-emerald-700">{{ workingLabel }}</span>
-          </button>
           <div class="my-1 h-px bg-gray-100" role="separator"></div>
         </template>
 
@@ -58,7 +53,6 @@
         <div class="my-1 h-px bg-gray-100" role="separator"></div>
 
         <button
-          v-if="variant !== 'strip' || !workingCount"
           type="button"
           role="menuitem"
           data-testid="application-controls-activity"
@@ -66,7 +60,10 @@
           @click="choose('activity')"
         >
           <Icon icon="heroicons:queue-list" class="h-4 w-4 text-gray-400" aria-hidden="true" />
-          {{ t('applications.agentActivity.title') }}
+          <span class="whitespace-nowrap">{{ t('applications.agentActivity.title') }}</span>
+          <!-- Round 6 (founder: "user want to sometimes see it"): the working count is here, one click away, not in the
+               navigation row. -->
+          <span v-if="workingCount" class="ml-auto shrink-0 whitespace-nowrap pl-3 text-xs font-medium text-emerald-700" data-testid="application-controls-working">{{ t('applications.fullMode.workingShort', { count: workingCount }) }}</span>
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-configure" :class="itemClasses" @click="choose('configure')">
           <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
@@ -108,9 +105,6 @@ const { t } = useLocalization()
 const runs = useApplicationRunsStore()
 const { run } = useApplicationControls()
 const workingCount = computed(() => runs.workingCountOf(props.application.id))
-const workingLabel = computed(() => (workingCount.value === 1
-  ? t('applications.agentActivity.workingOne')
-  : t('applications.agentActivity.workingMany', { count: workingCount.value })))
 
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)

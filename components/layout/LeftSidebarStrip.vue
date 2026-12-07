@@ -52,8 +52,8 @@
         </div>
       </button>
       <!-- application-header-and-links-749: the application on screen has its tile right under Applications. The tile
-           opens AutoByteus's controls for it (the menu names it and holds the working count and Full screen), because
-           there is no bar above the application any more. A count badge shows while its agents work. -->
+           opens AutoByteus's controls for it (the menu also names it), because
+           there is no bar above the application any more. -->
       <ApplicationControlsMenu
         v-if="item.key === 'applications' && shownApplication"
         :application="shownApplication"
@@ -70,18 +70,10 @@
             :class="stripMenuOpen ? 'bg-gray-200' : 'hover:bg-gray-100'"
             v-bind="aria"
             :title="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
-            :aria-label="shownWorking
-              ? `${t('applications.fullMode.stripTileTitle', { name: shownApplication.name })} · ${t('applications.fullMode.workingShort', { count: shownWorking })}`
-              : t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
+            :aria-label="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
             @click.stop="toggle"
           >
             <ApplicationIconTile :application="shownApplication" size="bar" />
-            <span
-              v-if="shownWorking"
-              data-test="strip-shown-application-working"
-              class="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.625rem] font-semibold leading-none text-white ring-2 ring-white"
-              aria-hidden="true"
-            >{{ shownWorking }}</span>
           </button>
         </template>
       </ApplicationControlsMenu>
@@ -163,7 +155,6 @@ const runningNames = computed(() => applicationRuns.runningIds
   .join(', '));
 // application-header-and-links-749: the application on screen, for its tile and controls under Applications.
 const shownApplication = computed(() => (applicationRuns.frontId ? applicationRuns.applicationOf(applicationRuns.frontId) : null));
-const shownWorking = computed(() => (applicationRuns.frontId ? applicationRuns.workingCountOf(applicationRuns.frontId) : 0));
 const stripMenuOpen = ref(false);
 const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
 const {

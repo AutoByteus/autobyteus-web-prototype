@@ -3,9 +3,10 @@
        (the pattern of kept New chats under Chat). Green dot in the icon column, the name in line with the labels; one
        click enters it as it was left (REQ-006); the one shown in the main area is in bold (founder round 3).
        application-header-and-links-749: there is no AutoByteus bar above an application any more (one header, the
-       application's own). The bar's controls moved into the row of the application on screen: "N working" (opens Agent
-       activity) and ⋯ (Full screen, Agent activity, Configure, Reload page, Stop application; founder round 4: one
-       control in the row). Other running rows show their working count only. The shown application has its row
+       application's own). The bar's controls moved into the row of the application on screen: one ⋯ (Full screen, Agent
+       activity, Configure, Reload page, Stop application). Founder rounds 5-6: no count text in the navigation; the dot
+       pulses while agents work, and the count is in the ⋯ menu (beside Agent activity), on the card and page, and in the
+       Stop question. Screen readers hear it in the row. The shown application has its row
        from Enter on (starting, couldn't start), so its controls are there in every state. -->
   <ul
     v-if="rows.length"
@@ -34,29 +35,21 @@
               class="h-3 w-3 animate-spin rounded-full border-[1.5px] border-gray-300 border-t-gray-600 motion-reduce:animate-none"
             ></span>
             <span v-else-if="row.status === 'failed'" class="h-2 w-2 rounded-full bg-red-500"></span>
-            <span v-else class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <!-- Round 6: the dot pulses while the application's agents work (the Working mark of Agent activity); still
+                 when none work. No count text in the navigation. -->
+            <span
+              v-else
+              class="h-2 w-2 rounded-full bg-emerald-500"
+              :class="row.working ? 'animate-pulse motion-reduce:animate-none' : ''"
+              :data-working="row.working ? 'true' : undefined"
+            ></span>
           </span>
           <span class="min-w-0 truncate">{{ row.name }}</span>
           <span class="sr-only">{{ statusWords(row) }}</span>
-          <!-- Other running applications: their working count, as status. -->
-          <span
-            v-if="!row.shown && row.working"
-            class="ml-auto shrink-0 pl-2 text-xs font-medium text-emerald-700"
-            aria-hidden="true"
-          >{{ t('applications.fullMode.workingShort', { count: row.working }) }}</span>
         </button>
 
         <!-- The application on screen: its controls (what the bar above it had). -->
-        <div v-if="row.shown && row.application" class="flex shrink-0 items-center gap-0.5 pr-1.5">
-          <button
-            v-if="row.working"
-            type="button"
-            data-test="running-application-working"
-            class="inline-flex h-6 shrink-0 items-center rounded-md px-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            :title="t('applications.agentActivity.title')"
-            :aria-label="`${workingLabel(row.working)} · ${t('applications.agentActivity.title')}`"
-            @click="run(row.id, 'activity')"
-          >{{ t('applications.fullMode.workingShort', { count: row.working }) }}</button>
+        <div v-if="row.shown && row.application" class="flex shrink-0 items-center pr-1.5">
           <ApplicationControlsMenu :application="row.application" variant="row" />
         </div>
       </div>
@@ -67,7 +60,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue'
-import { useApplicationControls } from '~/composables/useApplicationControls'
 import { useApplicationEntry } from '~/composables/useApplicationEntry'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
@@ -75,7 +67,6 @@ import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 const { t } = useLocalization()
 const runs = useApplicationRunsStore()
 const { enterApplication } = useApplicationEntry()
-const { run } = useApplicationControls()
 
 type Row = { id: string; name: string; shown: boolean; status: string | null; working: number; application: ReturnType<typeof runs.applicationOf> }
 
