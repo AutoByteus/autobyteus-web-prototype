@@ -19,7 +19,8 @@ export interface ExtensionItem {
   provides: ExtensionRole | null
   state: ExtensionState
   catalogVersion: string | null
-  notAvailableReason: 'platform' | 'newerAutoByteus' | null
+  /** own-vpn-736 (design): `container`: a node in Docker never sees the computer's VPN (Your VPN only). */
+  notAvailableReason: 'platform' | 'newerAutoByteus' | 'container' | null
   progress: { message: string; percent: number | null } | null
   installedVersion: string | null
   enabled: boolean | null

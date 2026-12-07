@@ -76,10 +76,18 @@ const fromName = computed(() => nameOf(preview.value?.from))
 const nodeName = computed(() => nodeStore.nodes.find((entry) => entry.id === windowNode.entryId)?.name ?? t('extensions.page.thisNode'))
 /** To Your VPN needs a connected VPN on the node: otherwise the node would be left with no private network. */
 const blocked = computed(() => vpn.switchFor === OWN_VPN_ID && !preview.value?.vpn?.connected)
-const lead = computed(() => (vpn.switchFor === OWN_VPN_ID
-  ? t('nodes.providerSwitch.leadVpn', { node: nodeName.value, from: fromName.value, address: preview.value?.vpn?.address ?? '', range: preview.value?.vpn?.range ?? '' })
-  : t('nodes.providerSwitch.leadBack', { node: nodeName.value, from: fromName.value, to: toName.value })))
-/** Controlled nodes this computer reaches at a Tailscale address (through its own node): unreachable from here after the switch. */
+const lead = computed(() => {
+  const v = preview.value?.vpn
+  if (vpn.switchFor !== OWN_VPN_ID) return t('nodes.providerSwitch.leadBack', { node: nodeName.value, from: fromName.value, to: toName.value })
+  // Several VPNs connected and none chosen yet: the switch turns Your VPN on; the card then offers each (C7).
+  if (v && v.several > 1) return t('nodes.providerSwitch.leadSeveral', { node: nodeName.value, from: fromName.value, count: v.several })
+  return t('nodes.providerSwitch.leadVpn', { node: nodeName.value, from: fromName.value, address: v?.address ?? '', range: v?.range ?? t('nodes.ownVpn.rangeUnknown') })
+})
+const hostOf = (url: string): string => String(url).replace(/^https?:\/\//i, '').split(/[:/]/)[0] ?? ''
+/**
+ * Controlled nodes this computer reaches at a Tailscale address (through its own node, which is the Tailscale machine):
+ * unreachable from here after the switch. Not for Your VPN: the VPN app keeps this computer on the VPN either way.
+ */
 const reachedOverOld = computed(() => (windowNode.isEmbeddedWindow && preview.value?.from === 'private-network-tailscale'
   ? nodeStore.nodes.filter((entry) => entry.id !== EMBEDDED_ENTRY_ID && isPrivateNetworkAddress(entry.baseUrl)).map((entry) => entry.name)
   : []))
@@ -97,8 +105,7 @@ const windowOnOldNetwork = computed(() => {
   if (windowNode.isEmbeddedWindow || !preview.value) return false
   const url = nodeStore.nodes.find((entry) => entry.id === windowNode.entryId)?.baseUrl ?? windowNode.nodeBaseUrl
   if (preview.value.from === 'private-network-tailscale') return isPrivateNetworkAddress(url)
-  const host = String(url).replace(/^https?:\/\//i, '').split(/[:/]/)[0] ?? ''
-  return preview.value.from === OWN_VPN_ID && inRange(host, preview.value.vpn?.range)
+  return preview.value.from === OWN_VPN_ID && inRange(hostOf(url), preview.value.vpn?.range)
 })
 const changes = computed(() => {
   const p = preview.value

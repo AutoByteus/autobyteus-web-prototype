@@ -40,6 +40,7 @@
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
             ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
+            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer')
             : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
         </p>
         <div v-else-if="progress" class="mt-3 max-w-xl" :data-testid="`extension-progress-${item.id}`" role="status" aria-live="polite">
@@ -211,7 +212,7 @@ const pill = computed<{ label: string; class: string; dot?: string }>(() => {
   if (removing.value) return { label: t('extensions.state.removing'), class: 'bg-blue-50 text-blue-700' };
   switch (item.state) {
     case 'notAvailableHere':
-      return { label: item.notAvailableReason === 'newerAutoByteus' ? t('extensions.state.needsNewerApp') : t('extensions.state.notAvailable'), class: 'bg-gray-100 text-gray-600' };
+      return { label: item.notAvailableReason === 'newerAutoByteus' ? t('extensions.state.needsNewerApp') : item.notAvailableReason === 'container' ? t('extensions.state.notAvailableNode') : t('extensions.state.notAvailable'), class: 'bg-gray-100 text-gray-600' };
     case 'notInstalled': return { label: t('extensions.state.notInstalled'), class: 'bg-gray-100 text-gray-700' };
     case 'installing': return { label: t('extensions.state.installing'), class: 'bg-blue-50 text-blue-700' };
     case 'updating': return { label: t('extensions.state.updating'), class: 'bg-blue-50 text-blue-700' };

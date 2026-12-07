@@ -10,7 +10,7 @@
         <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.ownVpn.foundLead') }}</p>
       </div>
       <button
-        v-if="vpn.lookState !== 'tooLarge'"
+        v-if="vpn.lookState !== 'tooLarge' && vpn.lookState !== 'rangeUnknown'"
         type="button"
         class="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         :title="t('nodes.privateNetwork.found.checkAgain')"
@@ -21,7 +21,8 @@
         <svg class="h-[18px] w-[18px]" :class="vpn.looking ? 'animate-spin motion-reduce:animate-none' : ''" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v3.5h-3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>
-    <p v-if="vpn.lookState === 'tooLarge'" class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-too-large">{{ t('nodes.ownVpn.tooLarge', { range: range }) }}</p>
+    <p v-if="vpn.lookState === 'rangeUnknown'" class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-range-unknown">{{ t('nodes.ownVpn.rangeUnknownLook') }}</p>
+    <p v-else-if="vpn.lookState === 'tooLarge'" class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-too-large">{{ t('nodes.ownVpn.tooLarge', { range: range }) }}</p>
     <p v-else-if="vpn.looking && !shown.length" class="flex items-center justify-center gap-2 border-t border-slate-100 px-5 py-6 text-sm text-slate-500" role="status" data-testid="vpn-found-looking">
       <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.ownVpn.looking', { range: range }) }}
     </p>

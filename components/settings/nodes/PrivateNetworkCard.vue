@@ -12,19 +12,32 @@
           <p class="max-w-3xl text-sm leading-6" :class="mode === 'notReady' ? 'text-amber-900' : mode === 'vpnOffer' ? 'text-slate-700' : 'text-slate-500'" :lang="mode === 'notReady' && !vpnText ? 'en' : undefined" data-testid="private-network-setup-text">{{ setupText }}</p>
           <!-- own-vpn-736 (design): what using the VPN means, before the owner chooses it -->
           <p v-if="mode === 'vpnOffer'" class="mt-0.5 max-w-2xl text-sm leading-6 text-slate-500">{{ t('nodes.ownVpn.foundHelp') }}</p>
+          <!-- Several VPNs connected at once (a company VPN and WireGuard): one line each; only one can be in use -->
+          <ul v-if="mode === 'vpnOffer' && vpnOffers.length > 1" class="mt-2 max-w-xl divide-y divide-slate-100 rounded-lg border border-slate-200" data-testid="own-vpn-offers">
+            <li v-for="offer in vpnOffers" :key="offer.address" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2" :data-testid="`own-vpn-offer-${offer.address}`">
+              <p class="min-w-0 text-sm text-slate-700"><span class="font-mono">{{ offer.address }}</span><span class="text-slate-500"> · {{ offer.range ?? t('nodes.ownVpn.rangeUnknown') }}</span></p>
+              <button
+                type="button"
+                class="inline-flex h-8 items-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
+                :disabled="Boolean(vpn.using)"
+                :data-testid="`own-vpn-use-${offer.address}`"
+                @click="useVpn(offer.address)"
+              ><span v-if="vpn.using === offer.address" class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ vpn.using === offer.address ? t('nodes.ownVpn.using') : t('nodes.ownVpn.use') }}</button>
+            </li>
+          </ul>
           <p v-if="mode === 'vpnOffer' && vpn.error" class="mt-1 text-sm text-red-600" role="alert">{{ vpn.error }}</p>
         </div>
       </div>
       <button
-        v-if="mode === 'vpnOffer'"
+        v-if="mode === 'vpnOffer' && vpnOffers.length === 1"
         type="button"
         class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center gap-2 rounded-md bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-60"
-        :disabled="vpn.using"
+        :disabled="Boolean(vpn.using)"
         data-testid="own-vpn-use"
-        @click="useVpn"
+        @click="useVpn(vpnOffers[0]!.address)"
       ><span v-if="vpn.using" class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />{{ vpn.using ? t('nodes.ownVpn.using') : t('nodes.ownVpn.use') }}</button>
       <NuxtLink
-        v-else-if="!vpnText"
+        v-else-if="!vpnText && mode !== 'vpnOffer'"
         to="/settings?section=extensions#network-providers"
         class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="private-network-setup-link"
@@ -240,12 +253,17 @@ const vpnText = computed(() => {
   const s = vpn.status
   if (s?.state === 'noVpn') return t('nodes.ownVpn.noVpn')
   if (s?.state === 'vpnOff') return t('nodes.ownVpn.vpnOff')
-  if (s?.state === 'found' && s.vpn) return t('nodes.ownVpn.found', { address: s.vpn.address, range: s.vpn.range })
+  const offer = s?.offers[0]
+  if (s?.state === 'changed' && offer) return t('nodes.ownVpn.changed', { previous: s.previous ?? '', address: offer.address, range: offer.range ?? t('nodes.ownVpn.rangeUnknown') })
+  if (s?.state === 'found' && s.offers.length > 1) return t('nodes.ownVpn.foundSeveral', { count: s.offers.length })
+  if (s?.state === 'found' && offer) return offer.range ? t('nodes.ownVpn.found', { address: offer.address, range: offer.range }) : t('nodes.ownVpn.foundNoRange', { address: offer.address })
   return ''
 })
-async function useVpn(): Promise<void> {
+/** The connected VPNs the owner can choose (one, several, or a different one than before). */
+const vpnOffers = computed(() => vpn.status?.offers ?? [])
+async function useVpn(address: string): Promise<void> {
   // The node now has an address other computers reach (its VPN address): Create access code appears, and its code carries it.
-  if (await vpn.useNetwork()) await Promise.all([load(), useThisNodeAccessStore().refreshCodeAddress()])
+  if (await vpn.useNetwork(address)) await Promise.all([load(), useThisNodeAccessStore().refreshCodeAddress()])
 }
 /**
  * What this node's private network allows: `found` while joined; `notReady` while the network program
@@ -260,7 +278,7 @@ const mode = computed<'setup' | 'notReady' | 'found' | 'vpnOffer'>(() => {
   // the VPN app off is a condition (amber) that ends by itself when the app connects again.
   if (isVpn.value) {
     const state = vpn.status?.state
-    if (state === 'found') return 'vpnOffer'
+    if (state === 'found' || state === 'changed') return 'vpnOffer'
     if (state === 'noVpn') return 'setup'
     if (state === 'vpnOff') return 'notReady'
   }

@@ -24,7 +24,7 @@
 - Review URL: `http://127.0.0.1:4736/nodes?nodeTab=manage` (desktop app context). Start: Nodes → Private network card → "Install one in Extensions" → Your VPN → Install, then back to Nodes.
 - Access code made on Alex's Mac mini (paste under Found on your VPN → Alex's Mac mini → Control): `abps_eyJub2RlSWQiOiJzcnZfbTRjTTFuMVZwbjBQbjdXcThNdjVUbjJCYzdIeTRMcDlHczZKIiwiYWRkcmVzcyI6IjEwLjc3LjAuMToyOTY5NSIsInNldHVwQ29kZSI6Iks3UU0tWDJQRC1SOVQxIiwiZXhwaXJlc0F0IjoiMjAyNy0wMS0zMVQwMDowMDowMC4wMDBaIn0`
 - Review captures: `review-captures/` in this folder (interim, not the final `VIS-*`).
-- Starting states (localStorage `autobyteus.prototype.ownVpn`, then reload): (none) = not installed, VPN connected; `used`; `vpn_off`; `no_vpn`; `nothing_found`; `large` (10.8.0.0/16); `off`; `switch` (Tailscale in use, Your VPN installed off, bob-laptop and linux-box paired over Tailscale); `mac_mini`; `mac_mini_request` (Sam's PC asks to pair). Remote window over Tailscale: add `scenario=nodes_user`, `context=electron_external`, `phonePairing=remote_tailscale`.
+- Starting states (localStorage `autobyteus.prototype.ownVpn`, then reload): (none) = not installed, VPN connected; `used`; `vpn_off`; `no_vpn`; `nothing_found` (in use, nobody visible); `large` (10.8.0.0/16); `no_range` (macOS /32 address, no route: range not known); `two_vpns` (10.77.0.0/24 and 172.20.0.0/16); `vpn_changed` (10.77.0.0/24 chosen, 10.9.0.0/24 connected); `off`; `switch` (Tailscale in use, Your VPN installed off, bob-laptop and linux-box paired over Tailscale); `mac_mini`; `mac_mini_request` (Sam's PC asks to pair). Remote window over Tailscale (Office Mac): add `scenario=nodes_user`, `context=electron_external`, `phonePairing=remote_tailscale`. A Docker node's window: `scenario=nodes_user`, `context=electron_external` (Your VPN is not available there).
 
 ## Decisions Proposed (for approval)
 
@@ -35,8 +35,20 @@
 - D5 Use is offered only on the Nodes card; the extension page shows the VPN facts and Stop using.
 - D6 Found-but-unused shows "Not ready", like Tailscale not joined.
 - D7 Large ranges (wider than /24) are not searched; the card says how to add nodes instead.
+- D8 (SD C1) Range not known (a /32 address and no route): the offer says so ("Your VPN doesn't say which addresses are on it"); Use still works (connections over that VPN); Found on your VPN says it can't look and how to add nodes. No range entry.
+- D9 (SD C2) The empty Found list adds: a node on a port other than 29695 or 8000 is added by access code or paired by address.
+- D10 (SD C3) On a node running in Docker, Your VPN is "Not available on this node", with the reason (new `notAvailableReason: container`).
+- D11 (SD C4, C5) A pair over Your VPN records its provider: "Paired over Your VPN", listed in the switch-back dialog, "Your VPN is not on" while off. A peer whose provider is off shows the not-reachable (hollow) dot.
+- D12 (SD C6) The choice is stored by range. A different VPN connected later is offered again ("The VPN this node used (…) is not connected. A different VPN is connected at …"), never used silently.
+- D13 (SD C7) Several VPNs connected: one line each with its own Use this network; one can be in use. The extension page lists the others under "Also connected". Switching to Your VPN with several connected turns it on and leaves the choice to the card.
+
+## Review Log
+
+- 2026-12-07: review URL sent to the founder. Server restarted at his request (pid 29301, port 4736). The main journey was retested on the restarted server, including the review access code: Mac mini moves to Controlled nodes, Sam's PC to Paired nodes, no page errors.
+- 2026-12-07: at the founder's request, the Solution Designer (run `solution_designer_b2b085ced16d45479c46350d19ae49a2`) was asked to test the flow and check it against 736's requirements and investigation. Not yet approved.
+- 2026-12-07: Solution Designer's check: consistent except C1–C7 (C8 needs no design change). All seven reflected (D8–D13). Also fixed: the Your VPN page had no Chinese bridge and no alert style; Your VPN was installable on a Docker node in the simulation. Retested: main journey, review code, switch both ways, Office Mac remote dialog, Docker window, every new state, 390 px, Chinese; no page errors. His browser tool showed an empty page because its tab is hidden and the dev server's ~250 modules load slowly there: the app renders after about 20 s (checked in the same tool).
 
 ## Outcome And Handoff
 
-- Next expected action: founder review and explicit approval or feedback.
+- Next expected action: the founder's approval or feedback (the Solution Designer has no objection once C1–C7 are reflected).
 - After approval: final `VIS-*` screenshots, `ui-ux-spec.md`, integrate into `personal`, report to the Solution Designer.
