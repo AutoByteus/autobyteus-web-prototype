@@ -21,7 +21,9 @@ import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 // extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
 import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
 import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
-const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage }
+// own-vpn-736 (design): Your VPN's own page.
+import ownVpnPage from '~/prototype/extensions/pages/private-network-own-vpn/index.html?raw'
+const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
@@ -68,7 +70,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess'])
+const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),

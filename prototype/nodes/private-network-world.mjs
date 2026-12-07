@@ -15,6 +15,10 @@
 //     network_restarting
 //   catalog: '' · unverified · offline;  pairing: '' · after_update · address_request;  localDiscovery: list of office, allowed, visible;
 //   thisComputerNetwork: '' · off (a window bound to another node: that node is on the private network, this computer's is not).
+//   own-vpn-736 (design): ownVpn: '' (Your VPN not installed; this computer is on a VPN, 10.77.0.2 on 10.77.0.0/24) · used ·
+//     vpn_off · no_vpn · nothing_found · large · off · switch (Tailscale on and joined, Your VPN installed, two peers paired over
+//     Tailscale) · mac_mini (this computer is the VPN's server, 10.77.0.1) · mac_mini_request (the Mac mini using its VPN, visible,
+//     a pair request from Sam's PC waiting).
 
 const later = (ms) => Date.now() + ms
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
@@ -25,6 +29,9 @@ const nodeIdOf = (tail) => `srv_${(tail + 'Pn7Wq8Mv5Tn2Bc7Hy4Lp9Gs6Jd1Fa0XeKu').
 const VOICE = 'voice-input'
 const TAILSCALE = 'private-network-tailscale'
 const PRIVATE_NETWORK_ROLE = 'private-network'
+// own-vpn-736 (design): the provider for a VPN the person already runs (autobyteus-736 DEC-736-01: "Your VPN").
+const OWN_VPN = 'private-network-own-vpn'
+const PROVIDERS = [TAILSCALE, OWN_VPN]
 const CATALOG = [
   {
     id: VOICE, name: 'Voice Input', version: '1.0.0', offeredOn: 'desktop-node', provides: null,
@@ -38,7 +45,23 @@ const CATALOG = [
     platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
     translations: { 'zh-CN': { name: 'Tailscale', description: '通过你的 Tailscale 账号连接你的 AutoByteus 节点。这台电脑不需要 Tailscale 应用：AutoByteus 以一台独立的机器加入。AutoByteus 永远不会暴露到互联网。无需管理员密码；安装时下载约 30 MB。' } },
   },
+  {
+    id: OWN_VPN, name: 'Your VPN', version: '1.0.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,
+    description: 'Use the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
+    translations: { 'zh-CN': { name: '你的 VPN', description: '使用这台电脑已经连接的 VPN，例如 WireGuard 或 OpenVPN。连接由你的 VPN 应用保持；AutoByteus 只使用它，永远不会暴露到互联网。无需下载。' } },
+  },
 ]
+/** own-vpn-736 (design): Your VPN's own status words (its server part says them; the card shows them in English). */
+const VPN_TEXT = {
+  starting: 'Starting…',
+  off: 'Your VPN is installed but turned off on this node.',
+  standby: (other) => `Not in use: ${other} is this node’s network provider.`,
+  noVpn: 'No VPN found on this computer. Connect your VPN app.',
+  vpnOff: 'Your VPN app is not connected on this computer.',
+  found: (address) => `Connected to a VPN at ${address}. Use it in Nodes → Private network.`,
+  using: (address, range) => `Using your VPN: ${address} on ${range}.`,
+}
 
 // The extensions' own status words (each extension's server part says them; the card shows them in English).
 const VOICE_TEXT = {
@@ -88,6 +111,8 @@ export const PRIVATE_NODE_IDS = {
   BOB: nodeIdOf('b0bL4pt0pPriv'), PI: nodeIdOf('r4spb3rryPriv'), DANA_DESKTOP: nodeIdOf('d4n4D3skt0pSh'), CAROL: nodeIdOf('c4r0lS3rvPriv'),
   DANA_MAC: nodeIdOf('d4n4M4cAddr'), EVE: nodeIdOf('3v3B0xAddr'), FRANK: nodeIdOf('fr4nkPcAddr'), STUDIO_MAC: nodeIdOf('stud10M4cL4n'),
   BOB_OLD: nodeIdOf('b0bL4pt0pL4n'), BUILD: 'srv_bu1ldS3rv3rN0deC0deQx7Rf2Lm9PdZt4Wn',
+  // own-vpn-736 (design): nodes on the VPN
+  MAC_MINI: nodeIdOf('m4cM1n1Vpn0'), SAM: nodeIdOf('s4mPcVpnN0de'),
 }
 const P = PRIVATE_NODE_IDS
 /** Pairing took well under a second on one Mac; a few scripted seconds here, as in the approved designs. */
@@ -125,12 +150,17 @@ const seededLog = (id, seed) => id === VOICE ? [
  */
 export const attachPrivateNetwork = (world, options = {}) => {
   const { nodes, boundNodeId, N } = world
-  const seed = String(options.extensions || '')
+  // own-vpn-736 (design): `ownVpn: switch` starts with Tailscale on and joined.
+  const vpnSeed = String(options.ownVpn || '')
+  const seed = String(options.extensions || (vpnSeed === 'switch' ? 'network_joined' : ''))
   const catalogSeed = String(options.catalog || '')
   const pairingSeed = String(options.pairing || '')
   const localSeed = String(options.localDiscovery || '').split(',').map((s) => s.trim()).filter(Boolean)
   const thisComputerOff = options.thisComputerNetwork === 'off'
   const embedded = N.E
+  // own-vpn-736 (design): the node whose VPN and Your VPN the starting state describes: this window's node (this computer's own
+  // node in its own window; another node in that node's window, e.g. `ownVpn: switch` with `electron_external`).
+  const vpnHost = boundNodeId || embedded
 
   // ---------------------------------------------------------------- extensions (each node's extension manager)
   const platformOf = (nodeId) => (nodeId === embedded && seed === 'voice_not_available' ? 'linux-arm64' : nodeId === embedded ? 'darwin-arm64' : 'linux-x64')
@@ -143,6 +173,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   /** One extension on one node: installed (version, on), a running Install or Update, a failure, the start running. */
   const record = (installed = null) => ({ installed, op: null, failure: null, startingUntil: 0, updateFailure: null })
   const tailscaleOn = (nodeId) => {
+    if (vpnSeed === 'switch' && nodeId === vpnHost) return true
     // The window's other node is on the private network while this computer's is not (`thisComputerNetwork: off`).
     if (thisComputerOff) return nodeId !== embedded && seed.startsWith('network_')
     return nodeId === embedded && seed.startsWith('network_')
@@ -164,10 +195,16 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (isEmbedded && seed === 'network_off') network = record({ version: '1.1.0', enabled: false })
     if (isEmbedded && seed === 'extension_broken') { network = record({ version: '1.1.0', enabled: true }); network.unreadable = 'package/extension.json: "platforms" must be a list' }
     if (isEmbedded && seed === 'network_restarting') network.startingUntil = later(RESTART_MS)
-    extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network }
+    // own-vpn-736 (design): Your VPN on this computer's node, by the `ownVpn` starting state.
+    let ownVpn = record()
+    if (nodeId === vpnHost && ['used', 'vpn_off', 'large', 'mac_mini_request'].includes(vpnSeed)) ownVpn = record({ version: '1.0.0', enabled: true })
+    if (nodeId === vpnHost && vpnSeed === 'off') ownVpn = record({ version: '1.0.0', enabled: false })
+    if (nodeId === vpnHost && vpnSeed === 'switch') ownVpn = record({ version: '1.0.0', enabled: false })
+    extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network, [OWN_VPN]: ownVpn }
     logs[nodeId] = {
       [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
       [TAILSCALE]: network.installed ? seededLog(TAILSCALE, seed) : [],
+      [OWN_VPN]: ownVpn.installed ? [`${LOG_DAY}2:00.000Z install: ${OWN_VPN} 1.0.0 installed`, `${LOG_DAY}2:00.010Z start: started`] : [],
     }
     return extensionsOf[nodeId]
   }
@@ -206,18 +243,67 @@ export const attachPrivateNetwork = (world, options = {}) => {
     }
     return m
   }
+  // ---------------------------------------------------------------- own-vpn-736 (design): the VPN this computer is on
+  // What the node sees of its network interfaces: a VPN interface (no hardware address) with this computer's VPN address and
+  // range (the VPN app made it; AutoByteus never connects it), whether the VPN app is connected now, and whether the owner
+  // chose "Use this network" (the node then accepts connections from the range, with no restart).
+  const vpnFacts = {}
+  const vpnOf = (nodeId) => {
+    if (vpnFacts[nodeId]) return vpnFacts[nodeId]
+    const macMini = vpnSeed === 'mac_mini' || vpnSeed === 'mac_mini_request'
+    vpnFacts[nodeId] = nodeId !== vpnHost ? { present: false, connected: false, used: false } : {
+      present: vpnSeed !== 'no_vpn',
+      connected: !['no_vpn', 'vpn_off'].includes(vpnSeed),
+      address: vpnSeed === 'large' ? '10.8.14.2' : macMini ? '10.77.0.1' : '10.77.0.2',
+      range: vpnSeed === 'large' ? '10.8.0.0/16' : '10.77.0.0/24',
+      interface: macMini ? 'utun6' : 'utun4',
+      used: ['used', 'vpn_off', 'large', 'mac_mini_request'].includes(vpnSeed),
+    }
+    return vpnFacts[nodeId]
+  }
+  /** A range this node can look through by asking each address (up to /24; a larger one is added to by access code only). */
+  const vpnSearchable = (vpn) => Number(String(vpn.range).split('/')[1]) >= 24
+  const providerNameOf = (id) => CATALOG.find((entry) => entry.id === id)?.name ?? id
+  /** The provider that is on (the role allows one), else the first installed one, else none. */
+  const activeProviderId = (nodeId) => {
+    const all = ensureNode(nodeId)
+    const usable = PROVIDERS.filter((id) => all[id].installed && !all[id].unreadable && !all[id].op)
+    return usable.find((id) => all[id].installed.enabled) ?? usable[0] ?? null
+  }
   const networkProviderOf = (nodeId) => {
-    const rec = ensureNode(nodeId)[TAILSCALE]
-    return rec.installed && !rec.unreadable && !rec.op ? rec : null
+    const id = activeProviderId(nodeId)
+    return id ? ensureNode(nodeId)[id] : null
   }
   const providerRunning = (nodeId) => {
     const rec = networkProviderOf(nodeId)
     return Boolean(rec?.installed.enabled && Date.now() >= rec.startingUntil)
   }
+  /** Your VPN's own status: what its card and the Private network card say. */
+  const ownVpnStatus = (nodeId) => {
+    const rec = ensureNode(nodeId)[OWN_VPN]
+    const vpn = vpnOf(nodeId)
+    const other = PROVIDERS.find((id) => id !== OWN_VPN && ensureNode(nodeId)[id].installed?.enabled)
+    const facts = vpn.present ? { address: vpn.address, range: vpn.range, interface: vpn.interface, searchable: vpnSearchable(vpn) } : null
+    if (!rec.installed) return { state: 'notInstalled', ready: false, message: '', vpn: facts, used: false }
+    if (!rec.installed.enabled) return { state: other ? 'standby' : 'off', ready: false, message: other ? VPN_TEXT.standby(providerNameOf(other)) : VPN_TEXT.off, vpn: facts, used: vpn.used, other: other ?? null }
+    if (Date.now() < rec.startingUntil) return { state: 'starting', ready: false, message: VPN_TEXT.starting, vpn: facts, used: vpn.used }
+    if (!vpn.present) return { state: 'noVpn', ready: false, message: VPN_TEXT.noVpn, vpn: null, used: false }
+    if (!vpn.connected) return { state: vpn.used ? 'vpnOff' : 'noVpn', ready: false, message: vpn.used ? VPN_TEXT.vpnOff : VPN_TEXT.noVpn, vpn: facts, used: vpn.used }
+    if (!vpn.used) return { state: 'found', ready: false, message: VPN_TEXT.found(vpn.address), vpn: facts, used: false }
+    return { state: 'using', ready: true, message: VPN_TEXT.using(vpn.address, vpn.range), vpn: facts, used: true }
+  }
+  /** As the private network's overview (GraphQL `privateNetwork`) sees Your VPN: joined while it uses a connected VPN. */
+  const ownVpnOverview = (nodeId) => {
+    const s = ownVpnStatus(nodeId)
+    const vpn = vpnOf(nodeId)
+    if (s.state === 'using') return { state: 'joined', message: s.message, machine: { name: nodes[nodeId]?.selfName ?? 'this node', ip: vpn.address, id: `vpn-${vpn.interface}`, account: null }, machines: [], possiblyBlocked: [] }
+    return { state: s.state === 'vpnOff' ? 'unreachable' : 'notJoined', message: s.message, machine: null, machines: [], possiblyBlocked: [] }
+  }
   /** The extension's `status` action (and its card's status line). */
   const networkStatus = (nodeId) => {
     const rec = networkProviderOf(nodeId)
     if (!rec) return null
+    if (activeProviderId(nodeId) === OWN_VPN) { const s = ownVpnStatus(nodeId); return { state: s.ready ? 'joined' : 'notJoined', ready: s.ready, message: s.message, machine: null } }
     if (!rec.installed.enabled) return { state: 'notJoined', ready: false, message: NET_TEXT.off, machine: null }
     if (Date.now() < rec.startingUntil) return { state: 'notJoined', ready: false, message: NET_TEXT.starting, machine: null }
     const m = tickNetwork(nodeId)
@@ -228,9 +314,10 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const overviewOf = (nodeId) => {
     if (!providerRunning(nodeId)) {
       const rec = networkProviderOf(nodeId)
-      if (rec?.installed.enabled) return { state: 'unreachable', message: NET_TEXT.starting, machine: null, machines: [], possiblyBlocked: [] }
+      if (rec?.installed.enabled) return { state: 'unreachable', message: activeProviderId(nodeId) === OWN_VPN ? VPN_TEXT.starting : NET_TEXT.starting, machine: null, machines: [], possiblyBlocked: [] }
       return { state: 'notSetUp', message: NET_TEXT.notSetUp, machine: null, machines: [], possiblyBlocked: [] }
     }
+    if (activeProviderId(nodeId) === OWN_VPN) return ownVpnOverview(nodeId)
     const status = networkStatus(nodeId)
     const m = membershipOf(nodeId)
     const joined = status.state === 'joined'
@@ -288,6 +375,38 @@ export const attachPrivateNetwork = (world, options = {}) => {
     }
   }
 
+  // own-vpn-736 (design): Your VPN's actions (the Nodes page's Private network card and its own page call them).
+  const VPN_LOOK_MS = 1600
+  const ownVpnAction = (nodeId, action) => {
+    const vpn = vpnOf(nodeId)
+    const status = () => ({ status: 200, json: { output: ownVpnStatus(nodeId) } })
+    switch (action) {
+      case 'status': return status()
+      case 'useNetwork': {
+        if (!vpn.present || !vpn.connected) return actionFailed(VPN_TEXT.noVpn, 'VPN_NOT_CONNECTED', 409)
+        vpn.used = true
+        log(nodeId, OWN_VPN, `use network: accepting connections from ${vpn.range} (${vpn.interface})`)
+        return { ...status(), delayMs: 700 }
+      }
+      case 'stopUsing': {
+        vpn.used = false
+        visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false }
+        log(nodeId, OWN_VPN, `stopped using ${vpn.range}`)
+        return { ...status(), delayMs: 500 }
+      }
+      case 'look': {
+        // Asks every address of the range "who are you?"; only nodes switched to "Visible on my VPN" answer (1.6 s for a /24).
+        const s = ownVpnStatus(nodeId)
+        if (s.state !== 'using') return { status: 200, json: { output: { state: s.state, nodes: [] } } }
+        if (!vpnSearchable(vpn)) return { status: 200, json: { output: { state: 'tooLarge', range: vpn.range, nodes: [] } } }
+        const known = new Set((nodes[nodeId]?.peers ?? []).map((p) => p.nodeId))
+        const found = VPN_VISIBLE.filter((n) => n.nodeId !== nodeId && !known.has(n.nodeId)).map((n) => ({ nodeId: n.nodeId, name: n.name, address: `http://${n.address}` }))
+        return { status: 200, json: { output: { state: 'using', range: vpn.range, nodes: found } }, delayMs: VPN_LOOK_MS }
+      }
+      default: return actionFailed(`${OWN_VPN} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
+    }
+  }
+
   // ---------------------------------------------------------------- the extension list as the node's GraphQL answers it
   const SUPPORTED_CONTRACT = 1
   const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i += 1) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0); return 0 }
@@ -301,10 +420,13 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (step) { rec.op.progress = { message: step.message, percent: step.percent }; continue }
       const entry = catalogOf().find((e) => e.id === id)
       if (rec.op.kind === 'install') {
-        rec.installed = { version: entry.version, enabled: true }
+        // autobyteus-736: one network provider is on per node; a second one installs turned off (it waits for a switch).
+        const roleTaken = PROVIDERS.includes(id) && PROVIDERS.some((other) => other !== id && all[other].installed?.enabled)
+        rec.installed = { version: entry.version, enabled: !roleTaken }
+        if (roleTaken) { log(nodeId, id, `install: ${id} ${entry.version} installed (turned off: another network provider is on)`); rec.op = null; continue }
         log(nodeId, id, `install: ${id} ${entry.version} installed`)
         log(nodeId, id, 'start: starting')
-        rec.startingUntil = later(id === VOICE ? WARMING_MS : 2500)
+        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN ? 1000 : 2500)
         if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
       } else {
         rec.installed = { ...rec.installed, version: entry.version }
@@ -335,6 +457,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (!starting && rec.startingUntil) { rec.startingUntil = 0; log(nodeId, entry.id, 'start: started') }
     let status
     if (entry.id === VOICE) status = { ready: true, message: starting ? VOICE_TEXT.warming : VOICE_TEXT.ready }
+    else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
+    else if (!rec.installed.enabled) status = { ready: false, message: NET_TEXT.off }
     else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
     const newer = compare(entry.version, rec.installed.version) > 0 && entry.platforms.includes(platform)
     return {
@@ -358,6 +482,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const voice = id === VOICE
       const steps = voice
         ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
+        : id === OWN_VPN ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
         : [[`Downloading ${entry.name} ${entry.version}`, null, 1000], ...[0, 35, 70, 100].map((p) => [`Downloading the network program · ${Math.round(31 * p / 100)} of 31 MB`, p, 700]), ['Checking the network program', null, 1200]]
       let at = Date.now()
       rec.op = { kind, progress: { message: steps[0][0], percent: steps[0][1] }, steps: steps.map(([message, percent, ms]) => ({ message, percent, until: (at += ms) })) }
@@ -370,8 +495,11 @@ export const attachPrivateNetwork = (world, options = {}) => {
       logs[nodeId][id] = []
       if (id === TAILSCALE) { membership[nodeId] = null; delete membership[nodeId]; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
       if (id === VOICE) delete voiceLanguage[nodeId]
+      if (id === OWN_VPN) { vpnOf(nodeId).used = false; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
     } else {
       if (!rec.installed) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
+      const taken = enabled && PROVIDERS.includes(id) ? PROVIDERS.find((other) => other !== id && ensureNode(nodeId)[other].installed?.enabled) : null
+      if (taken) return extensionError(`${providerNameOf(taken)} already provides this node’s private network. Switch providers instead.`, 'EXTENSION_ROLE_TAKEN')
       rec.installed = { ...rec.installed, enabled }
       log(nodeId, id, enabled ? 'turned on' : 'turned off')
       if (enabled) { rec.startingUntil = later(id === VOICE ? WARMING_MS : 1500); log(nodeId, id, 'start: starting') } else rec.startingUntil = 0
@@ -382,7 +510,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   // ---------------------------------------------------------------- finding nodes, visibility, pairing
   const visibility = {}
   const visibilityOf = (nodeId) => visibility[nodeId] ?? (visibility[nodeId] = {
-    privateNetwork: nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed),
+    privateNetwork: (nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed)) || (nodeId === vpnHost && ['used', 'vpn_off', 'mac_mini_request'].includes(vpnSeed)),
     localNetwork: nodeId === embedded && localSeed.includes('visible'),
   })
   if (localSeed.includes('allowed') || localSeed.includes('visible')) {
@@ -419,6 +547,17 @@ export const attachPrivateNetwork = (world, options = {}) => {
     { nodeId: P.STUDIO_MAC, name: 'studio-mac', addresses: ['192.168.1.60:29695'] },
     { nodeId: P.BUILD, name: 'build-server', addresses: ['100.88.75.75:29695'] },
   ]
+  // own-vpn-736 (design): AutoByteus nodes on the VPN (10.77.0.0/24). Visible ones answer "who are you?" to a look through the
+  // range; the Mac mini is Alex's own (Control with its access code), Sam's PC is someone else's (Pair; Sam accepts).
+  const macMiniSeed = vpnSeed === 'mac_mini' || vpnSeed === 'mac_mini_request'
+  const VPN_NODES = [
+    { nodeId: P.MAC_MINI, name: 'Alex’s Mac mini', address: '10.77.0.1:29695' },
+    { nodeId: P.SAM, name: 'Sam’s PC', address: '10.77.0.5:29695' },
+  ]
+  const VPN_VISIBLE = vpnSeed === 'nothing_found' ? [] : macMiniSeed ? VPN_NODES.filter((n) => n.nodeId === P.SAM) : VPN_NODES
+  if (!macMiniSeed) otherNodes.push({ nodeId: P.MAC_MINI, name: 'Alex’s Mac mini', addresses: ['10.77.0.1:29695'] })
+  otherNodes.push({ nodeId: P.SAM, name: 'Sam’s PC', addresses: ['10.77.0.5:29695'] })
+  ANSWER[P.SAM] = 'accept'
   for (const other of otherNodes) world.addOtherNode({ nodeId: other.nodeId, name: other.name, address: `http://${other.addresses[0]}`, also: other.addresses.slice(1), older: other.older })
   // linux-box answers on the tailnet too.
   world.listenAt('100.88.30.30:29695', N.LINUX)
@@ -428,7 +567,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     const overview = overviewOf(nodeId)
     const joined = overview.state === 'joined'
     const known = new Set((nodes[nodeId]?.peers ?? []).map((p) => p.nodeId))
-    const privateNodes = joined ? FOUND_ON_PRIVATE.filter((f) => f.nodeId !== nodeId && !known.has(f.nodeId)).map((f) => {
+    const privateNodes = joined && activeProviderId(nodeId) === TAILSCALE ? FOUND_ON_PRIVATE.filter((f) => f.nodeId !== nodeId && !known.has(f.nodeId)).map((f) => {
       const machine = machineOfName(f.machine, nodeId)
       return {
         __typename: 'FoundOnPrivateNetworkGql', nodeId: f.nodeId, name: f.name, address: `http://${machine.ip}:29695`,
@@ -456,6 +595,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (nodeId === embedded) {
       const ready = seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval', 'network_unreachable', 'network_restarting'].includes(seed) && !thisComputerOff
       if (ready) pending[nodeId].push({ __typename: 'PendingPairRequestGql', id: 'pr-carol-1', nodeId: P.CAROL, name: 'carol-server', address: 'http://100.88.70.70:29695', machine: MACHINE['carol-server'], account: CAROL, receivedAt: '2026-12-07T08:12:00.000Z' })
+      // own-vpn-736 (design): Sam found the Mac mini on the VPN and asks to pair (by address: the VPN says nobody's account).
+      if (vpnSeed === 'mac_mini_request') pending[nodeId].push({ __typename: 'PendingPairRequestGql', id: 'pr-sam-1', nodeId: P.SAM, name: 'Sam’s PC', address: 'http://10.77.0.5:29695', machine: null, account: null, receivedAt: '2026-12-07T09:40:00.000Z' })
       if (pairingSeed === 'address_request') pending[nodeId].push({ __typename: 'PendingPairRequestGql', id: 'pr-dana-1', nodeId: P.DANA_MAC, name: 'dana-mac', address: 'http://192.168.1.30:29695', machine: null, account: null, receivedAt: '2026-12-07T08:20:00.000Z' })
     }
     return pending[nodeId]
@@ -476,6 +617,11 @@ export const attachPrivateNetwork = (world, options = {}) => {
       there.peers = [...there.peers.filter((p) => p.nodeId !== nodeId), { nodeId, name: self.selfName, baseUrl: back, addedAt: now, paired: true, relation, machine: machine ? MACHINE['home-mac'] : null, account: machine ? OWNER : null, provider }]
     }
     return self.peers.find((p) => p.nodeId === other.nodeId)
+  }
+  // own-vpn-736 (design, `ownVpn: switch`): two nodes paired over Tailscale before the switch.
+  if (vpnSeed === 'switch' && nodes[vpnHost]) {
+    registerPair(vpnHost, { nodeId: P.BOB }, { name: 'bob-laptop', address: 'http://100.88.40.40:29695', relation: 'teammate', machine: MACHINE['bob-laptop'], account: BOB, provider: TAILSCALE })
+    registerPair(vpnHost, { nodeId: N.LINUX }, { name: 'linux-box', address: 'http://100.88.30.30:29695', relation: 'own', machine: MACHINE['linux-box'], account: OWNER, provider: TAILSCALE })
   }
   /** Lets due answers of the other owners happen (accept: both register; decline: the request says so). */
   const tickRequests = (nodeId) => {
@@ -550,6 +696,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     ])
   /** Where an access code of this node points: its private address while joined, else its local-network address when it accepts that network. */
   const codeAddressOf = (nodeId) => {
+    // own-vpn-736 (design): while this node uses Your VPN, its access code carries its VPN address.
+    if (activeProviderId(nodeId) === OWN_VPN && ownVpnStatus(nodeId).state === 'using') return `${vpnOf(nodeId).address}:29695`
     const overview = overviewOf(nodeId)
     if (overview.state === 'joined' && overview.machine) return `${overview.machine.ip}:29695`
     if (nodeId === embedded) return localAllowed(nodeId) ? '192.168.2.10:29695' : null
@@ -657,6 +805,25 @@ export const attachPrivateNetwork = (world, options = {}) => {
     }
   }
 
+  const switchPreview = (nodeId) => {
+    const from = PROVIDERS.find((id) => ensureNode(nodeId)[id].installed?.enabled) ?? null
+    const vpn = vpnOf(nodeId)
+    const pairedOver = (nodes[nodeId]?.peers ?? []).filter((p) => p.paired !== false && p.provider && p.provider === from).map((p) => ({ nodeId: p.nodeId, name: p.name }))
+    return { from, vpn: vpn.present ? { connected: vpn.connected, address: vpn.address, range: vpn.range } : null, pairedOver }
+  }
+  const switchProvider = (nodeId, to) => {
+    if (!PROVIDERS.includes(to)) return actionFailed(`${to} is not a network provider.`, 'NOT_A_PROVIDER', 400)
+    const all = ensureNode(nodeId)
+    if (!all[to].installed) return actionFailed(`${providerNameOf(to)} is not installed on this node.`, 'EXTENSION_NOT_INSTALLED', 404)
+    const vpn = vpnOf(nodeId)
+    if (to === OWN_VPN && (!vpn.present || !vpn.connected)) return actionFailed(VPN_TEXT.noVpn, 'VPN_NOT_CONNECTED', 409)
+    for (const id of PROVIDERS) if (id !== to && all[id].installed?.enabled) { all[id].installed = { ...all[id].installed, enabled: false }; log(nodeId, id, 'turned off: switched to another network provider') }
+    all[to].installed = { ...all[to].installed, enabled: true }
+    if (to === OWN_VPN) { vpn.used = true; log(nodeId, OWN_VPN, `turned on; use network: accepting connections from ${vpn.range} (${vpn.interface})`) }
+    visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false }
+    return { status: 200, json: { output: ownVpnStatus(nodeId) }, delayMs: 1800 }
+  }
+
   const rest = (nodeId, method, pathname, body) => {
     if (!nodes[nodeId]) return null
     const verb = String(method || 'GET').toUpperCase()
@@ -675,7 +842,16 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (!rec.installed.enabled) return actionFailed(`${id} is turned off on this node.`, 'EXTENSION_OFF', 409)
       let input = body
       if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
+      if (id === OWN_VPN) return ownVpnAction(nodeId, decodeURIComponent(action[2]))
       return id === TAILSCALE ? tailscaleAction(nodeId, decodeURIComponent(action[2]), input) : voiceAction(nodeId, decodeURIComponent(action[2]), input)
+    }
+    // own-vpn-736 (design): what switching providers would change, and the switch itself (one step on the node: the new
+    // provider is on and its network in use before the old one stops, so a node far away keeps a way in).
+    if (pathname === '/private-network/provider-switch' && verb === 'GET') return { status: 200, json: switchPreview(nodeId) }
+    if (pathname === '/private-network/provider-switch' && verb === 'POST') {
+      let input = body
+      if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
+      return switchProvider(nodeId, String(input?.to ?? ''))
     }
     if (pathname === '/node-access/access-codes/address') {
       const address = codeAddressOf(nodeId)

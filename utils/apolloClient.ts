@@ -41,6 +41,8 @@ type OperationRequest = { query?: any, mutation?: any, variables?: Record<string
 const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   extensions: 'autobyteus.prototype.extensions', catalog: 'autobyteus.prototype.catalog', pairing: 'autobyteus.prototype.pairing',
   localDiscovery: 'autobyteus.prototype.localDiscovery', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
+  // own-vpn-736 (design): the VPN this computer is on, and Your VPN on this node.
+  ownVpn: 'autobyteus.prototype.ownVpn',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the

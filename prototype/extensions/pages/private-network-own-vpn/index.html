@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your VPN</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;-webkit-font-smoothing:antialiased}
+h3{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#111827}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:20px}
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:14px;font-weight:500;color:#374151}
+.hint{font-size:12px;line-height:16px;color:#6b7280}
+.muted{color:#6b7280}
+select,input,textarea{font:inherit;font-size:14px;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px}
+select{padding-right:32px}
+textarea{resize:none;width:100%}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:18px}
+select:focus,input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+select:disabled{background:#f9fafb;color:#6b7280}
+button{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 16px;cursor:pointer;border:1px solid transparent;transition:background-color .15s}
+button:disabled{cursor:not-allowed;opacity:.6}
+.primary{background:#2563eb;color:#fff}
+.primary:hover:not(:disabled){background:#1d4ed8}
+.secondary{background:#fff;color:#374151;border-color:#d1d5db}
+.secondary:hover:not(:disabled){background:#f9fafb}
+.link{background:none;border:0;padding:0;color:#1d4ed8;font-size:14px;font-weight:500}
+.link:hover{color:#1e40af;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.error{font-size:14px;color:#b91c1c}
+.ok{font-size:12px;color:#047857}
+.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #bfdbfe;border-top-color:#1d4ed8;animation:spin 1s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}}
+.divider{height:1px;background:#e5e7eb;border:0;margin:0}
+
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin-top:8px;font-size:14px}
+.facts dt{color:#6b7280}.facts dd{margin:0}
+</style>
+</head>
+<body>
+<!-- own-vpn-736 (design): Your VPN's own page (private-network-own-vpn/ui/index.html in its package). The design's; every value comes
+     from the extension's status action (simulated). -->
+<div id="root" class="stack"><p class="muted"><span class="spin"></span> Loading…</p></div>
+<script>
+let seq = 0; const pending = {};
+function call(name, input) {
+  return new Promise((resolve, reject) => {
+    const id = String(++seq); pending[id] = { resolve, reject };
+    parent.postMessage({ id, call: name, input: input ?? null }, '*');
+  });
+}
+addEventListener('message', (event) => {
+  if (event.source !== parent) return;
+  const m = event.data || {}; const p = pending[m.id]; if (!p) return; delete pending[m.id];
+  m.ok ? p.resolve(m.output) : p.reject(new Error(m.error || 'The extension did not answer.'));
+});
+// The page tells its frame how tall it is (contract §5): no id, no reply.
+const tellHeight = () => parent.postMessage({ resize: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } }, '*');
+new ResizeObserver(tellHeight).observe(document.documentElement);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// The app's language, sent once by AutoByteus when the page loads (contract §5): the page shows its own texts in it.
+let LOCALE = 'en'; let ZH = {
+  'Loading…': '正在加载…', 'This computer on your VPN': '这台电脑在你的 VPN 上', 'Address': '地址', 'Network': '网络', 'Interface': '网卡',
+  'Not in use yet. Use it on the Nodes page, Private network.': '尚未使用。请在“节点”页面的“私有网络”中使用它。', 'Stop using this network': '停止使用此网络', 'Stopping…': '正在停止…',
+  'No VPN found on this computer.': '这台电脑上没有找到 VPN。',
+  'Connect your VPN app (for example WireGuard or OpenVPN). This page shows it as soon as it is connected.': '请连接你的 VPN 应用（例如 WireGuard 或 OpenVPN）。连接后此页面会立即显示它。',
+  'Your VPN app is not connected on this computer.': '你的 VPN 应用没有在这台电脑上连接。',
+  'Turn it on. This node uses the VPN again by itself.': '请打开它。此节点会自动重新使用该 VPN。',
+  'Not in use while another provider is on. Switch on the Nodes page, Private network.': '另一个网络提供者开启时不使用。请在“节点”页面的“私有网络”中切换。',
+  'Works with VPNs that give this computer an address of its own, such as WireGuard and OpenVPN. VPNs that act like a local network (OpenVPN “tap”, ZeroTier) are not recognised.': '适用于为这台电脑分配独立地址的 VPN，例如 WireGuard 和 OpenVPN。像本地网络一样工作的 VPN（OpenVPN “tap”、ZeroTier）无法识别。',
+};
+ZH_PATTERNS = [
+  [/^Connected to a VPN at (.+)\.$/, '已连接到 VPN，地址 $1。'],
+  [/^Nodes on (.+) can reach this node\. They still need its access code to control it, or your Accept to pair\.$/, '$1 上的节点可以访问此节点。它们仍需要此节点的访问码才能控制它，或需要你接受才能配对。'],
+];
+const root = document.getElementById('root');
+let busy = '';
+async function render() {
+  let s;
+  try { s = await call('status'); } catch (e) { root.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  const limits = '<p class="hint">Works with VPNs that give this computer an address of its own, such as WireGuard and OpenVPN. VPNs that act like a local network (OpenVPN “tap”, ZeroTier) are not recognised.</p>';
+  const facts = s.vpn ? `<dl class="facts"><dt>Address</dt><dd class="mono">${esc(s.vpn.address)}</dd><dt>Network</dt><dd class="mono">${esc(s.vpn.range)}</dd><dt>Interface</dt><dd class="mono">${esc(s.vpn.interface)}</dd></dl>` : '';
+  if (s.state === 'standby' || s.state === 'off') {
+    root.innerHTML = `<p class="muted">${s.state === 'standby' ? 'Not in use while another provider is on. Switch on the Nodes page, Private network.' : esc(s.message)}</p>${limits}`;
+  } else if (s.state === 'noVpn') {
+    root.innerHTML = `<div class="field"><h3>No VPN found on this computer.</h3><p class="muted">Connect your VPN app (for example WireGuard or OpenVPN). This page shows it as soon as it is connected.</p></div>${limits}`;
+  } else if (s.state === 'vpnOff') {
+    root.innerHTML = `<div class="alert"><b>Your VPN app is not connected on this computer.</b><span>Turn it on. This node uses the VPN again by itself.</span></div><div><h3>This computer on your VPN</h3>${facts}</div><hr class="divider"><div><button class="link danger" id="stop">${busy === 'stop' ? 'Stopping…' : 'Stop using this network'}</button></div>`;
+  } else if (s.state === 'found') {
+    root.innerHTML = `<div><h3>Connected to a VPN at ${esc(s.vpn.address)}.</h3>${facts}</div><p class="muted">Not in use yet. Use it on the Nodes page, Private network.</p>${limits}`;
+  } else if (s.state === 'using') {
+    root.innerHTML = `<div><h3>This computer on your VPN</h3>${facts}</div><p class="muted">Nodes on ${esc(s.vpn.range)} can reach this node. They still need its access code to control it, or your Accept to pair.</p><hr class="divider"><div><button class="link danger" id="stop" ${busy ? 'disabled' : ''}>${busy === 'stop' ? 'Stopping…' : 'Stop using this network'}</button></div>`;
+  } else {
+    root.innerHTML = `<p class="muted"><span class="spin"></span> ${esc(s.message || 'Loading…')}</p>`;
+    setTimeout(render, 800);
+  }
+  document.getElementById('stop')?.addEventListener('click', async () => { busy = 'stop'; render(); try { await call('stopUsing'); } finally { busy = ''; render(); } });
+}
+render();
+</script>
+</body>
+</html>

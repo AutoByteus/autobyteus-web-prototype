@@ -120,6 +120,8 @@ export const networkWorldOf = (state) => {
       boundNodeId: bound, extraListeners: own, phone: state.phonePairing,
       extensions: state.extensions || '', catalog: state.catalog || '', pairing: state.pairing || '', localDiscovery: state.localDiscovery || '',
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
+      // own-vpn-736 (design)
+      ownVpn: state.ownVpn || '',
     })
   }
   return state.world

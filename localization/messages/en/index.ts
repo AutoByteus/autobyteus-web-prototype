@@ -24,6 +24,7 @@ import memorySyncSettingsMessages from './memorySyncSettings';
 import remoteCollaborationSettingsMessages from './remoteCollaborationSettings';
 import nodesPageMessages from './nodesPage';
 import privateNetworkNodesMessages from './privateNetworkNodes';
+import ownVpnMessages from './ownVpn';
 import remoteRunsMessages from './remoteRuns';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
@@ -76,6 +77,7 @@ const enMessages: TranslationCatalog = {
   ...remoteCollaborationSettingsMessages,
   ...nodesPageMessages,
   ...privateNetworkNodesMessages,
+  ...ownVpnMessages,
   ...remoteRunsMessages,
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
