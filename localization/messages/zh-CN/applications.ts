@@ -255,7 +255,6 @@ const applicationMessages = {
   'applications.fullMode.changesApplyNote': '更改将用于 {{name}} 的新工作。正在工作的智能体保持当前设置。',
   'applications.fullMode.fullScreen': '全屏',
   'applications.fullMode.workingShort': '{{count}} 个工作中',
-  'applications.fullMode.fullScreenFor': '全屏：{{name}}',
   'applications.fullMode.couldNotStartShort': '无法启动',
   'applications.fullMode.stripTileTitle': '{{name}}：控制',
   'applications.fullMode.configureTitle': '配置 {{name}}',

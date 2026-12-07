@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-header-and-links-749` (package `application-header-and-links-749`, autobyteus-749, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: One header for an entered application: AutoByteus's controls beside the navigation and at the top edge in Full screen
-- Status: `Awaiting User Review` (round 6, 2026-12-07)
+- Status: `Awaiting User Review` (2026-12-07): approved by the founder on the condition that the Solution Designer's consistency check passes; final package ready, not yet integrated
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("we could try, but send to product team to work on ui first"), 2026-12-07
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); DEC-001 waits for this design
 - Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. REQ-003…REQ-005 (links) need no visible element and are out of this design.
@@ -33,7 +33,8 @@
 - Runnable UI reference entry point: `http://127.0.0.1:4749/applications`
 - Change log: `design-change-log.md`
 - Interim review screenshots (not normative): `review/`
-- UI/UX specification and final `visual-references/`: after the founder's approval
+- UI/UX specification: `ui-ux-spec.md`; runbook: `ui-reference-runbook.md`
+- Final visual references: `visual-references/` (VIS-001…VIS-017, captured 2026-12-07 after approval, reduced motion)
 
 ## Outcome And Handoff
 
@@ -46,3 +47,6 @@
 - Round 4 (DC-749-09): done; compared ⋯ and the sliders icon in the row at 2× (the sliders read as the application's controls and are easier to see); Configure's icon changed to the cog so the trigger and an item don't share an icon. Checked: row, menu, Full screen from the menu (screen full screen; leaving returns focus to the controls button).
 - Founder on round 4: "do you think three dots is better for the icon? why do i feel three dots look cleaner there". Agreed (the sliders are a stand-alone button's icon; in a list row ⋯ is the quiet row-action mark and keeps the navigation calm). Round 5 (DC-749-10): ⋯ again; Configure keeps the sliders. Checked: row and menu at 1440.
 - Founder on round 5: "do we really need this 1 working or two working things" then "maybe, because user want to sometimes see it". Round 6 (DC-749-11): no count text in the navigation; the row's dot pulses while agents work; the count is in the ⋯ menu beside Agent activity, and on the card, page and Stop question. Checked: row (two running apps), row menu at 1440, strip menu at 390.
+- Founder approval (2026-12-07, after round 6): "anyways. lets keep it, send to solution designer to validate to check the consisttencies if all good then its approve automatically".
+- Final check (2026-12-07) through `/applications`: enter (starting row), running with and without working agents, row menu, couldn't start, two running applications, Agent activity and Configure from the menu, Stop confirmation and stopping, collapsed strip tile and menu, Full screen from the row menu and from the strip menu (screen full screen; leaving returns focus to ⋯ / the tile), 390 px strip, strip menu and drawer row (an action closes the drawer), zh-CN menu. No page errors. Two captures (VIS-007, VIS-008) were retaken because a pointer-hover highlight showed on an unrelated navigation row. One unused label (`fullScreenFor`) removed.
+- Next: the Solution Designer's consistency check; on pass, integrate into `personal`, close the ticket and report.

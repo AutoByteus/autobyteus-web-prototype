@@ -256,7 +256,6 @@ const applicationMessages = {
   'applications.fullMode.changesApplyNote': 'Changes apply to {{name}}\'s new work. Agents working now keep their current settings.',
   'applications.fullMode.fullScreen': 'Full screen',
   'applications.fullMode.workingShort': '{{count}} working',
-  'applications.fullMode.fullScreenFor': 'Full screen: {{name}}',
   'applications.fullMode.couldNotStartShort': 'Couldn\'t start',
   'applications.fullMode.stripTileTitle': '{{name}}: controls',
   'applications.fullMode.configureTitle': 'Configure {{name}}',
