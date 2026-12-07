@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-link-confirmation-749` (package `application-header-and-links-749`, autobyteus-749 part 2, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`). Part 1 (the header) is `tickets/done/application-header-and-links-749/`, integrated at `personal@40ba3040`.
 - Title: The link confirmation box for an entered application, and taking "Don't ask again" back in Configure
-- Status: `Awaiting User Review` (round 1, 2026-12-07)
+- Status: `Awaiting User Review` (2026-12-07): approved by the founder after round 1 on the condition of the Solution Designer's consistency check ("you will ask the solution designer to check for consistency, if consistent its automatically approve"); final spec and references sent for that check
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958` ("Product Design Request 2", 2026-12-07), after the founder's decision: "If many apps already do it like this … then let's do it. … it's like already industry practices."
 - Related IDs: REQ-006, REQ-007, AC-006, DEC-003 (and REQ-004's rules the box sits under)
 - Decision question: what AutoByteus shows when an entered application asks to open a web link (address with the site emphasized, Open default/Enter, Cancel/Esc, "Don't ask again for <app>"), and where the user takes it back ("Ask before opening links" in the application's Configure).
@@ -27,7 +27,13 @@
 
 - Runnable UI reference entry point: `http://127.0.0.1:4759/applications` (LAN `http://192.168.2.158:4759/applications`)
 - Interim review screenshots (not normative): `review/`
+- UI/UX specification: `ui-ux-spec.md`; runbook: `ui-reference-runbook.md`; change log: `design-change-log.md` (DC-749-13…15)
+- Final visual references: `visual-references/` (VIS-021…VIS-030, captured 2026-12-07 after approval, reduced motion)
 
 ## Outcome And Handoff
 
 - Round 1 (2026-12-07). Checked in the browser before review through `/applications` → Signal Desk → Enter: the box from a new-tab link and from a plain link; focus on Open; Esc cancels, nothing opens, focus back in the application's page; Enter opens once (one new tab); "Don't ask again" + Open, then the next link opens at once without the box; ⋯ → Configure → Links shows "Ask before opening" off; switching it on brings the box back; 390 px; zh-CN; long address wraps inside the box. No page errors.
+- Founder (2026-12-07): "Basically for any clickable links, right?" Answered: every `http`/`https` link outside the application (new-tab or plain, and SDK link calls from buttons); not the app's own pages, not after "Don't ask again", not other schemes (`mailto:` does nothing, REQ-004) or AutoByteus's own address, never for apps built with today's SDK. Flagged `mailto:` as a requirement question.
+- Founder approval (2026-12-07): "approved", then "you will ask the solution designer to check for consistency, if consistent its automatically approve".
+- Final check (2026-12-07) through Signal Desk → Enter: box with focus on Open; Esc: nothing opens, focus in the page; Enter: one tab; "Don't ask again" + Enter: next link opens with no box (3 tabs in all); Configure → Links off; switch on → the box again; with the ⋯ menu open a link request shows no box; application page shows the Links card; Atlas Notebook has none; 390 px; zh-CN box and Configure. No page errors. Captured VIS-021…030 (pointer moved to a neutral spot after every click).
+- Integration: pending the Solution Designer's "consistent".
