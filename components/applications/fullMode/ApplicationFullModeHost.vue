@@ -8,15 +8,8 @@
   >
     <!-- application-header-and-links-749: no AutoByteus bar above the application (founder: one header, the
          application's own). Beside the navigation, the controls are in the application's navigation row (or its strip
-         tile); in Full screen, in the strip at the window's top edge (ApplicationFullScreenStrip, below). -->
+         tile). Full screen is the application alone on the screen with nothing of AutoByteus; Esc leaves it. -->
     <div class="relative min-h-0 flex-1 bg-slate-50">
-      <!-- Full screen: AutoByteus's strip at the top edge, first in the tab order (before the page). It hides while a
-           side panel is open, as the floating button did. -->
-      <ApplicationFullScreenStrip
-        v-if="frontApplication && runs.fullScreen && !runs.sidePanel"
-        :key="frontApplication.id"
-        :application="frontApplication"
-      />
       <!-- Kept pages: one per entered, running application; only the front one is shown. -->
       <template v-for="id in runs.openPages" :key="id">
         <div
@@ -129,7 +122,6 @@ import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
-import ApplicationFullScreenStrip from '~/components/applications/fullMode/ApplicationFullScreenStrip.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
 import { fullModeApplicationIdOf, returnPathFor } from '~/composables/useApplicationEntry'
 import { useLocalization } from '~/composables/useLocalization'
@@ -184,9 +176,9 @@ watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
   else appLayoutStore.resetHostShellPresentation()
 }, { immediate: true })
 
-// application-header-and-links-749, round 2: Full screen is the screen's full screen. Leaving it any way (Exit full
-// screen, Back to AutoByteus, any navigation, Stop) ends the screen's full screen; Esc (the screen's own way out) ends
-// Full screen and returns the application beside the navigation.
+// application-header-and-links-749: Full screen is the screen's full screen. Esc (the screen's own way out) ends it and
+// returns the application beside the navigation, focus on the row's Full screen button (or the strip tile). Leaving the
+// application any other way (browser Back, Stop) also ends the screen's full screen.
 watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
   if (!on && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
 })

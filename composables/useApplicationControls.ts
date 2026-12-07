@@ -1,19 +1,12 @@
 // application-header-and-links-749: the actions of AutoByteus's controls for the application on screen. The bar above the
 // application is gone (founder: one header, the application's own); the same actions now sit in the application's
-// navigation row, its strip tile and, in Full screen, the strip at the window's top edge. One place runs them.
+// navigation row and its strip tile. Full screen has no AutoByteus control at all (founder round 2: Esc leaves it, and
+// everything else is in the normal view). One place runs them.
 import { nextTick } from 'vue'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 
-export type ApplicationControlAction = 'activity' | 'configure' | 'reload' | 'stop' | 'fullScreen' | 'exitFullScreen' | 'back'
-
-/** The element that gets focus back when Full screen ends (the Full screen button in the row, or the strip tile). */
-const focusFullScreenReturn = (): void => {
-  void nextTick(() => {
-    const target = document.querySelector<HTMLElement>('[data-full-screen-return]')
-    target?.focus()
-  })
-}
+export type ApplicationControlAction = 'activity' | 'configure' | 'reload' | 'stop' | 'fullScreen'
 
 /** The application's page gets focus when Full screen starts, so the keyboard stays in the application. */
 const focusApplicationPage = (id: string): void => {
@@ -33,16 +26,14 @@ export function useApplicationControls() {
     else if (action === 'configure') runs.sidePanel = 'configure'
     else if (action === 'reload') runs.reloadPage(id)
     else if (action === 'stop') runs.askStop(id)
-    else if (action === 'fullScreen') {
-      // Round 2 (founder: "after maximize how do i get out?"): Full screen is the screen's own full screen, so the
-      // pointer stops at the screen's top edge (the strip) and Esc always leaves it, even with focus in the page. If the
-      // window refuses it, the application still fills the window.
-      void document.documentElement.requestFullscreen?.().catch(() => undefined)
-      runs.setFullScreen(true)
-      focusApplicationPage(id)
+    else {
+      // Full screen is the screen's own full screen (founder rounds 1-2): the application alone on the whole screen, and
+      // Esc, the screen's own way out, always leaves it, even with focus in the application's page. AutoByteus puts no
+      // control over it. If the screen refuses full screen, nothing changes (a full window without a way out is worse).
+      const request = document.documentElement.requestFullscreen?.()
+      if (!request) return
+      void request.then(() => { runs.setFullScreen(true); focusApplicationPage(id) }).catch(() => undefined)
     }
-    else if (action === 'exitFullScreen') { runs.setFullScreen(false); focusFullScreenReturn() }
-    else void navigateTo(runs.returnTo)
   }
   return { run }
 }

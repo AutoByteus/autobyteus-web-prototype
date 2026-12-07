@@ -1,10 +1,9 @@
 <template>
   <!-- application-header-and-links-749: the ⋯ menu of AutoByteus's controls for the application on screen (it was the
-       bar's menu in autobyteus-732). One menu, three places:
+       bar's menu in autobyteus-732). One menu, two places:
        - `row`: the application's navigation row; the row itself carries the working count and Full screen;
        - `strip`: the application's tile on the collapsed strip; the menu then names the application and holds the count
-         and Full screen too, because the tile has room for nothing else;
-       - `fullScreen`: the strip at the window's top edge; the strip carries the count, Exit full screen and Back.
+         and Full screen too, because the tile has room for nothing else.
        The menu is placed in the document body beside its trigger, so the navigation's scrolling never clips it. -->
   <div class="relative shrink-0">
     <slot name="trigger" :open="menuOpen" :toggle="toggle" :set-ref="setTrigger" :aria="triggerAria">
@@ -13,11 +12,11 @@
         type="button"
         :data-testid="`application-controls-menu-button-${variant}`"
         class="inline-flex items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        :class="[buttonSizeClasses, menuOpen ? 'bg-gray-200 text-gray-800' : 'text-gray-500 hover:bg-gray-200 hover:text-gray-800']"
+        :class="['h-6 w-6', menuOpen ? 'bg-gray-200 text-gray-800' : 'text-gray-500 hover:bg-gray-200 hover:text-gray-800']"
         v-bind="triggerAria"
         @click.stop="toggle"
       >
-        <Icon icon="heroicons:ellipsis-horizontal" :class="variant === 'fullScreen' ? 'h-5 w-5' : 'h-[18px] w-[18px]'" aria-hidden="true" />
+        <Icon icon="heroicons:ellipsis-horizontal" class="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
     </slot>
 
@@ -35,8 +34,6 @@
         @keydown.down.prevent="moveFocus(1)"
         @keydown.up.prevent="moveFocus(-1)"
         @keydown.tab="close(false)"
-        @pointerenter="emit('pointer-inside', true)"
-        @pointerleave="emit('pointer-inside', false)"
       >
         <template v-if="variant === 'strip'">
           <div class="flex items-center gap-2 px-3 pb-2 pt-2">
@@ -99,8 +96,8 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
 
-const props = defineProps<{ application: ApplicationCatalogEntry; variant: 'row' | 'strip' | 'fullScreen' }>()
-const emit = defineEmits<{ (e: 'open-change', open: boolean): void; (e: 'pointer-inside', inside: boolean): void }>()
+const props = defineProps<{ application: ApplicationCatalogEntry; variant: 'row' | 'strip' }>()
+const emit = defineEmits<{ (e: 'open-change', open: boolean): void }>()
 
 const { t } = useLocalization()
 const runs = useApplicationRunsStore()
@@ -116,7 +113,6 @@ const triggerEl = ref<HTMLElement | null>(null)
 const setTrigger = (el: Element | ComponentPublicInstance | null): void => { triggerEl.value = el as HTMLElement | null }
 const menuStyle = ref<Record<string, string>>({})
 const itemClasses = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 focus:bg-gray-100 focus:outline-none'
-const buttonSizeClasses = computed(() => (props.variant === 'fullScreen' ? 'h-8 w-8' : 'h-6 w-6'))
 
 const triggerAria = computed(() => ({
   title: t('applications.fullMode.menu'),
@@ -125,7 +121,7 @@ const triggerAria = computed(() => ({
   'aria-expanded': menuOpen.value ? 'true' : 'false',
 }))
 
-/** Below the trigger, right edges aligned (row, Full screen strip); to the right of the tile (strip). */
+/** Below the trigger, right edges aligned (row); to the right of the tile (strip). */
 const place = (): void => {
   const rect = triggerEl.value?.getBoundingClientRect()
   if (!rect) return
