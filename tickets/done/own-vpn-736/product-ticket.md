@@ -54,3 +54,10 @@
 
 - Next expected action: none for this ticket after integration; the Solution Designer integrates the approved UI into 736's requirements and design.
 - Handoff outcome: approved UI/UX specification and final references sent to the Solution Designer.
+
+## Integration (2026-12-07)
+
+- Approved result committed `685dbd1b` on `design/own-vpn-736` (base `37c2d57a`, still `origin/personal` at integration: no merge needed).
+- Pushed to `origin/personal` as a fast-forward; the canonical checkout `/Users/normy/autobyteus_org/autobyteus-web-design` fast-forwarded to `685dbd1b`.
+- Default-entry-point check: `/nodes?nodeTab=manage` and `/settings?section=extensions` at the integrated revision show Your VPN (install, offer, use) with no page error.
+- Ticket moved to `tickets/done/own-vpn-736/` in a finalization commit on `personal`. Dev server on 4736 stopped, worktree and branch `design/own-vpn-736` removed, `/tmp/ov736` files removed.

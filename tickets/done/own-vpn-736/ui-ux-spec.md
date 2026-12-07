@@ -17,8 +17,8 @@
 - Selected frontend application or product surface: AutoByteus desktop web UI: Settings → Extensions, and Nodes → Manage Nodes
 - Pinned source commit or revision: `032c69e8e15c3040e8160600bb4aa118b148a30b` (Extensions and Manage Nodes)
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/own-vpn-736` from `personal@37c2d57a`
-- UI reference revision or commit: the final ticket commit on `personal` (recorded in `product-ticket.md`, Integration)
-- Ticket folder: `tickets/done/own-vpn-736/` (in progress at `tickets/in-progress/own-vpn-736/`)
+- UI reference revision or commit: `685dbd1b` on `personal` (ticket moved to done in the following finalization commit)
+- Ticket folder: `tickets/done/own-vpn-736/`
 - Baseline report path: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md` (refresh `extensions-nodes-baseline-refresh-736`, accepted 2026-12-07)
 
 ## Problem And Design Rationale
