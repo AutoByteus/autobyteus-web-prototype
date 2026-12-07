@@ -14,6 +14,16 @@
           </p>
           <template v-else>
             <p id="provider-switch-lead" class="mt-2 text-sm leading-6 text-gray-600">{{ lead }}</p>
+            <!-- Solution Designer C9 (DEC-737-11): several VPNs connected: the switch uses the one chosen here, never none -->
+            <fieldset v-if="vpnChoices.length > 1" class="mt-3" data-testid="provider-switch-vpn-choice">
+              <legend class="sr-only">{{ t('nodes.providerSwitch.chooseVpn') }}</legend>
+              <div class="divide-y divide-gray-100 rounded-lg border border-gray-200">
+                <label v-for="choice in vpnChoices" :key="choice.address" class="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-gray-50" :data-testid="`provider-switch-vpn-${choice.address}`">
+                  <input v-model="chosenVpn" type="radio" name="provider-switch-vpn" :value="choice.address" class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500" :disabled="switching">
+                  <span class="text-gray-900"><span class="font-mono">{{ choice.address }}</span><span class="text-gray-500"> · {{ choice.range ?? t('nodes.ownVpn.rangeUnknown') }}</span></span>
+                </label>
+              </div>
+            </fieldset>
             <ul class="mt-3 space-y-2" data-testid="provider-switch-changes">
               <li v-for="line in changes" :key="line.key" class="flex items-start gap-2.5 text-sm leading-6" :class="line.warn ? 'text-amber-900' : 'text-gray-600'" :data-testid="`provider-switch-${line.key}`">
                 <span class="mt-[9px] inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="line.warn ? 'bg-amber-500' : 'bg-gray-400'" aria-hidden="true" />
@@ -28,7 +38,7 @@
           <button
             type="button"
             class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50"
-            :disabled="!preview || blocked || switching"
+            :disabled="!preview || blocked || switching || (vpnChoices.length > 1 && !chosenVpn)"
             data-testid="provider-switch-confirm"
             @click="confirm"
           >
@@ -75,6 +85,9 @@ const toName = computed(() => nameOf(vpn.switchFor))
 const fromName = computed(() => nameOf(preview.value?.from))
 const nodeName = computed(() => nodeStore.nodes.find((entry) => entry.id === windowNode.entryId)?.name ?? t('extensions.page.thisNode'))
 /** To Your VPN needs a connected VPN on the node: otherwise the node would be left with no private network. */
+/** The connected VPNs to choose from in the dialog (only when several are connected and none is chosen yet). */
+const vpnChoices = computed(() => (vpn.switchFor === OWN_VPN_ID ? preview.value?.vpn?.offers ?? [] : []))
+const chosenVpn = ref<string | null>(null)
 const blocked = computed(() => vpn.switchFor === OWN_VPN_ID && !preview.value?.vpn?.connected)
 const lead = computed(() => {
   const v = preview.value?.vpn
@@ -105,7 +118,9 @@ const windowOnOldNetwork = computed(() => {
   if (windowNode.isEmbeddedWindow || !preview.value) return false
   const url = nodeStore.nodes.find((entry) => entry.id === windowNode.entryId)?.baseUrl ?? windowNode.nodeBaseUrl
   if (preview.value.from === 'private-network-tailscale') return isPrivateNetworkAddress(url)
-  return preview.value.from === OWN_VPN_ID && inRange(hostOf(url), preview.value.vpn?.range)
+  // Over Your VPN: an address in its range, or its own VPN address when the range is not known.
+  const host = hostOf(url)
+  return preview.value.from === OWN_VPN_ID && (inRange(host, preview.value.vpn?.range) || host === preview.value.vpn?.address)
 })
 const changes = computed(() => {
   const p = preview.value
@@ -121,6 +136,7 @@ const changes = computed(() => {
 
 watch(() => vpn.switchFor, async (value) => {
   preview.value = null
+  chosenVpn.value = null
   error.value = ''
   if (!value) return
   await nextTick()
@@ -132,7 +148,7 @@ async function confirm(): Promise<void> {
   if (!vpn.switchFor) return
   switching.value = true
   error.value = ''
-  const result = await vpn.switchTo(vpn.switchFor)
+  const result = await vpn.switchTo(vpn.switchFor, chosenVpn.value)
   switching.value = false
   if (!result.ok) { error.value = result.message; return }
   vpn.switchFor = null

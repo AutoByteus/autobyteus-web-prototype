@@ -154,7 +154,9 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const { nodes, boundNodeId, N } = world
   // own-vpn-736 (design): `ownVpn: switch` starts with Tailscale on and joined.
   const vpnSeed = String(options.ownVpn || '')
-  const seed = String(options.extensions || (vpnSeed === 'switch' ? 'network_joined' : ''))
+  // `switch_two`: as `switch`, with two VPNs connected (the switch dialog asks which one); `switch_no_vpn`: with none.
+  const switchSeed = ['switch', 'switch_two', 'switch_no_vpn'].includes(vpnSeed)
+  const seed = String(options.extensions || (switchSeed ? 'network_joined' : ''))
   const catalogSeed = String(options.catalog || '')
   const pairingSeed = String(options.pairing || '')
   const localSeed = String(options.localDiscovery || '').split(',').map((s) => s.trim()).filter(Boolean)
@@ -164,8 +166,11 @@ export const attachPrivateNetwork = (world, options = {}) => {
   // node in its own window; another node in that node's window, e.g. `ownVpn: switch` with `electron_external`).
   const vpnHost = boundNodeId || embedded
   /** Starting states with Your VPN installed and on; those with a network in use (chosen by its range). */
-  const VPN_INSTALLED_ON = ['used', 'vpn_off', 'large', 'mac_mini_request', 'vpn_changed', 'no_range', 'two_vpns', 'nothing_found']
-  const VPN_CHOSEN = { used: '10.77.0.0/24', vpn_off: '10.77.0.0/24', large: '10.8.0.0/16', mac_mini_request: '10.77.0.0/24', vpn_changed: '10.77.0.0/24', nothing_found: '10.77.0.0/24' }
+  // `back`: Your VPN in use and Tailscale installed off (switching back); with `phone: remote_vpn` the window reaches its node
+  // (Office Mac) at its VPN address 10.8.0.20.
+  const remoteOverVpn = options.phone === 'remote_vpn'
+  const VPN_INSTALLED_ON = ['used', 'vpn_off', 'large', 'mac_mini_request', 'vpn_changed', 'no_range', 'two_vpns', 'nothing_found', 'back']
+  const VPN_CHOSEN = { used: '10.77.0.0/24', vpn_off: '10.77.0.0/24', large: '10.8.0.0/16', mac_mini_request: '10.77.0.0/24', vpn_changed: '10.77.0.0/24', nothing_found: '10.77.0.0/24', back: remoteOverVpn ? '10.8.0.0/24' : '10.77.0.0/24' }
   /** A node running in a container (Docker) has its own network namespace: it never sees the computer's VPN interface. */
   const runsInContainer = (nodeId) => Boolean(nodes[nodeId]?.docker)
 
@@ -180,7 +185,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   /** One extension on one node: installed (version, on), a running Install or Update, a failure, the start running. */
   const record = (installed = null) => ({ installed, op: null, failure: null, startingUntil: 0, updateFailure: null })
   const tailscaleOn = (nodeId) => {
-    if (vpnSeed === 'switch' && nodeId === vpnHost) return true
+    if (switchSeed && nodeId === vpnHost) return true
     // The window's other node is on the private network while this computer's is not (`thisComputerNetwork: off`).
     if (thisComputerOff) return nodeId !== embedded && seed.startsWith('network_')
     return nodeId === embedded && seed.startsWith('network_')
@@ -206,7 +211,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     let ownVpn = record()
     if (nodeId === vpnHost && VPN_INSTALLED_ON.includes(vpnSeed)) ownVpn = record({ version: '1.0.0', enabled: true })
     if (nodeId === vpnHost && vpnSeed === 'off') ownVpn = record({ version: '1.0.0', enabled: false })
-    if (nodeId === vpnHost && vpnSeed === 'switch') ownVpn = record({ version: '1.0.0', enabled: false })
+    if (nodeId === vpnHost && switchSeed) ownVpn = record({ version: '1.0.0', enabled: false })
+    if (nodeId === vpnHost && vpnSeed === 'back') network = record({ version: '1.1.0', enabled: false })
     if (runsInContainer(nodeId)) ownVpn = record() // never on a node in Docker (it cannot see the computer's VPN)
     extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network, [OWN_VPN]: ownVpn }
     logs[nodeId] = {
@@ -261,15 +267,15 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const keyOfVpn = (v) => v.range ?? `${v.address}/32`
   const vpnStateOf = (nodeId) => {
     if (vpnState[nodeId]) return vpnState[nodeId]
-    if (nodeId !== vpnHost || vpnSeed === 'no_vpn' || runsInContainer(nodeId)) return (vpnState[nodeId] = { vpns: [], chosen: null })
+    if (nodeId !== vpnHost || vpnSeed === 'no_vpn' || vpnSeed === 'switch_no_vpn' || runsInContainer(nodeId)) return (vpnState[nodeId] = { vpns: [], chosen: null })
     const macMini = vpnSeed === 'mac_mini' || vpnSeed === 'mac_mini_request'
     const main = {
-      address: vpnSeed === 'large' ? '10.8.14.2' : macMini ? '10.77.0.1' : '10.77.0.2',
-      range: vpnSeed === 'large' ? '10.8.0.0/16' : vpnSeed === 'no_range' ? null : '10.77.0.0/24',
+      address: vpnSeed === 'large' ? '10.8.14.2' : macMini ? '10.77.0.1' : remoteOverVpn ? '10.8.0.20' : '10.77.0.2',
+      range: vpnSeed === 'large' ? '10.8.0.0/16' : vpnSeed === 'no_range' ? null : remoteOverVpn ? '10.8.0.0/24' : '10.77.0.0/24',
       interface: macMini ? 'utun6' : 'utun4', connected: vpnSeed !== 'vpn_off',
     }
     const vpns = vpnSeed === 'vpn_changed' ? [{ address: '10.9.0.4', range: '10.9.0.0/24', interface: 'utun4', connected: true }]
-      : vpnSeed === 'two_vpns' ? [main, { address: '172.20.4.17', range: '172.20.0.0/16', interface: 'utun6', connected: true }]
+      : vpnSeed === 'two_vpns' || vpnSeed === 'switch_two' ? [main, { address: '172.20.4.17', range: '172.20.0.0/16', interface: 'utun6', connected: true }]
         : [main]
     return (vpnState[nodeId] = { vpns, chosen: VPN_CHOSEN[vpnSeed] ?? null })
   }
@@ -551,7 +557,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   // ---------------------------------------------------------------- finding nodes, visibility, pairing
   const visibility = {}
   const visibilityOf = (nodeId) => visibility[nodeId] ?? (visibility[nodeId] = {
-    privateNetwork: (nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed)) || (nodeId === vpnHost && ['used', 'vpn_off', 'mac_mini_request'].includes(vpnSeed)),
+    privateNetwork: (nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed)) || (nodeId === vpnHost && ['used', 'vpn_off', 'mac_mini_request', 'back'].includes(vpnSeed)),
     localNetwork: nodeId === embedded && localSeed.includes('visible'),
   })
   if (localSeed.includes('allowed') || localSeed.includes('visible')) {
@@ -662,10 +668,12 @@ export const attachPrivateNetwork = (world, options = {}) => {
     return self.peers.find((p) => p.nodeId === other.nodeId)
   }
   // own-vpn-736 (design, `ownVpn: switch`): two nodes paired over Tailscale before the switch.
-  if (vpnSeed === 'switch' && nodes[vpnHost]) {
+  if (switchSeed && nodes[vpnHost]) {
     registerPair(vpnHost, { nodeId: P.BOB }, { name: 'bob-laptop', address: 'http://100.88.40.40:29695', relation: 'teammate', machine: MACHINE['bob-laptop'], account: BOB, provider: TAILSCALE })
     registerPair(vpnHost, { nodeId: N.LINUX }, { name: 'linux-box', address: 'http://100.88.30.30:29695', relation: 'own', machine: MACHINE['linux-box'], account: OWNER, provider: TAILSCALE })
   }
+  // own-vpn-736 (design, `ownVpn: back`): Sam's PC paired over Your VPN before switching back.
+  if (vpnSeed === 'back' && nodes[vpnHost]) registerPair(vpnHost, { nodeId: P.SAM }, { name: 'Sam’s PC', address: remoteOverVpn ? 'http://10.8.0.5:29695' : 'http://10.77.0.5:29695', relation: 'teammate', provider: OWN_VPN })
   /** Lets due answers of the other owners happen (accept: both register; decline: the request says so). */
   const tickRequests = (nodeId) => {
     for (const request of outstandingOf(nodeId)) {
@@ -855,18 +863,20 @@ export const attachPrivateNetwork = (world, options = {}) => {
     // The VPN the switch uses: the chosen one while connected, else the only connected one; with several, none (the card offers them).
     const uses = vpn.inUse ? vpn : vpn.offers.length === 1 ? vpn.offers[0] : null
     const vpnView = !vpn.present ? null : uses ? { connected: true, address: uses.address, range: uses.range, several: 0 }
-      : { connected: vpn.offers.length > 0, address: null, range: null, several: vpn.offers.length }
+      : { connected: vpn.offers.length > 0, address: null, range: null, several: vpn.offers.length, offers: vpn.offers.map((o) => ({ address: o.address, range: o.range })) }
     return { from, vpn: vpnView, pairedOver }
   }
-  const switchProvider = (nodeId, to) => {
+  const switchProvider = (nodeId, to, address = null) => {
     if (!PROVIDERS.includes(to)) return actionFailed(`${to} is not a network provider.`, 'NOT_A_PROVIDER', 400)
     const all = ensureNode(nodeId)
     if (!all[to].installed) return actionFailed(`${providerNameOf(to)} is not installed on this node.`, 'EXTENSION_NOT_INSTALLED', 404)
     const vpn = vpnOf(nodeId)
     if (to === OWN_VPN && !vpn.offers.length) return actionFailed(VPN_TEXT.noVpn, 'VPN_NOT_CONNECTED', 409)
+    // Solution Designer C9 (DEC-737-11): with several VPNs the switch needs the one to use, or a node far away is stranded.
+    if (to === OWN_VPN && !vpn.inUse && vpn.offers.length > 1 && !vpn.offers.some((o) => o.address === address)) return actionFailed('Choose which VPN to use.', 'VPN_NOT_CHOSEN', 400)
     for (const id of PROVIDERS) if (id !== to && all[id].installed?.enabled) { all[id].installed = { ...all[id].installed, enabled: false }; log(nodeId, id, 'turned off: switched to another network provider') }
     all[to].installed = { ...all[to].installed, enabled: true }
-    if (to === OWN_VPN) { log(nodeId, OWN_VPN, 'turned on: switched from another network provider'); if (!vpn.inUse && vpn.offers.length === 1) chooseVpn(nodeId, vpn.offers[0].address) }
+    if (to === OWN_VPN) { log(nodeId, OWN_VPN, 'turned on: switched from another network provider'); if (!vpn.inUse) chooseVpn(nodeId, address ?? vpn.offers[0].address) }
     visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false }
     return { status: 200, json: { output: ownVpnStatus(nodeId) }, delayMs: 1800 }
   }
@@ -898,7 +908,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (pathname === '/private-network/provider-switch' && verb === 'POST') {
       let input = body
       if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
-      return switchProvider(nodeId, String(input?.to ?? ''))
+      return switchProvider(nodeId, String(input?.to ?? ''), input?.address ?? null)
     }
     if (pathname === '/node-access/access-codes/address') {
       const address = codeAddressOf(nodeId)

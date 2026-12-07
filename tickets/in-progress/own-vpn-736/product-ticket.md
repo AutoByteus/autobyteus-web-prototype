@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `own-vpn-736` (Project Task autobyteus-736, "the WireGuard network provider: Use my own VPN")
 - Requester: Solution Designer, run `solution_designer_b2b085ced16d45479c46350d19ae49a2`
-- Status: `Awaiting User Review` (sent 2026-12-07)
+- Status: `Completed` (approved 2026-12-07 through the Solution Designer's validation, as the founder directed; integration below)
 - Mode: Product Experience UI/UX Design (evolves the accepted Extensions and Manage Nodes baseline)
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/tickets/in-progress/autobyteus-736-own-vpn/product-design-request.md`, `.../investigation-notes.md`
 - Naming: the provider is "Your VPN" (id `private-network-own-vpn`). The brief's "WireGuard" provider is read as "Your VPN".
@@ -23,10 +23,10 @@
 
 - Review URL: `http://127.0.0.1:4736/nodes?nodeTab=manage` (desktop app context). Start: Nodes → Private network card → "Install one in Extensions" → Your VPN → Install, then back to Nodes.
 - Access code made on Alex's Mac mini (paste under Found on your VPN → Alex's Mac mini → Control): `abps_eyJub2RlSWQiOiJzcnZfbTRjTTFuMVZwbjBQbjdXcThNdjVUbjJCYzdIeTRMcDlHczZKIiwiYWRkcmVzcyI6IjEwLjc3LjAuMToyOTY5NSIsInNldHVwQ29kZSI6Iks3UU0tWDJQRC1SOVQxIiwiZXhwaXJlc0F0IjoiMjAyNy0wMS0zMVQwMDowMDowMC4wMDBaIn0`
-- Review captures: `review-captures/` in this folder (interim, not the final `VIS-*`).
-- Starting states (localStorage `autobyteus.prototype.ownVpn`, then reload): (none) = not installed, VPN connected; `used`; `vpn_off`; `no_vpn`; `nothing_found` (in use, nobody visible); `large` (10.8.0.0/16); `no_range` (macOS /32 address, no route: range not known); `two_vpns` (10.77.0.0/24 and 172.20.0.0/16); `vpn_changed` (10.77.0.0/24 chosen, 10.9.0.0/24 connected); `off`; `switch` (Tailscale in use, Your VPN installed off, bob-laptop and linux-box paired over Tailscale); `mac_mini`; `mac_mini_request` (Sam's PC asks to pair). Remote window over Tailscale (Office Mac): add `scenario=nodes_user`, `context=electron_external`, `phonePairing=remote_tailscale`. A Docker node's window: `scenario=nodes_user`, `context=electron_external` (Your VPN is not available there).
+- Final references: `visual-references/VIS-001`–`VIS-054`; specification: `ui-ux-spec.md`.
+- Starting states (localStorage `autobyteus.prototype.ownVpn`, then reload): (none) = not installed, VPN connected; `used`; `vpn_off`; `no_vpn`; `nothing_found` (in use, nobody visible); `large` (10.8.0.0/16); `no_range` (macOS /32 address, no route: range not known); `two_vpns` (10.77.0.0/24 and 172.20.0.0/16); `vpn_changed` (10.77.0.0/24 chosen, 10.9.0.0/24 connected); `off`; `switch` (Tailscale in use, Your VPN installed off, bob-laptop and linux-box paired over Tailscale); `switch_two` (the same with two VPNs); `switch_no_vpn` (the same with no VPN); `back` (Your VPN in use, Tailscale installed off, Sam's PC paired over Your VPN; with `phonePairing=remote_vpn` the Office Mac window reaches its node over the VPN); `mac_mini`; `mac_mini_request` (Sam's PC asks to pair). Remote window over Tailscale (Office Mac): add `scenario=nodes_user`, `context=electron_external`, `phonePairing=remote_tailscale`. A Docker node's window: `scenario=nodes_user`, `context=electron_external` (Your VPN is not available there).
 
-## Decisions Proposed (for approval)
+## Decisions (approved)
 
 - D1 "Use this network" shows the found address and range; pressing it is the confirmation. No second confirm.
 - D2 "Visible on my VPN" is the Private network card's own switch, relabeled for Your VPN.
@@ -40,15 +40,17 @@
 - D10 (SD C3) On a node running in Docker, Your VPN is "Not available on this node", with the reason (new `notAvailableReason: container`).
 - D11 (SD C4, C5) A pair over Your VPN records its provider: "Paired over Your VPN", listed in the switch-back dialog, "Your VPN is not on" while off. A peer whose provider is off shows the not-reachable (hollow) dot.
 - D12 (SD C6) The choice is stored by range. A different VPN connected later is offered again ("The VPN this node used (…) is not connected. A different VPN is connected at …"), never used silently.
-- D13 (SD C7) Several VPNs connected: one line each with its own Use this network; one can be in use. The extension page lists the others under "Also connected". Switching to Your VPN with several connected turns it on and leaves the choice to the card.
+- D13 (SD C7) Several VPNs connected: one line each with its own Use this network; one can be in use. The extension page lists the others under "Also connected". 
+- D14 (SD C9, DEC-737-11) Switching to Your VPN with several VPNs connected asks which one inside the dialog (radio list; confirm disabled until chosen), so a remote node is never left without a network. Switching back from Your VPN shows the remote-window warning when the window reaches the node over the VPN (its range, or its address when the range is unknown); controlled nodes at VPN addresses get no warning (the VPN app keeps this computer on the VPN).
 
 ## Review Log
 
 - 2026-12-07: review URL sent to the founder. Server restarted at his request (pid 29301, port 4736). The main journey was retested on the restarted server, including the review access code: Mac mini moves to Controlled nodes, Sam's PC to Paired nodes, no page errors.
 - 2026-12-07: at the founder's request, the Solution Designer (run `solution_designer_b2b085ced16d45479c46350d19ae49a2`) was asked to test the flow and check it against 736's requirements and investigation. Not yet approved.
-- 2026-12-07: Solution Designer's check: consistent except C1–C7 (C8 needs no design change). All seven reflected (D8–D13). Also fixed: the Your VPN page had no Chinese bridge and no alert style; Your VPN was installable on a Docker node in the simulation. Retested: main journey, review code, switch both ways, Office Mac remote dialog, Docker window, every new state, 390 px, Chinese; no page errors. His browser tool showed an empty page because its tab is hidden and the dev server's ~250 modules load slowly there: the app renders after about 20 s (checked in the same tool).
+- 2026-12-07: Solution Designer's answers: the range-unknown rule (accept private addresses routed through that VPN) keeps the UI as designed; no controlled-node warning when switching back is correct; finding C9 (several VPNs at switch strand a remote node). C9 fixed (D14), switch-back remote warning confirmed (VIS-043). The founder told the Solution Designer that his validation is the approval; the Solution Designer validated the design with C9 fixed. Final check: every journey and state captured in `visual-references/` with no page errors (`VIS-001`–`VIS-054`).
+- 2026-12-07 (earlier): Solution Designer's check: consistent except C1–C7 (C8 needs no design change). All seven reflected (D8–D13). Also fixed: the Your VPN page had no Chinese bridge and no alert style; Your VPN was installable on a Docker node in the simulation. Retested: main journey, review code, switch both ways, Office Mac remote dialog, Docker window, every new state, 390 px, Chinese; no page errors. His browser tool showed an empty page because its tab is hidden and the dev server's ~250 modules load slowly there: the app renders after about 20 s (checked in the same tool).
 
 ## Outcome And Handoff
 
-- Next expected action: the founder's approval or feedback (the Solution Designer has no objection once C1–C7 are reflected).
-- After approval: final `VIS-*` screenshots, `ui-ux-spec.md`, integrate into `personal`, report to the Solution Designer.
+- Next expected action: none for this ticket after integration; the Solution Designer integrates the approved UI into 736's requirements and design.
+- Handoff outcome: approved UI/UX specification and final references sent to the Solution Designer.

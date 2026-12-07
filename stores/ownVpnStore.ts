@@ -25,7 +25,7 @@ export interface FoundOnVpn { nodeId: string; name: string; address: string }
 export interface SwitchPreview {
   from: string | null
   /** `several`: how many VPNs are connected when none is chosen yet (the card offers them after the switch). */
-  vpn: { connected: boolean; address: string | null; range: string | null; several: number } | null
+  vpn: { connected: boolean; address: string | null; range: string | null; several: number; offers?: { address: string; range: string | null }[] } | null
   pairedOver: { nodeId: string; name: string }[]
 }
 
@@ -95,9 +95,9 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
     }
   }
   /** Switches this node's provider in one step on the node; the window may lose a node it reaches over the old network. */
-  async function switchTo(id: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  async function switchTo(id: string, address: string | null = null): Promise<{ ok: true } | { ok: false; message: string }> {
     try {
-      const response = await fetch(providerSwitchUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to: id }) })
+      const response = await fetch(providerSwitchUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to: id, address }) })
       const body = await response.json().catch(() => null) as { output?: OwnVpnStatus; message?: string } | null
       if (!response.ok) return { ok: false, message: body?.message ?? `The node answered HTTP ${response.status}.` }
       if (body?.output) status.value = body.output
