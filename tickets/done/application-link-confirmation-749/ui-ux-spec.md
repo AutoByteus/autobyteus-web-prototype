@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` by the founder ("approved", 2026-12-07, after round 1), on the condition he set: "you will ask the solution designer to check for consistency, if consistent its automatically approve". The approval is final when the Solution Designer answers "consistent".
+- Status: `Approved` by the founder ("approved", 2026-12-07, after round 1), on the condition he set: "you will ask the solution designer to check for consistency, if consistent its automatically approve". The condition is met: the Solution Designer answered "consistent" on `d09248d0` (2026-12-07).
 - Request / ticket: autobyteus-749 part 2, package `application-header-and-links-749`, design ticket `application-link-confirmation-749`
 - Related requirements revision: SR-006 (`requirements-doc.md`, Approved; REQ-006/REQ-007's visible form follows this design)
 - Related IDs: REQ-006, REQ-007, AC-006, DEC-003; under REQ-004's rules. Part 1 (the header, VIS-001…VIS-020) is `tickets/done/application-header-and-links-749/ui-ux-spec.md`; this part numbers its references VIS-021…VIS-030 so that IDs stay unique in the package.
@@ -18,7 +18,7 @@
 - Design ticket branch `design/application-link-confirmation-749`, worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-link-confirmation-749`
 - Accepted design base: `personal@40ba3040` (749 part 1, integrated)
 - UI reference revision: the ticket branch head that carries this file (see `product-ticket.md`)
-- Ticket folder: `tickets/in-progress/application-link-confirmation-749/`
+- Ticket folder: `tickets/done/application-link-confirmation-749/`
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 
 ## Problem And Design Rationale
@@ -219,7 +219,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 
 ## Final Consistency Check
 
-- User confirmation recorded: Yes (founder, conditional on the Solution Designer's consistency check)
+- User confirmation recorded: Yes (founder, conditional on the Solution Designer's consistency check, which passed)
 - Repository, source pin and UI reference revision recorded: Yes
 - Ticket record, folder and artifacts agree: Yes
 - Every in-scope journey specified: Yes

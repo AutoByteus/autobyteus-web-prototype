@@ -3,7 +3,7 @@
 ## Start
 
 ```bash
-cd /Users/normy/autobyteus_org/autobyteus-web-design-worktrees/application-link-confirmation-749   # after integration: /Users/normy/autobyteus_org/autobyteus-web-design (branch personal)
+cd /Users/normy/autobyteus_org/autobyteus-web-design (branch personal)
 corepack pnpm install --ignore-workspace --frozen-lockfile   # first time only
 corepack pnpm dev --port 4759 --host 127.0.0.1
 ```
