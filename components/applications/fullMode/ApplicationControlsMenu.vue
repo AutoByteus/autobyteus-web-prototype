@@ -46,11 +46,16 @@
           <div class="my-1 h-px bg-gray-100" role="separator"></div>
         </template>
 
-        <button type="button" role="menuitem" data-testid="application-controls-full-screen" :class="itemClasses" @click="choose('fullScreen')">
-          <Icon icon="heroicons:arrows-pointing-out" class="h-4 w-4 text-gray-400" aria-hidden="true" />
-          {{ t('applications.fullMode.fullScreen') }}
-        </button>
-        <div class="my-1 h-px bg-gray-100" role="separator"></div>
+        <!-- Consistency check (Solution Designer): the menu offers only what the application's state allows; an item that
+             can't be used is not shown. Running: everything. Starting: Agent activity, Configure │ Stop application.
+             Couldn't start: Agent activity, Configure (the card has Configure and Try again). Stopping: no menu. -->
+        <template v-if="isRunning">
+          <button type="button" role="menuitem" data-testid="application-controls-full-screen" :class="itemClasses" @click="choose('fullScreen')">
+            <Icon icon="heroicons:arrows-pointing-out" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+            {{ t('applications.fullMode.fullScreen') }}
+          </button>
+          <div class="my-1 h-px bg-gray-100" role="separator"></div>
+        </template>
 
         <button
           type="button"
@@ -69,12 +74,13 @@
           <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.configure') }}
         </button>
-        <button type="button" role="menuitem" data-testid="application-controls-reload" :class="itemClasses" @click="choose('reload')">
+        <button v-if="isRunning" type="button" role="menuitem" data-testid="application-controls-reload" :class="itemClasses" @click="choose('reload')">
           <Icon icon="heroicons:arrow-path" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.reloadPage') }}
         </button>
-        <div class="my-1 h-px bg-gray-100" role="separator"></div>
+        <div v-if="canStop" class="my-1 h-px bg-gray-100" role="separator"></div>
         <button
+          v-if="canStop"
           type="button"
           role="menuitem"
           data-testid="application-controls-stop"
@@ -105,6 +111,10 @@ const { t } = useLocalization()
 const runs = useApplicationRunsStore()
 const { run } = useApplicationControls()
 const workingCount = computed(() => runs.workingCountOf(props.application.id))
+const status = computed(() => runs.statusOf(props.application.id))
+const isRunning = computed(() => status.value === 'running')
+/** Stop ends a running application, and also one that is still starting. */
+const canStop = computed(() => status.value === 'running' || status.value === 'starting')
 
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)

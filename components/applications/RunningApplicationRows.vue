@@ -48,8 +48,8 @@
           <span class="sr-only">{{ statusWords(row) }}</span>
         </button>
 
-        <!-- The application on screen: its controls (what the bar above it had). -->
-        <div v-if="row.shown && row.application" class="flex shrink-0 items-center pr-1.5">
+        <!-- The application on screen: its controls (what the bar above it had). None while it stops: nothing can be done. -->
+        <div v-if="row.shown && row.application && row.status !== 'stopping'" class="flex shrink-0 items-center pr-1.5">
           <ApplicationControlsMenu :application="row.application" variant="row" />
         </div>
       </div>

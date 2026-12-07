@@ -107,19 +107,21 @@
 - **UXJ-001: enter and use.**
   1. On the application page, **Enter**. The row "◌ Signal Desk ⋯" appears under Applications at once, bold, with the small spinner; the main area shows "Starting Signal Desk…" (VIS-004).
   2. Running: the application's page fills the main area; its own header is the only header. The row's dot is green, and pulses while the application's agents work (VIS-001).
-  3. ⋯ opens the menu below it (VIS-002; without working agents VIS-003). The first item gets focus.
-  4. If the start fails, the row's dot is red and the main area shows the 732 couldn't-start card; ⋯ still works (VIS-005).
+  3. ⋯ opens the menu below it (VIS-002; without working agents VIS-003). The first item gets focus. While starting, ⋯ offers Agent activity, Configure │ Stop application (VIS-018).
+  4. If the start fails, the row's dot is red and the main area shows the couldn't-start card: "{{name}} couldn't start", "Nothing was changed. Check its setup, then try again.", Details, and the buttons **Configure** (opens the Configure side panel) and **Try again**. ⋯ offers Agent activity and Configure (VIS-005, VIS-019).
   5. Leaving by any navigation keeps the application running (732): its row stays, normal weight, no ⋯; another running application's row is shown the same way (VIS-006).
 - **UXJ-002: Full screen.**
-  1. ⋯ → **Full screen**. The window goes to the screen's full screen (the browser shows its own "Press Esc to exit full screen" note); the navigation hides; the application's page has the whole screen with nothing over it (VIS-013). Focus moves into the application's page.
-  2. **Esc** (the screen's own way out; works with focus inside the application's page) returns the application beside the navigation; focus returns to the row's ⋯ (or the strip tile when collapsed).
+  1. ⋯ → **Full screen** (offered only while running). The window goes to the screen's full screen; the navigation hides; the application's page has the whole screen (VIS-013). Focus moves into the application's page.
+     - **Browser:** the browser shows its own "Press Esc to exit full screen" note; AutoByteus adds nothing.
+     - **Desktop app:** the window shows no note of its own, so AutoByteus shows the same note, "Press [Esc] to exit full screen", as a dark pill centred 24 px below the screen's top, for 3 s, then it fades (VIS-020). It takes no clicks (pointer passes through to the application) and is the only AutoByteus element ever drawn in Full screen; it is a brief notice, accepted under rule 2 because it is the way out. It shows again each time Full screen starts.
+  2. **Esc** (the screen's own way out; works with focus inside the application's page) returns the application beside the navigation; focus returns to the row's ⋯ (or the strip tile when collapsed). Esc always leaves Full screen, also when the application uses Esc itself (closing its own dialog, say): the screen takes that press and the application does not receive it. Accepted: Full screen is optional, and outside it the application gets every Esc.
   3. If the screen refuses full screen, nothing changes (the application stays beside the navigation).
   4. Leaving the application any other way (browser Back, Stop) ends the screen's full screen too. Full screen is per visit (732).
 - **UXJ-003: collapsed or narrow.**
   1. Panel collapsed (desktop) or narrow window: the strip shows the application's tile under Applications (VIS-011, VIS-014).
   2. The tile opens the menu to its right, headed by the application's name (VIS-012, VIS-015).
   3. Narrow: the Applications icon opens the drawer; the application's row there has ⋯ as on desktop (VIS-016). Choosing any menu item closes the drawer so its result is in view.
-- **UXJ-004: actions.** Agent activity and Configure open the 732 side panels over the application area (VIS-007, VIS-008). Reload page reloads only the page. Stop application asks once with the count, then "Stopping…" with the row's spinner (VIS-009, VIS-010); afterwards the row goes and, if the user was in the application, they land on the screen used before entering (732).
+- **UXJ-004: actions.** Agent activity and Configure open the 732 side panels over the application area (VIS-007, VIS-008). Reload page reloads only the page. Stop application asks once with the count, then "Stopping…" with the row's spinner; while stopping, the row has no ⋯ and the strip has no tile (nothing can be done) (VIS-009, VIS-010); afterwards the row goes and, if the user was in the application, they land on the screen used before entering (732).
 
 ## Screen And Surface Specification
 
@@ -150,12 +152,27 @@
 | --- | --- | --- |
 | Entered / running, agents working | Row: pulsing green dot, bold name, ⋯. Menu: "Agent activity   2 working" | VIS-001, VIS-002 |
 | Entered / running, no agents working | Still green dot; menu without a count | VIS-003 |
-| Entered / starting | Row spinner, ⋯; main "Starting Signal Desk…" | VIS-004 |
-| Entered / couldn't start | Red row dot, ⋯; the 732 card | VIS-005 |
+| Entered / starting | Row spinner, ⋯; main "Starting Signal Desk…" | VIS-004, VIS-018 |
+| Entered / couldn't start | Red row dot, ⋯; the card with "Nothing was changed. Check its setup, then try again." and Configure + Try again. The red row exists only in the window that pressed Enter, and only while that window shows the application: a failed application is not running, so other windows show no row for it, and leaving it removes the row | VIS-005, VIS-019 |
 | Several running | Shown row bold with ⋯; others normal weight, no controls | VIS-006 |
-| Stop confirmation / stopping | 732 dialog; row spinner while stopping | VIS-009, VIS-010 |
+| Stop confirmation / stopping | 732 dialog; row spinner while stopping; no ⋯ and no strip tile while stopping | VIS-009, VIS-010 |
 | Collapsed / narrow | Strip tile under Applications; menu with the name header | VIS-011, 012, 014, 015 |
-| Full screen | Nothing of AutoByteus | VIS-013 |
+| Full screen (browser) | Nothing of AutoByteus; the browser's own Esc note | VIS-013 |
+| Full screen (desktop app) | The AutoByteus Esc note for 3 s, then nothing of AutoByteus | VIS-020 |
+| Full screen, application uses Esc | Esc leaves Full screen; the application does not receive that press (accepted) | — |
+
+### Menu Items By State
+
+An item that can't be used in a state is not shown (not shown disabled). Row menu and strip menu offer the same items.
+
+| State | Full screen | Agent activity | Configure | Reload page | Stop application | Visual ID |
+| --- | --- | --- | --- | --- | --- | --- |
+| Running (agents working / not) | ✓ | ✓ (+ "N working" while agents work) | ✓ | ✓ | ✓ | VIS-002, VIS-003 |
+| Starting | — | ✓ | ✓ | — | ✓ (stops the start) | VIS-018 |
+| Couldn't start | — | ✓ | ✓ | — | — (nothing runs; the card has Try again) | VIS-019 |
+| Stopping | no menu: no ⋯ on the row, no strip tile | | | | | VIS-010 |
+
+Dividers follow the items shown: after Full screen when it is shown, before Stop application when it is shown.
 
 ## Content, Labels, Validation, And Feedback
 
@@ -164,6 +181,8 @@
   - "{{count}} working" / "{{count}} 个工作中" (menu, beside Agent activity)
   - "Couldn't start" / "无法启动" (screen-reader status of the row)
   - "{{name}}: controls" / "{{name}}：控制" (strip tile tooltip and label)
+  - "Press [Esc] to exit full screen" / "按 [Esc] 退出全屏" (desktop app's Full screen note; "Esc" as a key cap)
+- Changed: the couldn't-start text "Nothing was changed. Try again, or go back to AutoByteus." / "没有任何更改。请重试，或返回 AutoByteus。" becomes "Nothing was changed. Check its setup, then try again." / "没有任何更改。请检查其设置，然后重试。" (the user is already beside the navigation; the card's Configure button reuses "Configure" / "配置").
 - Reused for the ⋯ button's tooltip and label and the menu's label: "AutoByteus controls for {{name}}" / "{{name}} 的 AutoByteus 控制".
 - Removed: "Back to AutoByteus", "Exit full screen", "More", "More for {{name}}" (no control uses them).
 - No validation is involved.
@@ -176,7 +195,7 @@
 | Desktop, panel collapsed | Strip (50 px) with the tile under Applications | Tile menu to the right |
 | Narrow (390 px) | The 732 strip with the tile; the drawer row has ⋯ | Choosing an item closes the drawer |
 | Full screen, any width | The screen's full screen, the application alone | Esc returns |
-| Desktop app | Same | **Engineering:** Full screen must be the window's full screen and Esc must leave it (the browser does both by itself) |
+| Desktop app | Same; in Full screen the Esc note for 3 s (VIS-020) | **Engineering:** Full screen must be the window's full screen and Esc must leave it (the browser does both by itself) |
 | Phone | N/A (no Applications) | — |
 
 ## Accessibility And Keyboard Behavior
@@ -185,14 +204,15 @@
 - The strip tile: the same, with the label "{{name}}: controls".
 - The menu: `role="menu"`, labelled like its button; the first item gets focus on open; ↑/↓ move; Esc closes and returns focus to the button; Tab closes; a click outside or the window losing focus closes it.
 - The running row: `aria-current="page"` while shown; a screen-reader status in the row: "Running", "Running · 2 agents working", "Starting…", "Stopping…", "Couldn't start" (the pulse and dot colours are not the only carriers).
-- Full screen: focus moves into the application's page; Esc (the screen's) leaves; focus returns to the ⋯ (or the tile).
+- Full screen: focus moves into the application's page; Esc (the screen's) leaves; focus returns to the ⋯ (or the tile). The desktop app's Esc note is `role="status"`, so it is announced; it never takes focus or clicks.
+- The couldn't-start card's Configure is a normal button before Try again in tab order.
 - Contrast: unchanged tokens (`gray-500` icon on white, `emerald-700` count, `red-600` Stop).
 
 ## Motion And Transitions
 
 - The row dot pulses (`animate-pulse`) while agents work; still with reduced motion. Final references are captured with reduced motion, so the dot looks still in VIS-001/002 even though agents work.
 - Row spinners spin; still with reduced motion.
-- Full screen uses the screen's own transition; no AutoByteus animation.
+- Full screen uses the screen's own transition. The desktop Esc note fades in (200 ms) and out (300 ms) after 3 s; no fade with reduced motion.
 
 ## Data, Contract, And Mock Boundaries
 
@@ -200,6 +220,8 @@
 | --- | --- | --- |
 | Working count | Synthetic runs (live at +4 s and +9 s) | From the application's runs (732) |
 | Full screen | `document.documentElement.requestFullscreen()`; `fullscreenchange` returns | Browser: the same. **Desktop app: unproven** (the window's full screen and Esc must be wired) |
+| Desktop app detection (Esc note) | `window.electronAPI` present (context `electron_internal`) | The desktop app's own signal |
+| Running status per window | The couldn't-start row comes from the window's shown application, not from the running list | A failed start is not a running application (732) |
 | Running status, kept pages, Stop | 732 reference simulation | 732 |
 
 ## Final Visual Reference Inventory
@@ -212,12 +234,12 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 | VIS-002 | Row menu, agents working | 1440×900 | `visual-references/VIS-002-row-menu-agents-working-1440x900.png` | Order, dividers, "2 working" beside Agent activity, red Stop; menu over the navigation |
 | VIS-003 | Row menu, no agents working | 1440×900 | `visual-references/VIS-003-row-menu-no-agents-working-1440x900.png` | No count |
 | VIS-004 | Starting | 1440×900 | `visual-references/VIS-004-starting-1440x900.png` | Row spinner and ⋯ from Enter on |
-| VIS-005 | Couldn't start | 1440×900 | `visual-references/VIS-005-could-not-start-1440x900.png` | Red row dot; ⋯ |
+| VIS-005 | Couldn't start | 1440×900 | `visual-references/VIS-005-could-not-start-1440x900.png` | Red row dot; ⋯; card copy and Configure + Try again |
 | VIS-006 | Several running | 1440×900 | `visual-references/VIS-006-several-running-1440x900.png` | Only the shown row has ⋯ and bold |
 | VIS-007 | Agent activity panel | 1440×900 | `visual-references/VIS-007-agent-activity-panel-1440x900.png` | 732 panel; the navigation and row stay clear |
 | VIS-008 | Configure panel | 1440×900 | `visual-references/VIS-008-configure-panel-1440x900.png` | 732 panel |
 | VIS-009 | Stop confirmation | 1440×900 | `visual-references/VIS-009-stop-confirmation-1440x900.png` | 732 dialog from the row menu |
-| VIS-010 | Stopping | 1440×900 | `visual-references/VIS-010-stopping-1440x900.png` | "Stopping…"; row spinner |
+| VIS-010 | Stopping | 1440×900 | `visual-references/VIS-010-stopping-1440x900.png` | "Stopping…"; row spinner; no ⋯ |
 | VIS-011 | Collapsed strip | 1440×900 | `visual-references/VIS-011-collapsed-strip-tile-1440x900.png` | Tile under Applications; no badge; Applications dot kept |
 | VIS-012 | Collapsed strip menu | 1440×900 | `visual-references/VIS-012-collapsed-strip-menu-1440x900.png` | Name header; same items |
 | VIS-013 | Full screen | 1440×900 | `visual-references/VIS-013-full-screen-1440x900.png` | The application alone; nothing of AutoByteus, also with the pointer at the top edge |
@@ -225,6 +247,9 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 | VIS-015 | Narrow strip menu | 390×844 | `visual-references/VIS-015-narrow-strip-menu-390x844.png` | Menu fits; name header |
 | VIS-016 | Narrow drawer | 390×844 | `visual-references/VIS-016-narrow-drawer-row-390x844.png` | The shown row with ⋯ |
 | VIS-017 | zh-CN row menu | 1440×900 | `visual-references/VIS-017-zh-row-menu-1440x900.png` | 全屏 │ 智能体活动 · 2 个工作中 · 配置 · 重新加载页面 │ 停止应用 |
+| VIS-018 | Starting, menu open | 1440×900 | `visual-references/VIS-018-starting-menu-1440x900.png` | Agent activity · Configure │ Stop application |
+| VIS-019 | Couldn't start, menu open | 1440×900 | `visual-references/VIS-019-could-not-start-menu-1440x900.png` | Agent activity · Configure only |
+| VIS-020 | Desktop app, Full screen just entered | 1440×900 | `visual-references/VIS-020-desktop-full-screen-esc-note-1440x900.png` | "Press Esc to exit full screen" pill, top centre, gone after 3 s |
 
 ## Linked UI Reference Evidence
 
@@ -234,7 +259,7 @@ All captured 2026-12-07 after the founder's approval, with reduced motion, from 
 
 ## Implementation Fidelity Boundary
 
-- **Must preserve:** no AutoByteus row or element over an entered application, beside the navigation or in Full screen; the controls in the shown application's row (one ⋯) and its strip tile; the menu items, order, dividers and the count beside Agent activity; the dot states (still, pulsing, spinner, red); the row from Enter on; Full screen as the screen's full screen left by Esc, with focus back on ⋯; the drawer closing on an action; the labels in en and zh-CN.
+- **Must preserve:** no AutoByteus row or element over an entered application, beside the navigation or in Full screen; the controls in the shown application's row (one ⋯) and its strip tile; the menu items, order, dividers and the count beside Agent activity; the items each state offers (Menu Items By State); the couldn't-start card's copy and Configure + Try again; the desktop app's 3 s Esc note; the dot states (still, pulsing, spinner, red); the row from Enter on; Full screen as the screen's full screen left by Esc, with focus back on ⋯; the drawer closing on an action; the labels in en and zh-CN.
 - **Not prescriptive:** how the reference stores state or positions the menu (`fixed` in the body).
 - **May vary:** fixture content (see the inventory note).
 

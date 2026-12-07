@@ -34,7 +34,7 @@
 - Change log: `design-change-log.md`
 - Interim review screenshots (not normative): `review/`
 - UI/UX specification: `ui-ux-spec.md`; runbook: `ui-reference-runbook.md`
-- Final visual references: `visual-references/` (VIS-001…VIS-017, captured 2026-12-07 after approval, reduced motion)
+- Final visual references: `visual-references/` (VIS-001…VIS-020, captured 2026-12-07 after approval, reduced motion; VIS-005 and VIS-010 retaken and VIS-018…020 added for the consistency check)
 
 ## Outcome And Handoff
 
@@ -49,4 +49,6 @@
 - Founder on round 5: "do we really need this 1 working or two working things" then "maybe, because user want to sometimes see it". Round 6 (DC-749-11): no count text in the navigation; the row's dot pulses while agents work; the count is in the ⋯ menu beside Agent activity, and on the card, page and Stop question. Checked: row (two running apps), row menu at 1440, strip menu at 390.
 - Founder approval (2026-12-07, after round 6): "anyways. lets keep it, send to solution designer to validate to check the consisttencies if all good then its approve automatically".
 - Final check (2026-12-07) through `/applications`: enter (starting row), running with and without working agents, row menu, couldn't start, two running applications, Agent activity and Configure from the menu, Stop confirmation and stopping, collapsed strip tile and menu, Full screen from the row menu and from the strip menu (screen full screen; leaving returns focus to ⋯ / the tile), 390 px strip, strip menu and drawer row (an action closes the drawer), zh-CN menu. No page errors. Two captures (VIS-007, VIS-008) were retaken because a pointer-hover highlight showed on an unrelated navigation row. One unused label (`fullScreenFor`) removed.
-- Next: the Solution Designer's consistency check; on pass, integrate into `personal`, close the ticket and report.
+- Solution Designer's consistency check (2026-12-07): "not yet consistent", four fixes: the desktop user's view on entering Full screen; the menu items per state; the couldn't-start copy "go back to AutoByteus"; two State Behavior clarifications (where the red row appears; Esc inside an application that uses Esc).
+- Fixes (DC-749-12): desktop-only 3 s Esc note; per-state menu items (spec "Menu Items By State"); couldn't-start card copy plus Configure; both clarifications recorded. Checked through `/applications`: starting menu, couldn't-start menu and card (Configure opens the side panel), stopping (no ⋯, no strip tile), Full screen in the desktop context (`electron_internal`): note shown, gone after 3 s (checked at 3.9 s), not shown in the browser context. The founder's approval stands; these are consistency corrections within it.
+- Next: the Solution Designer's answer; on "consistent", integrate into `personal`, close the ticket and report.

@@ -54,15 +54,46 @@
             <summary class="cursor-pointer text-center text-slate-500 hover:text-slate-700">{{ t('applications.fullMode.failedDetails') }}</summary>
             <p class="mt-2 break-words rounded-md bg-slate-50 px-3 py-2 font-mono">{{ frontRun?.failure }}</p>
           </details>
-          <button
-            type="button"
-            class="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-            @click="frontId && runs.retry(frontId)"
-          >
-            {{ t('applications.fullMode.tryAgain') }}
-          </button>
+          <!-- application-header-and-links-749 (consistency check): the user is already beside the navigation, so the card
+               points to the likely fix instead of "go back to AutoByteus": Configure (the side panel) next to Try again. -->
+          <div class="mt-5 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              data-testid="application-full-mode-failed-configure"
+              class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              @click="runs.sidePanel = 'configure'"
+            >
+              {{ t('applications.fullMode.configure') }}
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              @click="frontId && runs.retry(frontId)"
+            >
+              {{ t('applications.fullMode.tryAgain') }}
+            </button>
+          </div>
         </div>
       </div>
+
+      <!-- application-header-and-links-749 (consistency check): in the desktop app the window shows no "Press Esc to exit
+           full screen" note of its own (a browser does), so AutoByteus shows the same short note for 3 s on entering Full
+           screen, then it fades. It never takes clicks (pointer-events: none). Not shown in a browser. -->
+      <Transition
+        enter-active-class="transition-opacity duration-200 motion-reduce:transition-none"
+        leave-active-class="transition-opacity duration-300 motion-reduce:transition-none"
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="escNoteShown"
+          data-testid="application-full-screen-esc-note"
+          role="status"
+          class="pointer-events-none absolute left-1/2 top-6 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-gray-900/85 px-4 py-2 text-sm text-white shadow-lg"
+        >
+          {{ t('applications.fullMode.escNoteBefore') }}<kbd class="mx-1.5 rounded border border-white/40 px-1.5 py-px font-sans text-xs font-medium">Esc</kbd>{{ t('applications.fullMode.escNoteAfter') }}
+        </div>
+      </Transition>
 
       <!-- Side panel over the page on the right: Configure (DEC-012, the same sections as the application page) or
            Agent activity (DEC-013, the runs the application started). -->
@@ -181,6 +212,14 @@ watch(() => Boolean(frontId.value) && runs.fullScreen, (immersive) => {
 // application any other way (browser Back, Stop) also ends the screen's full screen.
 watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
   if (!on && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+})
+const isDesktopApp = typeof window !== 'undefined' && Boolean((window as any).electronAPI)
+const escNoteShown = ref(false)
+let escNoteTimer: number | undefined
+watch(() => Boolean(frontId.value) && runs.fullScreen, (on) => {
+  window.clearTimeout(escNoteTimer)
+  escNoteShown.value = on && isDesktopApp
+  if (escNoteShown.value) escNoteTimer = window.setTimeout(() => { escNoteShown.value = false }, 3000)
 })
 const onFullscreenChange = (): void => {
   if (document.fullscreenElement || !runs.fullScreen) return

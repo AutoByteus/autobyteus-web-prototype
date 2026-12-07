@@ -55,7 +55,7 @@
            opens AutoByteus's controls for it (the menu also names it), because
            there is no bar above the application any more. -->
       <ApplicationControlsMenu
-        v-if="item.key === 'applications' && shownApplication"
+        v-if="item.key === 'applications' && shownApplication && !shownStopping"
         :application="shownApplication"
         variant="strip"
         @open-change="stripMenuOpen = $event"
@@ -156,6 +156,8 @@ const runningNames = computed(() => applicationRuns.runningIds
 // application-header-and-links-749: the application on screen, for its tile and controls under Applications.
 const shownApplication = computed(() => (applicationRuns.frontId ? applicationRuns.applicationOf(applicationRuns.frontId) : null));
 const stripMenuOpen = ref(false);
+// While the application stops, its tile goes (nothing can be done; the Stop dialog shows "Stopping…").
+const shownStopping = computed(() => Boolean(applicationRuns.frontId) && applicationRuns.statusOf(applicationRuns.frontId!) === 'stopping');
 const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
 const {
   primaryNavItems,
