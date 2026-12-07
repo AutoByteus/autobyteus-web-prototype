@@ -18,13 +18,9 @@
         v-bind="triggerAria"
         @click.stop="toggle"
       >
-        <!-- Round 4 (founder): the controls icon of autobyteus-732's host-controls button, so the one control reads as
-             "this application's controls" (the ⋯ was faint and generic). -->
-        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-          <path d="M4 7h4" /><path d="M14 7h6" /><circle cx="11" cy="7" r="2" />
-          <path d="M4 12h9" /><path d="M19 12h1" /><circle cx="16" cy="12" r="2" />
-          <path d="M4 17h2" /><path d="M12 17h8" /><circle cx="9" cy="17" r="2" />
-        </svg>
+        <!-- Round 5 (founder): ⋯, the quiet row-action icon of the navigation; the row stays calm and Configure keeps
+             its sliders inside the menu. -->
+        <Icon icon="heroicons:ellipsis-horizontal" class="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
     </slot>
 
@@ -73,7 +69,7 @@
           {{ t('applications.agentActivity.title') }}
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-configure" :class="itemClasses" @click="choose('configure')">
-          <Icon icon="heroicons:cog-6-tooth" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.configure') }}
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-reload" :class="itemClasses" @click="choose('reload')">

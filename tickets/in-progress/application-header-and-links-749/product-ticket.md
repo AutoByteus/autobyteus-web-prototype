@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `application-header-and-links-749` (package `application-header-and-links-749`, autobyteus-749, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: One header for an entered application: AutoByteus's controls beside the navigation and at the top edge in Full screen
-- Status: `Awaiting User Review` (round 4, 2026-12-07)
+- Status: `Awaiting User Review` (round 5, 2026-12-07)
 - Requested by: Solution Designer run `solution_designer_eab38551f6ef4b548aa875a6e1f2d958`, for the founder ("we could try, but send to product team to work on ui first"), 2026-12-07
 - Related requirements revision: SR-001 (`requirements-doc.md`, Ready for Approval); DEC-001 waits for this design
 - Related IDs: REQ-001, REQ-002, AC-001, AC-002, BEH-001, SCN-001, DEC-001. REQ-003…REQ-005 (links) need no visible element and are out of this design.
@@ -44,3 +44,4 @@
 - Round 3 (DC-749-08): Full screen has no AutoByteus control; the top-edge strip is removed (it repeated what the normal view has). Esc leaves Full screen. Checked: Full screen requests the screen's full screen; with the pointer at the top nothing appears; leaving returns beside the navigation with focus on the row's Full screen button. Production note for engineering: in the desktop app, Esc must leave the window's full screen too (the browser does it by itself).
 - Founder on round 3 (2026-12-07): agrees with the flow (Esc leaves Full screen; Configure is in the menu); asks to put Full screen into the menu, keep only the menu, and use the earlier control icon.
 - Round 4 (DC-749-09): done; compared ⋯ and the sliders icon in the row at 2× (the sliders read as the application's controls and are easier to see); Configure's icon changed to the cog so the trigger and an item don't share an icon. Checked: row, menu, Full screen from the menu (screen full screen; leaving returns focus to the controls button).
+- Founder on round 4: "do you think three dots is better for the icon? why do i feel three dots look cleaner there". Agreed (the sliders are a stand-alone button's icon; in a list row ⋯ is the quiet row-action mark and keeps the navigation calm). Round 5 (DC-749-10): ⋯ again; Configure keeps the sliders. Checked: row and menu at 1440.
