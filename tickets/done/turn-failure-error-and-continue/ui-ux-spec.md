@@ -19,7 +19,7 @@
 - Pinned source commit or revision: the baseline's whole-frontend pin is `d74f75a51ab7dc47d42a13f33e0f943c3a230ad7`, with the scoped refreshes recorded in `ui-baseline-report.md` (the phone's run screen reflects `e4f4b3e1765669cf2c411652770199234ff6c214`). The current source is `origin/personal@0d5ff8db689e60ccb7a866249f15f9736a5fa954`; the known difference is stated under Implementation Fidelity Boundary.
 - Design repository/root: `/home/autobyteus/workspace/autobyteus-web-prototype`; ticket branch `design/turn-failure-error-and-continue`; worktree `/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue`.
 - Accepted design base: `28f8921521153798bd573fd98828854edb3ebfde` (`origin/personal`). UI reference revision: the ticket branch head at the final check, `ddc3b229` plus the commit that adds this specification; the integrated revision is recorded in `product-ticket.md`.
-- Ticket folder: `tickets/in-progress/turn-failure-error-and-continue/` (moves to `tickets/done/` at integration).
+- Ticket folder: `tickets/done/turn-failure-error-and-continue/` .
 - Baseline report path: `ui-baseline-report.md` (repository root). No baseline ticket was run for this design (a scoped refresh was started and withdrawn by the user as too slow; the drift it found is recorded below and in `product-ticket.md`).
 
 ## Problem And Design Rationale
@@ -233,7 +233,7 @@ Other platform notices are already their own rows and do not change.
 
 ## Final Visual Reference Inventory
 
-Captured after the user's confirmation, from the runnable reference at its normal entry points (desktop 1440×900, phone 390×844 at device scale 2). Together with this specification they define the approved appearance of the **changed area**. Store: `tickets/in-progress/turn-failure-error-and-continue/visual-references/` (moves with the ticket).
+Captured after the user's confirmation, from the runnable reference at its normal entry points (desktop 1440×900, phone 390×844 at device scale 2). Together with this specification they define the approved appearance of the **changed area**. Store: `tickets/done/turn-failure-error-and-continue/visual-references/` .
 
 | Visual ID | Journey / Surface / State | Viewport | Image Path | Requirements-Defining Visible Details | Explicitly Illustrative Fixture Content Or Permitted Variation |
 | --- | --- | --- | --- | --- | --- |

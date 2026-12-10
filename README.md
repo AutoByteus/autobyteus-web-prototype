@@ -66,8 +66,8 @@ The promoted default product entries are:
 
 - Failed-turn card, Continue and Switch model (`turn-failure-error-and-continue`, autobyteus-83): <http://127.0.0.1:3210/workspace> → Research Assistant →
   the four failed runs (red dot, status Error); the phone <http://127.0.0.1:3210/mobile> (the runs under "Release Team" and the Research Assistant runs;
-  a failed Team member). No scenario is needed; the refusal seeds are in the runbook. Spec: `tickets/in-progress/turn-failure-error-and-continue/ui-ux-spec.md`
-  (moves to `tickets/done/` at integration).
+  a failed Team member). No scenario is needed; the refusal seeds are in the runbook. Spec: `tickets/done/turn-failure-error-and-continue/ui-ux-spec.md`
+  .
 
 - Model Routing (`delegated-runtime-model-routing`, autobyteus-32): <http://127.0.0.1:3210/settings?section=model-routing> (tabs Configuration, Decisions, Overview, Runtimes; the router's run `/chat?id=run-model-router`);
   starting states in the runbook. Spec: `tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`.

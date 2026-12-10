@@ -15,7 +15,7 @@
   5. Whether anything belongs in the Activity / event area as well as the chat.
 - In scope: the five questions above, on the desktop app and the phone's `/mobile`, in English (the product's default); the narrow viewport where layout changes.
 - Non-goals (from the brief): automatic resend or automatic continue (DEC-001); Model Routing's automatic switch (REQ-008); a peer node's run and an application-owned run (DEC-014, FU-002); an input that failed before it was sent (DEC-011); native shell changes (DEC-007); the user's Job Application Team run and node 8001's data are never touched.
-- Source documents (read only, not copied here): `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/` → `product-design-request.md`, `requirements-doc.md`, `design-spec.md`, `investigation-notes.md`, `probes/`. The user's phone screenshot: `/home/autobyteus/data/projects/project_f34a9537-07d7-449a-b78f-16368f1aa619/tasks/project_task_bc42a83d-0bb8-4c6f-983e-6f3d589b3de0/context/ctx_d3e05372c848__13.jpg` (today's phone run screen: grey dot, "Stopped · in job application team", the user's request as the last row, no error).
+- Source documents (read only, not copied here): `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/done/turn-failure-error-and-continue/` → `product-design-request.md`, `requirements-doc.md`, `design-spec.md`, `investigation-notes.md`, `probes/`. The user's phone screenshot: `/home/autobyteus/data/projects/project_f34a9537-07d7-449a-b78f-16368f1aa619/tasks/project_task_bc42a83d-0bb8-4c6f-983e-6f3d589b3de0/context/ctx_d3e05372c848__13.jpg` (today's phone run screen: grey dot, "Stopped · in job application team", the user's request as the last row, no error).
 
 ## Design & Repository Context
 
@@ -32,7 +32,7 @@
 - Integration target and result: `personal`, pending
 - Runtime isolation record (port / process / temporary state): dev server `corepack pnpm dev --port 4830` started from this worktree (log `/tmp/tfec-dev-4830.log`); state is in memory, a reload resets it. Disposable browser helper (not part of the repository, not committed): `/tmp/tfec/cdp.mjs`, which drives the Chrome that already runs on `127.0.0.1:9222` over CDP, opens its own tab, and closes it again; it never touches another tab. The browser tool's `open_tab` did not complete on 2026-12-10 (see the note below).
 - Cleanup result or blocker: pending (stop port 4830 and remove the worktree and branch after integration)
-- Ticket folder: `tickets/in-progress/turn-failure-error-and-continue/`
+- Ticket folder: `tickets/done/turn-failure-error-and-continue/`
 
 ## Known source drift: the gap this design is made on (verified 2026-12-10; the user decided to proceed)
 
@@ -73,9 +73,9 @@ Finding for the Solution Designer (not a user decision): the continue notice quo
 
 ## Delivery
 
-- UI/UX specification: `tickets/in-progress/turn-failure-error-and-continue/ui-ux-spec.md` (status `Ready for User Review`; becomes `Approved` when the Solution Designer's check passes)
+- UI/UX specification: `tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (status `Ready for User Review`; becomes `Approved` when the Solution Designer's check passes)
 - Runnable UI reference entry point: desktop `/workspace` → Research Assistant → the four failed runs; phone `/mobile` (the failed runs and the Release Team). `corepack pnpm dev --port 4830`; the runbook section `turn-failure-error-and-continue` in `ui-reference-runbook.md`; README entry.
-- Visual-reference directory: `tickets/in-progress/turn-failure-error-and-continue/visual-references/` (VIS-001..VIS-022 and VIS-021a: 15 desktop at 1440×900, 8 phone at 390×844, captured after the user's confirmation)
+- Visual-reference directory: `tickets/done/turn-failure-error-and-continue/visual-references/` (VIS-001..VIS-022 and VIS-021a: 15 desktop at 1440×900, 8 phone at 390×844, captured after the user's confirmation)
 - Supporting artifact paths: `ui-baseline-report.md` (unchanged; the known drift is in the spec's Implementation Fidelity Boundary), the Solution Designer's `design-spec.md` sections "continue-notice.ts" and "What the chat shows after Continue"
 - Checked in the browser (journeys and viewports): UXJ-001..008 clicked through on desktop 1440×900 and phone 390×844 (Continue, Switch model and continue, the model menu and the phone's bottom sheet, the empty picker, the refusals, two failures, the Settings badge, the phone list and a failed Team member), the header status sampled over time (Error, Starting, Running, Idle, no Offline), no page error on any path. Not checked on screen: the Chinese texts; a desktop Team member (not built).
 - User-confirmation reference: the user, 2026-12-10, and the Solution Designer's check (CC-1) that completes it: "Now I am satisfied to ask a solution designer to verify to check the consistency. If everything works, if a solution designer thinks it's consistent and logically, then it's automatically approved."
