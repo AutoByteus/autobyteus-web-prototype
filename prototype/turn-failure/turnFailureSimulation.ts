@@ -18,7 +18,7 @@ import { useAgentRunStore } from '~/stores/agentRunStore'
 import { useActiveContextStore } from '~/stores/activeContextStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
 import {
-  FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, changed, continueNoticeText, continuedReply, failureEntryOf,
+  FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, changed, continueNoticeText, continuedReply,
   failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
 
@@ -87,19 +87,8 @@ const runTurn = async (runId: string, reply: string, restoring: boolean) => {
   show(AgentStatus.Idle)
 }
 
-/** The request of the failed turn: the last user message before the failure. */
-const requestOf = (runId: string, turnId: string): string => {
-  const entries = transcriptOf(runId)
-  const failureAt = entries.findIndex((entry) => entry.kind === 'failure' && entry.turnId === turnId)
-  for (let i = failureAt - 1; i >= 0; i -= 1) { const entry = entries[i]!; if (entry.kind === 'message' && entry.role === 'user') return entry.content }
-  return runOf(runId)?.summary ?? ''
-}
-
-/** The continue notice the server stores (continue-notice.ts): the error, the check sentence, the failed turn's request. */
-const continueNotice = (runId: string, turnId: string, ts: number): Entry => ({
-  kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts,
-  content: continueNoticeText(failureEntryOf(runId, turnId)?.message ?? '', requestOf(runId, turnId) || null),
-})
+/** The continue notice the server stores (continue-notice.ts): one sentence. */
+const continueNotice = (ts: number): Entry => ({ kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts, content: continueNoticeText() })
 
 export const continueFailedTurn = async (runId: string, turnId: string, switchTo?: Launch | null): Promise<void> => {
   if (failureState.pending[turnId]) return
@@ -113,7 +102,7 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
   if (seed === 'already_continued') {
     // Another screen won: exactly one continue turn exists; this click changes nothing and the card says so.
     failureState.closed[runId] = [...(failureState.closed[runId] ?? []), turnId]
-    addEntries(runId, [continueNotice(runId, turnId, now())])
+    addEntries(runId, [continueNotice(now())])
     refuse(seed)
     refresh()
     void runTurn(runId, continuedReply(runId), false)
@@ -130,7 +119,7 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
     rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(launchOf(runId), switchTo) })
     failureState.launch[runId] = switchTo
   }
-  rows.push(continueNotice(runId, turnId, now() + 0.01))
+  rows.push(continueNotice(now() + 0.01))
   addEntries(runId, rows)
   delete failureState.pending[turnId]
   refresh()

@@ -17,17 +17,6 @@
       :enable-event-monitor-file-actions="enableEventMonitorFileActions"
       @file-path-action="emit('file-path-action', $event)"
     />
-    <!-- turn-failure-error-and-continue: the failed turn's request is quoted for the agent; the row keeps it behind a
-         disclosure so a long request does not fill the chat. -->
-    <details v-if="continuedRequest" class="mt-1 text-xs" data-testid="turn-continue-request">
-      <summary class="cursor-pointer select-none font-medium text-gray-500 hover:text-gray-700 dark:text-slate-400">{{ $t('turnFailure.notice.showRequest') }}</summary>
-      <MarkdownRenderer
-        class="mt-1"
-        :content="continuedRequest"
-        :enable-event-monitor-file-actions="enableEventMonitorFileActions"
-        @file-path-action="emit('file-path-action', $event)"
-      />
-    </details>
   </div>
 </template>
 
@@ -54,8 +43,6 @@ const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
 /** turn-failure-error-and-continue: the continue notice stored when a failed turn is continued (server: FAILED_TURN_CONTINUE_SENDER_ID). */
 const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue';
-/** The fixed line that opens the quoted request in that notice's text. */
-const FAILED_TURN_REQUEST_LINE = 'The request of that turn (the task in progress, not a new request):';
 
 const props = withDefaults(defineProps<{
   segment: SystemTaskNotificationSegment;
@@ -96,18 +83,8 @@ const label = computed(() => {
  * A tool list notice shows only what changed: "Now available: a, b. No longer available: c." The restart reminder shows
  * its restart time in the viewer's time zone (autobyteus-526); the agent's text keeps UTC.
  */
-/** The row shows what the agent read first; the quoted request after the fixed line is folded under "Show the request". */
-const turnContinueParts = computed(() => {
-  const text = props.segment.content.trim();
-  const at = text.indexOf(FAILED_TURN_REQUEST_LINE);
-  return at < 0
-    ? { instruction: text, request: '' }
-    : { instruction: text.slice(0, at).trim(), request: text.slice(at + FAILED_TURN_REQUEST_LINE.length).trim() };
-});
-const continuedRequest = computed(() => (isTurnContinue.value ? turnContinueParts.value.request : ''));
-
 const body = computed(() => {
-  if (isTurnContinue.value) return turnContinueParts.value.instruction;
+  if (isTurnContinue.value) return props.segment.content.trim();
   if (isRestartReminder.value) return restartReminderInLocalTime(props.segment.content, resolvedLocale.value);
   if (!isToolsUpdate.value) return props.segment.content;
   let text = props.segment.content;

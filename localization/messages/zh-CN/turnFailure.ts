@@ -34,7 +34,6 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
   'turnFailure.notice.label': '出错后继续',
-  'turnFailure.notice.showRequest': '查看该轮的请求',
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

@@ -40,7 +40,6 @@ const turnFailureMessages = {
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
   'turnFailure.notice.label': 'Continued after an error',
-  'turnFailure.notice.showRequest': 'Show the request',
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

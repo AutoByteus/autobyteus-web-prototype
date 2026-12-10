@@ -82,9 +82,15 @@ const INVITE_REQUEST = 'Send the pilot invitation email to the pilot list once. 
 
 /** The server's sender of the continue notice (design-spec: FAILED_TURN_CONTINUE_SENDER_ID). */
 export const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue'
-/** The fixed line that opens the quoted request; the chat folds everything after it under "Show the request". */
-export const REQUEST_LINE = 'The request of that turn (the task in progress, not a new request):'
 export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
+
+/**
+ * The text the agent gets and the row shows (server side, continue-notice.ts). One plain sentence, the product's existing
+ * continue text (Model Routing's `CONTINUE_TEXT`): the new agent reads the hand-over (work journal) in front of it when the
+ * run was switched, and the error is already on the card for the user. User decision of 2026-12-10 (RI-5).
+ */
+export const CONTINUE_TEXT = 'Continue the task where you left off.'
+export const continueNoticeText = (): string => CONTINUE_TEXT
 
 export const RUNS: readonly ExampleRun[] = [
   {
@@ -133,7 +139,7 @@ export const RUNS: readonly ExampleRun[] = [
     transcript: [
       { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(70) },
       { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(69) },
-      { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(30), content: continueNoticeText(LIMIT_MESSAGE, 'Rename the export helpers to the new naming scheme and update the imports.') },
+      { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(30), content: continueNoticeText() },
       { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(25) },
     ],
   },
@@ -142,14 +148,6 @@ export const RUNS: readonly ExampleRun[] = [
 const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) }))]
 export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
-/**
- * The text the agent gets (server side, continue-notice.ts; REQ-006): the error, the check sentence, then the request
- * of the failed turn after one blank line and a fixed line. Without a request trace the second part is left out.
- */
-export function continueNoticeText(message: string, request: string | null): string {
-  const first = `Your previous turn stopped with an error: ${message}\nContinue that task where you left off, and check what you already did before repeating an action that cannot be undone.`
-  return request ? `${first}\n\n${REQUEST_LINE}\n${request}` : first
-}
 
 /** The runtime-switch marker a switch writes (runtime-switch.ts): the same row a Settings switch shows at the next input. */
 export function switchMarkerText(from: Launch, to: Launch): string {
@@ -233,9 +231,6 @@ export const openFailureOf = (runId: string): string | null => {
   if (!last || last.kind !== 'failure') return null
   return failureState.closed[runId]?.includes(last.turnId) ? null : last.turnId
 }
-
-export const failureEntryOf = (runId: string, turnId: string): Extract<Entry, { kind: 'failure' }> | null =>
-  (transcriptOf(runId).find((entry) => entry.kind === 'failure' && entry.turnId === turnId) as Extract<Entry, { kind: 'failure' }> | undefined) ?? null
 
 export const launchOf = (runId: string): Launch => failureState.launch[runId] ?? runOf(runId)?.launch ?? { runtimeKind: CODEX, model: 'gpt-5.6-sol' }
 export const addEntries = (runId: string, entries: Entry[]) => { failureState.added[runId] = [...(failureState.added[runId] ?? []), ...entries]; changed() }
