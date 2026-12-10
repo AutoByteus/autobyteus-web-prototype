@@ -34,7 +34,9 @@ export const AGAIN_RUN_ID = 'run-tf-again-0001'
 export const PHONE_RUN_PREFIX = 'mx-tf-'
 export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.replace('run-tf-', PHONE_RUN_PREFIX)
 export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID]
-export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf)]
+/** A Team member's own run, on the phone only (the phone world lists the "Release Team"). */
+export const MEMBER_RUN_ID = 'mx-tf-member-0001'
+export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID]
 export const isFailureRun = (runId: string | null | undefined): boolean => FAILURE_RUN_IDS.includes(String(runId ?? ''))
 
 export type Entry =
@@ -45,6 +47,8 @@ export type Entry =
 export type Launch = { runtimeKind: string; model: string }
 export type ExampleRun = {
   runId: string
+  /** The agent's name in the conversation and the header; absent: the Research Assistant. */
+  agentName?: string
   summary: string
   launch: Launch
   /** Which reading of the node this run's picker sees. */
@@ -145,7 +149,20 @@ export const RUNS: readonly ExampleRun[] = [
   },
 ]
 /** The desktop's runs and their phone twins (same launch, node and transcript; their own ids and their own state). */
-const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) }))]
+const MEMBER_RUN: ExampleRun = {
+  runId: MEMBER_RUN_ID,
+  agentName: 'release_manager',
+  summary: 'Ship the 1.6 release notes',
+  launch: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
+  node: 'normal',
+  suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
+  transcript: [
+    { kind: 'message', role: 'user', content: 'Write the release notes for 1.6 from the merged pull requests and send them to the release lead once.', ts: ago(30) },
+    { kind: 'message', role: 'assistant', content: 'I grouped the merged pull requests into Added, Changed and Fixed and drafted the notes. Next I will send them to the release lead.', ts: ago(10) },
+    { kind: 'failure', turnId: 'turn-tf-member-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(9) },
+  ],
+}
+const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) })), MEMBER_RUN]
 export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
 

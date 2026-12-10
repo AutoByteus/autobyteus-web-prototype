@@ -58,6 +58,14 @@ export const MOBILE_RUNS = [
   // turn-failure-error-and-continue (design): stopped runs whose latest turn failed. They read Error in the list and on the run
   // screen. The phone twins of the desktop's example runs (ids `mx-tf-…`; prototype/turn-failure/turnFailureFixture.ts), which scripts their
   // conversation, Continue and Switch and continue. Invented and illustrative.
+  // A Team with one failed member (the Team reads Error by the Team rule: busy > background > error > idle > offline).
+  {
+    id: 'mx-tf-team-0001', kind: 'team', name: 'Release Team', summary: 'Ship the 1.6 release notes', status: 'error', minutes: 9,
+    children: [
+      member('mx-tf-member-0001', 'release_manager', 'error'),
+      member('mx-tf-member-0002', 'content_writer', 'idle'),
+    ],
+  },
   { id: 'mx-tf-limit-0001', kind: 'agent', name: 'Research Assistant', summary: 'Send the pilot invitation email (one time)', status: 'error', minutes: 10 },
   { id: 'mx-tf-other-0001', kind: 'agent', name: 'Research Assistant', summary: 'Draft the changelog for 1.6', status: 'error', minutes: 14 },
   { id: 'mx-tf-empty-0001', kind: 'agent', name: 'Research Assistant', summary: 'Reconcile the invoice export', status: 'error', minutes: 18 },
