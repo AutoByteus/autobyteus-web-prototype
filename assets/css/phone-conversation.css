@@ -93,3 +93,6 @@
 .phone-conversation .conv-feed .turn-failure-card .tf-btn { min-height: 44px; font-size: 0.9em; }
 .phone-conversation .conv-feed .turn-failure-card .tf-picker-row { min-height: 44px; }
 .phone-conversation .conv-feed .turn-failure-card .tf-picker-list { max-height: 45vh; }
+/* The picker's model menu is the product's own bottom sheet on the phone; its rows and its trigger are 44 px touch targets here. */
+.phone-conversation .turn-failure-card [data-test="chat-model-menu"] [data-row],
+.phone-conversation .turn-failure-card [data-test="chat-model-trigger"] { min-height: 44px; }

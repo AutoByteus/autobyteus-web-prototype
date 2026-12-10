@@ -56,7 +56,15 @@ export const renderRun = (runId: string, context: any, status?: string) => {
   scriptedStatus.set(runId, next)
   context.state.currentStatus = next
   const launch = launchOf(runId)
-  if (context.config) { context.config.runtimeKind = launch.runtimeKind; context.config.llmModelIdentifier = launch.model }
+  if (context.config) {
+    context.config.runtimeKind = launch.runtimeKind
+    context.config.llmModelIdentifier = launch.model
+    // The phone opens a run with its own default name ("Agent"); an example run belongs to the Research Assistant on both.
+    const name = String(context.config.agentDefinitionName ?? '').trim()
+    if (!name || name === 'Agent') context.config.agentDefinitionName = 'Research Assistant'
+  }
+  const shown = String(context.state.conversation.agentName ?? '').trim()
+  if (!shown || shown === 'Agent') context.state.conversation.agentName = 'Research Assistant'
 }
 
 // --- Continue, and Switch and continue --------------------------------------------------------------------

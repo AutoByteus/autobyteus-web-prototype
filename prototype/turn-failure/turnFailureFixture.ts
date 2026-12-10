@@ -139,8 +139,8 @@ export const RUNS: readonly ExampleRun[] = [
     transcript: [
       { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(70) },
       { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(69) },
-      { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(30), content: continueNoticeText() },
-      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(25) },
+      { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(24), content: continueNoticeText() },
+      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(19) },
     ],
   },
 ]
