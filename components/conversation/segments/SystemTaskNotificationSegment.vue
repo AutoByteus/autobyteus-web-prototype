@@ -17,6 +17,12 @@
       :enable-event-monitor-file-actions="enableEventMonitorFileActions"
       @file-path-action="emit('file-path-action', $event)"
     />
+    <!-- turn-failure-error-and-continue: the complete message the agent received (the hand-over first, then this notice's text),
+         exactly as sent, behind a toggle so the chat stays calm. -->
+    <details v-if="fullMessage" class="mt-1 text-xs" data-testid="turn-continue-full-message">
+      <summary class="cursor-pointer select-none font-medium text-gray-500 hover:text-gray-700 dark:text-slate-400">{{ $t('turnFailure.notice.showFullMessage') }}</summary>
+      <pre class="mt-1 whitespace-pre-wrap break-words rounded bg-gray-50 p-2 font-mono text-[0.75rem] leading-5 text-gray-700 dark:bg-gray-800 dark:text-gray-200" data-testid="turn-continue-full-message-text">{{ fullMessage }}</pre>
+    </details>
   </div>
 </template>
 
@@ -70,6 +76,9 @@ const isRestartReminder = computed(() =>
   || props.segment.content.startsWith(RESTART_REMINDER_NOTICE_HEADER));
 
 const isTurnContinue = computed(() => props.segment.senderId === FAILED_TURN_CONTINUE_SENDER_ID);
+
+/** The complete message the agent received, when the row's own text is only the last part of it. */
+const fullMessage = computed(() => (isTurnContinue.value ? (props.segment.fullText ?? '').trim() : ''));
 
 const label = computed(() => {
   if (isTurnContinue.value) return t('turnFailure.notice.label');

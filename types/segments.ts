@@ -81,6 +81,11 @@ export interface SystemTaskNotificationSegment {
   content: string;
   /** The notice's one id, the same on every copy (autobyteus-526); null for a notice that has none (older history). */
   messageId: string | null;
+  /**
+   * turn-failure-error-and-continue: the complete message the agent received, when it is more than `content` (after a switch
+   * the runtime hand-over comes first). The row shows `content` and offers this under "Show the full message".
+   */
+  fullText?: string | null;
 }
 
 export interface InterAgentMessageSegment {

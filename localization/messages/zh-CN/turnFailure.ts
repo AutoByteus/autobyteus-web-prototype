@@ -33,6 +33,7 @@ const turnFailureMessages = {
   'turnFailure.picker.explain': '将本次运行切换到所选模型，然后继续失败的这一轮。',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
+  'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',
 } as const satisfies TranslationCatalog;
 

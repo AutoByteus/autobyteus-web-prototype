@@ -18,7 +18,7 @@ import { useAgentRunStore } from '~/stores/agentRunStore'
 import { useActiveContextStore } from '~/stores/activeContextStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
 import {
-  FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, changed, continueNoticeText, continuedReply,
+  FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, fullMessageAfterSwitch, changed, continueNoticeText, continuedReply,
   failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
 
@@ -32,7 +32,7 @@ const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   const timestamp = new Date(entry.ts * 1000)
   if (entry.kind === 'message' && entry.role === 'user') return { type: 'user', text: entry.content, timestamp, contextFilePaths: [] }
   if (entry.kind === 'message') return { type: 'ai', text: entry.content, timestamp, isComplete: true, segments: [{ type: 'text', content: entry.content }] }
-  if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content }] }
+  if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, fullText: entry.fullText ?? null }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
     segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString() }],
@@ -96,7 +96,7 @@ const runTurn = async (runId: string, reply: string, restoring: boolean) => {
 }
 
 /** The continue notice the server stores (continue-notice.ts): one sentence. */
-const continueNotice = (ts: number): Entry => ({ kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts, content: continueNoticeText() })
+const continueNotice = (ts: number, fullText?: string): Entry => ({ kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts, content: continueNoticeText(), ...(fullText ? { fullText } : {}) })
 
 export const continueFailedTurn = async (runId: string, turnId: string, switchTo?: Launch | null): Promise<void> => {
   if (failureState.pending[turnId]) return
@@ -127,7 +127,7 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
     rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(launchOf(runId), switchTo) })
     failureState.launch[runId] = switchTo
   }
-  rows.push(continueNotice(now() + 0.01))
+  rows.push(continueNotice(now() + 0.01, switchTo ? fullMessageAfterSwitch(runId) : undefined))
   addEntries(runId, rows)
   delete failureState.pending[turnId]
   refresh()

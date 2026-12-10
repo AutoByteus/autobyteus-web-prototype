@@ -40,7 +40,7 @@ export const isFailureRun = (runId: string | null | undefined): boolean => FAILU
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
   | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number }
-  | { kind: 'notice'; content: string; senderId: string; ts: number }
+  | { kind: 'notice'; content: string; senderId: string; ts: number; fullText?: string }
 
 export type Launch = { runtimeKind: string; model: string }
 export type ExampleRun = {
@@ -148,6 +148,33 @@ export const RUNS: readonly ExampleRun[] = [
 const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) }))]
 export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
+
+/**
+ * The hand-over a switched run's new runtime reads in front of its first input (the server's runtime-handover-notice-builder.ts,
+ * unchanged by this ticket). The wording is the builder's; the journal folder and files are invented and illustrative.
+ */
+export function handoverText(runId: string): string {
+  const dir = `/synthetic/memory/agents/${runId}/work_journal`
+  return [
+    '[System: runtime hand-over]',
+    'Another agent worked on this run before you and kept a work journal as it went. You are taking over.',
+    '',
+    `The journals are in ${dir}/. The previous agent's most recent work is in work_journal_000001.md.`,
+    `Before you reply or continue the work, read ${dir}/work_journal_000001.md completely, from its first line to its last.`,
+    'If it is long, read it in parts until you reach the end.',
+    'work_journal_active.md starts with this hand-over; your own work is recorded there from now on.',
+    '',
+    'All journal files, oldest first (the earlier ones are there if you need to look further back):',
+    '  work_journal_000001.md | 2026-12-10 | 12.4 KB, 96 lines',
+    '  work_journal_active.md | 2026-12-10 | 493 B, 5 lines',
+    '',
+    'Each entry is one line, such as "[HH:MM:SS] User: …", "Agent: …" or "Command: … → ok", and ends with a',
+    'link to the full record. Long output is shortened.',
+  ].join('\n')
+}
+
+/** The complete message after a switch: the hand-over, a blank line, then the continue sentence (the server joins them so). */
+export const fullMessageAfterSwitch = (runId: string): string => `${handoverText(runId)}\n\n${CONTINUE_TEXT}`
 
 /** The runtime-switch marker a switch writes (runtime-switch.ts): the same row a Settings switch shows at the next input. */
 export function switchMarkerText(from: Launch, to: Launch): string {

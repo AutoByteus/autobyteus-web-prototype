@@ -39,6 +39,7 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': 'Models by runtime',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
+  'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
 } as const satisfies TranslationCatalog;
 
