@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `turn-failure-error-and-continue` (the package identifier of the surrounding workflow; Project Task `autobyteus-83`, Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
 - Title: The failed-turn card, Continue, "Switch model" and the Error status, on the desktop app and on the phone
-- Status: `Baseline Needed` (2026-12-10). The run conversation of the baseline is older than the product's; a scoped refresh is with `/ui_baseline_bootstrapper` under ticket `run-conversation-baseline-refresh-83`. Design work starts when that baseline is accepted and integrated.
+- Status: `In Progress` (2026-12-10). The ticket was `Baseline Needed` for a short time: the baseline's run conversation is older than the product's, and a scoped refresh was requested (`run-conversation-baseline-refresh-83`). The user withdrew that refresh ("drop the baseline update, it is taking too long; this ticket is a very small UI improvement; work on it directly on the existing accepted baseline"), relayed by `/ui_baseline_bootstrapper`. The design now proceeds on the accepted baseline `28f89215` and records the source drift as a known gap (section below).
 - Related requirements revision: `SR-002` (approved), solution design `SR-003` (server side, for context only)
 - Related requirement, behavior, acceptance-criteria, and decision IDs: UC-001..UC-007, UC-009..UC-014 (UC-008's card, UC-010's Continue removal); REQ-003, REQ-004, REQ-005, REQ-007, REQ-009, REQ-010 (REQ-001/002/006/008 are server behavior the card shows); AC-001..AC-003, AC-008, AC-009, AC-012..AC-015; DEC-001, 003, 006, 007, 011, 012, 014
 - Critical journey or product decision (from the brief):
@@ -26,24 +26,29 @@
 - Pinned source revision: the baseline's whole-frontend pin is `d74f75a51ab7dc47d42a13f33e0f943c3a230ad7`, with scoped refreshes recorded in `ui-baseline-report.md`; the phone's run screen reflects `e4f4b3e1765669cf2c411652770199234ff6c214`. The current source is `origin/personal@0d5ff8db689e60ccb7a866249f15f9736a5fa954`.
 - Accepted baseline revision: `28f8921521153798bd573fd98828854edb3ebfde` (`origin/personal`, fetched 2026-12-10, includes `own-vpn-736`). This is the ticket's base.
 - Baseline report: `ui-baseline-report.md` (repository root of this worktree)
-- Product acceptance result and date: the existing baseline is accepted as a whole; the run conversation is not current (below), so the refresh ticket must be accepted first.
+- Product acceptance result and date: the existing baseline `28f89215` stays the accepted baseline. Its run conversation is not current with the source (known gap, below); the user decided on 2026-12-10 to design on it anyway.
 - Design revision for this ticket: the ticket-opening commit on top of `28f89215` (this record)
-- Opens from the default branch after integration: not yet; after `run-conversation-baseline-refresh-83` is integrated, `personal` is merged into this branch
+- Opens from the default branch after integration: not yet. No baseline ticket is pending; the base stays `28f89215` unless `personal` advances before integration (then it is merged into this branch).
 - Integration target and result: `personal`, pending
-- Runtime isolation record (port / process / temporary state): dev server `corepack pnpm dev --port 4830` started from this worktree (log `/tmp/tfec-dev-4830.log`); state is in memory, a reload resets it. The baseline refresh ticket uses its own port. Disposable browser helper (not part of the repository, not committed): `/tmp/tfec/cdp.mjs`, which drives the Chrome that already runs on `127.0.0.1:9222` over CDP, opens its own tab, and closes it again; it never touches another tab. The browser tool's `open_tab` did not complete on 2026-12-10 (see the note below).
+- Runtime isolation record (port / process / temporary state): dev server `corepack pnpm dev --port 4830` started from this worktree (log `/tmp/tfec-dev-4830.log`); state is in memory, a reload resets it. Disposable browser helper (not part of the repository, not committed): `/tmp/tfec/cdp.mjs`, which drives the Chrome that already runs on `127.0.0.1:9222` over CDP, opens its own tab, and closes it again; it never touches another tab. The browser tool's `open_tab` did not complete on 2026-12-10 (see the note below).
 - Cleanup result or blocker: pending (stop port 4830 and remove the worktree and branch after integration)
 - Ticket folder: `tickets/in-progress/turn-failure-error-and-continue/`
 
-## Why this ticket is `Baseline Needed` (verified 2026-12-10)
+## Known source drift: the gap this design is made on (verified 2026-12-10; the user decided to proceed)
 
-The design changes the run conversation: a card in the chat, the notice row after Continue, and how both sit among the turn's rows. The baseline's conversation differs from today's product in ways that change that answer, so the card would be designed on rows that no longer exist:
+The baseline's run conversation is the old pin (desktop `d74f75a51a`, phone `e4f4b3e176`); the source is `origin/personal@0d5ff8db689e60ccb7a866249f15f9736a5fa954`. A scoped refresh was tried and withdrawn by the user as too slow (the Bootstrapper's estimate: 6–10 hours; the source's run stack was rebuilt, about 290 files in full). Its unverified partial port is archived outside the repository (`/tmp/tfec/archive-run-conversation-refresh-83/`, disposable) and was never accepted or integrated; the refresh ticket, its worktree and its branch are closed as withdrawn.
 
-- **Rows.** The source's feed is built from `feedItems` (`services/eventMonitor/recentEventMonitorWindow.ts`); every item is its own `conv-row` rendered by `EventMonitorLatestRow.vue`. That component does not exist in the baseline. Looked at in the running baseline (`/chat?id=run-prototype-active`, scenario `workspace_agent_error`): the header shows the red dot and "Error", and the chat shows no error row; the rows are the older ones.
-- **Platform notices.** The source shows each notice as its own labelled row (icon where an avatar goes, the label as the speaker line, a muted body; `SystemTaskNotificationSegment.vue`, autobyteus-585) and `AIMessage.vue` no longer renders them inside the assistant's turn. The baseline nests them, with an uppercase plain label, and it does not know the sender `system.usage_limit` (autobyteus-646), which is the very notice kind the continue notice follows.
-- **Other drift on the same surfaces:** message rows (avatars, "Owner of node" speaker), `ToolCallIndicator`, the desktop run header and status display, team member rows, the run's Settings, the phone's run screen, activity and run rows.
-- **Known gap kept as it is:** the docked left panel's run section (`RunSectionPanel`, L01–L03) is at its pin; it needs its own refresh (about 290 files, and open designs `workspace-tree-vs-chooser`, `flat-run-list-648` change the same panel). The status dot and word in run lists come from the same shared presentation (`agentStatusDotClass`, `mobileRunStatusLabel`, both identical in the baseline and the source), so Error needs no new design there; this ticket records where it shows and checks it on the phone's rows and the desktop header and member rows.
+What differs, and what it means for this design:
 
-Routing: this is a verified gap (screens differ; each named above), not a version-number difference, so the fixed refresh payload went to `/ui_baseline_bootstrapper` with the scope above and without the requirements. The design resumes from the integrated `personal`.
+| Source today | Baseline | Effect on this design |
+| --- | --- | --- |
+| The feed is built from `feedItems` (`services/eventMonitor/recentEventMonitorWindow.ts`); every item is its own `conv-row` through `EventMonitorLatestRow.vue` | no `EventMonitorLatestRow.vue`; older feed | none for the card: in **both**, `ErrorSegment` renders inside the assistant message of the turn (`AIMessage.vue`), so the card's place in the turn is the same |
+| Each platform notice is its own labelled row (icon where an avatar goes, label as speaker line, muted body; `SystemTaskNotificationSegment.vue`, autobyteus-585); `AIMessage.vue` no longer nests notices; sender `system.usage_limit` is known | notices are nested in the assistant's turn, uppercase label above plain text; sender unknown | **the continue notice row.** The design defines its text and its place (after the card, before the new turn), not a new row style: it uses the product's notice row. The UI reference shows it in the baseline's notice presentation and the spec says so; engineers follow the product's current notice row |
+| "Owner of node <name>" speaker, message-not-delivered notice, new-task notices, avatars (`PersonAvatar`, `DefinitionAvatar`), pending tray, earlier-history Retry, "Jump to latest" | none of these | none; not touched. "Jump to latest" is used as an argument for Q5 (no second place for Continue) |
+| Status presentation with background tasks on the status line; `RunMemberRow`, run header, phone run rows, run Settings, Agent Runtimes → Now at the current pin | old pin | status Error already exists in both (word and dot from the same shared presentation: `agentStatusDotClass`, `mobileRunStatusLabel`, identical files); the design confirms placement on the baseline's own screens and notes where the source differs |
+| Left panel run section `RunSectionPanel` (known gap L01–L03 of the existing report) | "Workspaces \| Projects" tabs | status in the desktop run list is shown on the baseline's tree; the source's run section uses the same dot presentation |
+
+Rule for the final package: every screenshot of the baseline's conversation outside the changed area is **illustrative of the baseline, not normative for the source's current rows**; `ui-ux-spec.md` states this next to the references, and the changed area (the card, the picker, Error status, the continue notice's text) is normative. A narrower refresh can be requested later (for example only the notice rows and the status line); the Bootstrapper offered it.
 
 ## Delivery
 
@@ -59,9 +64,9 @@ Routing: this is a verified gap (screens differ; each named above), not a versio
 
 - Completed behavior and evidence: none yet
 - Remaining product decisions: none raised yet
-- Next expected action: the Bootstrapper returns the refresh candidate; the Product UI/UX Designer reviews and integrates it, merges `personal` into this branch, then designs the five questions and sends a review URL to the user.
-- Handoff outcome from `get_handoff_rules`: Baseline Needed (refresh), sent to `/ui_baseline_bootstrapper` as the fixed payload
-- Matched recipient address, when a rule applies: `/ui_baseline_bootstrapper`
+- Next expected action: design the five questions on the accepted baseline, check them in the browser (desktop 1440×900 and the phone's 390×844), and send the user a review URL; then spec, final screenshots, integration and the result to the Solution Designer.
+- Handoff outcome from `get_handoff_rules`: none pending. `Baseline Needed` (refresh) was sent to `/ui_baseline_bootstrapper` and came back `Blocked` because the user withdrew it; no candidate exists.
+- Matched recipient address, when a rule applies: `/ui_baseline_bootstrapper` (closed)
 - Return context when no matching rule applies: the final design result returns to the Solution Designer (run `solution_designer_f34c30ad69d840f2950e309c06314f31`), who asked for it; no handoff rule applies to that, so the result goes back to the calling agent.
 
 ## Notes
