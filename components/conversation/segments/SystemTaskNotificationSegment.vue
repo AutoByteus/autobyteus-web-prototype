@@ -52,9 +52,10 @@ const TOOL_LIST_UPDATE_NOTICE_HEADER = '[Platform notice — tools updated]';
 const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 /** The agent runtime switch marker: its sender (live notice and recorded marker). */
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
-/** turn-failure-error-and-continue: the continue notice posted when a failed turn is continued. */
-const TURN_FAILURE_NOTICE_SENDER_ID = 'system.turn_failure';
-const TURN_FAILURE_NOTICE_HEADER = '[Platform notice \u2014 turn continued]';
+/** turn-failure-error-and-continue: the continue notice stored when a failed turn is continued (server: FAILED_TURN_CONTINUE_SENDER_ID). */
+const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue';
+/** The fixed line that opens the quoted request in that notice's text. */
+const FAILED_TURN_REQUEST_LINE = 'The request of that turn (the task in progress, not a new request):';
 
 const props = withDefaults(defineProps<{
   segment: SystemTaskNotificationSegment;
@@ -81,9 +82,7 @@ const isRestartReminder = computed(() =>
   props.segment.senderId === RESTART_REMINDER_NOTICE_SENDER_ID
   || props.segment.content.startsWith(RESTART_REMINDER_NOTICE_HEADER));
 
-const isTurnContinue = computed(() =>
-  props.segment.senderId === TURN_FAILURE_NOTICE_SENDER_ID
-  || props.segment.content.startsWith(TURN_FAILURE_NOTICE_HEADER));
+const isTurnContinue = computed(() => props.segment.senderId === FAILED_TURN_CONTINUE_SENDER_ID);
 
 const label = computed(() => {
   if (isTurnContinue.value) return t('turnFailure.notice.label');
@@ -97,13 +96,13 @@ const label = computed(() => {
  * A tool list notice shows only what changed: "Now available: a, b. No longer available: c." The restart reminder shows
  * its restart time in the viewer's time zone (autobyteus-526); the agent's text keeps UTC.
  */
-const TURN_FAILURE_REQUEST_MARKER = 'The request of that turn:';
+/** The row shows what the agent read first; the quoted request after the fixed line is folded under "Show the request". */
 const turnContinueParts = computed(() => {
-  const text = props.segment.content.replace(TURN_FAILURE_NOTICE_HEADER, '').trim();
-  const at = text.indexOf(TURN_FAILURE_REQUEST_MARKER);
+  const text = props.segment.content.trim();
+  const at = text.indexOf(FAILED_TURN_REQUEST_LINE);
   return at < 0
     ? { instruction: text, request: '' }
-    : { instruction: text.slice(0, at).trim(), request: text.slice(at + TURN_FAILURE_REQUEST_MARKER.length).trim() };
+    : { instruction: text.slice(0, at).trim(), request: text.slice(at + FAILED_TURN_REQUEST_LINE.length).trim() };
 });
 const continuedRequest = computed(() => (isTurnContinue.value ? turnContinueParts.value.request : ''));
 

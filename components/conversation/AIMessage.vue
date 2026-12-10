@@ -1,7 +1,12 @@
 <template>
   <div>
     <div class="conv-turn flex items-start gap-3 pr-8">
-      <div class="conv-avatar h-9 w-9 shrink-0 overflow-hidden rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+      <!-- turn-failure-error-and-continue: a message that is only a platform notice (the runtime-switch marker, the continue notice) is
+           not the agent speaking: an information icon takes the avatar's place, as in the product's notice rows. -->
+      <div v-if="noticeOnly" class="conv-avatar flex h-9 w-9 shrink-0 items-center justify-center text-slate-400" aria-hidden="true" data-testid="notice-row-icon">
+        <Icon icon="heroicons:information-circle" class="h-5 w-5" />
+      </div>
+      <div v-else class="conv-avatar h-9 w-9 shrink-0 overflow-hidden rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
         <img
           v-if="showAvatarImage"
           :src="avatarUrl"
@@ -13,9 +18,9 @@
       </div>
 
       <!-- The phone's speaker line (autobyteus-506); hidden on the desktop. -->
-      <span class="conv-speaker" aria-hidden="true">{{ displayAgentName }}</span>
+      <span v-if="!noticeOnly" class="conv-speaker" aria-hidden="true">{{ displayAgentName }}</span>
       <div class="conv-body min-w-0 flex-1 pt-0.5">
-        <span class="sr-only">{{ displayAgentName }}</span>
+        <span v-if="!noticeOnly" class="sr-only">{{ displayAgentName }}</span>
         <div>
           <template v-for="(segment, segmentIndex) in message.segments" :key="segmentIndex">
             <TextSegment
@@ -85,6 +90,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { Icon } from '@iconify/vue';
 import type { AIMessage } from '~/types/conversation';
 import TextSegment from '~/components/conversation/segments/TextSegment.vue';
 import TerminalCommandSegment from '~/components/conversation/segments/TerminalCommandSegment.vue';
@@ -114,6 +120,12 @@ const emit = defineEmits<{
 }>();
 
 const avatarLoadError = ref(false);
+
+/** Only platform notices in this message: it is not the agent speaking. */
+const noticeOnly = computed(() => {
+  const segments = props.message.segments ?? [];
+  return segments.length > 0 && segments.every((segment) => segment.type === 'system_task_notification');
+});
 
 const displayAgentName = computed(() => {
   const raw = props.agentName?.trim() || '';

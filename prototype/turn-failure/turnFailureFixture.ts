@@ -13,6 +13,7 @@ import { reactive } from 'vue'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
+import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 
 const { workspace } = exposedFixtures as Record<string, any>
 
@@ -72,6 +73,12 @@ const LIMIT_MESSAGE = 'You\u2019ve hit your usage limit for this plan. The limit
 const KEY_MESSAGE = 'Request failed with status 401: invalid x-api-key. Check the API key in Settings \u2192 API Keys.'
 const INVITE_REQUEST = 'Send the pilot invitation email to the pilot list once. The text is in /synthetic/prototype-workspace/pilot/invitation.md. Save the send result next to it.'
 
+/** The server's sender of the continue notice (design-spec: FAILED_TURN_CONTINUE_SENDER_ID). */
+export const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue'
+/** The fixed line that opens the quoted request; the chat folds everything after it under "Show the request". */
+export const REQUEST_LINE = 'The request of that turn (the task in progress, not a new request):'
+export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
+
 export const RUNS: readonly ExampleRun[] = [
   {
     runId: LIMIT_RUN_ID,
@@ -119,7 +126,7 @@ export const RUNS: readonly ExampleRun[] = [
     transcript: [
       { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(70) },
       { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(69) },
-      { kind: 'notice', senderId: 'system.turn_failure', ts: ago(30), content: continueNoticeText('Rename the export helpers to the new naming scheme and update the imports.') },
+      { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(30), content: continueNoticeText(LIMIT_MESSAGE, 'Rename the export helpers to the new naming scheme and update the imports.') },
       { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(25) },
     ],
   },
@@ -127,11 +134,19 @@ export const RUNS: readonly ExampleRun[] = [
 export const runOf = (runId: string | null | undefined): ExampleRun | null => RUNS.find((run) => run.runId === runId) ?? null
 
 /**
- * The text the agent gets (server side; REQ-006): the error, the task in progress, the check sentence. It is quoted
- * from the failed turn's request (DEC-013), framed as the task, not as a new instruction.
+ * The text the agent gets (server side, continue-notice.ts; REQ-006): the error, the check sentence, then the request
+ * of the failed turn after one blank line and a fixed line. Without a request trace the second part is left out.
  */
-export function continueNoticeText(request: string): string {
-  return `[Platform notice \u2014 turn continued]\n\nYour previous turn stopped with an error. Continue that task where you left off, and check what you already did before repeating an action that cannot be undone.\n\nThe request of that turn:\n\n> ${request.replace(/\n/g, '\n> ')}`
+export function continueNoticeText(message: string, request: string | null): string {
+  const first = `Your previous turn stopped with an error: ${message}\nContinue that task where you left off, and check what you already did before repeating an action that cannot be undone.`
+  return request ? `${first}\n\n${REQUEST_LINE}\n${request}` : first
+}
+
+/** The runtime-switch marker a switch writes (runtime-switch.ts): the same row a Settings switch shows at the next input. */
+export function switchMarkerText(from: Launch, to: Launch): string {
+  return from.runtimeKind === to.runtimeKind
+    ? `Model changed from ${modelName(from.model)} to ${modelName(to.model)}.`
+    : `Agent runtime changed from ${runtimeKindToLabel(from.runtimeKind)} (${modelName(from.model)}) to ${runtimeKindToLabel(to.runtimeKind)} (${modelName(to.model)}).`
 }
 
 // --- What the agent says after a continue ----------------------------------------------------
@@ -209,6 +224,9 @@ export const openFailureOf = (runId: string): string | null => {
   if (!last || last.kind !== 'failure') return null
   return failureState.closed[runId]?.includes(last.turnId) ? null : last.turnId
 }
+
+export const failureEntryOf = (runId: string, turnId: string): Extract<Entry, { kind: 'failure' }> | null =>
+  (transcriptOf(runId).find((entry) => entry.kind === 'failure' && entry.turnId === turnId) as Extract<Entry, { kind: 'failure' }> | undefined) ?? null
 
 export const launchOf = (runId: string): Launch => failureState.launch[runId] ?? runOf(runId)?.launch ?? { runtimeKind: CODEX, model: 'gpt-5.6-sol' }
 export const addEntries = (runId: string, entries: Entry[]) => { failureState.added[runId] = [...(failureState.added[runId] ?? []), ...entries]; changed() }

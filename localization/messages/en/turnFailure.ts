@@ -40,9 +40,7 @@ const turnFailureMessages = {
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
   'turnFailure.notice.label': 'Continued after an error',
-  'turnFailure.notice.body': 'Your previous turn stopped with an error. Continue that task where you left off, and check what you already did before repeating an action that cannot be undone.',
   'turnFailure.notice.showRequest': 'Show the request',
-  'turnFailure.notice.request': 'The request of that turn:',
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

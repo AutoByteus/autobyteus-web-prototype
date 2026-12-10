@@ -34,9 +34,7 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
   'turnFailure.notice.label': '出错后继续',
-  'turnFailure.notice.body': '你的上一轮因错误而中止。请从中断处继续该任务，并在重复任何无法撤销的操作之前，先检查自己已经做过什么。',
   'turnFailure.notice.showRequest': '查看该轮的请求',
-  'turnFailure.notice.request': '该轮的请求：',
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;
