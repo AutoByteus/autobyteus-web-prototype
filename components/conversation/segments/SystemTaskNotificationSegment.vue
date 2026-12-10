@@ -17,6 +17,17 @@
       :enable-event-monitor-file-actions="enableEventMonitorFileActions"
       @file-path-action="emit('file-path-action', $event)"
     />
+    <!-- turn-failure-error-and-continue: the failed turn's request is quoted for the agent; the row keeps it behind a
+         disclosure so a long request does not fill the chat. -->
+    <details v-if="continuedRequest" class="mt-1 text-xs" data-testid="turn-continue-request">
+      <summary class="cursor-pointer select-none font-medium text-gray-500 hover:text-gray-700 dark:text-slate-400">{{ $t('turnFailure.notice.showRequest') }}</summary>
+      <MarkdownRenderer
+        class="mt-1"
+        :content="continuedRequest"
+        :enable-event-monitor-file-actions="enableEventMonitorFileActions"
+        @file-path-action="emit('file-path-action', $event)"
+      />
+    </details>
   </div>
 </template>
 
@@ -41,6 +52,9 @@ const TOOL_LIST_UPDATE_NOTICE_HEADER = '[Platform notice — tools updated]';
 const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 /** The agent runtime switch marker: its sender (live notice and recorded marker). */
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
+/** turn-failure-error-and-continue: the continue notice posted when a failed turn is continued. */
+const TURN_FAILURE_NOTICE_SENDER_ID = 'system.turn_failure';
+const TURN_FAILURE_NOTICE_HEADER = '[Platform notice \u2014 turn continued]';
 
 const props = withDefaults(defineProps<{
   segment: SystemTaskNotificationSegment;
@@ -67,7 +81,12 @@ const isRestartReminder = computed(() =>
   props.segment.senderId === RESTART_REMINDER_NOTICE_SENDER_ID
   || props.segment.content.startsWith(RESTART_REMINDER_NOTICE_HEADER));
 
+const isTurnContinue = computed(() =>
+  props.segment.senderId === TURN_FAILURE_NOTICE_SENDER_ID
+  || props.segment.content.startsWith(TURN_FAILURE_NOTICE_HEADER));
+
 const label = computed(() => {
+  if (isTurnContinue.value) return t('turnFailure.notice.label');
   if (isRuntimeChange.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeChanged');
   if (isSkillUpdate.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.skillUpdated');
   if (isToolsUpdate.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated');
@@ -78,7 +97,18 @@ const label = computed(() => {
  * A tool list notice shows only what changed: "Now available: a, b. No longer available: c." The restart reminder shows
  * its restart time in the viewer's time zone (autobyteus-526); the agent's text keeps UTC.
  */
+const TURN_FAILURE_REQUEST_MARKER = 'The request of that turn:';
+const turnContinueParts = computed(() => {
+  const text = props.segment.content.replace(TURN_FAILURE_NOTICE_HEADER, '').trim();
+  const at = text.indexOf(TURN_FAILURE_REQUEST_MARKER);
+  return at < 0
+    ? { instruction: text, request: '' }
+    : { instruction: text.slice(0, at).trim(), request: text.slice(at + TURN_FAILURE_REQUEST_MARKER.length).trim() };
+});
+const continuedRequest = computed(() => (isTurnContinue.value ? turnContinueParts.value.request : ''));
+
 const body = computed(() => {
+  if (isTurnContinue.value) return turnContinueParts.value.instruction;
   if (isRestartReminder.value) return restartReminderInLocalTime(props.segment.content, resolvedLocale.value);
   if (!isToolsUpdate.value) return props.segment.content;
   let text = props.segment.content;

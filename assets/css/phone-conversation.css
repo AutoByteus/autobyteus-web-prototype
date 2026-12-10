@@ -84,3 +84,12 @@
 
 /* tool cards span the column and are at least 44 px tall to tap */
 .phone-conversation .conv-feed .my-2 > .rounded-lg > .select-none { min-height: 44px; }
+
+
+/* turn-failure-error-and-continue: the failed-turn card on the phone. The two buttons share the row and are real touch
+   targets (44 px); the picker's rows are 44 px tall; the model list scrolls inside the card. */
+.phone-conversation .conv-feed .turn-failure-card { margin: 0.6em 0; padding: 0.8em 0.9em; }
+.phone-conversation .conv-feed .turn-failure-card .tf-actions .tf-btn { flex: 1 1 0; min-height: 44px; font-size: 0.9em; }
+.phone-conversation .conv-feed .turn-failure-card .tf-btn { min-height: 44px; font-size: 0.9em; }
+.phone-conversation .conv-feed .turn-failure-card .tf-picker-row { min-height: 44px; }
+.phone-conversation .conv-feed .turn-failure-card .tf-picker-list { max-height: 45vh; }

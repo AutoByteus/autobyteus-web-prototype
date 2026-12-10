@@ -17,6 +17,7 @@ import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SK
 import { recordTeamLaunch, withLaunchedTeam } from '~/prototype/run-settings/launchedTeamFixture'
 import { recordOrgLaunch, recordOrgTermination, withLaunchedOrg } from '~/prototype/run-settings/launchedOrgFixture'
 import { withAgentReconnect } from '~/prototype/agent-reconnect/agentReconnectFixture'
+import { withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
 import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shared/design-only-layers'
 // memory-baseline-refresh-554 (origin/personal@8430d9ef12): the Memory page's synthetic world, its lists and the memory node
 // beneath the source's memory search, index and Work Journal stores.
@@ -161,6 +162,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   })
   // agent-definition-reconnect-ui (design-only): runs whose agent folder was renamed, and the Video Team run.
   if (reconnectLayerEnabled()) data = data ? withAgentReconnect(name, request.variables || {}, structuredClone(data), scenario) : data
+  // turn-failure-error-and-continue (design-only): stopped runs whose latest turn failed (Error, the card, Continue).
+  if (designOnlyLayersEnabled()) data = data ? withTurnFailures(name, request.variables || {}, structuredClone(data), scenario) : data
   // delegated-copy-task-locator (design-only): a Project Task Manager run with look-alike delegated copies.
   if (designOnlyLayersEnabled()) data = data ? withDelegatedCopyTasks(name, request.variables || {}, structuredClone(data), scenario) : data
   // The phone's synthetic world (prototype/source-observation/mobile-world.mjs): the runs its list opens.

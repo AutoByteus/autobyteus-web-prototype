@@ -71,6 +71,11 @@
               v-else-if="segment.type === 'error'"
               :segment="segment"
             />
+            <TurnFailureSegment
+              v-else-if="segment.type === 'turn_failure'"
+              :segment="segment"
+              :run-id="runId"
+            />
           </template>
         </div>
       </div>
@@ -90,6 +95,7 @@ import SystemTaskNotificationSegment from '~/components/conversation/segments/Sy
 import InterAgentMessageSegment from '~/components/conversation/segments/InterAgentMessageSegment.vue';
 import MediaSegment from '~/components/conversation/segments/MediaSegment.vue';
 import ErrorSegment from '~/components/conversation/segments/ErrorSegment.vue';
+import TurnFailureSegment from '~/components/conversation/segments/TurnFailureSegment.vue';
 import EditFileCommandSegment from '~/components/conversation/segments/EditFileCommandSegment.vue';
 import type { AbsoluteFilePathAction } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 

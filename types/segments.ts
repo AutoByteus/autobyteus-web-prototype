@@ -108,6 +108,24 @@ export interface ErrorSegment {
   providerRequestId?: string | null;
 }
 
+/**
+ * turn-failure-error-and-continue (design): one failed turn, shown as one card at the turn. It replaces the turn's
+ * plain error rows. `errorKind` is `usage_limit` or null; the reset time is not stored (DEC-010): the card reads it
+ * from the node's runtime reading when it is shown.
+ */
+export interface TurnFailureSegment {
+  type: 'turn_failure';
+  turnId: string;
+  code: string;
+  /** The runtime's message, redacted as on the wire today (QR-001). */
+  message: string;
+  errorKind: 'usage_limit' | null;
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  /** ISO time the turn failed. */
+  occurredAt: string;
+}
+
 export type AIResponseSegment = 
   | AIResponseTextSegment 
   | WriteFileSegment 
@@ -119,7 +137,8 @@ export type AIResponseSegment =
   | SystemTaskNotificationSegment
   | InterAgentMessageSegment
   | MediaSegment
-  | ErrorSegment;
+  | ErrorSegment
+  | TurnFailureSegment;
 
 export interface ParsedAIResponse {
   segments: AIResponseSegment[];

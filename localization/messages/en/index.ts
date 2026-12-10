@@ -40,6 +40,7 @@ import generatedWorkspaceMessages from './workspace.generated';
 import workspaceMessages from './workspace';
 import runSettingsMessages from './runSettings';
 import reconnectMessages from './reconnect';
+import turnFailureMessages from './turnFailure';
 import personalSettingsMessages from './personalSettings';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
@@ -93,6 +94,7 @@ const enMessages: TranslationCatalog = {
   ...workspaceMessages,
   ...runSettingsMessages,
   ...reconnectMessages,
+  ...turnFailureMessages,
   ...personalSettingsMessages,
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,
