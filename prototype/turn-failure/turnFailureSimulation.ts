@@ -44,12 +44,17 @@ export const activeContextOf = (runId: string): any | null => {
   return context && context.state.runId === runId ? context : null
 }
 
+/** What the server says each example run's status is now. The product's own rebuild of a stopped run (it reads Offline) must not win. */
+const scriptedStatus = new Map<string, string>()
+
 /** The stored conversation into the open view; the run's status follows its latest turn. */
 export const renderRun = (runId: string, context: any, status?: string) => {
   const entries = transcriptOf(runId)
   const shell = context.state.conversation ?? {}
   context.state.conversation = { ...shell, id: runId, messages: toMessages(runId, entries), turnFailureRevision: failureState.revision }
-  context.state.currentStatus = status ?? (openFailureOf(runId) ? AgentStatus.Error : AgentStatus.Idle)
+  const next = status ?? (openFailureOf(runId) ? AgentStatus.Error : AgentStatus.Idle)
+  scriptedStatus.set(runId, next)
+  context.state.currentStatus = next
   const launch = launchOf(runId)
   if (context.config) { context.config.runtimeKind = launch.runtimeKind; context.config.llmModelIdentifier = launch.model }
 }
@@ -167,4 +172,16 @@ export const installTurnFailureSimulation = (): void => {
     if (context.state.conversation?.turnFailureRevision === failureState.revision) return
     renderRun(runId, context)
   }, { immediate: true })
+
+  // The status of an example run is the server's word, scripted: a rebuild of the open run (the product reads a stopped run as
+  // Offline) does not replace it.
+  watch(() => {
+    const context: any = active.activeWorkspaceTarget?.context
+    return context ? [context.state.runId, context.state.currentStatus] : null
+  }, () => {
+    const context: any = active.activeWorkspaceTarget?.context
+    const runId = context?.state.runId
+    const want = isFailureRun(runId) ? scriptedStatus.get(runId) : null
+    if (want && context.state.currentStatus !== want) context.state.currentStatus = want
+  })
 }

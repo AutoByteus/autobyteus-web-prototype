@@ -56,12 +56,12 @@ export const MOBILE_RUNS = [
     ],
   },
   // turn-failure-error-and-continue (design): stopped runs whose latest turn failed. They read Error in the list and on the run
-  // screen. The same ids as the desktop's example runs (prototype/turn-failure/turnFailureFixture.ts), which scripts their
+  // screen. The phone twins of the desktop's example runs (ids `mx-tf-…`; prototype/turn-failure/turnFailureFixture.ts), which scripts their
   // conversation, Continue and Switch and continue. Invented and illustrative.
-  { id: 'run-tf-limit-0001', kind: 'agent', name: 'Research Assistant', summary: 'Send the pilot invitation email (one time)', status: 'error', minutes: 10 },
-  { id: 'run-tf-other-0001', kind: 'agent', name: 'Research Assistant', summary: 'Draft the changelog for 1.6', status: 'error', minutes: 14 },
-  { id: 'run-tf-empty-0001', kind: 'agent', name: 'Research Assistant', summary: 'Reconcile the invoice export', status: 'error', minutes: 18 },
-  { id: 'run-tf-again-0001', kind: 'agent', name: 'Research Assistant', summary: 'Rename the export helpers', status: 'error', minutes: 25 },
+  { id: 'mx-tf-limit-0001', kind: 'agent', name: 'Research Assistant', summary: 'Send the pilot invitation email (one time)', status: 'error', minutes: 10 },
+  { id: 'mx-tf-other-0001', kind: 'agent', name: 'Research Assistant', summary: 'Draft the changelog for 1.6', status: 'error', minutes: 14 },
+  { id: 'mx-tf-empty-0001', kind: 'agent', name: 'Research Assistant', summary: 'Reconcile the invoice export', status: 'error', minutes: 18 },
+  { id: 'mx-tf-again-0001', kind: 'agent', name: 'Research Assistant', summary: 'Rename the export helpers', status: 'error', minutes: 25 },
   { id: 'mx-da-0001', kind: 'agent', name: 'Daily Assistant', summary: 'Summarize the 1.6 release notes for the pilot customers', status: 'idle', minutes: 6 },
   {
     id: 'mx-org-0001', kind: 'org', name: 'Product Launch Org', summary: 'Prepare the 1.6 launch', status: 'running', minutes: 24,

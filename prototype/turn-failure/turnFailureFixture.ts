@@ -27,7 +27,14 @@ export const OTHER_RUN_ID = 'run-tf-other-0001'
 export const EMPTY_RUN_ID = 'run-tf-empty-0001'
 /** Continued once and failed again: an older card without buttons, then the latest card with them. */
 export const AGAIN_RUN_ID = 'run-tf-again-0001'
-export const FAILURE_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID]
+/**
+ * The phone lists the same four runs under its own ids (`mx-tf-…`, prototype/source-observation/mobile-world.mjs). They need ids of
+ * their own: the phone world answers every read for an id it lists, so a shared id would take the desktop's reads over.
+ */
+export const PHONE_RUN_PREFIX = 'mx-tf-'
+export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.replace('run-tf-', PHONE_RUN_PREFIX)
+export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID]
+export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf)]
 export const isFailureRun = (runId: string | null | undefined): boolean => FAILURE_RUN_IDS.includes(String(runId ?? ''))
 
 export type Entry =
@@ -131,7 +138,9 @@ export const RUNS: readonly ExampleRun[] = [
     ],
   },
 ]
-export const runOf = (runId: string | null | undefined): ExampleRun | null => RUNS.find((run) => run.runId === runId) ?? null
+/** The desktop's runs and their phone twins (same launch, node and transcript; their own ids and their own state). */
+const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) }))]
+export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
 /**
  * The text the agent gets (server side, continue-notice.ts; REQ-006): the error, the check sentence, then the request
