@@ -2,13 +2,14 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`. The user confirmed the experience on 2026-12-10 (and decided the button wording "Switch model") and made the final approval conditional on the Solution Designer's consistency check (below). This specification becomes `Approved` when that check passes, and not before.
+- Status: `Approved` (2026-12-10). The user confirmed the experience and decided that the Solution Designer's consistency check completes the approval; the Solution Designer checked this specification (design branch `0b666746`, with VIS-001 and VIS-008 viewed), answered with two fixes, added the user's rule ("yes one rule"), and declared that with those in it is consistent and approved. The two fixes and the rule are in this revision.
 - Request / ticket: `turn-failure-error-and-continue` (Project Task `autobyteus-83`, Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`); ticket record `product-ticket.md` in this folder.
 - Related requirements revision ID: `SR-002` (approved); solution design `SR-003` (server side, context only). The requirements still read the old way for RI-1, RI-5, RI-6 and RI-7 (below) until the Solution Designer integrates them with this result.
 - Related requirement, behavior, acceptance-criteria, and decision IDs: UC-001..UC-007, UC-009..UC-014 (UC-008's card, UC-010's Continue removal); REQ-003, REQ-004, REQ-005, REQ-007, REQ-009, REQ-010 (REQ-001/002/006/008 are server behavior the card shows); AC-001..AC-003, AC-008, AC-009, AC-012..AC-015; DEC-001, 003, 006, 007, 011, 012, 014.
 - Design repository/root: `/home/autobyteus/workspace/autobyteus-web-prototype` (default branch `personal`).
 - Review URL (the UI reference's normal entry points, no preview-only state): desktop <http://127.0.0.1:4830/workspace>; phone <http://127.0.0.1:4830/mobile>.
 - Explicit user-confirmation reference: the user (Ryan), in this Product conversation on 2026-12-10, after trying the runnable reference on desktop and phone: *"Now I am satisfied to ask a solution designer to verify to check the consistency. If everything works, if a solution designer thinks it's consistent and logically, then it's automatically approved."* The approval is therefore conditional on the Solution Designer's check; the design repository integration waits for it.
+- Solution Designer's consistency check (the approval condition): 10:30 UTC, 2026-12-10, answer (b), two fixes: (1) the "Notice-only message" row is a UI-reference stand-in with no production change; (2) the full-message rule is stated once for any row with a `preface`, naming Model Routing's continue row as the second case. Then, from the user's own words to the Solution Designer ("yes one rule"), case 3, the user's message after a Settings switch, was added. Their closing words: "Once the two fixes and this rule are in, it is consistent and approved."
 - Final check date: 2026-12-10 (the journeys and every state in the Final Visual Reference Inventory were clicked through in the browser at 1440×900 and 390×844; see Final Consistency Check).
 
 ## Repository And Baseline Provenance
@@ -71,7 +72,7 @@
 - **Typography:** the product's font stack. Title bold at the base size (16 px; the phone scale applies); reset line, runtime's message and guidance 14 px (`text-sm`); the "Show the runtime's message" summary and the picker's explanation 12 px (`text-xs`); the Model row's label and the menu 13 px (`text-[0.8125rem]`, the product's menu); the full message 12 px monospace, 20 px line height, wrapped.
 - **Color values and semantic roles:** card fill #fef2f2, border #ef4444, text #991b1b, title and guidance #7f1d1d, icon #ef4444, summary #b91c1c, message box #fee2e2. Primary button #2563eb (hover #1d4ed8) with white text; secondary white with #d1d5db border and #1f2937 text (hover #f9fafb); disabled 60% opacity. "Suggested" pill: fill #eff6ff, text #1d4ed8, 12 px semibold, fully rounded. Refusal line: #7f1d1d, 14 px medium, with a 16 px information icon. Picker panel: white, border #e5e7eb, text #1f2937; explanation #6b7280. Settings badge: fill #fef2f2, text #b91c1c, dot #ef4444. Status dot: the product's red.
 - **Surfaces, borders, radii, shadows, elevation, and layering:** as above; the product's model menu is a popover (1 px grey border, 8 px radius, large shadow, search row, 19 rem wide) that opens above or below the trigger; **on a narrow screen it is the product's bottom sheet** (fixed, 8 px from the sides and the bottom, up to 80% of the height, with a 20% black backdrop).
-- **Controls, icons, imagery, and media assets:** Heroicons as the product uses them: circle-x (card), information-circle (refusal line and notice-row icon), arrow-path (spinner, spins; none under reduced motion), chevron and check (the product's menu).
+- **Controls, icons, imagery, and media assets:** Heroicons as the product uses them: circle-x (card), information-circle (the refusal line; and, in the UI reference only, the stand-in notice-row icon), arrow-path (spinner, spins; none under reduced motion), chevron and check (the product's menu).
 - **Hover, active, focus, selected, disabled, validation, and feedback treatment:** buttons: hover as above; focus ring 2 px white then 2 px #3b82f6; disabled while a request is pending; the pending Continue shows a spinner and "Continuing…", the pending submit shows a spinner and "Switching…" (both buttons of the card are disabled meanwhile). The model menu: the product's states (hover fill, current runtime dot, check on the current model). Refusals and the empty text are role "status".
 
 ### New Or Changed Components
@@ -81,8 +82,9 @@
 | Failed-turn card (`TurnFailureSegment`, new segment type `turn_failure`) | One failed turn, at the turn, with what to do | usage limit with a known reset; usage limit with an unknown reset; other failure; latest (buttons) vs older (no buttons); Continue pending; Switch form open; refusal line; "Show the runtime's message" | `components/conversation/segments/TurnFailureSegment.vue`, dispatched from `AIMessage.vue` |
 | Switch form (`TurnFailureSwitchPicker`) | Pick the model to continue on | loading; Model row with the suggestion preselected; Model row with no suggestion ("Choose a model"); empty; submitting | `components/conversation/TurnFailureSwitchPicker.vue`, `prototype/turn-failure/nodeReadingCatalog.ts` |
 | Model menu (`ChatModelMenu`, existing, extended) | Choose runtime then model | optional `catalog` (what can run now) and optional `suggested` (listed first). Engineers: filter the product's catalog by the node's reading and add the suggested option; no new chooser | `components/chat/ChatModelMenu.vue` |
-| Notice row (`SystemTaskNotificationSegment`, existing, extended) | The continue notice and its full message | label for sender `system.failed_turn_continue`; optional `preface`; "Show the full message" | `components/conversation/segments/SystemTaskNotificationSegment.vue`, `types/segments.ts` |
-| Notice-only message | A message that is only a platform notice is not the agent speaking | information icon in the avatar slot, no agent name | `components/conversation/AIMessage.vue` |
+| Notice row (`SystemTaskNotificationSegment`, existing, extended) | Platform notices, including the continue notice, and the full message the agent received | label for sender `system.failed_turn_continue`; any notice row with a `preface` shows "Show the full message" (the one rule, under Content) | `components/conversation/segments/SystemTaskNotificationSegment.vue`, `types/segments.ts` |
+| User message row (`UserMessage`, existing, extended) | The user's own message, when the next input after a Settings switch carried the hand-over | unchanged row; with a `preface`: the same collapsed "Show the full message" under it (the one rule, under Content; case 3; specified in words, not demonstrated in the UI reference) | `components/conversation/UserMessage.vue` |
+| Notice-only message (**UI reference only, no production change**) | A stand-in for the product's current notice row in the older baseline: a message that is only a platform notice is not the agent speaking | information icon in the avatar slot, no agent name. The source already shows every platform notice as its own row; engineers change nothing here and use the product's current notice row (see Implementation Fidelity Boundary). | `components/conversation/AIMessage.vue` (baseline-drift stand-in) |
 | Run Settings badge (`RunSubjectHeader`) | Status of the run in its Settings | `active` / `stopped` / **`error`** | `components/run-settings/RunSubjectHeader.vue`, `ExistingRunSettings.vue` |
 
 ## Journey Inventory
@@ -175,6 +177,18 @@
 - **Server-authored texts (owned by the server design, shown here as sent):** the continue notice's text is the one shared continue sentence `Continue the task where it was left off.` (also Model Routing's continue notice, by the Solution Designer's decision). After a switch the agent receives the unchanged runtime hand-over, a blank line, then that sentence; the notice's optional `preface` holds the hand-over and the component shows `preface`, a blank line, then the sentence. A plain Continue has no preface and no toggle.
 - **Empty, error, and recovery messages:** `Already continued.`; `This turn can no longer be continued.`; `The run was switched to another model in the meantime. Nothing changed.`; `Couldn't switch: {reason} Nothing changed.` (the reason in the node's words); `Couldn't continue. Nothing changed; try again.`.
 - **Chinese (proposed, not reviewed on screen):** every key has a zh-CN text in `localization/messages/zh-CN/turnFailure.ts`; engineers' translators own the final wording.
+
+### The full-message rule (one rule, decided by the user)
+
+The user's words, to the Solution Designer on 2026-12-10, about showing the hand-over after a Settings switch: **"yes one rule"**.
+
+**Any row whose stored record carries a `preface` (the platform text the agent received in front of that input) shows a collapsed "Show the full message". Expanded, it shows the preface, a blank line, then the row's own text. No row without a `preface` shows it.** The visible text of the row never changes. The component assembles the full text (the combined text is not stored a second time). Three cases:
+
+1. **This ticket's "Continued after an error" row after "Switch and continue"** (demonstrated: VIS-008, VIS-009, VIS-022). A plain Continue on the same runtime has no preface and no toggle.
+2. **Model Routing's continue row after its automatic switch** (label "Agent runtime changed", sender `system.usage_limit`). It also carries the hand-over, so it gets the same toggle. Specified in words; not demonstrated in the UI reference.
+3. **The user's own message row: the next message typed after a switch in Settings**, which carried the hand-over. The row shows exactly what the user typed, as today, with the toggle under it (same collapsed toggle, same monospace full text). The "Agent runtime changed" marker row stays above it, as today. Specified in words; not demonstrated in the UI reference (case 3 is a change to `UserMessage`, a production component; the Settings flow itself is unchanged).
+
+Other platform notices are already their own rows and do not change.
 
 ### Form And Input Validation
 
@@ -269,7 +283,6 @@ Captured after the user's confirmation, from the runnable reference at its norma
 
 - A desktop example of a failed Team member (the card is the same component; the phone example shows a Team member; the baseline's Team error status already shows on the desktop's member rows).
 - UC-008/UC-009 (Model Routing runs) as separate demonstrated states; the card and Continue are the same.
-- Showing the hand-over after a Settings switch (it rides on the user's next typed message and is not shown today); the Solution Designer is asking the user whether it belongs in this ticket.
 - Peer-node and application-owned runs (no card actions), an input that failed before it was sent, automatic continue or retry, Model Routing's switching.
 - Chinese wording review on screen; the keyboard focus return after Cancel (recommended above).
 
@@ -279,19 +292,20 @@ Captured after the user's confirmation, from the runnable reference at its norma
 - **Requirement impact, accepted by the Solution Designer, to be integrated with this result:** RI-1 (no blocked models in the picker; REQ-009, UC-013, AC-012, DEC-012, the UI section), RI-5 (the continue text is one sentence; REQ-006, DEC-002, DEC-013, UC-006, AC-004, AC-006, AC-007), RI-6 (the full message under "Show the full message"; the notice's optional `preface`), RI-7 (the sentence reads "where it was left off", shared with Model Routing's continue notice).
 - **Risks accepted by the Solution Designer:** the safety sentence is gone (the safety rests on the platform never replaying, one continue per failure, and the agent's own record); a native run's failed first call loses the request, fixed at its cause in the native runtime.
 - **Collapsed or expanded by default** for "Show the full message": built collapsed (the Solution Designer's recommendation); the user may prefer expanded.
+- **Resolved by the user ("yes one rule", 2026-12-10):** the hand-over is shown after a Settings switch too, as case 3 of the one rule (Content). It is in this ticket's design; cases 2 and 3 are specified in words and not demonstrated in the UI reference.
 - **Baseline drift** (above) and the unreviewed Chinese texts.
 - **Time-dependent fixtures:** reset times and "minutes ago" labels are computed at page load; screenshots show one such load.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `Yes` (conditional on the Solution Designer's consistency check; verbatim above)
+- User confirmation is recorded: `Yes` (verbatim above; his condition, the Solution Designer's consistency check, is met: the two fixes and the rule are in)
 - Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
 - Every surface and state needed to define the approved experience has an applicable final visual reference: `Yes` (the transient form-loading state and the no-suggestion form are specified in words; a desktop Team member is out of scope)
 - Every section covers the affected scope or is marked `Unchanged — follows baseline` or `N/A`: `Yes`
 - Recorded visual, content, responsive, accessibility, and motion values come from the existing product or the approved change: `Yes`
-- UI reference, screenshots, and this specification agree: `Yes` (each state was clicked through and captured from the reference; the notice rows' presentation differs from the source as stated)
+- UI reference, screenshots, and this specification agree: `Yes` (each state was clicked through and captured from the reference; the notice rows' presentation differs from the source as stated; cases 2 and 3 of the full-message rule are specified in words only, as the Solution Designer accepted)
 - Final visuals are production-quality and contain no unintended placeholders, generic starter styling, clipping, overlap, or visual drift: `Yes` (within the changed area; the baseline rows around it are illustrative)
 - Every visible detail is requirements-defining unless an explicit illustrative or permitted-variation entry says otherwise: `Yes`
 - Mocked boundaries and unresolved production behavior are explicit: `Yes`

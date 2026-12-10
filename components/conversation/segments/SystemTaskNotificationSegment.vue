@@ -77,10 +77,13 @@ const isRestartReminder = computed(() =>
 
 const isTurnContinue = computed(() => props.segment.senderId === FAILED_TURN_CONTINUE_SENDER_ID);
 
-/** The complete message the agent received: the platform text in front of the notice (when there was one), a blank line, the notice. */
+/**
+ * The one rule: a notice row whose record carries a `preface` (the platform text the agent received in front of it) offers the
+ * complete message: preface, a blank line, the notice's own text. A row without a preface offers nothing.
+ */
 const fullMessage = computed(() => {
   const preface = (props.segment.preface ?? '').trim();
-  return isTurnContinue.value && preface ? `${preface}\n\n${props.segment.content.trim()}` : '';
+  return preface ? `${preface}\n\n${props.segment.content.trim()}` : '';
 });
 
 const label = computed(() => {
