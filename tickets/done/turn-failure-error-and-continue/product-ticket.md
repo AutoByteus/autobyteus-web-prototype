@@ -20,18 +20,18 @@
 ## Design & Repository Context
 
 - Design repository/root (separate from source repository): `/home/autobyteus/workspace/autobyteus-web-prototype` (default branch `personal`, remote `origin`)
-- Design ticket worktree: `/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue`
-- Design ticket branch: `design/turn-failure-error-and-continue` (no upstream set; pushing a ticket branch is not part of policy)
+- Design ticket worktree: `/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue` (removed after integration, 2026-12-10)
+- Design ticket branch: `design/turn-failure-error-and-continue` (merged and deleted, 2026-12-10)
 - Source repository and selected frontend: `/home/autobyteus/workspace/autobyteus-workspace/autobyteus-web` (read only). The Solution Designer's own worktree (`/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue`) holds the server design and is not a design source.
 - Pinned source revision: the baseline's whole-frontend pin is `d74f75a51ab7dc47d42a13f33e0f943c3a230ad7`, with scoped refreshes recorded in `ui-baseline-report.md`; the phone's run screen reflects `e4f4b3e1765669cf2c411652770199234ff6c214`. The current source is `origin/personal@0d5ff8db689e60ccb7a866249f15f9736a5fa954`.
 - Accepted baseline revision: `28f8921521153798bd573fd98828854edb3ebfde` (`origin/personal`, fetched 2026-12-10, includes `own-vpn-736`). This is the ticket's base.
 - Baseline report: `ui-baseline-report.md` (repository root of this worktree)
 - Product acceptance result and date: the existing baseline `28f89215` stays the accepted baseline. Its run conversation is not current with the source (known gap, below); the user decided on 2026-12-10 to design on it anyway.
-- Design revision for this ticket: the ticket-opening commit on top of `28f89215` (this record)
-- Opens from the default branch after integration: not yet. No baseline ticket is pending; the base stays `28f89215` unless `personal` advances before integration (then it is merged into this branch).
-- Integration target and result: `personal`, pending
-- Runtime isolation record (port / process / temporary state): dev server `corepack pnpm dev --port 4830` started from this worktree (log `/tmp/tfec-dev-4830.log`); state is in memory, a reload resets it. Disposable browser helper (not part of the repository, not committed): `/tmp/tfec/cdp.mjs`, which drives the Chrome that already runs on `127.0.0.1:9222` over CDP, opens its own tab, and closes it again; it never touches another tab. The browser tool's `open_tab` did not complete on 2026-12-10 (see the note below).
-- Cleanup result or blocker: pending (stop port 4830 and remove the worktree and branch after integration)
+- Design revision for this ticket: `0ac618ab` (the approved spec, the 23 final visual references, the runbook and README entry, the ticket moved to `tickets/done/`); the ticket's work started on `28f89215`
+- Opens from the default branch after integration: `Yes`. After integration the canonical checkout (`personal` at the integration revision) was started on its own dev server (port 4831) and the approved journeys were clicked through from it with no preview-only state: the card with Continue and Switch model and the Error status on the desktop (`/workspace` → Research Assistant → Send the pilot invitation), Continue (buttons gone, the "Continued after an error" row), Switch and continue (the two rows with "Show the full message"), and the phone's failed Team member (`/mobile` → Release Team → release_manager: "Error · in Release Team"). No page error.
+- Integration target and result: `personal` on `origin`: `Completed` (2026-12-10). Pushed as a fast-forward `28f89215..0ac618ab` (`git push origin design/turn-failure-error-and-continue:personal`, no force); the canonical checkout fast-forwarded to `0ac618ab`. A later finalization commit records this (below the Outcome).
+- Runtime isolation record (port / process / temporary state): the ticket's dev server `corepack pnpm dev --port 4830` (stopped after integration); the canonical checkout's verification server on port 4831 (stopped after the check); state is in memory only. A disposable browser helper in `/tmp/tfec` (outside every repository, never committed) drove the Chrome on `127.0.0.1:9222` over CDP, using only tabs it opened itself.
+- Cleanup result or blocker: `Completed`: servers stopped; worktree removed; branch deleted (merged); the canonical checkout is on `personal`, clean. The other worktree `REQ-ATPTN-001` and the other branches were not touched.
 - Ticket folder: `tickets/done/turn-failure-error-and-continue/`
 
 ## Known source drift: the gap this design is made on (verified 2026-12-10; the user decided to proceed)
@@ -85,8 +85,8 @@ Finding for the Solution Designer (not a user decision): the continue notice quo
 
 - Completed behavior and evidence: the card, Continue, Switch model with the product's own model menu, the two rows after a switch with the full message, the Error status on every surface listed, and the phone including a Team member: `ui-ux-spec.md` and `visual-references/`.
 - Remaining product decisions: (the button wording is decided: "Switch model", by the user on 2026-12-10); (the hand-over after a Settings switch is decided: "yes one rule", RI-8); collapsed or expanded by default for "Show the full message" (built collapsed).
-- Next expected action: design the five questions on the accepted baseline, check them in the browser (desktop 1440×900 and the phone's 390×844), and send the user a review URL; then spec, final screenshots, integration and the result to the Solution Designer.
-- Handoff outcome from `get_handoff_rules`: none pending. `Baseline Needed` (refresh) was sent to `/ui_baseline_bootstrapper` and came back `Blocked` because the user withdrew it; no candidate exists.
+- Next expected action: none for the Product team. The final result goes to the Solution Designer (run `solution_designer_f34c30ad69d840f2950e309c06314f31`), who integrates RI-1, RI-5, RI-6, RI-7 and RI-8 into the requirements and the design and may close the Task.
+- Handoff outcome from `get_handoff_rules`: `Design Completed` returns to the calling agent (no rule matches it). Earlier: none pending. `Baseline Needed` (refresh) was sent to `/ui_baseline_bootstrapper` and came back `Blocked` because the user withdrew it; no candidate exists.
 - Matched recipient address, when a rule applies: `/ui_baseline_bootstrapper` (closed)
 - Return context when no matching rule applies: the final design result returns to the Solution Designer (run `solution_designer_f34c30ad69d840f2950e309c06314f31`), who asked for it; no handoff rule applies to that, so the result goes back to the calling agent.
 
