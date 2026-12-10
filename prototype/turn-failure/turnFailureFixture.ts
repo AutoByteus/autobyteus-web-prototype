@@ -12,6 +12,7 @@
 import { reactive } from 'vue'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
+import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 
 const { workspace } = exposedFixtures as Record<string, any>
 
@@ -47,19 +48,21 @@ export type ExampleRun = {
 
 export const CODEX = 'codex_app_server'
 export const CLAUDE = 'claude_agent_sdk'
-export const AGY = 'antigravity_cli'
 export const AUTOBYTEUS = 'autobyteus'
+/**
+ * The same runtimes, model ids and model names as the baseline's own model catalog (prototype/source-observation/fixtures.mjs,
+ * which Settings and the model menu read), so this example and Settings agree. Runtime names come from the product's own
+ * label functions (`runtimeKindToLabel`, `runtimeShortLabel`), never from here.
+ */
 export const MODEL_NAME: Record<string, string> = {
-  'gpt-prototype-codex': 'GPT Prototype Codex',
-  'gpt-prototype-codex-mini': 'GPT Prototype Codex mini',
-  'claude-prototype-sonnet': 'Claude Prototype Sonnet',
-  'claude-prototype-opus': 'Claude Prototype Opus',
-  'prototype-agy': 'Prototype AGY',
-  'prototype/reasoning': 'Prototype reasoning',
-  'prototype/mini': 'Prototype mini',
+  'gpt-5.6-sol': 'GPT-5.6 Sol',
+  'gpt-5.6-mini': 'GPT-5.6 Mini',
+  'gpt-5.6-instant': 'GPT-5.6 Instant',
+  'claude-sonnet-4.5': 'Claude Sonnet 4.5',
+  'mock/gpt-prototype': 'Prototype Model',
+  'mock/reasoning-prototype': 'Reasoning Prototype Model',
 }
-export const RUNTIME_NAME: Record<string, string> = { [CODEX]: 'Codex', [CLAUDE]: 'Claude', [AGY]: 'Antigravity', [AUTOBYTEUS]: 'AutoByteus' }
-export const runtimeName = (kind: string): string => RUNTIME_NAME[kind] ?? kind
+export const runtimeName = (kind: string): string => runtimeShortLabel(kind)
 export const modelName = (id: string): string => MODEL_NAME[id] ?? id
 
 /** Stored times are relative to the page's load (minutes ago), so a new message always sorts after the stored ones. */
@@ -73,51 +76,51 @@ export const RUNS: readonly ExampleRun[] = [
   {
     runId: LIMIT_RUN_ID,
     summary: 'Send the pilot invitation email (one time)',
-    launch: { runtimeKind: CODEX, model: 'gpt-prototype-codex' },
+    launch: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
     node: 'normal',
-    suggestion: { runtimeKind: CLAUDE, model: 'claude-prototype-sonnet' },
+    suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     transcript: [
       { kind: 'message', role: 'user', content: 'Check that the pilot list in /synthetic/prototype-workspace/pilot/list.csv has no duplicate addresses.', ts: ago(100) },
       { kind: 'message', role: 'assistant', content: 'The list has 214 rows and no duplicate addresses. Two rows have a trailing space; I left them as they are.', ts: ago(99) },
       { kind: 'message', role: 'user', content: INVITE_REQUEST, ts: ago(48) },
       { kind: 'message', role: 'assistant', content: 'I read the invitation text and the list. Before sending I will check the sender address.', ts: ago(47) },
-      { kind: 'failure', turnId: 'turn-tf-limit-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-prototype-codex', ts: ago(46.8) },
+      { kind: 'failure', turnId: 'turn-tf-limit-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(46.8) },
     ],
   },
   {
     runId: OTHER_RUN_ID,
     summary: 'Draft the changelog for 1.6',
-    launch: { runtimeKind: CLAUDE, model: 'claude-prototype-sonnet' },
+    launch: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     node: 'normal',
-    suggestion: { runtimeKind: AGY, model: 'prototype-agy' },
+    suggestion: { runtimeKind: AUTOBYTEUS, model: 'mock/gpt-prototype' },
     transcript: [
       { kind: 'message', role: 'user', content: 'Draft the changelog for 1.6 from the merged pull requests in docs/prs-1.6.md.', ts: ago(75) },
-      { kind: 'failure', turnId: 'turn-tf-other-1', code: 'API_KEY_INVALID', message: KEY_MESSAGE, errorKind: null, runtimeKind: CLAUDE, model: 'claude-prototype-sonnet', ts: ago(74.8) },
+      { kind: 'failure', turnId: 'turn-tf-other-1', code: 'API_KEY_INVALID', message: KEY_MESSAGE, errorKind: null, runtimeKind: CLAUDE, model: 'claude-sonnet-4.5', ts: ago(74.8) },
     ],
   },
   {
     runId: EMPTY_RUN_ID,
     summary: 'Reconcile the invoice export',
-    launch: { runtimeKind: CODEX, model: 'gpt-prototype-codex' },
+    launch: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
     node: 'only_codex',
     suggestion: null,
     transcript: [
       { kind: 'message', role: 'user', content: 'Reconcile the November invoice export against the ledger and list every mismatch.', ts: ago(130) },
       { kind: 'message', role: 'assistant', content: 'I matched 188 of 191 lines. Checking the three open ones now.', ts: ago(129) },
-      { kind: 'failure', turnId: 'turn-tf-empty-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-prototype-codex', ts: ago(128.8) },
+      { kind: 'failure', turnId: 'turn-tf-empty-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(128.8) },
     ],
   },
   {
     runId: AGAIN_RUN_ID,
     summary: 'Rename the export helpers',
-    launch: { runtimeKind: CODEX, model: 'gpt-prototype-codex' },
+    launch: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
     node: 'normal',
-    suggestion: { runtimeKind: CLAUDE, model: 'claude-prototype-sonnet' },
+    suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     transcript: [
       { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(200) },
-      { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-prototype-codex', ts: ago(199) },
+      { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(199) },
       { kind: 'notice', senderId: 'system.turn_failure', ts: ago(150), content: continueNoticeText('Rename the export helpers to the new naming scheme and update the imports.') },
-      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-prototype-codex', ts: ago(149.8) },
+      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(149.8) },
     ],
   },
 ]
@@ -147,8 +150,8 @@ export const continuedReply = (runId: string): string => {
 const ROUND = 5 * 60 * 1000
 /** The reset of the used-up Codex limit: about two and a half hours from the page's load, to the minute-of-five. */
 export const RESET_AT = new Date(Math.ceil((Date.now() + 150 * 60 * 1000) / ROUND) * ROUND).toISOString()
-/** A longer block of one Claude model (shows the date in "Blocked until"): about a day and a half from the load. */
-const OPUS_RESET_AT = new Date(Math.ceil((Date.now() + 36 * 60 * 60 * 1000) / ROUND) * ROUND).toISOString()
+/** A longer block of one model (shows the date in "Blocked until"): about a day and a half from the load. */
+const NEXT_DAY_AT = new Date(Math.ceil((Date.now() + 36 * 60 * 60 * 1000) / ROUND) * ROUND).toISOString()
 
 const m = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: modelName(id), ...extra })
 const codexBlocked = (reset: string | null) => ({ until: reset, by: 'Weekly limit' })
@@ -158,16 +161,16 @@ export const readingFor = (run: ExampleRun | null, resetKnown: boolean): Availab
   const until = resetKnown ? RESET_AT : null
   const codex = {
     runtime: CODEX as const, name: 'Codex', limits: [{ name: 'Weekly', remainingPercent: 0, resetsAt: until }],
-    models: [m('gpt-prototype-codex', { blocked: codexBlocked(until) }), m('gpt-prototype-codex-mini', { blocked: codexBlocked(until) })],
+    models: ['gpt-5.6-sol', 'gpt-5.6-mini', 'gpt-5.6-instant'].map((id) => m(id, { blocked: codexBlocked(until) })),
   }
   if (run?.node === 'only_codex') return { checkedAt: new Date().toISOString(), agentRuntimes: [codex as any] }
   return {
     checkedAt: new Date().toISOString(),
     agentRuntimes: [
       codex as any,
-      { runtime: CLAUDE, name: 'Claude', limits: 'not reported', models: [m('claude-prototype-sonnet'), m('claude-prototype-opus', { blocked: { until: OPUS_RESET_AT, by: 'Opus weekly limit' } })] },
-      { runtime: AGY, name: 'Antigravity', limits: 'not reported', models: [m('prototype-agy')] },
-      { runtime: AUTOBYTEUS, name: 'AutoByteus', providers: [{ provider: 'Prototype provider', models: [m('prototype/reasoning'), m('prototype/mini')] }] },
+      { runtime: CLAUDE, name: 'Claude', limits: 'not reported', models: [m('claude-sonnet-4.5')] },
+      // One provider model is blocked until the next day (shows the date in "Blocked until").
+      { runtime: AUTOBYTEUS, name: 'AutoByteus', providers: [{ provider: 'Prototype Models', models: [m('mock/gpt-prototype'), m('mock/reasoning-prototype', { blocked: { until: NEXT_DAY_AT, by: 'Provider quota' } })] }] },
     ] as any,
   }
 }
@@ -207,7 +210,7 @@ export const openFailureOf = (runId: string): string | null => {
   return failureState.closed[runId]?.includes(last.turnId) ? null : last.turnId
 }
 
-export const launchOf = (runId: string): Launch => failureState.launch[runId] ?? runOf(runId)?.launch ?? { runtimeKind: CODEX, model: 'gpt-prototype-codex' }
+export const launchOf = (runId: string): Launch => failureState.launch[runId] ?? runOf(runId)?.launch ?? { runtimeKind: CODEX, model: 'gpt-5.6-sol' }
 export const addEntries = (runId: string, entries: Entry[]) => { failureState.added[runId] = [...(failureState.added[runId] ?? []), ...entries]; changed() }
 
 // --- GraphQL reads: the stopped runs in the run tree and what opening one asks for --------------------

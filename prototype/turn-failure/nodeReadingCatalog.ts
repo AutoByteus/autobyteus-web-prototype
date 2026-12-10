@@ -11,6 +11,8 @@ import type { ChatCatalogState, ChatModelGroup, ChatModelOption, ChatRuntimeOpti
 import { matchesModelQuery } from '~/composables/chat/useChatModelCatalog'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
+import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
+import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 
 export type ReadingContext = {
   /** The launch the turn failed on: never pickable. */
@@ -25,7 +27,7 @@ export const optionsOf = (report: AvailableAgentRuntimesReport, ctx: ReadingCont
   for (const entry of report.agentRuntimes as any[]) {
     const pools: Array<{ providerName: string; models: any[] }> = entry.runtime === 'autobyteus'
       ? (entry.providers ?? []).map((provider: any) => ({ providerName: provider.provider, models: Array.isArray(provider.models) ? provider.models : [] }))
-      : [{ providerName: entry.name, models: Array.isArray(entry.models) ? entry.models : [] }]
+      : [{ providerName: runtimeKindToLabel(entry.runtime), models: Array.isArray(entry.models) ? entry.models : [] }]
     for (const pool of pools) {
       for (const model of pool.models) {
         const failedHere = entry.runtime === ctx.failed.runtimeKind && model.id === ctx.failed.model
@@ -46,7 +48,7 @@ export const optionsOf = (report: AvailableAgentRuntimesReport, ctx: ReadingCont
 export const makeNodeReadingCatalog = (report: AvailableAgentRuntimesReport, ctx: ReadingContext): ReturnType<typeof useChatModelCatalog> => {
   const all = optionsOf(report, ctx)
   const runtimes = computed<ChatRuntimeOption[]>(() => (report.agentRuntimes as any[]).map((entry) => ({
-    runtimeKind: entry.runtime, label: entry.name, shortLabel: entry.name, enabled: true, reason: null,
+    runtimeKind: entry.runtime, label: runtimeKindToLabel(entry.runtime), shortLabel: runtimeShortLabel(entry.runtime), enabled: true, reason: null,
   })))
   const modelsOf = (runtimeKind: string) => all.filter((option) => option.runtimeKind === runtimeKind)
   const modelGroups = (runtimeKind: string): ChatModelGroup[] => {
