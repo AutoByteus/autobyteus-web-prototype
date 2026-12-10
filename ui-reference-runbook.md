@@ -1,5 +1,25 @@
 # UI Reference Runbook
 
+## turn-failure-error-and-continue (the failed-turn card, Continue, Switch model and the Error status; autobyteus-83)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4830
+```
+
+State is in memory: a reload starts the examples again. No scenario or context key is needed (the default `populated` scenario on the desktop; the paired phone on `/mobile`). The first request of a cold dev server reloads once while Vite optimizes its dependencies.
+
+- **Desktop** <http://127.0.0.1:4830/workspace>: left panel → `prototype-workspace` → `Research Assistant`: four stopped runs, each with a red dot and the status **Error** (header, row, and the Settings badge behind the header's Edit Config):
+  - **Send the pilot invitation email (one time)**: Codex usage limit, reset known, other runtimes usable. Continue → "Continuing…" → the "Continued after an error" row and a reply. Switch model → the form with the suggested model; the Model row opens the product's menu (Suggested, Runtimes, a runtime opens in place); Switch and continue → the "Agent runtime changed from … to …" row, then the "Continued after an error" row with "Show the full message".
+  - **Draft the changelog for 1.6**: a key failure (not a limit): "An Error Occurred", the runtime's message, "Continue to try again, or switch the model."
+  - **Reconcile the invoice export**: usage limit with an unknown reset, and no other runtime signed in: "Switch model" says "No other model can run now; continue after the reset."
+  - **Rename the export helpers**: continued once and failed again: an older card without buttons, the continue row, and the latest card with buttons.
+  - Typing a message in a failed run removes the buttons (the failure is no longer the latest turn).
+- **Phone** <http://127.0.0.1:4830/mobile> (a narrow window, 390 px; Chrome's device mode works): the run list shows **Release Team** and three Research Assistant runs with red dots (the fourth is under "Show older"). Open a run: header "Error", the card, 44 px buttons; Switch model opens the product's bottom sheet from the Model row. **Release Team** → expand it → `release_manager` (red): header "Error · in Release Team" and the same card.
+- **Refusals** (a hidden one-shot seed, no visible control; it sets the node's answer to the NEXT Continue or Switch and continue click): in the browser console, `localStorage.setItem('autobyteus.design.turnFailure.next', '<code>')` with `already_continued` ("Already continued." and the other turn's rows), `already_switched`, `switch_refused` ("Couldn't switch: the runtime refused this model. Nothing changed."), `continue_failed` or `not_continuable`. The click consumes it.
+- **The simulation** (nothing runs for real): `prototype/turn-failure/turnFailureFixture.ts` (the example runs, the node's reading, the hand-over text), `turnFailureSimulation.ts` (Continue, Switch and continue, the scripted status), `nodeReadingCatalog.ts` (feeds the product's model menu), `plugins/96.turn-failure.client.ts`, the run-history hook in `utils/apolloClient.ts`, and the phone world's twins `mx-tf-…` in `prototype/source-observation/mobile-world.mjs`. Times are relative to the page load; the example's runtime and model names come from the baseline's own catalog and are illustrative.
+- Spec and evidence: `tickets/in-progress/turn-failure-error-and-continue/` (`ui-ux-spec.md`, `visual-references/`, `product-ticket.md`).
+
 ## extensions-nodes-baseline-refresh-736 (Settings → Extensions with its Network providers and the extensions' own pages, the Nodes page's Manage Nodes; these reflect `origin/personal@032c69e8e1`, the extensions' pages `autobyteus-extensions@7df8b5c`)
 
 ```bash

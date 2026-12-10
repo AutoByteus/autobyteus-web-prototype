@@ -11,7 +11,6 @@ const turnFailureMessages = {
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',
   'turnFailure.guidance.other': 'Continue to try again, or switch the model.',
   'turnFailure.showMessage': 'Show the runtime’s message',
-  'turnFailure.card.aria': 'This turn failed',
 
   // Buttons (REQ-005, REQ-009)
   'turnFailure.continue': 'Continue',

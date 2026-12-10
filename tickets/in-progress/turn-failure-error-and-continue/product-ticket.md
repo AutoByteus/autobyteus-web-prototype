@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `turn-failure-error-and-continue` (the package identifier of the surrounding workflow; Project Task `autobyteus-83`, Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
 - Title: The failed-turn card, Continue, "Switch model" and the Error status, on the desktop app and on the phone
-- Status: `In Progress` (2026-12-10). The ticket was `Baseline Needed` for a short time: the baseline's run conversation is older than the product's, and a scoped refresh was requested (`run-conversation-baseline-refresh-83`). The user withdrew that refresh ("drop the baseline update, it is taking too long; this ticket is a very small UI improvement; work on it directly on the existing accepted baseline"), relayed by `/ui_baseline_bootstrapper`. The design now proceeds on the accepted baseline `28f89215` and records the source drift as a known gap (section below).
+- Status: `Awaiting User Review` (2026-12-10). The final design package is complete and the user is satisfied; he made his approval conditional on the Solution Designer's consistency check ("if a solution designer thinks it's consistent and logically, then it's automatically approved"). The package was sent to the Solution Designer for that check; the integration into `personal` waits for it. (History: `Baseline Needed` for a short time, then the user dropped the baseline refresh; see the sections below.)
 - Related requirements revision: `SR-002` (approved), solution design `SR-003` (server side, for context only)
 - Related requirement, behavior, acceptance-criteria, and decision IDs: UC-001..UC-007, UC-009..UC-014 (UC-008's card, UC-010's Continue removal); REQ-003, REQ-004, REQ-005, REQ-007, REQ-009, REQ-010 (REQ-001/002/006/008 are server behavior the card shows); AC-001..AC-003, AC-008, AC-009, AC-012..AC-015; DEC-001, 003, 006, 007, 011, 012, 014
 - Critical journey or product decision (from the brief):
@@ -71,18 +71,18 @@ Finding for the Solution Designer (not a user decision): the continue notice quo
 
 ## Delivery
 
-- UI/UX specification: pending (`tickets/in-progress/turn-failure-error-and-continue/ui-ux-spec.md`)
-- Runnable UI reference entry point: pending (desktop `/workspace`, phone `/mobile`)
-- Visual-reference directory: pending (`tickets/in-progress/turn-failure-error-and-continue/visual-references/`)
-- Supporting artifact paths: pending
-- Checked in the browser (journeys and viewports): the existing baseline's desktop Workspace (default, error scenario) and the phone's run list were opened at 1440×900 and 390×844 on 2026-12-10 to confirm the gap; no design work yet
-- User-confirmation reference: pending
-- Mocked boundaries and known limitations: pending
+- UI/UX specification: `tickets/in-progress/turn-failure-error-and-continue/ui-ux-spec.md` (status `Ready for User Review`; becomes `Approved` when the Solution Designer's check passes)
+- Runnable UI reference entry point: desktop `/workspace` → Research Assistant → the four failed runs; phone `/mobile` (the failed runs and the Release Team). `corepack pnpm dev --port 4830`; the runbook section `turn-failure-error-and-continue` in `ui-reference-runbook.md`; README entry.
+- Visual-reference directory: `tickets/in-progress/turn-failure-error-and-continue/visual-references/` (VIS-001..VIS-022 and VIS-021a: 15 desktop at 1440×900, 8 phone at 390×844, captured after the user's confirmation)
+- Supporting artifact paths: `ui-baseline-report.md` (unchanged; the known drift is in the spec's Implementation Fidelity Boundary), the Solution Designer's `design-spec.md` sections "continue-notice.ts" and "What the chat shows after Continue"
+- Checked in the browser (journeys and viewports): UXJ-001..008 clicked through on desktop 1440×900 and phone 390×844 (Continue, Switch model and continue, the model menu and the phone's bottom sheet, the empty picker, the refusals, two failures, the Settings badge, the phone list and a failed Team member), the header status sampled over time (Error, Starting, Running, Idle, no Offline), no page error on any path. Not checked on screen: the Chinese texts; a desktop Team member (not built).
+- User-confirmation reference: the user, 2026-12-10: "Now I am satisfied to ask a solution designer to verify to check the consistency. If everything works, if a solution designer thinks it's consistent and logically, then it's automatically approved."
+- Mocked boundaries and known limitations: spec section "Data, Contract, And Mock Boundaries"; the example runs, readings and outcomes are scripted; the one-shot refusal seed is hidden state; names of runtimes and models are the baseline catalog's illustrative ones; the notice rows' presentation is the baseline's older one (the product's current notice row is the target).
 
 ## Outcome And Handoff
 
-- Completed behavior and evidence: none yet
-- Remaining product decisions: none raised yet
+- Completed behavior and evidence: the card, Continue, Switch model with the product's own model menu, the two rows after a switch with the full message, the Error status on every surface listed, and the phone including a Team member: `ui-ux-spec.md` and `visual-references/`.
+- Remaining product decisions: the button wording "Switch model" or "Switch runtime" (the user has not decided; recommendation: keep "Switch model"); whether the hand-over is also shown after a Settings switch (the Solution Designer asked the user); collapsed or expanded by default for "Show the full message" (built collapsed).
 - Next expected action: design the five questions on the accepted baseline, check them in the browser (desktop 1440×900 and the phone's 390×844), and send the user a review URL; then spec, final screenshots, integration and the result to the Solution Designer.
 - Handoff outcome from `get_handoff_rules`: none pending. `Baseline Needed` (refresh) was sent to `/ui_baseline_bootstrapper` and came back `Blocked` because the user withdrew it; no candidate exists.
 - Matched recipient address, when a rule applies: `/ui_baseline_bootstrapper` (closed)

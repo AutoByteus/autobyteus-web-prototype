@@ -9,7 +9,6 @@ const turnFailureMessages = {
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',
   'turnFailure.guidance.other': '点击“继续”重试，或切换模型。',
   'turnFailure.showMessage': '查看运行时返回的信息',
-  'turnFailure.card.aria': '本轮失败',
 
   'turnFailure.continue': '继续',
   'turnFailure.continueAria': '继续失败的这一轮',
