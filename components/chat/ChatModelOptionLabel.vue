@@ -1,7 +1,7 @@
 <template>
   <span class="min-w-0 flex-1">
     <span class="flex min-w-0 items-center gap-2">
-      <span class="min-w-0 truncate whitespace-nowrap" :class="option.blocked ? 'text-gray-400' : 'text-gray-900'" data-test="chat-model-option-label">{{ option.label }}</span>
+      <span class="min-w-0 truncate whitespace-nowrap text-gray-900" data-test="chat-model-option-label">{{ option.label }}</span>
       <!-- Same badge as the launch form's SearchableGroupedSelect. -->
       <span
         v-if="option.recommended"
@@ -9,14 +9,8 @@
         data-test="chat-model-option-recommended"
       >{{ $t('chat.model.recommended') }}</span>
     </span>
-    <!-- turn-failure-error-and-continue: a model that cannot run now says until when. -->
     <span
-      v-if="option.blocked"
-      class="mt-0.5 block truncate whitespace-nowrap text-xs leading-4 text-amber-700"
-      data-test="chat-model-option-blocked"
-    >{{ option.blocked }}</span>
-    <span
-      v-else-if="option.secondary"
+      v-if="option.secondary"
       class="mt-0.5 block truncate whitespace-nowrap text-xs leading-4 text-gray-500"
       data-test="chat-model-option-secondary"
     >{{ option.secondary }}</span>

@@ -65,7 +65,6 @@
               type="button"
               role="menuitemradio"
               data-row
-              :aria-disabled="model.blocked ? 'true' : undefined"
               :aria-checked="isCurrent(model) ? 'true' : 'false'"
               :data-test="`chat-model-search-option-${model.llmModelIdentifier}`"
               :title="optionFullText(model)"
@@ -138,7 +137,6 @@
             type="button"
             role="menuitemradio"
             data-row
-            :aria-disabled="model.blocked ? 'true' : undefined"
             :aria-checked="isCurrent(model) ? 'true' : 'false'"
             :data-test="`chat-model-search-option-${model.llmModelIdentifier}`"
             :title="optionFullText(model)"
@@ -400,7 +398,6 @@ const closeSubmenu = (refocus: boolean) => {
 }
 
 const choose = (model: ChatModelOption) => {
-  if (model.blocked) return
   emit('select', { runtimeKind: model.runtimeKind, llmModelIdentifier: model.llmModelIdentifier })
   popover.close(true)
 }

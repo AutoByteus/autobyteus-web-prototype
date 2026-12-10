@@ -10,18 +10,18 @@ import { computed } from 'vue'
 import type { ChatCatalogState, ChatModelGroup, ChatModelOption, ChatRuntimeOption, useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { matchesModelQuery } from '~/composables/chat/useChatModelCatalog'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
-import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
 import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 
 export type ReadingContext = {
-  /** The launch the turn failed on: never pickable. */
+  /** The launch the turn failed on: never offered. */
   failed: { runtimeKind: string; model: string }
-  locale: string
-  t: (key: string, params?: Record<string, unknown>) => string
 }
 
-/** Every model of the reading as one menu row. */
+/**
+ * The models that can run now, as menu rows. A model that is blocked (a used-up limit) and the model the turn failed on
+ * are not listed; a runtime with no such model is not listed either. The picker stays as clean as Settings' Model menu.
+ */
 export const optionsOf = (report: AvailableAgentRuntimesReport, ctx: ReadingContext): ChatModelOption[] => {
   const out: ChatModelOption[] = []
   for (const entry of report.agentRuntimes as any[]) {
@@ -31,13 +31,10 @@ export const optionsOf = (report: AvailableAgentRuntimesReport, ctx: ReadingCont
     for (const pool of pools) {
       for (const model of pool.models) {
         const failedHere = entry.runtime === ctx.failed.runtimeKind && model.id === ctx.failed.model
-        const block = model.blocked as { until: string | null } | undefined
-        const blocked = block
-          ? (block.until ? ctx.t('turnFailure.picker.blockedUntil', { time: localTime(block.until, ctx.locale) }) : ctx.t('turnFailure.picker.blocked'))
-          : failedHere ? ctx.t('turnFailure.picker.failedHere') : null
+        if (model.blocked || failedHere) continue
         out.push({
           runtimeKind: entry.runtime, llmModelIdentifier: model.id, label: model.name, secondary: null, recommended: false,
-          providerName: pool.providerName, displayName: model.name, canonicalName: model.id, blocked,
+          providerName: pool.providerName, displayName: model.name, canonicalName: model.id,
         })
       }
     }
@@ -47,7 +44,7 @@ export const optionsOf = (report: AvailableAgentRuntimesReport, ctx: ReadingCont
 
 export const makeNodeReadingCatalog = (report: AvailableAgentRuntimesReport, ctx: ReadingContext): ReturnType<typeof useChatModelCatalog> => {
   const all = optionsOf(report, ctx)
-  const runtimes = computed<ChatRuntimeOption[]>(() => (report.agentRuntimes as any[]).map((entry) => ({
+  const runtimes = computed<ChatRuntimeOption[]>(() => (report.agentRuntimes as any[]).filter((entry) => all.some((option) => option.runtimeKind === entry.runtime)).map((entry) => ({
     runtimeKind: entry.runtime, label: runtimeKindToLabel(entry.runtime), shortLabel: runtimeShortLabel(entry.runtime), enabled: true, reason: null,
   })))
   const modelsOf = (runtimeKind: string) => all.filter((option) => option.runtimeKind === runtimeKind)

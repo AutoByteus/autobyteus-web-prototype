@@ -1,7 +1,7 @@
 <template>
   <!-- turn-failure-error-and-continue: "Switch model" on the failed turn's card. It looks like Settings' Model row because it is
        the same control: the product's model menu (runtimes, then their models), fed by the node's reading of what can run
-       now. A model that cannot run now is shown, not pickable. The suggestion is listed first and preselected. One action:
+       now. Only models that can run now are listed. The suggestion is listed first and preselected. One action:
        Switch and continue. -->
   <div ref="rootEl" class="turn-failure-picker mt-3 scroll-mb-4 rounded-lg border border-gray-200 bg-white p-3 text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-100" data-testid="turn-failure-picker">
     <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ t('turnFailure.picker.title') }}</p>
@@ -75,13 +75,9 @@ import { readingOf, runOf, type Launch } from '~/prototype/turn-failure/turnFail
 
 const props = defineProps<{ runId: string; segment: TurnFailureSegment; submitting?: boolean }>()
 const emit = defineEmits<{ (event: 'submit', launch: Launch): void; (event: 'cancel'): void }>()
-const { t, resolvedLocale } = useLocalization()
+const { t } = useLocalization()
 
-const context = computed(() => ({
-  failed: { runtimeKind: props.segment.runtimeKind, model: props.segment.llmModelIdentifier },
-  locale: String(resolvedLocale.value || 'en'),
-  t: t as (key: string, params?: Record<string, unknown>) => string,
-}))
+const context = computed(() => ({ failed: { runtimeKind: props.segment.runtimeKind, model: props.segment.llmModelIdentifier } }))
 const report = computed(() => readingOf(props.runId))
 const catalog = computed(() => makeNodeReadingCatalog(report.value, context.value))
 const options = computed<ChatModelOption[]>(() => optionsOf(report.value, context.value))
@@ -109,19 +105,18 @@ const same = (a: { runtimeKind: string; llmModelIdentifier: string }, b: { runti
 const suggestedOption = computed<ChatModelOption | null>(() => {
   const suggestion = runOf(props.runId)?.suggestion
   if (!suggestion) return null
-  const option = options.value.find((item) => same(item, { runtimeKind: suggestion.runtimeKind, llmModelIdentifier: suggestion.model }))
-  return option && !option.blocked ? option : null
+  return options.value.find((item) => same(item, { runtimeKind: suggestion.runtimeKind, llmModelIdentifier: suggestion.model })) ?? null
 })
-const nothingToPick = computed(() => !options.value.some((option) => !option.blocked))
+const nothingToPick = computed(() => options.value.length === 0)
 const selected = ref<ChatModelOption | null>(suggestedOption.value)
 const selectedIsSuggested = computed(() => Boolean(selected.value && suggestedOption.value && same(selected.value, suggestedOption.value)))
 
 const onSelect = (value: ChatModelSelection) => {
   const option = options.value.find((item) => same(item, value))
-  if (option && !option.blocked) selected.value = option
+  if (option) selected.value = option
 }
 const submit = () => {
-  if (selected.value && !selected.value.blocked) emit('submit', { runtimeKind: selected.value.runtimeKind, model: selected.value.llmModelIdentifier })
+  if (selected.value) emit('submit', { runtimeKind: selected.value.runtimeKind, model: selected.value.llmModelIdentifier })
 }
 </script>
 
