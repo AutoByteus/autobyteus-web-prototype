@@ -40,7 +40,7 @@ export const isFailureRun = (runId: string | null | undefined): boolean => FAILU
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
   | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number }
-  | { kind: 'notice'; content: string; senderId: string; ts: number; fullText?: string }
+  | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string }
 
 export type Launch = { runtimeKind: string; model: string }
 export type ExampleRun = {
@@ -172,9 +172,6 @@ export function handoverText(runId: string): string {
     'link to the full record. Long output is shortened.',
   ].join('\n')
 }
-
-/** The complete message after a switch: the hand-over, a blank line, then the continue sentence (the server joins them so). */
-export const fullMessageAfterSwitch = (runId: string): string => `${handoverText(runId)}\n\n${CONTINUE_TEXT}`
 
 /** The runtime-switch marker a switch writes (runtime-switch.ts): the same row a Settings switch shows at the next input. */
 export function switchMarkerText(from: Launch, to: Launch): string {

@@ -77,8 +77,11 @@ const isRestartReminder = computed(() =>
 
 const isTurnContinue = computed(() => props.segment.senderId === FAILED_TURN_CONTINUE_SENDER_ID);
 
-/** The complete message the agent received, when the row's own text is only the last part of it. */
-const fullMessage = computed(() => (isTurnContinue.value ? (props.segment.fullText ?? '').trim() : ''));
+/** The complete message the agent received: the platform text in front of the notice (when there was one), a blank line, the notice. */
+const fullMessage = computed(() => {
+  const preface = (props.segment.preface ?? '').trim();
+  return isTurnContinue.value && preface ? `${preface}\n\n${props.segment.content.trim()}` : '';
+});
 
 const label = computed(() => {
   if (isTurnContinue.value) return t('turnFailure.notice.label');
