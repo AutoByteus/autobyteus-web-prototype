@@ -200,10 +200,12 @@ export function switchMarkerText(from: Launch, to: Launch): string {
 // --- What the agent says after a continue ----------------------------------------------------
 
 export const continuedReply = (runId: string): string => {
-  switch (runId) {
+  // The phone's twins answer like their desktop run.
+  switch (runId.replace(PHONE_RUN_PREFIX, 'run-tf-')) {
     case LIMIT_RUN_ID: return 'I checked the record of the earlier turn: the invitation was **not** sent yet \u2014 the only calls so far were `read_file` on the text and the list. Sending it now, once, to the 214 addresses.\n\nSent. The result is saved in `pilot/send-result.md`.'
     case OTHER_RUN_ID: return 'Picking up the changelog. I grouped the merged pull requests into Added, Changed and Fixed and drafted 14 entries in `docs/changelog-1.6.md`.'
     case AGAIN_RUN_ID: return 'Continuing the rename. I updated 9 of 12 helpers and their imports; the last three are next.'
+    case MEMBER_RUN_ID: return 'I checked the record of the earlier turn: the release notes were **not** sent yet. Sending them to the release lead now, once.\n\nSent.'
     default: return 'Continuing.'
   }
 }
