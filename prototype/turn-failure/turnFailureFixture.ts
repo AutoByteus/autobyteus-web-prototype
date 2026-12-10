@@ -86,10 +86,10 @@ export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
 
 /**
  * The text the agent gets and the row shows (server side, continue-notice.ts). One plain sentence, the product's existing
- * continue text (Model Routing's `CONTINUE_TEXT`): the new agent reads the hand-over (work journal) in front of it when the
+ * continue text (Model Routing's `CONTINUE_TEXT`, here reworded by the user, RI-7): the new agent reads the hand-over (work journal) in front of it when the
  * run was switched, and the error is already on the card for the user. User decision of 2026-12-10 (RI-5).
  */
-export const CONTINUE_TEXT = 'Continue the task where you left off.'
+export const CONTINUE_TEXT = 'Continue the task where it was left off.'
 export const continueNoticeText = (): string => CONTINUE_TEXT
 
 export const RUNS: readonly ExampleRun[] = [
