@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`. The user confirmed the experience on 2026-12-10 and made the final approval conditional on the Solution Designer's consistency check (below). This specification becomes `Approved` when that check passes, and not before.
+- Status: `Ready for User Review`. The user confirmed the experience on 2026-12-10 (and decided the button wording "Switch model") and made the final approval conditional on the Solution Designer's consistency check (below). This specification becomes `Approved` when that check passes, and not before.
 - Request / ticket: `turn-failure-error-and-continue` (Project Task `autobyteus-83`, Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`); ticket record `product-ticket.md` in this folder.
 - Related requirements revision ID: `SR-002` (approved); solution design `SR-003` (server side, context only). The requirements still read the old way for RI-1, RI-5, RI-6 and RI-7 (below) until the Solution Designer integrates them with this result.
 - Related requirement, behavior, acceptance-criteria, and decision IDs: UC-001..UC-007, UC-009..UC-014 (UC-008's card, UC-010's Continue removal); REQ-003, REQ-004, REQ-005, REQ-007, REQ-009, REQ-010 (REQ-001/002/006/008 are server behavior the card shows); AC-001..AC-003, AC-008, AC-009, AC-012..AC-015; DEC-001, 003, 006, 007, 011, 012, 014.
@@ -275,7 +275,7 @@ Captured after the user's confirmation, from the runnable reference at its norma
 
 ## Open Decisions And Risks
 
-- **"Switch model" or "Switch runtime"** (the button's wording): the approved text is "Switch model". The user asked why not "Switch runtime" and has not decided. Recommendation of the Product team and of the Solution Designer: keep "Switch model" (the picker is the product's Model menu, each option a runtime and a model together; the card's guidance says "Switch the model"; the result row is labelled "Agent runtime changed"). If he chooses "Switch runtime", the button, its accessible name and the guidance texts change; nothing else.
+- **Decided by the user (2026-12-10): the button stays "Switch model"** (the approved text). He had asked why not "Switch runtime"; the reasoning that decided it: the picker is the product's Model menu where each option is a runtime and a model together, the card's guidance says "Switch the model", and the result row is labelled "Agent runtime changed". No change to the UI reference, the screenshots or the texts.
 - **Requirement impact, accepted by the Solution Designer, to be integrated with this result:** RI-1 (no blocked models in the picker; REQ-009, UC-013, AC-012, DEC-012, the UI section), RI-5 (the continue text is one sentence; REQ-006, DEC-002, DEC-013, UC-006, AC-004, AC-006, AC-007), RI-6 (the full message under "Show the full message"; the notice's optional `preface`), RI-7 (the sentence reads "where it was left off", shared with Model Routing's continue notice).
 - **Risks accepted by the Solution Designer:** the safety sentence is gone (the safety rests on the platform never replaying, one continue per failure, and the agent's own record); a native run's failed first call loses the request, fixed at its cause in the native runtime.
 - **Collapsed or expanded by default** for "Show the full message": built collapsed (the Solution Designer's recommendation); the user may prefer expanded.
