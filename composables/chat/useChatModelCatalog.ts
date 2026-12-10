@@ -38,6 +38,8 @@ export interface ChatModelOption {
   /** Search-only: the display and canonical names behind the label. */
   displayName: string | null
   canonicalName: string | null
+  /** turn-failure-error-and-continue: set when the model cannot run now ("Blocked until 09:20 AM"); the row is shown, not pickable. */
+  blocked?: string | null
 }
 
 export interface ChatModelOptionInput {
