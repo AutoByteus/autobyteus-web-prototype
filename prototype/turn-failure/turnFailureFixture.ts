@@ -80,11 +80,11 @@ export const RUNS: readonly ExampleRun[] = [
     node: 'normal',
     suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     transcript: [
-      { kind: 'message', role: 'user', content: 'Check that the pilot list in /synthetic/prototype-workspace/pilot/list.csv has no duplicate addresses.', ts: ago(100) },
-      { kind: 'message', role: 'assistant', content: 'The list has 214 rows and no duplicate addresses. Two rows have a trailing space; I left them as they are.', ts: ago(99) },
-      { kind: 'message', role: 'user', content: INVITE_REQUEST, ts: ago(48) },
-      { kind: 'message', role: 'assistant', content: 'I read the invitation text and the list. Before sending I will check the sender address.', ts: ago(47) },
-      { kind: 'failure', turnId: 'turn-tf-limit-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(46.8) },
+      { kind: 'message', role: 'user', content: 'Check that the pilot list in /synthetic/prototype-workspace/pilot/list.csv has no duplicate addresses.', ts: ago(60) },
+      { kind: 'message', role: 'assistant', content: 'The list has 214 rows and no duplicate addresses. Two rows have a trailing space; I left them as they are.', ts: ago(59) },
+      { kind: 'message', role: 'user', content: INVITE_REQUEST, ts: ago(11) },
+      { kind: 'message', role: 'assistant', content: 'I read the invitation text and the list. Before sending I will check the sender address.', ts: ago(10.5) },
+      { kind: 'failure', turnId: 'turn-tf-limit-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(10) },
     ],
   },
   {
@@ -94,8 +94,8 @@ export const RUNS: readonly ExampleRun[] = [
     node: 'normal',
     suggestion: { runtimeKind: AUTOBYTEUS, model: 'mock/gpt-prototype' },
     transcript: [
-      { kind: 'message', role: 'user', content: 'Draft the changelog for 1.6 from the merged pull requests in docs/prs-1.6.md.', ts: ago(75) },
-      { kind: 'failure', turnId: 'turn-tf-other-1', code: 'API_KEY_INVALID', message: KEY_MESSAGE, errorKind: null, runtimeKind: CLAUDE, model: 'claude-sonnet-4.5', ts: ago(74.8) },
+      { kind: 'message', role: 'user', content: 'Draft the changelog for 1.6 from the merged pull requests in docs/prs-1.6.md.', ts: ago(15) },
+      { kind: 'failure', turnId: 'turn-tf-other-1', code: 'API_KEY_INVALID', message: KEY_MESSAGE, errorKind: null, runtimeKind: CLAUDE, model: 'claude-sonnet-4.5', ts: ago(14) },
     ],
   },
   {
@@ -105,9 +105,9 @@ export const RUNS: readonly ExampleRun[] = [
     node: 'only_codex',
     suggestion: null,
     transcript: [
-      { kind: 'message', role: 'user', content: 'Reconcile the November invoice export against the ledger and list every mismatch.', ts: ago(130) },
-      { kind: 'message', role: 'assistant', content: 'I matched 188 of 191 lines. Checking the three open ones now.', ts: ago(129) },
-      { kind: 'failure', turnId: 'turn-tf-empty-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(128.8) },
+      { kind: 'message', role: 'user', content: 'Reconcile the November invoice export against the ledger and list every mismatch.', ts: ago(40) },
+      { kind: 'message', role: 'assistant', content: 'I matched 188 of 191 lines. Checking the three open ones now.', ts: ago(39) },
+      { kind: 'failure', turnId: 'turn-tf-empty-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(18) },
     ],
   },
   {
@@ -117,10 +117,10 @@ export const RUNS: readonly ExampleRun[] = [
     node: 'normal',
     suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     transcript: [
-      { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(200) },
-      { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(199) },
-      { kind: 'notice', senderId: 'system.turn_failure', ts: ago(150), content: continueNoticeText('Rename the export helpers to the new naming scheme and update the imports.') },
-      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(149.8) },
+      { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(70) },
+      { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(69) },
+      { kind: 'notice', senderId: 'system.turn_failure', ts: ago(30), content: continueNoticeText('Rename the export helpers to the new naming scheme and update the imports.') },
+      { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(25) },
     ],
   },
 ]
