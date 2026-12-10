@@ -49,6 +49,7 @@ const runSettingsMessages = {
   'runSettings.locked.fixedAria': '{{setting}}：{{value}}。此运行中固定',
   'runSettings.status.active': '运行中',
   'runSettings.status.stopped': '已停止',
+  'runSettings.status.error': '错误',
   'runSettings.existing.readOnlyNote': '此运行的设置无法更改。',
   'runSettings.existing.refreshNote': '需要刷新已保存的设置后才能更改。',
   'runSettings.existing.savedRefreshFailed': '设置已保存，但未能刷新。请先刷新再继续修改。',

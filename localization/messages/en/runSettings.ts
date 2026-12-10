@@ -50,6 +50,7 @@ const runSettingsMessages = {
   'runSettings.locked.fixedAria': '{{setting}}: {{value}}. Fixed for this run',
   'runSettings.status.active': 'Running',
   'runSettings.status.stopped': 'Stopped',
+  'runSettings.status.error': 'Error',
   'runSettings.existing.readOnlyNote': "This run's settings can't be changed.",
   'runSettings.existing.refreshNote': 'Saved settings need a refresh before you can change them.',
   'runSettings.existing.savedRefreshFailed': 'Settings were saved, but could not be refreshed. Refresh before making more changes.',

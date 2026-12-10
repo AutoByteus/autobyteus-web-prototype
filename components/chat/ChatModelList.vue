@@ -24,11 +24,13 @@
         role="menuitemradio"
         data-row
         :aria-checked="model.llmModelIdentifier === currentModelIdentifier ? 'true' : 'false'"
+        :aria-disabled="model.blocked ? 'true' : undefined"
         :data-test="`chat-model-option-${model.llmModelIdentifier}`"
         :title="fullText(model)"
         :aria-label="fullText(model)"
-        class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] text-gray-900 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
-        @click="emit('choose', model)"
+        class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] focus:outline-none"
+        :class="model.blocked ? 'cursor-default text-gray-400' : 'text-gray-900 hover:bg-gray-100 focus:bg-gray-100'"
+        @click="!model.blocked && emit('choose', model)"
       >
         <ChatModelOptionLabel :option="model" />
         <span class="flex h-4 w-4 flex-shrink-0 items-center justify-center">

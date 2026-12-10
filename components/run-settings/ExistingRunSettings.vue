@@ -2,7 +2,7 @@
   <div class="flex min-h-0 flex-1 flex-col" data-test="existing-run-settings" :data-state="stateKey">
     <div class="flex-1 overflow-y-auto px-4 py-5">
       <div class="mx-auto max-w-2xl">
-        <RunSubjectHeader :kind="kind" :name="name" :status="isActive ? 'active' : 'stopped'">
+        <RunSubjectHeader :kind="kind" :name="name" :status="latestTurnFailed ? 'error' : isActive ? 'active' : 'stopped'">
           <!-- REQ-014: a running run has a small red stop icon right after its status. -->
           <button
             v-if="isActive"
@@ -158,6 +158,7 @@
 
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
+import { useActiveContextStore } from '~/stores/activeContextStore'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
@@ -203,6 +204,10 @@ const props = withDefaults(defineProps<{
   rootRunId?: string | null
 }>(), { rootLockedModels: null, rootModelUnavailable: false, members: () => [], lockedModelsFor: null, delegated: () => [],
   delegatedLockedModelsFor: null, delegatedNotice: null, saveError: null, rootRunId: null })
+
+/** turn-failure-error-and-continue: the run reads Error while its latest turn failed, live or stopped (REQ-004). */
+const activeContextStore = useActiveContextStore()
+const latestTurnFailed = computed(() => (activeContextStore.activeWorkspaceTarget as any)?.context?.state?.currentStatus === 'error')
 
 const emit = defineEmits<{
   (event: 'stop'): void

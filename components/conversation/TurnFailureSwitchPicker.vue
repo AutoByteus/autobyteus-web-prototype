@@ -1,8 +1,9 @@
 <template>
-  <!-- turn-failure-error-and-continue: "Switch model" on the failed turn's card. The node's runtimes and their models, from
-       the same reading Settings → Agent Runtimes shows; the suggestion first and preselected; a model that cannot run now
-       is shown, not pickable. One action: Switch and continue. -->
-  <div ref="rootEl" class="turn-failure-picker mt-3 scroll-mb-4 rounded-md border border-red-200 bg-white p-3 text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-100" data-testid="turn-failure-picker">
+  <!-- turn-failure-error-and-continue: "Switch model" on the failed turn's card. It looks like Settings' Model row because it is
+       the same control: the product's model menu (runtimes, then their models), fed by the node's reading of what can run
+       now. A model that cannot run now is shown, not pickable. The suggestion is listed first and preselected. One action:
+       Switch and continue. -->
+  <div ref="rootEl" class="turn-failure-picker mt-3 scroll-mb-4 rounded-lg border border-gray-200 bg-white p-3 text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-100" data-testid="turn-failure-picker">
     <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ t('turnFailure.picker.title') }}</p>
 
     <div v-if="loading" class="mt-3 flex items-center gap-2 text-sm text-gray-500" role="status" data-testid="turn-failure-picker-loading">
@@ -15,34 +16,31 @@
         {{ t('turnFailure.picker.empty') }}
       </p>
 
-      <div class="tf-picker-list mt-2 max-h-[28rem] overflow-y-auto pr-1" role="radiogroup" :aria-label="t('turnFailure.picker.groupAria')">
-        <div v-for="group in groups" :key="group.key" class="tf-picker-group">
-          <p class="mb-0.5 mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500 first:mt-0" :data-testid="`turn-failure-group-${group.key}`">{{ group.label }}</p>
-          <label
-            v-for="option in group.options"
-            :key="option.key"
-            class="tf-picker-row flex items-center gap-3 rounded-md px-2 py-1.5"
-            :class="option.selectable ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800' : 'cursor-not-allowed'"
-            :data-testid="`turn-failure-option`"
-            :data-option="option.key"
-            :data-selectable="option.selectable ? 'true' : 'false'"
-          >
-            <input
-              type="radio"
-              class="h-4 w-4 flex-shrink-0 accent-blue-600"
-              name="turn-failure-model"
-              :value="option.key"
-              :checked="selected === option.key"
-              :disabled="!option.selectable || submitting"
-              @change="selected = option.key"
+      <template v-else>
+        <!-- The same row as Settings: label, then the product's model menu. -->
+        <div class="mt-2 flex min-h-[2.25rem] items-center gap-2" data-testid="turn-failure-model-row">
+          <span class="w-24 flex-shrink-0 text-[0.8125rem] text-gray-900 dark:text-gray-100">{{ t('runSettings.row.model') }}</span>
+          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 [&>div>button]:max-w-full [&>div]:max-w-full">
+            <ChatModelMenu
+              :catalog="catalog"
+              :suggested="suggestedOption"
+              :runtime-kind="selected?.runtimeKind ?? ''"
+              :llm-model-identifier="selected?.llmModelIdentifier ?? ''"
+              :model-label="selected?.label ?? ''"
+              placement="auto"
+              align="left"
+              :drill-in="true"
+              @select="onSelect"
             />
-            <span class="min-w-0 flex-1">
-              <span class="block break-words text-sm" :class="option.selectable ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500'">{{ option.modelName }}</span>
-              <span v-if="option.hint" class="block text-xs" :class="option.hintTone" :data-testid="option.hintTestid">{{ option.hint }}</span>
-            </span>
-          </label>
+            <span
+              v-if="selectedIsSuggested"
+              class="flex-shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-900/60 dark:text-blue-200"
+              data-testid="turn-failure-suggested-chip"
+            >{{ t('turnFailure.picker.suggested') }}</span>
+          </div>
         </div>
-      </div>
+        <p class="mt-1 text-xs text-gray-500" data-testid="turn-failure-picker-explain">{{ t('turnFailure.picker.explain') }}</p>
+      </template>
 
       <div class="mt-3 flex items-center justify-end gap-2">
         <button type="button" class="tf-btn tf-btn-secondary" :disabled="submitting" data-testid="turn-failure-picker-cancel" @click="emit('cancel')">
@@ -67,27 +65,32 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
+import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
+import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
+import type { ChatModelSelection } from '~/stores/chatDraftStore'
 import type { TurnFailureSegment } from '~/types/segments'
 import { useLocalization } from '~/composables/useLocalization'
-import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
+import { makeNodeReadingCatalog, optionsOf } from '~/prototype/turn-failure/nodeReadingCatalog'
 import { readingOf, runOf, type Launch } from '~/prototype/turn-failure/turnFailureFixture'
 
 const props = defineProps<{ runId: string; segment: TurnFailureSegment; submitting?: boolean }>()
 const emit = defineEmits<{ (event: 'submit', launch: Launch): void; (event: 'cancel'): void }>()
 const { t, resolvedLocale } = useLocalization()
-const locale = computed(() => String(resolvedLocale.value || 'en'))
 
-type Option = {
-  key: string; runtimeKind: string; runtimeName: string; modelId: string; modelName: string
-  selectable: boolean; hint: string; hintTone: string; hintTestid: string
-}
-type Group = { key: string; label: string; options: Option[] }
+const context = computed(() => ({
+  failed: { runtimeKind: props.segment.runtimeKind, model: props.segment.llmModelIdentifier },
+  locale: String(resolvedLocale.value || 'en'),
+  t: t as (key: string, params?: Record<string, unknown>) => string,
+}))
+const report = computed(() => readingOf(props.runId))
+const catalog = computed(() => makeNodeReadingCatalog(report.value, context.value))
+const options = computed<ChatModelOption[]>(() => optionsOf(report.value, context.value))
 
 // Reading the node's runtimes takes a moment (the product asks the node; reading spends no tokens).
 const loading = ref(true)
 const rootEl = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setTimeout> | null = null
-/** The picker opens inside the chat, below the card's buttons: bring all of it into view, as little scrolling as needed. */
+/** The form opens inside the chat, below the card's buttons: bring all of it into view, as little scrolling as needed. */
 const reveal = async () => {
   await nextTick()
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -99,58 +102,26 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
 
-const optionsAll = computed<Option[]>(() => {
-  const out: Option[] = []
-  for (const entry of readingOf(props.runId).agentRuntimes as any[]) {
-    const pools: Array<{ models: any[]; provider?: string }> = entry.runtime === 'autobyteus'
-      ? (entry.providers ?? []).map((provider: any) => ({ models: Array.isArray(provider.models) ? provider.models : [], provider: provider.provider }))
-      : [{ models: Array.isArray(entry.models) ? entry.models : [] }]
-    for (const pool of pools) {
-      for (const model of pool.models) {
-        const failedHere = entry.runtime === props.segment.runtimeKind && model.id === props.segment.llmModelIdentifier
-        const blocked = model.blocked as { until: string | null } | undefined
-        const selectable = !blocked && !failedHere
-        out.push({
-          key: `${entry.runtime}::${model.id}`, runtimeKind: entry.runtime, runtimeName: entry.name, modelId: model.id, modelName: model.name,
-          selectable,
-          hint: blocked
-            ? (blocked.until ? t('turnFailure.picker.blockedUntil', { time: localTime(blocked.until, locale.value) }) : t('turnFailure.picker.blocked'))
-            : failedHere ? t('turnFailure.picker.failedHere') : (pool.provider ?? ''),
-          hintTone: blocked ? 'text-amber-700' : 'text-gray-500',
-          hintTestid: blocked ? 'turn-failure-option-blocked' : 'turn-failure-option-hint',
-        })
-      }
-    }
-  }
-  return out
-})
+const same = (a: { runtimeKind: string; llmModelIdentifier: string }, b: { runtimeKind: string; llmModelIdentifier: string }) =>
+  a.runtimeKind === b.runtimeKind && a.llmModelIdentifier === b.llmModelIdentifier
 
-/** The suggestion (REQ-010) is shown first and preselected; it never is the failed model or a blocked one. */
-const suggestedKey = computed<string | null>(() => {
+/** The suggestion (REQ-010) is listed first and preselected; it never is the failed model or a blocked one. */
+const suggestedOption = computed<ChatModelOption | null>(() => {
   const suggestion = runOf(props.runId)?.suggestion
-  const key = suggestion ? `${suggestion.runtimeKind}::${suggestion.model}` : null
-  return key && optionsAll.value.some((option) => option.key === key && option.selectable) ? key : null
+  if (!suggestion) return null
+  const option = options.value.find((item) => same(item, { runtimeKind: suggestion.runtimeKind, llmModelIdentifier: suggestion.model }))
+  return option && !option.blocked ? option : null
 })
+const nothingToPick = computed(() => !options.value.some((option) => !option.blocked))
+const selected = ref<ChatModelOption | null>(suggestedOption.value)
+const selectedIsSuggested = computed(() => Boolean(selected.value && suggestedOption.value && same(selected.value, suggestedOption.value)))
 
-const groups = computed<Group[]>(() => {
-  const list: Group[] = []
-  const suggested = optionsAll.value.find((option) => option.key === suggestedKey.value)
-  if (suggested) list.push({ key: 'suggested', label: t('turnFailure.picker.suggested'), options: [{ ...suggested, hint: suggested.runtimeName, hintTone: 'text-gray-500', hintTestid: 'turn-failure-option-hint' }] })
-  for (const option of optionsAll.value) {
-    if (option.key === suggestedKey.value) continue
-    let group = list.find((item) => item.key === option.runtimeKind)
-    if (!group) { group = { key: option.runtimeKind, label: option.runtimeName, options: [] }; list.push(group) }
-    group.options.push(option)
-  }
-  return list
-})
-
-const nothingToPick = computed(() => !optionsAll.value.some((option) => option.selectable))
-const selected = ref<string | null>(suggestedKey.value)
-
+const onSelect = (value: ChatModelSelection) => {
+  const option = options.value.find((item) => same(item, value))
+  if (option && !option.blocked) selected.value = option
+}
 const submit = () => {
-  const option = optionsAll.value.find((item) => item.key === selected.value && item.selectable)
-  if (option) emit('submit', { runtimeKind: option.runtimeKind, model: option.modelId })
+  if (selected.value && !selected.value.blocked) emit('submit', { runtimeKind: selected.value.runtimeKind, model: selected.value.llmModelIdentifier })
 }
 </script>
 

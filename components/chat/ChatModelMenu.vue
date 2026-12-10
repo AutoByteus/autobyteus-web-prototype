@@ -65,6 +65,7 @@
               type="button"
               role="menuitemradio"
               data-row
+              :aria-disabled="model.blocked ? 'true' : undefined"
               :aria-checked="isCurrent(model) ? 'true' : 'false'"
               :data-test="`chat-model-search-option-${model.llmModelIdentifier}`"
               :title="optionFullText(model)"
@@ -137,6 +138,7 @@
             type="button"
             role="menuitemradio"
             data-row
+            :aria-disabled="model.blocked ? 'true' : undefined"
             :aria-checked="isCurrent(model) ? 'true' : 'false'"
             :data-test="`chat-model-search-option-${model.llmModelIdentifier}`"
             :title="optionFullText(model)"
@@ -158,6 +160,27 @@
 
         <!-- Browse runtimes -->
         <template v-else>
+          <!-- turn-failure-error-and-continue: the suggested model first (the one picked when the form opened). -->
+          <template v-if="suggested">
+            <p class="px-2 pb-0.5 pt-1.5 text-[0.6875rem] font-medium text-gray-400">{{ $t('turnFailure.picker.suggested') }}</p>
+            <button
+              type="button"
+              role="menuitemradio"
+              data-row
+              :aria-checked="isCurrent(suggested) ? 'true' : 'false'"
+              data-test="chat-model-suggested"
+              :title="optionFullText(suggested)"
+              :aria-label="`${$t('turnFailure.picker.suggested')}: ${optionFullText(suggested)}`"
+              class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+              @click="choose(suggested)"
+            >
+              <ChatModelOptionLabel :option="suggested" />
+              <span class="flex-shrink-0 whitespace-nowrap text-xs text-gray-400">{{ runtimeShortLabelFor(suggested.runtimeKind) }}</span>
+              <span class="flex h-4 w-4 flex-shrink-0 items-center justify-center">
+                <Icon v-if="isCurrent(suggested)" icon="heroicons:check" class="h-4 w-4 text-blue-600" aria-hidden="true" />
+              </span>
+            </button>
+          </template>
           <p class="px-2 pb-0.5 pt-1.5 text-[0.6875rem] font-medium text-gray-400">{{ $t('chat.model.runtimes') }}</p>
           <div
             v-for="runtime in catalog.runtimes.value"
@@ -257,6 +280,10 @@ const props = withDefaults(defineProps<{
   lockedModelsState?: ChatCatalogState
   /** Open a runtime's models in place instead of a side flyout (narrow side panels). */
   drillIn?: boolean
+  /** turn-failure-error-and-continue: the node's reading of what can run now, instead of the chat catalog (same methods). */
+  catalog?: ReturnType<typeof useChatModelCatalog> | null
+  /** turn-failure-error-and-continue: the suggested model, listed first and labelled "Suggested". */
+  suggested?: ChatModelOption | null
 }>(), {
   placement: 'above',
   align: 'right',
@@ -264,6 +291,8 @@ const props = withDefaults(defineProps<{
   lockedModels: null,
   lockedModelsState: 'ready',
   drillIn: false,
+  catalog: null,
+  suggested: null,
 })
 const emit = defineEmits<{
   (event: 'select', value: ChatModelSelection): void
@@ -276,7 +305,7 @@ const FLYOUT_ROW_OVERHANG_PX = 5
 const FLYOUT_VIEWPORT_MARGIN_PX = 12
 /** The submenu's own vertical padding and border around its list. */
 const FLYOUT_CHROME_PX = 10
-const catalog = useChatModelCatalog()
+const catalog = props.catalog ?? useChatModelCatalog()
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)
 const menuRef = ref<HTMLElement | null>(null)
@@ -371,6 +400,7 @@ const closeSubmenu = (refocus: boolean) => {
 }
 
 const choose = (model: ChatModelOption) => {
+  if (model.blocked) return
   emit('select', { runtimeKind: model.runtimeKind, llmModelIdentifier: model.llmModelIdentifier })
   popover.close(true)
 }
