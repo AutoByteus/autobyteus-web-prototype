@@ -3,22 +3,21 @@
        the same control: the product's model menu (runtimes, then their models), fed by the node's reading of what can run
        now. Only models that can run now are listed. The suggestion is listed first and preselected. One action:
        Switch and continue. -->
-  <div ref="rootEl" class="turn-failure-picker mt-3 scroll-mb-4 rounded-lg border border-gray-200 bg-white p-3 text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-100" data-testid="turn-failure-picker">
-    <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ t('turnFailure.picker.title') }}</p>
+  <div ref="rootEl" class="turn-failure-picker mt-3 scroll-mb-4 rounded-lg border border-gray-200 bg-white p-3 text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-100" role="group" :aria-label="t('turnFailure.picker.title')" data-testid="turn-failure-picker">
 
-    <div v-if="loading" class="mt-3 flex items-center gap-2 text-sm text-gray-500" role="status" data-testid="turn-failure-picker-loading">
+    <div v-if="loading" class="flex items-center gap-2 text-sm text-gray-500" role="status" data-testid="turn-failure-picker-loading">
       <Icon icon="heroicons:arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       {{ t('turnFailure.picker.loading') }}
     </div>
 
     <template v-else>
-      <p v-if="nothingToPick" class="mt-2 text-sm text-gray-700 dark:text-gray-300" role="status" data-testid="turn-failure-picker-empty">
+      <p v-if="nothingToPick" class="text-sm text-gray-700 dark:text-gray-300" role="status" data-testid="turn-failure-picker-empty">
         {{ t('turnFailure.picker.empty') }}
       </p>
 
       <template v-else>
         <!-- The same row as Settings: label, then the product's model menu. -->
-        <div class="mt-2 flex min-h-[2.25rem] items-center gap-2" data-testid="turn-failure-model-row">
+        <div class="flex min-h-[2.25rem] items-center gap-2" data-testid="turn-failure-model-row">
           <span class="w-24 flex-shrink-0 text-[0.8125rem] text-gray-900 dark:text-gray-100">{{ t('runSettings.row.model') }}</span>
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 [&>div>button]:max-w-full [&>div]:max-w-full">
             <ChatModelMenu
