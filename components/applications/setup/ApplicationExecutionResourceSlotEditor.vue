@@ -35,6 +35,7 @@
           <span class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
             <span class="min-w-0 max-w-full truncate text-sm font-medium" :class="slotOff ? 'text-slate-400' : 'text-slate-900'">{{ currentName }}</span>
             <span
+              v-if="currentTag"
               data-testid="application-slot-resource-tag"
               class="whitespace-nowrap text-xs"
               :class="unavailableSavedSelection ? 'text-amber-800' : usingAppResource || slotOff ? 'text-slate-500' : 'text-blue-700'"
@@ -220,7 +221,9 @@ const currentName = computed(() => {
 const currentTag = computed(() => {
   if (unavailableSavedSelection.value) return $t(`${editorKey}.notAvailable`)
   if (slotOff.value) return $t(`${editorKey}.notUsed`)
-  return usingAppResource.value ? $t(`${editorKey}.comesWithApp`) : $t(`${editorKey}.yourEarlierChoice`)
+  // applications-page-774 (REQ-011/AC-014, founder): the app's own agent or team shows by name only, with no tag;
+  // a tag stays only where it explains something to act on (earlier choice, not available, not used).
+  return usingAppResource.value ? '' : $t(`${editorKey}.yourEarlierChoice`)
 })
 const editorKey = 'applications.components.applications.ApplicationExecutionResourceSlotEditor'
 const useAppResourceKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useAppTeam' : 'useAppAgent'}`)
