@@ -16,6 +16,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.listing.retry': '重试',
   'applicationsPage.listing.empty': '暂时没有可提供的应用程序。',
   'applicationsPage.card.by': '发布者：{{publisher}}',
+  'applicationsPage.card.versionBy': '{{version}} · 发布者：{{publisher}}',
   'applicationsPage.card.fromFolder': '来自文件夹',
   'applicationsPage.card.fromFile': '来自文件',
   'applicationsPage.card.install': '安装',

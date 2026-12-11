@@ -19,6 +19,7 @@ const applicationsPageMessages = {
   'applicationsPage.listing.retry': 'Try again',
   'applicationsPage.listing.empty': 'No applications to offer yet.',
   'applicationsPage.card.by': 'by {{publisher}}',
+  'applicationsPage.card.versionBy': '{{version}} · by {{publisher}}',
   'applicationsPage.card.fromFolder': 'From a folder', // (new)
   'applicationsPage.card.fromFile': 'From a file', // (new)
   'applicationsPage.card.install': 'Install',

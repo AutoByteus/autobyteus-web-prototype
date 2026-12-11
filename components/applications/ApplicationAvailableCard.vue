@@ -16,7 +16,9 @@
         </div>
         <div class="min-w-0 flex-1">
           <h3 class="max-w-full truncate text-lg font-semibold text-slate-900" :lang="shown.lang">{{ shown.name }}</h3>
-          <p v-if="item.publisher" class="mt-0.5 truncate text-xs text-slate-500">{{ $t('applicationsPage.card.by', { publisher: item.publisher }) }}</p>
+          <p v-if="item.publisher || item.version" class="mt-0.5 truncate text-xs tabular-nums text-slate-500" data-testid="application-available-meta">{{
+            item.version && item.publisher ? $t('applicationsPage.card.versionBy', { version: item.version, publisher: item.publisher })
+            : item.publisher ? $t('applicationsPage.card.by', { publisher: item.publisher }) : item.version }}</p>
           <p v-if="shown.description" class="mt-2 line-clamp-3 text-sm text-slate-600" :lang="shown.lang">{{ shown.description }}</p>
         </div>
       </div>

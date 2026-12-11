@@ -41,7 +41,7 @@
             <h3 class="max-w-full truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
             <ApplicationRunningChip :application-id="application.id" />
           </div>
-          <p v-if="sourceLabel" class="mt-0.5 truncate text-xs text-slate-500" :title="sourceTitle" data-testid="application-card-source">{{ sourceLabel }}</p>
+          <p v-if="sourceLabel" class="mt-0.5 truncate text-xs tabular-nums text-slate-500" :title="sourceTitle" data-testid="application-card-source">{{ sourceLabel }}</p>
           <p class="mt-2 line-clamp-3 text-sm text-slate-600">{{ descriptionText }}</p>
         </div>
 
@@ -99,6 +99,7 @@
           @click="$emit('update', listingItem!.listingId)"
         >
           {{ $t('applicationsPage.card.update') }}
+          <span class="ml-1.5 font-normal tabular-nums text-blue-500">{{ listingItem?.version }}</span>
         </button>
       </div>
 
@@ -198,11 +199,17 @@ const windowNodeContextStore = useWindowNodeContextStore()
 const { t: $t } = useLocalization()
 
 const source = computed(() => props.pkg?.sourceKind ?? null)
+// Round 5 (founder): the version shows again, as on Settings → Applications. Only list applications have one (the
+// listing's installedVersion); a file or folder install says where it came from instead.
 const sourceLabel = computed(() => {
   if (!props.owner) return ''
   if (source.value === 'LOCAL_PATH') return $t('applicationsPage.card.fromFolder')
   if (source.value === 'FILE') return $t('applicationsPage.card.fromFile')
-  return ''
+  const version = props.listingItem?.installedVersion
+  if (!version) return ''
+  return props.listingItem?.publisher
+    ? $t('applicationsPage.card.versionBy', { version, publisher: props.listingItem.publisher })
+    : version
 })
 const sourceTitle = computed(() => (source.value === 'LOCAL_PATH' ? props.pkg?.sourceSummary ?? '' : props.pkg?.fileName ?? ''))
 const canReload = computed(() => source.value === 'LOCAL_PATH')
