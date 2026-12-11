@@ -124,3 +124,20 @@ desktop. Is that enough for v1, or should members be on the phone too?
 - On hold: the founder wants the phone simpler ("normally I would start the application at home … then I can use
   it"). The Solution Designer recommended a view-only Setup in place of an editable Configure (same screen and content,
   no pickers, no Save, no Configure button on "not set up"). Waiting for the founder's answer before round 4.
+
+## Round 4 list from the Solution Designer (2026-12-11, DEC-017/DEC-018; on hold until the founder chooses view-only or editable)
+
+Keep: each agent/team once by name; New run's rows; no member rows; one Save and a plain ←; running note; readiness words.
+
+Change:
+1. Keys: the desktop's words "Saved" / "Not set"; vault unavailable: "Can't be saved right now". Never "Set".
+2. (editable only) Folder: New run's Folder row (`MobileRunSetup.vue`: folder list + "Open a folder by path"), no lock;
+   end line "Keys change in AutoByteus on your computer."
+3. Readiness notice at the top of Configure when the app can't run (runtime not signed in, model gone): the desktop's
+   `ApplicationLaunchReadinessNotice` text, without the sign-in fix.
+4. (editable only) "Couldn't start <app>" gets Configure beside Try again (desktop: Configure while starting and after
+   a failed start).
+5. (editable only) One Save, several parts: a refusal shows at its part (agent, team, settings); saved parts stay saved.
+
+View-only variant: no pickers, no Save, no Configure buttons on state screens (2, 4, 5 go); 1 and 3 apply; the menu
+item is "Setup".
