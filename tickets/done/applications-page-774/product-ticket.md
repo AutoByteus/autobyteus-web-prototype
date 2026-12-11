@@ -56,4 +56,6 @@
 - Solution Designer review of round 11 (6648a57b): Pass (note: the prototype's hidden team-node name and agent fallback still use the job name; carried into the technical design).
 - Founder confirmation (2026-12-11): "I think we're finally back to the one we're familiar with. You know, that's how we configure. Yeah, that's how you see in the setting … for individual agents."
 - Final check (2026-12-11): `/applications/sample-app` and `/applications/signal-desk` clicked through (model with Thinking High, member's own model with Reset/Reset all, team model to members, Save → "Saved."), 1440 and 390; VIS-028..VIS-032 captured from round 11.
-- Next expected action: integration, then Design Completed (Result Correction) to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).
+- Integration (Result Correction): Completed — `4196021b` pushed to `origin/personal` (fast-forward from `24d0703b`), canonical checkout fast-forwarded; `/applications/sample-app` answered 200 from that revision.
+- Cleanup (Result Correction): Completed — dev server 127.0.0.1:4774 stopped (port free); Tailscale Serve 8449 turned off (status equals the saved before-state; 443 → 401, 8443–8448 → 502 as before); worktree removed; branch `design/applications-page-774` deleted (never pushed); temporary files removed.
+- Handoff: Design Completed (Result Correction) sent to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).
