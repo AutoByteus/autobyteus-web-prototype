@@ -22,9 +22,29 @@
       :connection="connection"
       :notice="notice"
       :demo="demo"
+      :applications="applicationsOffered"
+      :applications-open="split && applicationsOpen"
       @open-connection="showConnection = true"
       @new-run="navigation.openNewRun()"
       @retry="checkStatus()"
+      @open-applications="openApplications"
+    />
+    <!-- applications-on-phone-781: Applications and an open application, screens like the run's views (UC-001, UC-002). -->
+    <MobileApplications
+      v-if="navigation.screen.value === 'applications'"
+      :node-name="nodeName"
+      :connected="connected"
+      @back="navigation.back()"
+      @open="navigation.openApplication($event)"
+      @open-connection="showConnection = true"
+    />
+    <MobileApplicationScreen
+      v-if="navigation.screen.value === 'app' && navigation.openApplicationId.value"
+      :application-id="navigation.openApplicationId.value"
+      :node-name="nodeName"
+      :connected="connected"
+      @back="navigation.back()"
+      @open-connection="showConnection = true"
     />
     <!-- A view screen whose subject is being reopened at page start shows the run screen's "Opening…" (DEC-015). -->
     <MobileRunScreen v-if="navigation.screen.value === 'run' || (restoring && !viewTarget && VIEWS.has(navigation.screen.value))" :tree="tree" />
@@ -73,6 +93,9 @@ import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileConnectionSheet from '~/components/mobile/connection/MobileConnectionSheet.vue';
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
+import MobileApplications from '~/components/mobile/applications/MobileApplications.vue';
+import MobileApplicationScreen from '~/components/mobile/applications/MobileApplicationScreen.vue';
+import { phoneApplicationsAvailable } from '~/prototype/phone-applications/phoneApplicationsWorld';
 import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
 import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';
@@ -221,6 +244,16 @@ watch([() => navigation.screen.value, viewTarget, restoring], ([screen, target, 
  * Create run: the new run's conversation, for its first message, in place of New run. The route names the draft's row
  * (`agent:temp-…`) until the first send promotes it; then it names the node's run (DS-006b).
  */
+/** applications-on-phone-781: the header's Applications (not in the demo; not when the node has Applications off). */
+const applicationsOffered = !demo && phoneApplicationsAvailable();
+const applicationsOpen = computed(() => navigation.screen.value === 'applications' || navigation.screen.value === 'app');
+/** Already open (the iPad's right pane): an open application goes back to Applications; Applications stays. */
+function openApplications(): void {
+  if (navigation.screen.value === 'applications') return;
+  if (navigation.screen.value === 'app') { void navigation.back(); return; }
+  void navigation.openApplications();
+}
+
 const onLaunched = (draftRunId: string): void => { void navigation.openRun({ replace: true, rowKey: agentRunRowKey(draftRunId) }); };
 useMobileRouteRunSync(navigation);
 </script>
@@ -240,7 +273,12 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-run-settings'],
 .mobile-split [data-testid='mobile-node-desktop'],
 .mobile-split [data-testid='mobile-file-viewer'],
-.mobile-split [data-testid='mobile-team-reference-viewer'] { left: 380px; }
+.mobile-split [data-testid='mobile-team-reference-viewer'],
+.mobile-split [data-testid='mobile-applications'],
+.mobile-split [data-testid='mobile-application-screen'] { left: 380px; }
+/* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead). */
+.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-back'] { display: none; }
+.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-title'] { padding-left: 12px; }
 .mobile-split [data-testid='mobile-run-back'] { display: none; }
 .mobile-split [data-testid='mobile-run-screen'] > header [data-testid='mobile-run-title'] { padding-left: 12px; }
 </style>

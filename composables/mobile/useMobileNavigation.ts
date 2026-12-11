@@ -2,13 +2,14 @@ import { computed } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router';
 
 /** The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. */
-export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new';
+/** applications-on-phone-781: `applications` (the node's installed applications) and `app` (one open, `app=<id>`). */
+export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app';
 /** `settings`: the open run's runtime and model (autobyteus-458). */
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
-const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new'];
+const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app'];
 /** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full'] as const;
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -51,6 +52,8 @@ export function useMobileNavigation() {
     const locator = screen.value === 'files' ? one(route.query.contextFile) : '';
     return locator ? { locator, name: one(route.query.contextFileName) || locator.split('/').at(-1) || locator } : null;
   });
+  /** applications-on-phone-781: the application open on the `app` screen. */
+  const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
   const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
   const openReference = computed(() => {
     if (screen.value !== 'messages') return null;
@@ -76,6 +79,8 @@ export function useMobileNavigation() {
     const parent: LocationQueryRaw = openFilePath.value || openNodeFilePath.value || openContextFileEntry.value
       ? { ...subjectKeys(), screen: 'files' }
       : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
+      : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
+      : screen.value === 'applications' ? { ...subjectKeys() }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
         : screen.value === 'run' || screen.value === 'new' ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
@@ -119,6 +124,9 @@ export function useMobileNavigation() {
 
   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
+  /** applications-on-phone-781: Applications from the run list's header; an application from Applications. */
+  const openApplications = () => push({ ...subjectKeys(), screen: 'applications' });
+  const openApplication = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id });
   /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
   const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
   const openFile = (input: { workspaceId: string; path: string }) =>
@@ -132,7 +140,7 @@ export function useMobileNavigation() {
     push({ ...subjectKeys(), screen: 'messages', message: input.messageId, reference: input.referenceId });
 
   return {
-    screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+    screen, openRowKey, openApplicationId, openApplications, openApplication, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen,
   };

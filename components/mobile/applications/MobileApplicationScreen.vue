@@ -1,0 +1,125 @@
+<template>
+  <!-- applications-on-phone-781: an application open on the phone (UC-002). The phone's 48 px bar (←, the application's
+       icon and name) and, below it, the application's own page filling the rest of the screen. While the page is not
+       there the same area shows the state: Starting… / Opening…, Not running (DEC-003 b), Couldn't start / Couldn't open
+       with the node's reason, and "<node> restarted". The phone's "Not reachable" banner sits under the bar. -->
+  <section class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-application-screen" :data-state="state?.kind ?? 'none'">
+    <!-- The frame's only row: one quiet "← Applications". The application's own page names itself right below, so the
+         bar does not repeat its icon and name; the state screens name it instead. Same 48 px bar, ← at the same place,
+         as every phone screen (MobileScreenBar). -->
+    <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1" data-testid="mobile-application-bar">
+      <button
+        type="button"
+        class="flex h-12 min-w-0 items-center gap-2 rounded-full pl-3 pr-4 text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        data-testid="mobile-application-back"
+        @click="$emit('back')"
+      >
+        <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6 flex-shrink-0" aria-hidden="true" />
+        <span class="truncate text-base font-medium text-slate-700">Applications</span>
+      </button>
+      <h1 class="sr-only" data-testid="mobile-application-title">{{ app?.name ?? 'Application' }}</h1>
+    </header>
+
+    <div v-if="!connected" class="flex flex-shrink-0 items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert" data-testid="mobile-application-offline-banner">
+      <Icon icon="heroicons:exclamation-triangle-20-solid" class="h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
+      <p class="min-w-0 flex-1">Can’t reach {{ nodeName }}.</p>
+      <button type="button" class="h-11 flex-shrink-0 rounded-lg px-3 text-sm font-semibold text-amber-900 underline active:bg-amber-100" @click="$emit('open-connection')">Check</button>
+    </div>
+
+    <div class="relative min-h-0 flex-1 bg-slate-50" data-testid="mobile-application-stage">
+      <iframe
+        v-if="app && state?.kind === 'open'"
+        :key="state.generation"
+        :srcdoc="pageHtml"
+        :title="app.name"
+        sandbox="allow-scripts allow-forms"
+        class="absolute inset-0 h-full w-full border-0 bg-white"
+        data-testid="mobile-application-page"
+      />
+
+      <div v-else-if="app && state" class="flex h-full flex-col items-center px-8 pt-[22vh] text-center" :role="busy ? 'status' : 'alert'" data-testid="mobile-application-state">
+        <MobileApplicationIcon :application="app" size="page" :class="busy ? 'opacity-90' : 'opacity-60'" />
+        <template v-if="busy">
+          <p class="mt-4 flex items-center gap-2 text-[0.9375rem] font-medium text-slate-600" data-testid="mobile-application-busy">
+            <Icon icon="heroicons:arrow-path-20-solid" class="h-4 w-4 animate-spin text-slate-400 motion-reduce:animate-none" aria-hidden="true" />
+            {{ state.kind === 'starting' ? `Starting ${app.name}…` : `Opening ${app.name}…` }}
+          </p>
+        </template>
+        <template v-else>
+          <p class="mt-4 text-base font-semibold text-slate-900" data-testid="mobile-application-state-title">{{ stateTitle }}</p>
+          <p class="mt-1 max-w-xs text-sm leading-5 text-slate-500" data-testid="mobile-application-state-text">{{ stateText }}</p>
+          <button type="button" class="mt-5 h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-try-again" @click="tryAgain">Try again</button>
+        </template>
+      </div>
+    </div>
+
+    <MobileApplicationLinkConfirm v-if="linkUrl" :url="linkUrl" @cancel="linkUrl = null" @open="openLink" />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { Icon } from '@iconify/vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import MobileApplicationIcon from '~/components/mobile/applications/MobileApplicationIcon.vue';
+import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
+import {
+  closePhoneApplication, openPhoneApplication, phoneApplicationById, phoneApplicationPageHtml, recheckPhoneApplication, usePhoneApplications,
+} from '~/prototype/phone-applications/phoneApplicationsWorld';
+import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
+
+const props = defineProps<{ applicationId: string; nodeName: string; connected: boolean }>();
+defineEmits<{ (event: 'back'): void; (event: 'open-connection'): void }>();
+
+const world = usePhoneApplications();
+const sessionStore = useMobileNodeSessionStore();
+const app = computed(() => phoneApplicationById(props.applicationId));
+const state = computed(() => world.open[props.applicationId] ?? null);
+const busy = computed(() => state.value?.kind === 'opening' || state.value?.kind === 'starting');
+const pageHtml = computed(() => (app.value ? phoneApplicationPageHtml(app.value) : ''));
+
+/** The owner removed this phone: the node refuses its credential, and the phone ends the session as it always does (E-27). */
+const onRemoved = (): void => sessionStore.rejectLocalSessionForAuthFailure();
+const open = (): void => { if (app.value) openPhoneApplication(props.applicationId, onRemoved); };
+onMounted(open);
+watch(() => props.applicationId, (next, previous) => { if (previous) closePhoneApplication(previous); open(); });
+onBeforeUnmount(() => closePhoneApplication(props.applicationId));
+
+const stateTitle = computed(() => {
+  const value = state.value;
+  if (!value) return '';
+  const name = app.value?.name ?? '';
+  if (value.kind === 'not_running') return `${name} isn’t running`;
+  if (value.kind === 'failed') return value.during === 'start' ? `Couldn’t start ${name}` : `Couldn’t open ${name}`;
+  if (value.kind === 'restarted') return `${props.nodeName} restarted`;
+  return '';
+});
+const stateText = computed(() => {
+  const value = state.value;
+  if (!value) return '';
+  if (value.kind === 'not_running') return 'Start it from AutoByteus on your computer.';
+  if (value.kind === 'failed') return value.reason;
+  if (value.kind === 'restarted') return `${app.value?.name ?? 'The application'} stopped.`;
+  return '';
+});
+const tryAgain = (): void => {
+  if (state.value?.kind === 'not_running') recheckPhoneApplication(props.applicationId, onRemoved);
+  else open();
+};
+
+// The application asks AutoByteus to open an outside link (the host event `autobyteus.application.link.open`, 749).
+const linkUrl = ref<string | null>(null);
+const onMessage = (event: MessageEvent): void => {
+  const data = event.data as { channel?: string; eventName?: string; payload?: { applicationId?: string; url?: string } } | null;
+  if (data?.channel !== 'autobyteus.application.host' || data.eventName !== 'autobyteus.application.link.open') return;
+  if (data.payload?.applicationId !== props.applicationId || !data.payload.url) return;
+  linkUrl.value = data.payload.url;
+};
+onMounted(() => window.addEventListener('message', onMessage));
+onBeforeUnmount(() => window.removeEventListener('message', onMessage));
+/** The product hands the address to the system browser; the reference opens a new tab. */
+const openLink = (): void => {
+  const url = linkUrl.value;
+  linkUrl.value = null;
+  if (url) window.open(url, '_blank', 'noopener');
+};
+</script>
