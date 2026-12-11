@@ -99,7 +99,7 @@
           @click="$emit('update', listingItem!.listingId)"
         >
           {{ $t('applicationsPage.card.update') }}
-          <span class="ml-1.5 font-normal tabular-nums text-blue-500">{{ listingItem?.version }}</span>
+          <span class="ml-1 tabular-nums">{{ listingItem?.version }}</span>
         </button>
       </div>
 
