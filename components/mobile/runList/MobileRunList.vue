@@ -26,8 +26,8 @@
         </span>
         <Icon icon="heroicons:chevron-down-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
       </button>
-      <!-- applications-on-phone-781: Applications, the node's installed applications (not in the demo, nor when the node
-           has Applications off). The desktop navigation's Applications icon; in the iPad's panes it stays marked while
+      <!-- applications-on-phone-781: Applications, the node's installed applications (not in the demo,
+           DEC-010; there is no Applications-off case, DEC-011). The desktop navigation's Applications icon; in the iPad's panes it stays marked while
            Applications or an application fills the right pane. -->
       <button
         v-if="applications"

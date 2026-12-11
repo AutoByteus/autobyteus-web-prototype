@@ -1,8 +1,8 @@
 <template>
-  <!-- applications-on-phone-781: an application open on the phone (UC-002). The phone's 48 px bar (←, the application's
-       icon and name) and, below it, the application's own page filling the rest of the screen. While the page is not
-       there the same area shows the state: Starting… / Opening…, Not running (DEC-003 b), Couldn't start / Couldn't open
-       with the node's reason, and "<node> restarted". The phone's "Not reachable" banner sits under the bar. -->
+  <!-- applications-on-phone-781: an application open on the phone (UC-002). The phone's 48 px bar ("← Applications",
+       ⋮ with Configure and Reload page) and, below it, the application's own page filling the rest of the screen. While the page is not
+       there the same area shows the state: Starting… / Opening…, Couldn't start / Couldn't open
+       with the node's reason, not set up, "<node> restarted" and stopped from the computer. The phone's "Not reachable" banner sits under the bar. -->
   <section class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-application-screen" :data-state="state?.kind ?? 'none'">
     <!-- The frame's only row: one quiet "← Applications". The application's own page names itself right below, so the
          bar does not repeat its icon and name; the state screens name it instead. Same 48 px bar, ← at the same place,
@@ -152,7 +152,6 @@ const stateTitle = computed(() => {
   const value = state.value;
   if (!value) return '';
   const name = app.value?.name ?? '';
-  if (value.kind === 'not_running') return `${name} isn’t running`;
   if (value.kind === 'not_set_up') return `${name} isn’t set up yet`;
   if (value.kind === 'failed') return value.during === 'start' ? `Couldn’t start ${name}` : `Couldn’t open ${name}`;
   if (value.kind === 'restarted') return `${props.nodeName} restarted`;
@@ -162,7 +161,6 @@ const stateTitle = computed(() => {
 const stateText = computed(() => {
   const value = state.value;
   if (!value) return '';
-  if (value.kind === 'not_running') return 'Start it from AutoByteus on your computer.';
   if (value.kind === 'not_set_up') return value.onPhone ? setUpHint.value : 'Finish setting it up in AutoByteus on your computer.';
   if (value.kind === 'failed') return value.reason;
   if (value.kind === 'restarted') return `${app.value?.name ?? 'The application'} stopped.`;
@@ -184,7 +182,7 @@ const onConfigured = (): void => {
   if (wasWaiting) open();
 };
 const tryAgain = (): void => {
-  if (state.value?.kind === 'not_running' || state.value?.kind === 'not_set_up') recheckPhoneApplication(props.applicationId, onRemoved);
+  if (state.value?.kind === 'not_set_up') recheckPhoneApplication(props.applicationId, onRemoved, props.nodeName);
   else open();
 };
 

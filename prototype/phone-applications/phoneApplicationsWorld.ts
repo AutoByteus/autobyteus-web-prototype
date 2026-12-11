@@ -16,10 +16,9 @@
 //   runtime_not_ready  Signal Desk's Brief Writer is saved on Codex App Server, which is not signed in on the node:
 //                   starting fails with that reason, and Configure shows the desktop's readiness notice
 //   vault_unavailable  the node's secret store is not available: keys read "Can't be saved right now"
-//   no_start        the same, but the node does not let the phone start an application (DEC-003 b)
 //   loading         the list keeps loading
 //   empty           nothing installed
-//   unreachable     the node does not answer (with the phone's "Not reachable" banner, scenario mobile_runs_node_offline)
+//   unreachable     the node does not answer (add `autobyteus.prototype.scenario` = `mobile_runs_node_offline` for the phone's banner)
 //   open_fails      the first opening of any application fails with the node's reason; Try again opens it
 //   start_fails     starting an application fails with the node's reason; Try again starts it
 //   node_restarts   5 s after an application opens, the node restarts: the page stops
@@ -29,7 +28,7 @@ import { reactive } from 'vue';
 import type { WorkspacePathRefusalReason } from '~/utils/workspace/workspacePathRefusal';
 
 export type PhoneApplicationsState =
-  | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'runtime_not_ready' | 'vault_unavailable' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
+  | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'runtime_not_ready' | 'vault_unavailable' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
   | 'phone_removed' | 'stopped_on_desktop';
 
 export type PhoneApplication = {
@@ -134,7 +133,6 @@ export type OpenState =
   | { kind: 'opening' }
   | { kind: 'starting' }
   | { kind: 'open'; generation: number }
-  | { kind: 'not_running' }
   | { kind: 'not_set_up'; onPhone: boolean }
   | { kind: 'failed'; reason: string; during: 'open' | 'start' }
   | { kind: 'restarted' }
@@ -180,8 +178,8 @@ export function usePhoneApplications() {
 export const phoneApplicationById = (id: string): PhoneApplication | null => APPLICATIONS.find((app) => app.id === id) ?? null;
 
 /**
- * Opens an application on the phone: a running one opens its page; one that is not running starts first (DEC-003 a) or
- * says where to start it (b). `onRemoved` is the shell's own path for a refused credential (E-27).
+ * Opens an application on the phone: a running one opens its page; one that is not running starts first (DEC-003 a).
+ * `onRemoved` is the shell's own path for a refused credential (E-27).
  */
 export function openPhoneApplication(id: string, onRemoved: () => void, nodeName = 'the node'): void {
   const state = phoneApplicationsState();
@@ -214,7 +212,6 @@ export function openPhoneApplication(id: string, onRemoved: () => void, nodeName
     return;
   }
   if (world.running[id] === 'running') { openPage(); return; }
-  if (state === 'no_start') { world.open[id] = { kind: 'not_running' }; return; }
   world.open[id] = { kind: 'starting' };
   world.running[id] = 'starting';
   later(START_MS, () => {
@@ -236,20 +233,15 @@ export function openPhoneApplication(id: string, onRemoved: () => void, nodeName
 }
 
 /**
- * "Try again" on the not-running screen (b) and the not-set-up screen (DEC-016): the node is asked again; the application
- * opens when it runs now (b) or has been set up since. Nothing is started by the question itself.
+ * "Try again" on the not-set-up screen (DEC-016): the node is asked again; the application opens (and starts,
+ * DEC-003 a) when it has been set up since. Nothing is started by the question itself.
  */
-export function recheckPhoneApplication(id: string, onRemoved: () => void): void {
+export function recheckPhoneApplication(id: string, onRemoved: () => void, nodeName = 'the node'): void {
   const was = world.open[id]?.kind;
   world.open[id] = { kind: 'opening' };
   later(OPEN_MS, () => {
-    if (was === 'not_set_up') {
-      if (world.notSetUp[id]) world.open[id] = { kind: 'not_set_up', onPhone: setUpOnPhone(id) };
-      else openPhoneApplication(id, onRemoved);
-      return;
-    }
-    if (world.running[id] === 'running') openPhoneApplication(id, onRemoved);
-    else world.open[id] = { kind: 'not_running' };
+    if (was === 'not_set_up' && world.notSetUp[id]) world.open[id] = { kind: 'not_set_up', onPhone: setUpOnPhone(id) };
+    else openPhoneApplication(id, onRemoved, nodeName);
   });
 }
 

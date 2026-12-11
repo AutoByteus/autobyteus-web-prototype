@@ -4,14 +4,14 @@
 
 - Ticket / request ID: `applications-on-phone-781` (package autobyteus-781, Project Task autobyteus-781)
 - Title: Applications on the phone: where they live, the list, an application open full screen, its states, iPad landscape
-- Status: `Awaiting User Review`
+- Status: `Completed` (approved by the founder 2026-12-11; final artifacts committed)
 - Requested by: Solution Designer run `solution_designer_69396e58d15246ac923b11754b063779` (Software Engineering Team), on the founder's word, 2026-12-11
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-781-applications-on-phone/tickets/in-progress/autobyteus-781-applications-on-phone/product-design-request.md`
 - Related requirements revision: `requirements-doc.md` SR-001 (same folder), status Ready for Approval
-- Related IDs: UC-001..UC-006, REQ-001, REQ-002, REQ-005, REQ-006, AC-001, AC-002, AC-006, AC-007; DEC-003 (open: design both), DEC-004, DEC-005, DEC-006, DEC-009
+- Related IDs: UC-001..UC-006, UC-010..UC-012, REQ-001, REQ-002, REQ-005, REQ-006, REQ-008, REQ-009, AC-001, AC-002, AC-006..AC-011; DEC-003 (a) (decided), DEC-004, DEC-005, DEC-006, DEC-009
 - Critical journey: run list → Applications → tap an application → it opens full screen (starting it first when it is not running) → ← Applications → ← runs.
 - In scope: `/mobile` run list header (the entry), the Applications screen, the application screen and its states, the outside-link question, iPad landscape.
-- Non-goals: the applications' own pages; the desktop Applications page (774); installing, updating, removing, configuring, stopping, reloading from the phone; an application's agent runs on the phone (DEC-009).
+- Non-goals: the applications' own pages; the desktop Applications page (774); installing, updating, removing and stopping from the phone, and entering keys (Configure and Reload page were added in rounds 2–4); an application's agent runs on the phone (DEC-009).
 
 ## Design & Repository Context
 
@@ -30,7 +30,7 @@
 ## Delivery
 
 - Review notes: `design-review-notes.md` (this folder)
-- UI/UX specification and final `visual-references/`: after the founder's approval
+- UI/UX specification: `ui-ux-spec.md` (Approved); final screenshots: `visual-references/VIS-001..029`
 - Runnable entry point: `/mobile` → the Applications button in the header
 - Checked in the browser: 390×844 and 360×780 (Largest text), iPad landscape 1180×820; every state below
 
@@ -41,4 +41,6 @@
 - Round 3 (UC-011 not set up; DEC-016 Configure on the phone, DEC-017 keys/folder show-only) applied 2026-12-11.
 - After round 3: checked by the Solution Designer; members not on the phone; DEC-015 decided (no Stop). On hold: view-only Setup vs editable Configure, with the founder.
 - Founder chose editable Configure (DEC-016 (b)); round 4 (the five changes; keys show-only per DEC-017 recommendation) applied 2026-12-11, screens in `review-round-4/`.
-- Next expected action: the founder's review of round 4 and answers on DEC-003 (a/b) and DEC-017; then final approval.
+- Solution Designer's two consistency fixes after round 4 (folder path through the node; Starting without Opening) applied 2026-12-11 (`3d7d2bf6`).
+- Approval: the founder, relayed by the Solution Designer 2026-12-11: "if you find this is consistent than UI is accepted"; DEC-003 (a), DEC-017 decided; DEC-002 not visible.
+- Final check 2026-12-11 (390×844, 360×780 Largest, 1180×820): every journey and state clicked through from `/mobile`; option (b) removed from the reference (DEC-003 (a)); VIS-001..029 captured; no page errors.

@@ -2,8 +2,8 @@
   <!-- applications-on-phone-781 (DEC-016, UC-012): an application's Configure on the phone. The shape of the phone's run
        Settings (MobileRunSettings): rows, the node's refusal, Save at the bottom. Each of the app's agents and teams once,
        by its own name with initials (as the desktop's Configure), with New run's Runtime and Model rows and the model's
-       settings (MobileRuntimeModelRows); then the app's settings. Keys and the folder are shown only, with a lock, and
-       one line says where they change (DEC-017). Save keeps the application running; its new work uses the change. -->
+       settings (MobileRuntimeModelRows) and New run's Folder row; then the app's settings. Keys show their state only,
+       with a lock, and one line says where they change (DEC-017). Save keeps the application running; its new work uses the change. -->
   <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-application-configure">
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
       <button
