@@ -31,3 +31,9 @@
 ## Outcome And Handoff
 
 - Handoff outcome: `Baseline Needed` -> `/ui_baseline_bootstrapper` (2026-12-11)
+
+## Integration record
+
+- Integration: `Completed`. `design/applications-settings-baseline-refresh-774` (`62266b45`) pushed to `origin/personal` as a fast-forward from `31b6126c`; the canonical checkout fast-forwarded to the same revision. Settings → Applications and `/applications` open from that revision through the normal entry (the review server on :4775 ran this exact tree).
+- Next: `personal` merged into `design/applications-page-774`.
+- Cleanup: the Bootstrapper's server on :4775 stopped; worktree removed and branch deleted after this record.
