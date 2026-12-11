@@ -2,42 +2,22 @@
   <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences; the
        per-member choices are folded under "Different model for each member". -->
   <div class="contents">
-    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder): the team's runtime, model and the model's own settings
-         come from the shared RuntimeModelConfigFields of agent and team run configuration, not pickers of its own. -->
-    <div v-if="supportsRuntimeKind || supportsModelIdentifier" class="min-w-0 md:col-span-2" data-testid="application-team-runtime-model-fields">
-      <RuntimeModelConfigFields
-        :runtime-kind="draft.defaults.runtimeKind"
-        :llm-model-identifier="draft.defaults.llmModelIdentifier"
-        :llm-config="draft.defaults.llmConfig ?? null"
-        :allow-blank-runtime="true"
-        :blank-runtime-label="hasMixedInheritedRuntimes
-          ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-          : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime'))"
-        :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
-        :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
-        :model-placeholder="canSelectTeamModel
-          ? $t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')
-          : hasMixedInheritedRuntimes
-            ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-            : $t('applications.components.applications.ApplicationLaunchSetupPanel.chooseRuntimeFirst')"
-        :runtime-selection-locked="!supportsRuntimeKind"
-        :model-selection-locked="!supportsModelIdentifier || !canSelectTeamModel"
-        :model-config-read-only="!supportsLlmConfig"
-        :disabled="disabled || preserveInvalidSavedOverride"
-        :id-prefix="`application-${slot.slotKey}-team`"
-        @update:runtime-kind="patchDefaults({ runtimeKind: $event, llmModelIdentifier: '', llmConfig: undefined })"
-        @update:llm-model-identifier="patchDefaults({ llmModelIdentifier: $event, llmConfig: undefined })"
-        @update:llm-config="supportsLlmConfig && $event !== null ? patchDefaults({ llmConfig: $event }) : undefined"
+    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder: "functionality wise, it should be the same"): the team is
+         configured with the run settings card of a normal team run. One Model menu chooses runtime and model together,
+         so the team's model is never locked, even when the app's members use different runtimes. Then the app's Folder
+         row and the members as the run settings member rows (follow the team, or set their own with Reset). -->
+    <div class="min-w-0 space-y-0.5 md:col-span-2" data-testid="application-team-run-settings">
+      <RunSettingsCard
+        :values="teamNode.values"
+        :fields="fields"
+        :member="teamNode"
+        :locked="disabled || preserveInvalidSavedOverride ? lockedAll : undefined"
+        :empty-model-label="hasMixedInheritedModels ? $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.membersOwnModels') : ''"
+        :test-suffix="slot.slotKey"
+        @change="onTeamChange"
+        @reset="onTeamReset"
       />
-    </div>
-
-    <!-- application-full-mode-exit-732 (Solution Designer review, change 2): a team's folder offers the application's
-         own folder as its default, exactly like an agent's (the server falls back to it for the team and its members). -->
-    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
-      <label class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
-      </label>
-      <ApplicationWorkspaceRootSelector
+      <ApplicationFolderRow
         :model-value="draft.defaults.workspaceRootPath"
         :default-path="inheritedTeamFolder"
         :disabled="disabled || preserveInvalidSavedOverride"
@@ -66,40 +46,29 @@
       {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.loadingMembers') }}
     </div>
 
-    <details v-else class="group md:col-span-2" :open="hasMemberOverride" data-testid="application-member-models">
-      <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-        <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
-        {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading') }}
-      </summary>
-      <div class="mt-3 divide-y divide-slate-100">
-      <ApplicationTeamMemberOverrideItem
-        v-for="member in draft.memberProfiles"
-        :key="`${member.memberAddress}:${member.agentDefinitionId}`"
-        :member="member"
-        :global-runtime-kind="draft.defaults.runtimeKind"
-        :global-llm-model-identifier="draft.defaults.llmModelIdentifier"
-        :inherited-runtime-kind="inheritedProfileForMember(member)?.runtimeKind ?? inheritedTeamRuntimeKind"
-        :inherited-llm-model-identifier="inheritedProfileForMember(member)?.llmModelIdentifier ?? ''"
-        :current-model-descriptor="currentDescriptorForMember(member)"
-        :allow-runtime-override="supportsMemberRuntimeOverride"
-        :allow-model-override="supportsMemberModelOverride"
-        :allow-llm-config="supportsMemberLlmConfig"
-        :disabled="disabled || preserveInvalidSavedOverride"
-        @update:member="updateMember"
-      />
-      </div>
-    </details>
+    <RunMembersSection
+      v-else
+      class="min-w-0 md:col-span-2"
+      test-id="application-members"
+      :title="$t('runSettings.members.title')"
+      :nodes="memberNodes"
+      :read-only="disabled"
+      @change="onMemberChange"
+      @reset="onMemberReset"
+      @reset-all="resetAllMembers"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { Icon } from '@iconify/vue'
-// application-full-mode-exit-732
-import RuntimeModelConfigFields from '~/components/launch-config/RuntimeModelConfigFields.vue'
-import ApplicationTeamMemberOverrideItem from '~/components/applications/setup/ApplicationTeamMemberOverrideItem.vue'
-import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
-import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
+import { computed, ref, watch } from 'vue'
+import RunSettingsCard from '~/components/run-settings/RunSettingsCard.vue'
+import RunMembersSection from '~/components/run-settings/RunMembersSection.vue'
+import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
+import ApplicationFolderRow from '~/components/applications/setup/ApplicationFolderRow.vue'
+import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags, RunSettingsValues } from '~/types/runSettings/RunSettings'
+import { memberNode, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
+import { APPLICATION_RUN_FIELDS, applyRunChange, applyRunReset, leafValues, profileValues, runValues } from '~/utils/application/applicationRunSettings'
 import { useLocalization } from '~/composables/useLocalization'
 import { formatRuntimeCurrentModelDisplay, loadRuntimeCurrentModelDescriptors, type RuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
 import {
@@ -138,8 +107,6 @@ const emit = defineEmits<{
 }>()
 
 const { t: $t } = useLocalization()
-// application-full-mode-exit-732: the member choices open by themselves when a member differs from the team.
-const hasMemberOverride = computed(() => props.draft.memberProfiles.some((member) => Boolean(member.runtimeKind || member.llmModelIdentifier)))
 const runtimeModelCatalogs = ref<TeamLaunchProfileRuntimeModelCatalogs>({})
 const exactCurrentByRuntime = ref<Record<string, Record<string, RuntimeCurrentModelDescriptor | null>>>({})
 const catalogReadError = ref<string | null>(null)
@@ -149,16 +116,8 @@ const inheritedRuntimeKind = computed(() => {
   const kinds = new Set(props.inheritedProfiles.map((profile) => profile.runtimeKind?.trim() ?? '').filter(Boolean))
   return kinds.size === 1 ? [...kinds][0] : ''
 })
-const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.runtimeKind === true)
-const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmModelIdentifier === true)
-const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmConfig === true)
-const supportsWorkspaceRootPath = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.workspaceRootPath === true)
 /** The application's own folder: the folder the team's members use when nothing else is chosen. */
 const inheritedTeamFolder = computed(() => props.inheritedProfiles.map((profile) => profile.workspaceRootPath?.trim() ?? '').find(Boolean) || null)
-const supportsMemberRuntimeOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.runtimeKind === true)
-const supportsMemberModelOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmModelIdentifier === true)
-const supportsMemberLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmConfig === true)
-const requiresModelCatalogs = computed(() => supportsModelIdentifier.value || supportsMemberModelOverride.value)
 const resolvedMembers = computed(() => props.inheritedProfiles.map((profile) => ({
   displayName: profile.displayName,
   address: profile.memberAddress ?? '/',
@@ -172,12 +131,6 @@ const inheritedTeamRuntimeKind = computed(() => {
     ? [...inheritedRuntimeKinds.value][0] ?? ''
     : ''
 })
-const hasMixedInheritedRuntimes = computed(() => (
-  inheritedRuntimeKinds.value.size > 1
-))
-const canSelectTeamModel = computed(() => Boolean(
-  props.draft.defaults.runtimeKind.trim() || inheritedTeamRuntimeKind.value,
-))
 
 const {
   availableProviderGroups,
@@ -291,48 +244,6 @@ const memberProfilesAlignedToCurrentMembers = computed(() => (
   ))
 ))
 
-watch(
-  () => [
-    supportsRuntimeKind.value,
-    supportsModelIdentifier.value,
-    supportsLlmConfig.value,
-    supportsWorkspaceRootPath.value,
-    supportsMemberRuntimeOverride.value,
-    supportsMemberModelOverride.value,
-    supportsMemberLlmConfig.value,
-    props.draft,
-  ] as const,
-  () => {
-    if (props.preserveInvalidSavedOverride) {
-      return
-    }
-    const sanitizedDraft: ApplicationTeamLaunchProfileDraft = {
-      ...props.draft,
-      defaults: {
-        runtimeKind: supportsRuntimeKind.value ? props.draft.defaults.runtimeKind : '',
-        llmModelIdentifier: supportsModelIdentifier.value ? props.draft.defaults.llmModelIdentifier : '',
-        workspaceRootPath: supportsWorkspaceRootPath.value ? props.draft.defaults.workspaceRootPath : '',
-      },
-      memberProfiles: props.draft.memberProfiles.map((memberProfile) => ({
-        ...memberProfile,
-        runtimeKind: supportsMemberRuntimeOverride.value ? memberProfile.runtimeKind : '',
-        llmModelIdentifier: supportsMemberModelOverride.value ? memberProfile.llmModelIdentifier : '',
-      })),
-    }
-    if (!supportsLlmConfig.value) {
-      delete sanitizedDraft.defaults.llmConfig
-    }
-    if (!supportsMemberLlmConfig.value) {
-      sanitizedDraft.memberProfiles.forEach((memberProfile) => {
-        delete memberProfile.llmConfig
-      })
-    }
-    if (JSON.stringify(sanitizedDraft) !== JSON.stringify(props.draft)) {
-      emit('update:draft', sanitizedDraft)
-    }
-  },
-  { deep: true, immediate: true },
-)
 
 watch(
   () => [resolvedMembers.value, props.draft.memberProfiles] as const,
@@ -353,14 +264,8 @@ watch(
 )
 
 watch(
-  () => [requiresModelCatalogs.value, catalogRuntimeKinds.value, currentIdentifiersByRuntime.value] as const,
-  async ([nextRequiresModelCatalogs, runtimeKinds, identifiersByRuntime], _previous, onCleanup) => {
-    if (!nextRequiresModelCatalogs) {
-      runtimeModelCatalogs.value = {}
-      exactCurrentByRuntime.value = {}
-      catalogReadError.value = null
-      return
-    }
+  () => [catalogRuntimeKinds.value, currentIdentifiersByRuntime.value] as const,
+  async ([runtimeKinds, identifiersByRuntime], _previous, onCleanup) => {
     let active = true
     onCleanup(() => { active = false })
     const nextCatalogs: TeamLaunchProfileRuntimeModelCatalogs = {}
@@ -402,7 +307,6 @@ watch(
     memberProfilesAlignedToCurrentMembers.value,
     runtimeModelCatalogs.value,
     catalogReadError.value,
-    requiresModelCatalogs.value,
     props.preserveInvalidSavedOverride,
     props.inheritedProfiles,
   ] as const,
@@ -439,7 +343,7 @@ watch(
           inheritedProfileForMember(memberProfile)?.llmModelIdentifier,
       })),
       runtimeModelCatalogs: runtimeModelCatalogs.value,
-      requireModel: requiresModelCatalogs.value,
+      requireModel: true,
     })
 
     emit('readiness-change', {
@@ -468,17 +372,72 @@ const updateDefaults = (
   })
 }
 
-// The shared fields emit runtime, model and settings in one tick; each change builds on the previous one.
-let pendingDraft: ApplicationTeamLaunchProfileDraft | null = null
-const patchDefaults = (patch: Partial<ApplicationTeamLaunchProfileDraft['defaults']>) => {
-  const base = pendingDraft ?? props.draft
-  const defaults = { ...base.defaults, ...patch }
-  if (Object.prototype.hasOwnProperty.call(patch, 'llmConfig') && patch.llmConfig === undefined) delete defaults.llmConfig
-  if (JSON.stringify(defaults) === JSON.stringify(base.defaults)) return
-  if (!pendingDraft) void nextTick(() => { pendingDraft = null })
-  pendingDraft = { ...base, defaults }
-  emit('update:draft', pendingDraft)
+// The card's rows. The team's parent is the app's own team value; a member's parent is the team's choice when the
+// team sets one, otherwise the app's own value for that member.
+const presentation = useRunSettingsPresentation()
+const treeDeps = {
+  schemaFor: (runtimeKind: string, llmModelIdentifier: string) => presentation.schemaOf({ runtimeKind, llmModelIdentifier }),
+  sameWorkspace: () => true,
 }
+const fields = APPLICATION_RUN_FIELDS
+const lockedAll: RunSettingFlags = { model: true, thinking: true }
+const inheritedModels = computed(() => new Set(props.inheritedProfiles.map((profile) => `${profile.runtimeKind ?? ''}\u0000${profile.llmModelIdentifier ?? ''}`)))
+const hasMixedInheritedModels = computed(() => inheritedModels.value.size > 1)
+/** The app's own team value: the one runtime and model every member uses (none when they differ). */
+const teamParent = computed<RunSettingsValues>(() => {
+  const first = props.inheritedProfiles[0]
+  return hasMixedInheritedModels.value || !first
+    ? runValues(inheritedTeamRuntimeKind.value, '', null)
+    : leafValues(first)
+})
+const teamNode = computed(() => memberNode({
+  key: '/',
+  kind: 'team',
+  name: props.slot.name,
+  values: profileValues(props.draft.defaults, teamParent.value),
+  parentValues: teamParent.value,
+  fields,
+  marks: props.draft.defaults.runtimeKind.trim() || props.draft.defaults.llmModelIdentifier.trim() ? { pinnedAddresses: ['/'] } : undefined,
+}, treeDeps))
+const teamSetsModel = computed(() => Boolean(props.draft.defaults.runtimeKind.trim() || props.draft.defaults.llmModelIdentifier.trim()))
+const memberParent = (member: ApplicationTeamMemberProfileDraft): RunSettingsValues => {
+  const own = leafValues(inheritedProfileForMember(member))
+  const defaults = props.draft.defaults
+  if (!teamSetsModel.value && !Object.prototype.hasOwnProperty.call(defaults, 'llmConfig')) return own
+  return profileValues(defaults, own)
+}
+const memberNodes = computed<RunMemberNode[]>(() => props.draft.memberProfiles.map((member) => {
+  const parent = memberParent(member)
+  return memberNode({
+    key: member.memberAddress,
+    kind: 'agent',
+    name: member.displayName,
+    values: profileValues(member, parent),
+    parentValues: parent,
+    fields,
+    marks: member.runtimeKind.trim() || member.llmModelIdentifier.trim() ? { pinnedAddresses: [member.memberAddress] } : undefined,
+  }, treeDeps)
+}))
+const findMember = (key: string) => props.draft.memberProfiles.find((member) => member.memberAddress === key)
+
+const onTeamChange = (change: RunMemberSettingChange) => emitDefaults(applyRunChange(props.draft.defaults, teamParent.value, change))
+const onTeamReset = (reset: RunMemberSettingReset) =>
+  emitDefaults(applyRunReset(props.draft.defaults, teamParent.value, reset, presentation.schemaOf(teamNode.value.values)))
+const emitDefaults = (defaults: ApplicationTeamLaunchProfileDraft['defaults']) => emit('update:draft', { ...props.draft, defaults })
+const onMemberChange = (key: string, change: RunMemberSettingChange) => {
+  const member = findMember(key)
+  if (member) updateMember(applyRunChange(member, memberParent(member), change))
+}
+const onMemberReset = (key: string, reset: RunMemberSettingReset) => {
+  const member = findMember(key)
+  if (!member) return
+  const parent = memberParent(member)
+  updateMember(applyRunReset(member, parent, reset, presentation.schemaOf(profileValues(member, parent))))
+}
+const resetAllMembers = () => emit('update:draft', {
+  ...props.draft,
+  memberProfiles: props.draft.memberProfiles.map((member) => applyRunReset(member, memberParent(member), { field: 'all' }, null)),
+})
 
 const updateMember = (member: ApplicationTeamMemberProfileDraft) => {
   emit('update:draft', {

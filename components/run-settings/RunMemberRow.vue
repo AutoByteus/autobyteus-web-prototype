@@ -118,7 +118,8 @@
       </button>
     </div>
 
-    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-[3.25rem] pr-3 pt-1.5" data-test="run-member-detail">
+    <!-- applications-page-774: on a phone the opened member's rows use the full width (no avatar indent), so the model stays readable. -->
+    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-3 pr-3 pt-1.5 sm:pl-[3.25rem]" data-test="run-member-detail">
       <!-- A copy Team: its own (Team-level) notes once, then its agents. -->
       <p
         v-for="(note, index) in notesInDetail ? noteTexts : []"
@@ -277,7 +278,8 @@ const summary = computed(() => {
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
   if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeShortLabel(values.runtimeKind)}`)
   parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
-  parts.push(presentation.approvalLabel(values))
+  // applications-page-774: an app's member has no Tool approval row, so its summary leaves it out.
+  if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (props.node.sourceKey) parts.push(t(SOURCE_LABEL_KEY[props.node.sourceKey]))
   if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')

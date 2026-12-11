@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Completed` (approved 2026-12-11 through the Solution Designer's consistency check, as the founder ruled)
+- Status: `Awaiting User Review` (reopened 2026-12-11 for a Result Correction: round 9, REQ-010 revised, REQ-013; first approved 2026-12-11 through the Solution Designer's consistency check)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
 - Related requirements revision: `requirements-doc.md` as updated 2026-12-11 (DEC-009, DEC-010, REQ-010/AC-013, REQ-011/AC-014, REQ-012 from this result) (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
 - Related IDs: UC-001..UC-014, REQ-001..REQ-012, AC-001..AC-014, DEC-001..DEC-010
@@ -23,7 +23,8 @@
 - Runtime isolation: dev server 127.0.0.1:4774 (detached, this ticket's), Tailscale Serve entry 8449 → 127.0.0.1:4774 (this ticket's; entries 443, 8443–8448 are not mine, unchanged); state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
 - Integration target and result: `personal`, Completed — ticket result `9c0b7ec9` pushed to `origin/personal` (fast-forward) and the canonical checkout fast-forwarded; `/applications` answered from that revision (default entry point)
 - Cleanup: Completed — dev server 127.0.0.1:4774 stopped; Tailscale Serve 8449 turned off (status equals the saved before-state; 443 → 401, 8443–8448 → 502 as before); worktree removed; branch `design/applications-page-774` deleted (never pushed)
-- Ticket folder: `tickets/done/applications-page-774/`
+- Ticket folder: `tickets/in-progress/applications-page-774/` (reopened; was `tickets/done/` after the first approval)
+- Reopened (2026-12-11): worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-page-774`, branch `design/applications-page-774` again, from `origin/personal@24d0703b`; dev server 127.0.0.1:4774 (this ticket's)
 
 ## Delivery
 
@@ -45,4 +46,7 @@
 - Narrow layouts: the mobile app has no Applications page; 390 px screens are a narrow desktop window, not a phone design.
 - UC-014 / REQ-010 / AC-013 (founder via the Solution Designer): the app Configure panel uses the shared RuntimeModelConfigFields (agent/team run configuration) for the app's agent, the team defaults and each member, including the model's own settings (Thinking, Advanced → Effort …), instead of its own Runtime/Model pickers. Round 8. Screens `review-round-8/` (cfg-before: the app's own model with no settings; cfg-thinking: a thinking-capable model with Thinking on and Effort). Kept as-is from the shared part: its native runtime select, "This model has no adjustable settings.", and the Effort select that narrows at 390 px (same as elsewhere).
 - Final check (2026-12-11): every approved journey clicked through from `/applications` and `/applications/<id>`; VIS-001..VIS-031 captured.
-- Next expected action: Design Completed sent to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).
+- First result: Design Completed sent to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).
+- Reopened (founder, 2026-12-11): "why do we need to lock it?" (the team Model) and "functionality wise, I think it should be the same" as a normal agent/team run. The Solution Designer: no functional reason, only history (the run settings card, d45fe62bc4, never reached the Configure panel); REQ-010/AC-013 now name the run settings card; definitions are follow-up FU-001. Then REQ-013/AC-015/DEC-012 (founder: "Let's remove this restriction"): an app no longer limits what the user may change (`supportedLaunchConfig` hides nothing; only Tool approval stays out, app profiles have none).
+- Round 9: the Configure panel uses the run settings card (`RunSettingsCard`): one Model menu (runtime and model together), Thinking and the model's other settings as rows, the app's own value as the inherited value with Reset; Folder as one more row (stacked on a phone); the team's members as the run settings member rows (`RunMembersSection`/`RunMemberRow`: follow the team, Customized, Reset, Reset all). The team Model is never locked; "Set per member"/"Choose a runtime first" are gone; a team whose members have different own models shows "Each member's own" in its Model menu. The mock now keeps a slot's Save in memory (Saved., Reset to defaults). Screens `review-round-9/`.
+- Next expected action: the founder's review of round 9; then the revised package (Result Correction) to the Solution Designer.

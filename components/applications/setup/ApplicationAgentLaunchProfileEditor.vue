@@ -1,37 +1,23 @@
 <template>
   <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences. -->
   <div class="contents">
-    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder): no Runtime and Model pickers of its own. The app's agent
-         uses the shared RuntimeModelConfigFields of agent and team run configuration: the same runtime and model choice
-         and the chosen model's own settings (Thinking, effort and the rest), shown only where the app declares them. The
-         runtime the app sets is the blank choice, by its name. -->
-    <div v-if="supportsRuntimeKind || supportsModelIdentifier" class="min-w-0 md:col-span-2" data-testid="application-runtime-model-fields">
-      <RuntimeModelConfigFields
-        :runtime-kind="draft.runtimeKind"
-        :llm-model-identifier="effectiveModelIdentifier"
-        :seed-model-identifier="inheritedProfile?.llmModelIdentifier ?? null"
-        :llm-config="effectiveLlmConfig"
-        :allow-blank-runtime="true"
-        :blank-runtime-label="inheritedRuntimeName || $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime')"
-        :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
-        :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
-        :model-placeholder="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
-        :runtime-selection-locked="!supportsRuntimeKind"
-        :model-selection-locked="!supportsModelIdentifier"
-        :model-config-read-only="!supportsLlmConfig"
-        :disabled="disabled"
-        :id-prefix="`application-${slot.slotKey}`"
-        @update:runtime-kind="patchDraft({ runtimeKind: normalizeScopedRuntimeKind($event, true), llmModelIdentifier: '', llmConfig: undefined })"
-        @update:llm-model-identifier="patchDraft({ llmModelIdentifier: $event, llmConfig: undefined })"
-        @update:llm-config="supportsLlmConfig && $event !== null ? patchDraft({ llmConfig: $event }) : undefined"
+    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder: "functionality wise, it should be the same"): the app's
+         agent is configured with the run settings card of a normal agent run: one Model menu (runtime and model
+         together), Thinking and the model's other settings as rows. The app's own value is the inherited value; what the
+         user changes carries Reset. Every row, for every app (REQ-013: an app no longer limits what the user may change); no Tool approval (an app
+         profile has none). The
+         app's Folder is one more row of the same shape. -->
+    <div class="min-w-0 space-y-0.5 md:col-span-2" data-testid="application-run-settings">
+      <RunSettingsCard
+        :values="node.values"
+        :fields="fields"
+        :member="node"
+        :locked="disabled ? lockedAll : undefined"
+        :test-suffix="slot.slotKey"
+        @change="onChange"
+        @reset="onReset"
       />
-    </div>
-
-    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
-      <label class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
-      </label>
-      <ApplicationWorkspaceRootSelector
+      <ApplicationFolderRow
         :model-value="draft.workspaceRootPath"
         :default-path="inheritedProfile?.workspaceRootPath ?? null"
         :disabled="disabled"
@@ -39,20 +25,17 @@
       />
     </div>
 
-    <p
-      v-if="!supportsRuntimeKind && !supportsModelIdentifier && !supportsWorkspaceRootPath"
-      class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600"
-    >
-      {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.noAdditionalDefaults') }}
-    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
-import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import RuntimeModelConfigFields from '~/components/launch-config/RuntimeModelConfigFields.vue'
-import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
+import { computed, watch } from 'vue'
+import RunSettingsCard from '~/components/run-settings/RunSettingsCard.vue'
+import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
+import ApplicationFolderRow from '~/components/applications/setup/ApplicationFolderRow.vue'
+import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags } from '~/types/runSettings/RunSettings'
+import { memberNode } from '~/utils/runSettings/runMemberTree'
+import { APPLICATION_RUN_FIELDS, applyRunChange, applyRunReset, leafValues, profileValues } from '~/utils/application/applicationRunSettings'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
 import {
@@ -81,11 +64,6 @@ const emit = defineEmits<{
 
 const { t: $t } = useLocalization()
 
-const inheritedRuntimeName = computed(() => (props.inheritedProfile?.runtimeKind ? agentRuntimeName(props.inheritedProfile.runtimeKind) : ''))
-const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT?.runtimeKind === true)
-const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmModelIdentifier === true)
-const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmConfig === true)
-const supportsWorkspaceRootPath = computed(() => props.slot.supportedLaunchConfig?.AGENT?.workspaceRootPath === true)
 
 const {
   availableProviderGroups,
@@ -117,37 +95,12 @@ const exactCurrentIdentifier = computed(() => {
 const currentModel = useRuntimeCurrentModelDescriptor(effectiveRuntimeKind, exactCurrentIdentifier)
 
 const selectedModelUnavailable = computed(() => (
-  supportsModelIdentifier.value
-  && effectiveModelIdentifier.value.length > 0
+  effectiveModelIdentifier.value.length > 0
   && !hasModelIdentifier(effectiveModelIdentifier.value)
   && !currentModel.loading.value
   && !currentModel.descriptor.value
 ))
 
-watch(
-  () => [
-    supportsRuntimeKind.value,
-    supportsModelIdentifier.value,
-    supportsLlmConfig.value,
-    supportsWorkspaceRootPath.value,
-    props.draft,
-  ] as const,
-  () => {
-    const sanitizedDraft: ApplicationAgentLaunchProfileDraft = {
-      ...props.draft,
-      runtimeKind: supportsRuntimeKind.value ? props.draft.runtimeKind : '',
-      llmModelIdentifier: supportsModelIdentifier.value ? props.draft.llmModelIdentifier : '',
-      workspaceRootPath: supportsWorkspaceRootPath.value ? props.draft.workspaceRootPath : '',
-    }
-    if (!supportsLlmConfig.value) {
-      delete sanitizedDraft.llmConfig
-    }
-    if (JSON.stringify(sanitizedDraft) !== JSON.stringify(props.draft)) {
-      emit('update:draft', sanitizedDraft)
-    }
-  },
-  { immediate: true, deep: true },
-)
 
 watch(
   () => [
@@ -160,9 +113,8 @@ watch(
     currentModel.loading.value,
   ] as const,
   () => {
-    const hasRuntime = !supportsRuntimeKind.value || Boolean(effectiveRuntimeKind.value)
-    const modelMissing = supportsModelIdentifier.value
-      && effectiveModelIdentifier.value.length === 0
+    const hasRuntime = Boolean(effectiveRuntimeKind.value)
+    const modelMissing = effectiveModelIdentifier.value.length === 0
     const isReady = hasRuntime
       && !modelMissing
       && !currentModel.loading.value
@@ -184,23 +136,26 @@ watch(
   { immediate: true },
 )
 
-const effectiveLlmConfig = computed<Record<string, unknown> | null>(() => (
-  Object.prototype.hasOwnProperty.call(props.draft, 'llmConfig')
-    ? (props.draft.llmConfig as Record<string, unknown> | null)
-    : !props.draft.llmModelIdentifier.trim() ? (props.inheritedProfile?.llmConfig ?? null) : null
-))
-
-// The shared fields emit runtime, model and settings one after another in the same tick; each change builds on the
-// previous one so none is lost. `llmConfig: undefined` removes a saved setting (a new runtime or model starts clean).
-let pendingDraft: ApplicationAgentLaunchProfileDraft | null = null
-const patchDraft = (patch: Partial<ApplicationAgentLaunchProfileDraft>) => {
-  const next: ApplicationAgentLaunchProfileDraft = { ...(pendingDraft ?? props.draft), ...patch }
-  if (Object.prototype.hasOwnProperty.call(patch, 'llmConfig') && patch.llmConfig === undefined) delete next.llmConfig
-  if (JSON.stringify(next) === JSON.stringify(pendingDraft ?? props.draft)) return
-  if (!pendingDraft) void nextTick(() => { pendingDraft = null })
-  pendingDraft = next
-  emit('update:draft', next)
-}
+// The card's rows: the app's own value is the parent; the draft's own fields are what the user changed.
+const presentation = useRunSettingsPresentation()
+const fields = APPLICATION_RUN_FIELDS
+const parentValues = computed(() => leafValues(props.inheritedProfile))
+const lockedAll: RunSettingFlags = { model: true, thinking: true }
+const node = computed(() => memberNode({
+  key: props.slot.slotKey,
+  kind: 'agent',
+  name: props.inheritedProfile?.displayName ?? props.slot.name,
+  values: profileValues(props.draft, parentValues.value),
+  parentValues: parentValues.value,
+  fields,
+  marks: props.draft.runtimeKind.trim() || props.draft.llmModelIdentifier.trim() ? { pinnedAddresses: [props.slot.slotKey] } : undefined,
+}, {
+  schemaFor: (runtimeKind, llmModelIdentifier) => presentation.schemaOf({ runtimeKind, llmModelIdentifier }),
+  sameWorkspace: () => true,
+}))
+const onChange = (change: RunMemberSettingChange) => emit('update:draft', applyRunChange(props.draft, parentValues.value, change))
+const onReset = (reset: RunMemberSettingReset) =>
+  emit('update:draft', applyRunReset(props.draft, parentValues.value, reset, presentation.schemaOf(node.value.values)))
 
 const updateWorkspaceRootPath = (value: string) => {
   emit('update:draft', {

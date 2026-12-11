@@ -187,6 +187,26 @@ export function applicationLaunchConfigurationView(applicationId = 'sample-app')
   }
 }
 
+/** The launch view with the slots' saved choices (applications-page-774 design: in memory). */
+const savedLaunchView = (state, applicationId) => {
+  const view = applicationLaunchConfigurationView(applicationId)
+  const saved = worldOf(state).launchOverrides ?? {}
+  return {
+    ...view,
+    slots: view.slots.map((slotView) => {
+      const entry = saved[`${applicationId}\u0000${slotView.slot.slotKey}`]
+      if (!entry) return slotView
+      return {
+        ...slotView,
+        savedOverride: { executionResourceRef: entry.executionResourceRef ?? slotView.slot.defaultExecutionResourceRef, launchOverride: entry.launchOverride },
+        savedOverrideState: 'VALID',
+        canResetToPackageDefaults: true,
+        updatedAt: '2026-12-11T09:00:00.000Z',
+      }
+    }),
+  }
+}
+
 /** `GET /applications/:id/available-execution-resources` */
 export function applicationAvailableExecutionResources(applicationId = 'sample-app') {
   if (!SLOT_DESCRIPTIONS[applicationId]) return []
@@ -311,7 +331,19 @@ export function applicationsRestAnswer(method, pathname, body, state) {
   match = pathname.match(/\/application-pages\/([^/]+)\/[^/]+\/assets\/ui\/index\.html$/)
   if (match && method === 'GET') return { status: 200, html: applicationPageHtml(decodeURIComponent(match[1])) }
   match = pathname.match(/\/applications\/([^/]+)\/execution-resource-configurations$/)
-  if (match && method === 'GET') return json(200, applicationLaunchConfigurationView(decodeURIComponent(match[1])))
+  if (match && method === 'GET') return json(200, savedLaunchView(state, decodeURIComponent(match[1])))
+  // applications-page-774 (design): Save and Reset of a slot keep the user's choice in memory, so the panel shows it
+  // again after Save (and after leaving and coming back) until the page reloads. The effective values are not re-resolved.
+  match = pathname.match(/\/applications\/([^/]+)\/execution-resource-configurations\/([^/]+)$/)
+  if (match && (method === 'PUT' || method === 'DELETE')) {
+    const applicationId = decodeURIComponent(match[1])
+    const slotKey = decodeURIComponent(match[2])
+    const saved = (worldOf(state).launchOverrides ??= {})
+    const key = `${applicationId}\u0000${slotKey}`
+    if (method === 'DELETE' || (!body?.executionResourceRef && !body?.launchOverride)) delete saved[key]
+    else saved[key] = { executionResourceRef: body.executionResourceRef ?? null, launchOverride: body.launchOverride ?? null }
+    return json(200, savedLaunchView(state, applicationId))
+  }
   // application-full-mode-exit-732 (design, Addition 2): choosing a different agent previews its launch baseline. The
   // chosen agent's own defaults (synthetic), working in the application's folder; a team keeps the app's team baseline.
   match = pathname.match(/\/applications\/([^/]+)\/execution-resource-configurations\/([^/]+)\/selection-preview$/)

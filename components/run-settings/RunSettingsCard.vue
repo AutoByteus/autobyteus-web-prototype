@@ -207,6 +207,8 @@ const props = withDefaults(defineProps<{
   resettable?: boolean
   nested?: boolean
   testSuffix?: string
+  /** applications-page-774: the Model menu's text when no single model is set (an app team's members differ). */
+  emptyModelLabel?: string
 }>(), {
   fields: () => ALL_RUN_SETTING_FIELDS,
   locked: () => ({}),
@@ -218,6 +220,7 @@ const props = withDefaults(defineProps<{
   resettable: true,
   nested: false,
   testSuffix: '',
+  emptyModelLabel: '',
 })
 
 const emit = defineEmits<{
@@ -238,7 +241,8 @@ const fieldLabel = (field: RunSettingField) => ({
 
 const isLocked = (field: RunSettingField) => Boolean(props.locked[field])
 const schema = computed(() => presentation.schemaOf(props.values))
-const modelText = computed(() => presentation.modelLabel(props.values))
+// applications-page-774: an app team whose members use different models of their own shows that in the Model menu.
+const modelText = computed(() => presentation.modelLabel(props.values) || props.emptyModelLabel)
 const thinking = computed(() => presentation.thinkingMenu(props.values))
 const thinkingHidden = computed(() => thinking.value.mode === 'hidden')
 const thinkingSummary = computed(() => (thinking.value.mode === 'hidden' ? '' : thinking.value.summary))

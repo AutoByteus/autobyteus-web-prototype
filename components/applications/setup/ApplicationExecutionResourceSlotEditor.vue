@@ -319,9 +319,9 @@ const hasKindSpecificEditor = computed(() => {
   if (!selectedResourceRef.value) {
     return false
   }
-  return selectedResourceRef.value.kind === 'AGENT'
-    ? Boolean(props.view.slot.supportedLaunchConfig?.AGENT)
-    : Boolean(props.view.slot.supportedLaunchConfig?.AGENT_TEAM)
+  // applications-page-774 (REQ-013 / DEC-012): an app no longer limits what the user may change; every agent and team
+  // has its settings.
+  return true
 })
 
 watch(
@@ -400,11 +400,7 @@ const updateSelection = (value: string) => {
     : resolveSelectedResourceRef(value, props.availableResources)
   emit(
     'update:launchProfile',
-    nextResourceRef && (
-      nextResourceRef.kind === 'AGENT'
-        ? Boolean(props.view.slot.supportedLaunchConfig?.AGENT)
-        : Boolean(props.view.slot.supportedLaunchConfig?.AGENT_TEAM)
-    )
+    nextResourceRef
       ? buildEmptyLaunchProfileDraft(nextResourceRef.kind)
       : null,
   )
