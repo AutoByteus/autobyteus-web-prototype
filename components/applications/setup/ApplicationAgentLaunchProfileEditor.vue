@@ -1,60 +1,30 @@
 <template>
   <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences. -->
   <div class="contents">
-    <label v-if="supportsRuntimeKind" class="block">
-      <span class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel') }}
-      </span>
-      <div class="relative">
-        <select
-          :value="normalizedStoredRuntimeKind"
-          :disabled="disabled"
-          class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-          @change="updateRuntimeKind(($event.target as HTMLSelectElement).value)"
-        >
-          <!-- Addition 2: the runtime the app sets, by its name (no "App's default"), and not listed twice. -->
-          <option value="">
-            {{ inheritedRuntimeName || $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
-          </option>
-          <option
-            v-for="option in runtimeOptions.filter((entry) => entry.value !== inheritedProfile?.runtimeKind)"
-            :key="option.value"
-            :value="option.value"
-            :disabled="!option.enabled"
-          >
-            {{ option.label }}
-          </option>
-        </select>
-        <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-      </div>
-      <p v-if="selectedRuntimeUnavailableReason" class="mt-1 text-xs text-amber-600">
-        {{ selectedRuntimeUnavailableReason }}
-      </p>
-    </label>
-
-    <div v-if="supportsModelIdentifier">
-      <label class="mb-1 block text-sm font-medium text-slate-700">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel') }}
-      </label>
-      <SearchableGroupedSelect
-        :model-value="draft.llmModelIdentifier"
-        :options="groupedModelOptions"
-        :selected-display="currentModel.selectedDisplay.value"
-        :disabled="disabled || !availableProviderGroups.length"
-        :placeholder="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
-        search-placeholder="Search models..."
-        refreshable
-        :refreshing="modelListRefreshing"
-        :refresh-failed="modelListRefreshFailed"
-        @update:model-value="updateModel"
-        @open="refreshModelsOnOpen"
-        @refresh="refreshModels"
+    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder): no Runtime and Model pickers of its own. The app's agent
+         uses the shared RuntimeModelConfigFields of agent and team run configuration: the same runtime and model choice
+         and the chosen model's own settings (Thinking, effort and the rest), shown only where the app declares them. The
+         runtime the app sets is the blank choice, by its name. -->
+    <div v-if="supportsRuntimeKind || supportsModelIdentifier" class="min-w-0 md:col-span-2" data-testid="application-runtime-model-fields">
+      <RuntimeModelConfigFields
+        :runtime-kind="draft.runtimeKind"
+        :llm-model-identifier="effectiveModelIdentifier"
+        :seed-model-identifier="inheritedProfile?.llmModelIdentifier ?? null"
+        :llm-config="effectiveLlmConfig"
+        :allow-blank-runtime="true"
+        :blank-runtime-label="inheritedRuntimeName || $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime')"
+        :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
+        :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
+        :model-placeholder="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
+        :runtime-selection-locked="!supportsRuntimeKind"
+        :model-selection-locked="!supportsModelIdentifier"
+        :model-config-read-only="!supportsLlmConfig"
+        :disabled="disabled"
+        :id-prefix="`application-${slot.slotKey}`"
+        @update:runtime-kind="patchDraft({ runtimeKind: normalizeScopedRuntimeKind($event, true), llmModelIdentifier: '', llmConfig: undefined })"
+        @update:llm-model-identifier="patchDraft({ llmModelIdentifier: $event, llmConfig: undefined })"
+        @update:llm-config="supportsLlmConfig && $event !== null ? patchDraft({ llmConfig: $event }) : undefined"
       />
-      <p v-if="selectedModelUnavailable" class="mt-1 text-xs text-amber-600">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.unavailableModelBeforeEntry', {
-          model: effectiveModelIdentifier,
-        }) }}
-      </p>
     </div>
 
     <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
@@ -79,10 +49,9 @@
 </template>
 
 <script setup lang="ts">
-import { Icon } from '@iconify/vue'
-import { computed, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
+import RuntimeModelConfigFields from '~/components/launch-config/RuntimeModelConfigFields.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
@@ -121,15 +90,7 @@ const supportsWorkspaceRootPath = computed(() => props.slot.supportedLaunchConfi
 const {
   availableProviderGroups,
   effectiveRuntimeKind,
-  groupedModelOptions,
   hasModelIdentifier,
-  modelListRefreshFailed,
-  modelListRefreshing,
-  normalizedStoredRuntimeKind,
-  refreshModels,
-  refreshModelsOnOpen,
-  runtimeOptions,
-  selectedRuntimeUnavailableReason,
 } = useRuntimeScopedModelSelection({
   runtimeKind: computed(() => props.draft.runtimeKind),
   inheritedRuntimeKind: computed(() => props.inheritedProfile?.runtimeKind),
@@ -223,23 +184,22 @@ watch(
   { immediate: true },
 )
 
-const updateRuntimeKind = (value: string) => {
-  const draft = { ...props.draft }
-  delete draft.llmConfig
-  emit('update:draft', {
-    ...draft,
-    runtimeKind: normalizeScopedRuntimeKind(value, true),
-    llmModelIdentifier: '',
-  })
-}
+const effectiveLlmConfig = computed<Record<string, unknown> | null>(() => (
+  Object.prototype.hasOwnProperty.call(props.draft, 'llmConfig')
+    ? (props.draft.llmConfig as Record<string, unknown> | null)
+    : !props.draft.llmModelIdentifier.trim() ? (props.inheritedProfile?.llmConfig ?? null) : null
+))
 
-const updateModel = (value: string) => {
-  const draft = { ...props.draft }
-  delete draft.llmConfig
-  emit('update:draft', {
-    ...draft,
-    llmModelIdentifier: value,
-  })
+// The shared fields emit runtime, model and settings one after another in the same tick; each change builds on the
+// previous one so none is lost. `llmConfig: undefined` removes a saved setting (a new runtime or model starts clean).
+let pendingDraft: ApplicationAgentLaunchProfileDraft | null = null
+const patchDraft = (patch: Partial<ApplicationAgentLaunchProfileDraft>) => {
+  const next: ApplicationAgentLaunchProfileDraft = { ...(pendingDraft ?? props.draft), ...patch }
+  if (Object.prototype.hasOwnProperty.call(patch, 'llmConfig') && patch.llmConfig === undefined) delete next.llmConfig
+  if (JSON.stringify(next) === JSON.stringify(pendingDraft ?? props.draft)) return
+  if (!pendingDraft) void nextTick(() => { pendingDraft = null })
+  pendingDraft = next
+  emit('update:draft', next)
 }
 
 const updateWorkspaceRootPath = (value: string) => {

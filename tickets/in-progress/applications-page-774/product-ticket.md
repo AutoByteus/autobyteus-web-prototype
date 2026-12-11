@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Awaiting User Review` (round 7 sent 2026-12-11)
+- Status: `Awaiting User Review` (round 8 sent 2026-12-11)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
 - Related requirements revision: `requirements-doc.md` Draft, SR-001 (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
 - Related IDs: UC-001..UC-007, UC-010, REQ-001..REQ-005, REQ-007, REQ-009, DEC-001
@@ -42,5 +42,5 @@
 - Founder decisions via the Solution Designer (DEC-009, DEC-010): no "Installed from" row; a Publisher row for list applications (from the signed list); a folder install shows its folder path ("Folder") and the other applications of that folder; nothing else for file or built-in installs. Applied in round 7 (screens replaced).
 - Founder instruction via the Solution Designer (later the same day): "we only have a version publisher in the info". Info shows only Version (+ "x available") and Publisher from the signed list; no description, folder or same-folder rows; Info is offered only for list applications (Solution Designer's recommendation; to confirm with the founder). Screens in `review-round-7/` replaced.
 - Narrow layouts: the mobile app has no Applications page; 390 px screens are a narrow desktop window, not a phone design.
-- Open: the founder's decision on model settings (llmConfig) on the app page.
+- UC-014 / REQ-010 / AC-013 (founder via the Solution Designer): the app Configure panel uses the shared RuntimeModelConfigFields (agent/team run configuration) for the app's agent, the team defaults and each member, including the model's own settings (Thinking, Advanced → Effort …), instead of its own Runtime/Model pickers. Round 8. Screens `review-round-8/` (cfg-before: the app's own model with no settings; cfg-thinking: a thinking-capable model with Thinking on and Effort). Kept as-is from the shared part: its native runtime select, "This model has no adjustable settings.", and the Effort select that narrows at 390 px (same as elsewhere).
 - Next expected action: the founder's feedback or confirmation.

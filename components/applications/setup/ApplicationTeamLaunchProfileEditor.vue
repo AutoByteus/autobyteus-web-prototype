@@ -2,57 +2,29 @@
   <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences; the
        per-member choices are folded under "Different model for each member". -->
   <div class="contents">
-    <div class="contents">
-      <label v-if="supportsRuntimeKind" class="block">
-        <span class="mb-1 block text-sm font-medium text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel') }}
-        </span>
-        <div class="relative">
-          <select
-            :value="normalizedStoredRuntimeKind"
-            :disabled="disabled || preserveInvalidSavedOverride"
-            class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-            @change="updateDefaults({ runtimeKind: ($event.target as HTMLSelectElement).value, llmModelIdentifier: '' }, true)"
-          >
-            <option value="">
-              {{ hasMixedInheritedRuntimes
-                ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-                : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime')) }}
-            </option>
-            <option
-              v-for="option in runtimeOptions.filter((entry) => hasMixedInheritedRuntimes || entry.value !== inheritedRuntimeKind)"
-              :key="option.value"
-              :value="option.value"
-              :disabled="!option.enabled"
-            >
-              {{ option.label }}
-            </option>
-          </select>
-          <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-        </div>
-      </label>
-
-      <div v-if="supportsModelIdentifier">
-        <label class="mb-1 block text-sm font-medium text-slate-700">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel') }}
-        </label>
-        <SearchableGroupedSelect
-          :model-value="draft.defaults.llmModelIdentifier"
-          :options="groupedModelOptions"
-          :selected-display="currentDefaultDisplay"
-          :disabled="disabled || preserveInvalidSavedOverride || !canSelectTeamModel || !availableProviderGroups.length"
-          :placeholder="hasMixedInheritedRuntimes && !draft.defaults.runtimeKind
-            ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-            : $t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
-          search-placeholder="Search models..."
-          refreshable
-          :refreshing="modelListRefreshing"
-          :refresh-failed="modelListRefreshFailed"
-          @update:model-value="updateDefaults({ llmModelIdentifier: $event }, true)"
-          @open="refreshModelsOnOpen"
-          @refresh="refreshModels"
-        />
-      </div>
+    <!-- applications-page-774 (UC-014/REQ-010/AC-013, founder): the team's runtime, model and the model's own settings
+         come from the shared RuntimeModelConfigFields of agent and team run configuration, not pickers of its own. -->
+    <div v-if="supportsRuntimeKind || supportsModelIdentifier" class="min-w-0 md:col-span-2" data-testid="application-team-runtime-model-fields">
+      <RuntimeModelConfigFields
+        :runtime-kind="draft.defaults.runtimeKind"
+        :llm-model-identifier="draft.defaults.llmModelIdentifier"
+        :llm-config="draft.defaults.llmConfig ?? null"
+        :allow-blank-runtime="true"
+        :blank-runtime-label="hasMixedInheritedRuntimes
+          ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
+          : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime'))"
+        :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
+        :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
+        :model-placeholder="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
+        :runtime-selection-locked="!supportsRuntimeKind"
+        :model-selection-locked="!supportsModelIdentifier || !canSelectTeamModel"
+        :model-config-read-only="!supportsLlmConfig"
+        :disabled="disabled || preserveInvalidSavedOverride"
+        :id-prefix="`application-${slot.slotKey}-team`"
+        @update:runtime-kind="patchDefaults({ runtimeKind: $event, llmModelIdentifier: '', llmConfig: undefined })"
+        @update:llm-model-identifier="patchDefaults({ llmModelIdentifier: $event, llmConfig: undefined })"
+        @update:llm-config="supportsLlmConfig && $event !== null ? patchDefaults({ llmConfig: $event }) : undefined"
+      />
     </div>
 
     <!-- application-full-mode-exit-732 (Solution Designer review, change 2): a team's folder offers the application's
@@ -95,7 +67,7 @@
         <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
         {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading') }}
       </summary>
-      <div class="mt-3 space-y-2">
+      <div class="mt-3 divide-y divide-slate-100">
       <ApplicationTeamMemberOverrideItem
         v-for="member in draft.memberProfiles"
         :key="`${member.memberAddress}:${member.agentDefinitionId}`"
@@ -107,6 +79,7 @@
         :current-model-descriptor="currentDescriptorForMember(member)"
         :allow-runtime-override="supportsMemberRuntimeOverride"
         :allow-model-override="supportsMemberModelOverride"
+        :allow-llm-config="supportsMemberLlmConfig"
         :disabled="disabled || preserveInvalidSavedOverride"
         @update:member="updateMember"
       />
@@ -116,10 +89,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 // application-full-mode-exit-732
-import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
+import RuntimeModelConfigFields from '~/components/launch-config/RuntimeModelConfigFields.vue'
 import ApplicationTeamMemberOverrideItem from '~/components/applications/setup/ApplicationTeamMemberOverrideItem.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
@@ -489,6 +462,18 @@ const updateDefaults = (
     ...props.draft,
     defaults,
   })
+}
+
+// The shared fields emit runtime, model and settings in one tick; each change builds on the previous one.
+let pendingDraft: ApplicationTeamLaunchProfileDraft | null = null
+const patchDefaults = (patch: Partial<ApplicationTeamLaunchProfileDraft['defaults']>) => {
+  const base = pendingDraft ?? props.draft
+  const defaults = { ...base.defaults, ...patch }
+  if (Object.prototype.hasOwnProperty.call(patch, 'llmConfig') && patch.llmConfig === undefined) delete defaults.llmConfig
+  if (JSON.stringify(defaults) === JSON.stringify(base.defaults)) return
+  if (!pendingDraft) void nextTick(() => { pendingDraft = null })
+  pendingDraft = { ...base, defaults }
+  emit('update:draft', pendingDraft)
 }
 
 const updateMember = (member: ApplicationTeamMemberProfileDraft) => {

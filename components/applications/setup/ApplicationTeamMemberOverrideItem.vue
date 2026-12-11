@@ -1,63 +1,39 @@
 <template>
-  <!-- application-full-mode-exit-732: one compact row per member: its name, then runtime and model. The member
-       address moves to a tooltip; the "Override active" badge goes (a changed choice shows in its own box). -->
-  <div class="grid items-start gap-x-4 gap-y-2 md:grid-cols-[minmax(8rem,12rem)_1fr_1fr]">
-    <p class="truncate pt-2 text-sm font-medium text-slate-800" :title="member.memberAddress">{{ member.displayName }}</p>
-    <div class="space-y-1">
-        <div class="relative">
-          <select
-            :value="member.runtimeKind"
-            :disabled="disabled || !allowRuntimeOverride"
-            :aria-label="$t('applications.components.applications.ApplicationTeamMemberOverrideItem.runtimeOverride')"
-            class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-            @change="updateRuntimeKind(($event.target as HTMLSelectElement).value)"
-          >
-            <option value="">
-              {{ $t('applications.components.applications.ApplicationTeamMemberOverrideItem.inheritGlobalRuntime') }}
-            </option>
-            <option
-              v-for="option in runtimeOptions"
-              :key="option.value"
-              :value="option.value"
-              :disabled="!option.enabled"
-            >
-              {{ option.label }}
-            </option>
-          </select>
-          <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-        </div>
-      <div v-if="selectedRuntimeUnavailableReason" class="text-xs text-amber-600">
-        {{ selectedRuntimeUnavailableReason }}
-      </div>
-
-      <div v-if="isUnresolvedInheritedModel" class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+  <!-- application-full-mode-exit-732: one row per member: its name (address in a tooltip), then its choices.
+       applications-page-774 (UC-014/REQ-010/AC-013, founder): the member's runtime, model and the model's own settings
+       come from the shared RuntimeModelConfigFields of agent and team run configuration; blank means "the same as the
+       team". -->
+  <div class="grid items-start gap-x-4 gap-y-2 py-4 first:pt-1 last:pb-0 md:grid-cols-[minmax(8rem,12rem)_1fr]" data-testid="application-member-row">
+    <p class="truncate text-sm font-medium md:pt-7 text-slate-800" :title="member.memberAddress">{{ member.displayName }}</p>
+    <div class="min-w-0">
+      <div v-if="isUnresolvedInheritedModel" class="mb-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
         {{ unresolvedInheritedModelMessage }}
       </div>
-
+      <RuntimeModelConfigFields
+        :runtime-kind="member.runtimeKind"
+        :llm-model-identifier="member.llmModelIdentifier"
+        :llm-config="member.llmConfig ?? null"
+        :allow-blank-runtime="true"
+        :blank-runtime-label="$t('applications.components.applications.ApplicationTeamMemberOverrideItem.inheritGlobalRuntime')"
+        :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
+        :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
+        :model-placeholder="modelPlaceholder"
+        :runtime-selection-locked="!allowRuntimeOverride"
+        :model-selection-locked="!allowModelOverride"
+        :model-config-read-only="!allowLlmConfig"
+        :disabled="disabled"
+        :id-prefix="`application-member-${member.memberAddress}`"
+        @update:runtime-kind="patchMember({ runtimeKind: $event, llmModelIdentifier: '', llmConfig: undefined })"
+        @update:llm-model-identifier="patchMember({ llmModelIdentifier: $event, llmConfig: undefined })"
+        @update:llm-config="allowLlmConfig && $event !== null ? patchMember({ llmConfig: $event }) : undefined"
+      />
     </div>
-      <div :aria-label="$t('applications.components.applications.ApplicationTeamMemberOverrideItem.modelOverride')">
-        <SearchableGroupedSelect
-          :model-value="member.llmModelIdentifier"
-          :options="groupedModelOptions"
-          :selected-display="currentModelDescriptor ? formatRuntimeCurrentModelDisplay(effectiveRuntimeKind, currentModelDescriptor) : null"
-          :disabled="disabled || !allowModelOverride"
-          :placeholder="modelPlaceholder"
-          search-placeholder="Search models..."
-          refreshable
-          :refreshing="modelListRefreshing"
-          :refresh-failed="modelListRefreshFailed"
-          @update:model-value="updateModel"
-          @open="refreshModelsOnOpen"
-          @refresh="refreshModels"
-        />
-      </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Icon } from '@iconify/vue'
-import { computed } from 'vue'
-import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
+import { computed, nextTick } from 'vue'
+import RuntimeModelConfigFields from '~/components/launch-config/RuntimeModelConfigFields.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRuntimeScopedModelSelection } from '~/composables/useRuntimeScopedModelSelection'
 import { formatRuntimeCurrentModelDisplay, type RuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
@@ -73,8 +49,10 @@ const props = withDefaults(defineProps<{
   currentModelDescriptor?: RuntimeCurrentModelDescriptor | null
   allowRuntimeOverride?: boolean
   allowModelOverride?: boolean
+  allowLlmConfig?: boolean
   disabled?: boolean
 }>(), {
+  allowLlmConfig: false,
   allowRuntimeOverride: false,
   allowModelOverride: false,
   disabled: false,
@@ -128,22 +106,14 @@ const modelPlaceholder = computed(() => (
     : $t('applications.components.applications.ApplicationTeamMemberOverrideItem.inheritGlobalModel')
 ))
 
-const updateRuntimeKind = (value: string) => {
-  const member = { ...props.member }
-  delete member.llmConfig
-  emit('update:member', {
-    ...member,
-    runtimeKind: value,
-    llmModelIdentifier: '',
-  })
-}
-
-const updateModel = (value: string) => {
-  const member = { ...props.member }
-  delete member.llmConfig
-  emit('update:member', {
-    ...member,
-    llmModelIdentifier: value,
-  })
+let pendingMember: ApplicationTeamMemberProfileDraft | null = null
+const patchMember = (patch: Partial<ApplicationTeamMemberProfileDraft>) => {
+  const base = pendingMember ?? props.member
+  const next: ApplicationTeamMemberProfileDraft = { ...base, ...patch }
+  if (Object.prototype.hasOwnProperty.call(patch, 'llmConfig') && patch.llmConfig === undefined) delete next.llmConfig
+  if (JSON.stringify(next) === JSON.stringify(base)) return
+  if (!pendingMember) void nextTick(() => { pendingMember = null })
+  pendingMember = next
+  emit('update:member', next)
 }
 </script>
