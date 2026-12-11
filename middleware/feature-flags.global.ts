@@ -1,4 +1,3 @@
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 
 interface GatedCapabilityStore {
   readonly isEnabled: boolean
@@ -10,7 +9,7 @@ interface GatedCapabilityStore {
  * Stores are obtained inside the middleware, never at module scope.
  */
 const CAPABILITY_GATED_ROUTES: ReadonlyArray<{ prefix: string; useStore: () => GatedCapabilityStore }> = [
-  { prefix: '/applications', useStore: useApplicationsCapabilityStore },
+  // applications-page-774 (design): /applications is no longer gated (the Applications setting is gone).
 ]
 
 export default defineNuxtRouteMiddleware(async (to) => {

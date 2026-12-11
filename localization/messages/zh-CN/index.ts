@@ -46,7 +46,7 @@ import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
-import applicationsSettingsMessages from './applicationsSettings';
+import applicationsPageMessages from './applicationsPage';
 import extensionsDesignMessages from './extensionsDesign';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
@@ -101,7 +101,7 @@ const zhCnMessages: TranslationCatalog = {
   ...mobileSettingsMessages,
   ...voiceInputMessages,
   ...extensionsMessages,
-  ...applicationsSettingsMessages,
+  ...applicationsPageMessages,
   ...extensionsDesignMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,

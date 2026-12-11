@@ -127,7 +127,8 @@ export function useShellPrimaryNavigation(): {
   const primaryNavItems = computed(() => {
     return allShellPrimaryNavItems.filter((item) => {
       if (item.key === 'applications') {
-        return applicationsCapabilityStore.isEnabled && isFeatureAvailableInRuntime('applicationIframe');
+        // applications-page-774 (design): no on/off setting; Applications is there on every node (not on a phone).
+        return isFeatureAvailableInRuntime('applicationIframe');
       }
       if (item.key === 'nodes') {
         return isFeatureAvailableInRuntime('desktopSettings');

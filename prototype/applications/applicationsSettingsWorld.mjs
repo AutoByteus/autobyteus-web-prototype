@@ -23,20 +23,20 @@ export const APPLICATIONS_SETTINGS_SEEDS = Object.freeze({
   not_owner: 'The node refuses the section\'s requests: this window holds no owner credential for it.',
   failures: 'Install, Update, Install from folder and Install from a file fail with the node\'s reason.',
   capability_fails: 'The node cannot say whether Applications is on (the section shows the node\'s message).',
+  // applications-page-774 (design): the Applications page's own starting states.
+  new_node: 'A new node: the verified listing, nothing installed.',
 })
 
-const svgIcon = (fill, glyph) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="${fill}"/><path d="${glyph}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}`
-const ICON_BOOK = svgIcon('#2563eb', 'M28 26h28a12 12 0 0 1 12 12v32H40a12 12 0 0 1-12-12z M40 44h16')
-const ICON_WAVE = svgIcon('#0d9488', 'M22 58c8-10 16-10 26 0s18 10 26 0 M22 40c8-10 16-10 26 0s18 10 26 0')
-
+// applications-page-774 (design): no icons in this world; every card shows the application's initials, as the
+// Applications page draws an application without an icon.
 const ENTRIES = {
   'atlas-notebook': {
-    listingId: 'atlas-notebook', name: 'Atlas Notebook', publisher: 'Sample Studio', version: '1.3.0', icon: ICON_BOOK,
+    listingId: 'atlas-notebook', name: 'Atlas Notebook', publisher: 'Sample Studio', version: '1.3.0', icon: null,
     description: 'A synthetic notebook that keeps drafts, sources and review notes for one piece of writing together.',
     translations: null,
   },
   'tide-planner': {
-    listingId: 'tide-planner', name: 'Tide Planner', publisher: 'Sample Studio', version: '2.0.1', icon: ICON_WAVE,
+    listingId: 'tide-planner', name: 'Tide Planner', publisher: 'Sample Studio', version: '2.0.1', icon: null,
     description: 'A synthetic planner that lays a week of work out as tides: what rises, what can wait.',
     translations: { 'zh-CN': { name: '潮汐计划', description: '一个合成的计划应用，把一周的工作排成潮汐：哪些先涨起来，哪些可以等。' } },
   },
@@ -56,7 +56,9 @@ const ENTRIES = {
 const CATALOG_IDS = { 'atlas-notebook': 'sample-app', 'tide-planner': 'tide-planner', 'signal-desk': 'signal-desk' }
 
 const listingRecord = (listingId, version) => ({ kind: 'LISTING', listingId, packageId: `listing-${listingId}`, name: ENTRIES[listingId]?.name ?? titleOf(listingId), version })
-const folderRow = (name, path) => ({ kind: 'LOCAL_PATH', packageId: `folder-${slugOf(name)}`, name, sourceSummary: path })
+const folderRow = (name, path, apps = null) => ({ kind: 'LOCAL_PATH', packageId: `folder-${slugOf(name)}`, name, sourceSummary: path, apps })
+// applications-page-774 (design): an application that ships with AutoByteus; it cannot be removed.
+const builtInRow = (name) => ({ kind: 'BUILT_IN', packageId: `built-in-${slugOf(name)}`, name })
 const fileRow = (name, fileName) => ({ kind: 'FILE', packageId: `file-${slugOf(name)}`, name, fileName })
 
 const slugOf = (text) => String(text).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'application'
@@ -69,10 +71,13 @@ function initialWorld(seed) {
   if (seed === 'more') {
     world.entries.find((entry) => entry.listingId === 'atlas-notebook').needsNewer = true
     world.packages.push({ ...listingRecord('compass-journal', '0.9.0'), name: 'Compass Journal' }, fileRow('Lantern Board', 'lantern-board-1.0.0.tar.gz'))
+    // applications-page-774 (design): one folder that holds two applications, and a built-in application.
+    world.packages.push(folderRow('relay-kit', '/Users/sample/dev/relay-kit/dist', ['Relay Console', 'Relay Monitor']), builtInRow('Field Guide'))
     // Another window is installing Harbor Sketch: busy for 3 s from the first read, then installed.
     world.busy['harbor-sketch'] = { until: null, then: () => world.packages.push(listingRecord('harbor-sketch', '0.4.0')) }
   }
   if (seed === 'empty') { world.entries = []; world.packages = [] }
+  if (seed === 'new_node') world.packages = []
   if (seed === 'unreachable') world.status = 'UNREACHABLE'
   if (seed === 'unverified') world.status = 'UNVERIFIED'
   if (seed === 'read_fails') world.readFails = true
@@ -125,7 +130,7 @@ function listingView(world) {
 const packageList = (world) => world.packages.map((row) => ({
   __typename: 'ApplicationPackage', packageId: row.packageId, displayName: row.name, sourceKind: row.kind,
   sourceSummary: row.kind === 'LOCAL_PATH' ? row.sourceSummary : null, fileName: row.kind === 'FILE' ? row.fileName : null,
-  applicationCount: 1, isPlatformOwned: false, isRemovable: true,
+  applicationCount: row.apps?.length ?? 1, isPlatformOwned: row.kind === 'BUILT_IN', isRemovable: row.kind !== 'BUILT_IN',
 }))
 
 const failure = (message, code) => ({ __projectError: { message, extensions: { code } } })
@@ -177,6 +182,7 @@ export function applicationsSettingsOperation(name, variables, state) {
     }
     case 'ReloadApplicationPackage':
       state.lastDelayMs = 400
+      if (world.failures) return failure('The folder holds no built application. Build it, then reload.', 'APPLICATION_PACKAGE_REFUSED')
       return { reloadApplicationPackage: packageList(world) }
     case 'RemoveApplicationPackage':
       state.lastDelayMs = 600
@@ -214,14 +220,17 @@ export function applicationsSettingsRestAnswer(method, pathname, search, state) 
  */
 export function catalogApplicationsOf(state, baseApplications) {
   const world = applicationsSettingsWorldOf(state)
-  return world.packages.map((row) => {
+  // applications-page-774 (design): a folder that holds several applications adds each of them.
+  const rows = world.packages.flatMap((row) => (row.apps ? row.apps.map((app) => ({ ...row, name: app, folderApp: true })) : [row]))
+  return rows.map((row) => {
     const key = row.kind === 'LISTING' ? row.listingId : slugOf(row.name)
     const known = baseApplications.find((application) => application.id === CATALOG_IDS[key])
-    if (known) return { ...known, packageId: row.packageId }
+    // applications-page-774 (design): a listing install shows the list's description (illustrative).
+    if (known) return { ...known, packageId: row.packageId, iconAssetPath: null, ...(row.kind === 'LISTING' && ENTRIES[row.listingId] ? { description: ENTRIES[row.listingId].description } : {}) }
     const entry = row.kind === 'LISTING' ? ENTRIES[row.listingId] : null
     return {
-      ...baseApplications[0], id: key, localApplicationId: key, packageId: row.packageId, name: row.name,
-      description: entry?.description ?? `A synthetic application installed from ${row.kind === 'FILE' ? 'a file' : row.kind === 'LOCAL_PATH' ? 'a folder' : 'the listing'}.`,
+      ...baseApplications[0], id: key, localApplicationId: key, packageId: row.packageId, name: row.name, iconAssetPath: null,
+      description: entry?.description ?? `A synthetic application ${row.kind === 'BUILT_IN' ? 'that ships with AutoByteus' : `installed from ${row.kind === 'FILE' ? 'a file' : row.kind === 'LOCAL_PATH' ? 'a folder' : 'the listing'}`}.`,
       executionResourceSlots: [], bundleResources: [],
     }
   })

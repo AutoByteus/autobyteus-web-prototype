@@ -1,18 +1,15 @@
 <template>
-  <!-- application-full-mode-exit-732 (REQ-010, DEC-013): plain wording; the setting-source sentence is gone. A second
-       switch shows the runs applications start in the run history (the developer view); off by default, and only
-       while applications are on. -->
-  <FeatureCapabilityToggleCard
-    v-slot="{ enabled }"
-    :store="applicationsCapabilityStore"
-    :title="t('settings.components.settings.ApplicationsFeatureToggleCard.title')"
-    :description="t('settings.components.settings.ApplicationsFeatureToggleCard.description')"
-    test-id-prefix="applications"
-    :status-labels="statusLabels"
-  >
+  <!-- applications-page-774 (design): the Applications on/off switch is gone (Applications is always there). The card keeps
+       "Show application runs" (application-full-mode-exit-732, DEC-013), always usable, in the look of Basics's other
+       switch cards (Show internal agents). -->
+  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="application-runs-card">
+    <div class="mb-4 min-w-0">
+      <h3 class="text-2xl font-semibold leading-tight text-gray-900">
+        {{ t('settings.components.settings.ApplicationsFeatureToggleCard.title') }}
+      </h3>
+    </div>
     <div
-      class="mt-5 flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
-      :class="enabled ? '' : 'opacity-60'"
+      class="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
       data-testid="show-application-runs-row"
     >
       <span class="min-w-0">
@@ -26,11 +23,11 @@
       <button
         type="button"
         role="switch"
-        class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed"
-        :class="shown && enabled ? 'bg-emerald-500' : 'bg-slate-300'"
-        :aria-checked="shown && enabled"
+        class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+        :class="shown ? 'bg-blue-600' : 'bg-slate-300'"
+        :aria-checked="shown"
         :aria-label="t('settings.components.settings.ApplicationsFeatureToggleCard.showRuns')"
-        :disabled="isSaving || !enabled"
+        :disabled="isSaving"
         data-testid="show-application-runs-toggle"
         @click="toggle"
       >
@@ -38,18 +35,16 @@
         <span
           aria-hidden="true"
           class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
-          :class="shown && enabled ? 'translate-x-5' : 'translate-x-0.5'"
+          :class="shown ? 'translate-x-5' : 'translate-x-0.5'"
         />
       </button>
     </div>
     <p v-if="errorMessage" class="mt-2 text-sm text-red-600" data-testid="show-application-runs-error">{{ errorMessage }}</p>
-  </FeatureCapabilityToggleCard>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import FeatureCapabilityToggleCard from '~/components/settings/FeatureCapabilityToggleCard.vue'
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useServerSettingsStore } from '~/stores/serverSettings'
 
@@ -57,16 +52,7 @@ import { useServerSettingsStore } from '~/stores/serverSettings'
 const SHOW_APPLICATION_RUNS_SETTING_KEY = 'AUTOBYTEUS_SHOW_APPLICATION_RUNS'
 
 const { t } = useLocalization()
-const applicationsCapabilityStore = useApplicationsCapabilityStore()
 const serverSettingsStore = useServerSettingsStore()
-
-const statusLabels = computed(() => ({
-  loading: t('settings.components.settings.ApplicationsFeatureToggleCard.status.loading'),
-  error: t('settings.components.settings.ApplicationsFeatureToggleCard.status.error'),
-  enabled: t('settings.components.settings.ApplicationsFeatureToggleCard.status.enabled'),
-  disabled: t('settings.components.settings.ApplicationsFeatureToggleCard.status.disabled'),
-  saving: t('settings.components.settings.ApplicationsFeatureToggleCard.saving'),
-}))
 
 const shown = ref(false)
 const isSaving = ref(false)

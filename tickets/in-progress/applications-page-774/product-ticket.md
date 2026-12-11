@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Baseline Needed` (waiting for `applications-settings-baseline-refresh-774`)
+- Status: `Awaiting User Review` (round 1 sent 2026-12-11)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
 - Related requirements revision: `requirements-doc.md` Draft, SR-001 (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
 - Related IDs: UC-001..UC-007, UC-010, REQ-001..REQ-005, REQ-007, REQ-009, DEC-001
@@ -18,9 +18,9 @@
 - Design ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-page-774` / `design/applications-page-774`
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only); product ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page` (read only)
 - Pinned source revision: `origin/personal@f527ea0a18` for Settings → Applications (refresh pending); Applications list pinned at `0ce9abfd1c` with the accepted 732/749 design layer (its UI files equal the source except store names)
-- Accepted design base: `31b6126ccd56e24714ac80621cfa009e31462fe4` (to be advanced after the baseline refresh integrates)
+- Accepted design base: `ea1efc21` (`personal` after `applications-settings-baseline-refresh-774` integrated; merged into this branch 2026-12-11)
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
-- Runtime isolation: dev server port 4774, process started by this ticket, state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
+- Runtime isolation: dev server 127.0.0.1:4774 (detached, this ticket's), Tailscale Serve entry 8449 → 127.0.0.1:4774 (this ticket's; entries 443, 8443–8448 are not mine, unchanged); state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
 - Ticket folder: `tickets/in-progress/applications-page-774/`
@@ -32,4 +32,5 @@
 
 ## Outcome And Handoff
 
-- Next expected action: accept the baseline refresh, merge `personal`, design the page.
+- Review round 1: `http://127.0.0.1:4774/applications`, phone `https://normys-macbook-pro.tail0347f8.ts.net:8449/applications`; screens `review-round-1/`.
+- Next expected action: the founder's feedback or confirmation.

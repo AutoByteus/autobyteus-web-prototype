@@ -50,7 +50,6 @@ control, CSV preparation/download path, or replacement export workflow.
 | --- | --- | --- |
 | `populated` | `/agents?view=list`, `desktop` | Normal populated catalogs/settings/navigation |
 | `empty` | Agents, Applications, Memory, Skills | Exact empty/redirect patterns |
-| `apps_disabled` | `/applications` | Applications navigation removed and route recovery |
 | `loading` | `/agents?view=list` | Delayed shell/bootstrap loading surface |
 | `team_launch` | `/agent-teams?view=team-list` → `/workspace` | Source-observation fixture for empty pre-launch history, valid Team draft/create/resume, chosen-workspace projection, and launched-member focus |
 | `error` | `/agents?view=list` | Recoverable catalog error presentation |
@@ -204,3 +203,14 @@ One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it 
 | `autobyteus.prototype.applicationsSettings` | (none) verified listing: Atlas Notebook (installed 1.2.0, 1.3.0 available), Tide Planner (installed, zh-CN name and description), Harbor Sketch (Install), Quill Ledger (needs a newer AutoByteus); Signal Desk installed from a folder · `more` (Atlas Notebook's update needs a newer AutoByteus, another window installs Harbor Sketch for 3 s, Compass Journal no longer in the list, Lantern Board installed from a file) · `empty` · `unreachable` · `unverified` · `read_fails` · `not_owner` · `failures` (Install, Update, Install from folder and from a file fail with the node's reason) · `capability_fails` (the Applications switch cannot be read) |
 
 Scripted outcomes: Install and Update take 1.2 s; Remove 0.6 s; a folder installs as the title of its last folder name (`dist`, `build`, `out` skipped); a file installs as the title of its name without version and extension, and a second file of an application already installed from a file asks to replace it. Scenarios that also apply: `loading` (the section waits 1.5 s), `apps_disabled` (Applications is off), `nodes_access` with context `electron_external` (this desktop does not control the window's node: the owner note).
+
+## Starting states of applications-page-774 (design: the Applications page holds Settings → Applications)
+
+Settings → Applications and the Applications on/off switch are gone (`apps_disabled` and `capability_fails` no longer apply).
+The same key seeds the Applications page (`/applications`, context `electron_internal`):
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.applicationsSettings` | (none) owner: Installed (Atlas Notebook with Update to 1.3.0, Signal Desk from a folder, Tide Planner) and Available (Harbor Sketch, Quill Ledger needs a newer AutoByteus) · `new_node` (nothing installed; the list) · `more` (adds: update needs a newer AutoByteus, another window installing Harbor Sketch for 3 s, Compass Journal no longer in the list, Lantern Board from a file, relay-kit folder with Relay Console and Relay Monitor, Field Guide built in) · `empty` · `unreachable` · `unverified` · `read_fails` · `failures` (Install, Update, Reload, Install from folder and from a file fail with the node's reason) · `not_owner` (with context `electron_external`, `autobyteus.prototype.scenario=nodes_user` and `autobyteus.prototype.windowEntry=remote-linux-box`: the window on linux-box without the owner credential) |
+
+Running application: `autobyteus.prototype.runningApps` (set by Enter, or seeded). Every application, publisher, path and message is invented; the design world shows initials for every application.
