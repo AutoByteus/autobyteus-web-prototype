@@ -26,6 +26,7 @@
 //   phone_removed   5 s after an application opens, the owner removes this phone: the node refuses it (pairing screen)
 //   stopped_on_desktop  5 s after an application opens, the owner stops it on the desktop (DEC-014)
 import { reactive } from 'vue';
+import type { WorkspacePathRefusalReason } from '~/utils/workspace/workspacePathRefusal';
 
 export type PhoneApplicationsState =
   | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'runtime_not_ready' | 'vault_unavailable' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
@@ -184,9 +185,9 @@ export const phoneApplicationById = (id: string): PhoneApplication | null => APP
  */
 export function openPhoneApplication(id: string, onRemoved: () => void, nodeName = 'the node'): void {
   const state = phoneApplicationsState();
-  const openPage = (): void => {
-    world.open[id] = { kind: 'opening' };
-    later(OPEN_MS, () => {
+  // The page itself; after a start it shows at once, so the screen goes Starting → the page (no Opening step).
+  const showPage = (): void => {
+    {
       if (state === 'open_fails' && !world.failedOnce[id]) {
         world.failedOnce[id] = true;
         world.open[id] = { kind: 'failed', during: 'open', reason: 'The application’s page did not answer in time.' };
@@ -201,7 +202,11 @@ export function openPhoneApplication(id: string, onRemoved: () => void, nodeName
       if (state === 'node_restarts') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') { world.open[id] = { kind: 'restarted' }; world.running = {}; } });
       if (state === 'stopped_on_desktop') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') { world.open[id] = { kind: 'stopped' }; world.running[id] = null; } });
       if (state === 'phone_removed') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') onRemoved(); });
-    });
+    }
+  };
+  const openPage = (): void => {
+    world.open[id] = { kind: 'opening' };
+    later(OPEN_MS, showPage);
   };
   if (world.notSetUp[id]) {
     world.open[id] = { kind: 'not_set_up', onPhone: setUpOnPhone(id) };
@@ -226,7 +231,7 @@ export function openPhoneApplication(id: string, onRemoved: () => void, nodeName
       return;
     }
     world.running[id] = 'running';
-    openPage();
+    showPage();
   });
 }
 
@@ -341,4 +346,16 @@ export function phoneApplicationPageHtml(app: PhoneApplication): string {
   </style></head><body><header>${mark}<b>${app.name}</b></header><main>${body}</main>
   <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;e.preventDefault();parent.postMessage({channel:'autobyteus.application.host',eventName:'autobyteus.application.link.open',payload:{applicationId:${JSON.stringify(app.id)},url:a.href}},'*');});</script>
   </body></html>`;
+}
+
+/**
+ * "Open a folder by path" (DEC-018, as New run): the path goes to the node, which opens it or refuses it with its own
+ * reason (`WORKSPACE_PATH_REFUSED`). The synthetic node is a Mac: a path not starting with / is not absolute, and a
+ * path containing "missing" does not exist.
+ */
+export async function openPhoneNodeFolder(path: string): Promise<WorkspacePathRefusalReason | null> {
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  if (!path.startsWith('/')) return 'not_absolute';
+  if (/missing/i.test(path)) return 'missing';
+  return null;
 }

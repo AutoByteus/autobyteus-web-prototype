@@ -65,15 +65,19 @@
             <div class="flex gap-2">
               <input
                 v-model="pathDrafts[slot.key]"
+                :data-testid="`mobile-application-folder-path-${slot.key}`"
                 class="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-base"
                 placeholder="Open a folder by path"
                 aria-label="Open a folder by path"
                 autocomplete="off"
+                :disabled="pathLoading[slot.key]"
                 @keydown.enter.prevent="openPath(slot)"
               >
-              <button type="button" class="h-12 rounded-xl bg-blue-600 px-5 text-base font-semibold text-white disabled:opacity-50" :disabled="!(pathDrafts[slot.key] ?? '').trim()" @click="openPath(slot)">Open</button>
+              <button type="button" class="h-12 rounded-xl bg-blue-600 px-5 text-base font-semibold text-white disabled:opacity-50" :data-testid="`mobile-application-folder-open-${slot.key}`" :disabled="!(pathDrafts[slot.key] ?? '').trim() || pathLoading[slot.key]" @click="openPath(slot)">
+                {{ pathLoading[slot.key] ? 'Loading…' : 'Open' }}
+              </button>
             </div>
-            <p v-if="pathErrors[slot.key]" class="mt-2 text-sm text-red-700">{{ pathErrors[slot.key] }}</p>
+            <p v-if="pathErrors[slot.key]" class="mt-2 text-sm text-red-700" :data-testid="`mobile-application-folder-error-${slot.key}`">{{ pathErrors[slot.key] }}</p>
           </template>
         </MobileChoiceSheet>
         <p v-if="refusals[slot.key]" class="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ refusals[slot.key] }}</p>
@@ -137,13 +141,16 @@ import { Icon } from '@iconify/vue';
 import { computed, reactive, ref } from 'vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
+import { useLocalization } from '~/composables/useLocalization';
+import { workspacePathRefusalText } from '~/utils/workspace/workspacePathRefusal';
 import {
-  PHONE_NODE_FOLDERS, readinessProblems, savePhoneConfiguration, usePhoneApplications, vaultUnavailable,
+  PHONE_NODE_FOLDERS, openPhoneNodeFolder, readinessProblems, savePhoneConfiguration, usePhoneApplications, vaultUnavailable,
   type PhoneConfiguration, type PhoneSetting, type PhoneSlot,
 } from '~/prototype/phone-applications/phoneApplicationsWorld';
 
 const props = defineProps<{ applicationId: string; appName: string; nodeName: string }>();
 const emit = defineEmits<{ (event: 'back'): void; (event: 'saved'): void }>();
+const { t } = useLocalization();
 
 const world = usePhoneApplications();
 const saved = computed<PhoneConfiguration>(() => world.configurations[props.applicationId] ?? { slots: [], settings: [] });
@@ -178,11 +185,16 @@ const folderItems = (slot: PhoneSlot) => {
 const folderLabel = (slot: PhoneSlot): string => folderItems(slot).find((item) => item.id === slot.folder)?.label ?? baseName(slot.folder);
 const pathDrafts = reactive<Record<string, string>>({});
 const pathErrors = reactive<Record<string, string>>({});
-const openPath = (slot: PhoneSlot): void => {
+const pathLoading = reactive<Record<string, boolean>>({});
+/** As New run: the node opens the path or refuses it, and its reason shows under the field. */
+const openPath = async (slot: PhoneSlot): Promise<void> => {
   const path = (pathDrafts[slot.key] ?? '').trim();
-  if (!path) return;
-  if (!path.startsWith('/')) { pathErrors[slot.key] = 'Enter a full path on the node’s computer, starting with /.'; return; }
+  if (!path || pathLoading[slot.key]) return;
+  pathLoading[slot.key] = true;
   delete pathErrors[slot.key];
+  const refusal = await openPhoneNodeFolder(path);
+  pathLoading[slot.key] = false;
+  if (refusal) { pathErrors[slot.key] = workspacePathRefusalText(refusal, path, t); return; }
   if (!extraFolders.includes(path)) extraFolders.push(path);
   slot.folder = path;
   pathDrafts[slot.key] = '';
