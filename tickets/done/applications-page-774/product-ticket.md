@@ -4,31 +4,31 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Awaiting User Review` (round 8 sent 2026-12-11)
+- Status: `Completed` (approved 2026-12-11 through the Solution Designer's consistency check, as the founder ruled)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
-- Related requirements revision: `requirements-doc.md` Draft, SR-001 (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
-- Related IDs: UC-001..UC-007, UC-010, REQ-001..REQ-005, REQ-007, REQ-009, DEC-001
+- Related requirements revision: `requirements-doc.md` as updated 2026-12-11 (DEC-009, DEC-010, REQ-010/AC-013, REQ-011/AC-014, REQ-012 from this result) (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
+- Related IDs: UC-001..UC-014, REQ-001..REQ-012, AC-001..AC-014, DEC-001..DEC-010
 - Critical journey: owner opens Applications → sees Installed and Available → Install → Open; Update; Remove (asks, data kept); install from a file or folder through a toolbar dialog; window without the owner credential; new node.
 - In scope: `/applications` (owner, not owner, new node, list states, card states), the install-from-file-or-folder dialog, Remove confirmation, Settings without Applications, Server Settings → Basics without the Applications switch.
-- Non-goals: the application's own page, full mode, strip running mark, phone, what the list contains.
+- Non-goals: full mode, strip running mark, phone, what the list contains. (The application's own page was added by the founder: slot-name headings, name-only line, shared model settings.)
 
 ## Design & Repository Context
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`)
 - Design ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-page-774` / `design/applications-page-774`
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only); product ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page` (read only)
-- Pinned source revision: `origin/personal@f527ea0a18` for Settings → Applications (refresh pending); Applications list pinned at `0ce9abfd1c` with the accepted 732/749 design layer (its UI files equal the source except store names)
+- Pinned source revision: `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02` (baseline refresh `applications-settings-baseline-refresh-774` accepted and integrated)
 - Accepted design base: `ea1efc21` (`personal` after `applications-settings-baseline-refresh-774` integrated; merged into this branch 2026-12-11)
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation: dev server 127.0.0.1:4774 (detached, this ticket's), Tailscale Serve entry 8449 → 127.0.0.1:4774 (this ticket's; entries 443, 8443–8448 are not mine, unchanged); state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
-- Ticket folder: `tickets/in-progress/applications-page-774/`
+- Ticket folder: `tickets/done/applications-page-774/`
 
 ## Delivery
 
-- UI/UX specification: Pending
-- User-confirmation reference: Pending
+- UI/UX specification: `ui-ux-spec.md`; final screens `visual-references/VIS-001..VIS-031`
+- User-confirmation reference: the founder (2026-12-11): "ask solution designer to validate the logic if everything consistent then its automatic approval"; the Solution Designer's answer "Consistent" (2026-12-11), recorded in requirements-doc.md and solution-revision-record.md. After it: the team model lock shows its reason ("Set per member" / "Choose a runtime first") and Replace says "Its data and settings are kept." (his two notes).
 
 ## Outcome And Handoff
 
@@ -44,4 +44,5 @@
 - REQ-011 / AC-014 (founder via the Solution Designer): the agent/team line shows the name only; the "comes with the app" tag is gone; tags stay for "your earlier choice", "isn't available any more" and "not used". Round 8 screens replaced.
 - Narrow layouts: the mobile app has no Applications page; 390 px screens are a narrow desktop window, not a phone design.
 - UC-014 / REQ-010 / AC-013 (founder via the Solution Designer): the app Configure panel uses the shared RuntimeModelConfigFields (agent/team run configuration) for the app's agent, the team defaults and each member, including the model's own settings (Thinking, Advanced → Effort …), instead of its own Runtime/Model pickers. Round 8. Screens `review-round-8/` (cfg-before: the app's own model with no settings; cfg-thinking: a thinking-capable model with Thinking on and Effort). Kept as-is from the shared part: its native runtime select, "This model has no adjustable settings.", and the Effort select that narrows at 390 px (same as elsewhere).
-- Next expected action: the founder's feedback or confirmation.
+- Final check (2026-12-11): every approved journey clicked through from `/applications` and `/applications/<id>`; VIS-001..VIS-031 captured.
+- Next expected action: integrate into `personal`, clean up, send Design Completed to the Solution Designer.

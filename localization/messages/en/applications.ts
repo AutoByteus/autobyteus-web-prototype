@@ -155,6 +155,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.toolExecutionLockedOn': 'Locked on',
   'applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime': "App's default",
   'applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime': 'Set per member',
+  'applications.components.applications.ApplicationLaunchSetupPanel.chooseRuntimeFirst': 'Choose a runtime first', // applications-page-774
   'applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel': 'Runtime',
   'applications.components.applications.ApplicationLaunchSetupPanel.modelLabel': 'Model',
   'applications.components.applications.ApplicationLaunchSetupPanel.runtimeHelp': 'Optional: save a preferred runtime for later launches from inside the application.',

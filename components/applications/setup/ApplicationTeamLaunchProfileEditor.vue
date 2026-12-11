@@ -15,7 +15,11 @@
           : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime'))"
         :runtime-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel')"
         :model-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelLabel')"
-        :model-placeholder="$t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')"
+        :model-placeholder="canSelectTeamModel
+          ? $t('applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder')
+          : hasMixedInheritedRuntimes
+            ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
+            : $t('applications.components.applications.ApplicationLaunchSetupPanel.chooseRuntimeFirst')"
         :runtime-selection-locked="!supportsRuntimeKind"
         :model-selection-locked="!supportsModelIdentifier || !canSelectTeamModel"
         :model-config-read-only="!supportsLlmConfig"

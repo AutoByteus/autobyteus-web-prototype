@@ -154,6 +154,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.toolExecutionLockedOn': '固定开启',
   'applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime': '应用默认',
   'applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime': '按成员设置',
+  'applications.components.applications.ApplicationLaunchSetupPanel.chooseRuntimeFirst': '请先选择运行时', // applications-page-774
   'applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel': '运行时',
   'applications.components.applications.ApplicationLaunchSetupPanel.modelLabel': '模型',
   'applications.components.applications.ApplicationLaunchSetupPanel.runtimeHelp': '可选：为应用内部后续启动保存首选运行时。',

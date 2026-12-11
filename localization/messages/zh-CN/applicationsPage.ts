@@ -60,7 +60,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.file.warning': '{{fileName}} 不在列表中。只有信任发送者时才安装。',
   'applicationsPage.file.install': '安装',
   'applicationsPage.file.replaceTitle': '替换 {{name}}？',
-  'applicationsPage.file.replaceText': '{{name}} 已从文件安装。它的数据会保留。',
+  'applicationsPage.file.replaceText': '{{name}} 已从文件安装。它的数据和设置会保留。',
   'applicationsPage.file.replace': '替换',
   'applicationsPage.folder.title': '从文件夹安装',
   'applicationsPage.folder.forDevelopers': '面向开发者',

@@ -1,5 +1,26 @@
 # UI Reference Runbook
 
+## applications-page-774 (the Applications page holds Settings → Applications; install from file or folder; Info; the app page's shared model settings)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4774
+```
+
+Open <http://127.0.0.1:4774/applications>. Settings → Applications no longer exists (the section below describes the baseline before this ticket).
+
+- **Default** (context `electron_internal`):
+  - Installed: Atlas Notebook (1.2.0, "Update 1.3.0", ⋯ Info/Remove…), Signal Desk (From a folder, ⋯ Reload/Remove…), Tide Planner.
+  - Available: Harbor Sketch (Install), Quill Ledger (needs a newer AutoByteus).
+  - "Install from file or folder" opens the dialog. Any `.tar.gz` shows the warning. A second file of the same application asks to Replace.
+- **Starting states:** set `localStorage['autobyteus.prototype.applicationsSettings']`, then reload:
+  - `new_node`, `more`, `empty`, `unreachable`, `unverified`, `read_fails`, `failures`;
+  - `not_owner`, also with `autobyteus.prototype.context=electron_external`, `autobyteus.prototype.scenario=nodes_user` and `autobyteus.prototype.windowEntry=remote-linux-box`.
+  - Running: `autobyteus.prototype.runningApps`.
+  - Full list: `prototype-scenarios.md`, "Starting states of applications-page-774".
+- **App page** `/applications/sample-app`: the shared Runtime / Model fields. Choose `mock/reasoning-prototype` to see Thinking and Advanced → Effort. `/applications/signal-desk` has a single slot.
+- Spec and final screens: `tickets/done/applications-page-774/ui-ux-spec.md`, `visual-references/`.
+
 ## applications-settings-baseline-refresh-774 (Settings → Applications, the Settings navigation with Profile, Server Settings → Basics's Applications card; these reflect `origin/personal@f527ea0a18`)
 
 ```bash
