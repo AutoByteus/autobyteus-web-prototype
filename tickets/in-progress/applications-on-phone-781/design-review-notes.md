@@ -114,3 +114,13 @@ still have the configure right"). Keys and the folder stay show-only (DEC-017 wi
 Question for the Solution Designer: a team's members with their own model (the desktop's member rows, Customized, Reset)
 are not on the phone in this round: the phone sets the team's runtime and model, and members follow it as on the
 desktop. Is that enough for v1, or should members be on the phone too?
+
+## Solution Designer, after round 3 (2026-12-11)
+
+- Round 3 checked: matches UC-011, UC-012, DEC-017; one keys-and-folders line at the end is fine.
+- Team members: not on the phone in v1; the team's Runtime and Model are enough; a customized member shows nothing
+  extra.
+- DEC-015 decided: no Stop on the phone.
+- On hold: the founder wants the phone simpler ("normally I would start the application at home … then I can use
+  it"). The Solution Designer recommended a view-only Setup in place of an editable Configure (same screen and content,
+  no pickers, no Save, no Configure button on "not set up"). Waiting for the founder's answer before round 4.
