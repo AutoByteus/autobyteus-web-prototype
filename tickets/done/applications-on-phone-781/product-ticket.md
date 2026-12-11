@@ -25,7 +25,7 @@
 - Runtime isolation: dev server `127.0.0.1:3781` (this ticket's, detached, PID in `/tmp/781-dev.pid`); Tailscale Serve entry `https://normys-macbook-pro.tail0347f8.ts.net:8449` → `127.0.0.1:3781` (this ticket's; 443 and 8443–8448 are not mine, unchanged; before-state `/tmp/p781/ts/serve-before.json`); state in localStorage (`autobyteus.prototype.phoneApps`), reset by removing it and reloading
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
-- Ticket folder: `tickets/in-progress/applications-on-phone-781/`
+- Ticket folder: `tickets/done/applications-on-phone-781/`
 
 ## Delivery
 
