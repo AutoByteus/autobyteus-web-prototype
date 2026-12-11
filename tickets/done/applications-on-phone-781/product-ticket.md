@@ -23,8 +23,8 @@
 - Accepted design base: `6e65ef26` (`origin/personal`, fetched 2026-12-11; local `personal` equal)
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md` (section `phone-baseline-refresh-279`)
 - Runtime isolation: dev server `127.0.0.1:3781` (this ticket's, detached, PID in `/tmp/781-dev.pid`); Tailscale Serve entry `https://normys-macbook-pro.tail0347f8.ts.net:8449` → `127.0.0.1:3781` (this ticket's; 443 and 8443–8448 are not mine, unchanged; before-state `/tmp/p781/ts/serve-before.json`); state in localStorage (`autobyteus.prototype.phoneApps`), reset by removing it and reloading
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
+- Integration target and result: `personal`, Completed (see Integration record)
+- Cleanup: Completed after the integration record (see below)
 - Ticket folder: `tickets/done/applications-on-phone-781/`
 
 ## Delivery
@@ -44,3 +44,10 @@
 - Solution Designer's two consistency fixes after round 4 (folder path through the node; Starting without Opening) applied 2026-12-11 (`3d7d2bf6`).
 - Approval: the founder, relayed by the Solution Designer 2026-12-11: "if you find this is consistent than UI is accepted"; DEC-003 (a), DEC-017 decided; DEC-002 not visible.
 - Final check 2026-12-11 (390×844, 360×780 Largest, 1180×820): every journey and state clicked through from `/mobile`; option (b) removed from the reference (DEC-003 (a)); VIS-001..029 captured; no page errors.
+
+## Integration record
+
+- Integration: `Completed`. `design/applications-on-phone-781` pushed to `origin/personal` as a fast-forward from `6e65ef26` to `8a6e7852` (spec and references `1d1acb1a`, ticket moved to `tickets/done/`), and the canonical checkout was fast-forwarded to the same revision. This record follows as one more fast-forward.
+- Default entry point: `/mobile` → the four-squares header button opens Applications, served from the ticket worktree at `8a6e7852` (identical to `personal`), with no preview URL or preview-only state.
+- Cleanup, after this record: the dev server on 127.0.0.1:3781 stopped; Tailscale Serve entry 8449 turned off, with the other entries checked unchanged; worktree removed and branch `design/applications-on-phone-781` deleted.
+
