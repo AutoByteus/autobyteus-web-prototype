@@ -93,10 +93,12 @@
           v-else-if="canUpdate"
           type="button"
           data-testid="application-card-update"
+          :title="$t('applicationsPage.card.updateTitle', { version: listingItem?.version ?? '' })"
+          :aria-label="$t('applicationsPage.card.updateTitle', { version: listingItem?.version ?? '' })"
           class="relative z-10 inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
           @click="$emit('update', listingItem!.listingId)"
         >
-          {{ $t('applicationsPage.card.update', { version: listingItem?.version ?? '' }) }}
+          {{ $t('applicationsPage.card.update') }}
         </button>
       </div>
 

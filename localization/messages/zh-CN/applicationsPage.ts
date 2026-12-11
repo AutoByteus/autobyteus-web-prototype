@@ -19,7 +19,8 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.card.fromFolder': '来自文件夹',
   'applicationsPage.card.fromFile': '来自文件',
   'applicationsPage.card.install': '安装',
-  'applicationsPage.card.update': '更新到 {{version}}',
+  'applicationsPage.card.update': '更新',
+  'applicationsPage.card.updateTitle': '更新到 {{version}}',
   'applicationsPage.card.open': '打开',
   'applicationsPage.card.needsNewer': '需要更新的 AutoByteus',
   'applicationsPage.card.needsNewerTitle': '请先更新 AutoByteus 再安装 {{name}}。',
@@ -46,6 +47,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.remove.manyText': '{{names}} 及其保存的密钥会从此节点移除。它们的数据会保留。你的文件夹不会改动。',
   'applicationsPage.remove.confirm': '移除',
   'applicationsPage.own.title': '从文件或文件夹安装',
+  'applicationsPage.own.lead': '用于不在列表中的应用程序。',
   'applicationsPage.own.close': '关闭',
   'applicationsPage.file.title': '从文件安装',
   'applicationsPage.file.choose': '选择 .tar.gz 文件…',
@@ -60,6 +62,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.folder.placeholder': '/路径/application',
   'applicationsPage.folder.browse': '浏览…',
   'applicationsPage.folder.install': '安装',
+  'applicationsPage.folder.tip': '文件夹就地使用。重新构建后，请在应用程序的 ⋯ 菜单中选择“重新加载”。',
   'applicationsPage.working': '正在安装…',
 } satisfies TranslationCatalog;
 

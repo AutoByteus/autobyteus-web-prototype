@@ -22,7 +22,8 @@ const applicationsPageMessages = {
   'applicationsPage.card.fromFolder': 'From a folder', // (new)
   'applicationsPage.card.fromFile': 'From a file', // (new)
   'applicationsPage.card.install': 'Install',
-  'applicationsPage.card.update': 'Update to {{version}}',
+  'applicationsPage.card.update': 'Update',
+  'applicationsPage.card.updateTitle': 'Update to {{version}}',
   'applicationsPage.card.open': 'Open',
   'applicationsPage.card.needsNewer': 'Needs a newer AutoByteus',
   'applicationsPage.card.needsNewerTitle': 'Update AutoByteus to install {{name}}.',
@@ -48,7 +49,8 @@ const applicationsPageMessages = {
   'applicationsPage.remove.folderText': 'Your folder is not changed.',
   'applicationsPage.remove.manyText': '{{names}} and their saved secrets leave this node. Their data is kept. Your folder is not changed.',
   'applicationsPage.remove.confirm': 'Remove',
-  'applicationsPage.own.title': 'Install from file or folder', // (new)
+  'applicationsPage.own.title': 'Install from file or folder',
+  'applicationsPage.own.lead': 'For applications that are not in the list.',
   'applicationsPage.own.close': 'Close',
   'applicationsPage.file.title': 'From a file',
   'applicationsPage.file.choose': 'Choose a .tar.gz file…',
@@ -63,6 +65,7 @@ const applicationsPageMessages = {
   'applicationsPage.folder.placeholder': '/path/to/application',
   'applicationsPage.folder.browse': 'Browse…',
   'applicationsPage.folder.install': 'Install',
+  'applicationsPage.folder.tip': 'The folder is used where it is. After you rebuild it, choose Reload in the application\'s ⋯ menu.',
   'applicationsPage.working': 'Installing…',
 } satisfies TranslationCatalog;
 

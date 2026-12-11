@@ -1,7 +1,7 @@
 <template>
   <!-- applications-page-774 (design): "Install from file or folder", the Applications page's toolbar dialog, like the
        Skills page's Sources dialog (same shell: title and ✕, sections, footer). It holds what Settings → Applications'
-       "Install it yourself" did, with as few words as it can (round 2: no lead or section texts): a file someone sent (the warning first; Replace when the same application is already
+       "Install it yourself" did, with as few words as it can (round 3: a one-line lead and one folder tip): a file someone sent (the warning first; Replace when the same application is already
        installed from a file) and a built folder on this node (developers; Browse… where the desktop app offers the folder
        picker). On success the dialog closes and the new application's card on the page says "Installed" with Open. The
        node's reason for a refusal shows here, and the dialog stays open. -->
@@ -12,13 +12,17 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="application-install-title"
+      aria-describedby="application-install-lead"
       :aria-busy="working"
       tabindex="-1"
       data-testid="application-install-dialog"
       @keydown.esc.prevent="close"
     >
-      <header class="flex shrink-0 items-center justify-between gap-4 py-4 pl-4 pr-3 sm:pl-6 sm:pr-4">
-        <h2 id="application-install-title" class="min-w-0 text-lg font-semibold text-slate-900">{{ t('applicationsPage.own.title') }}</h2>
+      <header class="flex shrink-0 items-start justify-between gap-4 py-4 pl-4 pr-3 sm:pl-6 sm:pr-4">
+        <div class="min-w-0">
+          <h2 id="application-install-title" class="text-lg font-semibold text-slate-900">{{ t('applicationsPage.own.title') }}</h2>
+          <p id="application-install-lead" class="mt-0.5 text-sm text-slate-500">{{ t('applicationsPage.own.lead') }}</p>
+        </div>
         <button
           type="button"
           :aria-label="t('applicationsPage.own.close')"
@@ -119,6 +123,10 @@
               {{ working && problemFor === 'folder' ? t('applicationsPage.working') : t('applicationsPage.folder.install') }}
             </button>
           </div>
+          <p class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500" data-testid="application-folder-tip">
+            <Icon icon="heroicons:information-circle" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span>{{ t('applicationsPage.folder.tip') }}</span>
+          </p>
           <p v-if="problem && problemFor === 'folder'" class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm leading-5 text-red-800" role="alert" lang="en" data-testid="application-install-error">
             <Icon icon="heroicons:exclamation-circle-20-solid" class="mt-0.5 h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
             <span class="min-w-0">{{ problem }}</span>
