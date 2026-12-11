@@ -46,6 +46,7 @@ import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
+import applicationsSettingsMessages from './applicationsSettings';
 import extensionsDesignMessages from './extensionsDesign';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
@@ -100,6 +101,7 @@ const enMessages: TranslationCatalog = {
   ...mobileSettingsMessages,
   ...voiceInputMessages,
   ...extensionsMessages,
+  ...applicationsSettingsMessages,
   ...extensionsDesignMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,

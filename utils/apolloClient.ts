@@ -35,6 +35,9 @@ import { withIntegrationSource, withIntegrationSourceInMutation } from '~/protot
 // package-clone-auto-update-457: the three Reset mutations of personal settings answer from the fixture.
 import { PERSONAL_RESET_MUTATIONS, personalSettingsOperation } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
 import { designSkillSourceData, designRegistryError, designSkillSourceMutation } from '~/prototype/skill-sources/skillSourcesDesignFixture'
+// applications-settings-baseline-refresh-774 (origin/personal@f527ea0a18): Settings → Applications' node (the listing, installs). Like the
+// source's Apollo client, a refused answer of one of its operations rejects (the section shows the reason or the owner note).
+import { APPLICATIONS_SETTINGS_MUTATIONS, APPLICATIONS_SETTINGS_QUERIES } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 
 type OperationRequest = { query?: any, mutation?: any, variables?: Record<string, unknown>, errorPolicy?: string }
 
@@ -52,7 +55,7 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
  */
 const PRIVATE_NETWORK_MUTATIONS = ['InstallExtension', 'UpdateExtension', 'RemoveExtension', 'SetExtensionEnabled', 'SetNodeVisibility',
   'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode']
-const REJECTING_OPERATIONS = new Set(['GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS])
+const REJECTING_OPERATIONS = new Set(['GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS])
 const settle = (name: string | null | undefined, request: OperationRequest, result: { data: any, errors?: any[] }) => {
   if (!name || !REJECTING_OPERATIONS.has(name) || !result.errors?.length || request.errorPolicy === 'all') return result
   throw Object.assign(new Error(result.errors.map((error: any) => error.message).join('\n')), { graphQLErrors: result.errors })
@@ -83,6 +86,8 @@ const fixtureState = (): Record<string, any> => {
     localFixtureState.archivedAgentGroup = false
     localFixtureState.delegatedSelections = null
     localFixtureState.applicationsWorld = null
+    localFixtureState.applicationsSettingsWorld = null
+    localFixtureState.personAvatarUrl = null
     localFixtureState.embedding = null
     localFixtureState.nodeSettings = null
     localFixtureState.github = null
@@ -104,6 +109,8 @@ const fixtureState = (): Record<string, any> => {
   const seeds = Object.fromEntries(Object.entries(PRIVATE_NETWORK_SEEDS).map(([field, key]) => [field, (() => { try { return localStorage.getItem(key) || '' } catch { return '' } })()]))
   if (Object.entries(seeds).some(([field, value]) => localFixtureState[field] !== undefined && localFixtureState[field] !== value)) localFixtureState.world = null
   Object.assign(localFixtureState, seeds)
+  // applications-settings-baseline-refresh-774: Settings → Applications' starting state (prototype/applications/applicationsSettingsWorld.mjs).
+  localFixtureState.applicationsSettings = (() => { try { return localStorage.getItem('autobyteus.prototype.applicationsSettings') || '' } catch { return '' } })()
   // delegated-copy-task-locator (design-only): the Project Task Manager run's Tasks.
   if (designOnlyLayersEnabled()) seedDelegatedCopyTasks(localFixtureState, scenario)
   // task-keys-and-dependencies (design-only): Task keys and "depends on" for the example Projects.
@@ -201,7 +208,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS])
+const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS])
 
 const resolveMutationLocally = async (request: OperationRequest = {}) => {
   const definition = request.mutation?.definitions?.find((entry: any) => entry.kind === 'OperationDefinition')

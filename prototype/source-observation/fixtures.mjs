@@ -1,5 +1,7 @@
 import { createTokenUsageSummary } from '../shared/token-usage-fixture.js'
 import { APPLICATIONS, APPLICATION_SCENARIOS } from '../applications/applicationsWorld.mjs'
+// applications-settings-baseline-refresh-774: Settings → Applications (the listing, installs, the catalog they make).
+import { applicationsSettingsOperation, catalogApplicationsOf } from '../applications/applicationsSettingsWorld.mjs'
 import { applicationAgentRunFixture, withApplicationRunsInHistory, SHOW_APPLICATION_RUNS_KEY } from '../applications/applicationAgentRuns.mjs'
 import { createNetworkWorld, NODE_IDS, phoneStateOf } from '../nodes/network-world.mjs'
 import { NODE_SETTINGS_MUTATIONS, agentPackageUpdate, markNotificationHandled, nodeSettingsOperation } from './node-settings-fixtures.mjs'
@@ -1023,7 +1025,7 @@ export function fixtureContext(state) {
   const showInternal = serverSettingsOf(state).some(setting => setting.key === SHOW_INTERNAL_AGENTS_KEY && String(setting.value).trim().toLowerCase() === 'true')
   const agents = empty ? [] : withDefinitionIssues(state, 'agents', [agent, secondAgent, dailyAssistant, ...(showInternal ? [internalAgent, modelRouterAgent] : [])])
   const teams = empty ? [] : withDefinitionIssues(state, 'teams', [team])
-  const applications = empty ? [] : [...APPLICATIONS]
+  const applications = empty ? [] : catalogApplicationsOf(state, APPLICATIONS)
   const workspaces = empty ? [] : [workspace, tempWorkspace]
   const skills = empty ? [] : [skill]
   const tools = empty ? [] : [tool]
@@ -1122,6 +1124,11 @@ export const mcpImportResult = (jsonString) => {
 
 // package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
 export function operationFixture(operationName, variables = {}, state) {
+  const applicationsSettings = applicationsSettingsOperation(operationName, variables, state)
+  if (applicationsSettings !== undefined) return applicationsSettings
+  // applications-settings-baseline-refresh-774: Settings → Profile's picture (kept in memory, reset with the scenario; invented).
+  if (operationName === 'GetPersonProfile') return { personProfile: { __typename: 'PersonProfile', avatarUrl: state.personAvatarUrl ?? null } }
+  if (operationName === 'SetPersonAvatar') { state.personAvatarUrl = variables.avatarUrl ?? null; return { setPersonAvatar: { __typename: 'PersonProfile', avatarUrl: state.personAvatarUrl } } }
   // application-full-mode-exit-732 (design, DEC-013): a run an application started opens with its own conversation.
   const applicationRun = applicationAgentRunFixture(operationName, variables)
   if (applicationRun) return applicationRun

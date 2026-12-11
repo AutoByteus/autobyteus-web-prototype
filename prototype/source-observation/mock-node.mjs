@@ -6,6 +6,7 @@ import { WebSocketServer } from 'ws'
 import { liveStreamFrames } from './live-streams.mjs'
 import { baseState, networkWorldOf, operationFixture, scenarioCatalog, taskContextUpload } from './fixtures.mjs'
 import { applicationsRestAnswer } from '../applications/applicationsWorld.mjs'
+import { applicationsSettingsRestAnswer } from '../applications/applicationsSettingsWorld.mjs'
 import { createSchemaFiller } from './schema-filler.mjs'
 import { restFixture } from './rest-fixtures.mjs'
 import { subscribeNotificationChanges } from './node-settings-fixtures.mjs'
@@ -38,6 +39,8 @@ function applyScenario(name) {
   state.restState = null
   state.personalResets = null
   state.applicationsWorld = null
+  state.applicationsSettingsWorld = null
+  state.personAvatarUrl = null
 }
 
 applyScenario(process.env.PROTOTYPE_SCENARIO || 'populated')
@@ -90,6 +93,8 @@ const server = http.createServer(async (req, res) => {
         if (typeof input[key] === 'string') { state[key] = input[key]; state.world = null }
       }
       if (typeof input.applicationsEnabled === 'boolean') state.applicationsEnabled = input.applicationsEnabled
+      // applications-settings-baseline-refresh-774: Settings → Applications' starting state (applicationsSettingsWorld.mjs).
+      if (typeof input.applicationsSettings === 'string') { state.applicationsSettings = input.applicationsSettings; state.applicationsSettingsWorld = null }
       if (typeof input.managedGatewayEnabled === 'boolean') state.managedGatewayEnabled = input.managedGatewayEnabled
       if (input.operationFailures && typeof input.operationFailures === 'object') state.operationFailures = { ...input.operationFailures }
       return send(res, 200, { ok: true, state })
@@ -144,6 +149,12 @@ const server = http.createServer(async (req, res) => {
 
   // applications-baseline-refresh-732: setup, settings, page descriptor and the application's page (applicationsWorld.mjs).
   if (url.pathname.includes('/application')) {
+    const fileAnswer = applicationsSettingsRestAnswer(req.method, url.pathname, url.search, state)
+    if (fileAnswer) {
+      for await (const _chunk of req) { /* the file itself is not read */ }
+      if (fileAnswer.delayMs) await new Promise(resolve => setTimeout(resolve, fileAnswer.delayMs))
+      return send(res, fileAnswer.status, fileAnswer.json)
+    }
     const answer = applicationsRestAnswer(req.method, url.pathname, req.method === 'PUT' ? await readBody(req) : null, state)
     if (answer) return answer.html !== undefined ? send(res, answer.status, answer.html, 'text/html; charset=utf-8') : send(res, answer.status, answer.json)
   }

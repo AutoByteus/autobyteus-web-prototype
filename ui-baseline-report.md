@@ -1,6 +1,100 @@
 # UI Baseline Report
 
-## Scoped refresh `extensions-nodes-baseline-refresh-736` (read this first)
+## Scoped refresh `applications-settings-baseline-refresh-774` (read this first)
+
+**Settings → Applications (every state of the section), the Settings navigation as it shows there, and Server Settings → Basics's Applications card now reflect `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the pin was read with `git archive`, the local checkout is older). `origin/personal` is still `f527ea0a18`. Every other surface keeps its earlier pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer, for the design ticket `applications-page-774` (package autobyteus-774). Ticket: `tickets/in-progress/applications-settings-baseline-refresh-774/product-ticket.md`.
+- One decision is left to the Product UI/UX Designer (Known gaps, first item): what the baseline shows when the Applications switch cannot be read.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/applications-settings-baseline-refresh-774` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-settings-baseline-refresh-774`, dedicated to this ticket.
+- Accepted design base: `31b6126ccd56e24714ac80621cfa009e31462fe4`. The worktree `HEAD` is `a5913fc1`, the ticket-opening commit on top of it.
+- Previous pin of these surfaces: the older "Application Packages" section (`ApplicationPackagesManager.vue`, navigation entry `application-packages`).
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4775`, then open `http://127.0.0.1:4775/settings?section=applications` (1440×900). `package.json`, `pnpm-lock.yaml` and `nuxt.config.ts` are unchanged. Starting states: `ui-reference-runbook.md`, section "applications-settings-baseline-refresh-774", and `prototype-scenarios.md`.
+
+### What the source changed and what was done
+
+Copied unchanged from `f527ea0a18` (20 files byte-identical; audit `evidence/applications-settings-baseline-refresh-774/copied-files-audit.txt`):
+- Screens: `components/settings/ApplicationsManager.vue`; `components/settings/applications/{ApplicationListingCard,ApplicationSelfInstallPanel,ApplicationRemoveDialog}.vue`.
+- Logic the UI runs: `stores/applicationListingStore.ts`, `stores/applicationPackagesStore.ts` (replaces the older design copy), `types/applicationListing.ts`, `graphql/{applicationListing,applicationPackages}.ts`, `services/applications/applicationPackageFileClient.ts`.
+- Catalogs: `localization/messages/{en,zh-CN}/applicationsSettings.ts` (new, registered in each locale's `index.ts`) and `{en,zh-CN}/package-migration-settings.ts` (the source dropped the old section's keys).
+- The Profile entry's section, so the new navigation entry opens what the source opens: `components/settings/profile/ProfileSettings.vue`, `components/common/PersonAvatar.vue`, `composables/useAvatarObjectUrl.ts`, `stores/personProfileStore.ts`, `graphql/{queries/personProfileQueries,mutations/personProfileMutations}.ts`.
+- Removed: `components/settings/ApplicationPackagesManager.vue` (the source removed it; nothing else used it).
+
+Merged, keeping out-of-scope parts at their pin:
+- `pages/settings.vue` is the source's, except one line: it keeps `layout: 'settings'` instead of the source's `hostNavigation: false` in the default layout (the baseline's default layout is the accepted 732 design version). `layouts/settings.vue` gains `relative`, which is what the source's area around Settings has: without it the section's hidden file input stretched the window and left a blank area to scroll into below the page.
+- `localization/messages/{en,zh-CN}/settings.ts`: `settings.page.sections.profile`, `settings.page.sections.applications` (in place of `applicationPackages`) and the `settings.profile.*` keys, by key; every other key keeps its pin.
+
+What changed for the user (the source wins):
+- The navigation adds **Profile** at the top and names the section **Applications** (was "Application Packages").
+- Settings → Applications ("Install applications"): the signed listing's cards (icon or initial, name and version in the app's language, publisher, description, state pill, "… available" badge) with Install, Update to …, Open and Remove; Installing…/Updating…/Removing…/Working… with progress; Failed with the node's reason and "Version … is still installed"; "needs a newer AutoByteus" for an install or an update; "No longer in the list"; the listing notices (cannot be reached, not verified, both with Try again), the node's read error, the empty listing; **Install it yourself**: From a folder (Install from folder, Working…, done or the node's reason), From a file (the unchecked-application warning, Install, Replace … for an application already installed from a file), the rows installed these two ways with Reload (folders) and Remove; the Remove confirmation (focus on Cancel, Esc cancels; a folder adds "Your folder is not changed."); the owner note (this AutoByteus does not control the node, with the link to Nodes); Applications off, with "Turn it on in Server Settings." opening Server Settings → Basics.
+- Server Settings → Basics's Applications card: unchanged code at this pin (`ApplicationsFeatureToggleCard.vue`, `FeatureCapabilityToggleCard.vue` and `ServerSettingsBasicsPanel.vue` were already identical); checked, no difference.
+
+### Reconciliation with accepted design changes
+
+- No accepted design change touched these surfaces. The approved `applications-baseline-refresh-732` world (Atlas Notebook, Tide Planner, Signal Desk) is kept: those are now the applications installed from the listing and from a folder, so the Applications page lists the same three in the same order. Each now has its own package ID (they shared `prototype-app-package`); nothing visible uses it.
+- Installing, removing or replacing an application in Settings now adds it to or removes it from the Applications page and its catalog, as the product does.
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/applications/applicationsSettingsWorld.mjs` (new) is the node beneath the section: the signed listing it last read (status and entries), the installed packages (from the listing, a folder or a file), the busy installs, and the catalog the installs make. It answers `GetApplicationListing`, `InstallListedApplication`, `UpdateListedApplication`, `GetApplicationPackages`, `ImportApplicationPackage`, `ReloadApplicationPackage`, `RemoveApplicationPackage`, and `POST /rest/application-package-files` (the file itself is never read). Outcomes are scripted: Install/Update 1.2 s, Remove 0.6 s, a folder 0.6 s, a file 0.7 s; a refused request answers with the node's code (`NODE_ROUTE_NOT_PERMITTED` for the owner note, `APPLICATION_ALREADY_INSTALLED` for Replace).
+- Both sides answer from it: the baseline through `utils/apolloClient.ts` (the new operations reject like the real client) and the `window.fetch` wrapper in `plugins/00.prototype-state.client.ts`; the observation node through `prototype/source-observation/fixtures.mjs` and `mock-node.mjs`. `ListApplications` now comes from the world's installs.
+- The source's stores run unchanged: `sourceLoadedStores` now includes `applicationListing`, `applicationPackages`, `personProfile` and `applicationsCapability`. The last one was filled from captured snapshots (always on), so "Applications is off" could not show; it now reads its answer, which `apps_disabled` turns off. The primary navigation's Applications entry was rechecked in both states.
+- Profile's picture is kept in memory (`GetPersonProfile`, `SetPersonAvatar` in `fixtures.mjs`); it starts without a picture.
+- Starting state: `autobyteus.prototype.applicationsSettings` (`more`, `empty`, `unreachable`, `unverified`, `read_fails`, `not_owner`, `failures`, `capability_fails`); with `loading`, `apps_disabled`, and `nodes_access` with context `electron_external` for the owner note when this desktop holds no credential. Reload or a key change resets the world.
+
+### Mock data origin
+
+- Every application name (Atlas Notebook, Tide Planner, Harbor Sketch, Quill Ledger, Compass Journal, Lantern Board, Orbit Notes, Signal Desk), publisher (Sample Studio, Example Labs), description, zh-CN translation, version, folder path, file name, icon (two hand-drawn SVGs) and node message was invented for this baseline; the first three and Signal Desk reuse the 732 world's invented names. Nothing was taken from the source's or any real listing.
+- No credentials, live services, downloads or production writes. Illustrative values: all of the above. UI-controlled copy is exact.
+
+### Inventory and results
+
+Comparison conditions:
+- Source: the pin's `git archive` (web app, root workspace files, the five contract packages; `application-sdk-contracts` and `application-frontend-sdk` built with tsc), served by `nuxt dev --port 4776` with `BACKEND_NODE_BASE_URL` set to the observation node (`PROTOTYPE_MOCK_PORT=4391 PROTOTYPE_SCHEMA_PATH=<export>/generated/graphql.ts`) and a disposable harness plugin (the same desktop shell mock; other addresses go to the observation node's network).
+- Baseline: `:4775`.
+- Browser: Playwright-core driving system Chrome, headless, a fresh context per side, UTC, reduced motion, the same starting keys on both sides. Viewport 1440×900, or 1440×1700 for the long list.
+- Compared after each step: the section's UI text and a viewport pixel difference.
+- Evidence: `evidence/applications-settings-baseline-refresh-774/<ID>-<step>.png` (baseline; `-source.png` for 14 representative steps), `comparison-results.txt` (every step), `copied-files-audit.txt`.
+
+| IDs | What | Result |
+| --- | --- | --- |
+| S01–S02 | Default: verified listing with an update, an installed one, one to install, one needing a newer AutoByteus; a folder row; the Settings navigation with Profile and Applications | identical (2 px antialiasing) |
+| S03 | Loading | identical, 0 px |
+| S04 | The Applications switch cannot be read | **differs**, see Known gaps |
+| S05 | Applications off, and its link to Server Settings → Basics | identical, 0 px (Basics: see S22) |
+| S06–S07 | Owner note: the node refuses the window; this desktop holds no credential (`electron_external`) | identical, 0 px |
+| S08–S11 | Listing cannot be reached and not verified (with Try again), the node's read error, empty | identical, 0 px |
+| S12 | Update needs a newer AutoByteus; another window installing (Working…, then Installed); no longer in the list; a file row | identical, 0 px |
+| S13–S15 | Install; Update; Open (the application's page) | identical (Open: the main area within 4 px; the left panel's run section is the known gap below) |
+| S16 | Remove: dialog, Esc, Removing…, removed | identical, 0 px |
+| S17–S18 | From a folder (Enter, Working…, installed, Reload, the folder's Remove dialog, removed); from a file (warning, installing, installed, Replace, replaced, Cancel) | identical, 0 px (8 px antialiasing on one step) |
+| S19 | Failures: Install, Update (still installed), folder, file | identical, 0 px |
+| S20 | zh-CN: default (Tide Planner's own zh-CN name and description), remove dialog, the rarer states | identical, 0 px |
+| S21 | 600 px wide (the Update button moves under the description) | identical, 0 px |
+| S22 | Server Settings → Basics, the Applications card | the card is identical; the rest of Basics keeps its pin (Known gaps) |
+| S23 | Profile (default) | identical, 0 px |
+
+Quick load-and-look of the surfaces the shared changes touch: `/applications` (same three applications), `/workspace` with Applications on and off (the primary navigation's entry follows), Settings → API Keys (the layout change), and the Applications page after a removal in Settings. No page errors. The only differences are the earlier known gaps (run section, the workspace's "Computers" tab).
+
+### Known gaps
+
+- **The Applications switch cannot be read (S04), the Product UI/UX Designer's decision.** In the source the whole window turns into Nuxt's "Error 500" page with the node's message, whether Settings → Applications is opened first or later. The section's own red error box never shows. The cause is app-wide: the source's `plugins/uiErrorCapture.client.ts` keeps Nuxt's first-load error handler for the app's whole life, so any unhandled component error becomes that page. The baseline never carried this plugin; the difference is older than this ticket and not specific to this section. In the baseline the section shows its red error box with the same message. Bringing the plugin over would also turn every harmless error of the design layers into an error page. So it was left out. The alternative is a separate correction that adds it and reviews those layers.
+- Outside the scope, the source has moved on, and these keep their pin:
+  - Server Settings → Basics: the source removed the "AutoByteus VNC Hosts" card (the cards below it sit higher) and rewords the background-check row ("No account is used. This node's GitHub token is sent only to GitHub, …").
+  - The left panel's run section (earlier refreshes' L01–L03) and the workspace's right-panel tab "VNC Viewer" (source: "Computers").
+  - Messages showing the person's picture (`UserMessage.vue`, `AgentEventMonitor.vue`): Profile is brought over only so its navigation entry opens the source's section. Its picture upload is not simulated; its default view was compared.
+  - Settings stays in the baseline's own `settings` layout. The source renders it in its default layout without the navigation (`hostNavigation: false`). No visible difference was found.
+- Not simulated: the signed listing's download and signature check, package unpacking, the owner credential store. These are fixture answers and scripted steps.
+- As design work, no typecheck, lint or tests were run or added. The comparison scripts, the source export and its harness were disposable, kept outside the repository (`/tmp`), and removed afterwards.
+
+## Scoped refresh `extensions-nodes-baseline-refresh-736`
 
 **Settings → Extensions (every card state, the Network providers group, the extensions' own pages) and the Nodes page's Manage Nodes tab now reflect `origin/personal@032c69e8e15c3040e8160600bb4aa118b148a30b`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only). The pin is the one the request named. `origin/personal` has since moved to `127bc64358` and then `d93be6519b`; `git diff --name-only` shows that range touches no file of these surfaces (only the composer, the phone, demo and stream files). The extensions' own pages come from the separate repository `/Users/normy/autobyteus_org/autobyteus-extensions` at `7df8b5c`. Every other surface keeps its earlier pin, including the Nodes page's Memory Sync, Phone Setup, Docker Guide and NFS Guide tabs and the Settings navigation.
 

@@ -192,3 +192,15 @@ then reload; remove them to reset. They seed the simulated network's extensions,
 | `autobyteus.prototype.thisComputerNetwork` | (none) · `off` (with `electron_external`: the window's node is on the private network, this computer's is not) |
 
 The scenarios `extension_missing` and `extension_error` still seed Voice Input not installed and failed on the desktop's own node.
+
+## Starting states of applications-settings-baseline-refresh-774 (source `f527ea0a18`: Settings → Applications)
+
+One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it to reset. It seeds the node beneath the section
+(`prototype/applications/applicationsSettingsWorld.mjs`), which both the baseline and the observation node answer from
+(`applicationsSettings` in the POST body of `/__prototype/scenario`). Every application, publisher, version, path, file name and message is invented.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.applicationsSettings` | (none) verified listing: Atlas Notebook (installed 1.2.0, 1.3.0 available), Tide Planner (installed, zh-CN name and description), Harbor Sketch (Install), Quill Ledger (needs a newer AutoByteus); Signal Desk installed from a folder · `more` (Atlas Notebook's update needs a newer AutoByteus, another window installs Harbor Sketch for 3 s, Compass Journal no longer in the list, Lantern Board installed from a file) · `empty` · `unreachable` · `unverified` · `read_fails` · `not_owner` · `failures` (Install, Update, Install from folder and from a file fail with the node's reason) · `capability_fails` (the Applications switch cannot be read) |
+
+Scripted outcomes: Install and Update take 1.2 s; Remove 0.6 s; a folder installs as the title of its last folder name (`dist`, `build`, `out` skipped); a file installs as the title of its name without version and extension, and a second file of an application already installed from a file asks to replace it. Scenarios that also apply: `loading` (the section waits 1.5 s), `apps_disabled` (Applications is off), `nodes_access` with context `electron_external` (this desktop does not control the window's node: the owner note).

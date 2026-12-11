@@ -1,5 +1,20 @@
 # UI Reference Runbook
 
+## applications-settings-baseline-refresh-774 (Settings → Applications, the Settings navigation with Profile, Server Settings → Basics's Applications card; these reflect `origin/personal@f527ea0a18`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4775
+```
+
+Open <http://127.0.0.1:4775/settings?section=applications>. Chinese: `localStorage['autobyteus.localization.preference-mode'] = 'zh-CN'`. State is in memory: a reload resets it.
+
+- **Default**: Atlas Notebook (installed 1.2.0: Update to 1.3.0, Open, Remove), Tide Planner (installed: Open, Remove; its own zh-CN name), Harbor Sketch (Install: Installing… for 1.2 s), Quill Ledger (needs a newer AutoByteus); Install it yourself with Signal Desk installed from a folder (Reload, Remove). From a folder: type an absolute path, then Install from folder or Enter (it installs as the title of the last folder name). From a file: choose any `.tar.gz` (the warning, then Install); a second file of the same application (for example `lantern-board-1.0.0.tar.gz` then `lantern-board-1.1.0.tar.gz`) asks to Replace. Open goes to the application's page; installs and removals show on the Applications page too.
+- **Starting states** (`localStorage.setItem('autobyteus.prototype.applicationsSettings', …)`, then reload): `more` (an update that needs a newer AutoByteus, another window installing for 3 s, no longer in the list, a file row), `empty`, `unreachable`, `unverified` (Try again), `read_fails`, `not_owner` (the owner note), `failures` (every install fails with the node's reason), `capability_fails` (the switch cannot be read: the section's error box; the source shows an error page, see the report). With `autobyteus.prototype.scenario`: `loading`, `apps_disabled` (Applications is off; the link opens Server Settings → Basics), `nodes_access` with context `electron_external` (this desktop does not control the window's node).
+- **Profile** (`?section=profile`): the source's section, default view (no picture).
+- The world: `prototype/applications/applicationsSettingsWorld.mjs`; the observation node answers from it too (`applicationsSettings` in the POST body of `/__prototype/scenario`). Restart the dev server after editing files under `prototype/` or `plugins/`.
+- Evidence: `ui-baseline-report.md` (first section), `evidence/applications-settings-baseline-refresh-774/`.
+
 ## turn-failure-error-and-continue (the failed-turn card, Continue, Switch model and the Error status; autobyteus-83)
 
 ```bash
