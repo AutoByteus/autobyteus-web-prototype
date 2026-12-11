@@ -1,6 +1,7 @@
 <template>
-  <!-- applications-page-774 (design): the ⋯ of an installed application's card (owner window only): Reload for a folder
-       install, Remove… for every install except a built-in one. A folder that holds several applications says so first. -->
+  <!-- applications-page-774 (design): the ⋯ of an installed application's card (owner window only): Info for every
+       application (round 7), Reload for a folder install, Remove… (set apart) for every install except a built-in one.
+       A folder that holds several applications says so first. -->
   <div class="relative z-10 shrink-0">
     <button
       ref="trigger"
@@ -35,10 +36,15 @@
           {{ t('applicationsPage.menu.together', { names: joinNames(together) }) }}
         </p>
         <div v-if="together.length > 1" class="mb-1 h-px bg-slate-100" role="separator"></div>
+        <button type="button" role="menuitem" :class="[itemBase, 'text-slate-700 hover:bg-slate-50 focus:bg-slate-50']" data-testid="application-card-info" @click="choose('info')">
+          <Icon icon="heroicons:information-circle" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+          {{ t('applicationsPage.menu.info') }}
+        </button>
         <button v-if="canReload" type="button" role="menuitem" :class="[itemBase, 'text-slate-700 hover:bg-slate-50 focus:bg-slate-50']" data-testid="application-card-reload" @click="choose('reload')">
           <Icon icon="heroicons:arrow-path" class="h-4 w-4 text-slate-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.reload') }}
         </button>
+        <div v-if="canRemove" class="my-1 h-px bg-slate-100" role="separator"></div>
         <button v-if="canRemove" type="button" role="menuitem" :class="[itemBase, 'text-red-700 hover:bg-red-50 focus:bg-red-50']" data-testid="application-card-remove" @click="choose('remove')">
           <Icon icon="heroicons:trash" class="h-4 w-4 text-red-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.remove') }}
@@ -54,7 +60,7 @@ import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 
 const props = defineProps<{ name: string; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean }>()
-const emit = defineEmits<{ reload: []; remove: [] }>()
+const emit = defineEmits<{ info: []; reload: []; remove: [] }>()
 const { t } = useLocalization()
 
 const open = ref(false)
@@ -95,9 +101,10 @@ const move = (step: number): void => {
   const index = items.indexOf(document.activeElement as HTMLButtonElement)
   items[(index + step + items.length) % items.length]?.focus()
 }
-const choose = (action: 'reload' | 'remove'): void => {
+const choose = (action: 'info' | 'reload' | 'remove'): void => {
   close(true)
-  if (action === 'reload') emit('reload')
+  if (action === 'info') emit('info')
+  else if (action === 'reload') emit('reload')
   else emit('remove')
 }
 onBeforeUnmount(() => close(false))

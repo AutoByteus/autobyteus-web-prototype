@@ -53,8 +53,18 @@
           :can-remove="canRemove"
           :together="together"
           :disabled="Boolean(busyLabel)"
+          @info="infoOpen = true"
           @reload="$emit('reload', application.packageId)"
           @remove="$emit('remove', application)"
+        />
+        <ApplicationInfoDialog
+          v-if="infoOpen"
+          :application="application"
+          :initials="initials"
+          :pkg="pkg"
+          :listing-item="listingItem"
+          :together="together"
+          @close="infoOpen = false"
         />
       </div>
 
@@ -150,6 +160,7 @@
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import ApplicationCardMenu from '~/components/applications/ApplicationCardMenu.vue'
+import ApplicationInfoDialog from '~/components/applications/ApplicationInfoDialog.vue'
 import ApplicationRunningChip from '~/components/applications/ApplicationRunningChip.vue'
 import { useApplicationEntry } from '~/composables/useApplicationEntry'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
@@ -205,16 +216,15 @@ const sourceLabel = computed(() => {
   if (!props.owner) return ''
   if (source.value === 'LOCAL_PATH') return $t('applicationsPage.card.fromFolder')
   if (source.value === 'FILE') return $t('applicationsPage.card.fromFile')
-  const version = props.listingItem?.installedVersion
-  if (!version) return ''
-  return props.listingItem?.publisher
-    ? $t('applicationsPage.card.versionBy', { version, publisher: props.listingItem.publisher })
-    : version
+  // DEC-009: an installed card shows the version only; the publisher is on the Available card and in the list itself.
+  return props.listingItem?.installedVersion ?? '' 
 })
 const sourceTitle = computed(() => (source.value === 'LOCAL_PATH' ? props.pkg?.sourceSummary ?? '' : props.pkg?.fileName ?? ''))
 const canReload = computed(() => source.value === 'LOCAL_PATH')
 const canRemove = computed(() => Boolean(props.pkg?.isRemovable) && source.value !== 'BUILT_IN')
-const hasMenu = computed(() => props.owner && (canReload.value || canRemove.value))
+// Round 7: Info is in every owner card's ⋯ (built-in applications too).
+const hasMenu = computed(() => props.owner)
+const infoOpen = ref(false)
 const canUpdate = computed(() => props.owner && Boolean(props.listingItem?.updateAvailable))
 const updateNeedsNewer = computed(() => props.owner && Boolean(props.listingItem?.needsNewerAutoByteus) && props.listingItem?.installedPackageId !== null && props.listingItem?.version !== props.listingItem?.installedVersion)
 /** Said only when the list was read and verified: an unreachable or unverified list does not show what it holds. */

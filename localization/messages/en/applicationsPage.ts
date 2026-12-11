@@ -41,6 +41,15 @@ const applicationsPageMessages = {
   'applicationsPage.mark.replaced': 'Replaced', // (new)
   'applicationsPage.mark.reloaded': 'Reloaded', // (new)
   'applicationsPage.menu.label': 'Actions for {{name}}', // (new)
+  'applicationsPage.menu.info': 'Info',
+  'applicationsPage.info.version': 'Version',
+  'applicationsPage.info.newer': '{{version}} available',
+  'applicationsPage.info.source': 'Installed from',
+  'applicationsPage.info.fromList': 'AutoByteus\'s list',
+  'applicationsPage.info.fromFile': 'A file',
+  'applicationsPage.info.fromFolder': 'A folder',
+  'applicationsPage.info.builtIn': 'Comes with AutoByteus',
+  'applicationsPage.info.together': 'Same folder as',
   'applicationsPage.menu.reload': 'Reload',
   'applicationsPage.menu.remove': 'Remove…',
   'applicationsPage.menu.together': '{{names}} come from one folder. These act on all of them.',
