@@ -18,8 +18,8 @@ Open <http://127.0.0.1:4774/applications>. Settings → Applications no longer e
   - `not_owner`, also with `autobyteus.prototype.context=electron_external`, `autobyteus.prototype.scenario=nodes_user` and `autobyteus.prototype.windowEntry=remote-linux-box`.
   - Running: `autobyteus.prototype.runningApps`.
   - Full list: `prototype-scenarios.md`, "Starting states of applications-page-774".
-- **App page** `/applications/sample-app`: the shared Runtime / Model fields. Choose `mock/reasoning-prototype` to see Thinking and Advanced → Effort. `/applications/signal-desk` has a single slot.
-- Spec and final screens: `tickets/done/applications-page-774/ui-ux-spec.md`, `visual-references/`.
+- **App page** `/applications/sample-app`: the run settings card (Model menu → Runtimes → AutoByteus → `mock/reasoning-prototype` shows Thinking Off/Low/Medium/High and Reset), the Folder row, and the Review team's Members (open one to give it its own model: Customized, Reset, Reset all). The agent/team lines show the name only. Save keeps the choice in memory until reload ("Saved.", "Reset to defaults"). `/applications/signal-desk` has a single slot.
+- Spec and final screens: `tickets/in-progress/applications-page-774/ui-ux-spec.md` (`tickets/done/…` after integration), `visual-references/`.
 
 ## applications-settings-baseline-refresh-774 (Settings → Applications, the Settings navigation with Profile, Server Settings → Basics's Applications card; these reflect `origin/personal@f527ea0a18`)
 

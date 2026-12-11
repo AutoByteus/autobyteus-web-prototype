@@ -2,13 +2,13 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`
+- Status: `Result Correction, in review` (rounds 9–10: REQ-010 revised, REQ-011 revised, REQ-013, REQ-014, REQ-015). The first approval (rounds 1–8) stands for everything outside the Configure panel.
 - Request / ticket: Project Task autobyteus-774 (Solution Designer request of 2026-12-11); design ticket `applications-page-774`
-- Related requirements revision ID: `requirements-doc.md` as updated by the Solution Designer on 2026-12-11 (with DEC-009, DEC-010, REQ-010/AC-013, REQ-011/AC-014; REQ-012 recorded from this result)
-- Related IDs: UC-001..UC-014, REQ-001..REQ-012, AC-001..AC-014, DEC-001..DEC-010
+- Related requirements revision ID: `requirements-doc.md` as updated by the Solution Designer on 2026-12-11 (with DEC-009..DEC-014, REQ-010/AC-013 and REQ-011/AC-014 revised, REQ-013/AC-015, REQ-014/AC-016, REQ-015/AC-017; REQ-012 recorded from this result)
+- Related IDs: UC-001..UC-014, REQ-001..REQ-015, AC-001..AC-017, DEC-001..DEC-014
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (remote `AutoByteus/autobyteus-web-prototype`, default branch `personal`)
 - Review URL: `http://127.0.0.1:4774/applications` (tailnet share `https://normys-macbook-pro.tail0347f8.ts.net:8449/applications` during review)
-- Explicit user-confirmation reference: the founder, 2026-12-11: "ask solution designer to validate the logic if everything consistent then its automatic approval". The Solution Designer checked the design against requirements-doc.md (UC/REQ/DEC/AC) and answered "Consistent" on 2026-12-11. That answer is the approval, and it is recorded in requirements-doc.md and solution-revision-record.md. Feedback rounds 1–8 are recorded in `product-ticket.md`.
+- Explicit user-confirmation reference: the founder, 2026-12-11: "ask solution designer to validate the logic if everything consistent then its automatic approval". The Solution Designer checked the design against requirements-doc.md (UC/REQ/DEC/AC) and answered "Consistent" on 2026-12-11. That answer is the approval, and it is recorded in requirements-doc.md and solution-revision-record.md. Feedback rounds 1–8 are recorded in `product-ticket.md`. Rounds 9–10 (Configure panel, Result Correction): reviewed by the Solution Designer first (the founder's instruction), then the founder; their confirmation is recorded in `product-ticket.md`.
 - Final check date: 2026-12-11
 
 ## Repository And Baseline Provenance
@@ -18,7 +18,7 @@
 - Pinned source commit or revision: `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02`
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - UI reference revision or commit: the final commit of branch `design/applications-page-774`, recorded in `product-ticket.md` and the handoff. Accepted base: `ea1efc21`.
-- Ticket folder: `tickets/done/applications-page-774/` after integration
+- Ticket folder: `tickets/in-progress/applications-page-774/` (reopened for the Result Correction); `tickets/done/applications-page-774/` after integration
 - Baseline report path: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`, first section (refresh `applications-settings-baseline-refresh-774`, accepted 2026-12-11)
 
 ## Problem And Design Rationale
@@ -31,8 +31,8 @@
   4. **Reload, Remove… and Info live in the card's ⋯ menu.** Remove… is set apart in red. Info appears only for list installs and shows only Version and Publisher (DEC-009, DEC-010).
   5. **List problems show inside the Available section** (unreachable, not verified, empty). Installed applications are never hidden by them.
   6. **A window without the owner credential** sees a note naming the node and the installed applications with Open. It sees no install, update, ⋯ or Available section, and it sends no owner-only request.
-  7. **The application's own page uses the shared run configuration fields** (REQ-010): the same Runtime, Model and model settings (Thinking, Advanced → Effort, …) as agent and team run configuration. They replace the panel's own reduced pickers. The founder: "It just should be the same, like the same like capability."
-  8. **The app page loses words that give no value.** The slot's own name ("Drafting agent", "Review team") is the one heading per slot, with no "Agents" title and no "Agent"/"Team" label (REQ-012). The agent/team line shows the name only, without "comes with the app" (REQ-011).
+  7. **The application's own page is configured like a normal run** (REQ-010, REQ-013): the run settings card (`RunSettingsCard`) of New chat, Org launch and saved runs, with its member rows. One Model menu chooses runtime and model together, so the team's Model is never locked. Thinking and the model's other settings are rows under it. The app's own value is the inherited value; what the user changes carries Reset. Every row shows for every app; only Tool approval stays out (an app profile has no such field). The founder: "functionality wise, I think it should be the same"; "Let's remove this restriction."
+  8. **The app page loses words that give no value.** The slot's own name ("Drafting agent", "Review team") is the one heading per slot, with no "Agents" title and no "Agent"/"Team" label (REQ-012). The agent/team line shows the name only: no tag, chooser or on/off switch. Every agent or team an app lists is its own and is always used (REQ-011, REQ-014; founder: "there's some design in the past which are not really needed and they should be simplified").
 - Alternatives considered and rejected:
   - A ⋯ button in the card footer: it crowded the footer beside Open/Stop/Enter.
   - Update inside the ⋯ menu: it hid the one action people look for.
@@ -72,8 +72,11 @@
 | REQ-006, REQ-007 | The Applications switch and Settings → Applications are removed; "Show application runs" stays in Server Settings; the Applications entry needs no capability | UXJ-007, VIS-026, VIS-027 |
 | REQ-009 | A new node with nothing installed | VIS-008 |
 | DEC-009, DEC-010 | Info: Version (list installs only, with "x available") and Publisher (from the signed list); no version or publisher for file, folder or built-in installs; installed cards show the version only, Available cards show "version · by publisher" | UXJ-008, VIS-012, VIS-014 |
-| REQ-010 / AC-013 (UC-014) | The Configure panel uses the shared runtime, model and model-settings fields for the app's agent, the team defaults and each member | UXJ-009, VIS-028..VIS-031 |
-| REQ-011 / AC-014 | Agent/team line: the name only; tags only for "your earlier choice", "isn't available any more", "not used" | VIS-028, VIS-031 |
+| REQ-010 / AC-013 (UC-014) | The Configure panel uses the run settings card (Model menu with runtime and model together, Thinking and option rows, member rows with Reset) for the app's agent, the team and each member; the team Model is never locked | UXJ-009, VIS-028..VIS-031 |
+| REQ-013 / AC-015 | Every row (Model, Thinking and option rows, Folder, members) shows for every app; `supportedLaunchConfig` hides nothing; no Tool approval row | VIS-028..VIS-031 |
+| REQ-014 / AC-016 | Every agent or team an app lists is its own and always used: no on/off switch, no chooser, no other agent or team in its place, one kind per entry | VIS-028, VIS-031 |
+| REQ-015 / AC-017 | After the app's own team changes, saved member settings follow the members: kept members keep theirs; a gone member, or one that is now a different agent, loses them; a new member follows the team; no warning or repair step | "Team changed" state (text only) |
+| REQ-011 / AC-014 | Agent/team line: the name only, always (no tag, chooser or switch) | VIS-028, VIS-031 |
 | REQ-012 (recorded from this result) | The slot's name is the one heading per slot (no "Agents" title, no "Agent"/"Team" label), also for a single slot | VIS-028, VIS-031 |
 
 ## Visual Language
@@ -125,7 +128,7 @@
 | Install dialog | Install from file or folder | default, file warning, Replace, working, file error, folder error, Browse… present/absent | `components/applications/ApplicationInstallDialog.vue` |
 | Remove dialog | Confirm Remove | list/file app, folder app, multi-app folder | `components/applications/ApplicationRemoveDialog.vue` |
 | Server Settings "Applications" card | "Show application runs" only | on/off | `components/settings/ApplicationRunsCard.vue` |
-| App Configure panel | Slot name heading; name-only line; shared runtime/model/settings | agent, team defaults, members; model with/without settings; locked team model with its reason | `components/applications/ApplicationLaunchSetupPanel.vue`, `components/applications/setup/*`, shared `components/launch-config/RuntimeModelConfigFields.vue` |
+| App Configure panel | Slot name heading; name-only line; run settings card + Folder row + member rows | agent, team, members; the app's own value (inherited) / changed (Reset); model with and without Thinking; member Customized; Save/Cancel; Saved. | `components/applications/ApplicationLaunchSetupPanel.vue`, `components/applications/setup/*` (`ApplicationFolderRow.vue`, `utils/application/applicationRunSettings.ts`), shared `components/run-settings/RunSettingsCard.vue`, `RunMembersSection.vue`, `RunMemberRow.vue` |
 
 ## Journey Inventory
 
@@ -139,7 +142,7 @@
 | UXJ-006 | Non-owner window | Window on a node it does not control | Use installed apps | Note with the node's name and the Nodes link; Open works | REQ-005, REQ-008 |
 | UXJ-007 | Anyone | Settings | Find application settings | No Applications section; "Show application runs" in Server Settings → Basics | REQ-006, REQ-007 |
 | UXJ-008 | Owner | An installed list app | See its version and publisher | Info dialog | DEC-009, DEC-010 |
-| UXJ-009 | Owner | An app's page | Choose runtime, model and model settings for the app's agent/team/members | Save / Cancel appear; saved | REQ-010, REQ-011, REQ-012 |
+| UXJ-009 | Owner | An app's page | Choose model (with its runtime) and model settings for the app's agent, team and members, like a normal run | Save / Cancel appear; "Saved." | REQ-010..REQ-015 |
 
 ## Journey Details
 
@@ -177,13 +180,16 @@
 - **UXJ-007 Settings.** The Settings navigation has no Applications entry, and `?section=applications` opens the default section (API Keys). Server Settings → Basics has an "Applications" card with only the "Show application runs" switch.
 - **UXJ-008 Info.** ⋯ → Info opens a dialog: initials, name, ✕; then the rows "Version 1.2.0 · 1.3.0 available" and "Publisher <publisher>". It closes with ✕, Esc or a click outside.
 - **UXJ-009 Configure.**
-  - Each slot shows its name as the heading and the agent/team line by name.
-  - Runtime: a select whose first choice is the app's runtime by name.
-  - Model: the searchable model select, showing the app's own model by name.
-  - Under Model, the chosen model's settings appear exactly as in agent/team run configuration: Thinking switch; Advanced with Effort and the rest. A model without settings shows "This model has no adjustable settings."
-  - Folder (Default / Custom) is unchanged.
-  - Members, under "Different model for each member": the same fields per member, with "Same runtime as the team" / "Same model as the team" as the empty choices.
-  - Any change shows Save / Cancel. The header's Enter then says "Save or cancel your changes first."
+  - Each slot shows its name as the heading and the agent/team line: initials and name only, always (no tag, chooser or switch).
+  - The run settings card's rows, labels in a 6 rem column (13 px), as in New chat / Org launch:
+    - **Model**: the run settings Model menu (search; Runtimes → models) showing "<model> <runtime>". Choosing a model also chooses its runtime. The app's own model is the inherited value; a different one shows **Reset** at the row's end. Choosing the app's own model again is the same as Reset.
+    - **Thinking**: the chat Thinking control for a model with thinking ("Off", "Low", "Medium", "High"); "Not available for this model" otherwise. The model's other settings (if any) are rows under it, each with its own Reset when changed.
+    - **Folder**: Default folder / Custom folder (unchanged control) in the same row shape, at most 42 rem wide; on a phone the label sits above it.
+  - A team: the same rows for the team, then **Members** (the run settings member rows): avatar, name, the summary "<model> · <runtime>" (plus settings that are on). A row opens to its own Model and Thinking rows. A member with its own value shows "Customized ·", a Reset icon on the row, Reset on the changed field, and "Reset all" beside Members. Members follow the team when it changes.
+  - The team's Model is never locked. When the app's members have different own models and the team sets none, the team Model menu reads "Each member's own".
+  - No Tool approval row (an app profile has no such field).
+  - Any change shows Save / Cancel. The header's Enter then says "Save or cancel your changes first." After Save: "Saved." and "Reset to defaults".
+  - After the app's own team changed (an update with other members): kept members keep their own settings; a gone member, or one that is now a different agent, loses them; a new member follows the team. The panel shows the current members with no warning or repair step (REQ-015).
 
 ## Screen And Surface Specification
 
@@ -237,7 +243,8 @@
 | Non-owner | Window without the owner credential | Note + installed cards only | Open, Stop/Enter, Connect link | Nodes | VIS-010 |
 | Running | App running | "Running" mark; Stop + Enter | Stop, Enter | — | VIS-011 |
 | Loading / error | Catalog read | Unchanged from the baseline page | Refresh | — | (baseline) |
-| Team model locked | No team runtime and members on mixed runtimes | Model select disabled, placeholder "Set per member"; with no runtime known at all: "Choose a runtime first" | Runtime | Choose a runtime | (text only) |
+| Members' own models differ | The app's team members use different own models and the team sets none | Team Model menu reads "Each member's own" (gray, not amber); each member row shows its own model | Model menu | Choosing a team model sets it for every member that has none of its own | (text only; no fixture) |
+| Team changed | The app's own team has other members than when the settings were saved (REQ-015) | Members list = the team's current members; a kept member (same agent) still shows "Customized ·" with its own settings; a new or changed member shows the team's model; no warning, no repair button | — | — | (text only) |
 
 ## Content, Labels, Validation, And Feedback
 
@@ -269,10 +276,10 @@
     - Working: "Installing…".
   - App page:
     - Slot heading: the slot's name.
-    - Line tags (rare only): "your earlier choice", "isn't available any more", "not used".
-    - Fields: the shared fields' labels "Runtime", "Model", "Thinking", "Advanced", "This model has no adjustable settings."
-    - Members: "Same runtime as the team", "Same model as the team".
-    - Team model lock: "Set per member" / "Choose a runtime first".
+    - Agent/team line: the name only (no tags).
+    - Rows: "Model", "Thinking", "Folder" (en; the run settings card's own keys `runSettings.row.*`); "Not available for this model"; "Reset".
+    - Members: "Members", "Customized", "Reset all" (`runSettings.members.*`); "Each member's own" (team Model menu when members differ).
+    - Folder: "Default folder", "Custom folder" (unchanged).
 - Errors and recovery: the node's reason is shown verbatim (`lang="en"`) in red boxes/lines.
 
 ### Form And Input Validation
@@ -324,7 +331,8 @@
 | Owner credential | Owner vs non-owner | nodeAccess `needs_connecting` for a non-embedded window; listing/packages `notOwner` as a fallback | **A window without the owner credential sends no owner-only request** (no listing read, no packages read); it shows the note and the installed cards only (REQ-005, REQ-008) |
 | File install | Warning, Replace, errors | Simulated with `APPLICATION_ALREADY_INSTALLED` | Existing file-install client |
 | Folder picker | Browse… | `canUseLocalFolderPicker` + `pickFolderPath` | Existing desktop picker |
-| Model settings on the app page | Thinking etc. | Fixture model `mock/reasoning-prototype` | Shared `RuntimeModelConfigFields`; an llmConfig without llmModelIdentifier keeps the inherited model (Solution Designer, server `application-launch-override-overlay.ts`); the inherited model is passed as `seedModelIdentifier` |
+| Model settings on the app page | Model, Thinking, members | Fixture model `mock/reasoning-prototype` (Thinking Off/Low/Medium/High); `mock/gpt-prototype` (no thinking) | The run settings card edits the profile's own fields (`runtimeKind`, `llmModelIdentifier`, `llmConfig`); blank = the app's own value (inherited). An llmConfig without llmModelIdentifier keeps the inherited model (server `application-launch-override-overlay.ts`). Mapping in `utils/application/applicationRunSettings.ts` (a design helper, not production) |
+| Save of a slot | "Saved.", "Reset to defaults" | Prototype world keeps the saved choice in memory until reload | Existing `PUT/DELETE /applications/:id/execution-resource-configurations/:slot`; effective values are not re-resolved in the mock |
 | Another window's action | "Working…" | Listing item `busy` | Listing busy flag |
 
 ## Final Visual Reference Inventory
@@ -360,10 +368,11 @@ All files are in `visual-references/`. Desktop is 1440 × 900 unless noted (tall
 | VIS-025 | UIS-005 narrow | 390 | visual-references/VIS-025-install-dialog-narrow-390.png | Folder row wraps | — |
 | VIS-026 | UIS-007 | 1440 | visual-references/VIS-026-settings-without-applications.png | No Applications in the Settings navigation | — |
 | VIS-027 | UIS-008 | 1440 | visual-references/VIS-027-server-settings-application-runs.png | "Applications" card with only "Show application runs" | — |
-| VIS-028 | UIS-009 app's own model | 1440 full | visual-references/VIS-028-app-page-configure.png | Slot name headings; name-only lines; shared Runtime/Model; "This model has no adjustable settings." | Model ids |
-| VIS-029 | UIS-009 model settings | 1440 full | visual-references/VIS-029-app-page-model-settings.png | Thinking on; Advanced → Effort; team fields; member fields; Save/Cancel; Enter's note | Model ids |
-| VIS-030 | UIS-009 narrow | 390 full | visual-references/VIS-030-app-page-narrow-390.png | Stacked fields | The shared Effort select narrows as it does elsewhere |
-| VIS-031 | UIS-009 single slot | 1440 full | visual-references/VIS-031-app-page-single-slot.png | Single slot headed by its name ("Drafting agent") | — |
+| VIS-028 | UIS-009 the app's own values | 1440 full | visual-references/VIS-028-app-page-configure.png | Slot name headings; name-only lines (no switch); Model / Thinking / Folder rows; Members rows; no Reset | Model ids |
+| VIS-029 | UIS-009 changed values | 1440 full | visual-references/VIS-029-app-page-model-settings.png | Agent: own model with Reset, Thinking High; a member opened with its own model (Customized, Reset, Reset all); Save/Cancel; Enter's note | Model ids |
+| VIS-030 | UIS-009 narrow | 390 full | visual-references/VIS-030-app-page-narrow-390.png | Rows keep their label column; Folder label above its control; an opened member without the avatar indent | The model name in an opened member truncates (space) |
+| VIS-031 | UIS-009 single slot | 1440 full | visual-references/VIS-031-app-page-single-slot.png | Single slot headed by its name ("Drafting agent"); the same rows | — |
+| VIS-032 | UIS-009 saved | 1440 full | visual-references/VIS-032-app-page-saved.png | After Save: the agent's own model with Reset and Thinking High kept; "Saved." and "Reset to defaults" | Model ids |
 
 ## Linked UI Reference Evidence
 
@@ -374,8 +383,8 @@ All files are in `visual-references/`. Desktop is 1440 × 900 unless noted (tall
   - not_owner also needs `autobyteus.prototype.context=electron_external`, `autobyteus.prototype.scenario=nodes_user` and `autobyteus.prototype.windowEntry=remote-linux-box`.
   - Running: `autobyteus.prototype.runningApps`.
   - The model with settings: `mock/reasoning-prototype`.
-- Supporting artifacts: `review-round-1/` … `review-round-8/` (interim review screens, not normative).
-- Mocked boundaries and limitations: see Data, Contract, And Mock Boundaries. The "all installed" and "team model locked" states have no visual reference (text only above).
+- Supporting artifacts: `review-round-1/` … `review-round-10/` (interim review screens, not normative).
+- Mocked boundaries and limitations: see Data, Contract, And Mock Boundaries. The "all installed", "members' own models differ" and "team changed" states have no visual reference (text only above).
 
 ## Implementation Fidelity Boundary
 
@@ -384,12 +393,14 @@ All files are in `visual-references/`. Desktop is 1440 × 900 unless noted (tall
   - the footer alignment of a row;
   - Info only for list installs;
   - no owner-only request from a non-owner window;
-  - the shared `RuntimeModelConfigFields` (not a copy) on the app page.
+  - the run settings card and member rows themselves (`RunSettingsCard`, `RunMembersSection`, `RunMemberRow`), not a copy, on the app page;
+  - their three small additions: the Model menu's text when no single model is set (`emptyModelLabel`); a member summary without tool approval when the member has no such row; on a phone (< 640 px) an opened member's rows without the avatar indent.
 - UI reference mechanisms that do not prescribe production:
   - the `applicationsPage` Pinia store;
   - the prototype world and seeds;
   - the 4 s "Reloaded" timer value (keep a short-lived mark);
-  - the `pendingDraft` patch helpers (any equivalent that applies runtime, model and settings changes in one step).
+  - `utils/application/applicationRunSettings.ts` (any equivalent mapping between the card's changes and the profile's fields);
+  - the mock's in-memory slot Save.
 - May vary: fixture content; icons supplied by applications (initials are only the fallback).
 - Design-system constraints: Tailwind tokens and heroicons as in the product.
 
@@ -402,7 +413,7 @@ All files are in `visual-references/`. Desktop is 1440 × 900 unless noted (tall
 
 ## Open Decisions And Risks
 
-- None for the UI. The Solution Designer records REQ-012 (slot-name heading) from this result.
+- None for the UI. REQ-015 (saved member settings follow a changed team) is the node's behavior; the panel only shows its result.
 
 ## Final Consistency Check
 
