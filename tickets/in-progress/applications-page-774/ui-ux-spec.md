@@ -2,10 +2,10 @@
 
 ## Status And User Confirmation
 
-- Status: `Result Correction, in review` (rounds 9–10: REQ-010 revised, REQ-011 revised, REQ-013, REQ-014, REQ-015). The first approval (rounds 1–8) stands for everything outside the Configure panel.
+- Status: `Result Correction, in review` (rounds 9–11: REQ-010 revised, REQ-011 revised, REQ-013, REQ-014, REQ-015, REQ-016). The first approval (rounds 1–8) stands for everything outside the Configure panel.
 - Request / ticket: Project Task autobyteus-774 (Solution Designer request of 2026-12-11); design ticket `applications-page-774`
-- Related requirements revision ID: `requirements-doc.md` as updated by the Solution Designer on 2026-12-11 (with DEC-009..DEC-014, REQ-010/AC-013 and REQ-011/AC-014 revised, REQ-013/AC-015, REQ-014/AC-016, REQ-015/AC-017; REQ-012 recorded from this result)
-- Related IDs: UC-001..UC-014, REQ-001..REQ-015, AC-001..AC-017, DEC-001..DEC-014
+- Related requirements revision ID: `requirements-doc.md` as updated by the Solution Designer on 2026-12-11 (with DEC-009..DEC-014, REQ-010/AC-013 and REQ-011/AC-014 revised, REQ-013/AC-015, REQ-014/AC-016, REQ-015/AC-017, REQ-016/AC-018 (supersedes REQ-012's slot-name heading); REQ-012 recorded from this result)
+- Related IDs: UC-001..UC-014, REQ-001..REQ-016, AC-001..AC-018, DEC-001..DEC-015
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (remote `AutoByteus/autobyteus-web-prototype`, default branch `personal`)
 - Review URL: `http://127.0.0.1:4774/applications` (tailnet share `https://normys-macbook-pro.tail0347f8.ts.net:8449/applications` during review)
 - Explicit user-confirmation reference: the founder, 2026-12-11: "ask solution designer to validate the logic if everything consistent then its automatic approval". The Solution Designer checked the design against requirements-doc.md (UC/REQ/DEC/AC) and answered "Consistent" on 2026-12-11. That answer is the approval, and it is recorded in requirements-doc.md and solution-revision-record.md. Feedback rounds 1–8 are recorded in `product-ticket.md`. Rounds 9–10 (Configure panel, Result Correction): reviewed by the Solution Designer first (the founder's instruction), then the founder; their confirmation is recorded in `product-ticket.md`.
@@ -32,7 +32,7 @@
   5. **List problems show inside the Available section** (unreachable, not verified, empty). Installed applications are never hidden by them.
   6. **A window without the owner credential** sees a note naming the node and the installed applications with Open. It sees no install, update, ⋯ or Available section, and it sends no owner-only request.
   7. **The application's own page is configured like a normal run** (REQ-010, REQ-013): the run settings card (`RunSettingsCard`) of New chat, Org launch and saved runs, with its member rows. One Model menu chooses runtime and model together, so the team's Model is never locked. Thinking and the model's other settings are rows under it. The app's own value is the inherited value; what the user changes carries Reset. Every row shows for every app; only Tool approval stays out (an app profile has no such field). The founder: "functionality wise, I think it should be the same"; "Let's remove this restriction."
-  8. **The app page loses words that give no value.** The slot's own name ("Drafting agent", "Review team") is the one heading per slot, with no "Agents" title and no "Agent"/"Team" label (REQ-012). The agent/team line shows the name only: no tag, chooser or on/off switch. Every agent or team an app lists is its own and is always used (REQ-011, REQ-014; founder: "there's some design in the past which are not really needed and they should be simplified").
+  8. **The app page loses words that give no value.** Each agent or team appears once, by its own name with its initials ("Documentation Writer", "Product Review Team"), as the heading of its entry. There is no "Agents" title, no "Agent"/"Team" label (REQ-012) and no job-name heading such as "Drafting agent" (REQ-016, superseding REQ-012's slot-name heading; founder: "just list the agent name, and that's it … I feel like it's redundant"). No tag, chooser or on/off switch. Every agent or team an app lists is its own and is always used (REQ-011, REQ-014; founder: "there's some design in the past which are not really needed and they should be simplified").
 - Alternatives considered and rejected:
   - A ⋯ button in the card footer: it crowded the footer beside Open/Stop/Enter.
   - Update inside the ⋯ menu: it hid the one action people look for.
@@ -77,7 +77,8 @@
 | REQ-014 / AC-016 | Every agent or team an app lists is its own and always used: no on/off switch, no chooser, no other agent or team in its place, one kind per entry | VIS-028, VIS-031 |
 | REQ-015 / AC-017 | After the app's own team changes, saved member settings follow the members: kept members keep theirs; a gone member, or one that is now a different agent, loses them; a new member follows the team; no warning or repair step | "Team changed" state (text only) |
 | REQ-011 / AC-014 | Agent/team line: the name only, always (no tag, chooser or switch) | VIS-028, VIS-031 |
-| REQ-012 (recorded from this result) | The slot's name is the one heading per slot (no "Agents" title, no "Agent"/"Team" label), also for a single slot | VIS-028, VIS-031 |
+| REQ-012 (recorded from this result) | No "Agents" title, no "Agent"/"Team" label. Its slot-name heading is superseded by REQ-016 | VIS-028, VIS-031 |
+| REQ-016 / AC-018 | Each agent or team once, by its own name with initials, as its entry's heading; no job-name heading and no separate name box; readiness notices name it by its own name | VIS-028..VIS-032 |
 
 ## Visual Language
 
@@ -128,7 +129,7 @@
 | Install dialog | Install from file or folder | default, file warning, Replace, working, file error, folder error, Browse… present/absent | `components/applications/ApplicationInstallDialog.vue` |
 | Remove dialog | Confirm Remove | list/file app, folder app, multi-app folder | `components/applications/ApplicationRemoveDialog.vue` |
 | Server Settings "Applications" card | "Show application runs" only | on/off | `components/settings/ApplicationRunsCard.vue` |
-| App Configure panel | Slot name heading; name-only line; run settings card + Folder row + member rows | agent, team, members; the app's own value (inherited) / changed (Reset); model with and without Thinking; member Customized; Save/Cancel; Saved. | `components/applications/ApplicationLaunchSetupPanel.vue`, `components/applications/setup/*` (`ApplicationFolderRow.vue`, `utils/application/applicationRunSettings.ts`), shared `components/run-settings/RunSettingsCard.vue`, `RunMembersSection.vue`, `RunMemberRow.vue` |
+| App Configure panel | The agent's/team's own name (initials + name) as each entry's heading; run settings card + Folder row + member rows | agent, team, members; the app's own value (inherited) / changed (Reset); model with and without Thinking; member Customized; Save/Cancel; Saved. | `components/applications/ApplicationLaunchSetupPanel.vue`, `components/applications/setup/*` (`ApplicationFolderRow.vue`, `utils/application/applicationRunSettings.ts`), shared `components/run-settings/RunSettingsCard.vue`, `RunMembersSection.vue`, `RunMemberRow.vue` |
 
 ## Journey Inventory
 
@@ -180,7 +181,8 @@
 - **UXJ-007 Settings.** The Settings navigation has no Applications entry, and `?section=applications` opens the default section (API Keys). Server Settings → Basics has an "Applications" card with only the "Show application runs" switch.
 - **UXJ-008 Info.** ⋯ → Info opens a dialog: initials, name, ✕; then the rows "Version 1.2.0 · 1.3.0 available" and "Publisher <publisher>". It closes with ✕, Esc or a click outside.
 - **UXJ-009 Configure.**
-  - Each slot shows its name as the heading and the agent/team line: initials and name only, always (no tag, chooser or switch).
+  - Each entry is headed by the agent's or team's own name: a 28 px initials circle (slate-100, 11 px semibold) and the name (16 px semibold, slate-900), truncated on one line. No job-name heading, no separate name box, no tag, chooser or switch. Two entries are separated by a slate-100 rule and 20 px.
+  - Readiness notices name the agent or team by its own name (e.g. "Choose a model for Documentation Writer first.").
   - The run settings card's rows, labels in a 6 rem column (13 px), as in New chat / Org launch:
     - **Model**: the run settings Model menu (search; Runtimes → models) showing "<model> <runtime>". Choosing a model also chooses its runtime. The app's own model is the inherited value; a different one shows **Reset** at the row's end. Choosing the app's own model again is the same as Reset.
     - **Thinking**: the chat Thinking control for a model with thinking ("Off", "Low", "Medium", "High"); "Not available for this model" otherwise. The model's other settings (if any) are rows under it, each with its own Reset when changed.
@@ -275,7 +277,7 @@
     - Tip: "The folder is used where it is. After you rebuild it, choose Reload in the application's ⋯ menu."
     - Working: "Installing…".
   - App page:
-    - Slot heading: the slot's name.
+    - Entry heading: the agent's or team's own name (no job name).
     - Agent/team line: the name only (no tags).
     - Rows: "Model", "Thinking", "Folder" (en; the run settings card's own keys `runSettings.row.*`); "Not available for this model"; "Reset".
     - Members: "Members", "Customized", "Reset all" (`runSettings.members.*`); "Each member's own" (team Model menu when members differ).
@@ -368,10 +370,10 @@ All files are in `visual-references/`. Desktop is 1440 × 900 unless noted (tall
 | VIS-025 | UIS-005 narrow | 390 | visual-references/VIS-025-install-dialog-narrow-390.png | Folder row wraps | — |
 | VIS-026 | UIS-007 | 1440 | visual-references/VIS-026-settings-without-applications.png | No Applications in the Settings navigation | — |
 | VIS-027 | UIS-008 | 1440 | visual-references/VIS-027-server-settings-application-runs.png | "Applications" card with only "Show application runs" | — |
-| VIS-028 | UIS-009 the app's own values | 1440 full | visual-references/VIS-028-app-page-configure.png | Slot name headings; name-only lines (no switch); Model / Thinking / Folder rows; Members rows; no Reset | Model ids |
+| VIS-028 | UIS-009 the app's own values | 1440 full | visual-references/VIS-028-app-page-configure.png | Entries headed by "Documentation Writer" and "Product Review Team" (initials + name); Model / Thinking / Folder rows; Members rows; no Reset | Model ids |
 | VIS-029 | UIS-009 changed values | 1440 full | visual-references/VIS-029-app-page-model-settings.png | Agent: own model with Reset, Thinking High; a member opened with its own model (Customized, Reset, Reset all); Save/Cancel; Enter's note | Model ids |
 | VIS-030 | UIS-009 narrow | 390 full | visual-references/VIS-030-app-page-narrow-390.png | Rows keep their label column; Folder label above its control; an opened member without the avatar indent | The model name in an opened member truncates (space) |
-| VIS-031 | UIS-009 single slot | 1440 full | visual-references/VIS-031-app-page-single-slot.png | Single slot headed by its name ("Drafting agent"); the same rows | — |
+| VIS-031 | UIS-009 single slot | 1440 full | visual-references/VIS-031-app-page-single-slot.png | One entry headed "Documentation Writer"; the same rows | — |
 | VIS-032 | UIS-009 saved | 1440 full | visual-references/VIS-032-app-page-saved.png | After Save: the agent's own model with Reset and Thinking High kept; "Saved." and "Reset to defaults" | Model ids |
 
 ## Linked UI Reference Evidence

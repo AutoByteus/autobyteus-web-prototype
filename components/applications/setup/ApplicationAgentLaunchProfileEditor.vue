@@ -127,7 +127,7 @@ watch(
         })
         : !isReady
           ? $t('applications.components.applications.ApplicationLaunchSetupPanel.requiredModelBeforeEntry', {
-            slot: props.slot.name,
+            slot: props.inheritedProfile?.displayName ?? props.slot.name,
           })
           : null,
       hasEffectiveResource: true,

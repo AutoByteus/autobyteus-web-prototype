@@ -40,8 +40,8 @@
         :class="sectionClasses"
         :aria-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.heading')"
       >
-        <!-- applications-page-774 (founder, round 4): no "Agents" title and no "Agent"/"Team" label; the slot's own name
-             ("Drafting agent", "Review team") is the one heading, also when the app has a single slot. -->
+        <!-- applications-page-774 (founder, round 4): no "Agents" title and no "Agent"/"Team" label. REQ-016 (founder): each
+             agent or team appears once, by its own name, as the entry's heading (in the slot editor); no job-name heading. -->
 
         <article
           v-for="view in configurationViews"
@@ -50,11 +50,6 @@
           class="border-t border-slate-100 pt-5 first-of-type:border-t-0 first-of-type:pt-0"
           :class="configurationViews.length > 1 ? '' : 'border-t-0 pt-0'"
         >
-          <!-- application-full-mode-exit-732: the slot's manifest description is developer wording ("Team resource used
-               when…"), so it is not shown; the agent line below already says what the app uses. The slot name stays as a
-               heading only when the app has more than one slot. -->
-          <h2 :class="sectionHeadingClasses" class="mb-4">{{ view.slot.name }}</h2>
-
           <ApplicationExecutionResourceSlotEditor
             v-if="drafts[view.slot.slotKey]"
             :view="view"
@@ -190,7 +185,6 @@ const isPanel = computed(() => props.presentation === 'panel')
 const sectionClasses = computed(() => isPanel.value
   ? 'space-y-5'
   : 'space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
-const sectionHeadingClasses = 'text-base font-semibold text-slate-900'
 const isSlotDirty = (view: ApplicationLaunchSlotView): boolean => hasUnsavedDraftChanges(view, drafts.value[view.slot.slotKey])
 
 const loading = ref(false)

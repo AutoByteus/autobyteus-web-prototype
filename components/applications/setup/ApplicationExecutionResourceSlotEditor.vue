@@ -10,18 +10,16 @@
       <p v-for="(issue, issueIndex) in view.issues" :key="`${issue.scope}:${issue.code}:${issueIndex}`">{{ issue.message }}</p>
     </div>
 
-    <!-- applications-page-774 (REQ-011/REQ-014/AC-014, founder): every agent or team an app lists is its own and is
-         always used. The line is its name only: no tag, no chooser, no on/off switch. -->
-    <div class="min-w-0 md:col-span-2" data-testid="application-slot-resource">
-      <span class="sr-only">{{ $t(resourceLabelKey) }}</span>
-      <div class="flex min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
-        <span
-          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[0.625rem] font-semibold text-slate-600 ring-1 ring-slate-200"
-          aria-hidden="true"
-        >{{ initialsOf(currentName) }}</span>
-        <span class="min-w-0 truncate text-sm font-medium text-slate-900">{{ currentName }}</span>
-      </div>
-    </div>
+    <!-- applications-page-774 (REQ-011/REQ-014/REQ-016, founder): every agent or team an app lists is its own and is always
+         used. It appears once, by its own name with its initials, as the entry's heading; no job-name heading ("Drafting
+         agent"), no tag, chooser or switch. -->
+    <h2 class="flex min-w-0 items-center gap-2.5 md:col-span-2" data-testid="application-slot-resource">
+      <span
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[0.6875rem] font-semibold text-slate-600"
+        aria-hidden="true"
+      >{{ initialsOf(currentName) }}</span>
+      <span class="min-w-0 truncate text-base font-semibold text-slate-900">{{ currentName }}</span>
+    </h2>
 
     <p
       v-if="selectionProjectionPending"
@@ -127,10 +125,6 @@ const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
 const currentName = computed(() => (props.view.slot.defaultExecutionResourceRef ? resourceNameForRef(props.view.slot.defaultExecutionResourceRef) : ''))
 const initialsOf = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')
 
-// REQ-014: one kind per entry (no entry that may be either an agent or a team).
-const resourceLabelKey = computed(() => (props.view.slot.defaultExecutionResourceRef?.kind === 'AGENT_TEAM'
-  ? 'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel'
-  : 'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel'))
 const selectedResourceRef = computed(() => resolveEffectiveResourceRef(props.view, props.draft, props.availableResources))
 const agentDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT' ? props.draft.launchProfile as ApplicationAgentLaunchProfileDraft : null)
 const teamDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT_TEAM' ? props.draft.launchProfile as ApplicationTeamLaunchProfileDraft : null)
@@ -237,7 +231,7 @@ watch(
       emit('readiness-change', {
         isReady: false,
         blockingReason: $t('applications.components.applications.ApplicationLaunchSetupPanel.requiredResourceBeforeEntry', {
-          slot: props.view.slot.name,
+          slot: currentName.value,
         }),
         hasEffectiveResource: false,
       })

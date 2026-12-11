@@ -218,8 +218,6 @@ const applicationMessages = {
   'applications.components.applications.ApplicationConfigurationSection.secretNotSet': '未设置',
   'applications.components.applications.ApplicationConfigurationSection.secretUnavailable': '暂时无法保存：密钥存储不可用。',
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
-  'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': '智能体',
-  'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': '团队',
   'applications.fullMode.running': '运行中',
   'applications.fullMode.startingShort': '正在启动…',
   'applications.fullMode.stopping': '正在停止…',

@@ -219,8 +219,6 @@ const applicationMessages = {
   'applications.components.applications.ApplicationConfigurationSection.secretNotSet': 'Not set',
   'applications.components.applications.ApplicationConfigurationSection.secretUnavailable': 'Can\'t be saved right now: the secret store isn\'t available.',
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
-  'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': 'Agent',
-  'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': 'Team',
   'applications.fullMode.running': 'Running',
   'applications.fullMode.startingShort': 'Starting…',
   'applications.fullMode.stopping': 'Stopping…',
