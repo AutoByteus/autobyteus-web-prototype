@@ -36,6 +36,17 @@
         <template v-if="menuOpen">
           <button type="button" class="fixed inset-0 z-20 cursor-default" tabindex="-1" aria-label="Close menu" @click="menuOpen = false" />
           <div class="absolute right-1 top-12 z-30 w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg" role="menu" data-testid="mobile-application-menu" @keydown.esc="closeMenu">
+            <!-- DEC-016: Configure (the desktop's word) above Reload page. -->
+            <button
+              type="button"
+              role="menuitem"
+              class="flex h-12 w-full items-center gap-3 px-4 text-left text-[0.9375rem] text-slate-800 active:bg-slate-100 focus:outline-none focus-visible:bg-slate-100"
+              data-testid="mobile-application-configure-item"
+              @click="menuOpen = false; $emit('configure')"
+            >
+              <Icon icon="heroicons:cog-6-tooth-20-solid" class="h-5 w-5 text-slate-500" aria-hidden="true" />
+              Configure
+            </button>
             <button
               type="button"
               role="menuitem"
@@ -79,11 +90,20 @@
         <template v-else>
           <p class="mt-4 text-base font-semibold text-slate-900" data-testid="mobile-application-state-title">{{ stateTitle }}</p>
           <p class="mt-1 max-w-xs text-sm leading-5 text-slate-500" data-testid="mobile-application-state-text">{{ stateText }}</p>
-          <button type="button" class="mt-5 h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-try-again" @click="tryAgain">Try again</button>
+          <!-- UC-011: when everything missing can be set on the phone, Configure takes Try again's place. -->
+          <button v-if="state.kind === 'not_set_up' && state.onPhone" type="button" class="mt-5 h-12 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white active:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2" data-testid="mobile-application-configure-start" @click="$emit('configure')">Configure</button>
+          <button v-else type="button" class="mt-5 h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-try-again" @click="tryAgain">Try again</button>
         </template>
       </div>
     </div>
 
+    <MobileApplicationConfigure
+      v-if="app && configureOpen"
+      :application-id="applicationId"
+      :app-name="app.name"
+      @back="$emit('close-configure')"
+      @saved="onConfigured"
+    />
     <MobileApplicationLinkConfirm v-if="linkUrl" :url="linkUrl" @cancel="linkUrl = null" @open="openLink" />
   </section>
 </template>
@@ -92,14 +112,15 @@
 import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileApplicationIcon from '~/components/mobile/applications/MobileApplicationIcon.vue';
+import MobileApplicationConfigure from '~/components/mobile/applications/MobileApplicationConfigure.vue';
 import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
 import {
   closePhoneApplication, openPhoneApplication, reloadPhoneApplication, phoneApplicationById, phoneApplicationPageHtml, recheckPhoneApplication, usePhoneApplications,
 } from '~/prototype/phone-applications/phoneApplicationsWorld';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 
-const props = withDefaults(defineProps<{ applicationId: string; nodeName: string; connected: boolean; shown?: boolean }>(), { shown: true });
-defineEmits<{ (event: 'back'): void; (event: 'open-connection'): void }>();
+const props = withDefaults(defineProps<{ applicationId: string; nodeName: string; connected: boolean; shown?: boolean; configureOpen?: boolean }>(), { shown: true, configureOpen: false });
+const emit = defineEmits<{ (event: 'back'): void; (event: 'open-connection'): void; (event: 'configure'): void; (event: 'close-configure'): void }>();
 
 const world = usePhoneApplications();
 const sessionStore = useMobileNodeSessionStore();
@@ -126,6 +147,7 @@ const stateTitle = computed(() => {
   if (!value) return '';
   const name = app.value?.name ?? '';
   if (value.kind === 'not_running') return `${name} isn’t running`;
+  if (value.kind === 'not_set_up') return `${name} isn’t set up yet`;
   if (value.kind === 'failed') return value.during === 'start' ? `Couldn’t start ${name}` : `Couldn’t open ${name}`;
   if (value.kind === 'restarted') return `${props.nodeName} restarted`;
   if (value.kind === 'stopped') return `${name} was stopped`;
@@ -135,13 +157,28 @@ const stateText = computed(() => {
   const value = state.value;
   if (!value) return '';
   if (value.kind === 'not_running') return 'Start it from AutoByteus on your computer.';
+  if (value.kind === 'not_set_up') return value.onPhone ? setUpHint.value : 'Finish setting it up in AutoByteus on your computer.';
   if (value.kind === 'failed') return value.reason;
   if (value.kind === 'restarted') return `${app.value?.name ?? 'The application'} stopped.`;
   if (value.kind === 'stopped') return 'Stopped from your computer.';
   return '';
 });
+/** What the phone can finish, in the desktop's readiness words (e.g. "Choose a model for Week Planner first."). */
+const setUpHint = computed(() => {
+  const config = world.configurations[props.applicationId];
+  const slot = config?.slots.find((entry) => !entry.llmModelIdentifier);
+  if (slot) return `Choose a model for ${slot.name} first.`;
+  const setting = config?.settings.find((entry) => entry.required && entry.kind !== 'secret' && (entry.kind === 'text' ? !entry.value.trim() : entry.value === null));
+  return setting ? `Fill in ${setting.label} first.` : '';
+});
+/** Saved in Configure: back to the application; one that was not set up opens now (and starts, DEC-003 a). */
+const onConfigured = (): void => {
+  const wasWaiting = state.value?.kind === 'not_set_up';
+  emit('close-configure');
+  if (wasWaiting) open();
+};
 const tryAgain = (): void => {
-  if (state.value?.kind === 'not_running') recheckPhoneApplication(props.applicationId, onRemoved);
+  if (state.value?.kind === 'not_running' || state.value?.kind === 'not_set_up') recheckPhoneApplication(props.applicationId, onRemoved);
   else open();
 };
 

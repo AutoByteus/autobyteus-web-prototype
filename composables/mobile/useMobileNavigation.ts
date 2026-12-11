@@ -9,7 +9,7 @@ export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desk
 
 const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app'];
 /** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app'] as const;
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -54,6 +54,8 @@ export function useMobileNavigation() {
   });
   /** applications-on-phone-781: the application open on the `app` screen. */
   const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
+  /** DEC-016: the open application's Configure, an entry above it (`configure=1`), so Back closes it first. */
+  const applicationConfigureOpen = computed(() => screen.value === 'app' && one(route.query.configure) === '1');
   const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
   const openReference = computed(() => {
     if (screen.value !== 'messages') return null;
@@ -79,6 +81,7 @@ export function useMobileNavigation() {
     const parent: LocationQueryRaw = openFilePath.value || openNodeFilePath.value || openContextFileEntry.value
       ? { ...subjectKeys(), screen: 'files' }
       : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
+      : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: one(route.query.app) }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
       : screen.value === 'applications' ? { ...subjectKeys() }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
@@ -127,6 +130,7 @@ export function useMobileNavigation() {
   /** applications-on-phone-781: Applications from the run list's header; an application from Applications. */
   const openApplications = () => push({ ...subjectKeys(), screen: 'applications' });
   const openApplication = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id });
+  const openApplicationConfigure = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id, configure: '1' });
   /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
   const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
   const openFile = (input: { workspaceId: string; path: string }) =>
@@ -140,7 +144,7 @@ export function useMobileNavigation() {
     push({ ...subjectKeys(), screen: 'messages', message: input.messageId, reference: input.referenceId });
 
   return {
-    screen, openRowKey, openApplicationId, openApplications, openApplication, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+    screen, openRowKey, openApplicationId, openApplications, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen,
   };

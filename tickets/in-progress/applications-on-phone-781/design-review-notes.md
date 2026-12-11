@@ -83,3 +83,34 @@ The founder tried round 1 and likes it. Two changes, decided by the Solution Des
   loses its Running mark. Starting state `stopped_on_desktop` (5 s after it opens).
 
 Screens: `review-round-2/1-reload-page-and-stopped-on-desktop.png` (menu, reloading, reloaded, stopped, list after).
+
+# Round 3 (2026-12-11): not set up (UC-011) and Configure on the phone (DEC-016, UC-012, REQ-009)
+
+The founder wants Configure on the phone ("you can use your own runtime and subscription"; "set up happens once but I can
+still have the configure right"). Keys and the folder stay show-only (DEC-017 with the founder, recommended).
+
+- **Not set up (UC-011)**: the list row shows a quiet "Not set up" (slate, no pill) where Running sits. Tapping it:
+  - only phone-settable parts missing (a model, a plain setting): "Tide Planner isn't set up yet" / the desktop's
+    readiness words ("Choose a model for Week Planner first.") / **Configure** (blue, in Try again's place). Save there
+    returns to the application, which then starts and opens (DEC-003 a);
+  - a key (or folder) missing: "… isn't set up yet" / "Finish setting it up in AutoByteus on your computer." / Try again
+    (opens it if it was set up since; nothing starts on the node). Starting states: default (Tide Planner needs a
+    model), `not_set_up_key`, `set_up_later`, `all_set_up`.
+- **Configure**: ⋮ → **Configure** (cog, above Reload page) → a phone screen with "← Signal Desk" at the top (Back
+  closes it). The shape of the phone's run Settings: rows, the node's refusal in red, Save at the bottom.
+  - Each agent and team once, by its own name with its initials (a team: the group icon), as on the desktop. Under it
+    New run's **Runtime** and **Model** rows and the model's own settings (Thinking, Advanced), unchanged
+    (`MobileRuntimeModelRows`), then **Folder**: the path, shown only, with a lock.
+  - **Settings**: plain settings edit in their row (text and numbers, right-aligned like the other values); a key shows
+    "Set" or "Not set" (amber), with a lock. One line at the end: "Keys and folders change in AutoByteus on your
+    computer." (once, not under every row).
+  - **Save** is off until something changed. With a change and the application running, the desktop's note shows above
+    it: "Changes apply to Signal Desk's new work. Agents working now keep their current settings." Save returns to the
+    application; the application keeps running. Refused: the node's reason in red, the screen stays
+    (`configure_refused`).
+  - Not on the phone: a team's member rows with their own models (see question).
+- iPad: Configure fills the right pane like the application.
+
+Question for the Solution Designer: a team's members with their own model (the desktop's member rows, Customized, Reset)
+are not on the phone in this round: the phone sets the team's runtime and model, and members follow it as on the
+desktop. Is that enough for v1, or should members be on the phone too?

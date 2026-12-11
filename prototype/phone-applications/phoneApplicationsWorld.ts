@@ -6,7 +6,13 @@
 // with a scripted timeline. Every name, description, icon and page is invented for this design.
 //
 // Starting state (localStorage `autobyteus.prototype.phoneApps`, then reload; no visible control):
-//   (none)          Atlas Notebook running, Signal Desk and Tide Planner not running; the phone may start one (DEC-003 a)
+//   (none)          Atlas Notebook running, Signal Desk not running (the phone may start it, DEC-003 a), Tide Planner
+//                   installed but not set up yet (DEC-016)
+//   all_set_up      as (none), but Tide Planner is set up (not running)
+//   set_up_later    as (none); the owner finishes Tide Planner's setup on the computer 5 s after the phone first says
+//                   it is not set up, so Try again then opens it
+//   not_set_up_key  Tide Planner is not set up because its key is missing (only the computer can set it)
+//   configure_refused  the node refuses the first Save in Configure with its reason
 //   no_start        the same, but the node does not let the phone start an application (DEC-003 b)
 //   loading         the list keeps loading
 //   empty           nothing installed
@@ -19,7 +25,7 @@
 import { reactive } from 'vue';
 
 export type PhoneApplicationsState =
-  | 'default' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
+  | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
   | 'phone_removed' | 'stopped_on_desktop';
 
 export type PhoneApplication = {
@@ -57,6 +63,52 @@ const APPLICATIONS: readonly PhoneApplication[] = Object.freeze([
   },
 ]);
 
+/**
+ * An application's Configure (DEC-016, UC-012): its agents and teams (slots) with runtime, model and model settings, its
+ * folder, and its settings. The phone changes runtime, model and plain settings; keys and the folder are shown only
+ * (DEC-017). Model identifiers are the reference catalog's (illustrative).
+ */
+export type PhoneSlot = {
+  key: string; kind: 'agent' | 'team'; name: string;
+  runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null; folder: string;
+};
+export type PhoneSetting =
+  | { key: string; kind: 'text'; label: string; value: string; required?: boolean }
+  | { key: string; kind: 'number'; label: string; value: number | null; required?: boolean }
+  | { key: string; kind: 'secret'; label: string; set: boolean; required?: boolean };
+export type PhoneConfiguration = { slots: PhoneSlot[]; settings: PhoneSetting[] };
+
+const folderOf = (id: string): string => `/Users/you/AutoByteus/applications/${id}/workspace`;
+const CONFIGURATIONS: Record<string, () => PhoneConfiguration> = {
+  'atlas-notebook': () => ({
+    slots: [
+      { key: 'draftingAgent', kind: 'agent', name: 'Documentation Writer', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, folder: folderOf('atlas-notebook') },
+      { key: 'reviewTeam', kind: 'team', name: 'Product Review Team', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, folder: folderOf('atlas-notebook') },
+    ],
+    settings: [],
+  }),
+  'signal-desk': () => ({
+    slots: [
+      { key: 'briefAgent', kind: 'agent', name: 'Brief Writer', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/reasoning-prototype', llmConfig: null, folder: folderOf('signal-desk') },
+      { key: 'reviewTeam', kind: 'team', name: 'Source Review Team', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, folder: folderOf('signal-desk') },
+    ],
+    settings: [
+      { key: 'sources', kind: 'text', label: 'Sources', value: 'Trial registry, literature, company news', required: true },
+      { key: 'briefWords', kind: 'number', label: 'Brief length', value: 300 },
+      { key: 'searchKey', kind: 'secret', label: 'Search API key', set: true, required: true },
+    ],
+  }),
+  'tide-planner': () => ({
+    slots: [
+      { key: 'plannerAgent', kind: 'agent', name: 'Week Planner', runtimeKind: 'autobyteus', llmModelIdentifier: phoneApplicationsState() === 'not_set_up_key' ? 'mock/gpt-prototype' : '', llmConfig: null, folder: folderOf('tide-planner') },
+    ],
+    settings: [
+      { key: 'crewName', kind: 'text', label: 'Crew name', value: 'Release crew', required: true },
+      { key: 'calendarKey', kind: 'secret', label: 'Calendar key', set: phoneApplicationsState() !== 'not_set_up_key', required: true },
+    ],
+  }),
+};
+
 const LIST_MS = 700;
 const OPEN_MS = 900;
 const START_MS = 1800;
@@ -67,6 +119,7 @@ export type OpenState =
   | { kind: 'starting' }
   | { kind: 'open'; generation: number }
   | { kind: 'not_running' }
+  | { kind: 'not_set_up'; onPhone: boolean }
   | { kind: 'failed'; reason: string; during: 'open' | 'start' }
   | { kind: 'restarted' }
   | { kind: 'stopped' };
@@ -75,6 +128,10 @@ const world = reactive({
   listState: 'loading' as 'loading' | 'ready' | 'error',
   applications: [] as PhoneApplication[],
   running: { 'atlas-notebook': 'running' } as Record<string, PhoneRunStatus>,
+  /** DEC-016: installed, but its setup (keys, agents) is not finished; Enter is off, as on the desktop (canEnter). */
+  notSetUp: (phoneApplicationsState() === 'all_set_up' ? {} : { 'tide-planner': true }) as Record<string, boolean>,
+  configurations: Object.fromEntries(Object.entries(CONFIGURATIONS).map(([id, make]) => [id, make()])) as Record<string, PhoneConfiguration>,
+  refusedOnce: false,
   open: {} as Record<string, OpenState>,
   failedOnce: {} as Record<string, boolean>,
   generation: 0,
@@ -131,6 +188,11 @@ export function openPhoneApplication(id: string, onRemoved: () => void): void {
       if (state === 'phone_removed') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') onRemoved(); });
     });
   };
+  if (world.notSetUp[id]) {
+    world.open[id] = { kind: 'not_set_up', onPhone: setUpOnPhone(id) };
+    if (state === 'set_up_later') later(AFTER_OPEN_EVENT_MS, () => { delete world.notSetUp[id]; });
+    return;
+  }
   if (world.running[id] === 'running') { openPage(); return; }
   if (state === 'no_start') { world.open[id] = { kind: 'not_running' }; return; }
   world.open[id] = { kind: 'starting' };
@@ -147,10 +209,19 @@ export function openPhoneApplication(id: string, onRemoved: () => void): void {
   });
 }
 
-/** "Try again" on the not-running screen (b): the node is asked again whether it runs now. */
+/**
+ * "Try again" on the not-running screen (b) and the not-set-up screen (DEC-016): the node is asked again; the application
+ * opens when it runs now (b) or has been set up since. Nothing is started by the question itself.
+ */
 export function recheckPhoneApplication(id: string, onRemoved: () => void): void {
+  const was = world.open[id]?.kind;
   world.open[id] = { kind: 'opening' };
   later(OPEN_MS, () => {
+    if (was === 'not_set_up') {
+      if (world.notSetUp[id]) world.open[id] = { kind: 'not_set_up', onPhone: setUpOnPhone(id) };
+      else openPhoneApplication(id, onRemoved);
+      return;
+    }
     if (world.running[id] === 'running') openPhoneApplication(id, onRemoved);
     else world.open[id] = { kind: 'not_running' };
   });
@@ -166,6 +237,37 @@ export function reloadPhoneApplication(id: string): void {
     world.generation += 1;
     world.open[id] = { kind: 'open', generation: world.generation };
   });
+}
+
+/** What is missing: a model or a required plain setting (the phone can finish it), or a key / folder (the computer). */
+export function missingSetup(config: PhoneConfiguration): { phone: boolean; computer: boolean } {
+  const phone = config.slots.some((slot) => !slot.llmModelIdentifier)
+    || config.settings.some((setting) => setting.required && ((setting.kind === 'text' && !setting.value.trim()) || (setting.kind === 'number' && setting.value === null)));
+  const computer = config.settings.some((setting) => setting.kind === 'secret' && setting.required && !setting.set);
+  return { phone, computer };
+}
+/** UC-011: Configure is offered only when everything missing can be set on the phone. */
+function setUpOnPhone(id: string): boolean {
+  const missing = missingSetup(world.configurations[id]);
+  return missing.phone && !missing.computer;
+}
+
+/**
+ * Save in Configure (the desktop's rules): the application keeps running; its new work uses the new choices. The node
+ * may refuse with its reason (`configure_refused`, the first Save).
+ */
+export function savePhoneConfiguration(id: string, next: PhoneConfiguration): Promise<{ ok: true } | { ok: false; reason: string }> {
+  return new Promise((resolve) => later(800, () => {
+    if (phoneApplicationsState() === 'configure_refused' && !world.refusedOnce) {
+      world.refusedOnce = true;
+      resolve({ ok: false, reason: 'The node could not save the settings: its disk is full.' });
+      return;
+    }
+    world.configurations[id] = JSON.parse(JSON.stringify(next)) as PhoneConfiguration;
+    const missing = missingSetup(world.configurations[id]);
+    if (!missing.phone && !missing.computer) delete world.notSetUp[id];
+    resolve({ ok: true });
+  }));
 }
 
 export function closePhoneApplication(id: string): void {

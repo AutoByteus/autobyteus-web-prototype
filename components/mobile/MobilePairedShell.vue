@@ -43,6 +43,9 @@
       v-show="navigation.screen.value === 'app'"
       :application-id="keptApplicationId"
       :shown="navigation.screen.value === 'app'"
+      :configure-open="navigation.applicationConfigureOpen.value"
+      @configure="navigation.openApplicationConfigure(keptApplicationId)"
+      @close-configure="navigation.back()"
       :node-name="nodeName"
       :connected="connected"
       @back="navigation.back()"
@@ -282,7 +285,8 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-file-viewer'],
 .mobile-split [data-testid='mobile-team-reference-viewer'],
 .mobile-split [data-testid='mobile-applications'],
-.mobile-split [data-testid='mobile-application-screen'] { left: 380px; }
+.mobile-split [data-testid='mobile-application-screen'],
+.mobile-split [data-testid='mobile-application-configure'] { left: 380px; }
 /* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead). */
 .mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-back'] { display: none; }
 .mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-title'] { padding-left: 12px; }

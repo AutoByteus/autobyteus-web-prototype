@@ -53,6 +53,8 @@
                   <span class="h-1.5 w-1.5 rounded-full" :class="world.running[app.id] === 'running' ? 'bg-emerald-500' : 'animate-pulse bg-slate-400 motion-reduce:animate-none'" aria-hidden="true" />
                   {{ statusLabel(app.id) }}
                 </span>
+                <!-- DEC-016: installed but not set up yet: a quiet note where Running sits (setup is on the computer). -->
+                <span v-else-if="world.notSetUp[app.id]" class="shrink-0 text-xs font-medium text-slate-500" :data-testid="`mobile-application-not-set-up-${app.id}`">Not set up</span>
               </span>
               <span class="mt-0.5 line-clamp-2 block text-sm leading-5 text-slate-500">{{ app.description }}</span>
             </span>
@@ -73,6 +75,6 @@ defineProps<{ nodeName: string; connected: boolean }>();
 defineEmits<{ (event: 'back'): void; (event: 'open', id: string): void; (event: 'open-connection'): void }>();
 
 const world = usePhoneApplications();
-const statusLabel = (id: string): string => (world.running[id] === 'running' ? 'Running' : world.running[id] === 'starting' ? 'Starting…' : '');
+const statusLabel = (id: string): string => (world.running[id] === 'running' ? 'Running' : world.running[id] === 'starting' ? 'Starting…' : world.notSetUp[id] ? 'Not set up' : '');
 const retry = (): void => loadPhoneApplications();
 </script>
