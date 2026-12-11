@@ -67,7 +67,7 @@ import {
 } from '~/prototype/phone-applications/phoneApplicationsWorld';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 
-const props = defineProps<{ applicationId: string; nodeName: string; connected: boolean }>();
+const props = withDefaults(defineProps<{ applicationId: string; nodeName: string; connected: boolean; shown?: boolean }>(), { shown: true });
 defineEmits<{ (event: 'back'): void; (event: 'open-connection'): void }>();
 
 const world = usePhoneApplications();
@@ -82,6 +82,12 @@ const onRemoved = (): void => sessionStore.rejectLocalSessionForAuthFailure();
 const open = (): void => { if (app.value) openPhoneApplication(props.applicationId, onRemoved); };
 onMounted(open);
 watch(() => props.applicationId, (next, previous) => { if (previous) closePhoneApplication(previous); open(); });
+// Shown again (DEC-012): a kept page stays as it was; a page that is not there (failed, stopped) opens again.
+watch(() => props.shown, (shown) => {
+  if (!shown) { linkUrl.value = null; return; }
+  const kind = state.value?.kind;
+  if (kind !== 'open' && kind !== 'opening' && kind !== 'starting') open();
+});
 onBeforeUnmount(() => closePhoneApplication(props.applicationId));
 
 const stateTitle = computed(() => {

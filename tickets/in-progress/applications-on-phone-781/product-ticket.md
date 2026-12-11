@@ -36,4 +36,5 @@
 
 ## Outcome And Handoff
 
-- Next expected action: the founder reviews; the Solution Designer answers Q1–Q2 in the review notes.
+- Solution Designer's answers (DEC-010..DEC-012) applied 2026-12-11: no Applications-off case; kept page.
+- Next expected action: the founder reviews (DEC-003 a or b, and the screens).

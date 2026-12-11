@@ -15,12 +15,11 @@
 //   start_fails     starting an application fails with the node's reason; Try again starts it
 //   node_restarts   5 s after an application opens, the node restarts: the page stops
 //   phone_removed   5 s after an application opens, the owner removes this phone: the node refuses it (pairing screen)
-//   apps_off        the node has Applications turned off: the phone shows no Applications button
 import { reactive } from 'vue';
 
 export type PhoneApplicationsState =
   | 'default' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
-  | 'phone_removed' | 'apps_off';
+  | 'phone_removed';
 
 export type PhoneApplication = {
   id: string;
@@ -104,9 +103,6 @@ export function usePhoneApplications() {
 }
 
 export const phoneApplicationById = (id: string): PhoneApplication | null => APPLICATIONS.find((app) => app.id === id) ?? null;
-
-/** Whether the node shows Applications to this phone at all (the node's Applications switch). */
-export const phoneApplicationsAvailable = (): boolean => phoneApplicationsState() !== 'apps_off';
 
 /**
  * Opens an application on the phone: a running one opens its page; one that is not running starts first (DEC-003 a) or

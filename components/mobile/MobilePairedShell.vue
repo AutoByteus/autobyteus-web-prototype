@@ -39,8 +39,10 @@
       @open-connection="showConnection = true"
     />
     <MobileApplicationScreen
-      v-if="navigation.screen.value === 'app' && navigation.openApplicationId.value"
-      :application-id="navigation.openApplicationId.value"
+      v-if="keptApplicationId"
+      v-show="navigation.screen.value === 'app'"
+      :application-id="keptApplicationId"
+      :shown="navigation.screen.value === 'app'"
       :node-name="nodeName"
       :connected="connected"
       @back="navigation.back()"
@@ -95,7 +97,6 @@ import MobileConnectionSheet from '~/components/mobile/connection/MobileConnecti
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
 import MobileApplications from '~/components/mobile/applications/MobileApplications.vue';
 import MobileApplicationScreen from '~/components/mobile/applications/MobileApplicationScreen.vue';
-import { phoneApplicationsAvailable } from '~/prototype/phone-applications/phoneApplicationsWorld';
 import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
 import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';
@@ -244,8 +245,14 @@ watch([() => navigation.screen.value, viewTarget, restoring], ([screen, target, 
  * Create run: the new run's conversation, for its first message, in place of New run. The route names the draft's row
  * (`agent:temp-…`) until the first send promotes it; then it names the node's run (DS-006b).
  */
-/** applications-on-phone-781: the header's Applications (not in the demo; not when the node has Applications off). */
-const applicationsOffered = !demo && phoneApplicationsAvailable();
+/** applications-on-phone-781: the header's Applications on every paired node; not in the iOS demo (DEC-010). */
+const applicationsOffered = !demo;
+/**
+ * The kept page (DEC-012, as the desktop's 732 kept page): the last application opened stays as it was left while the
+ * phone shows another screen, so opening it again shows it as it was. Opening another application replaces it.
+ */
+const keptApplicationId = ref<string | null>(null);
+watch(() => navigation.openApplicationId.value, (id) => { if (id) keptApplicationId.value = id; }, { immediate: true });
 const applicationsOpen = computed(() => navigation.screen.value === 'applications' || navigation.screen.value === 'app');
 /** Already open (the iPad's right pane): an open application goes back to Applications; Applications stays. */
 function openApplications(): void {

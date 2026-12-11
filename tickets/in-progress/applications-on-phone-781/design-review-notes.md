@@ -14,8 +14,7 @@ for Lead Radar and Proofline). The node is called "Embedded Node" in the referen
      screen. One tap from the first screen is enough to show someone.
    - Not chosen: a Runs | Applications switch (44 px of height on every visit to the runs, for something used now and
      then); a bottom tab bar (height, and it fights the round +); a row in the run list (mixes two kinds of things).
-   - Not shown: in the iOS demo (it has no node and no applications), and when the node has Applications turned off
-     (as the desktop hides its Applications entry). See Q1, Q2.
+   - Shown on every paired node (774 removes the Applications switch; DEC-011). Not shown in the iOS demo (DEC-010).
 2. **Applications**: the 48 px bar (← and "Applications"), then one row per installed application: icon (44 px, or the
    initials, as the desktop card draws it), name, the desktop's Running mark (green dot + "Running"; "Starting…" while
    it starts), and the description in two lines at most. Tap a row to open it. Nothing else: no install, update,
@@ -23,7 +22,9 @@ for Lead Radar and Proofline). The node is called "Embedded Node" in the referen
 3. **An application open**: the application's page fills the whole screen under one 48 px row, **"← Applications"**.
    - The application's own page already shows its icon and name right at its top (Lead Radar and Proofline both do),
      so the bar does not repeat them: it only says where ← goes. That is the frame's whole height: 48 px of 844.
-   - The phone's Back key does the same as ←.
+   - The phone's Back key does the same as ←: both leave the application at once (DEC-012).
+   - Kept page (DEC-012, as on the desktop): opening the same application again in the session shows it as you left
+     it; opening another application replaces it.
 4. **States**, all in the same place below the bar, with the application's icon:
    - list: loading (three grey rows), empty ("No applications on Embedded Node" / "Install them from AutoByteus on your
      computer."), node not reachable (the phone's usual amber banner with Check, and "Couldn't load applications." with
@@ -53,14 +54,14 @@ Runs → the four-squares button → Atlas Notebook (running, opens at once) →
 Starting…, then it opens) → tap "pubmed.ncbi.nlm.nih.gov" in it (the link question). The other states (b, failures,
 restart, removed, empty, not reachable, loading) are seeded starting states; their screens are in `review-round-1/`.
 
-## Questions for the Solution Designer
+## Answers from the Solution Designer (2026-12-11, requirements-doc DEC-010..DEC-012)
 
-- Q1. Applications is hidden in the iOS demo (no node, no applications; and App Review should not meet a list of
-  "mini apps" in a demo). Agree?
-- Q2. Applications is hidden when the node has Applications turned off (the desktop hides its entry then). Can the phone
-  read that switch (the node's applications capability)? If not, the screen would show the empty state instead.
-- Q3. The phone's Back key and ← leave the application at once; they do not walk back inside the application's own
-  pages. Agree?
+- Q1 agreed: Applications is hidden in the iOS demo (DEC-010).
+- Q2: there is no "Applications off" after 774; the button shows on every paired node, a node without applications
+  shows the empty state (DEC-011). The hidden-when-off case is removed from the reference.
+- Q3 agreed, plus the kept page: the same application opened again shows as it was left; another one replaces it
+  (DEC-012). Built in the reference (nothing changes visually).
+- Phone removed (E-27 path) and node restarted ("<node> restarted / <app> stopped.", Try again): agreed.
 
 ## For the founder
 
