@@ -14,6 +14,7 @@ import { installHostScenario } from '~/prototype/shared/install-host-scenario.js
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
 import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
 import { applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsSettingsRestAnswer } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
@@ -70,7 +71,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn'])
+const sourceLoadedStores = new Set(['application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -1008,6 +1009,11 @@ export default defineNuxtPlugin({
       // applications-baseline-refresh-732: an application's setup, its own settings and its page descriptor are answered
       // from the synthetic Applications world (prototype/applications/applicationsWorld.mjs), as the observation node does.
       if (resolved.pathname.includes('/application')) {
+        // applications-settings-baseline-refresh-774: Install it yourself → From a file (the file itself is not read).
+        const fileAnswer = applicationsSettingsRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname, resolved.search, currentFixtureState())
+        if (fileAnswer) {
+          return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(fileAnswer.json), { status: fileAnswer.status, headers: { 'content-type': 'application/json' } })), fileAnswer.delayMs ?? 0))
+        }
         const answer = applicationsRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname,
           typeof init?.body === 'string' ? JSON.parse(init.body) : null, currentFixtureState())
         if (answer) {

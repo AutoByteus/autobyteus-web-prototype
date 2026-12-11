@@ -1,0 +1,122 @@
+applications-settings-baseline-refresh-774: source origin/personal@f527ea0a18 (:4776, git archive + disposable harness, mock node :4391) vs baseline (:4775).
+Playwright-core + system Chrome, headless, fresh context per side, UTC, reduced motion, same starting keys; 1440x900 (1440x1700 for long pages) unless stated.
+Per step: UI text of the section (or the page) and a viewport pixel difference (threshold 24/765 per pixel). Final run of each plan.
+
+A01-default default text same
+A01-default default-baseline.png: diffpx=2 box=1176,442-1177,443
+B03b-loading loading text same
+B03b-loading loading-baseline.png: diffpx=0
+B04-cap-error caperror text DIFFERS
+B04-cap-error caperror-baseline.png: diffpx=301498 box=16,0-1415,899
+B04b-cap-error-inapp caperror text DIFFERS
+B04b-cap-error-inapp caperror-baseline.png: diffpx=301498 box=16,0-1415,899
+B05-off off text same
+B05-off after-link text DIFFERS
+B05-off after-link-baseline.png: diffpx=71376 box=308,236-1371,883
+B05-off off-baseline.png: diffpx=0
+A06-not-owner owner text same
+A06-not-owner owner-baseline.png: diffpx=0
+A06b-needs-connecting owner text same
+A06b-needs-connecting owner-baseline.png: diffpx=0
+A07-unreachable unreachable text same
+A07-unreachable retrying text same
+A07-unreachable retried text same
+A07-unreachable retried-baseline.png: diffpx=0
+A07-unreachable retrying-baseline.png: diffpx=0
+A07-unreachable unreachable-baseline.png: diffpx=0
+A08-unverified unverified text same
+A08-unverified retried text same
+A08-unverified retried-baseline.png: diffpx=0
+A08-unverified unverified-baseline.png: diffpx=0
+A09-read-fails readfail text same
+A09-read-fails readfail-baseline.png: diffpx=0
+A10-empty empty text same
+A10-empty empty-baseline.png: diffpx=0
+B11-more busy text same
+B11-more after-busy text same
+B11-more after-busy-baseline.png: diffpx=0
+B11-more busy-baseline.png: diffpx=0
+A12-install installing text same
+A12-install installing:dom text same
+A12-install installed text same
+A12-install installed-baseline.png: diffpx=0
+A12-install installing-baseline.png: diffpx=0
+A13-update updating text same
+A13-update updating:dom text same
+A13-update updated text same
+A13-update updated-baseline.png: diffpx=5 box=18,447-1241,618
+A13-update updating-baseline.png: diffpx=0
+B14-open opened text same
+B14-open main-baseline.png: diffpx=4 box=564,396-566,504
+B14-open opened-baseline.png: diffpx=27468 box=16,396-896,846
+A15-remove dialog text same
+A15-remove dialog:dom text same
+A15-remove cancelled text same
+A15-remove removing text same
+A15-remove removed text same
+A15-remove cancelled-baseline.png: diffpx=0
+A15-remove dialog-baseline.png: diffpx=0
+A15-remove removed-baseline.png: diffpx=0
+A15-remove removing-baseline.png: diffpx=0
+A16-folder working text same
+A16-folder working:dom text same
+A16-folder installed text same
+A16-folder reloaded text same
+A16-folder dialog text same
+A16-folder removed text same
+A16-folder dialog-baseline.png: diffpx=0
+A16-folder installed-baseline.png: diffpx=0
+A16-folder reloaded-baseline.png: diffpx=8 box=1176,440-1242,443
+A16-folder removed-baseline.png: diffpx=0
+A16-folder working-baseline.png: diffpx=0
+A17-file warning text same
+A17-file warning:dom text same
+A17-file installing text same
+A17-file installed text same
+A17-file replace text same
+A17-file replaced text same
+A17-file cancelled text same
+A17-file cancelled-baseline.png: diffpx=0
+A17-file installed-baseline.png: diffpx=0
+A17-file installing-baseline.png: diffpx=0
+A17-file replace-baseline.png: diffpx=0
+A17-file replaced-baseline.png: diffpx=0
+A17-file warning-baseline.png: diffpx=0
+A18-failures cards-failed text same
+A18-failures folder-failed text same
+A18-failures file-failed text same
+A18-failures cards-failed-baseline.png: diffpx=0
+A18-failures file-failed-baseline.png: diffpx=0
+A18-failures folder-failed-baseline.png: diffpx=0
+A19-zh zh text same
+A19-zh dialog text same
+A19-zh dialog-baseline.png: diffpx=0
+A19-zh zh-baseline.png: diffpx=0
+A19b-zh-states busy text same
+A19b-zh-states more text same
+A19b-zh-states busy-baseline.png: diffpx=0
+A19b-zh-states more-baseline.png: diffpx=0
+A20-narrow narrow text same
+A20-narrow narrow:dom text same
+A20-narrow narrow-baseline.png: diffpx=0
+A21-basics basics text DIFFERS
+A21-basics basics-baseline.png: diffpx=130809 box=308,236-1371,1283
+A22-profile profile text same
+A22-profile profile-baseline.png: diffpx=0
+C01-applications apps text same
+C01-applications apps-baseline.png: diffpx=27464 box=16,437-301,846
+C02-workspace ws text same
+C02-workspace ws-baseline.png: diffpx=0
+C03-workspace-off wsoff text DIFFERS
+C03-workspace-off wsoff-baseline.png: diffpx=30498 box=16,397-301,846
+C04-apikeys apikeys text same
+C04-apikeys apikeys-baseline.png: diffpx=0
+C05-apps-after-remove back text DIFFERS
+C05-apps-after-remove back-baseline.png: diffpx=34832 box=16,437-684,984
+
+Explained differences (none inside Settings → Applications's own states):
+- B04 / B04b (Applications switch cannot be read): the source replaces the whole page with Nuxt's "Error 500" and the node's message; the baseline shows the section's own red error box with the same message. Cause: the source's plugins/uiErrorCapture.client.ts keeps Nuxt's first-load error handler for the app's whole life, so any unhandled component error becomes the error page. The baseline never carried that plugin (app-wide, older than this ticket). Known gap, see the report.
+- B05 after-link and A21 (Server Settings → Basics): the Applications card is identical (copied files; same text). The rest of Basics keeps its pin: the source removed the "AutoByteus VNC Hosts" card (so the cards below it sit higher) and reworded "No account or token is used." in the background-check row.
+- B14, C01, C03, C05: the left panel's run section (the source shows "Workspaces ⋯" with its harness's validation error there; the baseline keeps "Workspaces | Projects"), already a known gap of the earlier refreshes; C03/C05 also the workspace's right-panel tab "VNC Viewer" (pin) vs "Computers" (source). The main area of B14 differs by 4 px.
+- Earlier runs, superseded above: A03 (the source's mock node delays every request by 1.5 s in `loading`, so its end state came later), A04 (the global `error` scenario crashes the source app; replaced by the targeted `capability_fails`), A05 (fixed: the capability store now runs the source's code), A11 (the busy card's end came after the capture on a loaded machine; B11 rerun 0 px), A14 (Vite's first-visit dependency reload).
+- Pixel counts of 2–8 px are antialiasing.

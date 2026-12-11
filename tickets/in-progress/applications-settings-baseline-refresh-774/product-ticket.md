@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-settings-baseline-refresh-774` (baseline ticket for the design ticket `applications-page-774`, package autobyteus-774)
 - Title: Scoped baseline refresh of Settings → Applications
-- Status: `Baseline Needed` (refresh requested from the Bootstrapper, 2026-12-11)
+- Status: `Completed` (baseline accepted by the Product UI/UX Designer, 2026-12-11; integration below)
 - Mode: baseline refresh (Bootstrapper), scoped, requested by the Product UI/UX Designer
 - Why (git check, 2026-12-11): the design repository has no Settings → Applications section of the current product. It still has the older "Application Packages" section (`components/settings/ApplicationPackagesManager.vue`, Settings navigation entry `application-packages`). In the source at `origin/personal@f527ea0a18` the section is "Applications" (`components/settings/ApplicationsManager.vue`, `components/settings/applications/{ApplicationListingCard,ApplicationSelfInstallPanel,ApplicationRemoveDialog}.vue`, `stores/applicationListingStore.ts`, `stores/applicationPackagesStore.ts`, catalogs `localization/messages/{en,zh-CN}/applicationsSettings.ts`), all missing or different in the design repository. `pages/settings.vue` also differs (navigation: Profile entry, "Applications" in place of "Application Packages").
   - Identical or internal-only differences (no refresh needed): `pages/applications/index.vue` (identical), `components/applications/ApplicationCard.vue`, `ApplicationRunningChip.vue` (store names only, from the accepted 732 design layer), `components/settings/ApplicationsFeatureToggleCard.vue` (identical), `components/skills/SkillsList.vue`, `SkillSourcesModal.vue` (store loading only).
@@ -20,6 +20,13 @@
 - Established report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation: the Bootstrapper's own choice, recorded in its report (port 4775 suggested; the design ticket uses 4774)
 - After acceptance: commit, integrate into `personal`, then merge `personal` into `design/applications-page-774`.
+
+## Bootstrapper result and acceptance (2026-12-11)
+
+- Result: `Completed`, scoped Refresh of Settings → Applications (every state), the Settings navigation (Profile entry, "Applications" in place of "Application Packages") and Basics's Applications card; source `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02`. Report: `ui-baseline-report.md` first section; runbook first section; starting states `prototype-scenarios.md` last section (`autobyteus.prototype.applicationsSettings`: more, empty, unreachable, unverified, read_fails, not_owner, failures, capability_fails); evidence `evidence/applications-settings-baseline-refresh-774/`.
+- Accepted. Checked: my own `cmp` of the 14 copied `autobyteus-web` UI files against `git show f527ea0a18:` (all identical); `pages/settings.vue` differs from the pin only in the page meta (`layout: 'settings'` vs `hostNavigation: false`), visually the same per the comparison; data boundary: `prototype/applications/applicationsSettingsWorld.mjs` holds invented applications (Atlas Notebook, Tide Planner, Harbor Sketch, Quill Ledger), publishers (Sample Studio, Example Labs), paths, file names, SVG icons drawn in code; no product listing content (no Proofline / Lead Radar text). Looked at the running baseline on :4775: Settings → Applications default and `more`, and `/applications`.
+- Decision S04 (capability read failure: source shows Nuxt's error page, baseline the section's error box): accepted as a known difference; the capability goes away in the design ticket, and the error-page plugin is app-wide, outside this scope.
+- Known gaps kept at their pin (outside scope): Basics's "AutoByteus VNC Hosts" card and its wording, the left-panel run section, the workspace "Computers" tab, picture rows in messages; Profile's picture upload not simulated.
 
 ## Outcome And Handoff
 
