@@ -15,12 +15,16 @@
          app's), a saved choice that is gone (warning, back to the app's), an optional slot (on/off switch). Only a slot
          whose app names none shows a plain "Choose an agent" dropdown. -->
     <div class="min-w-0 md:col-span-2" data-testid="application-slot-resource">
-      <span class="mb-1 block text-sm font-medium text-slate-700">{{ $t(resourceLabelKey) }}</span>
+      <span class="sr-only">{{ $t(resourceLabelKey) }}</span>
 
       <div
         v-if="hasAppResource"
-        class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
-        :class="unavailableSavedSelection ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-slate-50'"
+        class="flex min-w-0 items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
+        :class="[
+          unavailableSavedSelection ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-slate-50',
+          /* applications-page-774: with only the on/off switch, the switch stays on the name's line on a phone */
+          usingAppResource || slotOff ? 'flex-nowrap' : 'flex-wrap',
+        ]"
       >
         <span class="flex min-w-0 flex-1 basis-56 items-center gap-2">
           <span

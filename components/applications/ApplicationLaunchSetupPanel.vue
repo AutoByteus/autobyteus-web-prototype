@@ -38,10 +38,10 @@
         v-if="configurationViews.length"
         data-testid="application-agents-section"
         :class="sectionClasses"
+        :aria-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.heading')"
       >
-        <h2 :class="sectionHeadingClasses">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
-        </h2>
+        <!-- applications-page-774 (founder, round 4): no "Agents" title and no "Agent"/"Team" label; the slot's own name
+             ("Drafting agent", "Review team") is the one heading, also when the app has a single slot. -->
 
         <article
           v-for="view in configurationViews"
@@ -53,7 +53,7 @@
           <!-- application-full-mode-exit-732: the slot's manifest description is developer wording ("Team resource used
                when…"), so it is not shown; the agent line below already says what the app uses. The slot name stays as a
                heading only when the app has more than one slot. -->
-          <h3 v-if="configurationViews.length > 1" class="mb-4 text-sm font-semibold text-slate-900">{{ view.slot.name }}</h3>
+          <h2 :class="sectionHeadingClasses" class="mb-4">{{ view.slot.name }}</h2>
 
           <ApplicationExecutionResourceSlotEditor
             v-if="drafts[view.slot.slotKey]"

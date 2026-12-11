@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Awaiting User Review` (round 3 sent 2026-12-11)
+- Status: `Awaiting User Review` (round 4 sent 2026-12-11)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
 - Related requirements revision: `requirements-doc.md` Draft, SR-001 (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
 - Related IDs: UC-001..UC-007, UC-010, REQ-001..REQ-005, REQ-007, REQ-009, DEC-001
@@ -35,4 +35,5 @@
 - Review round 1: `http://127.0.0.1:4774/applications`, phone `https://normys-macbook-pro.tail0347f8.ts.net:8449/applications`; screens `review-round-1/`.
 - Round 1 feedback (founder, 2026-12-11): "Available to install" and the install dialog have too many words, and the dialog's layout is not clean. Round 2: the heading is "Available"; the dialog has no lead or section texts, a full-width "Choose a .tar.gz file…", "From a folder · For developers" over one row of path, Browse… and Install, and is narrower (32rem); the page's other texts are shorter. Screens `review-round-2/`.
 - Round 2 feedback (founder, 2026-12-11): "Available or Not Installed?"; the dialog should keep a small tip; "Update to 1.3.0" is too verbose. Round 3: heading stays "Available" (recommended; asked); the dialog has a one-line lead and one folder tip under the folder row; the button says "Update" (tooltip "Update to 1.3.0"). Screens `review-round-3/`.
+- Round 3 feedback (founder, 2026-12-11): "Available is good". On the application's own page, the "Agents" title and the "Agent"/"Team" labels are not needed (scope addition by the founder: the app page was otherwise preserved). Round 4: the slot's name is the one heading per slot (also for a single slot); "Agents" and the "Agent"/"Team" labels are gone (kept for screen readers); on a phone the slot's on/off switch stays on the name's line. Screens `review-round-4/`.
 - Next expected action: the founder's feedback or confirmation.
