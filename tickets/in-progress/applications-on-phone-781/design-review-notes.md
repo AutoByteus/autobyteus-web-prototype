@@ -67,3 +67,19 @@ restart, removed, empty, not reachable, loading) are seeded starting states; the
 
 - DEC-003 is still yours: (a) the phone starts it (what the link shows) or (b) "Start it from AutoByteus on your
   computer". Both are designed; I recommend (a).
+
+# Round 2 (2026-12-11): the Solution Designer's consistency check with the desktop (DEC-013, DEC-014)
+
+The founder tried round 1 and likes it. Two changes, decided by the Solution Designer:
+
+- **Reload page (DEC-013)**: a ⋮ at the right end of the "← Applications" row with one item, "Reload page" (the
+  desktop's words, with the reload icon). It gives a fresh page of the same running application ("Opening …" for a
+  moment); nothing is asked of the node and the application keeps running. The ⋮ shows only while the page is there
+  (the state screens have Try again). It is the phone's ⋮ (as on the run list and the run screen), not the desktop's ⋯.
+  Nothing else in it: Stop (DEC-015, still with the founder), Configure, Agent activity and Full screen stay on the
+  desktop.
+- **Stopped on the desktop while open on the phone (DEC-014)**: "Atlas Notebook was stopped" / "Stopped from your
+  computer." / Try again (starts it under DEC-003 a, shows the b message under b). The kept page is dropped; the list
+  loses its Running mark. Starting state `stopped_on_desktop` (5 s after it opens).
+
+Screens: `review-round-2/1-reload-page-and-stopped-on-desktop.png` (menu, reloading, reloaded, stopped, list after).

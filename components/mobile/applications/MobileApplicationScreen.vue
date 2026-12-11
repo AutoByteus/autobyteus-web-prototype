@@ -18,6 +18,37 @@
         <span class="truncate text-base font-medium text-slate-700">Applications</span>
       </button>
       <h1 class="sr-only" data-testid="mobile-application-title">{{ app?.name ?? 'Application' }}</h1>
+      <!-- DEC-013: the phone's ⋮ at the row's right end, with the desktop's one client-only action, Reload page. Shown
+           while the page is there; the state screens have Try again instead. -->
+      <div v-if="state?.kind === 'open'" class="relative ml-auto flex-shrink-0">
+        <button
+          ref="menuButton"
+          type="button"
+          class="flex h-12 w-12 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          aria-label="More"
+          aria-haspopup="menu"
+          :aria-expanded="menuOpen"
+          data-testid="mobile-application-menu-button"
+          @click="menuOpen = !menuOpen"
+        >
+          <svg viewBox="0 0 20 20" class="h-6 w-6" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="10" cy="16" r="1.6" /></svg>
+        </button>
+        <template v-if="menuOpen">
+          <button type="button" class="fixed inset-0 z-20 cursor-default" tabindex="-1" aria-label="Close menu" @click="menuOpen = false" />
+          <div class="absolute right-1 top-12 z-30 w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg" role="menu" data-testid="mobile-application-menu" @keydown.esc="closeMenu">
+            <button
+              type="button"
+              role="menuitem"
+              class="flex h-12 w-full items-center gap-3 px-4 text-left text-[0.9375rem] text-slate-800 active:bg-slate-100 focus:outline-none focus-visible:bg-slate-100"
+              data-testid="mobile-application-reload"
+              @click="reload"
+            >
+              <Icon icon="heroicons:arrow-path-20-solid" class="h-5 w-5 text-slate-500" aria-hidden="true" />
+              Reload page
+            </button>
+          </div>
+        </template>
+      </div>
     </header>
 
     <div v-if="!connected" class="flex flex-shrink-0 items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert" data-testid="mobile-application-offline-banner">
@@ -63,7 +94,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileApplicationIcon from '~/components/mobile/applications/MobileApplicationIcon.vue';
 import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
 import {
-  closePhoneApplication, openPhoneApplication, phoneApplicationById, phoneApplicationPageHtml, recheckPhoneApplication, usePhoneApplications,
+  closePhoneApplication, openPhoneApplication, reloadPhoneApplication, phoneApplicationById, phoneApplicationPageHtml, recheckPhoneApplication, usePhoneApplications,
 } from '~/prototype/phone-applications/phoneApplicationsWorld';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 
@@ -84,7 +115,7 @@ onMounted(open);
 watch(() => props.applicationId, (next, previous) => { if (previous) closePhoneApplication(previous); open(); });
 // Shown again (DEC-012): a kept page stays as it was; a page that is not there (failed, stopped) opens again.
 watch(() => props.shown, (shown) => {
-  if (!shown) { linkUrl.value = null; return; }
+  if (!shown) { linkUrl.value = null; menuOpen.value = false; return; }
   const kind = state.value?.kind;
   if (kind !== 'open' && kind !== 'opening' && kind !== 'starting') open();
 });
@@ -97,6 +128,7 @@ const stateTitle = computed(() => {
   if (value.kind === 'not_running') return `${name} isn’t running`;
   if (value.kind === 'failed') return value.during === 'start' ? `Couldn’t start ${name}` : `Couldn’t open ${name}`;
   if (value.kind === 'restarted') return `${props.nodeName} restarted`;
+  if (value.kind === 'stopped') return `${name} was stopped`;
   return '';
 });
 const stateText = computed(() => {
@@ -105,12 +137,19 @@ const stateText = computed(() => {
   if (value.kind === 'not_running') return 'Start it from AutoByteus on your computer.';
   if (value.kind === 'failed') return value.reason;
   if (value.kind === 'restarted') return `${app.value?.name ?? 'The application'} stopped.`;
+  if (value.kind === 'stopped') return 'Stopped from your computer.';
   return '';
 });
 const tryAgain = (): void => {
   if (state.value?.kind === 'not_running') recheckPhoneApplication(props.applicationId, onRemoved);
   else open();
 };
+
+// DEC-013: Reload page.
+const menuOpen = ref(false);
+const menuButton = ref<HTMLButtonElement | null>(null);
+const closeMenu = (): void => { menuOpen.value = false; menuButton.value?.focus(); };
+const reload = (): void => { menuOpen.value = false; reloadPhoneApplication(props.applicationId); };
 
 // The application asks AutoByteus to open an outside link (the host event `autobyteus.application.link.open`, 749).
 const linkUrl = ref<string | null>(null);

@@ -15,11 +15,12 @@
 //   start_fails     starting an application fails with the node's reason; Try again starts it
 //   node_restarts   5 s after an application opens, the node restarts: the page stops
 //   phone_removed   5 s after an application opens, the owner removes this phone: the node refuses it (pairing screen)
+//   stopped_on_desktop  5 s after an application opens, the owner stops it on the desktop (DEC-014)
 import { reactive } from 'vue';
 
 export type PhoneApplicationsState =
   | 'default' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
-  | 'phone_removed';
+  | 'phone_removed' | 'stopped_on_desktop';
 
 export type PhoneApplication = {
   id: string;
@@ -67,7 +68,8 @@ export type OpenState =
   | { kind: 'open'; generation: number }
   | { kind: 'not_running' }
   | { kind: 'failed'; reason: string; during: 'open' | 'start' }
-  | { kind: 'restarted' };
+  | { kind: 'restarted' }
+  | { kind: 'stopped' };
 
 const world = reactive({
   listState: 'loading' as 'loading' | 'ready' | 'error',
@@ -125,6 +127,7 @@ export function openPhoneApplication(id: string, onRemoved: () => void): void {
       world.generation += 1;
       world.open[id] = { kind: 'open', generation: world.generation };
       if (state === 'node_restarts') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') { world.open[id] = { kind: 'restarted' }; world.running = {}; } });
+      if (state === 'stopped_on_desktop') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') { world.open[id] = { kind: 'stopped' }; world.running[id] = null; } });
       if (state === 'phone_removed') later(AFTER_OPEN_EVENT_MS, () => { if (world.open[id]?.kind === 'open') onRemoved(); });
     });
   };
@@ -150,6 +153,18 @@ export function recheckPhoneApplication(id: string, onRemoved: () => void): void
   later(OPEN_MS, () => {
     if (world.running[id] === 'running') openPhoneApplication(id, onRemoved);
     else world.open[id] = { kind: 'not_running' };
+  });
+}
+
+/**
+ * Reload page (DEC-013): a new page of the same running application, as the desktop's ⋯ › Reload page does. Only the
+ * phone's frame changes; nothing is asked of the node and the application keeps running.
+ */
+export function reloadPhoneApplication(id: string): void {
+  world.open[id] = { kind: 'opening' };
+  later(OPEN_MS / 2, () => {
+    world.generation += 1;
+    world.open[id] = { kind: 'open', generation: world.generation };
   });
 }
 

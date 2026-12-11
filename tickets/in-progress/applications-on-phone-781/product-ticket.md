@@ -37,4 +37,5 @@
 ## Outcome And Handoff
 
 - Solution Designer's answers (DEC-010..DEC-012) applied 2026-12-11: no Applications-off case; kept page.
-- Next expected action: the founder reviews (DEC-003 a or b, and the screens).
+- Round 2 (DEC-013 Reload page, DEC-014 stopped on the desktop) applied 2026-12-11.
+- Next expected action: the founder reviews round 2 (DEC-003 a or b, DEC-015 with the Solution Designer).
