@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `applications-page-774` (package autobyteus-774, Project Task autobyteus-774)
 - Title: The Applications page holds everything: installed, available, update, remove, install your own
-- Status: `Awaiting User Review` (reopened 2026-12-11 for a Result Correction: round 9, REQ-010 revised, REQ-013; first approved 2026-12-11 through the Solution Designer's consistency check)
+- Status: `Completed` (Result Correction approved 2026-12-11: Solution Designer review Pass, then the founder's confirmation)
 - Requested by: Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`), on the founder's instruction 2026-12-11
 - Related requirements revision: `requirements-doc.md` as updated 2026-12-11 (DEC-009, DEC-010, REQ-010/AC-013, REQ-011/AC-014, REQ-012 from this result) (in the source worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/`)
 - Related IDs: UC-001..UC-014, REQ-001..REQ-012, AC-001..AC-014, DEC-001..DEC-010
@@ -23,7 +23,7 @@
 - Runtime isolation: dev server 127.0.0.1:4774 (detached, this ticket's), Tailscale Serve entry 8449 → 127.0.0.1:4774 (this ticket's; entries 443, 8443–8448 are not mine, unchanged); state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
 - Integration target and result: `personal`, Completed — ticket result `9c0b7ec9` pushed to `origin/personal` (fast-forward) and the canonical checkout fast-forwarded; `/applications` answered from that revision (default entry point)
 - Cleanup: Completed — dev server 127.0.0.1:4774 stopped; Tailscale Serve 8449 turned off (status equals the saved before-state; 443 → 401, 8443–8448 → 502 as before); worktree removed; branch `design/applications-page-774` deleted (never pushed)
-- Ticket folder: `tickets/in-progress/applications-page-774/` (reopened; was `tickets/done/` after the first approval)
+- Ticket folder: `tickets/done/applications-page-774/` (reopened; was `tickets/done/` after the first approval)
 - Reopened (2026-12-11): worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/applications-page-774`, branch `design/applications-page-774` again, from `origin/personal@24d0703b`; dev server 127.0.0.1:4774 (this ticket's)
 
 ## Delivery
@@ -53,4 +53,7 @@
 - Solution Designer review of round 10 (founder: his review first, until it passes): Fail, F-001 (spec and VIS-028..VIS-031 still described round 8) and F-002 (the node does not realign a stale saved team today; made REQ-015/DEC-014/AC-017). Fixed: ui-ux-spec.md rewritten for rounds 9–10 (run settings card, name-only line, no lock, REQ-013..REQ-015 mapping, "Team changed" and "Members' own models differ" text-only states); VIS-028..VIS-031 recaptured from round 10 and VIS-032 (after Save) added.
 - Solution Designer re-review of 96f0edcf: Pass (note: the 390 px member model truncation, non-blocking).
 - Round 11 (founder via the Solution Designer, REQ-016/DEC-015/AC-018, supersedes REQ-012's slot-name heading): "just list the agent name, and that's it … I feel like it's redundant". Each agent or team appears once, by its own name with initials, as its entry's heading; the job-name heading ("Drafting agent", "Review team") and the separate gray name box are gone; readiness notices name the agent by its own name. Spec (decision 8, REQ mapping, UXJ-009, component row, labels, VIS rows) updated; VIS-028..VIS-032 recaptured.
-- Next expected action: the Solution Designer's review of round 11; then the founder's review; then integration and Design Completed (Result Correction).
+- Solution Designer review of round 11 (6648a57b): Pass (note: the prototype's hidden team-node name and agent fallback still use the job name; carried into the technical design).
+- Founder confirmation (2026-12-11): "I think we're finally back to the one we're familiar with. You know, that's how we configure. Yeah, that's how you see in the setting … for individual agents."
+- Final check (2026-12-11): `/applications/sample-app` and `/applications/signal-desk` clicked through (model with Thinking High, member's own model with Reset/Reset all, team model to members, Save → "Saved."), 1440 and 390; VIS-028..VIS-032 captured from round 11.
+- Next expected action: integration, then Design Completed (Result Correction) to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).

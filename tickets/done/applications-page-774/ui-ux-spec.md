@@ -2,13 +2,13 @@
 
 ## Status And User Confirmation
 
-- Status: `Result Correction, in review` (rounds 9–11: REQ-010 revised, REQ-011 revised, REQ-013, REQ-014, REQ-015, REQ-016). The first approval (rounds 1–8) stands for everything outside the Configure panel.
+- Status: `Approved` (Result Correction, rounds 9–11: REQ-010 and REQ-011 revised, REQ-013..REQ-016)
 - Request / ticket: Project Task autobyteus-774 (Solution Designer request of 2026-12-11); design ticket `applications-page-774`
 - Related requirements revision ID: `requirements-doc.md` as updated by the Solution Designer on 2026-12-11 (with DEC-009..DEC-014, REQ-010/AC-013 and REQ-011/AC-014 revised, REQ-013/AC-015, REQ-014/AC-016, REQ-015/AC-017, REQ-016/AC-018 (supersedes REQ-012's slot-name heading); REQ-012 recorded from this result)
 - Related IDs: UC-001..UC-014, REQ-001..REQ-016, AC-001..AC-018, DEC-001..DEC-015
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (remote `AutoByteus/autobyteus-web-prototype`, default branch `personal`)
 - Review URL: `http://127.0.0.1:4774/applications` (tailnet share `https://normys-macbook-pro.tail0347f8.ts.net:8449/applications` during review)
-- Explicit user-confirmation reference: the founder, 2026-12-11: "ask solution designer to validate the logic if everything consistent then its automatic approval". The Solution Designer checked the design against requirements-doc.md (UC/REQ/DEC/AC) and answered "Consistent" on 2026-12-11. That answer is the approval, and it is recorded in requirements-doc.md and solution-revision-record.md. Feedback rounds 1–8 are recorded in `product-ticket.md`. Rounds 9–10 (Configure panel, Result Correction): reviewed by the Solution Designer first (the founder's instruction), then the founder; their confirmation is recorded in `product-ticket.md`.
+- Explicit user-confirmation reference: the founder, 2026-12-11: "ask solution designer to validate the logic if everything consistent then its automatic approval". The Solution Designer checked the design against requirements-doc.md (UC/REQ/DEC/AC) and answered "Consistent" on 2026-12-11. That answer is the approval, and it is recorded in requirements-doc.md and solution-revision-record.md. Feedback rounds 1–8 are recorded in `product-ticket.md`. Rounds 9–11 (Configure panel, Result Correction): the Solution Designer's review passed (round 10 re-review and round 11, `product-design-review-record.md`), then the founder confirmed on 2026-12-11: "I think we're finally back to the one we're familiar with. You know, that's how we configure. Yeah, that's how you see in the setting … for individual agents."
 - Final check date: 2026-12-11
 
 ## Repository And Baseline Provenance
@@ -18,7 +18,7 @@
 - Pinned source commit or revision: `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02`
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - UI reference revision or commit: the final commit of branch `design/applications-page-774`, recorded in `product-ticket.md` and the handoff. Accepted base: `ea1efc21`.
-- Ticket folder: `tickets/in-progress/applications-page-774/` (reopened for the Result Correction); `tickets/done/applications-page-774/` after integration
+- Ticket folder: `tickets/done/applications-page-774/`
 - Baseline report path: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`, first section (refresh `applications-settings-baseline-refresh-774`, accepted 2026-12-11)
 
 ## Problem And Design Rationale
