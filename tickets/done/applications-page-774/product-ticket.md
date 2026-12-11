@@ -21,8 +21,8 @@
 - Accepted design base: `ea1efc21` (`personal` after `applications-settings-baseline-refresh-774` integrated; merged into this branch 2026-12-11)
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`
 - Runtime isolation: dev server 127.0.0.1:4774 (detached, this ticket's), Tailscale Serve entry 8449 → 127.0.0.1:4774 (this ticket's; entries 443, 8443–8448 are not mine, unchanged); state in the browser's localStorage (reset by clearing `autobyteus.prototype.*`)
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
+- Integration target and result: `personal`, Completed — ticket result `9c0b7ec9` pushed to `origin/personal` (fast-forward) and the canonical checkout fast-forwarded; `/applications` answered from that revision (default entry point)
+- Cleanup: Completed — dev server 127.0.0.1:4774 stopped; Tailscale Serve 8449 turned off (status equals the saved before-state; 443 → 401, 8443–8448 → 502 as before); worktree removed; branch `design/applications-page-774` deleted (never pushed)
 - Ticket folder: `tickets/done/applications-page-774/`
 
 ## Delivery
@@ -45,4 +45,4 @@
 - Narrow layouts: the mobile app has no Applications page; 390 px screens are a narrow desktop window, not a phone design.
 - UC-014 / REQ-010 / AC-013 (founder via the Solution Designer): the app Configure panel uses the shared RuntimeModelConfigFields (agent/team run configuration) for the app's agent, the team defaults and each member, including the model's own settings (Thinking, Advanced → Effort …), instead of its own Runtime/Model pickers. Round 8. Screens `review-round-8/` (cfg-before: the app's own model with no settings; cfg-thinking: a thinking-capable model with Thinking on and Effort). Kept as-is from the shared part: its native runtime select, "This model has no adjustable settings.", and the Effort select that narrows at 390 px (same as elsewhere).
 - Final check (2026-12-11): every approved journey clicked through from `/applications` and `/applications/<id>`; VIS-001..VIS-031 captured.
-- Next expected action: integrate into `personal`, clean up, send Design Completed to the Solution Designer.
+- Next expected action: Design Completed sent to the Solution Designer (run `solution_designer_b3ac3a3a52b141f48f2dae3c90970542`).
