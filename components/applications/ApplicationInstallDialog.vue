@@ -1,28 +1,24 @@
 <template>
   <!-- applications-page-774 (design): "Install from file or folder", the Applications page's toolbar dialog, like the
        Skills page's Sources dialog (same shell: title and ✕, sections, footer). It holds what Settings → Applications'
-       "Install it yourself" did: a file someone sent (the warning first; Replace when the same application is already
+       "Install it yourself" did, with as few words as it can (round 2: no lead or section texts): a file someone sent (the warning first; Replace when the same application is already
        installed from a file) and a built folder on this node (developers; Browse… where the desktop app offers the folder
        picker). On success the dialog closes and the new application's card on the page says "Installed" with Open. The
        node's reason for a refusal shows here, and the dialog stays open. -->
   <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" data-testid="application-install-overlay" @click.self="close">
     <section
       ref="panel"
-      class="flex max-h-[min(48rem,90vh)] w-full max-w-[40rem] flex-col overflow-hidden rounded-2xl bg-white shadow-xl focus:outline-none"
+      class="flex max-h-[min(48rem,90vh)] w-full max-w-[32rem] flex-col overflow-hidden rounded-2xl bg-white shadow-xl focus:outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="application-install-title"
-      aria-describedby="application-install-lead"
       :aria-busy="working"
       tabindex="-1"
       data-testid="application-install-dialog"
       @keydown.esc.prevent="close"
     >
-      <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 py-4 pl-4 pr-3 sm:pl-6 sm:pr-4">
-        <div class="min-w-0">
-          <h2 id="application-install-title" class="text-lg font-semibold text-slate-900">{{ t('applicationsPage.own.title') }}</h2>
-          <p id="application-install-lead" class="mt-0.5 text-sm text-slate-500">{{ t('applicationsPage.own.lead') }}</p>
-        </div>
+      <header class="flex shrink-0 items-center justify-between gap-4 py-4 pl-4 pr-3 sm:pl-6 sm:pr-4">
+        <h2 id="application-install-title" class="min-w-0 text-lg font-semibold text-slate-900">{{ t('applicationsPage.own.title') }}</h2>
         <button
           type="button"
           :aria-label="t('applicationsPage.own.close')"
@@ -35,23 +31,25 @@
         </button>
       </header>
 
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 pt-1 sm:px-6">
         <!-- From a file someone sent -->
-        <div class="px-4 py-5 sm:px-6" data-testid="application-install-file">
-          <h3 class="text-sm font-semibold text-slate-900">{{ t('applicationsPage.file.title') }}</h3>
-          <p class="mt-1 text-sm leading-6 text-slate-600">{{ t('applicationsPage.file.text') }}</p>
+        <div data-testid="application-install-file">
+          <h3 class="text-sm font-medium text-slate-900">{{ t('applicationsPage.file.title') }}</h3>
           <input ref="fileInput" type="file" accept=".gz,.tgz,application/gzip,application/x-gzip" class="sr-only" tabindex="-1" data-testid="application-file-input" @change="chooseFile" />
           <button
             v-if="!chosen"
             type="button"
-            class="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            class="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="working"
             data-testid="application-file-choose"
             @click="fileInput?.click()"
-          >{{ t('applicationsPage.file.choose') }}</button>
+          >
+            <Icon icon="heroicons:arrow-up-tray" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+            {{ t('applicationsPage.file.choose') }}
+          </button>
 
           <!-- the warning before anything is installed -->
-          <div v-if="chosen && !replaceFor" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4" role="alertdialog" aria-labelledby="application-file-warning-title" aria-describedby="application-file-warning-text" data-testid="application-file-warning">
+          <div v-if="chosen && !replaceFor" class="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-4" role="alertdialog" aria-labelledby="application-file-warning-title" aria-describedby="application-file-warning-text" data-testid="application-file-warning">
             <p id="application-file-warning-title" class="flex items-center gap-2 text-sm font-semibold text-amber-900">
               <Icon icon="heroicons:exclamation-triangle-20-solid" class="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
               {{ t('applicationsPage.file.warningTitle') }}
@@ -67,7 +65,7 @@
           </div>
 
           <!-- the same application is already installed from a file: replace only after a confirmation -->
-          <div v-if="chosen && replaceFor" class="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-4" role="alertdialog" aria-labelledby="application-file-replace-title" aria-describedby="application-file-replace-text" data-testid="application-file-replace">
+          <div v-if="chosen && replaceFor" class="mt-2 rounded-lg border border-blue-200 bg-blue-50 p-4" role="alertdialog" aria-labelledby="application-file-replace-title" aria-describedby="application-file-replace-text" data-testid="application-file-replace">
             <p id="application-file-replace-title" class="text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: replaceFor }) }}</p>
             <p id="application-file-replace-text" class="mt-1 text-sm leading-6 text-blue-900">{{ t('applicationsPage.file.replaceText', { name: replaceFor }) }}</p>
             <div class="mt-3 flex justify-end gap-2">
@@ -85,11 +83,12 @@
         </div>
 
         <!-- From a folder (developers) -->
-        <form class="border-t border-slate-100 px-4 py-5 sm:px-6" data-testid="application-install-folder" @submit.prevent="installFolder">
-          <h3 class="text-sm font-semibold text-slate-900">{{ t('applicationsPage.folder.title') }}</h3>
-          <p class="mt-1 text-sm leading-6 text-slate-600">{{ t('applicationsPage.folder.text') }}</p>
-          <label class="mt-3 block text-[13px] font-medium text-slate-700" for="application-folder-path">{{ t('applicationsPage.folder.label') }}</label>
-          <div class="mt-1.5 flex flex-wrap gap-2 sm:flex-nowrap">
+        <form data-testid="application-install-folder" @submit.prevent="installFolder">
+          <h3 class="text-sm font-medium text-slate-900">
+            <label for="application-folder-path">{{ t('applicationsPage.folder.title') }}</label>
+            <span class="ml-1.5 font-normal text-slate-400">{{ t('applicationsPage.folder.forDevelopers') }}</span>
+          </h3>
+          <div class="mt-2 flex flex-wrap gap-2 sm:flex-nowrap">
             <input
               id="application-folder-path"
               ref="folderInput"
