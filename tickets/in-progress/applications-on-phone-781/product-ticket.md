@@ -40,4 +40,5 @@
 - Round 2 (DEC-013 Reload page, DEC-014 stopped on the desktop) applied 2026-12-11.
 - Round 3 (UC-011 not set up; DEC-016 Configure on the phone, DEC-017 keys/folder show-only) applied 2026-12-11.
 - After round 3: checked by the Solution Designer; members not on the phone; DEC-015 decided (no Stop). On hold: view-only Setup vs editable Configure, with the founder.
-- Next expected action: the Solution Designer's final list after the founder decides; then round 4.
+- Founder chose editable Configure (DEC-016 (b)); round 4 (the five changes; keys show-only per DEC-017 recommendation) applied 2026-12-11, screens in `review-round-4/`.
+- Next expected action: the founder's review of round 4 and answers on DEC-003 (a/b) and DEC-017; then final approval.

@@ -92,6 +92,11 @@
           <p class="mt-1 max-w-xs text-sm leading-5 text-slate-500" data-testid="mobile-application-state-text">{{ stateText }}</p>
           <!-- UC-011: when everything missing can be set on the phone, Configure takes Try again's place. -->
           <button v-if="state.kind === 'not_set_up' && state.onPhone" type="button" class="mt-5 h-12 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white active:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2" data-testid="mobile-application-configure-start" @click="$emit('configure')">Configure</button>
+          <!-- DEC-018: after a failed start, Configure beside Try again (the desktop offers Configure then too). -->
+          <div v-else-if="state.kind === 'failed' && state.during === 'start'" class="mt-5 flex gap-3">
+            <button type="button" class="h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-failed-configure" @click="$emit('configure')">Configure</button>
+            <button type="button" class="h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-try-again" @click="tryAgain">Try again</button>
+          </div>
           <button v-else type="button" class="mt-5 h-12 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-application-try-again" @click="tryAgain">Try again</button>
         </template>
       </div>
@@ -101,6 +106,7 @@
       v-if="app && configureOpen"
       :application-id="applicationId"
       :app-name="app.name"
+      :node-name="nodeName"
       @back="$emit('close-configure')"
       @saved="onConfigured"
     />
@@ -131,7 +137,7 @@ const pageHtml = computed(() => (app.value ? phoneApplicationPageHtml(app.value)
 
 /** The owner removed this phone: the node refuses its credential, and the phone ends the session as it always does (E-27). */
 const onRemoved = (): void => sessionStore.rejectLocalSessionForAuthFailure();
-const open = (): void => { if (app.value) openPhoneApplication(props.applicationId, onRemoved); };
+const open = (): void => { if (app.value) openPhoneApplication(props.applicationId, onRemoved, props.nodeName); };
 onMounted(open);
 watch(() => props.applicationId, (next, previous) => { if (previous) closePhoneApplication(previous); open(); });
 // Shown again (DEC-012): a kept page stays as it was; a page that is not there (failed, stopped) opens again.
@@ -173,7 +179,7 @@ const setUpHint = computed(() => {
 });
 /** Saved in Configure: back to the application; one that was not set up opens now (and starts, DEC-003 a). */
 const onConfigured = (): void => {
-  const wasWaiting = state.value?.kind === 'not_set_up';
+  const wasWaiting = state.value?.kind === 'not_set_up' || (state.value?.kind === 'failed' && state.value.during === 'start');
   emit('close-configure');
   if (wasWaiting) open();
 };

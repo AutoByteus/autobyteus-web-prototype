@@ -141,3 +141,26 @@ Change:
 
 View-only variant: no pickers, no Save, no Configure buttons on state screens (2, 4, 5 go); 1 and 3 apply; the menu
 item is "Setup".
+
+# Round 4 (2026-12-11): editable Configure, the five changes (DEC-016 (b) chosen by the founder; DEC-017 keys show-only as recommended)
+
+Screens: `review-round-4/` (1 Configure: plain, readiness notice, vault unavailable, a refused settings part; 2 the
+Folder sheet and "Couldn't start"; 3 fixing it from "Couldn't start").
+
+1. Keys read "Saved" (slate) or "Not set" (amber); when the node's key store can't be used, "Can't be saved right now"
+   (amber). Keys keep the lock and are not editable on the phone.
+2. Each agent and team has New run's Folder row: "Default folder" or the folder's name, opening the same sheet as New run
+   (the node's folders, each with its path, and "Open a folder by path" + Open; a path not starting with / gets
+   "Enter a full path on the node's computer, starting with /."). The end line is now
+   "Keys change in AutoByteus on your computer." and shows only when the app has keys.
+3. The desktop's readiness notice sits at the top of Configure when the app can't run: "{app} can't run yet", the
+   problem ("…set to use {runtime}, which isn't signed in on {node}." — the desktop says "on this computer"; on the
+   phone it names the node), the effect, the fix ("Choose another runtime or model for {slot} below …, then press
+   Save.") and Check again. No sign-in fix on the phone.
+4. "Couldn't start {app}" shows Configure beside Try again. After a Save there, the app starts again at once
+   (checked: Codex App Server → AutoByteus → Save → Starting → Opening → open).
+5. One Save sends every changed part; a refused part shows the node's reason in a red box at that part (an agent, a
+   team, or Settings); the parts that saved stay saved, and Save stays on for the refused part.
+
+How to try (phone link): Applications › Atlas Notebook › ⋮ › Configure. The notice, vault and refusal cases are
+starting states of the reference world (`runtime_not_ready`, `vault_unavailable`, `configure_refused`).

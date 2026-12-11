@@ -12,7 +12,10 @@
 //   set_up_later    as (none); the owner finishes Tide Planner's setup on the computer 5 s after the phone first says
 //                   it is not set up, so Try again then opens it
 //   not_set_up_key  Tide Planner is not set up because its key is missing (only the computer can set it)
-//   configure_refused  the node refuses the first Save in Configure with its reason
+//   configure_refused  the node refuses the settings part of the first Save in Configure (the agents and teams save)
+//   runtime_not_ready  Signal Desk's Brief Writer is saved on Codex App Server, which is not signed in on the node:
+//                   starting fails with that reason, and Configure shows the desktop's readiness notice
+//   vault_unavailable  the node's secret store is not available: keys read "Can't be saved right now"
 //   no_start        the same, but the node does not let the phone start an application (DEC-003 b)
 //   loading         the list keeps loading
 //   empty           nothing installed
@@ -25,7 +28,7 @@
 import { reactive } from 'vue';
 
 export type PhoneApplicationsState =
-  | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
+  | 'default' | 'all_set_up' | 'set_up_later' | 'not_set_up_key' | 'configure_refused' | 'runtime_not_ready' | 'vault_unavailable' | 'no_start' | 'loading' | 'empty' | 'unreachable' | 'open_fails' | 'start_fails' | 'node_restarts'
   | 'phone_removed' | 'stopped_on_desktop';
 
 export type PhoneApplication = {
@@ -79,6 +82,18 @@ export type PhoneSetting =
 export type PhoneConfiguration = { slots: PhoneSlot[]; settings: PhoneSetting[] };
 
 const folderOf = (id: string): string => `/Users/you/AutoByteus/applications/${id}/workspace`;
+/** The node's folders New run offers (illustrative); "Open a folder by path" adds any absolute path. */
+export const PHONE_NODE_FOLDERS: readonly string[] = ['/Users/you/Projects/launch-notes', '/Users/you/Projects/research'];
+/** The node's runtimes that are not signed in (illustrative): an agent saved on one cannot run. */
+export const NOT_SIGNED_IN_RUNTIMES: Readonly<Record<string, string>> = { codex_app_server: 'Codex App Server' };
+export const vaultUnavailable = (): boolean => phoneApplicationsState() === 'vault_unavailable';
+
+/** Why the application cannot run with its saved setup (the node's launch readiness), or null. */
+export function readinessProblems(id: string): { slotName: string; runtimeName: string }[] {
+  const config = world.configurations[id];
+  return (config?.slots ?? []).filter((slot) => NOT_SIGNED_IN_RUNTIMES[slot.runtimeKind])
+    .map((slot) => ({ slotName: slot.name, runtimeName: NOT_SIGNED_IN_RUNTIMES[slot.runtimeKind] }));
+}
 const CONFIGURATIONS: Record<string, () => PhoneConfiguration> = {
   'atlas-notebook': () => ({
     slots: [
@@ -89,7 +104,7 @@ const CONFIGURATIONS: Record<string, () => PhoneConfiguration> = {
   }),
   'signal-desk': () => ({
     slots: [
-      { key: 'briefAgent', kind: 'agent', name: 'Brief Writer', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/reasoning-prototype', llmConfig: null, folder: folderOf('signal-desk') },
+      { key: 'briefAgent', kind: 'agent', name: 'Brief Writer', runtimeKind: phoneApplicationsState() === 'runtime_not_ready' ? 'codex_app_server' : 'autobyteus', llmModelIdentifier: 'mock/reasoning-prototype', llmConfig: null, folder: folderOf('signal-desk') },
       { key: 'reviewTeam', kind: 'team', name: 'Source Review Team', runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null, folder: folderOf('signal-desk') },
     ],
     settings: [
@@ -167,7 +182,7 @@ export const phoneApplicationById = (id: string): PhoneApplication | null => APP
  * Opens an application on the phone: a running one opens its page; one that is not running starts first (DEC-003 a) or
  * says where to start it (b). `onRemoved` is the shell's own path for a refused credential (E-27).
  */
-export function openPhoneApplication(id: string, onRemoved: () => void): void {
+export function openPhoneApplication(id: string, onRemoved: () => void, nodeName = 'the node'): void {
   const state = phoneApplicationsState();
   const openPage = (): void => {
     world.open[id] = { kind: 'opening' };
@@ -198,6 +213,12 @@ export function openPhoneApplication(id: string, onRemoved: () => void): void {
   world.open[id] = { kind: 'starting' };
   world.running[id] = 'starting';
   later(START_MS, () => {
+    const problem = readinessProblems(id)[0];
+    if (problem) {
+      world.running[id] = null;
+      world.open[id] = { kind: 'failed', during: 'start', reason: `${problem.runtimeName} isn’t signed in on ${nodeName}.` };
+      return;
+    }
     if (state === 'start_fails' && !world.failedOnce[id]) {
       world.failedOnce[id] = true;
       world.running[id] = null;
@@ -253,20 +274,27 @@ function setUpOnPhone(id: string): boolean {
 }
 
 /**
- * Save in Configure (the desktop's rules): the application keeps running; its new work uses the new choices. The node
- * may refuse with its reason (`configure_refused`, the first Save).
+ * Save in Configure (the desktop's rules): part by part, as the desktop saves each agent or team and the settings; a part
+ * the node refuses keeps its reason and stays unsaved, the others are saved. The application keeps running; its new work
+ * uses the change. `configure_refused`: the settings part of the first Save is refused.
  */
-export function savePhoneConfiguration(id: string, next: PhoneConfiguration): Promise<{ ok: true } | { ok: false; reason: string }> {
+export function savePhoneConfiguration(id: string, next: PhoneConfiguration): Promise<Record<string, string>> {
   return new Promise((resolve) => later(800, () => {
-    if (phoneApplicationsState() === 'configure_refused' && !world.refusedOnce) {
+    const current = world.configurations[id];
+    const refused: Record<string, string> = {};
+    const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(current.settings);
+    if (phoneApplicationsState() === 'configure_refused' && !world.refusedOnce && settingsChanged) {
       world.refusedOnce = true;
-      resolve({ ok: false, reason: 'The node could not save the settings: its disk is full.' });
-      return;
+      refused.settings = 'The node could not save the settings: its disk is full.';
     }
-    world.configurations[id] = JSON.parse(JSON.stringify(next)) as PhoneConfiguration;
-    const missing = missingSetup(world.configurations[id]);
+    const merged: PhoneConfiguration = {
+      slots: next.slots.map((slot) => JSON.parse(JSON.stringify(slot)) as PhoneSlot),
+      settings: refused.settings ? current.settings : JSON.parse(JSON.stringify(next.settings)) as PhoneSetting[],
+    };
+    world.configurations[id] = merged;
+    const missing = missingSetup(merged);
     if (!missing.phone && !missing.computer) delete world.notSetUp[id];
-    resolve({ ok: true });
+    resolve(refused);
   }));
 }
 
