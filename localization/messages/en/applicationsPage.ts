@@ -45,8 +45,6 @@ const applicationsPageMessages = {
   'applicationsPage.info.version': 'Version',
   'applicationsPage.info.newer': '{{version}} available',
   'applicationsPage.info.publisher': 'Publisher',
-  'applicationsPage.info.folder': 'Folder',
-  'applicationsPage.info.together': 'Same folder as',
   'applicationsPage.menu.reload': 'Reload',
   'applicationsPage.menu.remove': 'Remove…',
   'applicationsPage.menu.together': '{{names}} come from one folder. These act on all of them.',

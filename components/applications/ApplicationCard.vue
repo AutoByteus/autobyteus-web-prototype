@@ -49,6 +49,7 @@
           v-if="hasMenu"
           class="!absolute right-3 top-3"
           :name="application.name"
+          :can-info="canInfo"
           :can-reload="canReload"
           :can-remove="canRemove"
           :together="together"
@@ -61,9 +62,7 @@
           v-if="infoOpen"
           :application="application"
           :initials="initials"
-          :pkg="pkg"
           :listing-item="listingItem"
-          :together="together"
           @close="infoOpen = false"
         />
       </div>
@@ -222,8 +221,9 @@ const sourceLabel = computed(() => {
 const sourceTitle = computed(() => (source.value === 'LOCAL_PATH' ? props.pkg?.sourceSummary ?? '' : props.pkg?.fileName ?? ''))
 const canReload = computed(() => source.value === 'LOCAL_PATH')
 const canRemove = computed(() => Boolean(props.pkg?.isRemovable) && source.value !== 'BUILT_IN')
-// Round 7: Info is in every owner card's ⋯ (built-in applications too).
-const hasMenu = computed(() => props.owner)
+// Round 7 (DEC-009/DEC-010): Info only for an application from AutoByteus's list (it has a version and a publisher).
+const canInfo = computed(() => props.owner && Boolean(props.listingItem?.installedVersion))
+const hasMenu = computed(() => props.owner && (canInfo.value || canReload.value || canRemove.value))
 const infoOpen = ref(false)
 const canUpdate = computed(() => props.owner && Boolean(props.listingItem?.updateAvailable))
 const updateNeedsNewer = computed(() => props.owner && Boolean(props.listingItem?.needsNewerAutoByteus) && props.listingItem?.installedPackageId !== null && props.listingItem?.version !== props.listingItem?.installedVersion)

@@ -42,8 +42,6 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.info.version': '版本',
   'applicationsPage.info.newer': '{{version}} 可用',
   'applicationsPage.info.publisher': '发布者',
-  'applicationsPage.info.folder': '文件夹',
-  'applicationsPage.info.together': '同一文件夹中',
   'applicationsPage.menu.reload': '重新加载',
   'applicationsPage.menu.remove': '移除…',
   'applicationsPage.menu.together': '{{names}} 来自同一个文件夹。这些操作会作用于它们全部。',
