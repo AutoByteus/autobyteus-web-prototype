@@ -36,7 +36,7 @@ export const APPLICATIONS = Object.freeze([
     writable: true,
     executionResourceSlots: [
       { slotKey: 'draftingAgent', required: true },
-      { slotKey: 'reviewTeam', required: false },
+      { slotKey: 'reviewTeam', required: true },
     ],
     bundleResources: [
       { kind: 'agentDefinition', localId: 'drafting-agent', definitionId: 'agent-writer' },
@@ -126,7 +126,7 @@ const draftingSlot = (applicationId, description) => ({
   updatedAt: null,
 })
 
-// Atlas Notebook's optional team slot: the synthetic Product Review Team (members researcher and writer).
+// Atlas Notebook's team (applications-page-774, REQ-014: always used, like every agent or team an app lists): the synthetic Product Review Team (members researcher and writer).
 const reviewTeamRef = { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'team-product' }
 const teamLeaf = (memberAddress, displayName, agentDefinitionId) => ({
   memberAddress, displayName, agentDefinitionId, runtimeKind: 'autobyteus', llmModelIdentifier: 'mock/gpt-prototype', llmConfig: null,
@@ -153,7 +153,7 @@ const reviewTeamBaseline = {
 const reviewTeamSlot = () => ({
   slot: {
     slotKey: 'reviewTeam', name: 'Review team', description: 'Reviews the synthetic notebook pages.',
-    allowedExecutionResourceKinds: ['AGENT_TEAM'], allowedExecutionResourceSources: ['shared'], required: false,
+    allowedExecutionResourceKinds: ['AGENT_TEAM'], allowedExecutionResourceSources: ['shared'], required: true,
     supportedLaunchConfig: { AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true, memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true } } },
     defaultExecutionResourceRef: reviewTeamRef,
   },
@@ -212,7 +212,6 @@ export function applicationAvailableExecutionResources(applicationId = 'sample-a
   if (!SLOT_DESCRIPTIONS[applicationId]) return []
   return [
     { source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Documentation Writer', applicationId },
-    { source: 'shared', kind: 'AGENT', localId: null, definitionId: 'agent-researcher', name: 'Research Assistant', applicationId: null },
     ...(applicationId === 'sample-app' ? [{ source: 'shared', kind: 'AGENT_TEAM', localId: null, definitionId: 'team-product', name: 'Product Review Team', applicationId: null }] : []),
   ]
 }

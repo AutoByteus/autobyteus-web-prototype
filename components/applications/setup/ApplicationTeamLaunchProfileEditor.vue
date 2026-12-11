@@ -11,7 +11,7 @@
         :values="teamNode.values"
         :fields="fields"
         :member="teamNode"
-        :locked="disabled || preserveInvalidSavedOverride ? lockedAll : undefined"
+        :locked="disabled ? lockedAll : undefined"
         :empty-model-label="hasMixedInheritedModels ? $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.membersOwnModels') : ''"
         :test-suffix="slot.slotKey"
         @change="onTeamChange"
@@ -20,35 +20,18 @@
       <ApplicationFolderRow
         :model-value="draft.defaults.workspaceRootPath"
         :default-path="inheritedTeamFolder"
-        :disabled="disabled || preserveInvalidSavedOverride"
+        :disabled="disabled"
         @update:model-value="updateDefaults({ workspaceRootPath: $event })"
       />
     </div>
 
-    <div
-      v-if="preserveInvalidSavedOverride"
-      data-testid="application-stale-team-override-lock"
-      class="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-    >
-      <p>{{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.staleOverrideLocked') }}</p>
-      <button
-        type="button"
-        data-testid="application-replace-stale-team-topology"
-        class="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
-        :disabled="disabled || !resolvedMembers.length"
-        @click="replaceWithCurrentTopology"
-      >
-        {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.replaceStaleTopology') }}
-      </button>
-    </div>
-
-    <div v-else-if="!resolvedMembers.length" class="text-sm text-slate-500 md:col-span-2">
+    <div v-if="!resolvedMembers.length" class="text-sm text-slate-500 md:col-span-2">
       {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.loadingMembers') }}
     </div>
 
     <RunMembersSection
       v-else
-      class="min-w-0 md:col-span-2"
+      class="min-w-0 md:col-span-2 !mt-2"
       test-id="application-members"
       :title="$t('runSettings.members.title')"
       :nodes="memberNodes"
@@ -93,11 +76,9 @@ const props = withDefaults(defineProps<{
   draft: ApplicationTeamLaunchProfileDraft
   inheritedProfiles?: ApplicationResolvedLaunchBaselineLeaf[]
   serverOriginDraft?: ApplicationTeamLaunchProfileDraft | null
-  preserveInvalidSavedOverride?: boolean
   disabled?: boolean
 }>(), {
   inheritedProfiles: () => [],
-  preserveInvalidSavedOverride: false,
   disabled: false,
 })
 
@@ -248,7 +229,7 @@ const memberProfilesAlignedToCurrentMembers = computed(() => (
 watch(
   () => [resolvedMembers.value, props.draft.memberProfiles] as const,
   ([currentMembers]) => {
-    if (props.preserveInvalidSavedOverride || !currentMembers.length) {
+    if (!currentMembers.length) {
       return
     }
     const repairedProfiles = repairMemberProfiles(currentMembers, props.draft.memberProfiles)
@@ -307,20 +288,11 @@ watch(
     memberProfilesAlignedToCurrentMembers.value,
     runtimeModelCatalogs.value,
     catalogReadError.value,
-    props.preserveInvalidSavedOverride,
     props.inheritedProfiles,
   ] as const,
   () => {
     if (catalogReadError.value) {
       emit('readiness-change', { isReady: false, blockingReason: catalogReadError.value, hasEffectiveResource: true })
-      return
-    }
-    if (props.preserveInvalidSavedOverride) {
-      emit('readiness-change', {
-        isReady: false,
-        blockingReason: $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.staleOverrideLocked'),
-        hasEffectiveResource: true,
-      })
       return
     }
 
@@ -448,13 +420,4 @@ const updateMember = (member: ApplicationTeamMemberProfileDraft) => {
   })
 }
 
-const replaceWithCurrentTopology = () => {
-  if (!resolvedMembers.value.length) {
-    return
-  }
-  emit('update:draft', {
-    ...props.draft,
-    memberProfiles: repairMemberProfiles(resolvedMembers.value, props.draft.memberProfiles),
-  })
-}
 </script>

@@ -62,7 +62,6 @@
             :available-resources="availableResources"
             :selection-preview-state="selectionPreviewBySlot[view.slot.slotKey] ?? null"
             :disabled="isSaving(view.slot.slotKey)"
-            @update:selection="updateSelection(view.slot.slotKey, $event)"
             @update:launch-profile="updateLaunchProfile(view.slot.slotKey, $event)"
             @readiness-change="updateSlotReadiness(view.slot.slotKey, $event)"
           />
@@ -215,7 +214,6 @@ const {
   stateBySlot: selectionPreviewBySlot,
   clearAll: clearSelectionPreviews,
   clearSlot: clearSelectionPreview,
-  requestForSelection,
 } = useApplicationLaunchSelectionPreviews({
   applicationId: computed(() => props.applicationId),
   fetchPreview: (applicationId, slotKey, executionResourceRef) =>
@@ -314,20 +312,6 @@ const updateDraft = (slotKey: string, updater: (draft: ApplicationSlotDraft) => 
     ...saveErrors.value,
     [slotKey]: null,
   }
-}
-
-const updateSelection = (slotKey: string, selection: string): void => {
-  const currentDraft = drafts.value[slotKey]
-  const view = configurationViews.value.find((candidate) => candidate.slot.slotKey === slotKey)
-  if (!currentDraft || !view) return
-  const nextDraft = {
-    ...currentDraft,
-    selection,
-  }
-  updateDraft(slotKey, () => ({
-    ...nextDraft,
-  }))
-  void requestForSelection(view, nextDraft, availableResources.value)
 }
 
 const updateLaunchProfile = (
