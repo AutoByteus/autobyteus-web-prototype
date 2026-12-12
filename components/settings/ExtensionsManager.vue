@@ -39,10 +39,13 @@
           {{ t('extensions.page.loading') }}
         </p>
 
-        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
-          <!-- shared-folders-808 (design, DEC-015): the Computer Engine's Shared folders, above its own page. -->
+        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="cardItem(item)" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <!-- shared-folders-808 (design, SR-008): the Computer Engine's Shared folders and Computers, above its own page. -->
           <template #before-page>
-            <SharedFoldersPanel v-if="item.id === 'computer-engine'" :engine-running="item.enabled === true && item.message === 'Running'" />
+            <ComputerEnginePanels v-if="item.id === 'computer-engine'" :on="item.enabled === true" />
+          </template>
+          <template #notice>
+            <EngineUpdateSteps v-if="item.id === 'computer-engine' && updateStepsSeed && item.state === 'installed'" />
           </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
@@ -79,7 +82,10 @@ import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
-import SharedFoldersPanel from '~/components/settings/sharedFolders/SharedFoldersPanel.vue';
+import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
+import EngineUpdateSteps from '~/components/settings/sharedFolders/EngineUpdateSteps.vue';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import type { ExtensionItem } from '~/types/extensions';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -111,6 +117,16 @@ onMounted(async () => {
   if (!needsConnecting.value) await store.open();
 });
 onBeforeUnmount(() => store.close());
+
+/** shared-folders-808 (design): the engine's status follows its computers (its machine runs while one runs); here the
+ *  card's line is drawn from the design's computers, in the extension's own words. */
+const computers = useManagedComputersStore();
+const updateStepsSeed = typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.computerEngine') === 'update_steps';
+const cardItem = (item: ExtensionItem): ExtensionItem => {
+  if (item.id !== 'computer-engine' || item.state !== 'installed' || item.enabled !== true) return item;
+  if (computers.phase === 'restarting') return { ...item, message: 'Restarting: computers stop, then the engine starts again (about 20 seconds)', starting: true };
+  return { ...item, message: computers.anyRunning ? 'Running' : 'Stopped: starts with the first computer' };
+};
 
 /** shared-folders-808 (design): `?extension=<id>` (the Computers tab's "Shared folders") opens that card's settings once it
  *  is installed and scrolls to its Shared folders. */

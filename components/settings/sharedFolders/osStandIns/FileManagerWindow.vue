@@ -13,12 +13,15 @@
             <Icon icon="heroicons:folder-solid" class="h-4 w-4 text-sky-400" aria-hidden="true" />
             <span class="truncate">{{ baseName(path) }}</span>
           </span>
-          <span class="ml-auto text-xs text-gray-400">Finder</span>
+          <button type="button" class="ml-auto rounded px-1.5 py-0.5 text-gray-500 hover:bg-gray-200 hover:text-gray-800" title="New Folder" data-testid="file-manager-new-folder" @click="makeFolder">
+            <Icon icon="heroicons:folder-plus" class="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span class="text-xs text-gray-400">Finder</span>
         </div>
         <div v-if="files.length" class="grid flex-1 grid-cols-4 content-start gap-3 overflow-y-auto p-4 max-sm:grid-cols-3">
-          <div v-for="name in files" :key="name" class="flex flex-col items-center gap-1 text-center">
-            <Icon icon="heroicons:document-text" class="h-10 w-10 text-gray-400" aria-hidden="true" />
-            <span class="line-clamp-2 text-xs text-gray-700">{{ name }}</span>
+          <div v-for="item in files" :key="item.name" class="flex flex-col items-center gap-1 rounded-md p-1 text-center" :class="item.name === made ? 'bg-blue-100' : ''">
+            <Icon :icon="item.folder ? 'heroicons:folder-solid' : 'heroicons:document-text'" class="h-10 w-10" :class="item.folder ? 'text-sky-400' : 'text-gray-400'" aria-hidden="true" />
+            <span class="line-clamp-2 text-xs text-gray-700">{{ item.name }}</span>
           </div>
         </div>
         <div v-else class="flex flex-1 items-center justify-center text-gray-400" data-testid="file-manager-empty">This folder is empty.</div>
@@ -29,13 +32,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { baseName, childrenOf } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { baseName, childrenOf, newFolderIn } from '~/prototype/shared-folders/sharedFoldersWorld'
 
 const props = defineProps<{ path: string }>()
 const emit = defineEmits<{ (event: 'close'): void }>()
-const files = computed(() => [...childrenOf(props.path).folders, ...childrenOf(props.path).files])
+const made = ref<string | null>(null)
+const files = computed(() => {
+  void made.value
+  return [...childrenOf(props.path).folders.map((name) => ({ name, folder: true })), ...childrenOf(props.path).files.map((name) => ({ name, folder: false }))]
+})
+/** Finder's New Folder (shown so the reviewer can make a folder outside AutoByteus and see it listed, flow 2.2). */
+const makeFolder = () => { made.value = newFolderIn(props.path) }
 const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') emit('close') }
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))

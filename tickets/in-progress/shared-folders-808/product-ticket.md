@@ -3,15 +3,15 @@
 ## Identity And Scope
 
 - Ticket / request ID: `shared-folders-808` (package `autobyteus-808-share-any-folder`, Project Task autobyteus-808)
-- Title: The Shared folders experience on Mac and Linux: the list, New shared folder, Add a folder you already have, row actions and the missing state, what to tell the agent, the read-only line, the app on another device
-- Status: `Blocked` (paused 2026-12-12 at the Solution Designer's request: he is settling the whole flow (install → AutoByteus Shared → other folders → restarts → how agents use them) in one document; no design on SR-002/SR-003 details until it arrives)
+- Title: The Computer Engine card's Shared folders and Computers (Mac and Linux), and the Windows first start, per the settled flow (SR-008)
+- Status: `Awaiting User Review` (round 1 of the settled flow, 2026-12-12)
 - Mode: Product Experience Design
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/product-design-brief.md`
-- Related requirements (not yet approved): `requirements-doc.md` (same folder) UC-002…UC-005, REQ-007…REQ-011, AC-007…AC-011; DEC-004/DEC-005 need the founder; evidence `investigation-notes.md`
-- Critical journey: Settings → Shared Folders (or the Computers tab's "Shared folders" link) → New shared folder → type a name → Create → the folder opens in Finder/Files, listed → "Tell your agent: “Use my folder Invoices.”"
-- In scope: Settings → Shared Folders (new section), the link from the Computers tab, the system folder picker step and the Finder/Files moment (drawn as stand-ins only), the remote-window and browser views.
-- Non-goals: production behavior; write access, syncing, a per-computer picker, which computer uses which folder (requirements non-goals); the phone (no list there, see the review notes); Windows (autobyteus-792 reuses the list later); the operating system's own windows (drawn only to walk the journey).
+- Authority for the screens: `shared-folders-flow.md` (same folder, settled 2026-12-12, SR-008, with the founder's Windows addition to part 5 item 11); IDs in `requirements-doc.md` (SR-008); the founder approves the requirements with the mock
+- Critical journeys: Settings → Extensions → Computer Engine → New shared folder → `~/AutoByteus-Shared/<name>` opens in Finder → "Tell your agent: “Use my folder Invoices.”"; Add a folder you already have → (computers running) Waiting… → Restart now / Later; New computer → first download → its screen opens; Windows first start → Your AutoByteus
+- In scope: the Computer Engine card's Shared folders and Computers, the engine's Update/Remove questions and update steps, its "How it works" text, the Computers tab link, the Windows first-start screen and the "Your AutoByteus" row; OS windows drawn as stand-ins only
+- Non-goals: production behavior; agents' conversation text (flow part 4, no new UI); Windows folder paths and the rest of autobyteus-792's first run (its own design ticket `windows-first-run-792`)
 
 ## Design & Repository Context
 
@@ -20,7 +20,7 @@
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only), checked at `origin/personal@a8d348cd22`
 - Accepted design base: `55340628` (`origin/personal`, fetched 2026-12-12; local `personal` equal)
 - Baseline check (2026-12-12): Settings (`pages/settings.vue`) matches the source apart from the 732 layout line (no visible effect here). The Computers tab is absent from the design repository (it still has the older `vnc` tab): scoped refresh requested, baseline ticket `computers-baseline-refresh-808`. The Computer Engine card in Settings → Extensions is also absent; this design does not touch it.
-- Runtime isolation: dev server `127.0.0.1:3808` (this ticket's, detached, PID in `/tmp/sf808/dev.pid`, log `/tmp/sf808/dev.log`); state in memory and localStorage seeds `autobyteus.prototype.sharedFolders` ('' | `empty`), context seeds as below; review aids under `/tmp/sf808/` (disposable, not committed)
+- Runtime isolation: dev server `127.0.0.1:3808` (this ticket's, detached, PID in `/tmp/sf808/dev.pid`, log `/tmp/sf808/dev.log`), shared to the founder's devices at `https://normys-macbook-pro.tail0347f8.ts.net:8451` (Tailscale Serve, tailnet only; my entry only; before-state `/tmp/sf808/serve-before.json`); starting states in localStorage (see the review notes); review aids under `/tmp/sf808/` (disposable, not committed)
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
 - Ticket folder: `tickets/in-progress/shared-folders-808/`
@@ -28,7 +28,7 @@
 ## Delivery
 
 - Review notes: `design-review-notes.md` (this folder)
-- Runnable entry point: `http://127.0.0.1:3808/settings?section=shared-folders` with the desktop-app context (see the review notes)
+- Runnable entry point: `/review-808` (design-only start page: one tap per starting state), then real clicks
 - UI/UX specification: after approval
 
 ## Outcome And Handoff
@@ -48,3 +48,4 @@
   - The SR-003 changes are not built.
   - My captures of the Computers tab link did not run: the run tree's labels differ from the baseline runbook. To finish on resume.
   - The dev server on :3808 is stopped. Restart it with `corepack pnpm dev --port 3808 --host 127.0.0.1` in this worktree.
+- 2026-12-12, resumed on the settled flow (SR-008) and the founder's Windows addition. Built round 1: AutoByteus-Shared first (always shared, its folders listed from disk, menus say how to stop sharing), other folders (up to 10) with Waiting for the Computer Engine to restart and Restart now / Later, the Computers list (yours / agents'), New computer with kinds, folders and first download, Open (the Computers tab's screen viewer), Edit, Delete, Keep, Close, the engine's Update and Remove questions and update steps, "How it works", the Windows first start and Your AutoByteus. Review notes rewritten. Computers tab link checked (it lands on the card).

@@ -1,87 +1,123 @@
-# Shared folders (autobyteus-808): review notes, round 1
+# Design review notes: shared-folders-808 (settled flow, round 1, 2026-12-12)
 
-## How to open it
+Try it on your phone or this Mac (your Tailscale devices only):
+<https://normys-macbook-pro.tail0347f8.ts.net:8451/review-808>. On this Mac: <http://127.0.0.1:3808/review-808>.
+Tap a starting point; everything after it is real clicks. The review page is not part of the product.
 
-- On this Mac: <http://127.0.0.1:3808/settings?section=shared-folders>
-- The page shows the desktop app's view only after this is run once in the browser console (then it stays):
+Authority: `shared-folders-flow.md` (SR-008) with the founder's Windows addition. Screens: `/tmp/sf808/r3/` (disposable).
 
-```js
-localStorage.setItem('autobyteus.prototype.context', 'electron_internal'); location.reload()
-```
+## Where it is
 
-- Other starting states (console, then reload):
-  - first use, no folders yet: `localStorage.setItem('autobyteus.prototype.sharedFolders', 'empty')` (remove the key to go back);
-  - the app window of a node on another computer ("Office Mac"): context `electron_external`, plus `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.phonePairing` = `remote_lan`, `autobyteus.prototype.windowEntry` = `remote-office`;
-  - a web browser: context `desktop`;
-  - Chinese: `autobyteus.localization.preference-mode` = `zh-CN`.
-- Finder and the system folder picker are **drawn stand-ins** so you can walk the journey; they are the operating system's
-  windows, not AutoByteus design. Folder names, files and paths are examples (user "alex").
+Settings → Extensions → **Computer Engine** → Show settings. Above the engine's own page, two sections:
+**Shared folders**, then **Computers**. A conversation's Computers tab has a link at its bottom, "Computers and shared
+folders", that opens this card.
 
-## The experience, step by step
+## Shared folders
 
-1. **Where it lives.** Settings → **Shared Folders** (its own section, next to Extensions), and a "Shared folders" link at
-   the bottom of the Computers tab, the place people look when they think about computers.
-2. **The page.** Title "Shared folders" and one calm line: *"Your agents' computers can read these folders. They never
-   change or delete your files."* Then **New shared folder** (blue) and **Add a folder you already have**.
-3. **New shared folder (the main path).** A row opens at the top of the list with the cursor in the name box. Under the
-   box, the place it will be made: `~/AutoByteus Shared/Invoices`, updated as you type. **Create** (or Enter):
-   - the folder is made, listed at the top (a short blue flash), and **opens in Finder** (Files on Linux), empty, ready
-     for your files;
-   - under the list: *Tell your agent: “Use my folder Invoices.”*
-   - Name rules show while you type: *"Use letters, digits, spaces and -."* (e.g. `Q3/2026`), *"Invoices is already in
-     the list."* (also for `invoices`, because computers see names in lower case). Create stays off until the name is
-     fine. Up to 40 characters; letters of any language.
-   - If `~/AutoByteus Shared/Reports` already exists, it is listed as it is: *"This folder already existed. Its files are
-     kept."*
-4. **Add a folder you already have.** The system's folder picker opens. Pick any folder:
-   - a folder with a usable name (e.g. `~/Documents/Contracts`, `/opt/datasets`, a folder on another disk) is listed at
-     once under its own name;
-   - a name agents can't use (e.g. `receipts_2024`) opens the name row with a fixed name (`receipts 2024`) and the folder
-     path: you change it or press **Add**;
-   - a refused place shows one amber line with its reason, and nothing is listed:
-     - your home folder: *"Your home folder can't be shared as a whole. Pick a folder inside it."*
-     - `/Users` or `/`: *"/Users contains your home folder, so it can't be shared."*
-     - `~/.ssh`, `~/.aws` and other key folders: *"~/.ssh holds sign-in keys, so it can't be shared."*
-     - `~/Library`: *"~/Library holds your apps' data and settings, so it can't be shared."*
-     - AutoByteus's data: *"~/.autobyteus is AutoByteus's own data, so it can't be shared."*
-     - `/System`: *"/System belongs to the operating system, so it can't be shared."*
-     - a folder already listed: *"This folder is already in the list as Tax 2025."*
-     - (not clickable in the mock) a new top-level folder made after the Computer Engine started: *"Computers can see
-       /data after the Computer Engine's next start, when no computer is running."*
-5. **Each folder.** Name, then its path (`~/…`). **Open** shows it in Finder/Files. **⋯** holds **Copy path** (the row
-   says "Path copied" for 2 seconds) and **Remove from list**, which asks: *"Remove Invoices from the list? The folder and
-   its files stay in ~/AutoByteus Shared/Invoices."* (blue button: nothing is deleted).
-6. **Missing.** A folder that was moved, deleted, or whose disk isn't connected shows grey with an amber **Missing** tag
-   (hover: *"Moved, deleted, or its disk isn't connected."*). No Open; Copy path and Remove still work.
-7. **On another device.** In the app window of a node on another computer, the page names that computer
-   ("Office Mac · 192.168.2.60:29695"). **New shared folder**, Copy path and Remove work (the folder is made on that
-   computer: *"Created on Office Mac. Put files in it on that computer."*). **Open** and **Add a folder you already have**
-   are not shown (they would open this computer's Finder), and one grey line says: *"To open these folders or add one you
-   already have, use AutoByteus on Office Mac."* A web browser shows the same, ending *"…use the AutoByteus app on the
-   node's computer."*
+- **AutoByteus-Shared** is the first row: `~/AutoByteus-Shared · always shared`, its access, **Open**, and ⋯ (Copy path;
+  the menu says "Always shared. Anything you put in it can reach computers."). With nothing in it, one line under it:
+  "Put files here, or make a folder in it with New shared folder."
+- **The folders inside it** are listed under it, indented, read from the disk each time the list is shown. A folder you
+  make in Finder appears when you come back (in the reference: Open → the Finder stand-in's New Folder → close it).
+  Their ⋯ has no Remove: it says "To stop sharing it, move it out of AutoByteus-Shared or delete it." and offers
+  **Open AutoByteus-Shared**.
+- **New shared folder** (blue): type a name → Create → `~/AutoByteus-Shared/<name>` opens in Finder and is listed
+  under AutoByteus-Shared, "Can read". Works at once, also while computers run.
+- **Other folders** ("3 of 10"): **Add a folder you already have** → the system picker → listed with its own name.
+  Refusals in one amber line with the reason (home, credentials, Library, AutoByteus data, system, already listed,
+  already in AutoByteus-Shared, the 11th folder; the 11th is refused before the picker opens). ⋯ has Copy path and
+  Remove from list. A missing folder shows "Missing" and keeps only ⋯.
+- **Access** on every row: "Can read" (default) / "Can read and change", each with its line; "Can read and change" is
+  greyed out with the reason where it is not allowed.
+- **Tell your agent: “Use my folder Drafts.”** under the list (the first folder you made, else AutoByteus-Shared).
 
-## Why this design
+### What triggers the restart prompt, and what doesn't
 
-- **Settings → Shared Folders, plus a link in the Computers tab.** The list belongs to the node, not to one run, and is
-  managed now and then, like the other node settings; a page of its own also lets Windows (792) use the same list later.
-  The Computers tab is where people meet computers, so its link is the way in when they need it. Not chosen: the list
-  inside the Computers tab (that tab is per run and filled with desktop tiles); inside the Computer Engine card under
-  Extensions (hard to find, and the list does not depend on the engine being installed).
-- **One sentence teaches the agent part.** The line under the list always uses the newest folder's real name, so the user
-  sees exactly what to say. No per-row "copy sentence" button (more controls for the same thing).
-- **Create opens Finder at once**, because the next thing the user does is drop files in.
-- **Open is the one visible row action**; Copy path and Remove sit under ⋯ (the product's row-menu habit).
-- **Remove is not red**: it deletes nothing.
+| Action | Computers running | No computer running |
+| --- | --- | --- |
+| New shared folder, a folder made in Finder, access of AutoByteus-Shared or a folder in it | Works at once; after an access change: "Computers already running keep the access they had." | Works at once |
+| Add a folder you already have | Row: "Waiting for the Computer Engine to restart"; bar: "3 computers are running. Restart the Computer Engine to use the change now?" **Restart now** / **Later** | Usable at once, no line |
+| Access of an added folder | Same as above | At once |
+| Remove an added folder | Dialog adds "Computers running now keep it until the Computer Engine restarts."; the bar says "Removed for new computers: Tax 2025…" | Gone at once |
 
-## What is not promised
+- **Later** turns the bar quiet: "The change applies by itself once no computer is running." with Restart now still
+  there. When the last computer stops or closes (you stop yours, agents finish), the waiting lines go away by themselves.
+- **Restart now** asks first, in the flow's words: "This closes 2 agents' computers:" with each agent and conversation,
+  "Pages open in them and their logins are lost; the files in their workspaces stay. Your kept computers stop and keep
+  everything. It takes about 20 seconds." → **Restart**. The card then says "Restarting the Computer Engine (about 20
+  seconds)…"; agents' computers are gone, yours come back Stopped. No "instant" anywhere: the reference plays it in 4 s.
 
-- No "instantly": nothing says how fast a running computer sees new files (not measured yet; REQ-010/ASM-001).
-- Which computer uses which folder is not shown (non-goal).
+## Computers
 
-## Decisions for you
+- **Yours**: name, Running / Stopped, kind and folders ("Plain · Invoices, Drafts"); **Open**, **Start** or **Stop**,
+  ⋯ (Edit, Delete). A missing folder: "Starts without Photos 2019: missing."
+- **Agents' (closed when they're done)**: "Research Assistant's computer", its conversation; **Open**, **Keep**,
+  ⋯ (Close, asked first). Keep asks for a name (the agent's name prefilled) and moves it to Yours.
+- **New computer** (dialog): name, kind (**Plain**, default / **With AutoByteus inside**, each with its line), folders
+  ticked from the Shared folders list with their access (one still waiting for the restart is greyed "After the
+  restart"). The first computer of a kind says "Your first computer downloads its desktop once: about 1.2 GB, about 2
+  minutes." After Create the row shows the download with progress ("0.5 of 1.2 GB · about 2 min left"), then it runs
+  and its screen opens. With 4 running it is made stopped and says why; with 4 kept, New computer is disabled with the
+  reason.
+- **Open**: the computer's screen in a window, the same screen viewer as the Computers tab (Connect, View only /
+  Control, Maximize). A stopped computer starts first.
+- **Edit**: name at once; changed folders show "Its files, logins and browser settings stay. Programs you installed
+  into its system are reset." and, when it runs, **At its next start** (default) / **Restart it now**.
+- **Delete** (red, asked first): "Its logins, browser settings and programs go. Its workspace folder stays on this
+  computer."
+- Empty: one line on what a computer is, and New computer.
 
-- **D-1. Include "Add a folder you already have"** (requirements DEC-005). I recommend yes: it gives "any folder" by
-  clicks to people who never type a path, and the refusals above keep the dangerous places out. Without it, the page
-  keeps only New shared folder, and other folders need the agent and a typed path.
-- **D-2. The phone shows no Shared folders.** On the phone you can't put files in a folder of the node anyway; you still
-  tell the agent "use my folder Invoices" from the phone's chat.
+## The engine card
+
+- Its status line follows the computers: "Running", or "Stopped: starts with the first computer".
+- **Update** asks first: "Update the Computer Engine to 1.1.0? New: Lima 2.3.2 and Docker 29.10.3, with security fixes.
+  Running computers stop; agents' temporary computers close. Your kept computers stay. It takes under a minute." The
+  progress then shows the in-place steps (stopping the machine, replacing Lima, starting, updating Docker): no
+  "Creating the virtual machine".
+- When an update step can't be done by itself: an amber box under the status with numbered steps (illustrative text).
+- **Remove** names the kept computers that go, and says their workspace folders and your shared folders stay.
+- "How it works" now says the flow's part 7 text.
+- Turned off: "Turn the Computer Engine on to use shared folders and computers." In another node's window: "Shared
+  folders and computers are managed in AutoByteus on <node> itself." In a web browser: the Extensions page's existing
+  note (extensions are managed in the desktop app).
+
+## Windows (flow 5.11, built later in autobyteus-792)
+
+- First start, in the AutoByteus window: **Setting up your AutoByteus…**, four steps that tick off: Turn on Windows'
+  built-in Linux, Install the Computer Engine, Download your AutoByteus (2.2 GB with progress and time left), Start
+  your AutoByteus → "Your AutoByteus is ready. Opening it…".
+- When Windows needs it, step 1 says so plainly: "Windows asks for your permission. Choose Yes in the Windows window."
+  (Windows' own prompt is drawn), then "Windows needs to restart once to finish. Save your work in other apps first.
+  AutoByteus opens by itself after the restart and continues." **Restart now** / **Later**; after it: "Welcome back.
+  Setup continues." No permission → the reason and Try again. If Linux is already on, only the progress.
+- In the Computer Engine card: **Your AutoByteus** · With AutoByteus inside · used by this app; **Open**; no Stop, no
+  Delete; ⋯ has the line "This app runs in it: it holds your agents and data. It updates with the app." and **Edit
+  folders** (applies when AutoByteus next starts). The engine shows "Needed on Windows" instead of its switch, and no
+  Remove. New computer works as on the Mac.
+- This overlaps the `windows-first-run-792` round-2 design (its "Set up AutoByteus" card); that ticket will take this
+  shape over when it resumes.
+
+## Decisions I made (visual, not product)
+
+- Two stacked sections in the card rather than tabs: both stay visible, and the restart bar sits next to the folders it
+  is about.
+- One restart bar under the list instead of buttons on every waiting row: several waiting folders still mean one
+  restart. Each waiting row keeps its own clock line.
+- Row actions: the frequent ones visible (Open, Start/Stop, Keep), the rare or destructive ones under ⋯.
+- On a phone (390 px) a row's ⋯ moves to its top-right corner so the access and Open fit on one line.
+
+## Questions for the Solution Designer (not blocking the review)
+
+- Download size of the first "With AutoByteus inside": I show 2.2 GB, about 4 minutes (the engine's own description);
+  the flow gives 1.2 GB only for the desktop.
+- The engine's status text "Stopped: starts when an agent creates a computer" becomes wrong with kept computers; the
+  mock says "Stopped: starts with the first computer" (extension text).
+- The engine's own page at `autobyteus-extensions@ac4ed3d` never reports its height, so AutoByteus leaves "Loading…"
+  over "How it works". The reference copy adds the two-line size report the other extensions' pages have.
+- Does AutoByteus-Shared itself have its own access? The mock gives it one, like any folder.
+
+## Not proven / limits
+
+- Sizes, times and versions are the flow's measured examples or illustrative.
+- Windows paths: the Windows card still shows `~/AutoByteus-Shared`; Windows folder paths belong to 792.
+- The OS windows (picker, Finder, Windows' prompt and restart) are drawn only to walk the journey.

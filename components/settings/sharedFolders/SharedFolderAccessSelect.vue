@@ -5,7 +5,7 @@
     <button
       ref="trigger"
       type="button"
-      class="flex min-w-[11.5rem] items-center justify-between gap-1.5 rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="flex min-w-[11.5rem] max-sm:min-w-0 items-center justify-between gap-1.5 rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       aria-haspopup="listbox"
       :aria-expanded="open ? 'true' : 'false'"
       :aria-label="t('sharedFolders.access.label', { name: folderName })"

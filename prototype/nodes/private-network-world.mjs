@@ -23,6 +23,8 @@
 //     computerEngine: '' (the Computer Engine not installed) · installed (on; its machine stopped) · running · off · failed ·
 //     update (1.0.0 installed, 1.1.0 offered) · other_platform (this computer is a Mac with Intel: no build). A window on a node
 //     in Docker (context electron_external) shows it not available on that node.
+//   shared-folders-808 (design): computerEngine: update_steps (1.1.0 offered; the last Update could not finish by itself) ·
+//     windows (a Windows PC: the engine installed by the app at its first start).
 
 const later = (ms) => Date.now() + ms
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
@@ -198,9 +200,11 @@ export const attachPrivateNetwork = (world, options = {}) => {
 
   // ---------------------------------------------------------------- extensions (each node's extension manager)
   const platformOf = (nodeId) => (nodeId === embedded && seed === 'voice_not_available' ? 'linux-arm64'
-    : nodeId === embedded && engineSeed === 'other_platform' ? 'darwin-x64' : nodeId === embedded ? 'darwin-arm64' : 'linux-x64')
+    : nodeId === embedded && engineSeed === 'other_platform' ? 'darwin-x64'
+      : nodeId === embedded && engineSeed === 'windows' ? 'win32-x64' : nodeId === embedded ? 'darwin-arm64' : 'linux-x64')
   const catalogOf = () => CATALOG.map((entry) => {
-    if (entry.id === COMPUTER_ENGINE && engineSeed === 'update') return { ...entry, version: '1.1.0' }
+    if (entry.id === COMPUTER_ENGINE && (engineSeed === 'update' || engineSeed === 'update_steps')) return { ...entry, version: '1.1.0' }
+    if (entry.id === COMPUTER_ENGINE && engineSeed === 'windows') return { ...entry, platforms: [...entry.platforms, 'win32-x64'] }
     if (entry.id !== VOICE) return entry
     if (seed === 'voice_update') return { ...entry, version: '1.1.0' }
     if (seed === 'voice_update_newer_contract' || seed === 'voice_newer_contract') return { ...entry, version: '2.0.0', contractVersion: 4 }
@@ -240,7 +244,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (runsInContainer(nodeId)) ownVpn = record() // never on a node in Docker (it cannot see the computer's VPN)
     // computers-baseline-refresh-808: the Computer Engine on this computer's node, by the `computerEngine` starting state.
     let engine = record()
-    if (isEmbedded && ['installed', 'running', 'update'].includes(engineSeed)) engine = record({ version: '1.0.0', enabled: true })
+    if (isEmbedded && ['installed', 'running', 'update', 'update_steps', 'windows'].includes(engineSeed)) engine = record({ version: '1.0.0', enabled: true })
     if (isEmbedded && engineSeed === 'off') engine = record({ version: '1.0.0', enabled: false })
     if (isEmbedded && engineSeed === 'failed') engine.failure = 'Could not download Ubuntu 26.04: the download stopped before it finished. Nothing was changed; install again to retry.'
     if (runsInContainer(nodeId)) engine = record() // no virtual machine runs on a node in Docker
@@ -581,6 +585,10 @@ export const attachPrivateNetwork = (world, options = {}) => {
         ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
         : id === OWN_VPN ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
         // computers-baseline-refresh-808: the engine downloads its four pinned files, then sets up its machine (scripted, seconds).
+        // shared-folders-808 (design, REQ-026): an Update replaces the programs in place and keeps the machine and its computers.
+        : id === COMPUTER_ENGINE && kind === 'update' ? [[`Downloading ${entry.name} ${entry.version}`, null, 900],
+          ['Stopping the virtual machine', null, 1800], ['Replacing Lima (2.3.1 → 2.3.2)', null, 700],
+          ['Starting the virtual machine', null, 1600], ['Updating Docker in the virtual machine (29.10.2 → 29.10.3)', null, 1200]]
         : id === COMPUTER_ENGINE ? [[`Downloading ${entry.name} ${entry.version}`, null, 900],
           ...ENGINE_TEXT.pins.flatMap((label, index) => [[`Downloading ${label} (${index + 1} of 4)`, null, 400],
             ...[25, 60, 100].map((p) => [`Downloading ${label} (${index + 1} of 4)`, p, 500])]),

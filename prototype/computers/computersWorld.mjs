@@ -103,7 +103,11 @@ export const computersRestAnswer = (storage, pathname, search, now = Date.now())
  * How the node meets a computer's stream: `{ close: { code, reason } }` (refused), or `{ picture: 'computer' }` (the
  * invented screen). A removed computer is no longer listed afterwards.
  */
+/** shared-folders-808 (design): computers the Computer Engine card's Computers list shows running (their Open screen). */
+export const designScreens = new Set()
+
 export const computerStreamAnswer = (storage, computerId) => {
+  if (designScreens.has(computerId)) return { picture: 'computer' }
   const w = computersWorld(storage)
   const computer = w?.computers.find((candidate) => candidate.computerId === computerId && !candidate.removed)
   if (!computer) return { close: { code: 4404, reason: 'COMPUTER_DESKTOP_UNAVAILABLE' } }

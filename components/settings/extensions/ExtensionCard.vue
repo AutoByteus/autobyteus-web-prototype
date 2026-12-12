@@ -35,7 +35,7 @@
           class="mt-3 rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:hidden"
           :disabled="busy || !canInstall"
           :data-testid="`extension-update-narrow-${item.id}`"
-          @click="store.update(item.id)"
+          @click="onUpdate"
         >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
@@ -80,6 +80,8 @@
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
           <span lang="en">{{ shownMessage }}</span>
         </p>
+        <!-- shared-folders-808 (design): a notice core shows for this extension (the Computer Engine's update steps). -->
+        <slot name="notice" />
       </div>
 
       <!-- the one action of this state -->
@@ -99,9 +101,12 @@
             class="hidden rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:inline-flex"
             :disabled="busy || !canInstall"
             :data-testid="`extension-update-${item.id}`"
-            @click="store.update(item.id)"
+            @click="onUpdate"
           >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
+          <!-- shared-folders-808 (design, flow 5.11): on Windows the app needs the Computer Engine; it cannot be turned off. -->
+          <span v-if="required" class="text-sm text-gray-500" :data-testid="`extension-required-${item.id}`">{{ t('computerEngine.requiredOnWindows') }}</span>
           <button
+            v-else
             type="button"
             role="switch"
             class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
@@ -141,6 +146,7 @@
           @click="store.showLog(item.id)"
         >{{ t('extensions.card.viewLog') }}</button>
         <button
+          v-if="!required"
           type="button"
           class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-60"
           :disabled="busy"
@@ -164,6 +170,7 @@ import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFr
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
@@ -184,6 +191,11 @@ function toggle(): void {
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
 }
+
+/** shared-folders-808 (design): the Computer Engine's Update asks first (flow 5.9); on Windows it is required (flow 5.11). */
+const computers = useManagedComputersStore();
+const onUpdate = () => { if (props.item.id === 'computer-engine') computers.updateAsk = true; else void store.update(props.item.id); };
+const required = computed(() => props.item.id === 'computer-engine' && props.platform.startsWith('win32'));
 
 /** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */
 const SERVER_READY_STATUS = 'Ready.';
