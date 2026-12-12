@@ -1,6 +1,6 @@
 <template>
   <!-- shared-folders-808 (design, DEC-031): a computer With AutoByteus starts with no agents of its own; its Agents view
-       after Switch to it says so, with the way to make one. -->
+       in its own window (Open its AutoByteus, or the Nodes page's Open) says so, with the way to make one. -->
   <div class="mx-auto mt-10 max-w-xl px-6 text-center" data-testid="computer-agents-empty">
     <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600" aria-hidden="true">
       <svg class="h-6 w-6" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.75" y="3.75" width="14.5" height="10" rx="1.5" /><path d="M7 16.5h6M10 13.75v2.75" stroke-linecap="round" /></svg>

@@ -63,8 +63,18 @@ onMounted(async () => {
 
 type View = 'list' | 'detail' | 'create' | 'edit';
 
+/** shared-folders-808 (design, DEC-031): this tab stands in for a computer's own AutoByteus window (opened by Open its
+ *  AutoByteus, or the Nodes page's Open), `?computerWindow=<id>`, kept for the tab's life. */
 const managedComputers = useManagedComputersStore();
-const usingComputer = computed(() => (managedComputers.usingId ? managedComputers.byId(managedComputers.usingId) ?? null : null));
+const COMPUTER_WINDOW_KEY = 'autobyteus.prototype.computerWindow';
+const computerWindowId = (() => {
+  if (typeof window === 'undefined') return null;
+  const asked = new URLSearchParams(window.location.search).get('computerWindow');
+  if (asked) sessionStorage.setItem(COMPUTER_WINDOW_KEY, asked);
+  return sessionStorage.getItem(COMPUTER_WINDOW_KEY);
+})();
+const usingComputer = computed(() => (computerWindowId ? managedComputers.byId(computerWindowId) ?? null : null));
+if (usingComputer.value && typeof document !== 'undefined') document.title = `${usingComputer.value.name} · AutoByteus`;
 const currentView = computed((): View => {
   const view = route.query.view as View;
   const validViews: View[] = ['list', 'detail', 'create', 'edit'];

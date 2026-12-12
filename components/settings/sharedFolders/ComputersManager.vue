@@ -81,7 +81,7 @@
                 :items="computer.own
                   ? [{ id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) }]
                   : [
-                    ...(computer.kind === 'autobyteus' ? [{ id: 'switch', label: t('computers.switchTo'), run: () => switchTo(computer.id) }] : []),
+                    ...(computer.kind === 'autobyteus' ? [{ id: 'open-autobyteus', label: t('computers.openAutobyteus'), run: () => openAutobyteus(computer.id) }] : []),
                     { id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) },
                     { id: 'delete', label: t('computers.delete'), danger: true, run: () => (store.deleteFor = computer.id) },
                   ]"
@@ -109,6 +109,7 @@ import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useActiveContextStore } from '~/stores/activeContextStore'
 import { buildAgentRunChatRoute, resolveSelectionRoute } from '~/services/workspace/workspaceNavigationService'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
+import { useNodeListStore } from '~/stores/nodeListStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore, type ComputerNote } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
@@ -152,9 +153,13 @@ const nameOf = (computer: ManagedComputer) => (computer.kept ? computer.name : t
 const ordered = computed(() => [...store.computers].sort((a, b) =>
   Number(a.state === 'stopped') - Number(b.state === 'stopped') || nameOf(a).localeCompare(nameOf(b))))
 
-/** Switch to it (DEC-031): this window uses that computer's AutoByteus (its agents, conversations, settings); it starts first if stopped. */
-const switchTo = async (id: string) => {
-  if (await store.switchTo(id)) await router.push('/agents')
+/** Open its AutoByteus (DEC-031, flow 5.8): the controlled node's own window, as the Nodes page's Open (openNodeWindow);
+ *  a stopped computer starts first. */
+const nodeList = useNodeListStore()
+const openAutobyteus = async (id: string) => {
+  const nodeId = store.byId(id)?.nodeId
+  if (!nodeId || !(await store.readyForWindow(id))) return
+  await nodeList.openNode(nodeId)
 }
 
 const kindLabel = (kind: ComputerKind) => (kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus'))
