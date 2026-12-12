@@ -48,6 +48,7 @@ import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
 import applicationsPageMessages from './applicationsPage';
 import extensionsDesignMessages from './extensionsDesign';
+import sharedFoldersMessages from './sharedFolders';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import type { TranslationCatalog } from '../../runtime/types';
@@ -103,6 +104,7 @@ const enMessages: TranslationCatalog = {
   ...extensionsMessages,
   ...applicationsPageMessages,
   ...extensionsDesignMessages,
+  ...sharedFoldersMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,
 };

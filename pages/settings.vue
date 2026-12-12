@@ -172,6 +172,17 @@
                 </button>
               </div>
             </li>
+            <!-- shared-folders-808 (design): the folders agents' computers can read. -->
+            <li class="w-full">
+              <button
+                @click="activeSection = 'shared-folders'"
+                data-testid="settings-nav-shared-folders"
+                class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
+                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'shared-folders' }"
+              >
+                <span class="text-left">{{ $t('settings.page.sections.sharedFolders') }}</span>
+              </button>
+            </li>
             <li class="w-full">
               <button
                 @click="activeSection = 'extensions'"
@@ -245,6 +256,7 @@
         <DisplaySettingsManager v-if="activeSection === 'display'" />
         <LanguageSettingsManager v-if="activeSection === 'language'" />
         <ExtensionsManager v-if="activeSection === 'extensions'" />
+        <SharedFoldersManager v-if="activeSection === 'shared-folders'" />
         <AboutSettingsManager v-if="activeSection === 'updates'" />
         <ToolsManagementWorkspace
           v-if="activeSection === 'local-tools'"
@@ -283,6 +295,7 @@ import ModelRoutingManager from '~/components/settings/model-routing/ModelRoutin
 import TokenUsageStatistics from '~/components/settings/TokenUsageStatistics.vue';
 import ServerSettingsManager from '~/components/settings/ServerSettingsManager.vue';
 import ExtensionsManager from '~/components/settings/ExtensionsManager.vue';
+import SharedFoldersManager from '~/components/settings/sharedFolders/SharedFoldersManager.vue';
 import AboutSettingsManager from '~/components/settings/AboutSettingsManager.vue';
 import AgentPackagesManager from '~/components/settings/AgentPackagesManager.vue';
 import DisplaySettingsManager from '~/components/settings/DisplaySettingsManager.vue';
@@ -307,6 +320,7 @@ type SettingsSection =
   | 'display'
   | 'language'
   | 'extensions'
+  | 'shared-folders'
   | 'updates'
   | 'local-tools'
   | 'mcp-servers'
@@ -344,6 +358,7 @@ const validSections = new Set<SettingsSection>([
   'display',
   'language',
   'extensions',
+  'shared-folders',
   'updates',
   'local-tools',
   'mcp-servers',

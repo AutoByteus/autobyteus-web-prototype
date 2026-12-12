@@ -1,0 +1,42 @@
+# Product Ticket: shared-folders-808
+
+## Identity And Scope
+
+- Ticket / request ID: `shared-folders-808` (package `autobyteus-808-share-any-folder`, Project Task autobyteus-808)
+- Title: The Shared folders experience on Mac and Linux: the list, New shared folder, Add a folder you already have, row actions and the missing state, what to tell the agent, the read-only line, the app on another device
+- Status: `In Progress` (waiting for the Computers tab + Computer Engine card baseline, `computers-baseline-refresh-808`; SR-002 received and the access choice built)
+- Mode: Product Experience Design
+- Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), 2026-12-12
+- Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/product-design-brief.md`
+- Related requirements (not yet approved): `requirements-doc.md` (same folder) UC-002…UC-005, REQ-007…REQ-011, AC-007…AC-011; DEC-004/DEC-005 need the founder; evidence `investigation-notes.md`
+- Critical journey: Settings → Shared Folders (or the Computers tab's "Shared folders" link) → New shared folder → type a name → Create → the folder opens in Finder/Files, listed → "Tell your agent: “Use my folder Invoices.”"
+- In scope: Settings → Shared Folders (new section), the link from the Computers tab, the system folder picker step and the Finder/Files moment (drawn as stand-ins only), the remote-window and browser views.
+- Non-goals: production behavior; write access, syncing, a per-computer picker, which computer uses which folder (requirements non-goals); the phone (no list there, see the review notes); Windows (autobyteus-792 reuses the list later); the operating system's own windows (drawn only to walk the journey).
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `AutoByteus/autobyteus-web-prototype`)
+- Design ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/shared-folders-808` / `design/shared-folders-808`
+- Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only), checked at `origin/personal@a8d348cd22`
+- Accepted design base: `55340628` (`origin/personal`, fetched 2026-12-12; local `personal` equal)
+- Baseline check (2026-12-12): Settings (`pages/settings.vue`) matches the source apart from the 732 layout line (no visible effect here). The Computers tab is absent from the design repository (it still has the older `vnc` tab): scoped refresh requested, baseline ticket `computers-baseline-refresh-808`. The Computer Engine card in Settings → Extensions is also absent; this design does not touch it.
+- Runtime isolation: dev server `127.0.0.1:3808` (this ticket's, detached, PID in `/tmp/sf808/dev.pid`, log `/tmp/sf808/dev.log`); state in memory and localStorage seeds `autobyteus.prototype.sharedFolders` ('' | `empty`), context seeds as below; review aids under `/tmp/sf808/` (disposable, not committed)
+- Integration target and result: `personal`, Pending
+- Cleanup: Pending
+- Ticket folder: `tickets/in-progress/shared-folders-808/`
+
+## Delivery
+
+- Review notes: `design-review-notes.md` (this folder)
+- Runnable entry point: `http://127.0.0.1:3808/settings?section=shared-folders` with the desktop-app context (see the review notes)
+- UI/UX specification: after approval
+
+## Outcome And Handoff
+
+- 2026-12-12: baseline refresh sent to `/ui_baseline_bootstrapper` (`computers-baseline-refresh-808`).
+- 2026-12-12, founder feedback (before any review round):
+  - Placement: "I think the extension should allow user to just put a certain folder there right". The list moves into Settings → Extensions → Computer Engine card (AutoByteus's own panel in its settings area). The baseline refresh scope was extended to the Computer Engine card.
+  - Access: "… it's not only read … depends on the user … both okay" and "this is the functionality we want … after I installed it and I started … a user should give the user the capability to put the folder there … can be both the read and write". This is a requirement change (REQ-003, non-goal "write access", AC-004, DEC-001). Classified `Requirement Impact` and sent to the Solution Designer (`solution_designer_203abb71c38646eba7fc166f1d02fb3c`) with these words. The read/write choice waits for the revised requirements.
+- 2026-12-12, revised requirements SR-002 received from the Solution Designer (UC-011, REQ-003, REQ-014, AC-014…AC-016, DEC-012…DEC-015).
+  - Built: per-folder access menu "Can read" (default) / "Can read and change", each with its own line. "Can read and change" is greyed out with "Computers may only read folders where programs or settings live." where REQ-014 refuses it. Outside `~/AutoByteus Shared`, while a computer runs, the row shows the pending line "From the Computer Engine's next start". After a change, a note says running computers keep their access (DEC-013); the Remove dialog adds the same when computers run.
+  - Waiting: the Computer Engine card baseline, to move the panel into it (DEC-015).
