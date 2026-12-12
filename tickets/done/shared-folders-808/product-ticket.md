@@ -21,8 +21,8 @@
 - Accepted design base: `55340628` (`origin/personal`, fetched 2026-12-12; local `personal` equal)
 - Baseline check (2026-12-12): Settings (`pages/settings.vue`) matches the source apart from the 732 layout line (no visible effect here). The Computers tab is absent from the design repository (it still has the older `vnc` tab): scoped refresh requested, baseline ticket `computers-baseline-refresh-808`. The Computer Engine card in Settings → Extensions is also absent; this design does not touch it.
 - Runtime isolation: dev server `127.0.0.1:3808` (this ticket's, detached, PID in `/tmp/sf808/dev.pid`, log `/tmp/sf808/dev.log`), shared to the founder's devices at `https://normys-macbook-pro.tail0347f8.ts.net:8451` (Tailscale Serve, tailnet only; my entry only; before-state `/tmp/sf808/serve-before.json`); starting states in localStorage (see the review notes); review aids under `/tmp/sf808/` (disposable, not committed)
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
+- Integration target and result: `personal`, Completed: `767d689b` pushed as a fast-forward to `origin/personal`, the canonical checkout fast-forwarded to the same revision; the approved reference reached from the default branch through Settings → Extensions → Computer Engine (and `/review-808`). Frozen design reference: `0ef290c6`.
+- Cleanup: dev server on :3808 stopped, Tailscale Serve entry :8451 turned off, review aids in `/tmp/sf808/` deleted, worktree and branch `design/shared-folders-808` removed after this record
 - Ticket folder: `tickets/done/shared-folders-808/`
 
 ## Delivery
