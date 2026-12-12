@@ -21,8 +21,8 @@
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@a8d348cd22` (read only)
 - Baseline check (2026-12-12): the phone Configure in this repository is the approved 781 design; the source shipped it (`MobileApplicationConfigure.vue`, split into `MobileApplicationSettingRow.vue`, `MobileApplicationHost.vue` …) with the same rows, the 96 px label column, the blue "Enter" hint and the pale disabled Save. The source adds choice, multi-choice and on/off settings drawn as native controls with the same input class (the founder's screenshot `evidence/founder-phone-configure-4.jpg` in the request folder shows them). `MobileRuntimeModelRows.vue` and `MobileChoiceSheet.vue` are identical to the source. The whole Configure screen is the changed area, so the source's native choice controls are not reproduced first; the "before" evidence is the founder's screenshot and the source file. No refresh requested; the shell around the screen is unchanged.
 - Runtime isolation: dev server `127.0.0.1:3789` (this ticket's, detached, PID in `/tmp/lrc789-web-dev.pid`, log `/tmp/lrc789-web-dev.log`); capture aid `/tmp/lrc789/` (disposable, not committed); state in localStorage `autobyteus.prototype.phoneApps` (reset: remove it and reload).
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
+- Integration target and result: `personal`, Completed: fast-forward to `ecff7f53` (local `personal` = `origin/personal`)
+- Cleanup: Completed: dev server on 3789 stopped, Tailscale share on 8450 turned off, worktree and branch removed
 - Ticket folder: `tickets/done/lead-radar-chat-phone-789/`
 
 ## Delivery
@@ -37,3 +37,4 @@
 - 2026-12-12: round 2 (Lead Radar chat Stop on the send button). Founder: the Solution Designer's logic and consistency check counts as his approval; sent to the Solution Designer for that check.
 - 2026-12-12: Solution Designer's logic and consistency check **Approved** (counts as the founder's approval, his words in `ui-ux-spec.md`): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/mock-consistency-check.md`.
 - 2026-12-12: final check, VIS-W01..W10 captured, `ui-ux-spec.md` written. Final-check fix: New run's "Auto approve tools" label takes the shared rows' colour (slate-700). Ticket moved to `tickets/done/`.
+- 2026-12-12: integrated into `personal` at `ecff7f53` (the default branch has the same revision the final check ran on); cleanup done; handed to the Solution Designer.
