@@ -1,21 +1,24 @@
 import { computed, readonly, ref, shallowRef } from 'vue';
 import RFB from '@novnc/novnc';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { useNodeAccessStore } from '~/stores/nodeAccessStore';
+import { isCredentialRefusalClose } from '~/utils/nodeCredentialRefusal';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { redactRemoteAccessWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
-  nodeDesktopStreamUrl,
+  desktopStreamUrl,
   viewerStateForClose,
-  type NodeDesktopMode,
-  type NodeDesktopStreamEnd,
-} from '~/utils/nodeDesktopClient';
+  type DesktopMode,
+  type DesktopStreamEnd,
+  type DesktopTarget,
+} from '~/utils/desktopStreamClient';
 
 type ConnectionStatus = 'disconnected' | 'connecting' | 'connected';
 
 /** The keys the phone's keyboard bridge sends besides text. */
-export type NodeDesktopKey = 'Enter' | 'Backspace' | 'Tab';
+export type DesktopKey = 'Enter' | 'Backspace' | 'Tab';
 
-const KEYSYM_BY_KEY: Readonly<Record<NodeDesktopKey, number>> = { Enter: 0xff0d, Backspace: 0xff08, Tab: 0xff09 };
+const KEYSYM_BY_KEY: Readonly<Record<DesktopKey, number>> = { Enter: 0xff0d, Backspace: 0xff08, Tab: 0xff09 };
 /** noVNC gives up waiting for a closing socket after 3 s; a mode switch waits no longer than this. */
 const MODE_SWITCH_CLOSE_WAIT_MS = 3500;
 
@@ -30,20 +33,21 @@ export function keysymForCodepoint(codepoint: number): number | null {
 }
 
 /**
- * One viewer of the bound node's node desktop: the noVNC session and the WebSocket it runs on.
+ * One viewer of a screen on the bound node (its node desktop or one computer's): the noVNC session and the WebSocket
+ * it runs on.
  * The composable creates the socket and listens for its close itself (noVNC's own disconnect event
  * carries no close code), then hands the socket to noVNC as its channel. One socket and one RFB
  * per connection; a mode switch reconnects. The node enforces the mode; noVNC's `viewOnly` only
  * keeps the client from sending input. The agent's desktop is never resized: the picture scales.
  */
-export function useVncSession() {
+export function useVncSession(desktop: DesktopTarget) {
   const connectionStatus = ref<ConnectionStatus>('disconnected');
   /** How the last stream ended when the viewer did not end it; null otherwise. */
-  const streamEnd = ref<NodeDesktopStreamEnd | null>(null);
-  const mode = ref<NodeDesktopMode>('view');
+  const streamEnd = ref<DesktopStreamEnd | null>(null);
+  const mode = ref<DesktopMode>('view');
   const rfb = shallowRef<RFB | null>(null);
   const container = shallowRef<HTMLElement | null>(null);
-  /** The text last copied on the node desktop, as noVNC hands it over when it cannot write the local clipboard itself. */
+  /** The text last copied on the screen, as noVNC hands it over when it cannot write the local clipboard itself. */
   const remoteClipboardText = ref<string | null>(null);
   /** The current stream's socket, so a mode switch can wait for it to close. */
   let socketInUse: WebSocket | null = null;
@@ -76,7 +80,7 @@ export function useVncSession() {
     }
   };
 
-  const connect = (nextMode: NodeDesktopMode = 'view') => {
+  const connect = (nextMode: DesktopMode = 'view') => {
     const target = container.value;
     if (!target || connectionStatus.value !== 'disconnected') return;
 
@@ -85,7 +89,7 @@ export function useVncSession() {
     connectionStatus.value = 'connecting';
 
     const endpoints = useWindowNodeContextStore().getBoundEndpoints();
-    const url = nodeDesktopStreamUrl(endpoints, nextMode, getActiveRemoteAccessCredential());
+    const url = desktopStreamUrl(endpoints, desktop, nextMode, getActiveRemoteAccessCredential());
     console.info('[vncSession] connecting', { url: redactRemoteAccessWebSocketUrl(url), mode: nextMode });
 
     let lastClose: { code: number; reason: string } | null = null;
@@ -123,7 +127,11 @@ export function useVncSession() {
       rfb.value = null;
       remoteClipboardText.value = null;
       connectionStatus.value = 'disconnected';
-      streamEnd.value = viewerStateForClose(lastClose ?? { code: 0, reason: '' });
+      streamEnd.value = viewerStateForClose(lastClose ?? { code: 0, reason: '' },
+        { desktopOwnerWindow: useNodeAccessStore().windowUsesOwnerCredential() });
+      // autobyteus-661 CR-T6-004: this desktop's credential was revoked: the main process checks it and forgets it,
+      // the same rule as a refused HTTP request (a phone has its own; nothing is reported there).
+      if (lastClose && isCredentialRefusalClose(lastClose)) void useNodeAccessStore().reportWindowNodeRefused();
       console.info('[vncSession] stream ended', { code: lastClose?.code ?? null, state: streamEnd.value.state });
     });
   };
@@ -141,7 +149,7 @@ export function useVncSession() {
    * Reopens the stream in the other mode (the node fixes the mode per stream). The new stream opens
    * only once the old socket has closed, so a switch at the node's viewer limit is not refused.
    */
-  const switchMode = (nextMode: NodeDesktopMode) => {
+  const switchMode = (nextMode: DesktopMode) => {
     if (nextMode === mode.value && connectionStatus.value !== 'disconnected') return;
     const closing = socketInUse;
     disconnect();
@@ -177,7 +185,7 @@ export function useVncSession() {
     session.sendKey(keysym, null, false);
   };
 
-  /** Types text on the node desktop in Control (no-op in View only); `\n` is Enter and `\t` is Tab. */
+  /** Types text on the screen in Control (no-op in View only); `\n` is Enter and `\t` is Tab. */
   const typeText = (text: string) => {
     for (const character of text) {
       if (character === '\n') pressKey('Enter');
@@ -189,7 +197,7 @@ export function useVncSession() {
     }
   };
 
-  /** Puts text on the node desktop's clipboard in Control; false when it was not sent (View only, not connected). */
+  /** Puts text on the screen's clipboard in Control; false when it was not sent (View only, not connected). */
   const sendClipboardText = (text: string): boolean => {
     const session = rfb.value;
     if (!session || mode.value !== 'control' || connectionStatus.value !== 'connected') return false;
@@ -197,8 +205,8 @@ export function useVncSession() {
     return true;
   };
 
-  /** Presses one key on the node desktop in Control (no-op in View only). */
-  const pressKey = (key: NodeDesktopKey) => sendKeysym(KEYSYM_BY_KEY[key]);
+  /** Presses one key on the screen in Control (no-op in View only). */
+  const pressKey = (key: DesktopKey) => sendKeysym(KEYSYM_BY_KEY[key]);
 
   /** Re-applies the scale-to-fit strategy after the tile changes size (for example Maximize). */
   const refreshViewport = () => {

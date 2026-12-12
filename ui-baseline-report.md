@@ -1,6 +1,101 @@
 # UI Baseline Report
 
-## Scoped refresh `applications-settings-baseline-refresh-774` (read this first)
+## Scoped refresh `computers-baseline-refresh-808` (read this first)
+
+**The workspace's right-panel Computers tab (its tab-strip entry and the panel in every state) and Settings → Extensions' Computer Engine card (autobyteus-770, every state, with the shared card changes) now reflect `origin/personal@a8d348cd22fc932225b11786ef79da0436d18fee`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, which is also the checkout's `HEAD` and `origin/personal`). The Computer Engine's own copy and page come from the separate repository `/Users/normy/autobyteus_org/autobyteus-extensions` at `ac4ed3ddee3f` (`origin/main`). Every other surface keeps its earlier pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer, for the design ticket `shared-folders-808` (package autobyteus-808-share-any-folder). Extended during the work by the same requester to the Computer Engine card. Ticket: `tickets/in-progress/computers-baseline-refresh-808/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/shared-folders-808`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/computers-baseline-refresh-808` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/computers-baseline-refresh-808`, dedicated to this ticket.
+- Accepted design base: `55340628976cf710a191a78fef531cab5841ef0e` (worktree `HEAD`).
+- Previous pin of these surfaces: the older right-panel tab "VNC Viewer" (`VncViewer.vue` / `VncHostTile.vue`, hosts from the server settings), and the 736 Extensions world without a Computer Engine.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4809`, then open `http://127.0.0.1:4809/workspace` (1440×900): open a run in the left tree (prototype-workspace → Project Task Manager → "Dispatch the approved desktop app Tasks"), then **Computers**. The engine: `http://127.0.0.1:4809/settings?section=extensions` in a desktop window (`autobyteus.prototype.context` = `electron_internal`). `package.json`, `pnpm-lock.yaml` and `nuxt.config.ts` are unchanged. Starting states: `ui-reference-runbook.md`, section "computers-baseline-refresh-808", and `prototype-scenarios.md`.
+
+### What the source changed and what was done
+
+Copied unchanged from `a8d348cd22` (every one byte-identical; audit `evidence/computers-baseline-refresh-808/copied-files-audit.txt`):
+- Computers tab: `components/workspace/tools/{ComputersPanel,DesktopTile}.vue` (new); `composables/{useRunComputers,useComputerFocus,useDesktopConnection}.ts` (new), `useNodeDesktopAvailability.ts`, `useVncSession.ts`; `utils/{desktopStreamClient,computerToolResult}.ts` (new), `utils/nodeCredentialRefusal.ts`, `utils/nodeEndpoints.ts`, `types/node.ts` (the computer stream's endpoint), `types/novnc.d.ts`; the tab itself: `components/layout/{RightSideTabs,RightSidebarStrip}.vue`, `components/workspace/remote/RemoteRunPanelNote.vue`, `utils/layout/workspaceSurfaceOrder.ts`.
+- The phone's VNC Viewer, which shares the session code: `components/mobile/views/MobileNodeDesktop.vue` and `composables/mobile/useDesktopFullScreenDisplay.ts`. Their source change is a rename only (the `DesktopTile.*` keys carry the same text as the old `NodeDesktopTile.*` keys, checked line by line); the phone looks and behaves as before.
+- Computer Engine card: `components/settings/ExtensionsManager.vue`, `components/settings/extensions/ExtensionCard.vue`, `graphql/queries/extensionsQueries.ts` (adds `networkKind`), `types/extensions.ts`, `localization/messages/{en,zh-CN}/extensions.ts`. The engine's page: `prototype/extensions/pages/computer-engine/index.html`, a byte copy of `computer-engine/ui/index.html` at `autobyteus-extensions@ac4ed3d`.
+- Removed (the source has none of them): `components/workspace/tools/{VncViewer,VncHostTile}.vue`, `utils/vncHosts.ts`, `composables/useNodeDesktopConnection.ts`, `utils/nodeDesktopClient.ts`.
+
+Merged, keeping out-of-scope parts at their pin:
+- `composables/useRightSideTabs.ts`: only the tab's label line (`computers: shell.rightTabs.computers`). The source's other changes there (a standalone run's "Messages" tab, autobyteus-565; a tab picked before a run arrives, autobyteus-685) are outside the scope.
+- Catalogs: `workspace.ts` (en, zh-CN) swaps the `NodeDesktopTile.*` / `VncViewer.*` keys for the source's `DesktopTile.*`, `ComputersPanel.*` and `ToolCallIndicator.open_computer` lines; `workspace.generated.ts` drops the old VNC Viewer keys; `shell.ts` replaces `shell.rightTabs.vncViewer` with `shell.rightTabs.computers` ("Computers", "电脑"). Every added line is verbatim in the source; other keys keep their pin.
+
+What changed for the user (the source wins):
+- The right panel's last tab is **Computers** (was "VNC Viewer"). The panel lists the viewed run's computers, then the node desktop: a ready computer as a tile ("Computer cmp_…", Connecting…, Connected · View only / Control, Disconnect, Maximize and Esc, View only ↔ Control; Connect / Reconnect / Retry after a stream ends; "This computer was removed"); a starting computer as a row ("Starting…"); the node desktop tile ("Node desktop"); "Checking this run's computers…"; "This run has no computers."; "Cannot get this run's computers." and "Cannot reach the node." each with Retry. A starting computer shows as a tile when the tab asks again (the tab reopens, the viewed run changes, a create_computer call settles). A run on another node shows the panel note as before.
+- Settings → Extensions lists the **Computer Engine** under the other extensions: Not installed with what Install downloads and the disk it may use (its own description); Installing ("Downloading Computer Engine 1.0.0", "Downloading Lima 2.3.1 (1 of 4)" … with percent, "Creating the virtual machine", "Installing Docker in the virtual machine"), then "Installed and on. Stopped: starts when an agent creates a computer"; On with "Stopped: …" or "Running"; Off (still "Stopped: …", as the node reports it); Failed with Install again; "1.1.0 available" with Update to 1.1.0; not available on this computer (no build for macOS (Intel)); not available on a node in Docker ("This node runs in Docker; Computer Engine works for AutoByteus running directly on a computer."); Show settings (its page: How it works, What it brought to this computer); View log; Remove.
+- Shared card change: the Docker sentence now names the extension, so **Your VPN** on a Docker node also reads "This node runs in Docker; Your VPN works for AutoByteus running directly on a computer." (was the VPN-specific sentence). Checked; no other card renders differently.
+
+### Reconciliation with accepted design changes
+
+- No accepted design change touched the Computers tab or the Computer Engine. The design-era Your VPN (`own-vpn-736`, approved) keeps its pin except the shared Docker sentence above; the world now answers `networkKind` (`routed` for Your VPN), which nothing at this pin displays differently.
+- The world's contract support follows the source's node (contracts 1–3; the engine is 3). The two "needs a newer AutoByteus" Voice Input starting states moved from contract 2 to 4, so they still show the same state (rechecked: "Voice Input 2.0.0 needs a newer AutoByteus"; "2.0.0 needs a newer AutoByteus" badge).
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/computers/computersWorld.mjs` (new) is the bound node beneath the Computers tab: `GET /rest/node-desktop`, `GET /rest/computers?runId=`, and how each screen's stream starts (the picture, or a close: 4404 `COMPUTER_DESKTOP_UNAVAILABLE` for a removed computer, 4429 too many viewers). Both sides answer from it: the baseline through the `window.fetch` wrapper and the local WebSocket in `plugins/00.prototype-state.client.ts`, the source through the disposable harness. Without a starting state the desktop window's node has no node desktop and the run no computers.
+- Screens: `prototype/source-observation/fake-rfb.mjs` gains a second invented picture (`picture: 'computer'`: a light desktop with one window of blocks); the node desktop keeps its picture. noVNC draws it as on a real stream; nothing is streamed, no input reaches anything, no Docker or VM.
+- The Computer Engine is one more extension of `prototype/nodes/private-network-world.mjs`: catalog entry, records by starting state, status words, scripted install and update steps (about 13 s), the availability order of the source's node (newer AutoByteus, then container, then platform), seeded log lines. Starting key `autobyteus.prototype.computerEngine` (baseline `localStorage`; observation node `computerEngine` in the POST body of `/__prototype/scenario`), plumbed through `utils/apolloClient.ts`, `prototype/source-observation/fixtures.mjs` and `mock-node.mjs`.
+
+### Mock data origin
+
+- Invented for this baseline: the computer IDs (`cmp_7f3a91c2d4`, `cmp_b52e08aa61`, `cmp_3d9c07e5f2`), the computer's picture, the engine's log lines, download URLs (`downloads.example.com`), the failure's wording after "Could not download Ubuntu 26.04:", timings, the 1.1.0 update. Nothing was taken from a real node, VM or stream.
+- UI copy kept exact (not data): the engine's name, description and zh-CN translation, platforms, status words, install-step texts and its page, from its own package; the node's "Downloading <name> <version>".
+- No credentials, live services, downloads or production writes. Illustrative values: everything in the first bullet, and the run the tab shows.
+
+### Inventory and results
+
+Comparison conditions:
+- Source: the pin's `git archive` (web app, root workspace files, the five contract packages; the two SDK dists built with tsc), `nuxt dev --port 4810` with `BACKEND_NODE_BASE_URL` at the observation node (`mock-node.mjs`, port 4391, the source's `generated/graphql.ts`), and a disposable harness plugin: the same computers world and fake VNC server (byte copies), the same desktop shell mock, other addresses through the observation node's simulated network, axios over that fetch. The source's left panel shows the observation node's schema error (an older known gap), so its viewed run was seeded in its stores the way the source's own e2e fixture does; the baseline's run was opened from the left tree. Only the right panel is compared.
+- Baseline: `:4809`.
+- Browser: Playwright-core driving system Chrome, headless, a fresh context per side, UTC, reduced motion, the same starting keys on both sides. 1440×900 for the Computers tab, 1440×1100 for Extensions (and 700 wide for E13).
+- Compared after each step: the panel's (or the Extensions list's, including the engine page's frame) UI text, and a pixel difference of the right panel below the tab strip (or of the Extensions area and the engine card).
+- Evidence: `evidence/computers-baseline-refresh-808/<ID>-<step>.png` (baseline; `-source.png` for 24 representative steps), `comparison-results.txt` (every step), `copied-files-audit.txt`.
+
+| IDs | What | Result |
+| --- | --- | --- |
+| C01 | A ready computer's tile (connects in View only), a starting computer's row, the node desktop tile; after 6 s and reopening the tab the starting computer is a tile | identical, 0 px |
+| C02–C03 | The node desktop only; one computer without a node desktop (a Mac node) | identical, 0 px |
+| C04, C05 | Checking…; empty ("This run has no computers.") | identical, 0 px (C05 after the empty-state fix below) |
+| C06–C08 | "Cannot get this run's computers." + Retry (lists the computer), "Cannot reach the node." + Retry (shows the node desktop), both rows | identical, 0 px |
+| C09 | A computer removed as its tile connects: the tab asks again and shows the empty state | same sequence and end state, 0 px; the tile shows for a moment on both sides; the "removed" overlay is replaced by the refreshed list too quickly to capture on either side |
+| C10 | Too many viewers, Retry | identical, 0 px |
+| C11 | Disconnect → Connect → Control → View only → Maximize (full window) → Esc | identical, 0 px (the maximized window full-page too) |
+| C12–C17 | zh-CN: C01's journey, both error rows, checking, empty, removed, too many viewers | identical, 0 px |
+| T01 | The Computers tab-strip entry (label "Computers" / "电脑", last in the strip, selected and unselected) | identical; the baseline's strip also has a "Team" tab because the run opened there has delegated work (data, and the out-of-scope tab logic above), so the strip scrolls differently; the strip is left out of the pixel comparison |
+| E01 | Computer Engine not installed; Install through every step to On | identical, 0 px (3 px of antialiasing on one step) |
+| E02–E05 | On and stopped, with Show settings (the engine's page in its frame) and Hide; Running; Off and turning it on; Failed with View log | identical, 0 px |
+| E06 | Update available → Updating → updated | identical, 0 px |
+| E07, E08 | Not available on this computer (macOS (Intel)); a window on a node in Docker (the engine and Your VPN "Not available on this node") | identical, 0 px |
+| E09 | Remove: dialog, Esc, Remove again, Removing, back to Install | identical, 0 px |
+| E10–E14 | zh-CN: default, installed with its page, Docker node, failed; 700 px wide with an update | identical, 0 px |
+
+Found and fixed during the comparison: without a Computers starting state, the baseline's node-desktop question fell through to the simulated network and showed "Cannot reach the node."; the baseline now answers "no node desktop" there, as the source's node does (C05, C15 rechecked).
+
+Quick load-and-look of what the shared changes touch (baseline): the phone's VNC Viewer (`mobile_node_desktop`: connects, "Connected · View only", the picture), the Voice Input newer-contract states, Settings → Extensions' other cards in every compared step above. No page errors in the scope on either side (the only errors logged came from the driver's own script inside the sandboxed extension frame, on both sides).
+
+### Known gaps
+
+- Outside the scope, the source has moved on, and these keep their pin:
+  - The conversation's `create_computer` card and its **Open computer** button (`ToolCallIndicator.vue`), which opens this tab on that computer. The tab's side of it (`useComputerFocus`) is in place; nothing in the baseline asks for it yet.
+  - The phone's run menu still names the view "VNC Viewer" (`MobileRunMenu.vue`; the source says "Computers"), and its `MobileRunTargetView.vue`.
+  - The right panel's standalone-run "Messages" tab and held tab pick (autobyteus-565/685) in `useRightSideTabs.ts`; the left panel's run section (earlier refreshes' L01–L03).
+  - The shipped Your VPN (autobyteus-736) beyond the shared Docker sentence: the design-era version stays.
+- Pre-existing, not caused by this refresh: the `workspace_agent_*` starting states (for example `workspace_agent_active`) raise "Cannot read properties of undefined (reading 'trim')" in the left tree (`useWorkspaceHistoryTreeState.ts`, untouched) at page load. Vue then drops queued updates, so the right panel can look stale (the Computers tiles stayed at "Connecting…" while connected). Use `populated` and open a run from the tree, as the runbook says. A separate correction can fix those starting states.
+- The design's legacy scripts `prototype/scripts/{capture-correction-parity,validate-chat-interface-entry}.mjs` still name the old `vnc` tab; they are historical evidence and were not run.
+- Not simulated: VNC streams, Docker, the virtual machine, downloads, the node's computer manager. These are fixture answers, a synthetic picture and scripted steps.
+- As design work, no typecheck, lint or tests were run or added. The comparison scripts, the source export and its harness were disposable, kept outside the repository (`/tmp/r808`), and removed afterwards.
+
+## Scoped refresh `applications-settings-baseline-refresh-774`
 
 **Settings → Applications (every state of the section), the Settings navigation as it shows there, and Server Settings → Basics's Applications card now reflect `origin/personal@f527ea0a18787db8846d74e06645336b7b282f02`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the pin was read with `git archive`, the local checkout is older). `origin/personal` is still `f527ea0a18`. Every other surface keeps its earlier pin.
 

@@ -124,6 +124,8 @@ export const networkWorldOf = (state) => {
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
       // own-vpn-736 (design)
       ownVpn: state.ownVpn || '',
+      // computers-baseline-refresh-808
+      computerEngine: state.computerEngine || '',
     })
   }
   return state.world

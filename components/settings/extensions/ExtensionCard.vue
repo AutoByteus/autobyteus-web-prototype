@@ -40,7 +40,7 @@
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
             ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
-            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer')
+            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
             : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
         </p>
         <div v-else-if="progress" class="mt-3 max-w-xl" :data-testid="`extension-progress-${item.id}`" role="status" aria-live="polite">
@@ -175,7 +175,7 @@ const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const ownVpn = useOwnVpnStore();
 /**
- * own-vpn-736 (design): one network provider is on per node, so turning a second one on is a switch: it opens the switch
+ * autobyteus-736 (UI/UX spec own-vpn-736): one network provider is on per node, so turning a second one on is a switch: it opens the switch
  * dialog (what changes) instead of turning it on.
  */
 function toggle(): void {

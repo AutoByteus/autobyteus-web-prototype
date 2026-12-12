@@ -1,0 +1,43 @@
+computers-baseline-refresh-808: files copied from autobyteus-web at a8d348cd22fc932225b11786ef79da0436d18fee, compared byte for byte (cmp) with git show <pin>:autobyteus-web/<file>.
+
+identical  components/workspace/tools/ComputersPanel.vue
+identical  components/workspace/tools/DesktopTile.vue
+identical  composables/useRunComputers.ts
+identical  composables/useComputerFocus.ts
+identical  composables/useDesktopConnection.ts
+identical  composables/useNodeDesktopAvailability.ts
+identical  composables/useVncSession.ts
+identical  utils/desktopStreamClient.ts
+identical  utils/computerToolResult.ts
+identical  utils/nodeCredentialRefusal.ts
+identical  types/node.ts
+identical  utils/nodeEndpoints.ts
+identical  types/novnc.d.ts
+identical  components/layout/RightSideTabs.vue
+identical  components/layout/RightSidebarStrip.vue
+identical  components/workspace/remote/RemoteRunPanelNote.vue
+identical  utils/layout/workspaceSurfaceOrder.ts
+identical  components/mobile/views/MobileNodeDesktop.vue
+identical  composables/mobile/useDesktopFullScreenDisplay.ts
+
+Merged (not byte copies):
+  composables/useRightSideTabs.ts: only the tab's label line (computers: shell.rightTabs.computers); the rest keeps its pin (autobyteus-565/685 Messages tab and held pick are outside the scope).
+  localization/messages/{en,zh-CN}/workspace.ts: NodeDesktopTile.* and VncViewer.* keys replaced by the source's DesktopTile.*, ComputersPanel.* and ToolCallIndicator.open_computer lines (byte copies of those lines); other keys keep their pin.
+  localization/messages/{en,zh-CN}/workspace.generated.ts: the old VncViewer.* keys removed (the source has none).
+  localization/messages/{en,zh-CN}/shell.ts: shell.rightTabs.vncViewer replaced by the source's shell.rightTabs.computers line.
+
+Catalog lines compared with the source:
+  en: 0 line(s) not found verbatim in the source
+  zh-CN: 0 line(s) not found verbatim in the source
+
+Removed (the source has none of them): components/workspace/tools/VncViewer.vue, components/workspace/tools/VncHostTile.vue, utils/vncHosts.ts, composables/useNodeDesktopConnection.ts, utils/nodeDesktopClient.ts
+
+Scope extension (Settings -> Extensions' Computer Engine card, autobyteus-770):
+identical  components/settings/ExtensionsManager.vue
+identical  components/settings/extensions/ExtensionCard.vue
+identical  graphql/queries/extensionsQueries.ts
+identical  types/extensions.ts
+identical  localization/messages/en/extensions.ts
+identical  localization/messages/zh-CN/extensions.ts
+identical  prototype/extensions/pages/computer-engine/index.html (autobyteus-extensions@ac4ed3ddee3f computer-engine/ui/index.html)
+Kept exact in prototype/nodes/private-network-world.mjs: the engine's name, description, zh-CN translation and platforms (computer-engine/extension.json), its status words and install steps (computer-engine/server/index.mjs TEXT, the four pin labels, 'Creating the virtual machine', 'Installing Docker in the virtual machine') and the node's 'Downloading <name> <version>' (autobyteus-server-ts extension-manager.ts).

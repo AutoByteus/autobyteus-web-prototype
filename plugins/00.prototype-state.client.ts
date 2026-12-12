@@ -1,4 +1,5 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
+import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
 import { mobileNodeResponse } from '~/prototype/mobile-runs/mobileNodeRest'
 import { createUploadedContextAttachment, inferContextAttachmentType } from '~/utils/contextFiles/contextAttachmentModel'
@@ -24,7 +25,9 @@ import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?
 import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
 // own-vpn-736 (design): Your VPN's own page.
 import ownVpnPage from '~/prototype/extensions/pages/private-network-own-vpn/index.html?raw'
-const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage }
+// computers-baseline-refresh-808: the Computer Engine's own page (computer-engine/ui/index.html, autobyteus-extensions@ac4ed3d).
+import computerEnginePage from '~/prototype/extensions/pages/computer-engine/index.html?raw'
+const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
@@ -986,12 +989,22 @@ export default defineNuxtPlugin({
     window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
       const resolved = new URL(url, window.location.href)
+      // computers-baseline-refresh-808: the Computers tab's questions to the node (the run's computers, the node desktop)
+      // answer from the synthetic computers world (prototype/computers/computersWorld.mjs), as on the source side.
+      const computersAnswer = computersRestAnswer(localStorage, resolved.pathname, resolved.search)
+      if (computersAnswer) {
+        return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(computersAnswer.json), { status: computersAnswer.status, headers: { 'content-type': 'application/json' } })), computersAnswer.delayMs))
+      }
       // The phone's own credential check and status check answer by the scenario (prototype/mobile-runs/mobileNodeRest.ts).
       if (resolved.origin === window.location.origin) {
         try {
           const phone = mobileNodeResponse(resolved, init)
           if (phone) return Promise.resolve(phone)
         } catch (error) { return Promise.reject(error) }
+      }
+      // computers-baseline-refresh-808: without a Computers starting state, the desktop window's node has no node desktop.
+      if (/\/rest\/node-desktop$/.test(resolved.pathname)) {
+        return Promise.resolve(new Response(JSON.stringify({ available: false }), { status: 200, headers: { 'content-type': 'application/json' } }))
       }
       if (/\/rest\/health$|^\/health$/.test(resolved.pathname)) {
         return Promise.resolve(new Response(JSON.stringify({ status: 'ok', version: 'prototype-1.0.0', fixture: true }), { status: 200, headers: { 'content-type': 'application/json' } }))
@@ -1050,7 +1063,7 @@ export default defineNuxtPlugin({
       constructor(url: string | URL) {
         super(); this.url = String(url)
         // A viewer's channel (noVNC) is handed over while it connects, as a real socket is: it opens a moment later.
-        if (new URL(this.url, window.location.href).pathname === '/ws/node-desktop') this.readyState = PrototypeWebSocket.CONNECTING
+        if (['/ws/node-desktop', '/ws/computer-desktop'].includes(new URL(this.url, window.location.href).pathname)) this.readyState = PrototypeWebSocket.CONNECTING
         queueMicrotask(() => { this.readyState = PrototypeWebSocket.OPEN; const event = new Event('open'); this.onopen?.(event); this.dispatchEvent(event) })
         // run-settings-ui-unification (SR-003): the Org run started by "Run Agent Org" is live. Its
         // stream answers with CONNECTED and the same view the inspection read returns (nothing runs).
@@ -1066,6 +1079,8 @@ export default defineNuxtPlugin({
         }
         // The node desktop's viewer stream (the phone's VNC Viewer): an invented desktop picture, or the node's refusal.
         if (new URL(this.url, window.location.href).pathname === '/ws/node-desktop') this.playNodeDesktop()
+        // computers-baseline-refresh-808: a computer's screen (the Computers tab): its invented picture, or the node's close.
+        if (new URL(this.url, window.location.href).pathname === '/ws/computer-desktop') this.playComputerDesktop()
         const liveFrames = liveStreamFrames(localFixtureState, this.url)
         if (liveFrames) setTimeout(() => { for (const frame of liveFrames) this.emit(frame) }, 20)
         // remote-runs-in-tree: the delegating node streams the copies on another node like its own.
@@ -1090,6 +1105,19 @@ export default defineNuxtPlugin({
           const event = new MessageEvent('message', { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) })
           this.onmessage?.(event); this.dispatchEvent(event)
         }, 0))
+      }
+      private playComputerDesktop(): void {
+        const answer = computerStreamAnswer(localStorage, new URL(this.url, window.location.href).searchParams.get('computerId') ?? '')
+        if (answer.close) {
+          const { code, reason } = answer.close
+          setTimeout(() => { this.readyState = PrototypeWebSocket.CLOSED; const event = new CloseEvent('close', { code, reason }); this.dispatchEvent(event); this.onclose?.(event) }, 30)
+          return
+        }
+        this.rfb = createRfbServer((bytes) => setTimeout(() => {
+          if (this.readyState !== PrototypeWebSocket.OPEN) return
+          const event = new MessageEvent('message', { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) })
+          this.onmessage?.(event); this.dispatchEvent(event)
+        }, 0), answer.picture)
       }
       private launchedTeamRunId: string | null = null
       private remoteScenario: string | null = null

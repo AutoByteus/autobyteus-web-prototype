@@ -3,14 +3,23 @@
  * invented desktop (a blue-grey wallpaper, a window with a title bar, a taskbar), never any input. It is the stand-in for the
  * node's node desktop (the agent's virtual desktop in a Docker node); the UI reference and the disposable observation node
  * both play it, so the viewer shows the same picture on both. `send(bytes)` is the connection's write; feed the client's
- * bytes to the returned function.
+ * bytes to the returned function. `picture: 'computer'` (computers-baseline-refresh-808) draws a computer's screen
+ * instead: a plain light desktop with one browser-like window of invented blocks.
  */
 const W = 1024, H = 640
-const frame = () => {
+const frame = (picture) => {
   const out = new Uint8Array(W * H * 4)
   const put = (x, y, r, g, b) => { const i = (y * W + x) * 4; out[i] = r; out[i + 1] = g; out[i + 2] = b; out[i + 3] = 0 }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 40 + (x >> 5), 70 + (y >> 4), 120 + (x + y >> 6))
   const rect = (x0, y0, w, h, r, g, b) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(x, y, r, g, b) }
+  if (picture === 'computer') {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 226 - (y >> 5), 232 - (y >> 5), 240 - (x >> 6))
+    rect(64, 48, 896, 520, 255, 255, 255); rect(64, 48, 896, 40, 229, 231, 235); rect(160, 56, 640, 24, 249, 250, 251)
+    rect(80, 60, 14, 14, 156, 163, 175); rect(102, 60, 14, 14, 156, 163, 175)
+    rect(96, 120, 420, 28, 31, 41, 55); for (let l = 0; l < 6; l++) rect(96, 176 + l * 30, 560 + ((l * 71) % 200) - 100, 12, 209, 213, 219)
+    rect(96, 380, 260, 150, 191, 219, 254); rect(380, 380, 260, 150, 187, 247, 208); rect(664, 380, 260, 150, 254, 215, 170)
+    return out
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 40 + (x >> 5), 70 + (y >> 4), 120 + (x + y >> 6))
   rect(140, 90, 640, 400, 245, 247, 250); rect(140, 90, 640, 34, 51, 65, 85)
   rect(160, 100, 12, 12, 239, 68, 68); rect(180, 100, 12, 12, 234, 179, 8); rect(200, 100, 12, 12, 34, 197, 94)
   for (let l = 0; l < 9; l++) rect(170, 150 + l * 34, 300 + ((l * 53) % 220), 12, 203, 213, 225)
@@ -20,9 +29,9 @@ const frame = () => {
 const u16 = (n) => [(n >> 8) & 255, n & 255]
 const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]
 
-export const createRfbServer = (send) => {
+export const createRfbServer = (send, picture) => {
   let step = 'version'
-  const pixels = frame()
+  const pixels = frame(picture)
   const sendBytes = (bytes) => send(Uint8Array.from(bytes))
   setTimeout(() => sendBytes([...new TextEncoder().encode('RFB 003.008\n')]), 20)
   return (data) => {
@@ -31,7 +40,7 @@ export const createRfbServer = (send) => {
     if (step === 'security') { step = 'result'; sendBytes(u32(0)); return }
     if (step === 'result') {
       step = 'ready'
-      const name = new TextEncoder().encode('Node desktop')
+      const name = new TextEncoder().encode(picture === 'computer' ? 'Computer' : 'Node desktop')
       sendBytes([...u16(W), ...u16(H), 32, 24, 0, 1, ...u16(255), ...u16(255), ...u16(255), 16, 8, 0, 0, 0, 0, ...u32(name.length), ...name])
       return
     }
