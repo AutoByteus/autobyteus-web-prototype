@@ -124,9 +124,8 @@
           <template v-if="store.agents.length">
             <p>{{ t(store.agents.length === 1 ? 'computers.restartDialog.closes_one' : 'computers.restartDialog.closes_other', { count: store.agents.length }) }}</p>
             <ul class="space-y-1 rounded-lg bg-slate-50 px-3 py-2" data-testid="engine-restart-agents">
-              <li v-for="group in agentGroups" :key="group.key" class="text-slate-800">
-                <span class="font-medium">{{ group.agent }}</span> · <span class="text-slate-600">{{ group.conversation }}</span>
-                <span v-if="group.count > 1" class="text-slate-500"> ({{ group.count }})</span>
+              <li v-for="computer in store.agents" :key="computer.id" class="text-slate-800">
+                <span class="font-medium">{{ computer.agent?.name }}</span> · <span class="text-slate-600">{{ computer.agent?.conversation }}</span>
               </li>
             </ul>
             <p>{{ t('computers.restartDialog.lost') }}</p>
@@ -187,16 +186,6 @@ function submit() {
 
 const deleting = computed(() => store.byId(store.deleteFor))
 const closing = computed(() => store.byId(store.closeFor))
-const agentGroups = computed(() => {
-  const groups = new Map<string, { key: string; agent: string; conversation: string; count: number }>()
-  for (const computer of store.agents) {
-    const key = computer.agent?.runId ?? computer.id
-    const group = groups.get(key) ?? { key, agent: computer.agent?.name ?? '', conversation: computer.agent?.conversation ?? '', count: 0 }
-    group.count += 1
-    groups.set(key, group)
-  }
-  return [...groups.values()]
-})
 const keptRunning = computed(() => store.kept.some((computer) => !computer.own && computer.state === 'running'))
 
 const ConfirmDialog = defineComponent({

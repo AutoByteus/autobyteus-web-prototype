@@ -47,10 +47,12 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 
 ## Computers
 
-- **Yours**: name, Running / Stopped, kind and folders ("Plain · Invoices, Drafts"); **Open**, **Start** or **Stop**,
-  ⋯ (Edit, Delete). A missing folder: "Starts without Photos 2019: missing."
-- **Agents' (closed when they're done)**: "Research Assistant's computer", its conversation; **Open** and **Close**
-  (asked first) only (DEC-026). A computer that stays is made with New computer.
+- **One list** (flow 5.1): no group headings; running first, then stopped, each by name. The line under the title says
+  "Linux desktops your agents work in. Temporary ones close when their agent is done."
+- **A kept computer**: name, Running / Stopped, kind and folders ("Plain · Invoices, Drafts"); **Open**, **Start** or
+  **Stop**, ⋯ (Edit, Delete). A missing folder: "Starts without Photos 2019: missing."
+- **An agent's temporary computer**: "Research Assistant's computer" with a small **Temporary** tag, its conversation;
+  **Open** and **Close** (asked first) only (DEC-026). A computer that stays is made with New computer.
 - **New computer** (dialog): name, kind (**Plain**, default / **With AutoByteus inside**, each with its line), folders
   ticked from the list (AutoByteus-Shared whole, and the added folders) with their access (one still waiting for the restart is greyed "After the
   restart"). The first computer of a kind says "Your first computer downloads its desktop once: about 1.2 GB, about 2
@@ -59,11 +61,13 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   reason.
 - **Open** (DEC-027) goes to the conversation view's right-side **Computers** tab with that computer selected, no
   window over the page: an agent's computer in its conversation; a kept one (and Windows' Your AutoByteus) in New chat,
-  where the tab shows Yours. A stopped computer starts first. On a phone the tab opens as the drawer.
-- **The Computers tab** has two groups when you have kept computers: **This conversation** (its agents' computers, as
-  today) and **Yours** (each running one with its screen and its name; a stopped one as a quiet "Stopped" row). With no
-  conversation open it shows Yours only. Managing (New computer, Start/Stop, Edit, Delete, Close) stays on the card;
-  the tab's bottom link goes back to it.
+  where the tab shows your kept computers. A stopped computer starts first. On a phone the tab opens as the drawer.
+- **The Computers tab** (flow 5.3) is one list, no headings: this conversation's agents' computers (named after their
+  agent, tagged Temporary) and your kept ones (by their name), running first, then stopped, each by name. With no
+  conversation open it shows your kept computers. A stopped computer is a card the size of a running one: its header
+  (name, grey dot, no Disconnect, fullscreen or View only) over a black "off" screen with "Stopped" and **Start**.
+  Start turns it on in place: "Starting…" (with its download when it has one), then its screen where the black was.
+  Managing (New computer, Stop, Edit, Delete, Close) stays on the card; the tab's bottom link goes back to it.
 - **Edit**: name at once; changed folders show "Its files, logins and browser settings stay. Programs you installed
   into its system are reset." and, when it runs, **At its next start** (default) / **Restart it now**.
 - **Delete** (red, asked first): "Its logins, browser settings and programs go. Its workspace folder stays on this
@@ -110,7 +114,11 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - On a phone (390 px) a row's ⋯ moves to its top-right corner so the access and Open fit on one line.
 - The Computers tab's bottom link stays, renamed "Manage computers and shared folders": the tab only shows screens, so
   it is the way back to managing (DEC-027 left it to me).
-- A stopped kept computer is a row in Yours without a Start button: starting is managing, and stays on the card.
+- The tab keeps each computer where it first showed while you look at it, so Start turns it on in place; the order
+  (running first) applies the next time the tab opens.
+- On a phone a stopped card keeps the header height of a running one (whose controls wrap to a second line), so the
+  cards stay even.
+- The Temporary tag sits on the status line in the tab (the header there is narrow) and beside the name on the card.
 
 ## Answered by the Solution Designer (2026-12-12, flow parts 2.4, 5.2, 7)
 
@@ -124,8 +132,8 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - The founder's changes: one access per entry (DEC-024, SR-009); the folders inside AutoByteus-Shared are not listed
   (DEC-025, SR-010); agents' computers have Open and Close only, no Keep (DEC-026, SR-011); Open goes to the
   Computers tab, which shows This conversation and Yours (DEC-027, SR-012); one Add folder button whose picker makes
-  new folders, no New shared folder (DEC-028, SR-013); short access labels "Read" / "Read, write" everywhere (DEC-029, SR-014).
-  All built.
+  new folders, no New shared folder (DEC-028, SR-013); short access labels "Read" / "Read, write" everywhere (DEC-029, SR-014); the stopped computer as a full-size
+  off screen with Start, and one list without headings in both places (flow 5.1, 5.3). All built.
 
 ## Not proven / limits
 

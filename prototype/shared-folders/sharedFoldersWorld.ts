@@ -172,7 +172,7 @@ export type ManagedComputer = {
 /** The agents' computers match the conversation's Computers tab (prototype/computers/computersWorld.mjs IDs). */
 const AGENT_COMPUTERS: ManagedComputer[] = [
   { id: 'cmp_7f3a91c2d4', name: '', kind: 'plain', kept: false, state: 'running', folders: ['Invoices'], agent: { name: 'Research Assistant', conversation: 'Compare current navigation states', runId: 'run-research-001' } },
-  { id: 'cmp_b52e08aa61', name: '', kind: 'plain', kept: false, state: 'running', folders: [], agent: { name: 'Research Assistant', conversation: 'Compare current navigation states', runId: 'run-research-001' } },
+  { id: 'cmp_b52e08aa61', name: '', kind: 'plain', kept: false, state: 'running', folders: [], agent: { name: 'Documentation Writer', conversation: 'Compare current navigation states', runId: 'run-research-001' } },
 ]
 
 export function seededComputers(seed: string): ManagedComputer[] {

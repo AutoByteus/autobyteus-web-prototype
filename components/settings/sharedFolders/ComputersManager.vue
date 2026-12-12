@@ -28,74 +28,62 @@
     </p>
 
     <ul v-if="store.computers.length" class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="computers-list">
-      <li v-if="store.kept.length && store.agents.length" class="bg-slate-50/70 px-4 pb-1.5 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('computers.yours') }}</li>
+      <!-- One list (flow 5.1): running first, then stopped, each by name. An agent's temporary computer is told apart by
+           its name and the Temporary tag, and has Open and Close only (DEC-026). -->
       <li
-        v-for="computer in store.kept"
+        v-for="computer in ordered"
         :key="computer.id"
         class="computer-row flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap"
         :class="{ 'is-recent': computer.id === store.recentId }"
         :data-testid="`computer-row-${computer.id}`"
       >
-        <ComputerIcon :kind="computer.kind" />
+        <ComputerIcon :kind="computer.kind" :muted="!computer.kept" />
         <div class="min-w-0 flex-1 basis-48">
           <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="truncate text-sm font-semibold text-slate-900">{{ computer.name }}</span>
+            <span class="text-sm font-semibold text-slate-900 sm:truncate">{{ nameOf(computer) }}</span>
+            <span v-if="!computer.kept" class="rounded border border-slate-200 px-1.5 py-px text-[0.6875rem] font-medium text-slate-500" :data-testid="`computer-temporary-${computer.id}`">{{ t('computers.temporary') }}</span>
             <StateLabel :state="computer.state" :testid="`computer-state-${computer.id}`" />
           </div>
-          <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]">{{ kindLabel(computer.kind) }} · {{ computer.own ? t('computers.ownLine') : foldersLine(computer.folders) }}</p>
-          <p v-if="computer.own && computer.folders.length" class="mt-0.5 text-xs text-slate-500">{{ foldersLine(computer.folders) }}</p>
-          <p v-if="missingOf(computer).length && computer.state === 'stopped'" class="mt-1 text-xs text-amber-800" :data-testid="`computer-missing-${computer.id}`">
-            {{ t('computers.startsWithout', { names: missingOf(computer).join(', ') }) }}
-          </p>
-          <p v-if="computer.pendingFolders" class="mt-1 flex items-center gap-1 text-xs text-blue-800" :data-testid="`computer-pending-${computer.id}`">
-            <svg class="h-3.5 w-3.5 flex-shrink-0 text-blue-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6.5V10l2.5 1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            {{ computer.own ? t('computers.pendingOwn') : t('computers.pending') }}
-          </p>
-          <p v-if="computer.newRelease && computer.state === 'stopped' && store.download?.id !== computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-release-${computer.id}`">
-            {{ t('computers.newRelease', { version: computer.newRelease }) }}
-          </p>
-          <DownloadLine v-if="store.download?.id === computer.id" />
-          <p v-if="store.note?.id === computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-note-${computer.id}`">{{ noteText(store.note.kind) }}</p>
-        </div>
-        <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-12">
-          <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" :disabled="busy(computer)" @click="store.open(computer.id)" />
-          <template v-if="!computer.own">
-            <RowButton v-if="computer.state === 'running'" :label="t('computers.stop')" :testid="`computer-stop-${computer.id}`" @click="store.stopComputer(computer.id)" />
-            <RowButton v-else :label="t('computers.start')" :testid="`computer-start-${computer.id}`" :disabled="busy(computer)" @click="store.startComputer(computer.id)" />
+          <template v-if="computer.kept">
+            <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]">{{ kindLabel(computer.kind) }} · {{ computer.own ? t('computers.ownLine') : foldersLine(computer.folders) }}</p>
+            <p v-if="computer.own && computer.folders.length" class="mt-0.5 text-xs text-slate-500">{{ foldersLine(computer.folders) }}</p>
+            <p v-if="missingOf(computer).length && computer.state === 'stopped'" class="mt-1 text-xs text-amber-800" :data-testid="`computer-missing-${computer.id}`">
+              {{ t('computers.startsWithout', { names: missingOf(computer).join(', ') }) }}
+            </p>
+            <p v-if="computer.pendingFolders" class="mt-1 flex items-center gap-1 text-xs text-blue-800" :data-testid="`computer-pending-${computer.id}`">
+              <svg class="h-3.5 w-3.5 flex-shrink-0 text-blue-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6.5V10l2.5 1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              {{ computer.own ? t('computers.pendingOwn') : t('computers.pending') }}
+            </p>
+            <p v-if="computer.newRelease && computer.state === 'stopped' && store.download?.id !== computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-release-${computer.id}`">
+              {{ t('computers.newRelease', { version: computer.newRelease }) }}
+            </p>
+            <DownloadLine v-if="store.download?.id === computer.id" />
+            <p v-if="store.note?.id === computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-note-${computer.id}`">{{ noteText(store.note.kind) }}</p>
           </template>
-          <div class="max-sm:ml-auto">
-            <RowMenu
-              :label="t('computers.more', { name: computer.name })"
-              :testid="`computer-${computer.id}`"
-              :note="computer.own ? t('computers.ownMenuNote') : undefined"
-              :items="computer.own
-                ? [{ id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) }]
-                : [{ id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) }, { id: 'delete', label: t('computers.delete'), danger: true, run: () => (store.deleteFor = computer.id) }]"
-            />
-          </div>
-        </div>
-      </li>
-
-      <li v-if="store.agents.length" class="bg-slate-50/70 px-4 pb-1.5 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('computers.agents') }}</li>
-      <li
-        v-for="computer in store.agents"
-        :key="computer.id"
-        class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap"
-        :data-testid="`computer-row-${computer.id}`"
-      >
-        <ComputerIcon :kind="computer.kind" muted />
-        <div class="min-w-0 flex-1 basis-48">
-          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="text-sm font-semibold text-slate-900 sm:truncate">{{ t('computers.agentComputer', { agent: computer.agent?.name ?? '' }) }}</span>
-            <StateLabel :state="computer.state" :testid="`computer-state-${computer.id}`" />
-          </div>
-          <p class="mt-0.5 truncate text-xs text-slate-500" :title="computer.agent?.conversation">{{ computer.agent?.conversation }}</p>
+          <p v-else class="mt-0.5 truncate text-xs text-slate-500" :title="computer.agent?.conversation">{{ computer.agent?.conversation }}</p>
         </div>
         <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-12">
-          <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" @click="store.open(computer.id)" />
-          <!-- DEC-026: Open and Close only; a computer that stays is made with New computer. -->
-          <RowButton :label="t('computers.close')" :testid="`computer-close-${computer.id}`" @click="store.closeFor = computer.id" />
-          <span class="w-8 flex-shrink-0 max-sm:hidden" aria-hidden="true" />
+          <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" :disabled="computer.kept && busy(computer)" @click="store.open(computer.id)" />
+          <template v-if="!computer.kept">
+            <RowButton :label="t('computers.close')" :testid="`computer-close-${computer.id}`" @click="store.closeFor = computer.id" />
+            <span class="w-8 flex-shrink-0 max-sm:hidden" aria-hidden="true" />
+          </template>
+          <template v-else>
+            <template v-if="!computer.own">
+              <RowButton v-if="computer.state === 'running'" :label="t('computers.stop')" :testid="`computer-stop-${computer.id}`" @click="store.stopComputer(computer.id)" />
+              <RowButton v-else :label="t('computers.start')" :testid="`computer-start-${computer.id}`" :disabled="busy(computer)" @click="store.startComputer(computer.id)" />
+            </template>
+            <div class="max-sm:ml-auto">
+              <RowMenu
+                :label="t('computers.more', { name: computer.name })"
+                :testid="`computer-${computer.id}`"
+                :note="computer.own ? t('computers.ownMenuNote') : undefined"
+                :items="computer.own
+                  ? [{ id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) }]
+                  : [{ id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) }, { id: 'delete', label: t('computers.delete'), danger: true, run: () => (store.deleteFor = computer.id) }]"
+              />
+            </div>
+          </template>
         </div>
       </li>
     </ul>
@@ -110,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, nextTick, watch, type PropType } from 'vue'
+import { computed, defineComponent, h, nextTick, watch, type PropType } from 'vue'
 import { useRouter } from 'vue-router'
 import { useComputerFocus } from '~/composables/useComputerFocus'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
@@ -147,6 +135,11 @@ watch(() => store.goTo?.serial, async () => {
   await nextTick()
   await openComputer(target.id, (tab) => rightTabs.selectTabExplicitly(tab))
 })
+
+const nameOf = (computer: ManagedComputer) => (computer.kept ? computer.name : t('computers.agentComputer', { agent: computer.agent?.name ?? '' }))
+/** Running first (starting and stopping with them), then stopped; each by name. */
+const ordered = computed(() => [...store.computers].sort((a, b) =>
+  Number(a.state === 'stopped') - Number(b.state === 'stopped') || nameOf(a).localeCompare(nameOf(b))))
 
 const kindLabel = (kind: ComputerKind) => (kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus'))
 const foldersLine = (names: string[]) => (names.length ? names.join(', ') : t('computers.noFolders'))

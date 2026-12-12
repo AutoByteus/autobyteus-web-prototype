@@ -2,59 +2,23 @@
   <div class="computers-panel h-full flex flex-col bg-white">
     <div class="flex-1 overflow-auto">
       <div v-if="hasContent" class="flex flex-col gap-3 p-2">
-        <!-- shared-folders-808 (design, DEC-027): with kept computers, the tab has two groups. -->
-        <h3 v-if="grouped && runId" class="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500" data-testid="computers-group-conversation">
-          {{ $t('computers.tab.conversation') }}
-        </h3>
-        <p v-if="grouped && runId && computersStatus !== 'loading' && computers.length === 0" class="px-1 text-sm text-gray-500">
-          {{ $t('computers.tab.none') }}
-        </p>
-        <template v-for="computer in computers" :key="computer.computerId">
+        <!-- shared-folders-808 (design, flow 5.3): one list of this conversation's computers and the user's kept ones,
+             running first, then stopped, each by name; an agent's computer is named after its agent and tagged Temporary. -->
+        <template v-for="item in items" :key="item.id">
           <DesktopTile
-            v-if="computer.state === 'ready'"
-            :ref="(tile) => setTile(computer.computerId, tile)"
-            :target="{ kind: 'computer', computerId: computer.computerId }"
-            @stream-ended="handleComputerStreamEnded"
+            v-if="item.state === 'running'"
+            :ref="(tile) => setTile(item.id, tile)"
+            :target="{ kind: 'computer', computerId: item.id }"
+            :label="item.name ?? undefined"
+            :tag="item.temporary ? $t('computers.temporary') : undefined"
+            @stream-ended="item.temporary ? handleComputerStreamEnded($event) : undefined"
           />
-          <div
+          <StoppedComputerTile
             v-else
-            class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2"
-            data-testid="computer-starting"
-          >
-            <div class="h-3 w-3 flex-shrink-0 rounded-full bg-yellow-500"></div>
-            <div class="min-w-0">
-              <div class="truncate text-sm font-medium">
-                {{ $t('workspace.components.workspace.tools.DesktopTile.computer_title', { computerId: computer.computerId }) }}
-              </div>
-              <div class="truncate text-[0.6875rem] text-gray-500">
-                {{ $t('workspace.components.workspace.tools.ComputersPanel.starting') }}
-              </div>
-            </div>
-          </div>
-        </template>
-        <template v-if="grouped">
-          <h3 class="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500" data-testid="computers-group-yours">
-            {{ $t('computers.tab.yours') }}
-          </h3>
-          <template v-for="computer in yours" :key="computer.id">
-            <DesktopTile
-              v-if="computer.state === 'running'"
-              :ref="(tile) => setTile(computer.id, tile)"
-              :target="{ kind: 'computer', computerId: computer.id }"
-              :label="computer.name"
-            />
-            <div
-              v-else
-              class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
-              :data-testid="`computers-yours-${computer.id}`"
-            >
-              <div class="h-3 w-3 flex-shrink-0 rounded-full" :class="computer.state === 'stopped' ? 'bg-gray-300' : 'bg-yellow-500'"></div>
-              <div class="min-w-0">
-                <div class="truncate text-sm font-medium text-gray-800">{{ computer.name }}</div>
-                <div class="truncate text-[0.6875rem] text-gray-500">{{ $t(`computers.state.${computer.state}`) }}</div>
-              </div>
-            </div>
-          </template>
+            :computer="item.computer"
+            :tag="item.temporary ? $t('computers.temporary') : undefined"
+            :data-testid="`computers-tile-${item.id}`"
+          />
         </template>
         <div
           v-if="computersStatus === 'error'"
@@ -116,11 +80,14 @@
 <script setup lang="ts">
 import { computed, nextTick, watch } from 'vue';
 import DesktopTile from '~/components/workspace/tools/DesktopTile.vue';
+import StoppedComputerTile from '~/components/workspace/tools/StoppedComputerTile.vue';
 import { useComputerFocus, type ComputerFocusRequest } from '~/composables/useComputerFocus';
 import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailability';
 import { useRunComputers } from '~/composables/useRunComputers';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import { useLocalization } from '~/composables/useLocalization';
+import type { ComputerState, ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld';
 import { NODE_DESKTOP_TARGET, type DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 /**
@@ -137,10 +104,26 @@ const { focusRequest, settleFocusRequest } = useComputerFocus();
 /** shared-folders-808 (design): Shared folders are managed in the desktop app (Settings → Extensions). */
 const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI);
 
-/** shared-folders-808 (design, DEC-027): "Yours", the kept computers, below "This conversation"; alone with no conversation open. */
+/** shared-folders-808 (design, flow 5.3): the kept computers join this conversation's computers in one list. */
 const managedComputers = useManagedComputersStore();
+const { t } = useLocalization();
 const yours = computed(() => (isDesktopApp ? managedComputers.kept : []));
-const grouped = computed(() => yours.value.length > 0);
+const firstRank = new Map<string, number>();
+type Item = { id: string; name: string | null; state: ComputerState; temporary: boolean; computer: ManagedComputer };
+const items = computed<Item[]>(() => {
+  const run = computers.value.map((listed): Item => {
+    const agent = managedComputers.byId(listed.computerId)?.agent?.name;
+    const name = agent ? t('computers.agentComputer', { agent }) : null;
+    const state: ComputerState = listed.state === 'ready' ? 'running' : 'starting';
+    const shown = name ?? t('workspace.components.workspace.tools.DesktopTile.computer_title', { computerId: listed.computerId });
+    return { id: listed.computerId, name, state, temporary: true, computer: { id: listed.computerId, name: shown, kind: 'plain', kept: false, state, folders: [] } };
+  });
+  const kept = yours.value.map((computer): Item => ({ id: computer.id, name: computer.name, state: computer.state, temporary: false, computer }));
+  // Each computer keeps the place it had when it first showed, so Start turns it on in place.
+  for (const item of [...run, ...kept]) if (!firstRank.has(item.id)) firstRank.set(item.id, Number(item.state === 'stopped'));
+  return [...run, ...kept].sort((a, b) => firstRank.get(a.id)! - firstRank.get(b.id)!
+    || (a.name ?? a.id).localeCompare(b.name ?? b.id));
+});
 
 const tiles = new Map<string, TileHandle>();
 const setTile = (computerId: string, tile: unknown) => {
@@ -148,7 +131,7 @@ const setTile = (computerId: string, tile: unknown) => {
   else tiles.delete(computerId);
 };
 
-const hasContent = computed(() => computers.value.length > 0 || grouped.value || computersStatus.value === 'error'
+const hasContent = computed(() => items.value.length > 0 || computersStatus.value === 'error'
   || availability.value === 'available' || availability.value === 'error');
 const isChecking = computed(() => computersStatus.value === 'loading' || availability.value === 'loading');
 
