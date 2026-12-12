@@ -1,5 +1,7 @@
 <template>
   <div class="isolate flex h-screen h-[100dvh] flex-col">
+    <!-- shared-folders-808 (design, DEC-031): whose AutoByteus this window uses after Switch to it -->
+    <UsingComputerBar />
     <div class="relative flex flex-1 flex-row overflow-hidden">
       <div
         v-if="showLeftDrawerBackdrop"
@@ -51,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import UsingComputerBar from '~/components/settings/sharedFolders/UsingComputerBar.vue';
 import AppLeftPanel from '@/components/AppLeftPanel.vue'
 import LeftSidebarStrip from '~/components/layout/LeftSidebarStrip.vue'
 import ApplicationFullModeHost from '~/components/applications/fullMode/ApplicationFullModeHost.vue'

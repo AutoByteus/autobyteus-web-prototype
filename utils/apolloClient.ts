@@ -49,6 +49,8 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   ownVpn: 'autobyteus.prototype.ownVpn',
   // computers-baseline-refresh-808: the Computer Engine on this computer's node.
   computerEngine: 'autobyteus.prototype.computerEngine',
+  // shared-folders-808 (design): a computer made With AutoByteus ("Books"), paired and controlled (DEC-031).
+  computerNodes: 'autobyteus.prototype.computerNodes',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the

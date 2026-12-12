@@ -55,11 +55,15 @@ export function installHostScenario(options = {}) {
       entry('remote-8003', '8003', 'http://localhost:8003', 'srv_Q3xKa8Zt'),
     ] : []),
   ]
-  let registry = nodesScenario ? { version: 3, nodes: nodesRegistry } : {
+  // shared-folders-808 (design, DEC-031): Books, a computer made With AutoByteus, is controlled by this app from its creation.
+  const computerNodes = localStorage.getItem('autobyteus.prototype.computerNodes') === 'books'
+    ? [entry('computer-books', 'Books', 'http://localhost:8011', 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn', { createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' })] : []
+  let registry = nodesScenario ? { version: 3, nodes: [...nodesRegistry, ...computerNodes] } : {
     version: 3,
     nodes: [
       { id: 'embedded-local', name: 'Embedded Node', baseUrl, nodeType: 'embedded', createdAt: '2026-08-22T04:00:00.000Z', updatedAt: '2026-08-22T04:00:00.000Z' },
       { id: 'remote-prototype', name: 'Prototype Remote Node', baseUrl, nodeType: 'remote', createdAt: '2026-08-22T04:00:00.000Z', updatedAt: '2026-08-22T04:00:00.000Z' },
+      ...computerNodes,
     ],
   }
   let extensions = [{

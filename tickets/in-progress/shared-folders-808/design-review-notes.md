@@ -69,6 +69,14 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   (name, grey dot, no Disconnect, fullscreen or View only) over a black "off" screen with "Stopped" and **Start**.
   Start turns it on in place: "Starting…" (with its download when it has one), then its screen where the black was.
   Managing (New computer, Stop, Edit, Delete, Close) stays on the card; the tab's bottom link goes back to it.
+- **Switch to it** (DEC-031, in ⋯ of a computer you made With AutoByteus; Books in the mock): it is paired with this node
+  and controlled by this app from its creation, no code to type. Switch to it starts it if stopped, then this window uses
+  its AutoByteus: a quiet bar at the top says "You’re using Books’s AutoByteus: its agents, conversations and settings."
+  with **Switch back**, and its Agents view says "Books has no agents yet · It is a separate AutoByteus with its own
+  agents. Make its first one here." with **New agent**. Stopping or deleting it switches back. Windows' Your AutoByteus
+  has no Switch (the app already uses it); an agent's temporary computer is paired only, no Switch.
+- **Nodes** (DEC-031): Books is under Controlled nodes, Paired, with the "computer" label (zh 电脑), as the app labels
+  computers today.
 - **Edit**: name at once; changed folders show "Its files, logins and browser settings stay. Programs you installed
   into its system are reset." and, when it runs, **At its next start** (default) / **Restart it now**.
 - **Delete** (red, asked first): "Its logins, browser settings and programs go. Its workspace folder stays on this
@@ -149,3 +157,6 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - Windows paths: the Windows card still shows `~/AutoByteus-Shared`; Windows folder paths belong to 792.
 - The OS windows (picker and its New Folder, Finder, Windows' prompt and restart) are drawn only to walk the journey.
 - The Computers tab's run computers come from the reference's computers world (any conversation shows the same two).
+- Switch to it: only the bar and the Agents view change in the mock; the rest of the window (workspaces, conversations)
+  still shows this node's fixtures. A computer made With AutoByteus during the walk-through gets Switch to it but is not
+  added to the Nodes page; Books there stays reachable even while stopped.

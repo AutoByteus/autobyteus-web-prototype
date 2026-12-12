@@ -126,6 +126,8 @@ export const networkWorldOf = (state) => {
       ownVpn: state.ownVpn || '',
       // computers-baseline-refresh-808
       computerEngine: state.computerEngine || '',
+      // shared-folders-808 (design)
+      computerNodes: state.computerNodes || '',
     })
   }
   return state.world

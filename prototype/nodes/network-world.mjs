@@ -24,6 +24,8 @@ export const NODE_IDS = {
   LAB: id('l4bN0d3PreP4ir3dQ1'), OFFICE: id('0ff1c3MacRem0teW7'),
   // extensions-ui-516 (design): a node this desktop owns, on the LAN and on the private network, not yet paired with this node.
   LINUX: 'srv_l1nuxB0xPrivPn7Wq8Mv5Tn2Bc7Hy4Lp9Gs6',
+  // shared-folders-808 (design, DEC-031): "Books", a computer the user made With AutoByteus: paired and controlled.
+  BOOKS: 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn',
 }
 const N = NODE_IDS
 const LAN_THIS = 'http://192.168.2.10:29695'
@@ -292,6 +294,14 @@ export const createNetworkWorld = (scenario, options = {}) => {
   const boundNodeId = options.boundNodeId || N.E
   const phone = phoneStateOf(options.phone)
   const extraListeners = { ...phoneListeners(phone), ...(options.extraListeners || {}) }
+  // shared-folders-808 (design, DEC-031, seed `computerNodes: books`): Books runs in the Computer Engine on this computer, made
+  // With AutoByteus by the user, so it is paired with this node and controlled by this app; the Nodes page labels it "computer".
+  if (options.computerNodes === 'books') {
+    nodes[N.BOOKS] = node({ id: N.BOOKS, selfName: 'Books', docker: true, delayMs: 600, candidates: eight(8011), offers: [], peers: [peer(N.E, 'Embedded Node', 'http://host.docker.internal:29695')] })
+    nodes[N.BOOKS].server = serverOf(scenario, N.BOOKS)
+    nodes[N.E].peers = [...nodes[N.E].peers, { ...peer(N.BOOKS, 'Books', 'http://localhost:8011'), sandbox: true }]
+    extraListeners['localhost:8011'] = N.BOOKS
+  }
   // The local networks a node keeps an answer for ("allow phones on this network"), by node and network.
   const allowedNetworks = new Map()
   const networkOf = (nodeId) => {

@@ -80,7 +80,11 @@
                 :note="computer.own ? t('computers.ownMenuNote') : undefined"
                 :items="computer.own
                   ? [{ id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) }]
-                  : [{ id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) }, { id: 'delete', label: t('computers.delete'), danger: true, run: () => (store.deleteFor = computer.id) }]"
+                  : [
+                    ...(computer.kind === 'autobyteus' ? [{ id: 'switch', label: t('computers.switchTo'), run: () => switchTo(computer.id) }] : []),
+                    { id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) },
+                    { id: 'delete', label: t('computers.delete'), danger: true, run: () => (store.deleteFor = computer.id) },
+                  ]"
               />
             </div>
           </template>
@@ -147,6 +151,11 @@ const nameOf = (computer: ManagedComputer) => (computer.kept ? computer.name : t
 /** Running first (starting and stopping with them), then stopped; each by name. */
 const ordered = computed(() => [...store.computers].sort((a, b) =>
   Number(a.state === 'stopped') - Number(b.state === 'stopped') || nameOf(a).localeCompare(nameOf(b))))
+
+/** Switch to it (DEC-031): this window uses that computer's AutoByteus (its agents, conversations, settings); it starts first if stopped. */
+const switchTo = async (id: string) => {
+  if (await store.switchTo(id)) await router.push('/agents')
+}
 
 const kindLabel = (kind: ComputerKind) => (kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus'))
 const foldersLine = (names: string[]) => (names.length ? names.join(', ') : t('computers.noFolders'))

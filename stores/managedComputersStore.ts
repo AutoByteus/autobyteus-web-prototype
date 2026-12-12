@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   MAX_KEPT, MAX_RUNNING, seededComputers, seededDesktopDownloaded,
   type ComputerKind, type ManagedComputer,
@@ -184,6 +184,21 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     syncScreens()
   }
 
+  /** DEC-031: the computer With AutoByteus whose AutoByteus this window uses (Switch to it), else null (this node's own). */
+  const usingId = ref<string | null>(null)
+  async function switchTo(id: string) {
+    const computer = byId(id)
+    if (!computer || computer.kind !== 'autobyteus' || computer.own) return false
+    if (computer.state === 'stopped') await startComputer(id)
+    if (byId(id)?.state !== 'running') return false
+    usingId.value = id
+    return true
+  }
+  // A computer that stops or goes takes this window back to this node's own AutoByteus.
+  watch(computers, () => {
+    if (usingId.value && byId(usingId.value)?.state !== 'running') usingId.value = null
+  }, { deep: true })
+
   async function restartEngine() {
     restartAsk.value = false
     phase.value = 'restarting'
@@ -215,7 +230,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   return {
     platform, computers, downloaded, download, phase, note, recentId,
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, goTo,
-    restartedAt, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
+    restartedAt, usingId, switchTo, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
     startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, stopAllForUpdate,
   }
 })

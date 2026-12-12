@@ -47,6 +47,8 @@ function open(entry: Entry) {
   localStorage.setItem('autobyteus.prototype.scenario', 'populated')
   localStorage.setItem('autobyteus.prototype.computers', 'shared_folders_808')
   for (const [key, value] of Object.entries(entry.seeds)) if (value) localStorage.setItem(`autobyteus.prototype.${key}`, value)
+  // Books (With AutoByteus) is a node this app controls wherever the seed has it (DEC-031).
+  if (!entry.path?.startsWith('/windows') && ['', 'idle', 'kept_full'].includes(entry.seeds.managedComputers ?? 'none')) localStorage.setItem('autobyteus.prototype.computerNodes', 'books')
   window.location.assign(entry.path ?? ENGINE)
 }
 </script>

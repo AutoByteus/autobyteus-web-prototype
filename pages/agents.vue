@@ -7,6 +7,8 @@
       </div>
     </div>
 
+    <!-- shared-folders-808 (design, DEC-031): a computer With AutoByteus, switched to, has no agents yet -->
+    <ComputerAgentsEmpty v-else-if="currentView === 'list' && usingComputer" :name="usingComputer.name" @create="handleNavigation({ view: 'create' })" />
     <AgentList v-else-if="currentView === 'list'" @navigate="handleNavigation" />
     <AgentCreate v-else-if="currentView === 'create'" @navigate="handleNavigation" />
     <AgentDetail
@@ -35,6 +37,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useWorkspaceStore } from '~/stores/workspace';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import AgentList from '~/components/agents/AgentList.vue';
+import ComputerAgentsEmpty from '~/components/settings/sharedFolders/ComputerAgentsEmpty.vue';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import AgentDetail from '~/components/agents/AgentDetail.vue';
 import AgentCreate from '~/components/agents/AgentCreate.vue';
 import AgentEdit from '~/components/agents/AgentEdit.vue';
@@ -59,6 +63,8 @@ onMounted(async () => {
 
 type View = 'list' | 'detail' | 'create' | 'edit';
 
+const managedComputers = useManagedComputersStore();
+const usingComputer = computed(() => (managedComputers.usingId ? managedComputers.byId(managedComputers.usingId) ?? null : null));
 const currentView = computed((): View => {
   const view = route.query.view as View;
   const validViews: View[] = ['list', 'detail', 'create', 'edit'];
