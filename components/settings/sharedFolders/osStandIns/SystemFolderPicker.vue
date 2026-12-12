@@ -1,5 +1,6 @@
 <template>
-  <!-- Design-only stand-in for the operating system's folder picker (Electron dialog.showOpenDialog, openDirectory).
+  <!-- Design-only stand-in for the operating system's folder picker (Electron dialog.showOpenDialog, openDirectory +
+       createDirectory: the system's own New Folder button, DEC-028).
        It is drawn only so the journey can be walked; it is not a proposed AutoByteus dialog. -->
   <Teleport to="body">
     <div class="fixed inset-0 z-[60] flex items-start justify-center bg-black/20 p-4 pt-[8vh]" data-testid="system-folder-picker" @click.self="finish(null)">
@@ -50,7 +51,18 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-3 py-2.5">
+        <!-- New Folder: the system's own sheet, asking for the name. -->
+        <form v-if="naming" class="flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white px-3 py-2.5" data-testid="system-folder-picker-naming" @submit.prevent="makeFolder">
+          <label for="system-folder-picker-name" class="text-gray-700">Name of new folder:</label>
+          <input id="system-folder-picker-name" ref="nameInput" v-model="newName" type="text" class="min-w-0 flex-1 basis-40 rounded border border-gray-300 px-2 py-1 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" data-testid="system-folder-picker-name" @keydown.esc.stop.prevent="naming = false" />
+          <span v-if="nameTaken" class="w-full text-xs text-red-600">The name “{{ newName.trim() }}” is already taken.</span>
+          <div class="ml-auto flex gap-2">
+            <button type="button" class="rounded-md border border-gray-300 bg-white px-3 py-1 text-gray-700" @click="naming = false">Cancel</button>
+            <button type="submit" class="rounded-md bg-blue-600 px-3 py-1 font-medium text-white disabled:opacity-50" :disabled="!newName.trim() || nameTaken" data-testid="system-folder-picker-create">Create</button>
+          </div>
+        </form>
+        <div v-else class="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-3 py-2.5">
+          <button type="button" class="mr-auto rounded-md border border-gray-300 bg-white px-3 py-1 text-gray-700" data-testid="system-folder-picker-new-folder" @click="startNaming">New Folder</button>
           <button type="button" class="rounded-md border border-gray-300 bg-white px-4 py-1 text-gray-700" data-testid="system-folder-picker-cancel" @click="finish(null)">Cancel</button>
           <button type="button" class="rounded-md bg-blue-600 px-4 py-1 font-medium text-white" data-testid="system-folder-picker-choose" @click="finish(selected ?? current)">Open</button>
         </div>
@@ -60,19 +72,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { HOME, baseName, childrenOf, join, parentOf, pickerPlaces } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { HOME, baseName, childrenOf, join, makeFolderIn, parentOf, pickerPlaces } from '~/prototype/shared-folders/sharedFoldersWorld'
 
 const emit = defineEmits<{ (event: 'result', path: string | null): void }>()
 const current = ref(HOME)
 const selected = ref<string | null>(null)
-const children = computed(() => childrenOf(current.value))
+const diskVersion = ref(0)
+const children = computed(() => { diskVersion.value; return childrenOf(current.value) })
+const naming = ref(false)
+const newName = ref('')
+const nameInput = ref<HTMLInputElement | null>(null)
+const nameTaken = computed(() => { diskVersion.value; return childrenOf(current.value).folders.includes(newName.value.trim()) })
+const startNaming = async () => {
+  naming.value = true
+  newName.value = 'untitled folder'
+  await nextTick()
+  nameInput.value?.select()
+}
+/** The new folder is made where the picker is and selected, so Open chooses it. */
+const makeFolder = () => {
+  const name = newName.value.trim()
+  if (!name || nameTaken.value) return
+  const { path } = makeFolderIn(current.value, name)
+  diskVersion.value += 1
+  naming.value = false
+  selected.value = path
+}
 const go = (path: string) => { current.value = path; selected.value = null }
 const finish = (path: string | null) => emit('result', path)
 // The system window owns Escape while it is open.
 const onKey = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || naming.value) return
   event.preventDefault(); event.stopImmediatePropagation(); finish(null)
 }
 onMounted(() => window.addEventListener('keydown', onKey, true))

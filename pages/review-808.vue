@@ -27,8 +27,8 @@ const lang = ref('en')
 type Entry = { id: string; title: string; line: string; seeds: Record<string, string>; path?: string }
 const ENGINE = '/settings?section=extensions&extension=computer-engine'
 const entries: Entry[] = [
-  { id: 'everyday', title: 'Everyday: folders and computers in use', line: 'AutoByteus-Shared with 3 folders, 3 other folders (one missing), your 2 computers and 2 agents’ computers running. Try Add a folder you already have → Restart now / Later.', seeds: { computerEngine: 'running', sharedFolders: '', managedComputers: '' } },
-  { id: 'first', title: 'Just installed: nothing yet', line: 'AutoByteus-Shared made empty; no computer. Try New shared folder, then New computer (its first download).', seeds: { computerEngine: 'installed', sharedFolders: 'empty', managedComputers: 'none' } },
+  { id: 'everyday', title: 'Everyday: folders and computers in use', line: 'AutoByteus-Shared, 3 other folders (one missing), your 2 computers and 2 agents’ computers running. Try Add folder → Restart now / Later, and Open on a computer.', seeds: { computerEngine: 'running', sharedFolders: '', managedComputers: '' } },
+  { id: 'first', title: 'Just installed: nothing yet', line: 'AutoByteus-Shared made empty; no computer. Try Add folder (its picker has New Folder), then New computer (its first download).', seeds: { computerEngine: 'installed', sharedFolders: 'empty', managedComputers: 'none' } },
   { id: 'idle', title: 'No computer running', line: 'Your computers are stopped: an added folder is usable at once, no restart.', seeds: { computerEngine: 'installed', sharedFolders: '', managedComputers: 'idle' } },
   { id: 'full', title: 'Limits reached', line: '10 other folders and 4 kept computers.', seeds: { computerEngine: 'installed', sharedFolders: 'full', managedComputers: 'kept_full' } },
   { id: 'update', title: 'Engine update available', line: 'Update asks first; Remove names your kept computers.', seeds: { computerEngine: 'update', sharedFolders: '', managedComputers: '' } },
@@ -36,7 +36,7 @@ const entries: Entry[] = [
   { id: 'windows', title: 'Windows: first start', line: 'Setting up your AutoByteus…: Windows’ permission, one restart, download, start. Ends on the Computer Engine card with “Your AutoByteus”.', seeds: { windowsFirstStart: '' }, path: '/windows-first-start' },
   { id: 'windows-on', title: 'Windows: first start, Linux already on', line: 'No permission, no restart: only the progress.', seeds: { windowsFirstStart: 'linux_on' }, path: '/windows-first-start' },
   { id: 'windows-row', title: 'Windows: Your AutoByteus in the Computers list', line: 'Open, no Stop, no Delete.', seeds: { computerEngine: 'windows', sharedFolders: 'empty', managedComputers: 'windows' } },
-  { id: 'tab', title: 'A conversation’s Computers tab', line: 'Its link “Computers and shared folders” at the bottom. Open prototype-workspace → Research Assistant → Compare current navigation states → Computers.', seeds: { computerEngine: 'running', computers: 'computers' }, path: '/workspace' },
+  { id: 'tab', title: 'A conversation’s Computers tab', line: 'This conversation and Yours, each with its screen; the link at the bottom goes back to managing. Tap Computers on the right.', seeds: { computerEngine: 'running', sharedFolders: '', managedComputers: '' }, path: '/chat?id=run-research-001' },
 ]
 
 function open(entry: Entry) {
@@ -45,6 +45,7 @@ function open(entry: Entry) {
   localStorage.setItem('autobyteus.localization.preference-mode', lang.value)
   localStorage.setItem('autobyteus.prototype.context', 'electron_internal')
   localStorage.setItem('autobyteus.prototype.scenario', 'populated')
+  localStorage.setItem('autobyteus.prototype.computers', 'shared_folders_808')
   for (const [key, value] of Object.entries(entry.seeds)) if (value) localStorage.setItem(`autobyteus.prototype.${key}`, value)
   window.location.assign(entry.path ?? ENGINE)
 }

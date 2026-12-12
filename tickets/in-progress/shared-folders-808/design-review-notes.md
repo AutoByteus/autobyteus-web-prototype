@@ -1,45 +1,39 @@
-# Design review notes: shared-folders-808 (settled flow, round 1, 2026-12-12)
+# Design review notes: shared-folders-808 (settled flow, round 2, 2026-12-12)
 
 Try it on your phone or this Mac (your Tailscale devices only):
 <https://normys-macbook-pro.tail0347f8.ts.net:8451/review-808>. On this Mac: <http://127.0.0.1:3808/review-808>.
 Tap a starting point; everything after it is real clicks. The review page is not part of the product.
 
-Authority: `shared-folders-flow.md` (SR-008) with the founder's Windows addition. Screens: `/tmp/sf808/r3/` (disposable).
+Authority: `shared-folders-flow.md` (SR-008) with the founder's Windows addition. Screens: `/tmp/sf808/r3/`, `/tmp/sf808/r4/` (disposable).
 
 ## Where it is
 
 Settings → Extensions → **Computer Engine** → Show settings. Above the engine's own page, two sections:
-**Shared folders**, then **Computers**. A conversation's Computers tab has a link at its bottom, "Computers and shared
-folders", that opens this card.
+**Shared folders**, then **Computers**. A conversation's Computers tab has a link at its bottom, "Manage computers and
+shared folders", that opens this card (the way back to managing, DEC-027).
 
 ## Shared folders
 
-- **AutoByteus-Shared** is the first row: `~/AutoByteus-Shared · always shared`, its access, **Open**, and ⋯ (Copy path;
-  the menu says "Always shared. Everything in it, its folders too, has the access you choose here."). With nothing in
-  it, one line under it:
-  "Put files here, or make a folder in it with New shared folder."
-- **The folders inside it** are listed under it, indented, by name only: **Open** and ⋯, no access of their own
-  (DEC-024: they have AutoByteus-Shared's). They are read from the disk each time the list is shown. A folder you
-  make in Finder appears when you come back (in the reference: Open → the Finder stand-in's New Folder → close it).
-  Their ⋯ has no Remove: it says "To stop sharing it, move it out of AutoByteus-Shared or delete it." and offers
-  **Open AutoByteus-Shared**.
-- **New shared folder** (blue): type a name → Create → `~/AutoByteus-Shared/<name>` opens in Finder and is listed
-  under AutoByteus-Shared, with its access. Works at once, also while computers run.
-- **Other folders** ("3 of 10"): **Add a folder you already have** → the system picker → listed with its own name.
+- **AutoByteus-Shared** is one row (DEC-025): `~/AutoByteus-Shared · always shared`, the line "Put files or folders
+  here, then tell your agent: “Use my folder …”." (DEC-028), its access, **Open**, and ⋯ (Copy path; the
+  menu says "Anything in it can reach computers. To stop sharing something, move it out or delete it in Finder.").
+  The folders inside it are not listed; agents name any of them, checked on the disk when asked.
+- **Add folder** (blue, the only button, DEC-028) → the system picker → listed under **Other folders** ("3 of 10")
+  with its own name. The picker has its own **New Folder** (asks the name, makes it where the picker is, selects it),
+  so a new folder can be made anywhere and added in one go. A folder whose name a computer cannot take asks for one.
   Refusals in one amber line with the reason (home, credentials, Library, AutoByteus data, system, already listed,
   already in AutoByteus-Shared, the 11th folder; the 11th is refused before the picker opens). ⋯ has Copy path and
-  Remove from list. A missing folder shows "Missing" and keeps only ⋯.
+  Remove from list. A missing folder shows "Missing" and keeps only ⋯. There is no "New shared folder" any more.
 - **Access**: one per list entry (AutoByteus-Shared and each added folder): "Can read" (default) / "Can read and
   change", each with its line; "Can read and change" is greyed out with the reason where it is not allowed. Everything
-  inside a folder has its access. In New computer, only those entries show their access.
-- **Tell your agent: “Use my folder Drafts.”** under the list (the first folder you made, else AutoByteus-Shared).
+  inside a folder has its access.
 
 ### What triggers the restart prompt, and what doesn't
 
 | Action | Computers running | No computer running |
 | --- | --- | --- |
-| New shared folder, a folder made in Finder, access of AutoByteus-Shared | Works at once; after an access change: "Computers already running keep the access they had." | Works at once |
-| Add a folder you already have | Row: "Waiting for the Computer Engine to restart"; bar: "3 computers are running. Restart the Computer Engine to use the change now?" **Restart now** / **Later** | Usable at once, no line |
+| Anything put in AutoByteus-Shared, its access | Works at once; after an access change: "Computers already running keep the access they had." | Works at once |
+| Add folder | Row: "Waiting for the Computer Engine to restart"; bar: "3 computers are running. Restart the Computer Engine to use the change now?" **Restart now** / **Later** | Usable at once, no line |
 | Access of an added folder | Same as above | At once |
 | Remove an added folder | Dialog adds "Computers running now keep it until the Computer Engine restarts."; the bar says "Removed for new computers: Tax 2025…" | Gone at once |
 
@@ -54,16 +48,21 @@ folders", that opens this card.
 
 - **Yours**: name, Running / Stopped, kind and folders ("Plain · Invoices, Drafts"); **Open**, **Start** or **Stop**,
   ⋯ (Edit, Delete). A missing folder: "Starts without Photos 2019: missing."
-- **Agents' (closed when they're done)**: "Research Assistant's computer", its conversation; **Open**, **Keep**,
-  ⋯ (Close, asked first). Keep asks for a name (the agent's name prefilled) and moves it to Yours.
+- **Agents' (closed when they're done)**: "Research Assistant's computer", its conversation; **Open** and **Close**
+  (asked first) only (DEC-026). A computer that stays is made with New computer.
 - **New computer** (dialog): name, kind (**Plain**, default / **With AutoByteus inside**, each with its line), folders
-  ticked from the Shared folders list with their access (one still waiting for the restart is greyed "After the
+  ticked from the list (AutoByteus-Shared whole, and the added folders) with their access (one still waiting for the restart is greyed "After the
   restart"). The first computer of a kind says "Your first computer downloads its desktop once: about 1.2 GB, about 2
   minutes." After Create the row shows the download with progress ("0.5 of 1.2 GB · about 2 min left"), then it runs
-  and its screen opens. With 4 running it is made stopped and says why; with 4 kept, New computer is disabled with the
+  and opens in the Computers tab. With 4 running it is made stopped and says why; with 4 kept, New computer is disabled with the
   reason.
-- **Open**: the computer's screen in a window, the same screen viewer as the Computers tab (Connect, View only /
-  Control, Maximize). A stopped computer starts first.
+- **Open** (DEC-027) goes to the conversation view's right-side **Computers** tab with that computer selected, no
+  window over the page: an agent's computer in its conversation; a kept one (and Windows' Your AutoByteus) in New chat,
+  where the tab shows Yours. A stopped computer starts first. On a phone the tab opens as the drawer.
+- **The Computers tab** has two groups when you have kept computers: **This conversation** (its agents' computers, as
+  today) and **Yours** (each running one with its screen and its name; a stopped one as a quiet "Stopped" row). With no
+  conversation open it shows Yours only. Managing (New computer, Start/Stop, Edit, Delete, Close) stays on the card;
+  the tab's bottom link goes back to it.
 - **Edit**: name at once; changed folders show "Its files, logins and browser settings stay. Programs you installed
   into its system are reset." and, when it runs, **At its next start** (default) / **Restart it now**.
 - **Delete** (red, asked first): "Its logins, browser settings and programs go. Its workspace folder stays on this
@@ -106,8 +105,11 @@ folders", that opens this card.
   is about.
 - One restart bar under the list instead of buttons on every waiting row: several waiting folders still mean one
   restart. Each waiting row keeps its own clock line.
-- Row actions: the frequent ones visible (Open, Start/Stop, Keep), the rare or destructive ones under ⋯.
+- Row actions: the frequent ones visible (Open, Start/Stop; Open/Close on agents' computers), the rare ones under ⋯.
 - On a phone (390 px) a row's ⋯ moves to its top-right corner so the access and Open fit on one line.
+- The Computers tab's bottom link stays, renamed "Manage computers and shared folders": the tab only shows screens, so
+  it is the way back to managing (DEC-027 left it to me).
+- A stopped kept computer is a row in Yours without a Start button: starting is managing, and stays on the card.
 
 ## Answered by the Solution Designer (2026-12-12, flow parts 2.4, 5.2, 7)
 
@@ -118,11 +120,14 @@ folders", that opens this card.
 - Engine status: "Stopped: starts when a computer starts".
 - The engine page's missing size report is in this ticket's scope; the reference fix is right.
 - AutoByteus-Shared has its own access ("Can read" default, "Can read and change" allowed).
-- The founder's change (DEC-024, SR-009): no access per subfolder. A computer given a folder inside AutoByteus-Shared
-  gets AutoByteus-Shared's access. Built: the folders inside have no access menu or label.
+- The founder's changes: one access per entry (DEC-024, SR-009); the folders inside AutoByteus-Shared are not listed
+  (DEC-025, SR-010); agents' computers have Open and Close only, no Keep (DEC-026, SR-011); Open goes to the
+  Computers tab, which shows This conversation and Yours (DEC-027, SR-012); one Add folder button whose picker makes
+  new folders, no New shared folder (DEC-028, SR-013). All built.
 
 ## Not proven / limits
 
 - Sizes, times and versions are the flow's measured examples or illustrative.
 - Windows paths: the Windows card still shows `~/AutoByteus-Shared`; Windows folder paths belong to 792.
-- The OS windows (picker, Finder, Windows' prompt and restart) are drawn only to walk the journey.
+- The OS windows (picker and its New Folder, Finder, Windows' prompt and restart) are drawn only to walk the journey.
+- The Computers tab's run computers come from the reference's computers world (any conversation shows the same two).

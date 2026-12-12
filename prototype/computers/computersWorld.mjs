@@ -41,6 +41,8 @@ export const COMPUTERS_PRESETS = {
   both_errors: { nodeDesktop: 'available', computers: [{ computerId: READY, state: 'ready' }], computersFailures: 1, nodeDesktopFailures: 1 },
   computer_gone: { nodeDesktop: 'unavailable', computers: [{ computerId: GONE, state: 'ready', gone: true }] },
   busy: { nodeDesktop: 'unavailable', computers: [{ computerId: READY, state: 'ready', busy: true }] },
+  // shared-folders-808 (design): a Mac node (no node desktop) whose run has two ready computers.
+  shared_folders_808: { nodeDesktop: 'unavailable', computers: [{ computerId: READY, state: 'ready' }, { computerId: STARTING, state: 'ready' }] },
 }
 
 let world = null

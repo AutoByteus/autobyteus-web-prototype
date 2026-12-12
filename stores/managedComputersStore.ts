@@ -46,10 +46,12 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   const editFor = ref<string | null>(null)
   const deleteFor = ref<string | null>(null)
   const closeFor = ref<string | null>(null)
-  const keepFor = ref<string | null>(null)
   const restartAsk = ref(false)
   const updateAsk = ref(false)
-  const screenFor = ref<string | null>(null)
+  /** Open (DEC-027): the computer to show in the conversation view's Computers tab; the page takes it and goes there. */
+  const goTo = ref<{ id: string; runId: string | null; serial: number } | null>(null)
+  let goSerial = 0
+  const requestGoTo = (id: string) => { goTo.value = { id, runId: byId(id)?.agent?.runId ?? null, serial: ++goSerial } }
 
   const syncScreens = () => {
     designScreens.clear()
@@ -97,7 +99,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     } else await wait(1200)
     if (byId(id)?.state !== 'starting') return
     set(id, { state: 'running' })
-    if (openAfter) screenFor.value = id
+    if (openAfter) requestGoTo(id)
   }
 
   /** A download on the computer's row, with progress; the real minutes are said, the reference plays it in seconds. */
@@ -113,7 +115,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   async function stopComputer(id: string) {
     if (byId(id)?.state !== 'running' || byId(id)?.own) return
     set(id, { state: 'stopping' })
-    if (screenFor.value === id) screenFor.value = null
     await wait(900)
     set(id, { state: 'stopped' })
   }
@@ -122,7 +123,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   function open(id: string) {
     const computer = byId(id)
     if (!computer) return
-    if (computer.state === 'running') { screenFor.value = id; return }
+    if (computer.state === 'running') { requestGoTo(id); return }
     if (computer.state === 'stopped') void startComputer(id, true)
   }
 
@@ -149,7 +150,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     set(id, { pendingFolders: [...change.folders] })
     if (change.when === 'now' && !computer.own) {
       set(id, { state: 'stopping' })
-      if (screenFor.value === id) screenFor.value = null
       await wait(900)
       set(id, { state: 'stopped' })
       await startComputer(id)
@@ -159,7 +159,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   function confirmDelete() {
     const id = deleteFor.value
     deleteFor.value = null
-    if (screenFor.value === id) screenFor.value = null
     computers.value = computers.value.filter((computer) => computer.id !== id)
     syncScreens()
   }
@@ -167,25 +166,13 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   function confirmClose() {
     const id = closeFor.value
     closeFor.value = null
-    if (screenFor.value === id) screenFor.value = null
     computers.value = computers.value.filter((computer) => computer.id !== id)
-    syncScreens()
-  }
-
-  function confirmKeep(name: string) {
-    const id = keepFor.value
-    keepFor.value = null
-    if (!id || keptFull.value) return
-    const computer = byId(id)!
-    computers.value = [...computers.value.filter((c) => c.kept), { ...computer, kept: true, name: name.trim(), agent: undefined }, ...computers.value.filter((c) => !c.kept && c.id !== id)]
-    recentId.value = id
     syncScreens()
   }
 
   /** "Restart now" (flow 3.3, 5.10): agents' computers close; kept computers stop and come back Stopped. About 20 s. */
   async function restartEngine() {
     restartAsk.value = false
-    screenFor.value = null
     phase.value = 'restarting'
     computers.value = computers.value.filter((computer) => computer.kept || computer.own)
       .map((computer) => (computer.own ? computer : { ...computer, state: 'stopped' as const, folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined }))
@@ -197,7 +184,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   /** Update (flow 5.9), after its question: computers stop the same way; the extension's own steps then run. */
   function stopAllForUpdate() {
     updateAsk.value = false
-    screenFor.value = null
     computers.value = computers.value.filter((computer) => computer.kept)
       .map((computer) => ({ ...computer, state: computer.own ? computer.state : 'stopped' as const }))
     syncScreens()
@@ -205,8 +191,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
 
   return {
     platform, computers, downloaded, download, phase, note, recentId,
-    newOpen, editFor, deleteFor, closeFor, keepFor, restartAsk, updateAsk, screenFor,
+    newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, goTo,
     kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
-    startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, confirmKeep, restartEngine, stopAllForUpdate,
+    startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, stopAllForUpdate,
   }
 })

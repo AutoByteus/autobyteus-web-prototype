@@ -125,12 +125,13 @@ export function seedDisk(seed: string) {
 export const insideNames = () => [...childrenOf(SHARED_ROOT).folders].sort((a, b) => a.localeCompare(b))
 
 /** Creating ~/AutoByteus-Shared/<name> (an existing folder keeps its files). */
-export function createOnDisk(name: string): { path: string; existed: boolean } {
-  const path = `${SHARED_ROOT}/${name}`
-  const root = tree[SHARED_ROOT] ??= { folders: [], files: [] }
-  const existed = root.folders.includes(name)
+/** The system picker's New Folder (DEC-028: the picker's own createDirectory button). */
+export function makeFolderIn(parent: string, name: string): { path: string; existed: boolean } {
+  const path = join(parent, name)
+  const node = tree[parent] ??= { folders: [], files: [] }
+  const existed = node.folders.includes(name)
   if (!existed) {
-    root.folders = [...root.folders, name].sort((a, b) => a.localeCompare(b))
+    node.folders = [...node.folders, name].sort((a, b) => a.localeCompare(b))
     tree[path] = { folders: [], files: [] }
   }
   return { path, existed }
@@ -161,7 +162,7 @@ export type ManagedComputer = {
   folders: string[]
   /** Folders saved in Edit while it ran: they apply at its next start (flow 5.5). */
   pendingFolders?: string[]
-  agent?: { name: string; conversation: string }
+  agent?: { name: string; conversation: string; runId: string }
   /** Windows (flow 5.11): "Your AutoByteus", which this app uses: no Delete, no Stop. */
   own?: boolean
   /** With AutoByteus inside, after AutoByteus updated: the release it downloads at its next start (flow 5.8). */
@@ -170,19 +171,19 @@ export type ManagedComputer = {
 
 /** The agents' computers match the conversation's Computers tab (prototype/computers/computersWorld.mjs IDs). */
 const AGENT_COMPUTERS: ManagedComputer[] = [
-  { id: 'cmp_7f3a91c2d4', name: '', kind: 'plain', kept: false, state: 'running', folders: ['Invoices'], agent: { name: 'Research Assistant', conversation: 'Compare current navigation states' } },
-  { id: 'cmp_e83c41d07b', name: '', kind: 'plain', kept: false, state: 'running', folders: [], agent: { name: 'Bookkeeper', conversation: 'Match November invoices' } },
+  { id: 'cmp_7f3a91c2d4', name: '', kind: 'plain', kept: false, state: 'running', folders: ['Invoices'], agent: { name: 'Research Assistant', conversation: 'Compare current navigation states', runId: 'run-research-001' } },
+  { id: 'cmp_b52e08aa61', name: '', kind: 'plain', kept: false, state: 'running', folders: [], agent: { name: 'Research Assistant', conversation: 'Compare current navigation states', runId: 'run-research-001' } },
 ]
 
 export function seededComputers(seed: string): ManagedComputer[] {
   if (seed === 'none' || seed === 'windows') return []
-  const research: ManagedComputer = { id: 'cmp_4e1a7c9b20', name: 'Research', kind: 'plain', kept: true, state: 'running', folders: ['Invoices', 'Drafts'] }
+  const research: ManagedComputer = { id: 'cmp_4e1a7c9b20', name: 'Research', kind: 'plain', kept: true, state: 'running', folders: [SHARED_NAME, 'Scans'] }
   const books: ManagedComputer = { id: 'cmp_9d2b6f0e13', name: 'Books', kind: 'autobyteus', kept: true, state: 'stopped', folders: ['Tax 2025', 'Photos 2019'], newRelease: '1.6.1' }
   if (seed === 'idle') return [{ ...research, state: 'stopped' }, books]
   if (seed === 'kept_full') {
     return [research, books,
       { id: 'cmp_1c8e5a7d42', name: 'Shopping', kind: 'plain', kept: true, state: 'stopped', folders: [] },
-      { id: 'cmp_6b3f9e2a75', name: 'Website test', kind: 'plain', kept: true, state: 'stopped', folders: ['Reports'] }]
+      { id: 'cmp_6b3f9e2a75', name: 'Website test', kind: 'plain', kept: true, state: 'stopped', folders: [SHARED_NAME] }]
   }
   return [research, books, ...AGENT_COMPUTERS.map((computer) => ({ ...computer }))]
 }

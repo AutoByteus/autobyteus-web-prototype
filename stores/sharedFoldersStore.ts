@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import {
-  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, createOnDisk, insideNames, refusalOf, seedDisk, seededFolders,
+  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, insideNames, refusalOf, seedDisk, seededFolders,
   type Access, type Refusal, type SharedFolder,
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
@@ -13,7 +13,7 @@ import { useManagedComputersStore } from '~/stores/managedComputersStore'
  * - Added folders (up to 10): usable at once when no computer runs; otherwise they wait for the engine's restart.
  */
 export type NameProblem = 'chars' | 'taken'
-export type Note = { id: string; kind: 'existed' | 'runningKeep' }
+export type Note = { id: string; kind: 'runningKeep'; name?: string }
 export type ListRefusal = { path: string; reason: Refusal | 'listed' | 'full'; name?: string }
 
 const SEED_KEY = 'autobyteus.prototype.sharedFolders'
@@ -41,7 +41,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   /** "Later" was chosen for what waits now; a new change asks again. */
   const later = ref(false)
 
-  const draft = ref<{ kind: 'new' | 'picked'; name: string; path: string | null; problem: NameProblem | null; takenBy: string | null } | null>(null)
+  const draft = ref<{ kind: 'picked'; name: string; path: string | null; problem: NameProblem | null; takenBy: string | null } | null>(null)
   const refusal = ref<ListRefusal | null>(null)
   const pickerOpen = ref(false)
   const fileWindowPath = ref<string | null>(null)
@@ -58,7 +58,9 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     // DEC-024: a folder inside AutoByteus-Shared has AutoByteus-Shared's access (one access per list entry).
     return insideNames().map((name) => ({ id: insideId(name), name, path: `${SHARED_ROOT}/${name}`, access: rootAccess.value, place: 'inside' }))
   })
-  const folders = computed(() => [root.value, ...inside.value, ...added.value])
+  /** DEC-025: the list is AutoByteus-Shared (one row) and the added folders; folders inside it are not listed. Agents name
+   *  them, checked on the disk when asked. `inside` only names the example sentence. */
+  const folders = computed(() => [root.value, ...added.value])
   const usable = computed(() => folders.value.filter((folder) => !folder.missing && !folder.waiting))
   const waitingCount = computed(() => added.value.filter((folder) => folder.waiting).length + removedWaiting.value.length)
 
@@ -77,7 +79,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     const trimmed = name.trim()
     if (!trimmed) return { problem: null, takenBy: null }
     if (!NAME_CHARS.test(trimmed) || !HAS_WORD.test(trimmed)) return { problem: 'chars', takenBy: null }
-    const taken = folders.value.find((folder) => inComputerName(folder.name) === inComputerName(trimmed))
+    // An existing folder in AutoByteus-Shared is not a problem: it opens, its files kept.
+    const taken = added.value.find((folder) => inComputerName(folder.name) === inComputerName(trimmed))
     return taken ? { problem: 'taken', takenBy: taken.name } : { problem: null, takenBy: null }
   }
 
@@ -85,7 +88,6 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   /** The list is shown again (the card opened, the window came back to the front). */
   function showList() { shownAt.value += 1 }
 
-  function startNew() { clearTransient(); draft.value = { kind: 'new', name: '', path: null, problem: null, takenBy: null } }
   function setDraftName(name: string) {
     if (!draft.value) return
     draft.value.name = name
@@ -100,7 +102,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     if (folder.waiting) later.value = false
   }
 
-  /** New shared folder: ~/AutoByteus-Shared/<name>, opened in Finder/Files (flow 2.1). Picked: listed with its name. */
+  /** A picked folder whose own name cannot be used: listed with the name given here. */
   async function submitDraft() {
     if (!draft.value || busy.value) return
     const name = draft.value.name.trim()
@@ -110,19 +112,11 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     busy.value = true
     await new Promise((resolve) => setTimeout(resolve, 350))
     busy.value = false
-    if (draft.value.kind === 'new') {
-      const { path, existed } = createOnDisk(name)
-      showList()
-      recentId.value = insideId(name)
-      if (existed) note.value = { id: insideId(name), kind: 'existed' }
-      fileWindowPath.value = path
-    } else {
-      listAdded(name, draft.value.path!)
-    }
+    listAdded(name, draft.value.path!)
     draft.value = null
   }
 
-  /** Add a folder you already have: refused at once when 10 are added (flow 3.1). */
+  /** Add folder (DEC-028): the system picker, which can also make a new folder; refused at once when 10 are added. */
   function startPick() {
     clearTransient()
     draft.value = null
@@ -184,7 +178,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   return {
     added, folders, root, inside, usable, waitingCount, removedWaiting, later, draft, refusal, pickerOpen, fileWindowPath,
     removeFor, recentId, note, copiedId, busy, exampleName,
-    showList, startNew, setDraftName, cancelDraft, submitDraft, startPick, picked, open, closeFileWindow, copyPath, setAccess,
+    showList, setDraftName, cancelDraft, submitDraft, startPick, picked, open, closeFileWindow, copyPath, setAccess,
     askRemove, confirmRemove, clearTransient,
   }
 })

@@ -117,7 +117,8 @@ import type { DesktopStreamEnd, DesktopTarget } from '~/utils/desktopStreamClien
  * One screen of the bound node: its node desktop or one computer's (autobyteus-739). Connect, View only / Control,
  * Maximize; a computer that is no longer on the node shows as gone.
  */
-const props = defineProps<{ target: DesktopTarget }>();
+/** `label` (shared-folders-808, design): a kept computer's own name replaces the ID title. */
+const props = defineProps<{ target: DesktopTarget; label?: string }>();
 const emit = defineEmits<{ (event: 'stream-ended', end: DesktopStreamEnd): void }>();
 
 const { t } = useLocalization();
@@ -128,7 +129,7 @@ const screen = ref<HTMLElement | null>(null);
 const root = ref<HTMLElement | null>(null);
 const { offer, openViewOnly, stop, switchMode } = useDesktopConnection(session, screen);
 const isGone = computed(() => streamEnd.value?.state === 'gone');
-const title = computed(() => props.target.kind === 'node'
+const title = computed(() => props.label ? props.label : props.target.kind === 'node'
   ? t('workspace.components.workspace.tools.DesktopTile.title')
   : t('workspace.components.workspace.tools.DesktopTile.computer_title', { computerId: props.target.computerId }));
 

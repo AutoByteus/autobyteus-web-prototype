@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `shared-folders-808` (package `autobyteus-808-share-any-folder`, Project Task autobyteus-808)
 - Title: The Computer Engine card's Shared folders and Computers (Mac and Linux), and the Windows first start, per the settled flow (SR-008)
-- Status: `Awaiting User Review` (round 1 of the settled flow, 2026-12-12)
+- Status: `Awaiting User Review` (round 2 of the settled flow, 2026-12-12)
 - Mode: Product Experience Design
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/product-design-brief.md`
@@ -49,3 +49,4 @@
   - My captures of the Computers tab link did not run: the run tree's labels differ from the baseline runbook. To finish on resume.
   - The dev server on :3808 is stopped. Restart it with `corepack pnpm dev --port 3808 --host 127.0.0.1` in this worktree.
 - 2026-12-12, resumed on the settled flow (SR-008) and the founder's Windows addition. Built round 1: AutoByteus-Shared first (always shared, its folders listed from disk, menus say how to stop sharing), other folders (up to 10) with Waiting for the Computer Engine to restart and Restart now / Later, the Computers list (yours / agents'), New computer with kinds, folders and first download, Open (the Computers tab's screen viewer), Edit, Delete, Keep, Close, the engine's Update and Remove questions and update steps, "How it works", the Windows first start and Your AutoByteus. Review notes rewritten. Computers tab link checked (it lands on the card).
+- 2026-12-12, round 2 from the Solution Designer's answers and the founder's changes: download sizes and the new-release download (Books), the engine status line, the engine page's size report fix; one access per entry (DEC-024); AutoByteus-Shared as one row, its folders not listed (DEC-025); agents' computers Open and Close only, Keep removed (DEC-026); Open goes to the conversation view's Computers tab, which has This conversation and Yours, the overlay removed, the bottom link renamed "Manage computers and shared folders" (DEC-027); one Add folder button, the picker's own New Folder, New shared folder removed (DEC-028). Checked at 1440 and 390 px, in Chinese, and on the Windows row.

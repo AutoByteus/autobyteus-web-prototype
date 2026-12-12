@@ -2,6 +2,13 @@
   <div class="computers-panel h-full flex flex-col bg-white">
     <div class="flex-1 overflow-auto">
       <div v-if="hasContent" class="flex flex-col gap-3 p-2">
+        <!-- shared-folders-808 (design, DEC-027): with kept computers, the tab has two groups. -->
+        <h3 v-if="grouped && runId" class="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500" data-testid="computers-group-conversation">
+          {{ $t('computers.tab.conversation') }}
+        </h3>
+        <p v-if="grouped && runId && computersStatus !== 'loading' && computers.length === 0" class="px-1 text-sm text-gray-500">
+          {{ $t('computers.tab.none') }}
+        </p>
         <template v-for="computer in computers" :key="computer.computerId">
           <DesktopTile
             v-if="computer.state === 'ready'"
@@ -24,6 +31,30 @@
               </div>
             </div>
           </div>
+        </template>
+        <template v-if="grouped">
+          <h3 class="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500" data-testid="computers-group-yours">
+            {{ $t('computers.tab.yours') }}
+          </h3>
+          <template v-for="computer in yours" :key="computer.id">
+            <DesktopTile
+              v-if="computer.state === 'running'"
+              :ref="(tile) => setTile(computer.id, tile)"
+              :target="{ kind: 'computer', computerId: computer.id }"
+              :label="computer.name"
+            />
+            <div
+              v-else
+              class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
+              :data-testid="`computers-yours-${computer.id}`"
+            >
+              <div class="h-3 w-3 flex-shrink-0 rounded-full" :class="computer.state === 'stopped' ? 'bg-gray-300' : 'bg-yellow-500'"></div>
+              <div class="min-w-0">
+                <div class="truncate text-sm font-medium text-gray-800">{{ computer.name }}</div>
+                <div class="truncate text-[0.6875rem] text-gray-500">{{ $t(`computers.state.${computer.state}`) }}</div>
+              </div>
+            </div>
+          </template>
         </template>
         <div
           v-if="computersStatus === 'error'"
@@ -89,6 +120,7 @@ import { useComputerFocus, type ComputerFocusRequest } from '~/composables/useCo
 import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailability';
 import { useRunComputers } from '~/composables/useRunComputers';
 import { useActiveContextStore } from '~/stores/activeContextStore';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { NODE_DESKTOP_TARGET, type DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 /**
@@ -99,12 +131,16 @@ type TileHandle = { focus: () => void };
 
 const activeContextStore = useActiveContextStore();
 const { availability, reload: loadAvailability } = useNodeDesktopAvailability();
-const { computers, status: computersStatus, refresh: refreshComputers } = useRunComputers(
-  () => activeContextStore.activeAgentContext?.state.runId ?? null,
-);
+const runId = computed(() => activeContextStore.activeAgentContext?.state.runId ?? null);
+const { computers, status: computersStatus, refresh: refreshComputers } = useRunComputers(() => runId.value);
 const { focusRequest, settleFocusRequest } = useComputerFocus();
 /** shared-folders-808 (design): Shared folders are managed in the desktop app (Settings → Extensions). */
 const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI);
+
+/** shared-folders-808 (design, DEC-027): "Yours", the kept computers, below "This conversation"; alone with no conversation open. */
+const managedComputers = useManagedComputersStore();
+const yours = computed(() => (isDesktopApp ? managedComputers.kept : []));
+const grouped = computed(() => yours.value.length > 0);
 
 const tiles = new Map<string, TileHandle>();
 const setTile = (computerId: string, tile: unknown) => {
@@ -112,7 +148,7 @@ const setTile = (computerId: string, tile: unknown) => {
   else tiles.delete(computerId);
 };
 
-const hasContent = computed(() => computers.value.length > 0 || computersStatus.value === 'error'
+const hasContent = computed(() => computers.value.length > 0 || grouped.value || computersStatus.value === 'error'
   || availability.value === 'available' || availability.value === 'error');
 const isChecking = computed(() => computersStatus.value === 'loading' || availability.value === 'loading');
 
@@ -125,7 +161,16 @@ const handleComputerStreamEnded = (end: DesktopStreamEnd) => {
 let reaskedFor: number | null = null;
 
 const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
-  if (!request || computersStatus.value === 'loading') return;
+  if (!request) return;
+  const kept = yours.value.find((listed) => listed.id === request.computerId);
+  if (kept) {
+    if (kept.state !== 'running') return;
+    settleFocusRequest(request);
+    await nextTick();
+    tiles.get(kept.id)?.focus();
+    return;
+  }
+  if (computersStatus.value === 'loading') return;
   const computer = computers.value.find((listed) => listed.computerId === request.computerId);
   if (computer?.state === 'starting') return;
   if (computer) {
@@ -143,5 +188,5 @@ const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
   settleFocusRequest(request);
 };
 
-watch([focusRequest, computers, computersStatus], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
+watch([focusRequest, computers, computersStatus, yours], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
 </script>

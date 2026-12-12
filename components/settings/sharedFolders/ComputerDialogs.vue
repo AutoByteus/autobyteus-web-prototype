@@ -58,8 +58,8 @@
                     :data-testid="`computer-form-folder-${folder.id}`"
                     @change="toggleFolder(folder.name)"
                   >
-                  <span class="min-w-0 flex-1 truncate" :class="folder.waiting ? 'text-slate-400' : 'text-slate-900'" :style="folder.place === 'inside' ? 'padding-left: 0.75rem' : ''">{{ folder.name }}</span>
-                  <span v-if="folder.place !== 'inside'" class="flex-shrink-0 text-xs text-slate-500">{{ folder.waiting ? t('computers.form.afterRestart') : folder.access === 'change' ? t('sharedFolders.access.change') : t('sharedFolders.access.read') }}</span>
+                  <span class="min-w-0 flex-1 truncate" :class="folder.waiting ? 'text-slate-400' : 'text-slate-900'">{{ folder.name }}</span>
+                  <span class="flex-shrink-0 text-xs text-slate-500">{{ folder.waiting ? t('computers.form.afterRestart') : folder.access === 'change' ? t('sharedFolders.access.change') : t('sharedFolders.access.read') }}</span>
                 </label>
               </li>
             </ul>
@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <!-- Delete / Close / Keep -->
+    <!-- Delete / Close -->
     <ConfirmDialog
       v-if="deleting"
       testid="computer-delete"
@@ -116,20 +116,6 @@
       @cancel="store.closeFor = null"
       @confirm="store.confirmClose()"
     />
-    <div v-if="keeping" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="computer-keep-overlay" @click.self="store.keepFor = null" @keydown.esc="store.keepFor = null">
-      <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="computer-keep-title" data-testid="computer-keep-dialog">
-        <h3 id="computer-keep-title" class="text-lg font-semibold text-gray-900">{{ t('computers.keepDialog.title') }}</h3>
-        <p class="mt-2 text-sm leading-6 text-gray-600">{{ t('computers.keepDialog.text') }}</p>
-        <label class="mt-4 block text-sm font-medium text-slate-700" for="computer-keep-name">{{ t('computers.form.name') }}</label>
-        <input id="computer-keep-name" ref="keepInput" v-model="keepName" type="text" maxlength="40" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" data-testid="computer-keep-name" @keydown.enter.prevent="keepOk && store.confirmKeep(keepName)">
-        <p v-if="keepProblem" class="mt-1 text-xs text-red-600">{{ t(`computers.form.problem.${keepProblem}`) }}</p>
-        <div class="mt-6 flex justify-end gap-2">
-          <button type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" @click="store.keepFor = null">{{ t('sharedFolders.cancel') }}</button>
-          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50" :disabled="!keepOk" data-testid="computer-keep-confirm" @click="store.confirmKeep(keepName)">{{ t('computers.keep') }}</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Restart the Computer Engine (flow 3.3) -->
     <div v-if="store.restartAsk" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="engine-restart-overlay" @click.self="store.restartAsk = false" @keydown.esc="store.restartAsk = false">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="engine-restart-title" data-testid="engine-restart-dialog">
@@ -138,8 +124,9 @@
           <template v-if="store.agents.length">
             <p>{{ t(store.agents.length === 1 ? 'computers.restartDialog.closes_one' : 'computers.restartDialog.closes_other', { count: store.agents.length }) }}</p>
             <ul class="space-y-1 rounded-lg bg-slate-50 px-3 py-2" data-testid="engine-restart-agents">
-              <li v-for="computer in store.agents" :key="computer.id" class="text-slate-800">
-                <span class="font-medium">{{ computer.agent?.name }}</span> · <span class="text-slate-600">{{ computer.agent?.conversation }}</span>
+              <li v-for="group in agentGroups" :key="group.key" class="text-slate-800">
+                <span class="font-medium">{{ group.agent }}</span> · <span class="text-slate-600">{{ group.conversation }}</span>
+                <span v-if="group.count > 1" class="text-slate-500"> ({{ group.count }})</span>
               </li>
             </ul>
             <p>{{ t('computers.restartDialog.lost') }}</p>
@@ -154,23 +141,6 @@
       </div>
     </div>
 
-    <!-- Open: the computer's screen, in the same screen viewer as a conversation's Computers tab (flow 5.3) -->
-    <div v-if="screen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 max-sm:p-2" data-testid="computer-screen-overlay" @click.self="store.screenFor = null" @keydown.esc="store.screenFor = null">
-      <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="computer-screen-title" data-testid="computer-screen">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2.5">
-          <div class="min-w-0">
-            <h3 id="computer-screen-title" class="truncate text-sm font-semibold text-slate-900">{{ screen.kept ? screen.name : t('computers.agentComputer', { agent: screen.agent?.name ?? '' }) }}</h3>
-            <p class="truncate text-xs text-slate-500">{{ screen.kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus') }}</p>
-          </div>
-          <button type="button" class="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-label="t('computers.closeScreen')" data-testid="computer-screen-close" @click="store.screenFor = null">
-            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" /></svg>
-          </button>
-        </div>
-        <div class="min-h-0 overflow-auto p-2">
-          <DesktopTile ref="tile" :key="screen.id" :target="{ kind: 'computer', computerId: screen.id }" />
-        </div>
-      </div>
-    </div>
   </Teleport>
 </template>
 
@@ -180,7 +150,6 @@ import { useLocalization } from '~/composables/useLocalization'
 import { firstDownload, useManagedComputersStore } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
 import { MAX_RUNNING, type ComputerKind } from '~/prototype/shared-folders/sharedFoldersWorld'
-import DesktopTile from '~/components/workspace/tools/DesktopTile.vue'
 
 const { t } = useLocalization()
 const store = useManagedComputersStore()
@@ -218,23 +187,17 @@ function submit() {
 
 const deleting = computed(() => store.byId(store.deleteFor))
 const closing = computed(() => store.byId(store.closeFor))
-const keeping = computed(() => store.byId(store.keepFor))
-const keepName = ref('')
-const keepInput = ref<HTMLInputElement | null>(null)
-watch(() => store.keepFor, async (id) => {
-  const computer = store.byId(id)
-  if (!computer) return
-  keepName.value = computer.agent?.name ?? ''
-  await nextTick()
-  keepInput.value?.select()
+const agentGroups = computed(() => {
+  const groups = new Map<string, { key: string; agent: string; conversation: string; count: number }>()
+  for (const computer of store.agents) {
+    const key = computer.agent?.runId ?? computer.id
+    const group = groups.get(key) ?? { key, agent: computer.agent?.name ?? '', conversation: computer.agent?.conversation ?? '', count: 0 }
+    group.count += 1
+    groups.set(key, group)
+  }
+  return [...groups.values()]
 })
-const keepProblem = computed(() => store.nameProblem(keepName.value))
-const keepOk = computed(() => Boolean(keepName.value.trim()) && !keepProblem.value)
 const keptRunning = computed(() => store.kept.some((computer) => !computer.own && computer.state === 'running'))
-
-const screen = computed(() => store.byId(store.screenFor))
-const tile = ref<{ focus: () => void } | null>(null)
-watch(() => store.screenFor, async (id) => { if (id) { await nextTick(); tile.value?.focus() } })
 
 const ConfirmDialog = defineComponent({
   props: { testid: { type: String, required: true }, title: { type: String, required: true }, text: { type: String, required: true }, confirm: { type: String, required: true }, danger: Boolean },

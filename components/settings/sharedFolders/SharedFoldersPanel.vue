@@ -11,21 +11,12 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50"
-          data-testid="shared-folders-new"
-          :disabled="store.draft?.kind === 'new'"
-          @click="store.startNew()"
-        >
-          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" stroke-linecap="round" /></svg>
-          {{ t('sharedFolders.new') }}
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          data-testid="shared-folders-add-existing"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          data-testid="shared-folders-add"
           @click="store.startPick()"
         >
-          {{ t('sharedFolders.addExisting') }}
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" stroke-linecap="round" /></svg>
+          {{ t('sharedFolders.addFolder') }}
         </button>
       </div>
     </div>
@@ -47,11 +38,6 @@
     <ul class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="shared-folders-list">
       <!-- AutoByteus-Shared: always shared, no restart, ever -->
       <FolderRow :folder="store.root" kind="shared" />
-      <li v-if="!store.inside.length && store.draft?.kind !== 'new'" class="py-2.5 pl-16 pr-4 text-sm text-slate-500 max-sm:pl-12" data-testid="shared-folders-hint">
-        {{ t('sharedFolders.hint') }}
-      </li>
-      <DraftRow v-if="store.draft?.kind === 'new'" indented />
-      <FolderRow v-for="folder in store.inside" :key="folder.id" :folder="folder" kind="inside" />
 
       <!-- Any other folder the user added -->
       <li v-if="store.added.length || store.draft?.kind === 'picked'" class="flex items-baseline justify-between gap-3 bg-slate-50/70 px-4 pb-1.5 pt-3" data-testid="shared-folders-added-heading">
@@ -95,12 +81,6 @@
         >{{ t('sharedFolders.restartBar.laterButton') }}</button>
       </div>
     </div>
-
-    <p class="mt-4 flex flex-wrap items-center gap-x-1.5 text-sm" data-testid="shared-folders-tell">
-      <svg class="h-4 w-4 flex-shrink-0 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.5 3v-3H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" stroke-linejoin="round" /></svg>
-      <span class="text-slate-600">{{ t('sharedFolders.tellLabel') }}</span>
-      <span class="font-medium text-slate-900">{{ t('sharedFolders.tellSentence', { name: store.exampleName }) }}</span>
-    </p>
 
     <!-- Remove from list (added folders only): the folder and its files stay. -->
     <Teleport to="body">
@@ -180,7 +160,10 @@ const FolderRow = defineComponent({
         ]))
       }
       if (store.note?.id === folder.id) {
-        lines.push(h('p', { class: 'mt-1 text-xs text-slate-600', 'data-testid': 'shared-folder-note' }, store.note.kind === 'existed' ? t('sharedFolders.note.existed') : t('sharedFolders.note.runningKeep')))
+        lines.push(h('p', { class: 'mt-1 text-xs text-slate-600', 'data-testid': 'shared-folder-note' }, t(`sharedFolders.note.${store.note.kind}`, { name: store.note.name ?? '' })))
+      }
+      if (props.kind === 'shared') {
+        lines.push(h('p', { class: 'mt-1 text-xs leading-5 text-slate-500', 'data-testid': 'shared-folders-hint' }, t('sharedFolders.hint')))
       }
       return h('li', {
         class: ['shared-folder-row relative flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 sm:flex-nowrap', props.kind === 'inside' ? 'pl-10 max-sm:pl-6' : 'pl-4', folder.id === store.recentId ? 'is-recent' : ''],
@@ -216,9 +199,8 @@ const FolderRow = defineComponent({
   },
 })
 
-/** New shared folder (inside AutoByteus-Shared) or a picked folder whose own name cannot be used. */
+/** A picked folder whose own name cannot be used (it holds characters a computer cannot take, or the name is listed). */
 const DraftRow = defineComponent({
-  props: { indented: { type: Boolean, default: false } },
   setup(props) {
     const input = ref<HTMLInputElement | null>(null)
     onMounted(() => input.value?.focus())
@@ -227,9 +209,8 @@ const DraftRow = defineComponent({
       const line = draft.problem === 'chars' ? t('sharedFolders.problem.chars')
         : draft.problem === 'taken' ? t('sharedFolders.problem.taken', { name: draft.takenBy ?? draft.name.trim() })
           : draft.kind === 'picked' ? `${displayPath(draft.path ?? '')} · ${t('sharedFolders.pickedHint')}`
-            : displayPath(`${SHARED_ROOT}/${draft.name.trim() || '…'}`)
-      return h('li', { class: ['flex flex-wrap items-start gap-3 bg-slate-50 py-3 pr-4 sm:flex-nowrap', props.indented ? 'pl-10 max-sm:pl-6' : 'pl-4'], 'data-testid': 'shared-folders-draft' }, [
-        props.indented ? h('span', { class: 'mt-[1.1rem] h-px w-2 flex-shrink-0 bg-slate-300 max-sm:hidden', 'aria-hidden': 'true' }) : null,
+            : displayPath(draft.path ?? '')
+      return h('li', { class: 'flex flex-wrap items-start gap-3 bg-slate-50 py-3 pl-4 pr-4 sm:flex-nowrap', 'data-testid': 'shared-folders-draft' }, [
         folderIcon('bg-blue-50 text-blue-500 mt-0.5'),
         h('div', { class: 'min-w-0 flex-1 basis-48' }, [
           h('input', {
@@ -251,7 +232,7 @@ const DraftRow = defineComponent({
             class: 'rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50',
             disabled: !draft.name.trim() || Boolean(draft.problem) || store.busy, 'data-testid': 'shared-folders-draft-submit',
             onClick: () => void store.submitDraft(),
-          }, store.busy ? t('sharedFolders.working') : draft.kind === 'new' ? t('sharedFolders.create') : t('sharedFolders.add')),
+          }, store.busy ? t('sharedFolders.working') : t('sharedFolders.add')),
           h('button', {
             type: 'button',
             class: 'rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',

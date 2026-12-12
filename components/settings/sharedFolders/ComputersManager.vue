@@ -1,7 +1,7 @@
 <template>
   <!-- shared-folders-808 (design, SR-008 flow part 5): Computers you manage, on the Computer Engine's card beside Shared
        folders. Kept computers are the user's (Open, Start/Stop, Edit, Delete); agents' temporary computers can be opened,
-       kept or closed. On Windows, "Your AutoByteus" is the computer this app uses (no Stop, no Delete). -->
+       closed. On Windows, "Your AutoByteus" is the computer this app uses (no Stop, no Delete). -->
   <section id="managed-computers" class="scroll-mt-6" data-testid="managed-computers">
     <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div class="min-w-0">
@@ -93,10 +93,9 @@
         </div>
         <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-12">
           <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" @click="store.open(computer.id)" />
-          <RowButton :label="t('computers.keep')" :testid="`computer-keep-${computer.id}`" :disabled="store.keptFull" :title="store.keptFull ? t('computers.keptFull', { max: MAX_KEPT }) : undefined" @click="store.keepFor = computer.id" />
-          <div class="max-sm:ml-auto">
-            <RowMenu :label="t('computers.more', { name: computer.agent?.name ?? '' })" :testid="`computer-${computer.id}`" :items="[{ id: 'close', label: t('computers.close'), danger: true, run: () => (store.closeFor = computer.id) }]" />
-          </div>
+          <!-- DEC-026: Open and Close only; a computer that stays is made with New computer. -->
+          <RowButton :label="t('computers.close')" :testid="`computer-close-${computer.id}`" @click="store.closeFor = computer.id" />
+          <span class="w-8 flex-shrink-0 max-sm:hidden" aria-hidden="true" />
         </div>
       </li>
     </ul>
@@ -111,7 +110,12 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, type PropType } from 'vue'
+import { defineComponent, h, nextTick, watch, type PropType } from 'vue'
+import { useRouter } from 'vue-router'
+import { useComputerFocus } from '~/composables/useComputerFocus'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
+import { useActiveContextStore } from '~/stores/activeContextStore'
+import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore, type ComputerNote } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
@@ -122,6 +126,27 @@ import ComputerDialogs from '~/components/settings/sharedFolders/ComputerDialogs
 const { t } = useLocalization()
 const store = useManagedComputersStore()
 const folders = useSharedFoldersStore()
+
+/** Open (DEC-027): the conversation view's Computers tab with this computer selected: an agent's computer in its own
+ *  conversation, a kept one under Yours. Managing stays here. */
+const router = useRouter()
+const { openComputer } = useComputerFocus()
+const rightTabs = useRightSideTabs()
+const activeContext = useActiveContextStore()
+watch(() => store.goTo?.serial, async () => {
+  const target = store.goTo
+  if (!target) return
+  store.goTo = null
+  // A kept computer is under Yours in any view; with no conversation open (New chat) the tab shows Yours alone.
+  // The view's tool shell reveals the Computers tab for the request (docked, or the drawer on a narrow window).
+  await router.push(target.runId ? buildAgentRunChatRoute(target.runId) : '/chat')
+  // The conversation opens first, so its own default tab does not replace Computers.
+  for (let waited = 0; target.runId && activeContext.activeAgentContext?.state.runId !== target.runId && waited < 8000; waited += 100) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  await nextTick()
+  await openComputer(target.id, (tab) => rightTabs.selectTabExplicitly(tab))
+})
 
 const kindLabel = (kind: ComputerKind) => (kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus'))
 const foldersLine = (names: string[]) => (names.length ? names.join(', ') : t('computers.noFolders'))
