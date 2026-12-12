@@ -53,7 +53,7 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   **Stop**, ⋯ (Edit, Delete). A missing folder: "Starts without Photos 2019: missing."
 - **An agent's temporary computer**: "Research Assistant's computer" with a small **Temporary** tag, its conversation;
   **Open** and **Close** (asked first) only (DEC-026). A computer that stays is made with New computer.
-- **New computer** (dialog): name, kind (**Plain**, default / **With AutoByteus inside**, each with its line), folders
+- **New computer** (dialog): name, kind (**Plain**, default / **With AutoByteus** (DEC-030), each with its line), folders
   ticked from the list (AutoByteus-Shared whole, and the added folders) with their access (one still waiting for the restart is greyed "After the
   restart"). The first computer of a kind says "Your first computer downloads its desktop once: about 1.2 GB, about 2
   minutes." After Create the row shows the download with progress ("0.5 of 1.2 GB · about 2 min left"), then it runs
@@ -86,7 +86,7 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - **Remove** names the computers you made that go ("…with the computers you made:"), and says their workspace folders
   and your shared folders stay.
 - The catalog description: "Runs computers for you and your agents in a small Linux virtual machine…", with the sizes
-  as measured (about 1.2 GB, or 2.3 GB with AutoByteus inside).
+  as measured (about 1.2 GB, or 2.3 GB with AutoByteus).
 - "How it works" now says the flow's part 7 text, opening with "Computers run in…" (was "Agents' computers run in…").
 - Turned off: "Turn the Computer Engine on to use shared folders and computers." In another node's window: "Shared
   folders and computers are managed in AutoByteus on <node> itself." In a web browser: the Extensions page's existing
@@ -101,7 +101,7 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   (Windows' own prompt is drawn), then "Windows needs to restart once to finish. Save your work in other apps first.
   AutoByteus opens by itself after the restart and continues." **Restart now** / **Later**; after it: "Welcome back.
   Setup continues." No permission → the reason and Try again. If Linux is already on, only the progress.
-- In the Computer Engine card: **Your AutoByteus** · With AutoByteus inside · used by this app; **Open**; no Stop, no
+- In the Computer Engine card: **Your AutoByteus** · With AutoByteus · used by this app; **Open**; no Stop, no
   Delete; ⋯ has the line "This app runs in it: it holds your agents and data. It updates with the app." and **Edit
   folders** (applies when AutoByteus next starts). The engine shows "Needed on Windows" instead of its switch, and no
   Remove. New computer works as on the Mac.
@@ -130,9 +130,9 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 
 ## Answered by the Solution Designer (2026-12-12, flow parts 2.4, 5.2, 7)
 
-- Download sizes (measured): Plain about 1.2 GB / 2 min; the first With AutoByteus inside about 2.3 GB / 4 min, or about
+- Download sizes (measured): Plain about 1.2 GB / 2 min; the first With AutoByteus about 2.3 GB / 4 min, or about
   1.1 GB / 2 min when a Plain computer already downloaded the desktop. Built: New computer says the right one.
-- Added: after an AutoByteus update, a computer with AutoByteus inside says "Gets AutoByteus 1.6.1 at its next start
+- Added: after an AutoByteus update, a computer with AutoByteus says "Gets AutoByteus 1.6.1 at its next start
   (downloads about 1.1 GB). Its data, agents and logins stay." and starting it shows that download on its row (Books).
 - Engine status: "Stopped: starts when a computer starts".
 - The engine page's missing size report is in this ticket's scope; the reference fix is right.

@@ -164,7 +164,7 @@ export type ManagedComputer = {
   agent?: { name: string; conversation: string; runId: string }
   /** Windows (flow 5.11): "Your AutoByteus", which this app uses: no Delete, no Stop. */
   own?: boolean
-  /** With AutoByteus inside, after AutoByteus updated: the release it downloads at its next start (flow 5.8). */
+  /** With AutoByteus, after AutoByteus updated: the release it downloads at its next start (flow 5.8). */
   newRelease?: string
 }
 

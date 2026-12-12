@@ -50,9 +50,9 @@ const CATALOG = [
   },
   {
     id: COMPUTER_ENGINE, name: 'Computer Engine', version: '1.0.0', contractVersion: 3, offeredOn: 'every-node', provides: 'computer-engine',
-    description: 'Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers\' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus inside). No administrator password.',
+    description: 'Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers\' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password.',
     platforms: ['darwin-arm64'],
-    translations: { 'zh-CN': { name: '计算机引擎', description: '在这台电脑上的一个小型 Linux 虚拟机中运行智能体的计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（1.1 GB，带 AutoByteus 的为 2.2 GB）。无需管理员密码。' } },
+    translations: { 'zh-CN': { name: '计算机引擎', description: '在这台电脑上的一个小型 Linux 虚拟机中为你和你的智能体运行计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。无需管理员密码。' } },
   },
   {
     id: TAILSCALE, name: 'Tailscale', version: '1.1.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,
