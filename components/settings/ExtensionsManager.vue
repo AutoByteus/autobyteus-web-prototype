@@ -63,7 +63,7 @@
     </template>
 
     <ExtensionDialogs :node-name="nodeName" />
-    <!-- own-vpn-736 (design): switching network providers -->
+    <!-- autobyteus-736 (UI/UX spec own-vpn-736): switching network providers -->
     <ProviderSwitchDialog />
   </div>
 </template>

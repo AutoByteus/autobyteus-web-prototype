@@ -89,7 +89,7 @@ const server = http.createServer(async (req, res) => {
       if (typeof input.hostContext === 'string') { state.hostContext = input.hostContext; state.world = null }
       if (typeof input.phonePairing === 'string') { state.phonePairing = input.phonePairing; state.world = null; state.restState = null }
       // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing (private-network-world.mjs).
-      for (const key of ['extensions', 'catalog', 'pairing', 'localDiscovery', 'thisComputerNetwork']) {
+      for (const key of ['extensions', 'catalog', 'pairing', 'localDiscovery', 'thisComputerNetwork', 'computerEngine']) {
         if (typeof input[key] === 'string') { state[key] = input[key]; state.world = null }
       }
       if (typeof input.applicationsEnabled === 'boolean') state.applicationsEnabled = input.applicationsEnabled

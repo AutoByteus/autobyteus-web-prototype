@@ -204,6 +204,21 @@ One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it 
 
 Scripted outcomes: Install and Update take 1.2 s; Remove 0.6 s; a folder installs as the title of its last folder name (`dist`, `build`, `out` skipped); a file installs as the title of its name without version and extension, and a second file of an application already installed from a file asks to replace it. Scenarios that also apply: `loading` (the section waits 1.5 s), `apps_disabled` (Applications is off), `nodes_access` with context `electron_external` (this desktop does not control the window's node: the owner note).
 
+## Starting states of computers-baseline-refresh-808 (source `a8d348cd22`: the workspace's Computers tab)
+
+One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it to reset. It seeds the bound node beneath the
+Computers tab (`prototype/computers/computersWorld.mjs`): its node desktop, the viewed run's computers, and their screens. Open a
+run first (for example `populated` → prototype-workspace → Project Task Manager → "Dispatch the approved desktop app Tasks"),
+then the Computers tab. Every computer ID is invented; the screens are the invented pictures of `fake-rfb.mjs`.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.computers` | (none) no node desktop, no computers: "This run has no computers." · `computers` (computer `cmp_7f3a91c2d4` ready, `cmp_b52e08aa61` starting, the node desktop; the starting one is ready 6 s after the first ask and shows so at the tab's next ask) · `computers_only` (one ready computer, no node desktop: a Mac node) · `starting` · `node_desktop` (the node desktop only) · `checking` (the node takes 10 minutes to answer: "Checking this run's computers…") · `computers_error` ("Cannot get this run's computers." with Retry; Retry lists the computer) · `node_error` ("Cannot reach the node." with Retry; Retry shows the node desktop) · `both_errors` · `computer_gone` (the computer is removed as its tile connects: "This computer was removed", then the tab asks again and shows the empty state) · `busy` (too many viewers: Retry) |
+
+| `autobyteus.prototype.computerEngine` | Settings → Extensions' Computer Engine card (with context `electron_internal`): (none) not installed (Install: "Downloading Computer Engine 1.0.0", its four files with progress, "Creating the virtual machine", "Installing Docker in the virtual machine", then On, about 14 s) · `installed` (On: "Stopped: starts when an agent creates a computer") · `running` (On: "Running") · `off` · `failed` (Install again) · `update` (1.0.0 installed, Update to 1.1.0) · `other_platform` (this computer is a Mac with Intel: no build). Context `electron_external` (a window on a node in Docker): not available on this node. The observation node takes it as `computerEngine` in the POST body of `/__prototype/scenario`. |
+
+Scripted outcomes: a ready computer's stream and the node desktop's stream play a picture and accept View only and Control (no input reaches anything); Disconnect, Connect, Maximize and Esc are the copied tile's own. With no key, the phone's `mobile_node_desktop` scenarios keep answering the node desktop as before.
+
 ## Starting states of applications-page-774 (design: the Applications page holds Settings → Applications)
 
 Settings → Applications and the Applications on/off switch are gone (`apps_disabled` and `capability_fails` no longer apply).

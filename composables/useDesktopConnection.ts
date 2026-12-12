@@ -1,20 +1,20 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue';
-import type { NodeDesktopMode } from '~/utils/nodeDesktopClient';
+import type { DesktopMode } from '~/utils/desktopStreamClient';
 import type { useVncSession } from '~/composables/useVncSession';
 
 type VncSession = ReturnType<typeof useVncSession>;
 
 /** What a viewer offers when no stream is open: Connect, Reconnect, Retry (too many viewers), or nothing. */
-export type NodeDesktopOffer = 'connect' | 'reconnect' | 'retry' | null;
+export type DesktopOffer = 'connect' | 'reconnect' | 'retry' | null;
 
 /**
- * When a viewer of the node desktop connects and disconnects (one owner for the desktop app's tile
+ * When a viewer of a desktop stream connects and disconnects (one owner for the desktop app's tiles
  * and the phone view): it opens a View only stream once the screen element has a size and the page
  * is visible, ends the stream when the page is hidden and reconnects in View only when it is visible
  * again (REQ-008, REQ-016), and ends it when the viewer unmounts. Every stream it opens on its own,
  * and every Connect/Reconnect/Retry, starts in View only (REQ-005); only `switchMode` opens Control.
  */
-export function useNodeDesktopConnection(session: VncSession, screen: Ref<HTMLElement | null>) {
+export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElement | null>) {
   const { isConnected, isConnecting, streamEnd } = session;
   /** Open a stream as soon as the screen has a size. */
   let pendingConnect = false;
@@ -22,7 +22,7 @@ export function useNodeDesktopConnection(session: VncSession, screen: Ref<HTMLEl
   let reconnectWhenVisible = false;
   let resizeObserver: ResizeObserver | null = null;
 
-  const offer = computed<NodeDesktopOffer>(() => {
+  const offer = computed<DesktopOffer>(() => {
     if (isConnected.value || isConnecting.value) return null;
     const state = streamEnd.value?.state;
     if (!state || state === 'closed') return 'connect';
@@ -54,7 +54,7 @@ export function useNodeDesktopConnection(session: VncSession, screen: Ref<HTMLEl
     session.disconnect();
   };
 
-  const switchMode = (mode: NodeDesktopMode) => session.switchMode(mode);
+  const switchMode = (mode: DesktopMode) => session.switchMode(mode);
 
   const handleVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
