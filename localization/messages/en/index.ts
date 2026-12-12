@@ -50,6 +50,7 @@ import applicationsPageMessages from './applicationsPage';
 import extensionsDesignMessages from './extensionsDesign';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
+import windowsSetupMessages from './windowsSetup';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const enMessages: TranslationCatalog = {
@@ -105,6 +106,7 @@ const enMessages: TranslationCatalog = {
   ...extensionsDesignMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,
+  ...windowsSetupMessages,
 };
 
 export default enMessages;

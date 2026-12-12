@@ -182,6 +182,17 @@
                 <span class="text-left">{{ $t('settings.page.sections.extensions') }}</span>
               </button>
             </li>
+            <!-- windows-first-run-792 (design): the Windows app only. -->
+            <li v-if="isWindowsApp" class="w-full">
+              <button
+                @click="activeSection = 'this-pc'"
+                data-testid="settings-nav-this-pc"
+                class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
+                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'this-pc' }"
+              >
+                <span class="text-left">{{ $t('settings.page.sections.thisPc') }}</span>
+              </button>
+            </li>
             <li class="w-full">
               <button
                 @click="activeSection = 'updates'"
@@ -245,6 +256,7 @@
         <DisplaySettingsManager v-if="activeSection === 'display'" />
         <LanguageSettingsManager v-if="activeSection === 'language'" />
         <ExtensionsManager v-if="activeSection === 'extensions'" />
+        <WindowsPcSettings v-if="activeSection === 'this-pc' && isWindowsApp" />
         <AboutSettingsManager v-if="activeSection === 'updates'" />
         <ToolsManagementWorkspace
           v-if="activeSection === 'local-tools'"
@@ -283,6 +295,8 @@ import ModelRoutingManager from '~/components/settings/model-routing/ModelRoutin
 import TokenUsageStatistics from '~/components/settings/TokenUsageStatistics.vue';
 import ServerSettingsManager from '~/components/settings/ServerSettingsManager.vue';
 import ExtensionsManager from '~/components/settings/ExtensionsManager.vue';
+import WindowsPcSettings from '~/components/settings/WindowsPcSettings.vue';
+import { isWindowsAppFrame } from '~/prototype/windows-pc/windowsPcWorld';
 import AboutSettingsManager from '~/components/settings/AboutSettingsManager.vue';
 import AgentPackagesManager from '~/components/settings/AgentPackagesManager.vue';
 import DisplaySettingsManager from '~/components/settings/DisplaySettingsManager.vue';
@@ -307,6 +321,7 @@ type SettingsSection =
   | 'display'
   | 'language'
   | 'extensions'
+  | 'this-pc'
   | 'updates'
   | 'local-tools'
   | 'mcp-servers'
@@ -321,6 +336,7 @@ const windowNodeContextStore = useWindowNodeContextStore();
 const activeSection = ref<SettingsSection>('api-keys');
 const serverSettingsMode = ref<ServerSettingsMode>('quick');
 const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow);
+const isWindowsApp = isWindowsAppFrame();
 const {
   navigationWidth,
   isResizing,
@@ -344,6 +360,7 @@ const validSections = new Set<SettingsSection>([
   'display',
   'language',
   'extensions',
+  'this-pc',
   'updates',
   'local-tools',
   'mcp-servers',

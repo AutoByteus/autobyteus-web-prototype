@@ -525,7 +525,8 @@ export const createdWorkspaceFor = (rootPath) => {
   const root = String(rootPath || '').trim()
   const existing = [workspace, ...createdWorkspaces].find(item => item.workspaceRootPath === root)
   if (existing) return existing
-  const name = root.split('/').filter(Boolean).at(-1) || root
+  // windows-first-run-792 (design): a Windows folder (C:\Users\…\recipe-app) is named by its last part, too.
+  const name = root.split(/[\\/]/).filter(Boolean).at(-1) || root
   const created = { ...workspace, workspaceId: `workspace-created-${createdWorkspaces.length + 1}`, name, displayName: name, workspaceRootPath: root, absolutePath: root }
   createdWorkspaces.push(created)
   return created

@@ -2,7 +2,9 @@
   <div id="app">
     <AppLocalizationGate>
       <!-- Conditionally display server status overlays in Electron environment -->
-      <template v-if="isEmbeddedWindow">
+      <!-- windows-first-run-792 (design): the Windows app shows its own setup and start screen instead. -->
+      <WindowsSetup v-if="isWindowsApp" />
+      <template v-else-if="isEmbeddedWindow">
         <ServerLoading />
         <ServerShutdown />
       </template>
@@ -25,6 +27,9 @@ import { useServerStore } from '~/stores/serverStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import ServerLoading from '~/components/server/ServerLoading.vue'
 import ServerShutdown from '~/components/server/ServerShutdown.vue'
+import WindowsSetup from '~/components/server/WindowsSetup.vue'
+import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
+import { isWindowsAppFrame } from '~/prototype/windows-pc/windowsPcWorld'
 import AppLocalizationGate from '~/components/app/AppLocalizationGate.vue'
 import NotificationCenter from '~/components/notifications/NotificationCenter.vue'
 import UiErrorPanel from '~/components/ui/UiErrorPanel.vue'
@@ -39,8 +44,12 @@ const config = useRuntimeConfig()
 const serverStore = useServerStore()
 const windowNodeContextStore = useWindowNodeContextStore()
 const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow)
+// windows-first-run-792 (design): in the Windows app, AutoByteus is ready when its own Linux answers (setup done, started).
+const isWindowsApp = isWindowsAppFrame()
+const windowsSetup = useWindowsSetupStore()
 const isAppReady = computed(() =>
-  !isEmbeddedWindow.value || serverStore.status === ServerStatus.RUNNING
+  (!isEmbeddedWindow.value || serverStore.status === ServerStatus.RUNNING)
+  && (!isWindowsApp || windowsSetup.isReady)
 )
 // Agents, Teams, Orgs, packages and the `@` menus follow agent package definition changes without a page reload.
 useAgentPackageDefinitionChangeFeed(isAppReady)
