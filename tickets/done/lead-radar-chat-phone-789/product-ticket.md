@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `lead-radar-chat-phone-789` (package `autobyteus-789-lead-radar-chat-order-phone`, Project Task autobyteus-789). The same ticket ID is used in the Lead Radar design repository (`/Users/normy/autobyteus_org/lead-radar-design`) for Lead Radar's page and its chat; together they are the one mock the founder reviews.
 - Title: the phone's Configure screen for every application, cleaned up (every setting kind in one row style, help text, sheets, Save)
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Requested by: Solution Designer run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8` (Software Engineering Team), on the founder's direction, 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/product-design-request.md`
 - Related requirements: `requirements-doc.md` SR-001 (Draft), same folder
@@ -23,9 +23,11 @@
 - Runtime isolation: dev server `127.0.0.1:3789` (this ticket's, detached, PID in `/tmp/lrc789-web-dev.pid`, log `/tmp/lrc789-web-dev.log`); capture aid `/tmp/lrc789/` (disposable, not committed); state in localStorage `autobyteus.prototype.phoneApps` (reset: remove it and reload).
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
-- Ticket folder: `tickets/in-progress/lead-radar-chat-phone-789/`
+- Ticket folder: `tickets/done/lead-radar-chat-phone-789/`
 
 ## Delivery
+
+- UI/UX specification: `ui-ux-spec.md`; final references: `visual-references/`
 
 - Runnable entry point: `/mobile` → the four-squares header button → Lead Radar → ⋮ → Configure. Starting states: `autobyteus.prototype.phoneApps` = (none), `configure_refused`, `runtime_not_ready`, `vault_unavailable`.
 
@@ -33,3 +35,5 @@
 
 - 2026-12-12: worktree created; round 1 built and checked at 390×844; presented to the founder. Review share `https://normys-macbook-pro.tail0347f8.ts.net:8450/mobile` (Tailscale Serve, this ticket's entry only). Review notes: Lead Radar design repo ticket folder, `review-notes.md`.
 - 2026-12-12: round 2 (Lead Radar chat Stop on the send button). Founder: the Solution Designer's logic and consistency check counts as his approval; sent to the Solution Designer for that check.
+- 2026-12-12: Solution Designer's logic and consistency check **Approved** (counts as the founder's approval, his words in `ui-ux-spec.md`): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/mock-consistency-check.md`.
+- 2026-12-12: final check, VIS-W01..W10 captured, `ui-ux-spec.md` written. Final-check fix: New run's "Auto approve tools" label takes the shared rows' colour (slate-700). Ticket moved to `tickets/done/`.
