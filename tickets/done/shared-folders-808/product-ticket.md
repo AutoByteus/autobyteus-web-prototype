@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `shared-folders-808` (package `autobyteus-808-share-any-folder`, Project Task autobyteus-808)
 - Title: The Computer Engine card's Shared folders and Computers (Mac and Linux), and the Windows first start, per the settled flow (SR-008)
-- Status: `Awaiting User Review` (round 2 of the settled flow, 2026-12-12)
+- Status: `Completed` (approved 2026-12-12 at `0ef290c6`; final artifacts committed and integrated)
 - Mode: Product Experience Design
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/product-design-brief.md`
@@ -23,13 +23,13 @@
 - Runtime isolation: dev server `127.0.0.1:3808` (this ticket's, detached, PID in `/tmp/sf808/dev.pid`, log `/tmp/sf808/dev.log`), shared to the founder's devices at `https://normys-macbook-pro.tail0347f8.ts.net:8451` (Tailscale Serve, tailnet only; my entry only; before-state `/tmp/sf808/serve-before.json`); starting states in localStorage (see the review notes); review aids under `/tmp/sf808/` (disposable, not committed)
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
-- Ticket folder: `tickets/in-progress/shared-folders-808/`
+- Ticket folder: `tickets/done/shared-folders-808/`
 
 ## Delivery
 
 - Review notes: `design-review-notes.md` (this folder)
 - Runnable entry point: `/review-808` (design-only start page: one tap per starting state), then real clicks
-- UI/UX specification: after approval
+- UI/UX specification: `ui-ux-spec.md` (this folder), final references in `visual-references/` (VIS-001…VIS-064)
 
 ## Outcome And Handoff
 
@@ -56,3 +56,5 @@
 - 2026-12-12, DEC-030: the second kind is "With AutoByteus" (zh 带 AutoByteus) in New computer, the rows, Your AutoByteus' line and the first-download text; the zh catalog description now matches the English one (for you and your agents; about 1.2 / 2.3 GB). The founder's final check is pending (the Solution Designer confirmed the mock consistent at 4ff8982e).
 - 2026-12-12, DEC-031 (SR-016): a computer made With AutoByteus is paired and controlled: Switch to it in its ⋯ (bar with Switch back, empty Agents view), and Books under Controlled nodes with the "computer" label (the design's "sandbox" label renamed as in the product).
 - 2026-12-12, DEC-031 revised (SD): not in place but its own window: "Open its AutoByteus" (打开它的 AutoByteus) opens it as the Nodes page's Open does, starting a stopped computer first; the bar and Switch back are removed; the empty Agents view is in that window; the Nodes row of a stopped computer says Stopped and its Open starts it first.
+- 2026-12-12, approved: the Solution Designer verified `0ef290c6` and approved the mock under the founder's delegation ("The founder delegated the approval to my validation"; "Verified 0ef290c6, and the mock is approved … consistent with the flow (SR-016) across the card, the Computers tab, the Nodes page, states, messages and en/zh-CN (160 each)."). `0ef290c6` is frozen as the reference for the build; later changes go through the Solution Designer first.
+- 2026-12-12, final check: the approved journeys were captured from the product's normal entry points as VIS-001…VIS-064 (1440 and 390 px, en and zh-CN). `ui-ux-spec.md` was written. `personal` had advanced (lead-radar-chat-phone-789, phone screens only, no file of this design), so it was merged into the ticket branch, then the branch was integrated into `personal`.
