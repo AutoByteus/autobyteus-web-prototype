@@ -15,27 +15,30 @@ folders", that opens this card.
 ## Shared folders
 
 - **AutoByteus-Shared** is the first row: `~/AutoByteus-Shared · always shared`, its access, **Open**, and ⋯ (Copy path;
-  the menu says "Always shared. Anything you put in it can reach computers."). With nothing in it, one line under it:
+  the menu says "Always shared. Everything in it, its folders too, has the access you choose here."). With nothing in
+  it, one line under it:
   "Put files here, or make a folder in it with New shared folder."
-- **The folders inside it** are listed under it, indented, read from the disk each time the list is shown. A folder you
+- **The folders inside it** are listed under it, indented, by name only: **Open** and ⋯, no access of their own
+  (DEC-024: they have AutoByteus-Shared's). They are read from the disk each time the list is shown. A folder you
   make in Finder appears when you come back (in the reference: Open → the Finder stand-in's New Folder → close it).
   Their ⋯ has no Remove: it says "To stop sharing it, move it out of AutoByteus-Shared or delete it." and offers
   **Open AutoByteus-Shared**.
 - **New shared folder** (blue): type a name → Create → `~/AutoByteus-Shared/<name>` opens in Finder and is listed
-  under AutoByteus-Shared, "Can read". Works at once, also while computers run.
+  under AutoByteus-Shared, with its access. Works at once, also while computers run.
 - **Other folders** ("3 of 10"): **Add a folder you already have** → the system picker → listed with its own name.
   Refusals in one amber line with the reason (home, credentials, Library, AutoByteus data, system, already listed,
   already in AutoByteus-Shared, the 11th folder; the 11th is refused before the picker opens). ⋯ has Copy path and
   Remove from list. A missing folder shows "Missing" and keeps only ⋯.
-- **Access** on every row: "Can read" (default) / "Can read and change", each with its line; "Can read and change" is
-  greyed out with the reason where it is not allowed.
+- **Access**: one per list entry (AutoByteus-Shared and each added folder): "Can read" (default) / "Can read and
+  change", each with its line; "Can read and change" is greyed out with the reason where it is not allowed. Everything
+  inside a folder has its access. In New computer, only those entries show their access.
 - **Tell your agent: “Use my folder Drafts.”** under the list (the first folder you made, else AutoByteus-Shared).
 
 ### What triggers the restart prompt, and what doesn't
 
 | Action | Computers running | No computer running |
 | --- | --- | --- |
-| New shared folder, a folder made in Finder, access of AutoByteus-Shared or a folder in it | Works at once; after an access change: "Computers already running keep the access they had." | Works at once |
+| New shared folder, a folder made in Finder, access of AutoByteus-Shared | Works at once; after an access change: "Computers already running keep the access they had." | Works at once |
 | Add a folder you already have | Row: "Waiting for the Computer Engine to restart"; bar: "3 computers are running. Restart the Computer Engine to use the change now?" **Restart now** / **Later** | Usable at once, no line |
 | Access of an added folder | Same as above | At once |
 | Remove an added folder | Dialog adds "Computers running now keep it until the Computer Engine restarts."; the bar says "Removed for new computers: Tax 2025…" | Gone at once |
@@ -114,8 +117,9 @@ folders", that opens this card.
   (downloads about 1.1 GB). Its data, agents and logins stay." and starting it shows that download on its row (Books).
 - Engine status: "Stopped: starts when a computer starts".
 - The engine page's missing size report is in this ticket's scope; the reference fix is right.
-- AutoByteus-Shared has its own access ("Can read" default, "Can read and change" allowed). A computer given the whole
-  folder gets its access; one given a folder inside it gets that folder's.
+- AutoByteus-Shared has its own access ("Can read" default, "Can read and change" allowed).
+- The founder's change (DEC-024, SR-009): no access per subfolder. A computer given a folder inside AutoByteus-Shared
+  gets AutoByteus-Shared's access. Built: the folders inside have no access menu or label.
 
 ## Not proven / limits
 

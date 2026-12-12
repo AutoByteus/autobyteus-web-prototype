@@ -59,7 +59,7 @@
                     @change="toggleFolder(folder.name)"
                   >
                   <span class="min-w-0 flex-1 truncate" :class="folder.waiting ? 'text-slate-400' : 'text-slate-900'" :style="folder.place === 'inside' ? 'padding-left: 0.75rem' : ''">{{ folder.name }}</span>
-                  <span class="flex-shrink-0 text-xs text-slate-500">{{ folder.waiting ? t('computers.form.afterRestart') : folder.access === 'change' ? t('sharedFolders.access.change') : t('sharedFolders.access.read') }}</span>
+                  <span v-if="folder.place !== 'inside'" class="flex-shrink-0 text-xs text-slate-500">{{ folder.waiting ? t('computers.form.afterRestart') : folder.access === 'change' ? t('sharedFolders.access.change') : t('sharedFolders.access.read') }}</span>
                 </label>
               </li>
             </ul>

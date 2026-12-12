@@ -26,7 +26,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.copied': '已复制路径',
   'sharedFolders.openShared': '打开 AutoByteus-Shared',
   'sharedFolders.insideMenuNote': '要停止共享，把它移出 AutoByteus-Shared，或删除它。',
-  'sharedFolders.sharedMenuNote': '始终共享。放在其中的任何内容，电脑都可以访问。',
+  'sharedFolders.sharedMenuNote': '始终共享。其中的一切（包括其中的文件夹）都使用你在这里选择的访问权限。',
   'sharedFolders.remove': '从列表中移除',
   'sharedFolders.missing': '找不到',
   'sharedFolders.missingTitle': '已移动、已删除，或所在磁盘未连接。',

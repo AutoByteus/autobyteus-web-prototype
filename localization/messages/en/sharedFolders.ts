@@ -29,7 +29,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.copied': 'Path copied',
   'sharedFolders.openShared': 'Open AutoByteus-Shared',
   'sharedFolders.insideMenuNote': 'To stop sharing it, move it out of AutoByteus-Shared or delete it.',
-  'sharedFolders.sharedMenuNote': 'Always shared. Anything you put in it can reach computers.',
+  'sharedFolders.sharedMenuNote': 'Always shared. Everything in it, its folders too, has the access you choose here.',
   'sharedFolders.remove': 'Remove from list',
   'sharedFolders.missing': 'Missing',
   'sharedFolders.missingTitle': "Moved, deleted, or its disk isn't connected.",

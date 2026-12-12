@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import {
-  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, createOnDisk, insideNames, refusalOf, seedDisk, seededFolders, seededInsideAccess,
+  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, createOnDisk, insideNames, refusalOf, seedDisk, seededFolders,
   type Access, type Refusal, type SharedFolder,
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
@@ -34,7 +34,6 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
 
   const added = ref<SharedFolder[]>(seededFolders(seed))
   const rootAccess = ref<Access>('read')
-  const insideAccess = ref<Record<string, Access>>(seededInsideAccess(seed))
   /** Bumped each time the list is shown: folders made in Finder/Files appear (flow 2.2). */
   const shownAt = ref(0)
   /** Added folders removed while computers ran: running computers keep them until the restart (flow 3.4). */
@@ -56,7 +55,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   const root = computed<SharedFolder>(() => ({ id: ROOT_ID, name: SHARED_NAME, path: SHARED_ROOT, access: rootAccess.value, place: 'shared' }))
   const inside = computed<SharedFolder[]>(() => {
     void shownAt.value
-    return insideNames().map((name) => ({ id: insideId(name), name, path: `${SHARED_ROOT}/${name}`, access: insideAccess.value[name] ?? 'read', place: 'inside' }))
+    // DEC-024: a folder inside AutoByteus-Shared has AutoByteus-Shared's access (one access per list entry).
+    return insideNames().map((name) => ({ id: insideId(name), name, path: `${SHARED_ROOT}/${name}`, access: rootAccess.value, place: 'inside' }))
   })
   const folders = computed(() => [root.value, ...inside.value, ...added.value])
   const usable = computed(() => folders.value.filter((folder) => !folder.missing && !folder.waiting))
@@ -155,11 +155,11 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     setTimeout(() => { if (copiedId.value === folder.id) copiedId.value = null }, 2000)
   }
 
-  /** Access applies to computers made from then on; for an added folder, while computers run, at the restart (flow 2.4, 3.4). */
+  /** One access per list entry (DEC-024): AutoByteus-Shared's (at once, everything in it) or an added folder's (while
+   *  computers run, at the restart). It applies to computers made from then on (flow 2.4, 3.4). */
   function setAccess(id: string, access: Access) {
     clearTransient()
     if (id === ROOT_ID) rootAccess.value = access
-    else if (id.startsWith('sf-in-')) insideAccess.value = { ...insideAccess.value, [id.slice(6)]: access }
     else {
       const folder = added.value.find((item) => item.id === id)
       if (!folder || folder.access === access) return

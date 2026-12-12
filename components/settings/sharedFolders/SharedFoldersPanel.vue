@@ -196,7 +196,7 @@ const FolderRow = defineComponent({
           ...lines,
         ]),
         h('div', { class: 'flex flex-shrink-0 items-center gap-2 max-sm:w-full' }, [
-          missing ? null : h(SharedFolderAccessSelect, {
+          missing || props.kind === 'inside' ? null : h(SharedFolderAccessSelect, {
             folderId: folder.id, folderName: folder.name, access: folder.access, writable: writableAllowed(folder.path),
             onChange: (access: SharedFolder['access']) => store.setAccess(folder.id, access),
           }),

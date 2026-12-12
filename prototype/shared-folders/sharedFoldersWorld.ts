@@ -115,8 +115,6 @@ export function seededFolders(seed: string): SharedFolder[] {
   ]
 }
 
-/** Access kept for folders inside AutoByteus-Shared (by name); a folder not here is "Can read". */
-export const seededInsideAccess = (seed: string): Record<string, Access> => (seed === 'empty' ? {} : { Drafts: 'change' })
 
 /** The empty seed is a first view: AutoByteus-Shared is made just now, empty (flow 1.2). */
 export function seedDisk(seed: string) {
