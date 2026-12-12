@@ -12,7 +12,8 @@
 //   set_up_later    as (none); the owner finishes Tide Planner's setup on the computer 5 s after the phone first says
 //                   it is not set up, so Try again then opens it
 //   not_set_up_key  Tide Planner is not set up because its key is missing (only the computer can set it)
-//   configure_refused  the node refuses the settings part of the first Save in Configure (the agents and teams save)
+//   configure_refused  the node refuses the first changed setting of the first Save in Configure, with its reason at that
+//                   setting (lead-radar-chat-phone-789); the agents and teams and the other settings save
 //   runtime_not_ready  Signal Desk's Brief Writer is saved on Codex App Server, which is not signed in on the node:
 //                   starting fails with that reason, and Configure shows the desktop's readiness notice
 //   vault_unavailable  the node's secret store is not available: keys read "Can't be saved right now"
@@ -60,6 +61,14 @@ const APPLICATIONS: readonly PhoneApplication[] = Object.freeze([
     icon: svg('<rect width="48" height="48" rx="11" fill="#0f766e"/><path d="M11 27c3-8 6-8 8 0s5 8 8 0 5-8 10-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'),
   },
   {
+    // lead-radar-chat-phone-789: an application with every kind of setting (text with help, choice, multi-choice of 9,
+    // number with a range, key with help) and a Codex agent with model settings, as on the founder's phone. The icon is
+    // invented; the settings' labels and help are Lead Radar's manifest declarations (UI text, not user data).
+    id: 'lead-radar', packageId: 'listing-lead-radar', name: 'Lead Radar',
+    description: 'Finds public posts from people who need a product, scores them as sales leads and drafts replies for you to approve.',
+    icon: svg('<rect width="48" height="48" rx="11" fill="#1d4ed8"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2.4" opacity=".55"/><circle cx="24" cy="24" r="7" fill="none" stroke="#fff" stroke-width="2.4" opacity=".8"/><path d="M24 24 35 15" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="24" r="2.6" fill="#fff"/>'),
+  },
+  {
     id: 'tide-planner', packageId: 'listing-tide-planner', name: 'Tide Planner',
     description: 'Lays a week of work out as tides: what rises, what can wait.',
     icon: null,
@@ -75,10 +84,14 @@ export type PhoneSlot = {
   key: string; kind: 'agent' | 'team'; name: string;
   runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null; folder: string;
 };
+/** 789: every kind the desktop's Configure draws (ApplicationConfigurationFieldInput), each with its help (`description`). */
+export type PhoneSettingOption = { value: string; label: string };
 export type PhoneSetting =
-  | { key: string; kind: 'text'; label: string; value: string; required?: boolean }
-  | { key: string; kind: 'number'; label: string; value: number | null; required?: boolean }
-  | { key: string; kind: 'secret'; label: string; set: boolean; required?: boolean };
+  | { key: string; kind: 'text'; label: string; value: string; required?: boolean; description?: string; maxLength?: number }
+  | { key: string; kind: 'number'; label: string; value: number | null; required?: boolean; description?: string; min?: number; max?: number }
+  | { key: string; kind: 'choice'; label: string; value: string; options: PhoneSettingOption[]; required?: boolean; description?: string }
+  | { key: string; kind: 'multiChoice'; label: string; value: string[]; options: PhoneSettingOption[]; required?: boolean; description?: string }
+  | { key: string; kind: 'secret'; label: string; set: boolean; required?: boolean; description?: string };
 export type PhoneConfiguration = { slots: PhoneSlot[]; settings: PhoneSetting[] };
 
 const folderOf = (id: string): string => `/Users/you/AutoByteus/applications/${id}/workspace`;
@@ -90,6 +103,8 @@ export const vaultUnavailable = (): boolean => phoneApplicationsState() === 'vau
 
 /** Why the application cannot run with its saved setup (the node's launch readiness), or null. */
 export function readinessProblems(id: string): { slotName: string; runtimeName: string }[] {
+  // 789: Codex is signed in on the node except in `runtime_not_ready` (Lead Radar's Lead Finder uses it).
+  if (phoneApplicationsState() !== 'runtime_not_ready') return [];
   const config = world.configurations[id];
   return (config?.slots ?? []).filter((slot) => NOT_SIGNED_IN_RUNTIMES[slot.runtimeKind])
     .map((slot) => ({ slotName: slot.name, runtimeName: NOT_SIGNED_IN_RUNTIMES[slot.runtimeKind] }));
@@ -111,6 +126,26 @@ const CONFIGURATIONS: Record<string, () => PhoneConfiguration> = {
       { key: 'sources', kind: 'text', label: 'Sources', value: 'Trial registry, literature, company news', required: true },
       { key: 'briefWords', kind: 'number', label: 'Brief length', value: 300 },
       { key: 'searchKey', kind: 'secret', label: 'Search API key', set: true, required: true },
+    ],
+  }),
+  'lead-radar': () => ({
+    slots: [
+      { key: 'leadFinder', kind: 'agent', name: 'Lead Finder', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.6-sol', llmConfig: { reasoning_effort: 'low' }, folder: folderOf('lead-radar') },
+    ],
+    settings: [
+      { key: 'disclosureName', kind: 'text', label: 'Your name in the disclosure line', value: '', maxLength: 120,
+        description: 'Used in each draft’s disclosure, for example “disclosure: I’m Ryan and I work on Cal.com”. Leave empty to write “disclosure: I work on <product>”.' },
+      { key: 'draftTone', kind: 'choice', label: 'Draft tone', value: 'friendly', required: true,
+        options: [{ value: 'friendly', label: 'Friendly' }, { value: 'professional', label: 'Professional' }, { value: 'short', label: 'Short' }] },
+      { key: 'platforms', kind: 'multiChoice', label: 'Sites to search', required: true, value: ['reddit', 'hackernews', 'indiehackers', 'stackoverflow', 'quora', 'x', 'linkedin', 'devto', 'medium'],
+        options: [
+          { value: 'reddit', label: 'Reddit' }, { value: 'hackernews', label: 'Hacker News' }, { value: 'indiehackers', label: 'Indie Hackers' },
+          { value: 'stackoverflow', label: 'Stack Overflow' }, { value: 'quora', label: 'Quora' }, { value: 'x', label: 'X' },
+          { value: 'linkedin', label: 'LinkedIn' }, { value: 'devto', label: 'dev.to' }, { value: 'medium', label: 'Medium' },
+        ] },
+      { key: 'maxLeads', kind: 'number', label: 'Maximum leads per search', value: 20, required: true, min: 1, max: 20 },
+      { key: 'tavilyApiKey', kind: 'secret', label: 'Tavily API key', set: true, required: true,
+        description: 'Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus’s vault.' },
     ],
   }),
   'tide-planner': () => ({
@@ -141,7 +176,7 @@ export type OpenState =
 const world = reactive({
   listState: 'loading' as 'loading' | 'ready' | 'error',
   applications: [] as PhoneApplication[],
-  running: { 'atlas-notebook': 'running' } as Record<string, PhoneRunStatus>,
+  running: { 'atlas-notebook': 'running', 'lead-radar': 'running' } as Record<string, PhoneRunStatus>,
   /** DEC-016: installed, but its setup (keys, agents) is not finished; Enter is off, as on the desktop (canEnter). */
   notSetUp: (phoneApplicationsState() === 'all_set_up' ? {} : { 'tide-planner': true }) as Record<string, boolean>,
   configurations: Object.fromEntries(Object.entries(CONFIGURATIONS).map(([id, make]) => [id, make()])) as Record<string, PhoneConfiguration>,
@@ -278,15 +313,24 @@ function setUpOnPhone(id: string): boolean {
 export function savePhoneConfiguration(id: string, next: PhoneConfiguration): Promise<Record<string, string>> {
   return new Promise((resolve) => later(800, () => {
     const current = world.configurations[id];
+    // 789: a refusal belongs to one setting (keyed `setting:<key>`) and shows at it; the others save. The node's own
+    // rules (illustrative wording): a number out of its range, a required choice left empty.
     const refused: Record<string, string> = {};
-    const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(current.settings);
-    if (phoneApplicationsState() === 'configure_refused' && !world.refusedOnce && settingsChanged) {
+    const changed = next.settings.filter((setting, index) => JSON.stringify(setting) !== JSON.stringify(current.settings[index]));
+    for (const setting of changed) {
+      if (setting.kind === 'number' && setting.value !== null && ((setting.min !== undefined && setting.value < setting.min) || (setting.max !== undefined && setting.value > setting.max))) {
+        refused[`setting:${setting.key}`] = `Must be from ${setting.min} to ${setting.max}.`;
+      } else if (setting.required && ((setting.kind === 'multiChoice' && !setting.value.length) || (setting.kind === 'number' && setting.value === null) || (setting.kind === 'text' && !setting.value.trim()))) {
+        refused[`setting:${setting.key}`] = setting.kind === 'multiChoice' ? 'Choose at least one.' : 'This is required.';
+      }
+    }
+    if (phoneApplicationsState() === 'configure_refused' && !world.refusedOnce && changed.length && !Object.keys(refused).length) {
       world.refusedOnce = true;
-      refused.settings = 'The node could not save the settings: its disk is full.';
+      refused[`setting:${changed[0].key}`] = 'The node could not save this setting: its disk is full.';
     }
     const merged: PhoneConfiguration = {
       slots: next.slots.map((slot) => JSON.parse(JSON.stringify(slot)) as PhoneSlot),
-      settings: refused.settings ? current.settings : JSON.parse(JSON.stringify(next.settings)) as PhoneSetting[],
+      settings: next.settings.map((setting, index) => JSON.parse(JSON.stringify(refused[`setting:${setting.key}`] ? current.settings[index] : setting)) as PhoneSetting),
     };
     world.configurations[id] = merged;
     const missing = missingSetup(merged);
@@ -304,7 +348,7 @@ export function closePhoneApplication(id: string): void {
  * a real application has at the top: its own header with its icon and name.
  */
 export function phoneApplicationPageHtml(app: PhoneApplication): string {
-  const accent = app.id === 'signal-desk' ? '#0f766e' : app.id === 'atlas-notebook' ? '#d97706' : '#4f46e5';
+  const accent = app.id === 'signal-desk' ? '#0f766e' : app.id === 'atlas-notebook' ? '#d97706' : app.id === 'lead-radar' ? '#1d4ed8' : '#4f46e5';
   const mark = app.icon ? `<img src="${app.icon}" alt="" width="32" height="32" style="border-radius:8px">` : `<span class="mk">${app.name.split(' ').map((w) => w[0]).join('')}</span>`;
   const body = app.id === 'signal-desk'
     ? `<h1>Today’s brief</h1><p class="lead">Three of your sources changed overnight.</p>
@@ -314,6 +358,10 @@ export function phoneApplicationPageHtml(app: PhoneApplication): string {
          <li><b>Company news</b><span>No change since yesterday.</span></li>
        </ul>
        <button class="go">Write today’s brief</button>`
+    : app.id === 'lead-radar'
+      ? `<h1>Find people who need your product</h1><p class="lead">A sentence about your product; the agent does the rest.</p>
+         <input placeholder="cal.com — small agencies booking client calls"><button class="go">Find leads</button>
+         <ul class="items"><li><b>cal.com — small agencies</b><span>12 leads · 2 days ago</span></li><li><b>Notion templates for teachers</b><span>8 leads · last week</span></li></ul>`
     : app.id === 'atlas-notebook'
       ? `<h1>Your pieces</h1><p class="lead">Pick up where you left off.</p>
          <ul class="items">
