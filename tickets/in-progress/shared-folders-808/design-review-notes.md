@@ -131,7 +131,7 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - AutoByteus-Shared has its own access ("Read" default, "Read, write" allowed).
 - The founder's changes: one access per entry (DEC-024, SR-009); the folders inside AutoByteus-Shared are not listed
   (DEC-025, SR-010); agents' computers have Open and Close only, no Keep (DEC-026, SR-011); Open goes to the
-  Computers tab, which shows This conversation and Yours (DEC-027, SR-012); one Add folder button whose picker makes
+  Computers tab (DEC-027, SR-012; its two groups later became one list); one Add folder button whose picker makes
   new folders, no New shared folder (DEC-028, SR-013); short access labels "Read" / "Read, write" everywhere (DEC-029, SR-014); the stopped computer as a full-size
   off screen with Start, and one list without headings in both places (flow 5.1, 5.3). All built.
 
