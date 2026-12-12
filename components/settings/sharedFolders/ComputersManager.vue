@@ -51,6 +51,9 @@
             <svg class="h-3.5 w-3.5 flex-shrink-0 text-blue-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6.5V10l2.5 1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
             {{ computer.own ? t('computers.pendingOwn') : t('computers.pending') }}
           </p>
+          <p v-if="computer.newRelease && computer.state === 'stopped' && store.download?.id !== computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-release-${computer.id}`">
+            {{ t('computers.newRelease', { version: computer.newRelease }) }}
+          </p>
           <DownloadLine v-if="store.download?.id === computer.id" />
           <p v-if="store.note?.id === computer.id" class="mt-1 text-xs text-slate-600" :data-testid="`computer-note-${computer.id}`">{{ noteText(store.note.kind) }}</p>
         </div>
@@ -172,11 +175,11 @@ const DownloadLine = defineComponent({
       const download = store.download!
       const percent = Math.round((download.doneGb / download.totalGb) * 100)
       return h('div', { class: 'mt-2 max-w-sm', role: 'status', 'data-testid': 'computer-download' }, [
-        h('p', { class: 'text-xs text-slate-600' }, t('computers.download', { done: download.doneGb.toFixed(1), total: download.totalGb.toFixed(1), minutes: download.minutesLeft })),
+        h('p', { class: 'text-xs text-slate-600' }, t(`computers.download.${download.what}`, { version: download.version ?? '', done: download.doneGb.toFixed(1), total: download.totalGb.toFixed(1), minutes: download.minutesLeft })),
         h('div', { class: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100', role: 'progressbar', 'aria-valuenow': percent, 'aria-valuemin': 0, 'aria-valuemax': 100 }, [
           h('div', { class: 'h-full rounded-full bg-blue-600 transition-[width] duration-500', style: { width: `${percent}%` } }),
         ]),
-        h('p', { class: 'mt-1 text-xs text-slate-500' }, t('computers.downloadOnce')),
+        download.what === 'release' ? null : h('p', { class: 'mt-1 text-xs text-slate-500' }, t('computers.downloadOnce')),
       ])
     }
   },

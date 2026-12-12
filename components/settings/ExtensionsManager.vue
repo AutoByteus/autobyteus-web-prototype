@@ -125,7 +125,7 @@ const updateStepsSeed = typeof localStorage !== 'undefined' && localStorage.getI
 const cardItem = (item: ExtensionItem): ExtensionItem => {
   if (item.id !== 'computer-engine' || item.state !== 'installed' || item.enabled !== true) return item;
   if (computers.phase === 'restarting') return { ...item, message: 'Restarting: computers stop, then the engine starts again (about 20 seconds)', starting: true };
-  return { ...item, message: computers.anyRunning ? 'Running' : 'Stopped: starts with the first computer' };
+  return { ...item, message: computers.anyRunning ? 'Running' : 'Stopped: starts when a computer starts' };
 };
 
 /** shared-folders-808 (design): `?extension=<id>` (the Computers tab's "Shared folders") opens that card's settings once it

@@ -69,7 +69,7 @@ folders", that opens this card.
 
 ## The engine card
 
-- Its status line follows the computers: "Running", or "Stopped: starts with the first computer".
+- Its status line follows the computers: "Running", or "Stopped: starts when a computer starts".
 - **Update** asks first: "Update the Computer Engine to 1.1.0? New: Lima 2.3.2 and Docker 29.10.3, with security fixes.
   Running computers stop; agents' temporary computers close. Your kept computers stay. It takes under a minute." The
   progress then shows the in-place steps (stopping the machine, replacing Lima, starting, updating Docker): no
@@ -106,15 +106,16 @@ folders", that opens this card.
 - Row actions: the frequent ones visible (Open, Start/Stop, Keep), the rare or destructive ones under ⋯.
 - On a phone (390 px) a row's ⋯ moves to its top-right corner so the access and Open fit on one line.
 
-## Questions for the Solution Designer (not blocking the review)
+## Answered by the Solution Designer (2026-12-12, flow parts 2.4, 5.2, 7)
 
-- Download size of the first "With AutoByteus inside": I show 2.2 GB, about 4 minutes (the engine's own description);
-  the flow gives 1.2 GB only for the desktop.
-- The engine's status text "Stopped: starts when an agent creates a computer" becomes wrong with kept computers; the
-  mock says "Stopped: starts with the first computer" (extension text).
-- The engine's own page at `autobyteus-extensions@ac4ed3d` never reports its height, so AutoByteus leaves "Loading…"
-  over "How it works". The reference copy adds the two-line size report the other extensions' pages have.
-- Does AutoByteus-Shared itself have its own access? The mock gives it one, like any folder.
+- Download sizes (measured): Plain about 1.2 GB / 2 min; the first With AutoByteus inside about 2.3 GB / 4 min, or about
+  1.1 GB / 2 min when a Plain computer already downloaded the desktop. Built: New computer says the right one.
+- Added: after an AutoByteus update, a computer with AutoByteus inside says "Gets AutoByteus 1.6.1 at its next start
+  (downloads about 1.1 GB). Its data, agents and logins stay." and starting it shows that download on its row (Books).
+- Engine status: "Stopped: starts when a computer starts".
+- The engine page's missing size report is in this ticket's scope; the reference fix is right.
+- AutoByteus-Shared has its own access ("Can read" default, "Can read and change" allowed). A computer given the whole
+  folder gets its access; one given a folder inside it gets that folder's.
 
 ## Not proven / limits
 

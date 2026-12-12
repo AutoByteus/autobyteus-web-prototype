@@ -68,7 +68,7 @@
           <!-- First computer of a kind: its one-time download (flow 5.2) -->
           <p v-if="!editing && !store.downloaded[form.kind]" class="mt-4 flex items-start gap-2 text-sm leading-6 text-slate-600" data-testid="computer-form-download">
             <svg class="mt-1 h-4 w-4 flex-shrink-0 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3.5v9m0 0-3.5-3.5M10 12.5l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            {{ t(form.kind === 'plain' ? 'computers.form.firstDownloadPlain' : 'computers.form.firstDownloadAutobyteus') }}
+            {{ t(form.kind === 'plain' ? 'computers.form.firstDownloadPlain' : 'computers.form.firstDownloadAutobyteus', firstDownload(form.kind, store.downloaded.plain)) }}
           </p>
           <p v-if="!editing && store.runningFull" class="mt-3 text-sm text-slate-600" data-testid="computer-form-running-full">{{ t('computers.form.runningFull', { max: MAX_RUNNING }) }}</p>
 
@@ -177,7 +177,7 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, nextTick, ref, watch } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { useManagedComputersStore } from '~/stores/managedComputersStore'
+import { firstDownload, useManagedComputersStore } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
 import { MAX_RUNNING, type ComputerKind } from '~/prototype/shared-folders/sharedFoldersWorld'
 import DesktopTile from '~/components/workspace/tools/DesktopTile.vue'

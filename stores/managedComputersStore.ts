@@ -16,9 +16,11 @@ const NAME_CHARS = /^[\p{L}\p{N} '’-]+$/u
 
 export type ComputerDraft = { name: string; kind: ComputerKind; folders: string[] }
 export type ComputerNote = { id: string; kind: 'createdStopped' | 'runningFull' | 'restarted' }
-export type Download = { kind: ComputerKind; doneGb: number; totalGb: number; minutesLeft: number }
-/** The download of each kind's desktop the first time (flow 5.2; the With AutoByteus size is the catalog's). */
-export const DOWNLOAD_GB: Record<ComputerKind, number> = { plain: 1.2, autobyteus: 2.2 }
+export type Download = { what: 'desktop' | 'autobyteus' | 'release'; version?: string; doneGb: number; totalGb: number; minutesLeft: number }
+/** Flow 5.2 (measured): the desktop about 1.2 GB / 2 min; AutoByteus is built on it: about 2.3 GB / 4 min from nothing, or
+ *  about 1.1 GB / 2 min when a Plain computer already downloaded the desktop. A new AutoByteus release: up to about 1.1 GB. */
+export const firstDownload = (kind: ComputerKind, desktopThere: boolean) => (kind === 'plain'
+  ? { gb: 1.2, minutes: 2 } : desktopThere ? { gb: 1.1, minutes: 2 } : { gb: 2.3, minutes: 4 })
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 let serial = 0
@@ -84,22 +86,27 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     if (runningFull.value) { note.value = { id, kind: 'runningFull' }; return }
     note.value = null
     set(id, { state: 'starting', folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined })
-    if (!downloaded.value[computer.kind]) await downloadDesktop(id, computer.kind)
-    else await wait(1200)
+    if (!downloaded.value[computer.kind]) {
+      const size = firstDownload(computer.kind, downloaded.value.plain)
+      await play(id, { what: computer.kind === 'plain' ? 'desktop' : 'autobyteus', totalGb: size.gb, minutes: size.minutes })
+      downloaded.value[computer.kind] = true
+      if (computer.kind === 'autobyteus') downloaded.value.plain = true
+    } else if (computer.newRelease) {
+      await play(id, { what: 'release', version: computer.newRelease, totalGb: 1.1, minutes: 2 })
+      set(id, { newRelease: undefined })
+    } else await wait(1200)
     if (byId(id)?.state !== 'starting') return
     set(id, { state: 'running' })
     if (openAfter) screenFor.value = id
   }
 
-  /** The first computer of a kind downloads its desktop once (about 1.2 GB, about 2 minutes); played here in seconds. */
-  async function downloadDesktop(id: string, kind: ComputerKind) {
-    const totalGb = DOWNLOAD_GB[kind]
+  /** A download on the computer's row, with progress; the real minutes are said, the reference plays it in seconds. */
+  async function play(id: string, item: { what: Download['what']; version?: string; totalGb: number; minutes: number }) {
     for (let step = 0; step <= 12; step += 1) {
-      const doneGb = Math.round((totalGb * step) / 12 * 10) / 10
-      download.value = { id, kind, doneGb, totalGb, minutesLeft: Math.max(1, Math.ceil((kind === 'plain' ? 2 : 4) * (1 - step / 12))) }
+      const doneGb = Math.round((item.totalGb * step) / 12 * 10) / 10
+      download.value = { id, what: item.what, version: item.version, doneGb, totalGb: item.totalGb, minutesLeft: Math.max(1, Math.ceil(item.minutes * (1 - step / 12))) }
       await wait(650)
     }
-    downloaded.value[kind] = true
     download.value = null
   }
 

@@ -166,6 +166,8 @@ export type ManagedComputer = {
   agent?: { name: string; conversation: string }
   /** Windows (flow 5.11): "Your AutoByteus", which this app uses: no Delete, no Stop. */
   own?: boolean
+  /** With AutoByteus inside, after AutoByteus updated: the release it downloads at its next start (flow 5.8). */
+  newRelease?: string
 }
 
 /** The agents' computers match the conversation's Computers tab (prototype/computers/computersWorld.mjs IDs). */
@@ -177,7 +179,7 @@ const AGENT_COMPUTERS: ManagedComputer[] = [
 export function seededComputers(seed: string): ManagedComputer[] {
   if (seed === 'none' || seed === 'windows') return []
   const research: ManagedComputer = { id: 'cmp_4e1a7c9b20', name: 'Research', kind: 'plain', kept: true, state: 'running', folders: ['Invoices', 'Drafts'] }
-  const books: ManagedComputer = { id: 'cmp_9d2b6f0e13', name: 'Books', kind: 'autobyteus', kept: true, state: 'stopped', folders: ['Tax 2025', 'Photos 2019'] }
+  const books: ManagedComputer = { id: 'cmp_9d2b6f0e13', name: 'Books', kind: 'autobyteus', kept: true, state: 'stopped', folders: ['Tax 2025', 'Photos 2019'], newRelease: '1.6.1' }
   if (seed === 'idle') return [{ ...research, state: 'stopped' }, books]
   if (seed === 'kept_full') {
     return [research, books,
