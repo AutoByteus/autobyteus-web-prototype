@@ -23,6 +23,11 @@
           class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium leading-5 text-gray-600"
           :data-testid="`extension-update-needs-newer-app-${item.id}`"
         >{{ t('extensions.card.updateNeedsNewerApp', { version: item.catalogVersion ?? '' }) }}</span>
+        <span
+          v-if="installed && item.builtIn"
+          class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium leading-5 text-slate-700"
+          :data-testid="`extension-built-in-${item.id}`"
+        >{{ t('extensions.card.builtIn') }}</span>
       </div>
 
       <div class="col-span-2 row-start-2 min-w-0 sm:col-span-1">
@@ -69,6 +74,20 @@
           <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6.5v4M10 13.5v.01" stroke-linecap="round" /></svg>
           <span lang="en">{{ item.failureMessage }}</span>
         </div>
+        <!-- windows-first-run-792 (design): the one step this computer needs first, with Copy -->
+        <div
+          v-if="item.state === 'failed' && item.hostCommand"
+          class="mt-2 flex max-w-2xl items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-3 pr-1.5"
+          :data-testid="`extension-host-command-${item.id}`"
+        >
+          <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] leading-6 text-gray-800">{{ item.hostCommand }}</code>
+          <button
+            type="button"
+            class="flex-shrink-0 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            :data-testid="`extension-host-command-copy-${item.id}`"
+            @click="copyHostCommand"
+          >{{ copiedCommand ? t('extensions.card.copied') : t('extensions.card.copy') }}</button>
+        </div>
         <p
           v-else-if="installed && shownMessage"
           class="mt-3 flex items-center gap-2 text-sm"
@@ -79,6 +98,10 @@
           <!-- start() is running (REQ-012): Voice Input loads its speech model; dictation is not blocked -->
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
           <span lang="en">{{ shownMessage }}</span>
+        </p>
+        <!-- windows-first-run-792 (design): it comes with the app on this computer -->
+        <p v-if="installed && item.builtIn" class="mt-2 max-w-2xl text-sm leading-6 text-gray-500" :data-testid="`extension-built-in-note-${item.id}`">
+          {{ t('extensions.card.builtInNote') }}
         </p>
       </div>
 
@@ -92,7 +115,7 @@
           :data-testid="item.state === 'failed' ? `extension-reinstall-${item.id}` : `extension-install-${item.id}`"
           @click="store.install(item.id)"
         >{{ item.state === 'failed' ? t('extensions.card.installAgain') : t('extensions.card.install') }}</button>
-        <template v-else-if="installed">
+        <template v-else-if="installed && !item.builtIn">
           <button
             v-if="item.update === 'available'"
             type="button"
@@ -141,6 +164,7 @@
           @click="store.showLog(item.id)"
         >{{ t('extensions.card.viewLog') }}</button>
         <button
+          v-if="!item.builtIn"
           type="button"
           class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-60"
           :disabled="busy"
@@ -159,7 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFrame.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -183,6 +207,16 @@ function toggle(): void {
     && store.networkProviders.some((other) => other.id !== props.item.id && other.state === 'installed' && other.enabled === true);
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
+}
+
+/** windows-first-run-792 (design): copies the command; the simulated desktop's terminal pastes it from the shared key. */
+const copiedCommand = ref(false);
+function copyHostCommand(): void {
+  const text = props.item.hostCommand ?? '';
+  try { localStorage.setItem('autobyteus.prototype.hostClipboard', text); } catch { /* the simulation's clipboard only */ }
+  void navigator.clipboard?.writeText(text).catch(() => undefined);
+  copiedCommand.value = true;
+  setTimeout(() => { copiedCommand.value = false; }, 1600);
 }
 
 /** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */

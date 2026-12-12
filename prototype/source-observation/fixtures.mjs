@@ -124,6 +124,11 @@ export const networkWorldOf = (state) => {
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
       // own-vpn-736 (design)
       ownVpn: state.ownVpn || '',
+      // windows-first-run-792 (design): the computer the app runs on; whether a Linux computer has QEMU now (its desktop).
+      hostOs: state.hostOs || '', computerEngine: state.computerEngine || '',
+      qemuPresent: () => { try { return JSON.parse(globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') || '{}').qemu === true } catch { return false } },
+      // The simulated Mac or Linux computer keeps its Computer Engine across a quit of the app (its desktop's state).
+      onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'on' : '' })) } catch { /* no desktop */ } },
     })
   }
   return state.world

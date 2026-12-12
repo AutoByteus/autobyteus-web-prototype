@@ -27,6 +27,11 @@ const extensionsMessages = {
   'extensions.card.updateAvailable': '{{version}} 可用',
   'extensions.card.notAvailableContainer': '此节点运行在 Docker 中，看不到这台电脑的 VPN。“你的 VPN”适用于直接运行在电脑上的 AutoByteus。',
   'extensions.card.notAvailable': '没有适用于本电脑 {{platform}} 的版本。支持：{{platforms}}。',
+  // windows-first-run-792 (design)
+  'extensions.card.builtIn': '内置',
+  'extensions.card.builtInNote': '在 Windows 上随 AutoByteus 提供。这里不能关闭或移除它；卸载 AutoByteus 时会一并移除。',
+  'extensions.card.copy': '复制',
+  'extensions.card.copied': '已复制',
   'extensions.card.install': '安装',
   'extensions.card.installAgain': '重新安装',
   'extensions.card.update': '更新到 {{version}}',

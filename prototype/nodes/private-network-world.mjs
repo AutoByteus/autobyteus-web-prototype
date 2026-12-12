@@ -19,6 +19,8 @@
 //     vpn_off · no_vpn · nothing_found · large · off · switch (Tailscale on and joined, Your VPN installed, two peers paired over
 //     Tailscale) · mac_mini (this computer is the VPN's server, 10.77.0.1) · mac_mini_request (the Mac mini using its VPN, visible,
 //     a pair request from Sam's PC waiting).
+//   windows-first-run-792 (design): hostOs: '' (this computer is a Mac) · mac · linux · windows; computerEngine: '' (not
+//     installed) · on; qemuPresent(): whether a Linux computer has QEMU now (its owner can install it during the session).
 
 const later = (ms) => Date.now() + ms
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
@@ -32,6 +34,9 @@ const PRIVATE_NETWORK_ROLE = 'private-network'
 // own-vpn-736 (design): the provider for a VPN the person already runs (autobyteus-736 DEC-736-01: "Your VPN").
 const OWN_VPN = 'private-network-own-vpn'
 const PROVIDERS = [TAILSCALE, OWN_VPN]
+// windows-first-run-792 (design): the Computer Engine (autobyteus-770, merged; its own extension.json, description and
+// translation). Its platforms add linux-x64 as autobyteus-800 (Linux, Phase 1) proposes: that is not decided yet.
+const COMPUTER_ENGINE = 'computer-engine'
 const CATALOG = [
   {
     id: VOICE, name: 'Voice Input', version: '1.0.0', offeredOn: 'desktop-node', provides: null,
@@ -51,7 +56,26 @@ const CATALOG = [
     platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
     translations: { 'zh-CN': { name: '你的 VPN', description: '使用这台电脑已经连接的 VPN，例如 WireGuard 或 OpenVPN。连接由你的 VPN 应用保持；AutoByteus 只使用它，永远不会暴露到互联网。无需下载。' } },
   },
+  {
+    id: COMPUTER_ENGINE, name: 'Computer Engine', version: '1.0.0', offeredOn: 'every-node', provides: 'computer-engine',
+    description: "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password.",
+    platforms: ['darwin-arm64', 'linux-x64'],
+    translations: { 'zh-CN': { name: '计算机引擎', description: '在这台电脑上的一个小型 Linux 虚拟机中运行智能体的计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（1.1 GB，带 AutoByteus 的为 2.2 GB）。无需管理员密码。' } },
+  },
 ]
+/** windows-first-run-792 (design): the Computer Engine's own status words (autobyteus-770 TEXT); the Linux check is 800's proposal. */
+const ENGINE_TEXT = {
+  running: 'Running',
+  stopped: 'Stopped: starts when an agent creates a computer',
+  builtIn: 'Running',
+  // On Windows the Computer Engine is the app's own part (windows-first-run-792, proposed): its own description.
+  windowsDescription: 'Runs AutoByteus itself, your data and agents’ computers in Windows’ own Linux (WSL2) on this PC. Set up with AutoByteus at its first opening; uses about 6 GB of disk.',
+  windowsDescriptionZh: '在这台电脑上 Windows 自带的 Linux（WSL2）中运行 AutoByteus 本身、你的数据和智能体的计算机。在 AutoByteus 第一次打开时随之设置；占用约 6 GB 磁盘。',
+  checking: 'Checking this computer for KVM and QEMU',
+  noQemu: 'QEMU is not installed on this computer. Install it once in a terminal with the command below (it asks for your password), then Install again. Nothing was downloaded.',
+  qemuCommand: 'sudo apt install --no-install-recommends qemu-system-x86 qemu-utils',
+}
+
 /** own-vpn-736 (design): Your VPN's own status words (its server part says them; the card shows them in English). */
 const VPN_TEXT = {
   starting: 'Starting…',
@@ -175,7 +199,12 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const runsInContainer = (nodeId) => Boolean(nodes[nodeId]?.docker)
 
   // ---------------------------------------------------------------- extensions (each node's extension manager)
-  const platformOf = (nodeId) => (nodeId === embedded && seed === 'voice_not_available' ? 'linux-arm64' : nodeId === embedded ? 'darwin-arm64' : 'linux-x64')
+  // windows-first-run-792 (design): the computer this window's app runs on (`hostOs`).
+  const hostOs = String(options.hostOs || '')
+  const engineSeed = String(options.computerEngine || '')
+  const qemuPresent = () => { try { return Boolean(options.qemuPresent?.()) } catch { return false } }
+  const HOST_PLATFORM = { windows: 'win32-x64', linux: 'linux-x64', mac: 'darwin-arm64' }
+  const platformOf = (nodeId) => (nodeId === embedded && seed === 'voice_not_available' ? 'linux-arm64' : nodeId === embedded ? HOST_PLATFORM[hostOs] ?? 'darwin-arm64' : 'linux-x64')
   const catalogOf = () => CATALOG.map((entry) => {
     if (entry.id !== VOICE) return entry
     if (seed === 'voice_update') return { ...entry, version: '1.1.0' }
@@ -214,11 +243,16 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (nodeId === vpnHost && switchSeed) ownVpn = record({ version: '1.0.0', enabled: false })
     if (nodeId === vpnHost && vpnSeed === 'back') network = record({ version: '1.1.0', enabled: false })
     if (runsInContainer(nodeId)) ownVpn = record() // never on a node in Docker (it cannot see the computer's VPN)
-    extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network, [OWN_VPN]: ownVpn }
+    // windows-first-run-792 (design): on Windows the Computer Engine comes with the app (AutoByteus itself runs in it).
+    let engine = record()
+    if (isEmbedded && hostOs === 'windows') { engine = record({ version: '1.0.0', enabled: true }); engine.builtIn = true }
+    else if (isEmbedded && engineSeed === 'on') engine = record({ version: '1.0.0', enabled: true })
+    extensionsOf[nodeId] = { [VOICE]: voice, [TAILSCALE]: network, [OWN_VPN]: ownVpn, [COMPUTER_ENGINE]: engine }
     logs[nodeId] = {
       [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
       [TAILSCALE]: network.installed ? seededLog(TAILSCALE, seed) : [],
       [OWN_VPN]: ownVpn.installed ? [`${LOG_DAY}2:00.000Z install: ${OWN_VPN} 1.0.0 installed`, `${LOG_DAY}2:00.010Z start: started`] : [],
+      [COMPUTER_ENGINE]: engine.installed ? [`${LOG_DAY}3:00.000Z install: ${COMPUTER_ENGINE} 1.0.0 installed`, `${LOG_DAY}3:00.010Z start: started`] : [],
     }
     return extensionsOf[nodeId]
   }
@@ -464,6 +498,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const step = rec.op.steps.find((s) => Date.now() < s.until)
       if (step) { rec.op.progress = { message: step.message, percent: step.percent }; continue }
       const entry = catalogOf().find((e) => e.id === id)
+      // windows-first-run-792 (design): the Computer Engine's check of this computer found no QEMU (Linux): nothing was downloaded.
+      if (rec.op.failWith) { rec.failure = rec.op.failWith; rec.failureCommand = ENGINE_TEXT.qemuCommand; log(nodeId, id, `install failed: ${rec.op.failWith}`); rec.op = null; continue }
       if (rec.op.kind === 'install') {
         // autobyteus-736: one network provider is on per node; a second one installs turned off (it waits for a switch).
         const roleTaken = PROVIDERS.includes(id) && PROVIDERS.some((other) => other !== id && all[other].installed?.enabled)
@@ -471,7 +507,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
         if (roleTaken) { log(nodeId, id, `install: ${id} ${entry.version} installed (turned off: another network provider is on)`); rec.op = null; continue }
         log(nodeId, id, `install: ${id} ${entry.version} installed`)
         log(nodeId, id, 'start: starting')
-        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN ? 1000 : 2500)
+        if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(true)
+        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN || id === COMPUTER_ENGINE ? 1000 : 2500)
         if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
       } else {
         rec.installed = { ...rec.installed, version: entry.version }
@@ -484,14 +521,17 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const itemOf = (nodeId, entry) => {
     const rec = tickExtensions(nodeId)[entry.id]
     const platform = platformOf(nodeId)
-    const shown = entry
+    const shown = rec.builtIn && entry.id === COMPUTER_ENGINE
+      ? { ...entry, description: ENGINE_TEXT.windowsDescription, translations: { 'zh-CN': { name: entry.translations['zh-CN'].name, description: ENGINE_TEXT.windowsDescriptionZh } } }
+      : entry
     const base = {
       __typename: 'ExtensionItemGql', id: entry.id, name: shown.name, description: shown.description, translations: shown.translations ?? null,
       platforms: shown.platforms, provides: shown.provides ?? null, catalogVersion: entry.version, notAvailableReason: null, progress: null,
       installedVersion: rec.installed?.version ?? null, enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null,
+      builtIn: Boolean(rec.builtIn), hostCommand: null,
     }
     if (rec.op) return { ...base, state: rec.op.kind === 'install' ? 'installing' : 'updating', progress: { __typename: 'ExtensionProgressGql', ...rec.op.progress } }
-    if (rec.failure) return { ...base, state: 'failed', enabled: rec.installed ? rec.installed.enabled : null, failureMessage: rec.failure }
+    if (rec.failure) return { ...base, state: 'failed', enabled: rec.installed ? rec.installed.enabled : null, failureMessage: rec.failure, hostCommand: rec.failureCommand ?? null }
     if (rec.unreadable) return { ...base, state: 'failed', enabled: true, failureMessage: `Its installed files cannot be read: ${rec.unreadable}` }
     if (!rec.installed) {
       if ((entry.contractVersion ?? 1) !== SUPPORTED_CONTRACT) return { ...base, state: 'notAvailableHere', notAvailableReason: 'newerAutoByteus' }
@@ -504,6 +544,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (!starting && rec.startingUntil) { rec.startingUntil = 0; log(nodeId, entry.id, 'start: started') }
     let status
     if (entry.id === VOICE) status = { ready: true, message: starting ? VOICE_TEXT.warming : VOICE_TEXT.ready }
+    else if (entry.id === COMPUTER_ENGINE) status = { ready: true, message: rec.builtIn ? ENGINE_TEXT.builtIn : !rec.installed.enabled ? null : ENGINE_TEXT.stopped }
     else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
     else if (!rec.installed.enabled) status = { ready: false, message: NET_TEXT.off }
     else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
@@ -519,6 +560,16 @@ export const attachPrivateNetwork = (world, options = {}) => {
     extensions: offeredHere(nodeId).map((entry) => itemOf(nodeId, entry)),
   })
   const extensionError = (message, code) => fail(message, code)
+  /** windows-first-run-792 (design): the Computer Engine's install (autobyteus-770's messages; a few scripted seconds). */
+  const engineSteps = (platform) => {
+    if (platform.startsWith('linux') && !qemuPresent()) return [[ENGINE_TEXT.checking, null, 1400]]
+    const downloads = ['Lima 2.3.1', 'Ubuntu 26.04', 'Docker Engine 29.10.2', 'Docker CLI 29.10.2']
+      .flatMap((label, i) => [0, 40, 80, 100].map((p) => [`Downloading ${label} (${i + 1} of 4)`, p, i === 1 ? 700 : 350]))
+    return [
+      ...(platform.startsWith('linux') ? [[ENGINE_TEXT.checking, null, 900]] : []),
+      ...downloads, ['Creating the virtual machine', null, 2200], ['Installing Docker in the virtual machine', null, 1800],
+    ]
+  }
   const lifecycle = (nodeId, id, kind, enabled) => {
     const entry = offeredHere(nodeId).find((e) => e.id === id)
     if (!entry) return extensionError(`${id} is not offered on this node.`, 'EXTENSION_NOT_OFFERED')
@@ -530,10 +581,12 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const steps = voice
         ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
         : id === OWN_VPN ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
+        : id === COMPUTER_ENGINE ? engineSteps(platformOf(nodeId))
         : [[`Downloading ${entry.name} ${entry.version}`, null, 1000], ...[0, 35, 70, 100].map((p) => [`Downloading the network program · ${Math.round(31 * p / 100)} of 31 MB`, p, 700]), ['Checking the network program', null, 1200]]
       let at = Date.now()
       rec.op = { kind, progress: { message: steps[0][0], percent: steps[0][1] }, steps: steps.map(([message, percent, ms]) => ({ message, percent, until: (at += ms) })) }
-      rec.failure = null; rec.unreadable = null
+      if (id === COMPUTER_ENGINE && platformOf(nodeId).startsWith('linux') && !qemuPresent()) rec.op.failWith = ENGINE_TEXT.noQemu
+      rec.failure = null; rec.unreadable = null; rec.failureCommand = null
       log(nodeId, id, `${kind}: ${kind === 'install' ? `${id} ${entry.version}` : `to ${entry.version}`} from https://downloads.example.com/extensions/${id}-${entry.version}.tar.gz`)
       log(nodeId, id, 'package verified: its SHA-256 matches the signed list of extensions')
     } else if (kind === 'remove') {
@@ -542,6 +595,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       logs[nodeId][id] = []
       if (id === TAILSCALE) { membership[nodeId] = null; delete membership[nodeId]; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
       if (id === VOICE) delete voiceLanguage[nodeId]
+      if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(false)
       if (id === OWN_VPN) { vpnStateOf(nodeId).chosen = null; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
     } else {
       if (!rec.installed) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
@@ -888,7 +942,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (page) {
       const id = decodeURIComponent(page[1])
       const rec = ensureNode(nodeId)[id]
-      return rec?.installed ? { status: 200, extensionPage: id } : { status: 404, json: { code: 'EXTENSION_NOT_INSTALLED', message: `${id} is not installed on this node.` } }
+      return rec?.installed ? { status: 200, extensionPage: rec.builtIn ? `${id}-windows` : id } : { status: 404, json: { code: 'EXTENSION_NOT_INSTALLED', message: `${id} is not installed on this node.` } }
     }
     const action = pathname.match(/^\/extensions\/([^/]+)\/actions\/([^/]+)$/)
     if (action && verb === 'POST') {

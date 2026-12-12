@@ -1,4 +1,4 @@
-# Design review notes: windows-first-run-792 (round 1, 2026-12-12)
+# Design review notes: windows-first-run-792 (round 1 and round 2, 2026-12-12)
 
 Try it: <http://127.0.0.1:3792/windows> on this Mac (a desktop browser; the PC is drawn at 1440×900 and scaled to fit).
 Screens of every state: `review-round-1/` (01–36).
@@ -103,5 +103,61 @@ Screens of every state: `review-round-1/` (01–36).
 - Q-1: the minimum Windows version and memory to state (drawn: Windows 10 22H2, 8 GB).
 - Q-2: which program the permission prompt will name, after the Windows test.
 - Q-3: whether "Restart AutoByteus" (This PC, not-responding screen) keeps or stops running agents (drawn: "Your work is kept").
-- Q-4: Settings → Extensions on Windows: the Computer Engine card makes no sense there (AutoByteus itself runs in it).
-  I propose hiding it in the Windows app; agents' computers just work, as on the Mac with the engine on.
+- Q-4: Settings → Extensions on Windows. Round 1 proposed hiding the Computer Engine card there. Round 2 replaces that
+  with D-7 (show it as built in). If the founder takes D-7, the Windows build of the extension needs its own description
+  and page (drawn), and the list needs the two proposed fields below.
+
+# Round 2 (2026-12-12): Mac, Linux and Windows side by side
+
+The founder asked to see the three systems next to each other, "so I can see the whole business".
+
+## How to review it
+
+- Open `http://127.0.0.1:3792/computers`.
+  - At the top: a diagram per system of what runs where.
+  - Below it: one table with eight rows, where tinted cells are the ones that differ.
+  - At the bottom: a button for each simulated computer.
+- The Mac and Linux buttons open that system's desktop with AutoByteus open at Settings → Extensions. Everything from there
+  happens by clicking:
+  - Mac: menu bar and Dock.
+  - Linux: Ubuntu top bar, dock and a working Terminal.
+- The Windows buttons open the round-1 PC. `/windows` still lists all 11 Windows PCs, and now has a link back.
+- Screens: `review-round-2/` (00 overview, 10–19 Mac, 20–28 Linux, 30–31 Windows).
+
+## What each system shows
+
+- **Mac** (Computer Engine autobyteus-770: merged, not released):
+  - The card uses the extension's real description, install messages ("Downloading Lima 2.3.1 (1 of 4)" … "Creating the
+    virtual machine", "Installing Docker in the virtual machine"), status ("Stopped: starts when an agent creates a
+    computer") and page.
+  - Closing the window keeps AutoByteus running; the Dock dot stays and clicking it brings the window back. Quit stops it.
+    The Computer Engine stays installed after a quit and reopen.
+- **Linux** (autobyteus-800, proposed; founder's decisions pending):
+  - Without QEMU, Install first checks the computer ("Checking this computer for KVM and QEMU"). It then fails with a
+    named step and the command, with Copy. Nothing is downloaded.
+  - The person pastes the command in Terminal, types their password and confirms. Then Install again runs the same
+    install as on the Mac.
+  - Closing the window quits AutoByteus.
+- **Windows** (this ticket): round 1 unchanged. Settings → Extensions shows the Computer Engine as **Built in**:
+  - On, with its own Windows description and page.
+  - No switch, no Remove; a note says uninstalling AutoByteus removes it.
+
+## Decisions for you (round 2)
+
+- **D-7. On Windows, show the Computer Engine in Settings → Extensions as "Built in"** (drawn), instead of hiding it
+  (round 1's Q-4). It tells the person where AutoByteus and their computers live, and shows it cannot be removed on its
+  own. The other choice is to hide it; then nothing on Windows names the engine. This also answers your round-1
+  question of whether the person should see the computer named: drawn, it is named only there and in Settings → This PC.
+
+## Findings for the Solution Designer
+
+- F-1 (Linux): the Computer Engine's one catalog description ends "No administrator password." On Linux without QEMU the
+  person runs one `sudo` command, so that sentence is wrong there. Either:
+  - the description differs per platform, or
+  - the sentence is dropped.
+- F-2 (contract, proposed): the card needs two new fields on an extension item:
+  - `hostCommand`: the command a failed install names, shown with Copy (Linux QEMU).
+  - `builtIn`: comes with the app; no switch, no Remove (Windows).
+  Both are design proposals. Neither exists in the extension contract today.
+- F-3 (Linux): the drawn QEMU command and its size (`sudo apt install --no-install-recommends qemu-system-x86 qemu-utils`,
+  about 19 MB) come from autobyteus-800's proposed DEC-001. The apt output in the simulated terminal is invented.

@@ -29,6 +29,16 @@ export interface ExtensionItem {
   starting: boolean
   update: 'available' | 'needsNewerAutoByteus' | 'none' | null
   failureMessage: string | null
+  /**
+   * windows-first-run-792 (design, proposed field): the extension comes with the app on this computer and cannot be turned
+   * off or removed (the Computer Engine on Windows, where AutoByteus itself runs in it).
+   */
+  builtIn?: boolean
+  /**
+   * windows-first-run-792 (design, proposed field): a failed install that needs one step on this computer first names the
+   * command for it (the Computer Engine on Linux without QEMU, autobyteus-800); the card shows it with Copy.
+   */
+  hostCommand?: string | null
 }
 
 export interface ExtensionList {

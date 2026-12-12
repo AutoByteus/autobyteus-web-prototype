@@ -4,13 +4,14 @@
 
 - Ticket / request ID: `windows-first-run-792` (package autobyteus-792-windows-computer-engine, Project Task autobyteus-792)
 - Title: AutoByteus for normal Windows users, running inside its own Linux: install → setup → work, later openings, failures, folders, removal
-- Status: `Awaiting User Review` (round 1 sent to the founder 2026-12-12)
+- Status: `Awaiting User Review` (round 1 sent to the founder 2026-12-12; round 2, the Mac / Linux / Windows comparison, 2026-12-12)
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), on the founder's word, 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/product-design-brief.md`
 - Related requirements: `requirements-doc.md` (same folder), status Draft; DEC-001 (normal Windows users, clicks only), DEC-002 (AutoByteus runs inside the Linux the Computer Engine brings; the Windows app is its window)
 - Critical journey: double-click AutoByteus Setup → the app opens → Set up → Windows' permission prompt (Yes) → Restart now → after sign-in the app opens by itself and continues → download → start → the normal AutoByteus window.
 - In scope: the Windows app's own screen before AutoByteus answers (setup, later openings, failures), Settings → This PC (folders, status, restart), the installer and uninstaller pages AutoByteus ships, and how they meet Windows' own surfaces.
-- Non-goals: production behavior; Windows' own UI (drawn only to walk the journey); the Mac and Linux start screens (unchanged); Settings → Extensions on Windows (open question Q-4).
+- Non-goals: production behavior; Windows', macOS' and Ubuntu's own UI (drawn only to walk the journeys); the Mac and Linux start screens (unchanged).
+- Round 2 (founder, 2026-12-12: "create a UI for all the systems so I can see the whole business"): the comparison page `/computers`, simulated Mac and Linux desktops, and the Computer Engine card in Settings → Extensions on each system (Mac: autobyteus-770 as merged; Linux: autobyteus-800 as proposed; Windows: built in, D-7).
 
 ## Design & Repository Context
 
@@ -19,17 +20,18 @@
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only), checked at `origin/personal@a8d348cd22`
 - Accepted design base: `55340628` (`origin/personal`, fetched 2026-12-12; local `personal` equal)
 - Baseline check: the surfaces this design touches are `app.vue` (the start overlays), `components/server/ServerLoading.vue`, `pages/settings.vue` and the workspace folder picker. The design copy of `ServerLoading.vue` lacks the source's port-conflict section (autobyteus-7xx); the Windows app no longer shows that screen in this design, and the Mac screen is not changed, so it does not block. No refresh requested.
-- Runtime isolation: dev server `127.0.0.1:3792` (this ticket's, detached, PID in `/tmp/w792/dev.pid`, log `/tmp/w792/dev.log`); state in localStorage `autobyteus.prototype.windowsPc` (reset by choosing a PC again on `/windows`); review aids under `/tmp/w792/` (disposable, not committed)
+- Runtime isolation: dev server `127.0.0.1:3792` (this ticket's, detached, PID in `/tmp/w792/dev.pid`, log `/tmp/w792/dev.log`); state in localStorage `autobyteus.prototype.windowsPc` and `autobyteus.prototype.hostComputer` (reset by choosing a computer again on `/computers` or `/windows`); review aids under `/tmp/w792/` (disposable, not committed)
 - Integration target and result: `personal`, Pending
 - Cleanup: Pending
 - Ticket folder: `tickets/in-progress/windows-first-run-792/`
 
 ## Delivery
 
-- Review notes: `design-review-notes.md` (this folder); interim screens: `review-round-1/`
-- Runnable entry point: `http://127.0.0.1:3792/windows` → pick a PC → the simulated Windows desktop; the app window is the product's normal entry (`/`) as the Windows app
+- Review notes: `design-review-notes.md` (this folder); interim screens: `review-round-1/`, `review-round-2/`
+- Runnable entry points: `http://127.0.0.1:3792/computers` (Mac, Linux and Windows side by side) and `http://127.0.0.1:3792/windows` → pick a PC → the simulated Windows desktop; the app window is the product's normal entry (`/`) as the Windows app
 - UI/UX specification: after approval
 
 ## Outcome And Handoff
 
 - Round 1 sent to the founder 2026-12-12.
+- Round 2 sent to the founder 2026-12-12.

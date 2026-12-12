@@ -3,7 +3,8 @@
        (a starting context, like the electron_* contexts). Everything after this happens by clicking on the PC. -->
   <div class="min-h-screen bg-slate-50 px-6 py-10 font-sans text-gray-900" data-testid="windows-pc-chooser">
     <div class="mx-auto max-w-3xl">
-      <div class="flex items-center gap-3">
+      <NuxtLink to="/computers" class="text-sm font-medium text-blue-700 hover:underline" data-testid="windows-to-computers">← Mac, Linux and Windows</NuxtLink>
+      <div class="mt-3 flex items-center gap-3">
         <img src="/autobyteus-icon.svg" alt="" class="h-9 w-9" aria-hidden="true" />
         <h1 class="text-2xl font-semibold">AutoByteus on a Windows PC</h1>
       </div>

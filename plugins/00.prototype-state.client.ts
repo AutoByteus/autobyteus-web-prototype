@@ -24,7 +24,10 @@ import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?
 import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
 // own-vpn-736 (design): Your VPN's own page.
 import ownVpnPage from '~/prototype/extensions/pages/private-network-own-vpn/index.html?raw'
-const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage }
+// windows-first-run-792 (design): the Computer Engine's own page (autobyteus-extensions computer-engine/ui, ac4ed3d).
+import computerEnginePage from '~/prototype/extensions/pages/computer-engine/index.html?raw'
+import computerEngineWindowsPage from '~/prototype/extensions/pages/computer-engine-windows/index.html?raw'
+const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
