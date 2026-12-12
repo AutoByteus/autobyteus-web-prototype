@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import {
-  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, insideNames, refusalOf, seedDisk, seededFolders,
+  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, refusalOf, seedDisk, seededFolders,
   type Access, type Refusal, type SharedFolder,
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
@@ -20,7 +20,6 @@ const SEED_KEY = 'autobyteus.prototype.sharedFolders'
 const NAME_CHARS = /^[\p{L}\p{N} -]+$/u
 const HAS_WORD = /[\p{L}\p{N}]/u
 export const ROOT_ID = 'sf-root'
-export const insideId = (name: string) => `sf-in-${name}`
 
 /** The name a computer sees: lower-case, spaces as "-" (DEC-007). Names are unique after this change. */
 export const inComputerName = (name: string) => name.trim().toLocaleLowerCase().replace(/ +/g, '-')
@@ -53,19 +52,11 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   let serial = 0
 
   const root = computed<SharedFolder>(() => ({ id: ROOT_ID, name: SHARED_NAME, path: SHARED_ROOT, access: rootAccess.value, place: 'shared' }))
-  const inside = computed<SharedFolder[]>(() => {
-    void shownAt.value
-    // DEC-024: a folder inside AutoByteus-Shared has AutoByteus-Shared's access (one access per list entry).
-    return insideNames().map((name) => ({ id: insideId(name), name, path: `${SHARED_ROOT}/${name}`, access: rootAccess.value, place: 'inside' }))
-  })
   /** DEC-025: the list is AutoByteus-Shared (one row) and the added folders; folders inside it are not listed. Agents name
-   *  them, checked on the disk when asked. `inside` only names the example sentence. */
+   *  them, checked on the disk when asked; they have AutoByteus-Shared's access (DEC-024). */
   const folders = computed(() => [root.value, ...added.value])
   const usable = computed(() => folders.value.filter((folder) => !folder.missing && !folder.waiting))
   const waitingCount = computed(() => added.value.filter((folder) => folder.waiting).length + removedWaiting.value.length)
-
-  /** The sentence to tell an agent names a folder the user made, else AutoByteus-Shared itself. */
-  const exampleName = computed(() => inside.value[0]?.name ?? added.value.find((folder) => !folder.missing && !folder.waiting)?.name ?? SHARED_NAME)
 
   /** With no computer running, what waited is usable (the engine's next start takes it, flow 3.3 "Later"). */
   const settle = () => {
@@ -74,6 +65,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     later.value = false
   }
   watch(() => computers.anyRunning, (runningNow) => { if (!runningNow) settle() })
+  // Windows: Your AutoByteus always runs, so what waited applies when the engine restarts with it (flow 5.11).
+  watch(() => computers.restartedAt, () => settle())
 
   const problemOf = (name: string): { problem: NameProblem | null; takenBy: string | null } => {
     const trimmed = name.trim()
@@ -176,8 +169,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   }
 
   return {
-    added, folders, root, inside, usable, waitingCount, removedWaiting, later, draft, refusal, pickerOpen, fileWindowPath,
-    removeFor, recentId, note, copiedId, busy, exampleName,
+    added, folders, root, usable, waitingCount, removedWaiting, later, draft, refusal, pickerOpen, fileWindowPath,
+    removeFor, recentId, note, copiedId, busy,
     showList, setDraftName, cancelDraft, submitDraft, startPick, picked, open, closeFileWindow, copyPath, setAccess,
     askRemove, confirmRemove, clearTransient,
   }

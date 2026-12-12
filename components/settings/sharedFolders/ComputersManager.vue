@@ -63,7 +63,7 @@
           <p v-else class="mt-0.5 truncate text-xs text-slate-500" :title="computer.agent?.conversation">{{ computer.agent?.conversation }}</p>
         </div>
         <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full max-sm:pl-12">
-          <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" :disabled="computer.kept && busy(computer)" @click="store.open(computer.id)" />
+          <RowButton :label="t('computers.open')" :testid="`computer-open-${computer.id}`" :disabled="computer.kept && (computer.state === 'stopping' || store.phase !== 'idle')" @click="store.open(computer.id)" />
           <template v-if="!computer.kept">
             <RowButton :label="t('computers.close')" :testid="`computer-close-${computer.id}`" @click="store.closeFor = computer.id" />
             <span class="w-8 flex-shrink-0 max-sm:hidden" aria-hidden="true" />
@@ -103,11 +103,12 @@ import { useRouter } from 'vue-router'
 import { useComputerFocus } from '~/composables/useComputerFocus'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useActiveContextStore } from '~/stores/activeContextStore'
-import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
+import { buildAgentRunChatRoute, resolveSelectionRoute } from '~/services/workspace/workspaceNavigationService'
+import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore, type ComputerNote } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
-import { MAX_KEPT, type ComputerKind, type ComputerState, type ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { MAX_KEPT, MAX_RUNNING, type ComputerKind, type ComputerState, type ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld'
 import RowMenu from '~/components/settings/sharedFolders/RowMenu.vue'
 import ComputerDialogs from '~/components/settings/sharedFolders/ComputerDialogs.vue'
 
@@ -121,13 +122,19 @@ const router = useRouter()
 const { openComputer } = useComputerFocus()
 const rightTabs = useRightSideTabs()
 const activeContext = useActiveContextStore()
+const selection = useAgentSelectionStore()
+/** A kept computer opens in the conversation the user last had open (the tab lists kept computers in every one), else New chat. */
+const lastConversation = () => {
+  const type = selection.selectedType
+  const runId = selection.selectedRunId
+  return runId && (type === 'agent' || type === 'team') ? resolveSelectionRoute({ type, runId }) : '/chat'
+}
 watch(() => store.goTo?.serial, async () => {
   const target = store.goTo
   if (!target) return
   store.goTo = null
-  // A kept computer is under Yours in any view; with no conversation open (New chat) the tab shows Yours alone.
   // The view's tool shell reveals the Computers tab for the request (docked, or the drawer on a narrow window).
-  await router.push(target.runId ? buildAgentRunChatRoute(target.runId) : '/chat')
+  await router.push(target.runId ? buildAgentRunChatRoute(target.runId) : lastConversation())
   // The conversation opens first, so its own default tab does not replace Computers.
   for (let waited = 0; target.runId && activeContext.activeAgentContext?.state.runId !== target.runId && waited < 8000; waited += 100) {
     await new Promise((resolve) => setTimeout(resolve, 100))
@@ -146,7 +153,7 @@ const foldersLine = (names: string[]) => (names.length ? names.join(', ') : t('c
 /** A kept computer's folder that is missing on disk: it starts without it and says so (UC-017). */
 const missingOf = (computer: ManagedComputer) => computer.folders.filter((name) => folders.added.some((folder) => folder.name === name && folder.missing))
 const busy = (computer: ManagedComputer) => computer.state === 'starting' || computer.state === 'stopping' || store.phase !== 'idle'
-const noteText = (kind: ComputerNote['kind']) => t(`computers.note.${kind}`, { max: MAX_KEPT })
+const noteText = (kind: ComputerNote['kind']) => t(`computers.note.${kind}`, { max: MAX_RUNNING })
 
 const RowButton = defineComponent({
   props: { label: { type: String, required: true }, testid: { type: String, required: true }, disabled: Boolean, title: { type: String, default: undefined } },

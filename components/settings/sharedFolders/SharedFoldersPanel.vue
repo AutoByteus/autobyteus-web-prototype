@@ -58,7 +58,7 @@
     >
       <svg class="h-4 w-4 flex-shrink-0" :class="store.later ? 'text-slate-400' : 'text-blue-500'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6.5V10l2.5 1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <div class="min-w-0 flex-1 basis-60">
-        <p class="text-slate-800">{{ store.later ? t('sharedFolders.restartBar.later') : t(computers.running.length === 1 ? 'sharedFolders.restartBar.ask_one' : 'sharedFolders.restartBar.ask_other', { count: computers.running.length }) }}</p>
+        <p class="text-slate-800">{{ store.later ? t(computers.platform === 'windows' ? 'sharedFolders.restartBar.laterOwn' : 'sharedFolders.restartBar.later') : t(computers.running.length === 1 ? 'sharedFolders.restartBar.ask_one' : 'sharedFolders.restartBar.ask_other', { count: computers.running.length }) }}</p>
         <p v-if="store.removedWaiting.length" class="mt-0.5 text-xs text-slate-500" data-testid="shared-folders-removed-waiting">
           {{ t('sharedFolders.restartBar.removed', { names: store.removedWaiting.join(', ') }) }}
         </p>
@@ -138,13 +138,12 @@ const folderIcon = (classes: string, size = 'h-5 w-5') => h('span', { class: `fl
 
 /** One folder row: name, path, its state lines; access, Open and ⋯. */
 const FolderRow = defineComponent({
-  props: { folder: { type: Object as PropType<SharedFolder>, required: true }, kind: { type: String as PropType<'shared' | 'inside' | 'added'>, required: true } },
+  props: { folder: { type: Object as PropType<SharedFolder>, required: true }, kind: { type: String as PropType<'shared' | 'added'>, required: true } },
   setup(props) {
     return () => {
       const folder = props.folder
       const missing = Boolean(folder.missing)
       const menuItems = [{ id: 'copy', label: t('sharedFolders.copyPath'), run: () => void store.copyPath(folder) }]
-      if (props.kind === 'inside') menuItems.push({ id: 'show-shared', label: t('sharedFolders.openShared'), run: () => store.open(SHARED_ROOT) })
       if (props.kind === 'added') menuItems.push({ id: 'remove', label: t('sharedFolders.remove'), run: () => store.askRemove(folder.id) })
       const lines = []
       if (store.copiedId === folder.id) {
@@ -166,10 +165,9 @@ const FolderRow = defineComponent({
         lines.push(h('p', { class: 'mt-1 text-xs leading-5 text-slate-500', 'data-testid': 'shared-folders-hint' }, t('sharedFolders.hint')))
       }
       return h('li', {
-        class: ['shared-folder-row relative flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 sm:flex-nowrap', props.kind === 'inside' ? 'pl-10 max-sm:pl-6' : 'pl-4', folder.id === store.recentId ? 'is-recent' : ''],
+        class: ['shared-folder-row relative flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 sm:flex-nowrap', 'pl-4', folder.id === store.recentId ? 'is-recent' : ''],
         'data-testid': `shared-folder-row-${folder.id}`,
       }, [
-        props.kind === 'inside' ? h('span', { class: 'h-px w-2 flex-shrink-0 bg-slate-300 max-sm:hidden', 'aria-hidden': 'true' }) : null,
         folderIcon(missing ? 'bg-slate-100 text-slate-400' : props.kind === 'shared' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-500'),
         h('div', { class: 'min-w-0 flex-1 basis-40 max-sm:pr-8' }, [
           h('div', { class: 'flex min-w-0 items-center gap-2' }, [
@@ -179,7 +177,7 @@ const FolderRow = defineComponent({
           ...lines,
         ]),
         h('div', { class: 'flex flex-shrink-0 items-center gap-2 max-sm:w-full' }, [
-          missing || props.kind === 'inside' ? null : h(SharedFolderAccessSelect, {
+          missing ? null : h(SharedFolderAccessSelect, {
             folderId: folder.id, folderName: folder.name, access: folder.access, writable: writableAllowed(folder.path),
             onChange: (access: SharedFolder['access']) => store.setAccess(folder.id, access),
           }),
@@ -191,7 +189,7 @@ const FolderRow = defineComponent({
           }, t('sharedFolders.open')),
           h('div', { class: 'max-sm:absolute max-sm:right-2 max-sm:top-2.5' }, [h(RowMenu, {
             label: t('sharedFolders.more', { name: folder.name }), testid: `shared-folder-${folder.id === ROOT_ID ? 'root' : folder.id}`, items: menuItems,
-            note: props.kind === 'inside' ? t('sharedFolders.insideMenuNote') : props.kind === 'shared' ? t('sharedFolders.sharedMenuNote') : undefined,
+            note: props.kind === 'shared' ? t('sharedFolders.sharedMenuNote') : undefined,
           })]),
         ]),
       ])

@@ -35,8 +35,8 @@ const entries: Entry[] = [
   { id: 'steps', title: 'An update that could not finish by itself', line: 'The card shows the steps.', seeds: { computerEngine: 'update_steps', sharedFolders: '', managedComputers: 'idle' } },
   { id: 'windows', title: 'Windows: first start', line: 'Setting up your AutoByteus…: Windows’ permission, one restart, download, start. Ends on the Computer Engine card with “Your AutoByteus”.', seeds: { windowsFirstStart: '' }, path: '/windows-first-start' },
   { id: 'windows-on', title: 'Windows: first start, Linux already on', line: 'No permission, no restart: only the progress.', seeds: { windowsFirstStart: 'linux_on' }, path: '/windows-first-start' },
-  { id: 'windows-row', title: 'Windows: Your AutoByteus in the Computers list', line: 'Open, no Stop, no Delete.', seeds: { computerEngine: 'windows', sharedFolders: 'empty', managedComputers: 'windows' } },
-  { id: 'tab', title: 'A conversation’s Computers tab', line: 'This conversation and Yours, each with its screen; the link at the bottom goes back to managing. Tap Computers on the right.', seeds: { computerEngine: 'running', sharedFolders: '', managedComputers: '' }, path: '/chat?id=run-research-001' },
+  { id: 'windows-row', title: 'Windows: Your AutoByteus in the Computers list', line: 'Open, no Stop, no Delete. Try Add folder → Later, or Restart now: Your AutoByteus restarts too and this window reconnects.', seeds: { computerEngine: 'windows', sharedFolders: 'empty', managedComputers: 'windows' } },
+  { id: 'tab', title: 'A conversation’s Computers tab', line: 'One list: this conversation’s agents’ computers (Temporary) and yours; a stopped one is an off screen with Start. The link at the bottom goes back to managing. Tap Computers on the right.', seeds: { computerEngine: 'running', sharedFolders: '', managedComputers: '' }, path: '/chat?id=run-research-001' },
 ]
 
 function open(entry: Entry) {

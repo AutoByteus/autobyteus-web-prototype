@@ -46,6 +46,7 @@
         <h3 id="engine-update-title" class="text-lg font-semibold text-gray-900">{{ t('computerEngine.update.title', { version: engineItem.catalogVersion ?? '' }) }}</h3>
         <p class="mt-2 text-sm leading-6 text-gray-800">{{ t('computerEngine.update.changes') }}</p>
         <p class="mt-2 text-sm leading-6 text-gray-600">{{ t('computerEngine.update.stops') }} {{ t('computerEngine.update.time') }}</p>
+        <p v-if="computers.platform === 'windows'" class="mt-2 text-sm leading-6 text-gray-600" data-testid="engine-update-own">{{ t('computers.restartDialog.own') }}</p>
         <div class="mt-6 flex justify-end gap-2">
           <button type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="engine-update-cancel" @click="computers.updateAsk = false">{{ t('extensions.dialog.cancel') }}</button>
           <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="engine-update-confirm" @click="computers.stopAllForUpdate(); store.update('computer-engine')">{{ t('computerEngine.update.confirm') }}</button>

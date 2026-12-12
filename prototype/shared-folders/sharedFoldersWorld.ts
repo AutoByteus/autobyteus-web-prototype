@@ -93,7 +93,7 @@ export function writableAllowed(path: string): boolean {
 
 export type Access = 'read' | 'change'
 /** `shared`: AutoByteus-Shared itself; `inside`: a folder in it (listed from the disk); `added`: any other folder. */
-export type Place = 'shared' | 'inside' | 'added'
+export type Place = 'shared' | 'added'
 /** What waits for the Computer Engine's restart (flow 3.3, 3.4): only added folders, only while computers run. */
 export type Waiting = 'add' | 'access'
 export type SharedFolder = { id: string; name: string; path: string; access: Access; place: Place; waiting?: Waiting | null; missing?: boolean }
@@ -122,7 +122,6 @@ export function seedDisk(seed: string) {
 }
 
 /** Folders inside AutoByteus-Shared now, read from the disk each time the list is shown (flow 2.2). */
-export const insideNames = () => [...childrenOf(SHARED_ROOT).folders].sort((a, b) => a.localeCompare(b))
 
 /** Creating ~/AutoByteus-Shared/<name> (an existing folder keeps its files). */
 /** The system picker's New Folder (DEC-028: the picker's own createDirectory button). */

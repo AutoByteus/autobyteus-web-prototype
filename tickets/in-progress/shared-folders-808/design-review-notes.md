@@ -4,7 +4,7 @@ Try it on your phone or this Mac (your Tailscale devices only):
 <https://normys-macbook-pro.tail0347f8.ts.net:8451/review-808>. On this Mac: <http://127.0.0.1:3808/review-808>.
 Tap a starting point; everything after it is real clicks. The review page is not part of the product.
 
-Authority: `shared-folders-flow.md` (SR-008) with the founder's Windows addition. Screens: `/tmp/sf808/r3/`, `/tmp/sf808/r4/` (disposable).
+Authority: `shared-folders-flow.md` (SR-008 to SR-014, DEC-024 to DEC-029, flow 5.1, 5.3, 5.11 and 7 as updated after the Solution Designer's review). Screens: `/tmp/sf808/r3/`, `/tmp/sf808/r4/` (disposable).
 
 ## Where it is
 
@@ -41,7 +41,7 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 - **Later** turns the bar quiet: "The change applies by itself once no computer is running." with Restart now still
   there. When the last computer stops or closes (you stop yours, agents finish), the waiting lines go away by themselves.
 - **Restart now** asks first, in the flow's words: "This closes 2 agents' computers:" with each agent and conversation,
-  "Pages open in them and their logins are lost; the files in their workspaces stay. Your kept computers stop and keep
+  "Pages open in them and their logins are lost; the files in their workspaces stay. Computers you made stop and keep
   everything. It takes about 20 seconds." → **Restart**. The card then says "Restarting the Computer Engine (about 20
   seconds)…"; agents' computers are gone, yours come back Stopped. No "instant" anywhere: the reference plays it in 4 s.
 
@@ -60,8 +60,9 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   and opens in the Computers tab. With 4 running it is made stopped and says why; with 4 kept, New computer is disabled with the
   reason.
 - **Open** (DEC-027) goes to the conversation view's right-side **Computers** tab with that computer selected, no
-  window over the page: an agent's computer in its conversation; a kept one (and Windows' Your AutoByteus) in New chat,
-  where the tab shows your kept computers. A stopped computer starts first. On a phone the tab opens as the drawer.
+  window over the page: an agent's computer in its conversation; a kept one (and Windows' Your AutoByteus) in the
+  conversation you last had open, or New chat when there is none (the tab lists kept computers in every conversation).
+  A stopped computer starts first; a starting one shows Starting… in the tab. On a phone the tab opens as the drawer.
 - **The Computers tab** (flow 5.3) is one list, no headings: this conversation's agents' computers (named after their
   agent, tagged Temporary) and your kept ones (by their name), running first, then stopped, each by name. With no
   conversation open it shows your kept computers. A stopped computer is a card the size of a running one: its header
@@ -78,12 +79,15 @@ shared folders", that opens this card (the way back to managing, DEC-027).
 
 - Its status line follows the computers: "Running", or "Stopped: starts when a computer starts".
 - **Update** asks first: "Update the Computer Engine to 1.1.0? New: Lima 2.3.2 and Docker 29.10.3, with security fixes.
-  Running computers stop; agents' temporary computers close. Your kept computers stay. It takes under a minute." The
+  Running computers stop; agents' temporary computers close. Computers you made stay. It takes under a minute." The
   progress then shows the in-place steps (stopping the machine, replacing Lima, starting, updating Docker): no
   "Creating the virtual machine".
 - When an update step can't be done by itself: an amber box under the status with numbered steps (illustrative text).
-- **Remove** names the kept computers that go, and says their workspace folders and your shared folders stay.
-- "How it works" now says the flow's part 7 text.
+- **Remove** names the computers you made that go ("…with the computers you made:"), and says their workspace folders
+  and your shared folders stay.
+- The catalog description: "Runs computers for you and your agents in a small Linux virtual machine…", with the sizes
+  as measured (about 1.2 GB, or 2.3 GB with AutoByteus inside).
+- "How it works" now says the flow's part 7 text, opening with "Computers run in…" (was "Agents' computers run in…").
 - Turned off: "Turn the Computer Engine on to use shared folders and computers." In another node's window: "Shared
   folders and computers are managed in AutoByteus on <node> itself." In a web browser: the Extensions page's existing
   note (extensions are managed in the desktop app).
@@ -101,6 +105,10 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   Delete; ⋯ has the line "This app runs in it: it holds your agents and data. It updates with the app." and **Edit
   folders** (applies when AutoByteus next starts). The engine shows "Needed on Windows" instead of its switch, and no
   Remove. New computer works as on the Mac.
+- Your AutoByteus always runs, so an added folder or access change always waits. **Later** says "The change applies the
+  next time Your AutoByteus starts." **Restart now** and an engine **Update** restart it too; both dialogs add "Your
+  AutoByteus restarts too; this window reconnects by itself (about a minute)." While it restarts the window shows
+  "Your AutoByteus is restarting · This window reconnects by itself (about a minute)."; then the waiting folders apply.
 - This overlaps the `windows-first-run-792` round-2 design (its "Set up AutoByteus" card); that ticket will take this
   shape over when it resumes.
 

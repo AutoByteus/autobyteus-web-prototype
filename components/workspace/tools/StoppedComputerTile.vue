@@ -40,7 +40,7 @@
           @click="store.startComputer(computer.id)"
         >{{ t('computers.start') }}</button>
         <p v-if="store.note?.id === computer.id && store.note.kind === 'runningFull'" class="max-w-[18rem] text-xs text-gray-400">
-          {{ t('computers.note.runningFull') }}
+          {{ t('computers.note.runningFull', { max: MAX_RUNNING }) }}
         </p>
       </template>
     </div>
@@ -51,7 +51,7 @@
 import { computed } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
-import type { ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { MAX_RUNNING, type ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld'
 
 const props = defineProps<{ computer: ManagedComputer; tag?: string }>()
 const { t } = useLocalization()

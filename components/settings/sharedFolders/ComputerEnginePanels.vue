@@ -11,6 +11,16 @@
       <SharedFoldersPanel />
       <ComputersManager />
     </template>
+    <!-- Windows (flow 5.11): this app runs in Your AutoByteus, which restarts with the engine; the window waits, then reconnects. -->
+    <Teleport to="body">
+      <div v-if="reconnecting" class="fixed inset-0 z-[70] flex items-center justify-center bg-white/85 p-6 backdrop-blur-sm" role="status" data-testid="own-reconnecting">
+        <div class="flex max-w-sm flex-col items-center gap-3 text-center">
+          <span class="h-7 w-7 animate-spin rounded-full border-[3px] border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />
+          <p class="text-base font-semibold text-slate-900">{{ t('computers.reconnecting.title') }}</p>
+          <p class="text-sm text-slate-600">{{ t('computers.reconnecting.line') }}</p>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -19,10 +29,14 @@ import { computed } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useManagedComputersStore } from '~/stores/managedComputersStore'
 import SharedFoldersPanel from '~/components/settings/sharedFolders/SharedFoldersPanel.vue'
 import ComputersManager from '~/components/settings/sharedFolders/ComputersManager.vue'
 
 const props = defineProps<{ on: boolean }>()
+const computers = useManagedComputersStore()
+const reconnecting = computed(() => computers.platform === 'windows' && computers.phase !== 'idle'
+  && computers.computers.some((computer) => computer.own && computer.state === 'starting'))
 const { t } = useLocalization()
 const nodeStore = useNodeStore()
 const windowNode = useWindowNodeContextStore()

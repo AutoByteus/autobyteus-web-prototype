@@ -125,6 +125,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     if (!computer) return
     if (computer.state === 'running') { requestGoTo(id); return }
     if (computer.state === 'stopped') void startComputer(id, true)
+    // Starting (flow 5.3): the tab shows it starting, then its screen.
+    if (computer.state === 'starting') requestGoTo(id)
   }
 
   async function create(draft: ComputerDraft) {
@@ -171,28 +173,49 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   }
 
   /** "Restart now" (flow 3.3, 5.10): agents' computers close; kept computers stop and come back Stopped. About 20 s. */
+  /** Bumped when the engine has restarted with everything in it (Restart now, Update): what waited now applies. */
+  const restartedAt = ref(0)
+  /** Windows (flow 5.11): Your AutoByteus runs inside the engine, so it restarts with it and comes back with its new folders. */
+  const restartOwn = () => computers.value.map((computer) => (computer.own
+    ? { ...computer, state: 'starting' as const, folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined }
+    : computer))
+  const ownBack = () => {
+    computers.value = computers.value.map((computer) => (computer.own ? { ...computer, state: 'running' as const } : computer))
+    syncScreens()
+  }
+
   async function restartEngine() {
     restartAsk.value = false
     phase.value = 'restarting'
     computers.value = computers.value.filter((computer) => computer.kept || computer.own)
       .map((computer) => (computer.own ? computer : { ...computer, state: 'stopped' as const, folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined }))
+    computers.value = restartOwn()
     syncScreens()
     await wait(4000)
+    ownBack()
     phase.value = 'idle'
+    restartedAt.value += 1
   }
 
   /** Update (flow 5.9), after its question: computers stop the same way; the extension's own steps then run. */
-  function stopAllForUpdate() {
+  async function stopAllForUpdate() {
     updateAsk.value = false
     computers.value = computers.value.filter((computer) => computer.kept)
-      .map((computer) => ({ ...computer, state: computer.own ? computer.state : 'stopped' as const }))
+      .map((computer) => (computer.own ? computer : { ...computer, state: 'stopped' as const }))
+    if (platform.value !== 'windows') { syncScreens(); return }
+    phase.value = 'updating'
+    computers.value = restartOwn()
     syncScreens()
+    await wait(6000)
+    ownBack()
+    phase.value = 'idle'
+    restartedAt.value += 1
   }
 
   return {
     platform, computers, downloaded, download, phase, note, recentId,
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, goTo,
-    kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
+    restartedAt, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
     startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, stopAllForUpdate,
   }
 })

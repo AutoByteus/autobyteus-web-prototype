@@ -131,6 +131,7 @@
             <p>{{ t('computers.restartDialog.lost') }}</p>
           </template>
           <p v-if="keptRunning">{{ t('computers.restartDialog.kept') }}</p>
+          <p v-if="store.platform === 'windows'" data-testid="engine-restart-own">{{ t('computers.restartDialog.own') }}</p>
           <p class="text-slate-500">{{ t('computers.restartDialog.time') }}</p>
         </div>
         <div class="mt-6 flex justify-end gap-2">
