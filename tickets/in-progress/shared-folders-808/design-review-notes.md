@@ -24,8 +24,9 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   Refusals in one amber line with the reason (home, credentials, Library, AutoByteus data, system, already listed,
   already in AutoByteus-Shared, the 11th folder; the 11th is refused before the picker opens). ⋯ has Copy path and
   Remove from list. A missing folder shows "Missing" and keeps only ⋯. There is no "New shared folder" any more.
-- **Access**: one per list entry (AutoByteus-Shared and each added folder): "Can read" (default) / "Can read and
-  change", each with its line; "Can read and change" is greyed out with the reason where it is not allowed. Everything
+- **Access** (DEC-029): one per list entry (AutoByteus-Shared and each added folder): **Read** (default, "Computers
+  can’t change files.") / **Read, write** ("Computers can change and delete files."); no write-only. "Read, write" is
+  greyed out where it is not allowed: "Folders with programs or settings: Read only." Everything
   inside a folder has its access.
 
 ### What triggers the restart prompt, and what doesn't
@@ -119,11 +120,12 @@ shared folders", that opens this card (the way back to managing, DEC-027).
   (downloads about 1.1 GB). Its data, agents and logins stay." and starting it shows that download on its row (Books).
 - Engine status: "Stopped: starts when a computer starts".
 - The engine page's missing size report is in this ticket's scope; the reference fix is right.
-- AutoByteus-Shared has its own access ("Can read" default, "Can read and change" allowed).
+- AutoByteus-Shared has its own access ("Read" default, "Read, write" allowed).
 - The founder's changes: one access per entry (DEC-024, SR-009); the folders inside AutoByteus-Shared are not listed
   (DEC-025, SR-010); agents' computers have Open and Close only, no Keep (DEC-026, SR-011); Open goes to the
   Computers tab, which shows This conversation and Yours (DEC-027, SR-012); one Add folder button whose picker makes
-  new folders, no New shared folder (DEC-028, SR-013). All built.
+  new folders, no New shared folder (DEC-028, SR-013); short access labels "Read" / "Read, write" everywhere (DEC-029, SR-014).
+  All built.
 
 ## Not proven / limits
 

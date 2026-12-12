@@ -81,7 +81,7 @@ export function refusalOf(path: string): Refusal | null {
   return null
 }
 
-/** Flow 3.5: "Can read and change" only in the home or on another disk; never hidden, ~/Applications or refused places. */
+/** Flow 3.5: "Read, write" only in the home or on another disk; never hidden, ~/Applications or refused places. */
 export function writableAllowed(path: string): boolean {
   if (inside(path, SHARED_ROOT)) return true
   if (refusalOf(path)) return false
