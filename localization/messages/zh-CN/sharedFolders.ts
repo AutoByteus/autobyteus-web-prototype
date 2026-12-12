@@ -1,9 +1,7 @@
 import type { TranslationCatalog } from '../../runtime/types';
 
-/** shared-folders-808 (design): 设置 → 共享文件夹，以及“电脑”标签中的链接。 */
+/** shared-folders-808 (design): 计算机引擎卡片中的共享文件夹（设置 → 扩展），以及“电脑”标签中的链接。 */
 const sharedFoldersMessages: TranslationCatalog = {
-  'settings.page.sections.sharedFolders': '共享文件夹',
-  'sharedFolders.eyebrow': '电脑',
   'sharedFolders.title': '共享文件夹',
   'sharedFolders.description': '智能体的电脑可以使用这些文件夹。除非你选择“可读取和更改”，电脑只会读取。',
   'sharedFolders.new': '新建共享文件夹',
@@ -32,7 +30,6 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.empty.title': '还没有共享文件夹',
   'sharedFolders.empty.text': '新建一个文件夹，放入文件，然后告诉智能体使用它。',
   'sharedFolders.elsewhere.remote': '要打开这些文件夹或添加已有文件夹，请在 {{node}} 上使用 AutoByteus。',
-  'sharedFolders.elsewhere.browser': '要打开这些文件夹或添加已有文件夹，请在节点所在的电脑上使用 AutoByteus 应用。',
   'sharedFolders.removeDialog.title': '从列表中移除 {{name}}？',
   'sharedFolders.removeDialog.text': '文件夹及其中的文件仍保留在 {{path}}。',
   'sharedFolders.refusal.home': '不能共享整个主文件夹。请选择其中的一个文件夹。',
@@ -42,7 +39,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.refusal.appData': '{{path}} 是 AutoByteus 自己的数据，因此不能共享。',
   'sharedFolders.refusal.system': '{{path}} 属于操作系统，因此不能共享。',
   'sharedFolders.refusal.listed': '此文件夹已在列表中，名为 {{name}}。',
-  'sharedFolders.refusal.notYetVisible': 'Computer Engine 下次启动后（没有电脑在运行时），电脑才能看到 {{path}}。',
+  'sharedFolders.refusal.notYetVisible': '计算机引擎下次启动后（没有电脑在运行时），电脑才能看到 {{path}}。',
   'sharedFolders.dismiss': '关闭',
   'sharedFolders.access.label': '{{name}} 的访问权限',
   'sharedFolders.access.read': '可读取',
@@ -50,8 +47,8 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.access.readLine': '电脑只读取文件，绝不会更改。',
   'sharedFolders.access.changeLine': '电脑可以更改和删除这里的文件。重要文件请留好副本。',
   'sharedFolders.access.changeRefused': '存放程序或设置的文件夹，电脑只能读取。',
-  'sharedFolders.access.pending': 'Computer Engine 下次启动后生效',
-  'sharedFolders.access.pendingTitle': '没有电脑在运行时，Computer Engine 会自动重新启动。',
+  'sharedFolders.access.pending': '计算机引擎下次启动后生效',
+  'sharedFolders.access.pendingTitle': '没有电脑在运行时，计算机引擎会自动重新启动。',
   'sharedFolders.note.runningKeep': '已在运行的电脑保留原来的访问权限。',
   'sharedFolders.removeDialog.running': '已在运行的电脑会保留它，直到这些电脑被移除。',
   'sharedFolders.computersLink': '共享文件夹',

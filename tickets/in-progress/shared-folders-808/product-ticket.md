@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `shared-folders-808` (package `autobyteus-808-share-any-folder`, Project Task autobyteus-808)
 - Title: The Shared folders experience on Mac and Linux: the list, New shared folder, Add a folder you already have, row actions and the missing state, what to tell the agent, the read-only line, the app on another device
-- Status: `In Progress` (waiting for the Computers tab + Computer Engine card baseline, `computers-baseline-refresh-808`; SR-002 received and the access choice built)
+- Status: `Blocked` (paused 2026-12-12 at the Solution Designer's request: he is settling the whole flow (install → AutoByteus Shared → other folders → restarts → how agents use them) in one document; no design on SR-002/SR-003 details until it arrives)
 - Mode: Product Experience Design
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c` (Software Engineering Team), 2026-12-12
 - Request: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/product-design-brief.md`
@@ -40,3 +40,11 @@
 - 2026-12-12, revised requirements SR-002 received from the Solution Designer (UC-011, REQ-003, REQ-014, AC-014…AC-016, DEC-012…DEC-015).
   - Built: per-folder access menu "Can read" (default) / "Can read and change", each with its own line. "Can read and change" is greyed out with "Computers may only read folders where programs or settings live." where REQ-014 refuses it. Outside `~/AutoByteus Shared`, while a computer runs, the row shows the pending line "From the Computer Engine's next start". After a change, a note says running computers keep their access (DEC-013); the Remove dialog adds the same when computers run.
   - Waiting: the Computer Engine card baseline, to move the panel into it (DEC-015).
+- 2026-12-12, baseline `computers-baseline-refresh-808` accepted and integrated (`personal` @ `d2e42d21`), merged into this branch. The list moved into the Computer Engine card's settings area (before-page slot, `SharedFoldersPanel.vue`); `?extension=computer-engine` opens the card and scrolls to it; the Computers tab has a "Shared folders" link (desktop app only). The temporary Settings section was removed.
+- Design change pending review: the engine page's "How it works" said "It sees only the folders computers may share (/Users, /Volumes and /private, read-only)". That stops being true with 808. The mock now says "Each computer sees only its own workspace and the shared folders it is given." The real text lives in `autobyteus-extensions` `computer-engine/ui/index.html`.
+- 2026-12-12, SR-003 received (AutoByteus Shared always shared, other folders need an engine restart with Restart now / Later, agents only use listed folders, up to 20 other folders), then the Solution Designer paused the design until his settled flow document arrives. Placement in the Computer Engine card stands.
+- State at pause:
+  - The read/write access menu (SR-002) is built.
+  - The SR-003 changes are not built.
+  - My captures of the Computers tab link did not run: the run tree's labels differ from the baseline runbook. To finish on resume.
+  - The dev server on :3808 is stopped. Restart it with `corepack pnpm dev --port 3808 --host 127.0.0.1` in this worktree.

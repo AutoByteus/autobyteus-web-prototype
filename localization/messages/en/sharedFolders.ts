@@ -1,9 +1,7 @@
 import type { TranslationCatalog } from '../../runtime/types';
 
-/** shared-folders-808 (design): Settings → Shared folders, and its link in the Computers tab. */
+/** shared-folders-808 (design): the Computer Engine card's Shared folders (Settings → Extensions), and its link in the Computers tab. */
 const sharedFoldersMessages: TranslationCatalog = {
-  'settings.page.sections.sharedFolders': 'Shared Folders',
-  'sharedFolders.eyebrow': 'Computers',
   'sharedFolders.title': 'Shared folders',
   'sharedFolders.description': "Folders your agents' computers can use. They only read them, unless you choose “Can read and change”.",
   'sharedFolders.new': 'New shared folder',
@@ -32,7 +30,6 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.empty.title': 'No shared folders yet',
   'sharedFolders.empty.text': 'Make a folder, put files in it, then tell your agent to use it.',
   'sharedFolders.elsewhere.remote': 'To open these folders or add one you already have, use AutoByteus on {{node}}.',
-  'sharedFolders.elsewhere.browser': "To open these folders or add one you already have, use the AutoByteus app on the node's computer.",
   'sharedFolders.removeDialog.title': 'Remove {{name}} from the list?',
   'sharedFolders.removeDialog.text': 'The folder and its files stay in {{path}}.',
   'sharedFolders.refusal.home': "Your home folder can't be shared as a whole. Pick a folder inside it.",

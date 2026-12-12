@@ -1,23 +1,13 @@
 <template>
-  <!-- shared-folders-808 (design): Settings → Shared folders. The folders agents' computers can read, kept by this
-       window's node (REQ-007…REQ-011). Open and "Add a folder you already have" need the desktop app on the node's own
-       computer; elsewhere the list still works and says where to do them. -->
-  <section
-    class="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    data-testid="shared-folders-panel"
-  >
-    <div class="space-y-2 border-b border-slate-200 pb-4">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ t('sharedFolders.eyebrow') }}</p>
-      <h2 class="text-3xl font-semibold text-slate-900">{{ t('sharedFolders.title') }}</h2>
-      <p class="text-sm text-slate-600">{{ t('sharedFolders.description') }}</p>
-      <p v-if="isRemoteWindow" class="flex flex-wrap items-center gap-x-2 pt-1 text-sm text-slate-600" data-testid="shared-folders-node-line">
-        <svg class="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="14" height="9" rx="1.5" /><path d="M7 16.5h6M10 13v3.5" stroke-linecap="round" /></svg>
-        <span class="font-medium text-slate-900">{{ nodeName }}</span>
-        <span class="text-slate-500">· {{ nodeAddress }}</span>
-      </p>
-    </div>
+  <!-- shared-folders-808 (design): the Computer Engine card's Shared folders (DEC-015), above the engine's own page. The
+       folders agents' computers can use, kept by this window's node, each with its access (REQ-007…REQ-011, REQ-014).
+       Open and "Add a folder you already have" need the desktop app on the node's own computer; in a window of another
+       node the list still works and says where to do them. -->
+  <section id="shared-folders" class="scroll-mt-6 border-b border-gray-100 pb-6 mb-5" data-testid="shared-folders-panel">
+    <h3 class="text-sm font-semibold text-gray-900">{{ t('sharedFolders.title') }}</h3>
+    <p class="mt-0.5 text-sm text-gray-500">{{ t('sharedFolders.description') }}</p>
 
-    <div class="mt-5 flex flex-wrap items-center gap-2">
+    <div class="mt-3 flex flex-wrap items-center gap-2">
       <button
         type="button"
         class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50"
@@ -220,7 +210,7 @@
 
     <p v-if="!canOpen" class="mt-3 flex items-start gap-2 text-sm leading-6 text-slate-500" data-testid="shared-folders-elsewhere">
       <svg class="mt-1 h-4 w-4 flex-shrink-0 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" stroke-linecap="round" /></svg>
-      {{ isRemoteWindow ? t('sharedFolders.elsewhere.remote', { node: nodeName }) : t('sharedFolders.elsewhere.browser') }}
+      {{ t('sharedFolders.elsewhere.remote', { node: nodeName }) }}
     </p>
 
     <!-- Remove from list: the folder and its files stay (DEC-010). -->
@@ -258,18 +248,19 @@ import type { Note } from '~/stores/sharedFoldersStore'
 import SystemFolderPicker from '~/components/settings/sharedFolders/osStandIns/SystemFolderPicker.vue'
 import FileManagerWindow from '~/components/settings/sharedFolders/osStandIns/FileManagerWindow.vue'
 
+const props = defineProps<{ engineRunning: boolean }>()
 const { t } = useLocalization()
 const store = useSharedFoldersStore()
+// The Computer Engine runs while a computer exists: then "read and change" outside ~/AutoByteus Shared waits for its next start.
+watch(() => props.engineRunning, (running) => { store.runningComputers = running ? Math.max(store.runningComputers, 1) : 0 }, { immediate: true })
 const nodeStore = useNodeStore()
 const windowNode = useWindowNodeContextStore()
 
 /** Open and the folder picker work only in the desktop app's window of the node on this same computer. */
 const isDesktop = typeof window !== 'undefined' && Boolean(window.electronAPI)
-const isRemoteWindow = computed(() => isDesktop && !windowNode.isEmbeddedWindow)
 const canOpen = computed(() => isDesktop && windowNode.isEmbeddedWindow)
 const entry = computed(() => nodeStore.getEntryById(windowNode.entryId))
 const nodeName = computed(() => entry.value?.name ?? '')
-const nodeAddress = computed(() => (entry.value?.baseUrl ?? '').replace(/^https?:\/\//, ''))
 
 const nameInput = ref<HTMLInputElement | null>(null)
 const removeCancel = ref<HTMLButtonElement | null>(null)

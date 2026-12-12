@@ -68,6 +68,17 @@
         {{ $t('workspace.components.workspace.tools.ComputersPanel.no_computers') }}
       </div>
     </div>
+    <!-- shared-folders-808 (design): the way to the Computer Engine's Shared folders, where computers get the user's files. -->
+    <NuxtLink
+      v-if="isDesktopApp"
+      to="/settings?section=extensions&extension=computer-engine"
+      class="flex flex-shrink-0 items-center gap-2 border-t border-gray-200 px-3 py-2.5 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+      data-testid="computers-shared-folders-link"
+    >
+      <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.75 5.75a1.5 1.5 0 0 1 1.5-1.5h3.4l1.6 1.75h6.5a1.5 1.5 0 0 1 1.5 1.5v6.75a1.5 1.5 0 0 1-1.5 1.5H4.25a1.5 1.5 0 0 1-1.5-1.5z" stroke-linejoin="round" /></svg>
+      <span class="flex-1">{{ $t('sharedFolders.computersLink') }}</span>
+      <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </NuxtLink>
   </div>
 </template>
 
@@ -92,6 +103,8 @@ const { computers, status: computersStatus, refresh: refreshComputers } = useRun
   () => activeContextStore.activeAgentContext?.state.runId ?? null,
 );
 const { focusRequest, settleFocusRequest } = useComputerFocus();
+/** shared-folders-808 (design): Shared folders are managed in the desktop app (Settings → Extensions). */
+const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI);
 
 const tiles = new Map<string, TileHandle>();
 const setTile = (computerId: string, tile: unknown) => {

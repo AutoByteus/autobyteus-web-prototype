@@ -40,6 +40,10 @@
         </p>
 
         <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <!-- shared-folders-808 (design, DEC-015): the Computer Engine's Shared folders, above its own page. -->
+          <template #before-page>
+            <SharedFoldersPanel v-if="item.id === 'computer-engine'" :engine-running="item.enabled === true && item.message === 'Running'" />
+          </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
@@ -69,11 +73,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
+import SharedFoldersPanel from '~/components/settings/sharedFolders/SharedFoldersPanel.vue';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -105,4 +111,17 @@ onMounted(async () => {
   if (!needsConnecting.value) await store.open();
 });
 onBeforeUnmount(() => store.close());
+
+/** shared-folders-808 (design): `?extension=<id>` (the Computers tab's "Shared folders") opens that card's settings once it
+ *  is installed and scrolls to its Shared folders. */
+const route = useRoute();
+const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
+let opened = false;
+watch(() => store.items.find((item) => item.id === wanted)?.state, async (state) => {
+  if (!wanted || opened || state !== 'installed') return;
+  opened = true;
+  store.openPages[wanted] = true;
+  await nextTick();
+  document.getElementById('shared-folders')?.parentElement?.closest('section')?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
 </script>
