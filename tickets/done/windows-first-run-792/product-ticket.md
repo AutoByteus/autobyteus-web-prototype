@@ -22,8 +22,8 @@
 - Accepted design base: `0d707a69` (`origin/personal` merged 2026-12-13 before integration: shared-folders-808, the DEC-006 step-1 correction 18ba3737, refused-app-look-816; the last merge touched only the Applications page); first base `55340628`
 - Baseline check: the surfaces this design touches are `app.vue` (the start overlays), `components/server/ServerLoading.vue`, `pages/settings.vue` and the workspace folder picker. The design copy of `ServerLoading.vue` lacks the source's port-conflict section (autobyteus-7xx); the Windows app no longer shows that screen in this design, and the Mac screen is not changed, so it does not block. No refresh requested.
 - Runtime isolation: dev server `127.0.0.1:3792` (this ticket's, detached, PID in `/tmp/w792/dev.pid`, log `/tmp/w792/dev.log`); state in localStorage `autobyteus.prototype.windowsPc` (the PC: drives, setup, version) and `autobyteus.prototype.hostComputer` (reset by choosing a computer again on `/computers` or `/windows`); review aids under `/tmp/w792/` (disposable, not committed)
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
+- Integration target and result: `personal`, Completed 2026-12-13: ticket result `53fdf20e` pushed as a fast-forward to `origin/personal` and the canonical checkout fast-forwarded. The approved journey was opened from the canonical checkout (`/windows` → home PC → setup on D: → Computer Engine → Your AutoByteus → Restart; `/windows-first-start`) with no page errors. This integration record follows.
+- Cleanup: the ticket dev server stopped (the computer restarted 2026-12-13 06:13 UTC); worktree `windows-first-run-792` and branch `design/windows-first-run-792` removed after this record; temporary review aids under `/tmp/w792/` deleted
 - Ticket folder: `tickets/done/windows-first-run-792/`
 
 ## Delivery
