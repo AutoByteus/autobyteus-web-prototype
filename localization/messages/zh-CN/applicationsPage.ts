@@ -69,6 +69,21 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.folder.install': '安装',
   'applicationsPage.folder.tip': '文件夹就地使用。重新构建后，请在应用程序的 ⋯ 菜单中选择“重新加载”。',
   'applicationsPage.working': '正在安装…',
+  'applicationsPage.unavailable.needsUpdate': '需要更新。',
+  'applicationsPage.unavailable.madeForOlder': '此版本是为旧版 AutoByteus 制作的。',
+  'applicationsPage.unavailable.needsNewer': '需要更新的 AutoByteus。',
+  'applicationsPage.unavailable.invalid': '无法打开。',
+  'applicationsPage.unavailable.version': '版本 {{version}}',
+  'applicationsPage.unavailable.notOutYet': '新版本尚未发布。',
+  'applicationsPage.unavailable.cannotCheck': '暂时无法检查是否有新版本。',
+  'applicationsPage.unavailable.newerFile': '请安装其文件的新版本。',
+  'applicationsPage.unavailable.newerFolder': '请安装其文件夹的新版本。',
+  'applicationsPage.unavailable.updateAutoByteus': '请更新 AutoByteus。',
+  'applicationsPage.unavailable.ownerCanUpdate': '节点的所有者可以更新它。',
+  'applicationsPage.unavailable.details': '详细信息',
+  'applicationsPage.unavailable.phone.updateOnComputer': '请在电脑上的 AutoByteus 中更新它。',
+  'applicationsPage.unavailable.phone.updateAutoByteus': '请在电脑上更新 AutoByteus。',
+  'applicationsPage.unavailable.phone.check': '请在电脑上的 AutoByteus 中检查它。',
 } satisfies TranslationCatalog;
 
 export default zhCnApplicationsPageMessages;
