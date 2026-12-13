@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Engine</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;-webkit-font-smoothing:antialiased}
+h3{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#111827}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:20px}
+.muted{color:#6b7280}
+ul{margin:6px 0 0;padding-left:18px}
+li{margin:2px 0}
+</style>
+</head>
+<body>
+<!-- windows-first-run-792 (design, proposed): the Computer Engine's page on Windows, where AutoByteus itself runs in it. -->
+<div class="stack">
+  <section>
+    <h3>How it works</h3>
+    <p class="muted">On Windows, AutoByteus itself runs in WSL (Windows Subsystem for Linux) on this PC, as Your AutoByteus,
+      with your agents and data. This window connects to it. Computers run there too. Windows starts it when the app opens
+      and stops it when nothing uses it. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders,
+      and each computer's own workspace.</p>
+  </section>
+  <section>
+    <h3>What it brought to this PC</h3>
+    <p class="muted">Kept on the drive chosen at the first start. Uninstalling AutoByteus in Windows Settings → Apps removes
+      it; you choose there whether your data is kept.</p>
+    <ul class="muted">
+      <li>Ubuntu 26.04 for WSL, Canonical; its packages under their own licences: ubuntu.com/wsl</li>
+      <li>Docker Engine 29.10.2 (Moby), Apache License 2.0: github.com/moby/moby</li>
+      <li>Docker CLI 29.10.2, Apache License 2.0: github.com/docker/cli</li>
+    </ul>
+  </section>
+</div>
+<script>
+// The page tells its frame how tall it is (contract §5), as the other extensions' pages do.
+const tellHeight = () => parent.postMessage({ resize: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } }, '*');
+new ResizeObserver(tellHeight).observe(document.documentElement);
+</script>
+</body>
+</html>

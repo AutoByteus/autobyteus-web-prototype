@@ -27,7 +27,9 @@ import tailscalePage from '~/prototype/extensions/pages/private-network-tailscal
 import ownVpnPage from '~/prototype/extensions/pages/private-network-own-vpn/index.html?raw'
 // computers-baseline-refresh-808: the Computer Engine's own page (computer-engine/ui/index.html, autobyteus-extensions@ac4ed3d).
 import computerEnginePage from '~/prototype/extensions/pages/computer-engine/index.html?raw'
-const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage }
+// windows-first-run-792 (design): the Computer Engine's page on Windows, where AutoByteus itself runs in it.
+import computerEngineWindowsPage from '~/prototype/extensions/pages/computer-engine-windows/index.html?raw'
+const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
@@ -74,7 +76,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage'])
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
