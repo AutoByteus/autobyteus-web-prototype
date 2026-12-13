@@ -69,6 +69,20 @@
           <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6.5v4M10 13.5v.01" stroke-linecap="round" /></svg>
           <span lang="en">{{ item.failureMessage }}</span>
         </div>
+        <!-- windows-first-run-792 (design): the one step this computer needs first, with Copy (Linux without QEMU) -->
+        <div
+          v-if="item.state === 'failed' && item.hostCommand"
+          class="mt-2 flex max-w-2xl items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-3 pr-1.5"
+          :data-testid="`extension-host-command-${item.id}`"
+        >
+          <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] leading-6 text-gray-800">{{ item.hostCommand }}</code>
+          <button
+            type="button"
+            class="flex-shrink-0 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            :data-testid="`extension-host-command-copy-${item.id}`"
+            @click="copyHostCommand"
+          >{{ copiedCommand ? t('extensions.card.copied') : t('extensions.card.copy') }}</button>
+        </div>
         <p
           v-else-if="installed && shownMessage"
           class="mt-3 flex items-center gap-2 text-sm"
@@ -165,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFrame.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -196,6 +210,16 @@ function toggle(): void {
 const computers = useManagedComputersStore();
 const onUpdate = () => { if (props.item.id === 'computer-engine') computers.updateAsk = true; else void store.update(props.item.id); };
 const required = computed(() => props.item.id === 'computer-engine' && props.platform.startsWith('win32'));
+
+/** windows-first-run-792 (design): copies the command; the simulated desktop's terminal pastes it from the shared key. */
+const copiedCommand = ref(false);
+function copyHostCommand(): void {
+  const text = props.item.hostCommand ?? '';
+  try { localStorage.setItem('autobyteus.prototype.hostClipboard', text); } catch { /* the simulation's clipboard only */ }
+  void navigator.clipboard?.writeText(text).catch(() => undefined);
+  copiedCommand.value = true;
+  setTimeout(() => { copiedCommand.value = false; }, 1600);
+}
 
 /** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */
 const SERVER_READY_STATUS = 'Ready.';

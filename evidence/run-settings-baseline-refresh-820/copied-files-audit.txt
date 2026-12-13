@@ -1,0 +1,78 @@
+Copied-files audit, run-settings-baseline-refresh-820. Source: origin/personal@631ac539d605f14134c66cd90d0b150687379dfc (git archive export). sha256 of the worktree file and the source file.
+
+MERGED    c2661dbdfb00593c/2c768467de055034 components/applications/setup/ApplicationTeamLaunchProfileEditor.vue
+IDENTICAL f2daa85bb6e5cc11 components/chat/ChatModelList.vue
+IDENTICAL 7a6f28d498d92f33 components/chat/ChatModelMenu.vue
+IDENTICAL 34ff5918aa5c02e7 components/chat/ChatThinkingControl.vue
+IDENTICAL 7fe115e2c999a5bd components/chat/chatThinkingMenu.ts
+MERGED    f0b827a964a481ad/ab8910a573f0de5c components/conversation/AIMessage.vue
+IDENTICAL be6ef487dd7bee0f components/conversation/TurnFailureButton.vue
+IDENTICAL 2100a90d6a940963 components/conversation/TurnFailureSwitchPicker.vue
+IDENTICAL 117f2328f1ddfdd8 components/conversation/segments/TurnFailureSegment.vue
+IDENTICAL bbd43870be2498cf components/mobile/MobileBottomSheet.vue
+IDENTICAL 1f1a24042cf43c6a components/mobile/MobileScreenBar.vue
+IDENTICAL 84552a914ee6220a components/mobile/MobileSettingRowShell.vue
+IDENTICAL 0111633bf54343b7 components/mobile/newRun/MobileChoiceSheet.vue
+IDENTICAL fda5552d1e3e90f5 components/mobile/newRun/MobileModelSettingRows.vue
+IDENTICAL 03ef4e00adad3c94 components/mobile/newRun/MobileRuntimeModelRows.vue
+IDENTICAL e68d04094c59bd2c components/mobile/newRun/MobileTextSheet.vue
+MERGED    1c1c763425331018/71f0ab6c605b9b1d components/mobile/views/MobileRunSettings.vue
+MERGED    e5bcf45229a7926a/94169494e73edad4 components/run-settings/ExistingRunSettings.vue
+MERGED    8e93c865fcff01a7/34f7fa0eb6c8bd36 components/run-settings/RunMemberRow.vue
+IDENTICAL 52a424b350002f9a components/run-settings/RunMembersSection.vue
+MERGED    30156bf3132f892d/baf42e111d8dd035 components/run-settings/RunSettingsCard.vue
+IDENTICAL 46148916598d1180 components/run-settings/RunSubjectCard.vue
+IDENTICAL cbb7f49a2e23fae6 components/run-settings/RunSubjectHeader.vue
+IDENTICAL 992d34bf9418c71a components/run-settings/useRunMemberFacts.ts
+IDENTICAL c22d609ee2870802 components/run-settings/useRunSettingsPresentation.ts
+MERGED    bb544ab1fcae7c97/c548e1e0c725c21d components/workspace/config/ExistingRunConfigEditor.vue
+IDENTICAL dbe56b4ed2a73050 components/workspace/config/ModelConfigSection.vue
+IDENTICAL b15cd0094a518046 composables/chat/useChatModelCatalog.ts
+MERGED    8b5a445631d69633/cc77a4762cd76279 composables/mobile/useMobileRunOpening.ts
+IDENTICAL 575961b8ff8b5b5b composables/useLockedModelOptionsRefresh.ts
+IDENTICAL bc86fece99e8c8b5 composables/useModelConfigEditing.ts
+MERGED    4c629bfa80a88ebc/27b2444ae9f4b5a7 graphql/mutations/agentTeamRunMutations.ts
+MERGED    b2e0f714903414aa/5cf0d61e2ef88503 graphql/mutations/runHistoryMutations.ts
+IDENTICAL 6dc553c70cf4b416 localization/messages/en/runSettings.ts
+IDENTICAL 7d89d5af3afe607f localization/messages/en/turnFailure.ts
+IDENTICAL 4f3cd7f6c6e01dd1 localization/messages/zh-CN/runSettings.ts
+IDENTICAL 94f9e2b2fee21949 localization/messages/zh-CN/turnFailure.ts
+IDENTICAL b0e95d6c1ba88cc3 services/runConfigEditing/existingAgentModelConfigDraft.ts
+IDENTICAL 54f193edf4101f74 services/runConfigEditing/existingAgentOrgModelConfigDraft.ts
+IDENTICAL 63d1c8ea0946a859 services/runConfigEditing/existingHierarchicalModelConfigDraft.ts
+IDENTICAL 81cc97e345684d6b services/runConfigEditing/existingRunModelConfigMutationClient.ts
+IDENTICAL 4b5e8611ac27a387 services/runConfigEditing/existingRunModelOptionsState.ts
+IDENTICAL 90c1d166611a4442 services/runConfigEditing/existingTeamModelConfigDraft.ts
+IDENTICAL 042c1e8b92333e76 services/runContinuation/continueTurnTypes.ts
+MERGED    d08a843f5c5d7d9d/3d464c335562fee5 services/runContinuation/fallbackSuggestionReading.ts
+IDENTICAL 4ee8e878c0854067 services/runContinuation/nodeReadingCatalog.ts
+MERGED    5b9f3d1c3ff67747/e410b363444e044a services/runContinuation/nodeRuntimeReading.ts
+MERGED    1d1fe9297d3c7631/564ee56c507e1e29 stores/delegatedLaunchDraftStore.ts
+IDENTICAL b96881292fc86c9b stores/existingRunConfigEditActions.ts
+MERGED    b944a4f1a44596af/46747d41064b5930 stores/existingRunConfigResultActions.ts
+MERGED    53b96b1cd3738f1f/e8bf323e7e57be37 stores/existingRunConfigStore.ts
+IDENTICAL 96bec7c9fef5ea6a stores/existingRunModelOptionsActions.ts
+IDENTICAL 2ff9dc626a1ab5c2 stores/llmProviderCatalogPublication.ts
+MERGED    eb0a8ec5b975e783/23ea574b3c78f080 stores/llmProviderConfig.ts
+MERGED    88df2d50b31ad947/02ff6b2e77e1e3cb stores/llmProviderConfigSupport.ts
+MERGED    2ce13897e9f0a736/cac798f76d089f87 types/agent/ExistingRunModelConfigDraft.ts
+MERGED    4bda88465f80d382/ba6e15388a4f0627 types/segments.ts
+MERGED    b61947c41ed43481/c7016c7b448ab782 utils/apolloClient.ts
+IDENTICAL d30d7e9d94214841 utils/llmConfigSchema.ts
+IDENTICAL a60cf08a63af7df6 utils/llmThinkingConfigAdapter.ts
+MERGED    ae19166b06786754/e6a9c492fca411df utils/runSettings/delegatedLaunchRows.ts
+IDENTICAL af3b978ba52d2b6d utils/runSettings/runMemberTree.ts
+IDENTICAL 6a12e1415c74c0b0 utils/runSettings/settingsSubject.ts
+IDENTICAL 6c0fafdd5c24abad utils/runStatusDisplay.ts
+
+Design-only (no source file):
+  plugins/00.prototype-state.client.ts
+  prototype/delegated-copy-tasks/delegatedCopyTasksFixture.ts
+  prototype/mobile-runs/mobileRunSettingsStore.ts
+  prototype/model-routing/routingRows.ts
+  prototype/source-observation/fixtures.mjs
+  prototype/source-observation/mock-node.mjs
+  prototype/turn-failure/nodeReadingCatalog.ts
+  prototype/turn-failure/turnFailureFixture.ts
+  prototype/turn-failure/turnFailureSimulation.ts
+  removed: prototype/turn-failure/nodeReadingCatalog.ts

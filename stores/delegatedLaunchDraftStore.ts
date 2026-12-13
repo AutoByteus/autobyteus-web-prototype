@@ -10,7 +10,7 @@ import {
   type DelegatedRoot,
   type DelegatedTargetKey,
 } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
-import { cloneExistingRunSelection, existingRunSelectionsEqual, selectionAllowed } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
+import { cloneExistingRunSelection as cloneModelSelection, existingRunSelectionsEqual as modelSelectionsEqual, selectionAllowed } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import type {
   ExistingRunModelConfigFieldError,
   ExistingRunModelOptionsState,
@@ -28,6 +28,14 @@ const stopKey = (root: DelegatedRoot, reference: DelegatedReference): string => 
  * per-copy Stop shared by Settings and the sidebar rows. A choice is recorded per agent
  * (`agent:<run ID>`) or per Team (`team:<run ID>`); it is edited only while that copy is stopped.
  */
+/** A copy's choice keeps its agent runtime when it names one (a stopped copy can switch it, as in the source). */
+type CopySelection = ExistingRunModelSelection & Readonly<{ runtimeKind?: string }>
+const cloneExistingRunSelection = (selection: CopySelection): CopySelection => ({
+  ...(selection.runtimeKind ? { runtimeKind: selection.runtimeKind } : {}), ...cloneModelSelection(selection),
+})
+const existingRunSelectionsEqual = (left: CopySelection, right: CopySelection): boolean =>
+  (left.runtimeKind ?? null) === (right.runtimeKind ?? left.runtimeKind ?? null) && modelSelectionsEqual(left, right)
+
 export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', {
   state: () => ({
     root: null as DelegatedRoot | null,
@@ -77,6 +85,12 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
       this.stopFeedback = null
       if (root) void this.loadOptions()
     },
+    /** A picker opened, or Refresh models: the copies' options are read again (the source's `reloadOptions`). */
+    async reloadOptions(): Promise<boolean> {
+      if (!this.root) return true
+      await this.loadOptions()
+      return this.optionsStatus === 'ready'
+    },
     async loadOptions(): Promise<void> {
       const root = this.root
       if (!root) return
@@ -94,7 +108,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
       }
     },
     /** A model or its settings changed on a copy row; `original` is what the target ran with before this edit. */
-    edit(key: DelegatedTargetKey, original: ExistingRunModelSelection, selection: ExistingRunModelSelection): void {
+    edit(key: DelegatedTargetKey, original: CopySelection, selection: CopySelection): void {
       if (this.saving) return
       if (!this.originals[key]) this.originals = { ...this.originals, [key]: cloneExistingRunSelection(original) }
       this.edits = { ...this.edits, [key]: cloneExistingRunSelection(selection) }

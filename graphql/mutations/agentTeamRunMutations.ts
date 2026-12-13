@@ -51,3 +51,23 @@ export const UpdateStoppedTeamRunModelConfigs = gql`
     }
   }
 `
+
+export const UpdateStoppedTeamRunSelections = gql`
+  mutation UpdateStoppedTeamRunSelections($input: UpdateStoppedTeamRunSelectionsInput!) {
+    updateStoppedTeamRunSelections(input: $input) {
+      success
+      outcome
+      message
+      isActive
+      editability {
+        editable
+        reason
+      }
+      canonicalExecutionTree
+      fieldErrors {
+        path
+        message
+      }
+    }
+  }
+`

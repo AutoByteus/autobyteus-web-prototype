@@ -1,5 +1,20 @@
 # UI Reference Runbook
 
+## run-settings-baseline-refresh-820 (a run's Settings on the desktop and the phone, the failed-turn card and its Switch model form, the model menu and thinking control there; these reflect `origin/personal@631ac539d6`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4820
+```
+
+- **Desktop** <http://127.0.0.1:4820/workspace> (1440×900): left panel → `prototype-workspace` → `Research Assistant` → **Compare current navigation states** → **Edit Config**. Under it in the tree: **documentation writer** (an agent copy) and **product review team** (a Team copy: **researcher**, **writer**); each opens its own Settings ("This agent | Team settings" on a Team copy). A stopped root Team: **Product Review Team**.
+- **Running copies**: `localStorage.setItem('autobyteus.prototype.runningCopies', 'worker-writer-001,worker-team-review-researcher-001')`, reload: the copies read Running with the lock line and their Stop; a Stop removes the ID from the key. **Running root run**: `localStorage.setItem('autobyteus.prototype.scenario', 'live_runs')`, reload.
+- **Model menu and thinking**: in a stopped copy's Settings, the Model row opens the product's menu (Runtimes, a runtime's list with Refresh models); `mock/reasoning-prototype` shows Thinking (Off / Low / Medium / High) and the Save bar; Save reads "Saved. Changes apply when this run resumes."
+- **Failed-turn card**: the four Research Assistant runs and the refusal seed of `turn-failure-error-and-continue` below.
+- **Phone** <http://127.0.0.1:4820/mobile> (412 px): any run → ⋮ → **Settings**. A held run shows the red stop icon and locked rows; a stopped run's Runtime / Model rows, the model's settings as rows (Thinking switch, Effort sheet) and Save; a stopped run whose last turn failed reads Error and stays editable. A Team member reads "· in <Team>".
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: reload; remove the keys above.
+- Evidence: `ui-baseline-report.md` (first section), `evidence/run-settings-baseline-refresh-820/` (baseline left, source right).
+
 ## applications-page-774 (the Applications page holds Settings → Applications; install from file or folder; Info; the app page's shared model settings)
 
 ```bash
@@ -69,8 +84,8 @@ State is in memory: a reload starts the examples again. No scenario or context k
   - **Rename the export helpers**: continued once and failed again: an older card without buttons, the continue row, and the latest card with buttons.
   - Typing a message in a failed run removes the buttons (the failure is no longer the latest turn).
 - **Phone** <http://127.0.0.1:4830/mobile> (a narrow window, 390 px; Chrome's device mode works): the run list shows **Release Team** and three Research Assistant runs with red dots (the fourth is under "Show older"). Open a run: header "Error", the card, 44 px buttons; Switch model opens the product's bottom sheet from the Model row. **Release Team** → expand it → `release_manager` (red): header "Error · in Release Team" and the same card.
-- **Refusals** (a hidden one-shot seed, no visible control; it sets the node's answer to the NEXT Continue or Switch and continue click): in the browser console, `localStorage.setItem('autobyteus.design.turnFailure.next', '<code>')` with `already_continued` ("Already continued." and the other turn's rows), `already_switched`, `switch_refused` ("Couldn't switch: the runtime refused this model. Nothing changed."), `continue_failed` or `not_continuable`. The click consumes it.
-- **The simulation** (nothing runs for real): `prototype/turn-failure/turnFailureFixture.ts` (the example runs, the node's reading, the hand-over text), `turnFailureSimulation.ts` (Continue, Switch and continue, the scripted status), `nodeReadingCatalog.ts` (feeds the product's model menu), `plugins/96.turn-failure.client.ts`, the run-history hook in `utils/apolloClient.ts`, and the phone world's twins `mx-tf-…` in `prototype/source-observation/mobile-world.mjs`. Times are relative to the page load; the example's runtime and model names come from the baseline's own catalog and are illustrative.
+- **Refusals** (a hidden one-shot seed, no visible control; it sets the node's answer to the NEXT Continue or Switch and continue click): in the browser console, `localStorage.setItem('autobyteus.design.turnFailure.next', '<code>')` with `already_continued` ("Already continued." and the other turn's rows), `already_switched`, `switch_refused` ("Couldn't switch: the runtime refused this model. Nothing changed."), `continue_failed`, `not_continuable` (the card closes: no buttons) or `switched_not_continued` (the switch is made, Continue stays; the next Continue writes the "Agent runtime changed …" row first). The click consumes it.
+- **The simulation** (nothing runs for real): `prototype/turn-failure/turnFailureFixture.ts` (the example runs, the node's reading, the hand-over text), `turnFailureSimulation.ts` (Continue, Switch and continue, the scripted status), the stand-ins `services/runContinuation/{nodeRuntimeReading,fallbackSuggestionReading}.ts` (feed the product's card and picker; since run-settings-baseline-refresh-820 the card, picker and buttons are the source's), `plugins/96.turn-failure.client.ts`, the run-history hook in `utils/apolloClient.ts`, and the phone world's twins `mx-tf-…` in `prototype/source-observation/mobile-world.mjs`. Times are relative to the page load; the example's runtime and model names come from the baseline's own catalog and are illustrative.
 - Spec and evidence: `tickets/done/turn-failure-error-and-continue/` (`ui-ux-spec.md`, `visual-references/`, `product-ticket.md`).
 
 ## extensions-nodes-baseline-refresh-736 (Settings → Extensions with its Network providers and the extensions' own pages, the Nodes page's Manage Nodes; these reflect `origin/personal@032c69e8e1`, the extensions' pages `autobyteus-extensions@7df8b5c`)

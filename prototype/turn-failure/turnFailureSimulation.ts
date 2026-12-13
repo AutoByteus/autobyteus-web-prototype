@@ -10,7 +10,7 @@
  * Optional hidden seed for the server's refusals (no visible control), consumed by the next Continue or Switch and
  * continue. It sets the starting state of the server, it does not trigger the change:
  *   localStorage.setItem('autobyteus.design.turnFailure.next',
- *     'already_continued' | 'already_switched' | 'switch_refused' | 'continue_failed' | 'not_continuable')
+ *     'already_continued' | 'already_switched' | 'switch_refused' | 'continue_failed' | 'not_continuable' | 'switched_not_continued')
  */
 import { watch } from 'vue'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
@@ -35,7 +35,11 @@ const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
-    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString() }],
+    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
+      // The source card's state (autobyteus-83): a Continue in flight, the last answer that changed nothing, this failure's continue taken.
+      pending: failureState.pending[entry.turnId] ?? null,
+      refusal: failureState.refusal[entry.turnId] ? { outcome: failureState.refusal[entry.turnId]!.outcome, reason: failureState.refusal[entry.turnId]!.reason } : null,
+      continued: Boolean(failureState.closed[runId]?.includes(entry.turnId)) }],
   }
 })
 
@@ -69,12 +73,14 @@ export const renderRun = (runId: string, context: any, status?: string) => {
 
 // --- Continue, and Switch and continue --------------------------------------------------------------------
 
+/** The node's refusals, as the source card names them (`TurnFailureRefusalOutcome`); the card words each one. */
 const REFUSALS: Record<string, Refusal> = {
-  already_continued: { code: 'ALREADY_CONTINUED', text: 'Already continued.' },
-  not_continuable: { code: 'NOT_CONTINUABLE', text: 'This turn can no longer be continued.' },
-  already_switched: { code: 'ALREADY_SWITCHED', text: 'The run was switched to another model in the meantime. Nothing changed.' },
-  switch_refused: { code: 'SWITCH_REFUSED', text: 'Couldn\u2019t switch: the runtime refused this model. Nothing changed.' },
-  continue_failed: { code: 'CONTINUE_FAILED', text: 'Couldn\u2019t continue. Nothing changed; try again.' },
+  already_continued: { outcome: 'already_continued', reason: null },
+  not_continuable: { outcome: 'not_continuable', reason: null },
+  already_switched: { outcome: 'already_switched', reason: null },
+  switch_refused: { outcome: 'switch_refused', reason: 'the runtime refused this model.' },
+  continue_failed: { outcome: 'not_accepted', reason: null },
+  switched_not_continued: { outcome: 'switched_not_continued', reason: null },
 }
 
 const takeSeed = (): string | null => {
@@ -98,14 +104,25 @@ const runTurn = async (runId: string, reply: string, restoring: boolean) => {
 /** The continue notice the server stores (continue-notice.ts): one sentence. */
 const continueNotice = (ts: number, preface?: string): Entry => ({ kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts, content: continueNoticeText(), ...(preface ? { preface } : {}) })
 
+/** A switch made without its continue (`switched_not_continued`): its marker is written at the run's next start. */
+const pendingMarkers: Record<string, { from: Launch; to: Launch }> = {}
+
 export const continueFailedTurn = async (runId: string, turnId: string, switchTo?: Launch | null): Promise<void> => {
   if (failureState.pending[turnId]) return
   failureState.pending[turnId] = switchTo ? 'switch' : 'continue'
   delete failureState.refusal[turnId]
+  changed()
   const refresh = () => { const context = activeContextOf(runId); if (context) renderRun(runId, context) }
   await pause(switchTo ? 1100 : 800)
   const seed = takeSeed()
-  const refuse = (key: string) => { delete failureState.pending[turnId]; failureState.refusal[turnId] = REFUSALS[key]!; changed() }
+  const refuse = (key: string) => {
+    delete failureState.pending[turnId]
+    failureState.refusal[turnId] = REFUSALS[key]!
+    // run-settings-baseline-refresh-820: as the source's card does, "already continued" and "no longer continuable" take
+    // the buttons away (the card is continued); every other answer keeps them.
+    if (key === 'not_continuable' && !failureState.closed[runId]?.includes(turnId)) failureState.closed[runId] = [...(failureState.closed[runId] ?? []), turnId]
+    changed()
+  }
 
   if (seed === 'already_continued') {
     // Another screen won: exactly one continue turn exists; this click changes nothing and the card says so.
@@ -117,11 +134,26 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
     return
   }
   if (seed === 'already_switched' || seed === 'switch_refused' || seed === 'continue_failed' || seed === 'not_continuable') { refuse(seed); return }
+  if (seed === 'switched_not_continued' && switchTo) {
+    // The switch was made, the continue was not: the run is on the new model and the card keeps Continue.
+    // run-settings-baseline-refresh-820: the node writes the switch's marker when the run next starts (runtime-switch.ts),
+    // so nothing is added now: the card stays the latest turn and keeps Continue; the next Continue writes the marker first.
+    const from = launchOf(runId)
+    failureState.launch[runId] = switchTo
+    pendingMarkers[runId] = { from, to: switchTo }
+    refuse(seed)
+    return
+  }
   if (openFailureOf(runId) !== turnId) { refuse('not_continuable'); return }
 
   // One continue per failure: the claim, then the notice (a person's switch first, when asked).
   failureState.closed[runId] = [...(failureState.closed[runId] ?? []), turnId]
   const rows: Entry[] = []
+  const pendingMarker = pendingMarkers[runId]
+  if (pendingMarker && !switchTo) {
+    rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(pendingMarker.from, pendingMarker.to) })
+  }
+  delete pendingMarkers[runId]
   if (switchTo) {
     // A person's switch in place: the switch's marker row first, then the continue notice (the hand-over has no row of its own).
     rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(launchOf(runId), switchTo) })
@@ -137,6 +169,16 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
 // --- Install --------------------------------------------------------------------------------------
 
 export const installTurnFailureSimulation = (): void => {
+  // The source card's two store calls (autobyteus-83): whether the shown run takes a Continue, and the Continue itself.
+  const activeStore: any = useActiveContextStore()
+  activeStore.canContinueFailedTurn = (runId: string): boolean => {
+    const context: any = activeStore.activeWorkspaceTarget?.context
+    return Boolean(context && context.state.runId === runId && isFailureRun(runId))
+  }
+  activeStore.continueFailedTurnOf = (card: { turnId: string }, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null): Promise<void> => {
+    const runId = activeStore.activeWorkspaceTarget?.context?.state.runId
+    return continueFailedTurn(runId, card.turnId, switchTo ? { runtimeKind: switchTo.runtimeKind, model: switchTo.llmModelIdentifier } : null)
+  }
   const agentRun = useAgentRunStore()
   const contexts = useAgentContextsStore()
   const active = useActiveContextStore()

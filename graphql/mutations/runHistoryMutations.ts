@@ -65,3 +65,23 @@ export const UpdateStoppedAgentRunModelConfig = gql`
     }
   }
 `;
+
+export const UpdateStoppedAgentRunSelection = gql`
+  mutation UpdateStoppedAgentRunSelection($input: UpdateStoppedAgentRunSelectionInput!) {
+    updateStoppedAgentRunSelection(input: $input) {
+      success
+      outcome
+      message
+      isActive
+      editability {
+        editable
+        reason
+      }
+      canonicalSelection { runtimeKind llmModelIdentifier llmConfig }
+      fieldErrors {
+        path
+        message
+      }
+    }
+  }
+`;

@@ -1,6 +1,114 @@
 # UI Baseline Report
 
-## Scoped refresh `computers-baseline-refresh-808` (read this first)
+## Scoped refresh `run-settings-baseline-refresh-820` (read this first)
+
+**A run's Settings (the desktop's Agent Configuration panel and the phone's Settings screen, for a standalone agent, a root Team's member and a delegated copy, running and stopped), the failed-turn card with its Switch model form in every state, and the model menu and thinking control as these surfaces use them now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.**
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `switch-model-settings-820` (package `autobyteus-820-settings-after-switch`). Ticket: `tickets/in-progress/run-settings-baseline-refresh-820/product-ticket.md`.
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/switch-model-settings-820`.
+- Handed off before the last evidence was recaptured, at the user's request, so the design ticket is not blocked. Follow-ups that do not change the baseline unless they find a gap: (1) recapture the failed-turn card images (TF-*, checked on 2026-12-13 before a machine restart wiped the scratch folder with the images); (2) the load-and-look pass of the unchanged surfaces listed below. Any finding is sent to the Product UI/UX Designer as an addendum.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/run-settings-baseline-refresh-820` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/run-settings-baseline-refresh-820`, dedicated to this ticket.
+- Accepted design base: `cf2251e8406a4f02c963aacdd818d0b516d95889` (worktree `HEAD`).
+- Source: `autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@631ac539d6` (read only). Previous pins of these surfaces: the desktop Settings and the thinking rules `1cd1a3a`, the phone `f7b4d68711`; the failed-turn card was the accepted design `turn-failure-error-and-continue`.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4820`, then open `http://127.0.0.1:4820/workspace` (1440×900) and `http://127.0.0.1:4820/mobile` (412×915).
+  - Desktop: left tree **prototype-workspace → Research Assistant → "Compare current navigation states"**, then **Edit Config**. Its delegated copies are in the tree under it: **documentation writer** (an agent copy) and **product review team** (a Team copy with **researcher** and **writer**). A stopped root Team: **Product Review Team** in the same tree.
+  - Running copies: `localStorage['autobyteus.prototype.runningCopies'] = 'worker-writer-001,worker-team-review-researcher-001'`, reload (any run's copies; a copy's Stop removes it). Running root run: `localStorage['autobyteus.prototype.scenario'] = 'live_runs'`, reload.
+  - Failed-turn runs (left tree, Research Assistant): "Send the pilot invitation email (one time)" (usage limit), "Draft the changelog for 1.6" (another error), "Reconcile the invoice export" (no other model can run), "Rename the export helpers" (failed again). The node's refusals: `localStorage['autobyteus.design.turnFailure.next']` = `already_continued` | `not_continuable` | `continue_failed` | `already_switched` | `switch_refused` | `switched_not_continued`, used once by the next Continue or Switch and continue.
+  - Phone: the same failed-turn runs and **Release Team → release_manager** on the run list; any run's **⋮ → Settings**.
+- Reset: reload (state is in memory); remove the localStorage keys above.
+
+### What the source changed and what was done
+
+Copied unchanged from `631ac539d6` (43 files, each byte-identical; audit `evidence/run-settings-baseline-refresh-820/copied-files-audit.txt`):
+- Settings: `components/run-settings/{RunSubjectCard (new), RunSubjectHeader, RunMembersSection, useRunSettingsPresentation, useRunMemberFacts (new)}`, `utils/runSettings/{runMemberTree, settingsSubject (new)}`, `utils/runStatusDisplay.ts` (new), `services/runConfigEditing/*` (the drafts, the mutation client, `existingRunModelOptionsState.ts` new), `stores/{existingRunConfigEditActions, existingRunModelOptionsActions (new), llmProviderCatalogPublication}.ts`, `composables/useLockedModelOptionsRefresh.ts` (new), `localization/messages/{en,zh-CN}/runSettings.ts`.
+- Failed-turn card: `components/conversation/{TurnFailureSwitchPicker, TurnFailureButton (new), segments/TurnFailureSegment}.vue`, `services/runContinuation/{continueTurnTypes, nodeReadingCatalog}.ts` (new), `localization/messages/{en,zh-CN}/turnFailure.ts`.
+- Model menu and thinking control: `components/chat/{ChatModelMenu, ChatModelList, ChatThinkingControl, chatThinkingMenu}`, `composables/chat/useChatModelCatalog.ts`, `utils/{llmConfigSchema, llmThinkingConfigAdapter}.ts` (autobyteus-9: an effort-only SDK schema reads as thinking on), `components/workspace/config/ModelConfigSection.vue` and `composables/useModelConfigEditing.ts` (new; autobyteus-789, shared with the phone).
+- Phone Settings rows (autobyteus-789): `components/mobile/{MobileSettingRowShell (new), MobileBottomSheet, MobileScreenBar}.vue`, `components/mobile/newRun/{MobileChoiceSheet, MobileTextSheet, MobileModelSettingRows, MobileRuntimeModelRows}.vue`.
+
+Merged (the source's change, adapted where the design's simulation or an accepted layer needs it):
+- `components/mobile/views/MobileRunSettings.vue`: the source's file with its three stand-in imports kept (as since phone-baseline-refresh-279); the new status line (`displayedRunStatus`) taken.
+- `components/run-settings/ExistingRunSettings.vue`, `RunSettingsCard.vue`, `RunMemberRow.vue`, `components/workspace/config/ExistingRunConfigEditor.vue`: the source's versions plus the accepted `agent-definition-reconnect-ui` notes and `applications-page-774`'s `emptyModelLabel`. `isAgentLive` reads a copy's own status, as the source does (F-62).
+- `stores/existingRunConfigStore.ts`, `stores/existingRunConfigResultActions.ts`, `stores/delegatedLaunchDraftStore.ts`, `utils/runSettings/delegatedLaunchRows.ts`, `types/agent/ExistingRunModelConfigDraft.ts`: the source's rules; the copies come from the run's stored view (the design's simulation) instead of the server's run tree, and a copy's Save and Stop go through the design's simulation.
+- `stores/llmProviderConfig.ts`, `stores/llmProviderConfigSupport.ts`: the source's catalog reads (`refreshCatalog`, `refreshModelList`, `readRuntimeCatalog`, `refreshing`/`refreshError`); the provider settings page's own actions (`refreshLocalCatalog`, the Gemini setup) keep their pin.
+- `components/conversation/AIMessage.vue`, `types/segments.ts`: the accepted turn-failure notice row kept (see Known gaps); the rest at its pin.
+- `services/runContinuation/{nodeRuntimeReading, fallbackSuggestionReading}.ts`: stand-ins with the source's exports; they answer the open example run's invented reading and suggestion (`prototype/turn-failure/turnFailureFixture.ts`) instead of querying the node.
+- `composables/mobile/useMobileRunOpening.ts` (the phone's stand-in opener): opening a Team unfolds it (see Simulation).
+- `utils/apolloClient.ts`: the copies' running seed applied to `GetAgentRunCollaboration`; reset of the saved runtimes.
+- `graphql/mutations/{runHistoryMutations, agentTeamRunMutations}.ts`: the source's operations added; the ones the design's other surfaces still use are kept.
+- `components/applications/setup/ApplicationTeamLaunchProfileEditor.vue`: one attribute (`narrow-full-width`) so the app's Configure keeps its phone layout now that `RunMembersSection` is the source's.
+
+Removed: `prototype/turn-failure/nodeReadingCatalog.ts` (replaced by the source's `services/runContinuation/nodeReadingCatalog.ts`).
+
+### Reconciliation with accepted design changes
+
+- Source wins where it shipped: the failed-turn card, Continue and Switch model (accepted design `turn-failure-error-and-continue`, shipped as autobyteus-83: the source's card, picker and buttons replace the design's); a focused agent's Settings (autobyteus-366); a delegated copy's own launches and Settings (autobyteus-461); the saved run's model options and the locked menu (autobyteus-9); the phone's setting rows (design `lead-radar-chat-phone-789`, shipped as autobyteus-789).
+- Kept (no source equivalent): `agent-definition-reconnect-ui` notes in Settings; `applications-page-774`'s empty model label; the provider settings page at its pin; the phone run list and run screen at their pins (see Known gaps).
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- Copies: `prototype/delegated-copy-tasks/delegatedCopyTasksFixture.ts`: `withRunningCopies` marks the seeded copies running in any stored Agent run's view, `stopRunningCopies` clears them; `plugins/00.prototype-state.client.ts` sets a stopped copy offline 400 ms after Stop (the source shows Running until the node reports it offline). Saved copy choices keep their runtime (`prototype/source-observation/fixtures.mjs`, `delegatedRuntimeKinds`).
+- Model catalog: the source's catalog reads run on the fixture catalog; a refresh shows "Refreshing models…" for 450 ms.
+- Failed turn: `prototype/turn-failure/turnFailureSimulation.ts`: `not_continuable` closes the turn (the buttons go); `switched_not_continued` keeps Continue and writes the runtime-switch marker at the next Continue, as the node writes it at the run's next start; `turnFailureFixture.ts` writes the marker with model ids ("Agent runtime changed from Codex App Server (gpt-5.6-sol) to Claude Agent SDK (claude-sonnet-4.5).").
+- Phone: `prototype/mobile-runs/mobileRunSettingsStore.ts`: an agent run whose status is Error is a stopped run whose latest turn failed (not held: editable, no stop icon), as the source reads `isActive` from the node; `composables/mobile/useMobileRunOpening.ts`: opening a Team unfolds it, as the source's shared open does, so the opened member reads "· in <Team>".
+
+### Mock data origin
+
+Every value is the design's existing invented world (`prototype/source-observation/fixtures.mjs`, `mobile-world.mjs`, `turnFailureFixture.ts`, `delegatedCopyTasksFixture.ts`); nothing was copied from the source's content or any real run. Run names, agent names, models (`mock/gpt-prototype`, `mock/reasoning-prototype`, `gpt-5.6-sol`, `claude-sonnet-4.5`), messages and times are illustrative. Checked: the changed fixture lines add only states (running, saved runtime, pending marker), no new text.
+
+### Inventory and results
+
+Conditions: Chrome (headless) driven by disposable Playwright scripts under `/tmp/r820` (nothing added to the repository), timezone UTC, reduced motion, 1440×900 (desktop) and 412×915 (phone). The pinned source is an exact `git archive` export of `631ac539d6` (`autobyteus-web` and its five contract packages), served by `nuxt dev --port 4821` against the observation node (`prototype/source-observation/mock-node.mjs`, port 4391) with a disposable hook giving the source the same synthetic world: the run tree (`GetRunTree`, `RUN_TREE_SNAPSHOT`), the run-status socket, a copy's saved settings and model options, the stopped-run Save mutations, and copy Stop. Desktop comparisons: the Settings panel region (pixels) and its text; phone: the Settings screen (pixels, and every visible element's tag, classes, size, disabled and checked state). Evidence: `evidence/run-settings-baseline-refresh-820/` (each pair: baseline left, source right).
+
+| ID | Surface / state | Result |
+| --- | --- | --- |
+| RS-01 | Desktop, root agent (stopped): subject header, copies hint, Model / Thinking / Tool approval rows | pass: text identical |
+| RS-02 | Desktop, agent copy stopped (documentation writer) | pass: identical |
+| RS-03 | Desktop, Team copy: coordinator subject (researcher), "This agent \| Team settings" | pass: pixel-identical |
+| RS-04 | Desktop, Team copy group (Team settings) | pass: text identical |
+| RS-05 | Desktop, Team copy member writer | pass: pixel-identical |
+| RS-06 | Desktop model menu open; AutoByteus submenu with Refresh models; Codex list | pass: panel pixel-identical |
+| RS-07 | Desktop copy runtime changed: hint and "Unsaved changes: writer · they apply when this run resumes" | pass: pixel-identical |
+| RS-08 | Desktop Save: "Saving", "Saved. Changes apply when this run resumes." and the new model (before, 400 ms after and 2.5 s after the click) | pass: pixel-identical |
+| RS-09 | Desktop running copy, running Team copy (coordinator, member, group): lock line "Stop this copy to change its model; its next message resumes it on the new model." | pass: pixel-identical |
+| RS-10 | Desktop running root run (live_runs), live copy, Team copy member Error | pass: pixel-identical |
+| RS-11 | Desktop stopped root Team (Product Review Team): member and group | pass: pixel-identical |
+| RS-12 | Desktop model with thinking (mock/reasoning-prototype): Thinking Off, Save bar; thinking menu Off / Low / Medium / High | pass: pixel-identical |
+| RS-13 | Desktop copy Stop: Running, then Stopped | pass: pixel-identical |
+| RS-14 | zh-CN desktop: root, running copy, member, runtime changed, group | pass: pixel-identical |
+| RS-15 | Phone Settings, stopped standalone: subject, Runtime / Model rows, Save | pass: structure identical (run name illustrative) |
+| RS-16 | Phone Settings, running copy: stop icon, locked rows; Stop → Stopped, rows editable | pass: structure identical; the status dot differs only by data (baseline idle with background tasks, steady; source working, pulsing) |
+| RS-17 | Phone Settings, root Team member (stopped): "Stopped · in <Team>" | pass: structure identical (after the Team unfold fix) |
+| RS-18 | Phone model sheet, model with thinking (Thinking switch, Effort row), switch on, Effort sheet (low / medium / high), Save returns to the run | pass: structure identical; pixels differ only at the run name |
+| RS-19 | zh-CN phone Settings: running copy and after Stop | pass: structure identical |
+| RS-20 | Phone Settings, stopped run whose latest turn failed: "Error", editable rows, no stop icon | baseline only (the source harness cannot set `lastTurnFailed` on the phone); the same rule as the source's `displayedRunStatus` and `isActive` |
+| TF-01 | Failed-turn card (usage limit): title, Resets at, guidance, Continue / Switch model, "Show the runtime's message" | baseline only: components byte-identical; text and states as the source's catalogs (checked; images pending recapture) |
+| TF-02 | Switch model: "Looking for models that can run now…", the form (Model, Suggested, explanation, Cancel / Switch and continue), the model menu (pending: opening it), "Switching…", the marker row, "Continued after an error" | baseline only, as TF-01 |
+| TF-03 | Another error: "An Error Occurred", Continue → "Continuing…" | baseline only, as TF-01 |
+| TF-04 | No other model: "No other model can run now; continue after the reset." | baseline only, as TF-01 |
+| TF-05 | Failed again: two cards, only the latest with buttons | baseline only, as TF-01 |
+| TF-06 | The node's refusals: already continued, not continuable (buttons go), continue failed ("Couldn't continue. Nothing changed; try again."), already switched, switch refused ("Couldn't switch: the runtime refused this model. Nothing changed."), switched not continued (Continue stays; the next Continue writes the marker) | baseline only, as TF-01 |
+| TF-07 | Phone failed-turn card and the Team member's card | baseline only, as TF-01 |
+
+Unchanged surfaces to give a load-and-look pass (pending, see Status; shared files changed under them): New chat's model menu and thinking control, Settings → provider settings, an application's Configure (desktop and phone), the Project Task Manager run with running copies.
+
+### Known gaps
+
+- The source harness could not open a running root Team on the desktop (the run stays "No agent or team run selected"); a running root Team's member is substantiated by identical code (`RunSubjectCard`, `RunSettingsCard`, the same `subjectActive` rule) together with RS-09/RS-10.
+- The failed-turn card (TF-*) and RS-20 are shown by the baseline only: the source harness has no failed turn. Their components are the source's, byte-identical.
+- The phone run list and run screen stay at their pins: the source now lists a run's delegated copies as rows under it on the phone; the baseline's phone world keeps its own rows. Only the Team unfold on open was taken, because it shows in Settings.
+- The desktop's left run tree stays at its pin (it is coupled to the whole run stream).
+- `AIMessage.vue` keeps the accepted notice row for a message that is only a platform notice.
+- Settings' Error subject reads the open run's context only (`subjectFailed`), as the source does.
+- Shared files also change New chat's model menu and thinking control (the source's), not part of this scope's acceptance.
+
+## Scoped refresh `computers-baseline-refresh-808`
 
 **The workspace's right-panel Computers tab (its tab-strip entry and the panel in every state) and Settings → Extensions' Computer Engine card (autobyteus-770, every state, with the shared card changes) now reflect `origin/personal@a8d348cd22fc932225b11786ef79da0436d18fee`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, which is also the checkout's `HEAD` and `origin/personal`). The Computer Engine's own copy and page come from the separate repository `/Users/normy/autobyteus_org/autobyteus-extensions` at `ac4ed3ddee3f` (`origin/main`). Every other surface keeps its earlier pin.
 

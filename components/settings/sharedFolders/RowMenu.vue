@@ -1,6 +1,7 @@
 <template>
   <!-- shared-folders-808 (design): a row's ⋯ menu (Shared folders and Computers): the row's less frequent actions, and
-       an optional calm line that says what the menu cannot do and where to do it. -->
+       an optional calm line that says what the menu cannot do and where to do it. windows-first-run-792 (design): an
+       optional footnote under the items (Your AutoByteus on Windows: how to remove it). -->
   <div ref="root" class="relative flex-shrink-0">
     <button
       type="button"
@@ -33,6 +34,7 @@
       >
         {{ item.label }}
       </button>
+      <p v-if="footnote" class="mt-1 border-t border-slate-100 px-3 pb-1.5 pt-2 text-xs leading-5 text-slate-500" :data-testid="`${testid}-menu-footnote`">{{ footnote }}</p>
     </div>
   </div>
 </template>
@@ -40,7 +42,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-defineProps<{ label: string; testid: string; items: { id: string; label: string; run: () => void; danger?: boolean }[]; note?: string }>()
+defineProps<{ label: string; testid: string; items: { id: string; label: string; run: () => void; danger?: boolean }[]; note?: string; footnote?: string }>()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const outside = (event: MouseEvent) => { if (!root.value?.contains(event.target as Node)) open.value = false }

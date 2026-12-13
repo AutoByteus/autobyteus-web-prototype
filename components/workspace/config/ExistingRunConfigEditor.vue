@@ -29,20 +29,28 @@
       :members="view.members"
       :root-run-id="view.rootRunId"
       :locked-models-for="lockedModelsFor"
-      :delegated="delegatedRows"
+      :model-unavailable-for="modelUnavailable"
+      :subject="settingsSubject"
+      :show-group="showGroup"
+      :subject-active="subjectActive"
+      :subject-failed="subjectFailed"
+      :copies-hint="view.kind === 'agent' && settingsSubject.origin !== 'delegated' && delegatedRows.length > 0"
       :delegated-locked-models-for="delegatedLockedModelsFor"
       :delegated-notice="delegatedNotice"
       :dirty="draftStore.dirty || delegatedDraft.dirty"
+      :unsaved-names="unsavedNames"
       :can-save="canSave"
       :saving="draftStore.saving || draftStore.reconciling || delegatedDraft.saving"
       :saved="draftStore.feedback?.kind === 'success' || delegatedDraft.feedback?.kind === 'success'"
       :save-error="saveError"
+      :runtime-change-pending="runtimeChangePending"
       @stop="stopAction.stop"
       @refresh="draftStore.retryCanonicalRefresh"
       @change-root="(change) => changeScope('/', change)"
       @change-member="changeScope"
       @change-delegated="changeDelegated"
       @stop-delegated="stopDelegated"
+      @update:show-group="showGroup = $event"
       @cancel="cancel"
       @save="save"
     />
@@ -50,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ExistingRunSettings from '~/components/run-settings/ExistingRunSettings.vue'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
@@ -90,7 +98,12 @@ import {
 import type { RunMemberSettingChange, RunSettingsValues } from '~/types/runSettings/RunSettings'
 import { withRoutingRows } from '~/prototype/model-routing/routingRows'
 import type { ExistingRunModelChoice } from '~/types/agent/ExistingRunModelConfigDraft'
-import { buildSavedRunMemberTree, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
+import { buildSavedRunMemberTree, findRunMember, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
+import { resolveSettingsSubject } from '~/utils/runSettings/settingsSubject'
+import { provideLockedModelOptionsRefresh } from '~/composables/useLockedModelOptionsRefresh'
+import { runtimeChanged } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
+import { useActiveContextStore } from '~/stores/activeContextStore'
+import { displayedRunStatus } from '~/utils/runStatusDisplay'
 import {
   existingRunChoiceLabelInput,
   getModelSelectionOptionDescription,
@@ -153,6 +166,8 @@ watch(selectedCanonical, (payload) => {
 }, { deep: true })
 
 const delegatedDraft = useDelegatedLaunchDraftStore()
+// The saved run's model menus re-read its options (the run's scopes and its delegated copies) when they open (REQ-010).
+provideLockedModelOptionsRefresh(async () => (await Promise.all([draftStore.reloadModelOptions(), delegatedDraft.reloadOptions()])).every(Boolean))
 /** The run whose copies are shown (DS-001): their choices are kept per run. */
 const delegatedRoot = computed<DelegatedRoot | null>(() => {
   const kind = selectedKind.value, rootRunId = selectedRunId.value
@@ -180,6 +195,15 @@ const state = computed<'editable' | 'read_only' | 'refresh_required'>(() => {
 })
 const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !draft.value.isActive
   && !refreshRequired.value && !delegatedDraft.saving && !draftStore.saving && !draftStore.reconciling && !draftStore.loadingCanonical))
+/** The draft chooses another agent runtime than the saved one for the Agent, a member or a copy (each switches at its next message). */
+const runtimeChangePending = computed(() => {
+  const current = draft.value
+  if (!current) return false
+  const own = current.kind === 'agent'
+    ? current.draftSelection.runtimeKind !== (current.metadata.runtimeKind ?? 'autobyteus')
+    : Object.values(current.planner.scopesByAddress).some((scope) => runtimeChanged(scope.originalSelection, scope.draftSelection))
+  return own || delegatedDraft.changes.some(({ key, selection }) => runtimeChanged(delegatedDraft.originals[key]! as any, selection as any))
+})
 const saveError = computed(() => (draftStore.feedback?.kind === 'error' ? draftStore.feedback.message
   : delegatedDraft.feedback?.kind === 'error' ? delegatedDraft.feedback.message : null))
 
@@ -199,7 +223,7 @@ const view = computed<{ key: string; kind: 'agent' | 'team' | 'org'; name: strin
       root: {
         workspace: runWorkspaceChoiceFromRootPath(current.metadata.workspaceRootPath)
           ?? (hydrated?.workspaceId ? { kind: 'existing', workspaceId: hydrated.workspaceId } : null),
-        runtimeKind: current.metadata.runtimeKind ?? 'autobyteus',
+        runtimeKind: current.draftSelection.runtimeKind,
         llmModelIdentifier: current.draftSelection.llmModelIdentifier,
         llmConfig: current.draftSelection.llmConfig,
         autoExecuteTools: current.metadata.autoExecuteTools,
@@ -224,10 +248,13 @@ const view = computed<{ key: string; kind: 'agent' | 'team' | 'org'; name: strin
   }
 })
 
-/** An agent of the open run is live (its status is not offline); a stopped run's agents never are. */
+/**
+ * An agent of the open run is live (its status is not offline). As in the source (F-62), a delegated copy's liveness is
+ * its own status, whatever its delegator's is: the open run's view reports it here.
+ */
 const isAgentLive = (agentRunId: string): boolean => {
   const current = draft.value
-  if (!current?.isActive) return false
+  if (!current) return false
   const context = current.kind === 'team' ? useAgentTeamContextsStore().getTeamContextById(current.teamRunId)?.view
     : current.kind === 'agent_org' ? useAgentOrgContextsStore().contextFor(current.orgRunId)
       : useAgentRunCollaborationStore().contextFor(current.runId)
@@ -281,6 +308,55 @@ const delegatedRowsOfRun = (): readonly RunMemberNode[] => {
   }, deps, delegatedControl.value)
 }
 const delegatedByKey = computed(() => delegatedRowsByKey(delegatedRows.value))
+/**
+ * The agent focused in the left tree: a hub's selected copy or the hub itself; a Team's focused member or an Org's
+ * selection (the source's `focusedAgentRunId`, from the baseline's own tree stores).
+ */
+const focusedAgentRunId = computed<string | null>(() => {
+  const current = draft.value
+  if (!current) return null
+  if (current.kind === 'agent') return useAgentRunCollaborationStore().selectedChild(current.runId) ?? current.runId
+  if (current.kind === 'team') return useAgentTeamContextsStore().getTeamContextById(current.teamRunId)?.view.getFocusedAgentRunId() ?? null
+  const org: any = useAgentOrgContextsStore().contextFor(current.orgRunId)
+  if (!org?.selection) return null
+  return org.selection.kind === 'agent_execution' ? org.selection.agentRunId : org.index?.selectedAgent?.(org.selection)?.agentRunId ?? null
+})
+const settingsSubject = computed(() => resolveSettingsSubject({
+  rootAgentRunId: draft.value?.kind === 'agent' ? draft.value.runId : null,
+  members: view.value?.members ?? [],
+  delegated: delegatedRows.value,
+  focusedAgentRunId: focusedAgentRunId.value,
+}))
+/** The switch (DEC-002): another focus starts at that agent's own settings. */
+const showGroup = ref(false)
+watch(focusedAgentRunId, () => { showGroup.value = false })
+/** The shown agent's status is Error (autobyteus-83): the open agent's status as the run shows it. */
+const subjectFailed = computed(() => {
+  const id = focusedAgentRunId.value
+  if (!id) return false
+  const context: any = useActiveContextStore().activeAgentContext
+  if (context && context.state.runId === id) return displayedRunStatus(context.state.currentStatus, context.state.lastTurnFailed) === AgentStatus.Error
+  return false
+})
+const subjectActive = computed(() => {
+  const subject = settingsSubject.value
+  if (subject.origin !== 'delegated') return Boolean(draft.value?.isActive)
+  return subject.subject.delegated?.running ?? isAgentLive(subject.subject.agentRunId ?? '')
+})
+/** REQ-005: whose edits one Save commits, since they may be off screen. A Team-wide edit names the Team. */
+const unsavedNames = computed<readonly string[]>(() => {
+  const current = draft.value, tree = view.value
+  if (!current || !tree) return []
+  const nameAt = (address: string) => (address === '/' ? tree.name : findRunMember(tree.members, address)?.name ?? address)
+  const own: string[] = []
+  if (current.kind === 'agent') { if (draftStore.dirty) own.push(tree.name) } else {
+    const patches = current.kind === 'team' ? planExistingTeamModelConfigPatches(current.planner) : planExistingAgentOrgModelConfigPatches(current.planner)
+    own.push(...patches.filter((patch) => current.planner.scopesByAddress[patch.scopeAddress]?.directlyEdited).map((patch) => nameAt(patch.scopeAddress)))
+  }
+  const rows = [...delegatedByKey.value.values()]
+  const copies = delegatedDraft.changes.map(({ key }) => rows.find((row) => row.delegated?.target === key)?.name ?? key)
+  return [...new Set([...own, ...copies])]
+})
 const delegatedNotice = computed(() => delegatedDraft.stopFeedback
   ? { tone: delegatedDraft.stopFeedback.kind, text: delegatedDraft.stopFeedback.message } : null)
 
@@ -299,9 +375,11 @@ const delegatedLockedModelsFor = (key: string): readonly ChatModelOption[] | nul
 const changeDelegated = (key: string, change: RunMemberSettingChange): void => {
   const node = delegatedByKey.value.get(key)
   if (!node?.delegated || node.locked?.model !== false) return
-  const current = { llmModelIdentifier: node.values.llmModelIdentifier, llmConfig: node.values.llmConfig }
+  const current = delegatedDraft.edits[node.delegated.target]
+    ?? { runtimeKind: node.values.runtimeKind, llmModelIdentifier: node.values.llmModelIdentifier, llmConfig: node.values.llmConfig }
   if (change.field === 'model') {
-    delegatedDraft.edit(node.delegated.target, node.delegated.original, { llmModelIdentifier: change.choice.llmModelIdentifier, llmConfig: null })
+    delegatedDraft.edit(node.delegated.target, node.delegated.original,
+      { runtimeKind: change.choice.runtimeKind, llmModelIdentifier: change.choice.llmModelIdentifier, llmConfig: null })
   } else if (change.field === 'thinking') {
     delegatedDraft.edit(node.delegated.target, node.delegated.original, { ...current, llmConfig: change.llmConfig })
   }
@@ -338,12 +416,7 @@ const cancel = (): void => {
   delegatedDraft.discard()
 }
 
-const runtimeOf = (address: string): string => {
-  const current = draft.value
-  if (!current) return ''
-  if (current.kind === 'agent') return current.metadata.runtimeKind ?? 'autobyteus'
-  return current.planner.scopesByAddress[address]?.runtimeKind ?? ''
-}
+const runtimeOf = (address: string): string => selectionOf(address)?.runtimeKind ?? ''
 
 const toChatModelOption = (runtimeKind: string, choice: ExistingRunModelChoice): ChatModelOption => {
   const labelInput = existingRunChoiceLabelInput(choice)
@@ -375,10 +448,12 @@ const modelUnavailable = (address: string): boolean => {
   const current = draft.value
   const options = draftStore.modelOptionsByAddress[address]
   if (!current || options?.status !== 'ready' || !options.options) return false
-  const selected = current.kind === 'agent'
-    ? current.draftSelection.llmModelIdentifier
-    : current.planner.scopesByAddress[address]?.draftSelection.llmModelIdentifier
-  return selected === options.options.currentModelIdentifier && !options.options.currentModel
+  // The options are the saved agent runtime's; another agent runtime chosen in the draft has its own catalog.
+  const scope = current.kind === 'agent'
+    ? { originalSelection: { runtimeKind: current.metadata.runtimeKind ?? 'autobyteus' }, draftSelection: current.draftSelection }
+    : current.planner.scopesByAddress[address]
+  if (!scope || runtimeChanged(scope.originalSelection, scope.draftSelection)) return false
+  return scope.draftSelection.llmModelIdentifier === options.options.currentModelIdentifier && !options.options.currentModel
 }
 
 const selectionOf = (address: string) => {
@@ -387,11 +462,11 @@ const selectionOf = (address: string) => {
   return current.kind === 'agent' ? current.draftSelection : current.planner.scopesByAddress[address]?.draftSelection ?? null
 }
 
-const updateScope = (address: string, llmModelIdentifier: string, llmConfig: Record<string, unknown> | null) => {
+const updateScope = (address: string, llmModelIdentifier: string, llmConfig: Record<string, unknown> | null, runtimeKind?: string) => {
   const current = draft.value
   if (!current) return
-  const next = { llmModelIdentifier, llmConfig }
-  if (current.kind === 'agent') draftStore.updateAgentModelConfig(next)
+  const next = { runtimeKind: runtimeKind ?? runtimeOf(address), llmModelIdentifier, llmConfig }
+  if (current.kind === 'agent') draftStore.updateAgentModelConfig(next, next.runtimeKind)
   else if (current.kind === 'team') draftStore.updateTeamScopeModelConfig(address, next)
   else draftStore.updateAgentOrgScopeModelConfig(address, next)
 }
@@ -400,8 +475,9 @@ const changeScope = (address: string, change: RunMemberSettingChange) => {
   const current = selectionOf(address)
   if (!current || !canEdit.value) return
   if (change.field === 'model') {
-    // A saved-run replacement commits the target with its own defaults (`null`), as before.
-    updateScope(address, change.choice.llmModelIdentifier, null)
+    // A saved-run replacement commits the target with its own defaults (`null`), as before. The choice also names the
+    // agent runtime: a stopped Agent, member or copy can switch it (the switch happens at its next message).
+    updateScope(address, change.choice.llmModelIdentifier, null, change.choice.runtimeKind)
   } else if (change.field === 'thinking') {
     updateScope(address, current.llmModelIdentifier, change.llmConfig)
   } else if (change.field === 'workspace' && draft.value?.kind === 'agent_org') {

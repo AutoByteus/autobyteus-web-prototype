@@ -37,7 +37,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   const downloaded = ref<Record<ComputerKind, boolean>>({ plain: seededDesktopDownloaded(seed), autobyteus: seededDesktopDownloaded(seed) || seed === 'windows' })
   const download = ref<(Download & { id: string }) | null>(null)
   /** The engine's own phase while the user restarts or updates it. */
-  const phase = ref<'idle' | 'restarting' | 'updating'>('idle')
+  // windows-first-run-792 (design, DEC-009): `restarting_own` restarts only Your AutoByteus; the other computers keep running.
+  const phase = ref<'idle' | 'restarting' | 'updating' | 'restarting_own'>('idle')
   const note = ref<ComputerNote | null>(null)
   const recentId = ref<string | null>(null)
 
@@ -48,6 +49,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   const closeFor = ref<string | null>(null)
   const restartAsk = ref(false)
   const updateAsk = ref(false)
+  /** windows-first-run-792 (design, DEC-009): Restart in Your AutoByteus's menu asks first. */
+  const ownRestartAsk = ref(false)
   /** Open (DEC-027): the computer to show in the conversation view's Computers tab; the page takes it and goes there. */
   const goTo = ref<{ id: string; runId: string | null; serial: number } | null>(null)
   let goSerial = 0
@@ -205,6 +208,19 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     restartedAt.value += 1
   }
 
+  /** windows-first-run-792 (design, DEC-009): Restart Your AutoByteus only: about 13 seconds on the founder's PC (its Linux
+   *  about 4, AutoByteus ready about 9 later), with
+   *  the reconnecting overlay (TR-011). The engine and the other computers keep running; its edited folders apply. */
+  async function restartYourAutoByteus() {
+    ownRestartAsk.value = false
+    phase.value = 'restarting_own'
+    computers.value = restartOwn()
+    syncScreens()
+    await wait(13000)
+    ownBack()
+    phase.value = 'idle'
+  }
+
   /** Update (flow 5.9), after its question: computers stop the same way; the extension's own steps then run. */
   async function stopAllForUpdate() {
     updateAsk.value = false
@@ -222,8 +238,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
 
   return {
     platform, computers, downloaded, download, phase, note, recentId,
-    newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, goTo,
+    newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, ownRestartAsk, goTo,
     restartedAt, readyForWindow, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
-    startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, stopAllForUpdate,
+    startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, restartYourAutoByteus, stopAllForUpdate,
   }
 })

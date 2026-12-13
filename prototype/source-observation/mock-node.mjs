@@ -30,6 +30,7 @@ function applyScenario(name) {
   state.taskContextFiles = {}
   state.archivedAgentGroup = false
   state.delegatedSelections = null
+  state.delegatedRuntimeKinds = null
   state.embedding = null
   state.nodeSettings = null
   state.github = null

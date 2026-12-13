@@ -116,6 +116,20 @@
       @cancel="store.closeFor = null"
       @confirm="store.confirmClose()"
     />
+    <!-- windows-first-run-792 (design, DEC-009): Restart Your AutoByteus only (its row's menu). -->
+    <div v-if="store.ownRestartAsk" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="own-restart-overlay" @click.self="store.ownRestartAsk = false" @keydown.esc="store.ownRestartAsk = false">
+      <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="own-restart-title" data-testid="own-restart-dialog">
+        <h3 id="own-restart-title" class="text-lg font-semibold text-gray-900">{{ t('computers.ownRestartDialog.title') }}</h3>
+        <div class="mt-2 space-y-2 text-sm leading-6 text-gray-600">
+          <p>{{ t('computers.ownRestartDialog.body') }}</p>
+          <p class="text-slate-500">{{ t('computers.ownRestartDialog.time') }}</p>
+        </div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="own-restart-cancel" @click="store.ownRestartAsk = false">{{ t('sharedFolders.cancel') }}</button>
+          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="own-restart-confirm" @click="store.restartYourAutoByteus()">{{ t('computers.restartDialog.confirm') }}</button>
+        </div>
+      </div>
+    </div>
     <!-- Restart the Computer Engine (flow 3.3) -->
     <div v-if="store.restartAsk" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="engine-restart-overlay" @click.self="store.restartAsk = false" @keydown.esc="store.restartAsk = false">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="engine-restart-title" data-testid="engine-restart-dialog">

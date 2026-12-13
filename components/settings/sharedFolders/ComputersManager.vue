@@ -46,6 +46,8 @@
           </div>
           <template v-if="computer.kept">
             <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]">{{ kindLabel(computer.kind) }} · {{ computer.own ? t('computers.ownLine') : foldersLine(computer.folders) }}</p>
+            <!-- windows-first-run-792 (design): what This PC showed, now on the row: version, disk used and the drive. -->
+            <p v-if="computer.own" class="mt-0.5 text-xs text-slate-500 tabular-nums" :data-testid="`computer-own-detail-${computer.id}`">{{ t('computers.ownDetail', ownDetail) }}</p>
             <p v-if="computer.own && computer.folders.length" class="mt-0.5 text-xs text-slate-500">{{ foldersLine(computer.folders) }}</p>
             <p v-if="missingOf(computer).length && computer.state === 'stopped'" class="mt-1 text-xs text-amber-800" :data-testid="`computer-missing-${computer.id}`">
               {{ t('computers.startsWithout', { names: missingOf(computer).join(', ') }) }}
@@ -78,8 +80,12 @@
                 :label="t('computers.more', { name: computer.name })"
                 :testid="`computer-${computer.id}`"
                 :note="computer.own ? t('computers.ownMenuNote') : undefined"
+                :footnote="computer.own ? t('computers.ownRemoveNote') : undefined"
                 :items="computer.own
-                  ? [{ id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) }]
+                  ? [
+                    { id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) },
+                    { id: 'restart', label: t('computers.ownRestart'), run: () => (store.ownRestartAsk = true) },
+                  ]
                   : [
                     ...(computer.kind === 'autobyteus' ? [{ id: 'open-autobyteus', label: t('computers.openAutobyteus'), run: () => openAutobyteus(computer.id) }] : []),
                     { id: 'edit', label: t('computers.edit'), run: () => (store.editFor = computer.id) },
@@ -114,12 +120,19 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore, type ComputerNote } from '~/stores/managedComputersStore'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
 import { MAX_KEPT, MAX_RUNNING, type ComputerKind, type ComputerState, type ManagedComputer } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { isWindowsAppFrame, readPcState, USED_GB } from '~/prototype/windows-pc/windowsPcWorld'
 import RowMenu from '~/components/settings/sharedFolders/RowMenu.vue'
 import ComputerDialogs from '~/components/settings/sharedFolders/ComputerDialogs.vue'
 
 const { t } = useLocalization()
 const store = useManagedComputersStore()
 const folders = useSharedFoldersStore()
+
+/** windows-first-run-792 (design): Your AutoByteus's version, disk used and drive (the simulated PC's, else illustrative). */
+const ownDetail = computed(() => {
+  const pc = isWindowsAppFrame() ? readPcState() : null
+  return { version: pc?.version ?? '1.6.0', gb: USED_GB.toFixed(1), drive: pc?.drive ?? 'D' }
+})
 
 /** Open (DEC-027): the conversation view's Computers tab with this computer selected: an agent's computer in its own
  *  conversation, a kept one under Yours. Managing stays here. */

@@ -27,6 +27,9 @@ const extensionsMessages = {
   'extensions.card.updateAvailable': '{{version}} available',
   'extensions.card.notAvailableContainer': 'This node runs in Docker; {{name}} works for AutoByteus running directly on a computer.',
   'extensions.card.notAvailable': 'There is no build for this computer, {{platform}}. Offered for {{platforms}}.',
+  // windows-first-run-792 (design)
+  'extensions.card.copy': 'Copy',
+  'extensions.card.copied': 'Copied',
   'extensions.card.install': 'Install',
   'extensions.card.installAgain': 'Install again',
   'extensions.card.update': 'Update to {{version}}',

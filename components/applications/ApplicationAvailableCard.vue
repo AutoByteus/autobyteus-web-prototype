@@ -45,7 +45,8 @@
         :title="$t('applicationsPage.card.needsNewerTitle', { name: shown.name })"
         data-testid="application-available-needs-newer"
       >
-        {{ $t('applicationsPage.card.needsNewer') }}
+        <!-- SR-008c: the release the listing names, when it names one -->
+        {{ item.minimumAutoByteus ? $t('applicationsPage.card.needsMinimum', { minimum: item.minimumAutoByteus }) : $t('applicationsPage.card.needsNewer') }}
       </p>
       <button
         v-else

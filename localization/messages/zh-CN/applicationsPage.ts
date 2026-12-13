@@ -24,6 +24,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.card.updateTitle': '更新到 {{version}}',
   'applicationsPage.card.open': '打开',
   'applicationsPage.card.needsNewer': '需要更新的 AutoByteus',
+  'applicationsPage.card.needsMinimum': '需要 AutoByteus {{minimum}}+',
   'applicationsPage.card.needsNewerTitle': '请先更新 AutoByteus 再安装 {{name}}。',
   'applicationsPage.card.updateNeedsNewerText': '版本 {{version}} 需要更新的 AutoByteus。',
   'applicationsPage.card.notListed': '已不在列表中。移除之前它会保持已安装。',
@@ -69,6 +70,18 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.folder.install': '安装',
   'applicationsPage.folder.tip': '文件夹就地使用。重新构建后，请在应用程序的 ⋯ 菜单中选择“重新加载”。',
   'applicationsPage.working': '正在安装…',
+  'applicationsPage.unavailable.reinstall': '重新安装',
+  'applicationsPage.unavailable.reinstalling': '正在重新安装…',
+  'applicationsPage.unavailable.updateAutoByteus': '更新 AutoByteus',
+  'applicationsPage.unavailable.why': '为何无法打开',
+  'applicationsPage.unavailable.reason.older': '为旧版 AutoByteus 制作。',
+  'applicationsPage.unavailable.reason.newer': '为新版 AutoByteus 制作。',
+  'applicationsPage.unavailable.reason.newerMinimum': '需要 AutoByteus {{minimum}}+。',
+  'applicationsPage.unavailable.reason.broken': '文件已损坏。',
+  'applicationsPage.unavailable.reason.notOutYet': '暂无新版本。',
+  'applicationsPage.unavailable.reason.cannotReachList': '无法连接应用列表。',
+  'applicationsPage.unavailable.reason.noLongerListed': '已不在列表中。',
+  'applicationsPage.unavailable.reason.ownerOnly': '仅节点所有者可处理。',
 } satisfies TranslationCatalog;
 
 export default zhCnApplicationsPageMessages;

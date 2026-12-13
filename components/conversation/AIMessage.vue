@@ -80,6 +80,7 @@
               v-else-if="segment.type === 'turn_failure'"
               :segment="segment"
               :run-id="runId"
+              :message-index="messageIndex"
             />
           </template>
         </div>
