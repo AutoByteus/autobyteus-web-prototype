@@ -1,0 +1,351 @@
+# UI/UX Specification: windows-first-run-792, AutoByteus on Windows (first start, Your AutoByteus, later openings)
+
+## Status And User Confirmation
+
+- Status: `Approved`
+- Request / ticket: `windows-first-run-792` (package autobyteus-792-windows-computer-engine, Project Task autobyteus-792)
+- Related requirements revision ID: `requirements-doc.md` of autobyteus-792 as attached on 2026-12-13 (DEC-001, DEC-002, DEC-006, DEC-009)
+- Related requirement, behavior, acceptance-criteria, and decision IDs:
+  - DEC-001: normal Windows users, clicks only.
+  - DEC-002: AutoByteus runs in its own Linux; the Windows app is its window.
+  - DEC-006: step 1 wording.
+  - DEC-009: round-3 decisions D-8, D-9 (changed) and D-10; F-4 measured sizes.
+  - shared-folders-808: flow 5.11, UXJ-009, UIS-007, TR-011, REQ-020, DEC-038.
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
+- Review URL: `http://127.0.0.1:3792/windows`, `/windows-first-start`, `/computers` (the ticket's dev server during review)
+- Explicit user-confirmation reference: the Solution Designer's message of 2026-12-13, on the founder's delegation ("you will check the consistencies … if you think there's no problem, it's automatic approved"). It approves round 3 with D-9 changed (Restart restarts only Your AutoByteus) and with the measured F-4 numbers (about 10 GB on disk, about 2.7 GB download, ready about 9 seconds after start). Both were applied before the final check.
+- Final check date: 2026-12-13
+
+## Repository And Baseline Provenance
+
+- Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only)
+- Selected frontend application or product surface: the AutoByteus desktop app as the Windows app (`electron_internal` context in a simulated Windows PC)
+- Pinned source commit or revision: `origin/personal@a8d348cd22` (checked at ticket start)
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, default branch `personal`
+- UI reference revision or commit: the integration commit on `personal` recorded in `product-ticket.md`. It is built on design base `2c44969c`, which includes shared-folders-808 and the DEC-006 correction.
+- Ticket folder: `tickets/done/windows-first-run-792/`
+- Baseline report path: the design repository's accepted baseline and the accepted shared-folders-808 design. No new bootstrap was needed (see `product-ticket.md`, Baseline check).
+
+## Problem And Design Rationale
+
+- **User problem and intent.** On Windows, AutoByteus runs in its own Linux (WSL), and the Windows app is only its window. A normal Windows user must get it set up with clicks only. Afterwards they must manage it the same way as on a Mac, without a separate Windows-only page.
+  - The founder found round 1's "This PC" page strange, and its "A" badge too.
+  - The founder's PC test showed that drive C: can be small and that AutoByteus should go on D: when possible.
+- **Key UX decisions:**
+  - **No This PC.** Folders are the Shared folders list (808). AutoByteus itself is the **Your AutoByteus** row in the Computer Engine's Computers list. The useful parts of This PC moved onto that row: version, disk used and drive on a second line; Restart in its ⋯ menu; how to remove it as a footnote in that menu.
+  - **One first-start design.** 808's four-step screen (UIS-007) is used both by the reference page and by the app on the simulated PC.
+  - **No badge or logo** above the setup and start screens.
+  - **The space line names the drive.** A drive other than C: is offered first. Change is available until step 2 starts. C: is offered only if 10 GB stays free on it for Windows. Free space is checked before Windows asks for permission.
+  - **Restart in Your AutoByteus's menu restarts only Your AutoByteus** (DEC-009, D-9). The engine restart stays where 808 has it (folder changes, Update), with its dialog naming the computers it closes (808 REQ-020, DEC-038).
+- **Alternatives considered:**
+  - A Restart button on the row: a third button next to Open. Not drawn.
+  - Restarting the whole engine from the row: drawn in round 3, then rejected in D-9 because it closed other computers without naming them.
+  - Hiding the Computer Engine on Windows: replaced by 808's "Needed on Windows".
+  - Round 1's separate setup screen and This PC page: removed.
+
+## Scope And Experience Goal
+
+- User or actor: a normal Windows user (Windows 11 or 10), and Windows itself (its permission prompt, restart, and stopping WSL when unused).
+- Context: the AutoByteus Windows app on a Windows PC, at its first opening and at later openings.
+- Goal: set AutoByteus up once, on a drive with room, then use and manage it like on the Mac.
+- Observable success:
+  - setup ends at Settings → Extensions → Computer Engine, with Your AutoByteus Running on the chosen drive;
+  - later openings show "Starting AutoByteus…" and then the app.
+- In-scope surfaces and journeys:
+  - the first start (UIS-007 as changed here);
+  - the Your AutoByteus row and its menu;
+  - Restart Your AutoByteus;
+  - later openings (starting, updating, not responding);
+  - the comparison page `/computers` (review aid, not product).
+- Non-goals:
+  - the failure screens the Solution Designer will brief later (virtualization off, no permission, managed PCs, weak internet);
+  - Windows paths for Shared folders;
+  - Windows' own UI, which is drawn only to walk the journeys;
+  - the Mac and Linux start screens (unchanged);
+  - the installer and uninstaller windows. They are drawn as part of the simulated PC; their wording is illustrative, not specified here.
+
+## Related Requirements And Acceptance Criteria
+
+| Behavior / Requirement / AC ID | UI/UX Obligation | Covered Journey / Surface / State |
+| --- | --- | --- |
+| DEC-001 | Clicks only; Windows' own prompt and restart are the only Windows steps | UXJ-W1; VIS-001…004 |
+| DEC-002 | The app is the window to Your AutoByteus; the engine "Needed on Windows" | UIS-W2; VIS-008 |
+| DEC-006 | Step 1 "Turn on WSL (Windows Subsystem for Linux)" and its line | UIS-W1; VIS-001 |
+| DEC-009 D-8 | Drive rule: another drive first; C: only with 10 GB left; changeable until step 2 | UXJ-W1, UXJ-W2; VIS-002, 004…007 |
+| DEC-009 D-9 | Restart in Your AutoByteus's menu restarts only Your AutoByteus; other computers keep running | UXJ-W3; VIS-010, 011 |
+| DEC-009 D-10 | The remove note is the footnote of Your AutoByteus's menu | UIS-W2; VIS-009 |
+| F-4 (measured) | About 10 GB on disk; about 0.42 + 2.3 = 2.7 GB download; ready about 9 s after start | UIS-W1; VIS-001, 004; `/computers` |
+| 808 UXJ-009, TR-011 | Your AutoByteus row, Edit folders, reconnecting overlay | UIS-W2; VIS-008, 011 |
+| 808 REQ-020, DEC-038 | The engine restart dialog names the computers it closes (unchanged) | Unchanged — follows 808 |
+
+## Visual Language
+
+- Existing product language to preserve: Settings and the Extensions card exactly as in shared-folders-808. These keep their tokens: slate text, blue-600 primary buttons, 8 px rounded rows with slate-200 borders, the green Running dot, and the RowMenu popover. The first-start view keeps 808's step list.
+- Layout structure and visual hierarchy:
+  - **First start:** one centered column (max width 32 rem, `max-w-lg`) with the title (2xl semibold), then the lead (sm, slate-600), then the ordered steps, then a footer area. Only one footer item shows at a time: the ready line, the amber no-space alert, the drive line, or the drive fieldset.
+  - **Later openings:** one centered line (base, medium, slate-700) above a 160 px thin bar. There is no logo.
+- Grid, dimensions, spacing, and density:
+  - The steps are 20 px apart. The footer starts 32 px below them.
+  - Drive rows are 40 px tall, 12 px apart horizontally, in one bordered list (rounded-lg, slate-200, slate-100 dividers).
+- Typography: the product font. Title 24/32 semibold. Step label 14 medium; step line 14/24. Drive line 12 slate-500; Change 12 medium blue-700. Drive legend 12 medium slate-600. Row detail line 12 slate-500 with tabular numbers.
+- Color values and semantic roles:
+  - Step status: done green-600, active blue-600, waiting slate-100/slate-500, problem amber-500.
+  - No-space alert: amber-50 background, amber-200 border, amber-900 text.
+  - A disabled drive row: slate-400 name, slate-500 reason, radio at 40 % opacity.
+- Surfaces, borders, radii, shadows, elevation, and layering:
+  - The dialogs are 808's alertdialog: white, rounded-lg, shadow-xl, over black/50.
+  - The reconnecting overlay is 808's: white/85 with backdrop blur, z-70.
+  - The menu footnote sits under the items, with a slate-100 top border.
+- Controls, icons, imagery, and media assets:
+  - Radio inputs for drives; Done (secondary) closes the list.
+  - Check again is a secondary amber button.
+  - No badge, logo or icon above the setup and start screens.
+- Hover, active, focus, selected, disabled, validation, and feedback treatment:
+  - Product focus rings (blue-500, 2 px).
+  - A drive row that fits shows slate-50 on hover. Disabled drive rows show a not-allowed cursor and their reason.
+
+### New Or Changed Components
+
+| Component | Purpose | Variants And States | UI Reference Location |
+| --- | --- | --- | --- |
+| WindowsFirstStartView | The first-start screen, shared by both entries | steps; ready; drive line (changeable / locked / no Change for one drive); drive list; no-space alert | `components/windows/WindowsFirstStartView.vue` |
+| WindowsSetup | The Windows app's screen until Your AutoByteus answers | setup (WindowsFirstStartView); starting; restarting; updating; not responding | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
+| Your AutoByteus row (ComputersManager) | AutoByteus itself as a computer | detail line "Version {v} · {gb} GB on {drive}:"; menu Edit folders, Restart, footnote | `components/settings/sharedFolders/ComputersManager.vue` |
+| RowMenu | Adds the optional `footnote` under the items | with or without footnote | `components/settings/sharedFolders/RowMenu.vue` |
+| Restart Your AutoByteus dialog | Confirms the own restart (D-9) | default | `components/settings/sharedFolders/ComputerDialogs.vue` |
+
+## Journey Inventory
+
+| Journey ID | User / Context | Starting State | Goal | Completion State | Related IDs |
+| --- | --- | --- | --- | --- | --- |
+| UXJ-W1 | Windows user, PC with C: and D:, WSL off | AutoByteus just installed | Set up AutoByteus | Computer Engine page; Your AutoByteus Running on D: | DEC-001, 002, 006, 009 D-8 |
+| UXJ-W2 | Windows user, PC without room | AutoByteus just installed | Learn what is needed; continue after freeing space | Setup continues from step 1 | DEC-009 D-8 |
+| UXJ-W3 | Windows user, AutoByteus set up | Computer Engine page | Restart Your AutoByteus | Reconnected; other computers still running | DEC-009 D-9, TR-011 |
+| UXJ-W4 | Windows user, later opening | App opened again | Use AutoByteus | The app after "Starting AutoByteus…" (or updating; or Restart AutoByteus if it doesn't answer) | DEC-002 |
+
+## Journey Details
+
+- **UXJ-W1** (VIS-001…004, 008):
+  - The app opens to "Setting up your AutoByteus…" with four steps. The footer reads "Needs about 10 GB of free space on D:." with **Change**. The default is the drive other than C: with the most free space that fits.
+  - About a second later Windows asks for permission (step 1 text as DEC-006). Yes leads to the step 1 line "Windows needs to restart once to finish…", with Restart now and Later.
+  - The drive can be changed while step 1 waits (VIS-003).
+  - Restart now restarts Windows. After sign-in the app opens by itself: "Welcome back. Setup continues." Step 1 is Done. After a 1.5 s pause, step 2 starts.
+  - From step 2 the footer reads "Setting up on D: (about 10 GB)." with no Change (VIS-004).
+  - Step 2: "Downloading · 210 of 420 MB" with a progress bar, then "Setting up · about 10 seconds", then "Done · on D:".
+  - Step 3: "{done} of 2.3 GB · about {n} min left".
+  - Step 4: "Starting…" (about 9 s), then "Your AutoByteus is ready. Opening it…".
+  - The app opens at Settings → Extensions → Computer Engine (VIS-008).
+  - Alternate paths:
+    - WSL is already on: step 1 reads "Already on" and step 2 starts after 1.5 s.
+    - Later: "Restart your PC when you are ready. AutoByteus continues after it."
+    - No at the prompt: "Windows didn't get your permission…" with Try again.
+    - The drive list is open: setup waits before step 2 until Done.
+    - Small C: (VIS-005): C: is disabled with "Would leave too little space for Windows".
+    - Only C: with room (VIS-006): the line has no Change.
+- **UXJ-W2** (VIS-007):
+  - When no drive fits, the steps wait. Step 1 shows as waiting and Windows asks nothing.
+  - The amber alert reads "Not enough free space" and "AutoByteus needs about 10 GB on one drive, and leaves at least 10 GB free on C: for Windows. Free up space, then check again." It lists each drive's free space and has **Check again**.
+  - After space is freed, Check again finds a drive and asks for permission. If WSL is already done, setup continues.
+- **UXJ-W3** (VIS-009…011):
+  - The Your AutoByteus ⋯ menu shows its note, then Edit folders and Restart, then the footnote "To remove AutoByteus, uninstall it in Windows Settings → Apps. You choose there whether your data is kept."
+  - Restart opens "Restart Your AutoByteus?" with "This window reconnects by itself. Your other computers keep running." and "It takes about 15 seconds." Cancel or Restart.
+  - Restart shows the reconnecting overlay "Your AutoByteus is restarting / This window reconnects by itself." Folders edited for Your AutoByteus apply.
+  - The overlay goes when it is back. Other computers stay Running, and no engine restart bar appears.
+- **UXJ-W4** (VIS-012…014):
+  - A later opening shows "Starting AutoByteus…" with an indeterminate bar for about 13 s (the Linux in about 4 s, then AutoByteus ready about 9 s later).
+  - After an app update: "Updating AutoByteus to {version}…" with a percent, then Starting.
+  - If it does not answer: "AutoByteus isn't responding" and "Restarting it usually helps. Your work is kept.", with Show details and Restart AutoByteus.
+
+## Screen And Surface Specification
+
+| Surface ID | Surface Name | Route / Entry | Purpose And Primary Action | Layout And Key Sections | Visual ID |
+| --- | --- | --- | --- | --- | --- |
+| UIS-W1 | Windows first start (changes 808 UIS-007) | Windows app's first opening; reference page `/windows-first-start` | Set up; choose the drive | title, lead, four steps, footer (drive line / list / no-space / ready) | VIS-001…007, 016, 017 |
+| UIS-W2 | Your AutoByteus row and menu (extends 808 UIS-007) | Settings → Extensions → Computer Engine → Computers | Open; manage its folders; restart | row with detail line; menu with note, items, footnote | VIS-008, 009, 018 |
+| UIS-W3 | Restart Your AutoByteus dialog and reconnecting overlay | the row's menu → Restart | Confirm the restart | alertdialog; overlay (808 TR-011) | VIS-010, 011, 019 |
+| UIS-W4 | Later-opening screens | Windows app's later openings | Wait, or recover | centered line and bar; not-responding block | VIS-012…014 |
+
+## Interaction And State Transitions
+
+| Transition ID | Surface / From State | User Action Or System Trigger | Immediate Feedback | Resulting State | Relevant Data Or Side Effect | Next Available Actions |
+| --- | --- | --- | --- | --- | --- | --- |
+| TR-W1 | UIS-W1 drive line (step 1) | Change | The drive list opens; setup waits | Drive list | none | choose a drive; Done |
+| TR-W2 | UIS-W1 drive list | Choose a drive that fits | The radio is selected | The line names the new drive after Done | the drive is kept for setup | Done |
+| TR-W3 | UIS-W1 step 1 done | Step 2 starts | The line becomes "Setting up on {drive}: (about 10 GB)."; Change goes | Locked | setup on the chosen drive | none |
+| TR-W4 | UIS-W1 no space | Check again | The drives are read again | A drive fits: Windows' prompt (or step 2); none: unchanged | none | Yes / No; Check again |
+| TR-W5 | UIS-W2 menu | Restart | The dialog opens | UIS-W3 dialog | none | Cancel; Restart |
+| TR-W6 | UIS-W3 dialog | Restart | The reconnecting overlay | Your AutoByteus Running again (about 15 s) | only Your AutoByteus restarts; its edited folders apply | none during; then the page |
+| TR-W7 | UIS-W4 not responding | Restart AutoByteus | "Restarting AutoByteus…" | The app | Your AutoByteus restarts | none during |
+
+## State Behavior
+
+| Surface / State | Trigger | Required Presentation And Copy | Available Actions | Recovery Or Exit | Visual ID |
+| --- | --- | --- | --- | --- | --- |
+| UIS-W1 default | first opening, a drive fits | "Needs about 10 GB of free space on D:." + Change (only with more than one drive) | Change | — | VIS-001, 003, 006 |
+| UIS-W1 choosing | Change | legend "Set up AutoByteus on (needs about 10 GB)"; rows "Label (X:)" + "N GB free"; disabled rows with reason | radio; Done | Done | VIS-002, 005, 016, 017 |
+| UIS-W1 locked | step 2 started | "Setting up on D: (about 10 GB)." | none | — | VIS-004 |
+| UIS-W1 no space | no drive fits | amber alert (copy in UXJ-W2); step 1 waiting; no prompt | Check again | free space, Check again | VIS-007 |
+| UIS-W2 row | Windows | "With AutoByteus · used by this app" / "Version 1.6.0 · 9.2 GB on D:" | Open; ⋯ | — | VIS-008 |
+| UIS-W2 menu | ⋯ | note; Edit folders; Restart; footnote | Edit folders; Restart | Esc / outside click | VIS-009, 018 |
+| UIS-W3 | Restart | dialog; then overlay | Cancel; Restart | — | VIS-010, 011, 019 |
+| UIS-W4 | later opening | "Starting AutoByteus…"; "Updating AutoByteus to {v}…"; not responding | Restart AutoByteus; Show details | — | VIS-012…014 |
+
+## Content, Labels, Validation, And Feedback
+
+- Product voice and wording conventions to follow: plain, short sentences; name the drive with its letter and colon; sizes as "about N GB". Chinese follows the zh-CN catalog conventions.
+- Exact labels, headings, and action text (en / zh-CN):
+  - `windowsFirstStart.size`: "Needs about {gb} GB of free space on {drive}:." / "{drive}: 盘需要约 {gb} GB 可用空间。"
+  - `windowsFirstStart.sizeLocked`: "Setting up on {drive}: (about {gb} GB)." / "正在设置到 {drive}: 盘（约 {gb} GB）。"
+  - `windowsFirstStart.changeDrive`: "Change" / "更改"
+  - `windowsFirstStart.drive.legend`: "Set up AutoByteus on (needs about {gb} GB)"
+  - `windowsFirstStart.drive.free`: "{gb} GB free"
+  - `windowsFirstStart.drive.small`: "Too little free space"
+  - `windowsFirstStart.drive.windows`: "Would leave too little space for Windows"
+  - `windowsFirstStart.drive.done`: "Done"
+  - `windowsFirstStart.engine.downloading`: "Downloading · {done} of {total} MB"
+  - `windowsFirstStart.engine.settingUp`: "Setting up · about 10 seconds"
+  - `windowsFirstStart.engine.doneOn`: "Done · on {drive}:"
+  - `windowsFirstStart.engine.waitsForSpace`: "Waits for free space"
+  - `windowsFirstStart.noSpace.title`: "Not enough free space"
+  - `windowsFirstStart.noSpace.line`: "AutoByteus needs about {gb} GB on one drive, and leaves at least {reserve} GB free on C: for Windows. Free up space, then check again."
+  - `windowsFirstStart.checkAgain`: "Check again"
+  - `computers.ownDetail`: "Version {version} · {gb} GB on {drive}:" / "版本 {version} · 在 {drive}: 盘占用 {gb} GB"
+  - `computers.ownRestart`: "Restart" / "重启"
+  - `computers.ownRemoveNote`: "To remove AutoByteus, uninstall it in Windows Settings → Apps. You choose there whether your data is kept."
+  - `computers.ownRestartDialog.title`: "Restart Your AutoByteus?" / "重启你的 AutoByteus？"
+  - `computers.ownRestartDialog.body`: "This window reconnects by itself. Your other computers keep running."
+  - `computers.ownRestartDialog.time`: "It takes about 15 seconds." / "大约需要 15 秒。"
+  - `computers.restartDialog.own` (808, Windows line of the engine restart): "Your AutoByteus restarts too; this window reconnects by itself." This removes the conflicting "(about a minute)".
+  - The later-opening texts are `windowsSetup.starting`, `restarting`, `updating` and `notAnswering.*`, as in the catalogs.
+- Empty, error, and recovery messages: the no-space alert, and the not-responding block.
+
+### Form And Input Validation
+
+| Field / Control | Input Type | Required | Validation Rule | Validation Trigger | Exact Message |
+| --- | --- | --- | --- | --- | --- |
+| Drive | radio | one | fits: free ≥ 10 GB; for C:, free − 10 GB ≥ 10 GB | shown on render | "Too little free space" / "Would leave too little space for Windows" (row disabled) |
+
+## Responsive And Platform Behavior
+
+| Viewport Or Context | Range Or Condition | Layout And Navigation Changes | Interaction Changes |
+| --- | --- | --- | --- |
+| Windows app window | desktop window, 1200×780 in the references | centered column | none |
+| Mac, Linux | — | Unchanged — follows baseline (no first start, no Your AutoByteus row) | — |
+| Phone | — | N/A (Windows desktop only) | — |
+
+## Accessibility And Keyboard Behavior
+
+- Accessibility target: the existing product's.
+- Focus order:
+  - drive line → Change → radios → Done;
+  - menu items in order;
+  - the dialog's Cancel, then Restart.
+- Keyboard interaction:
+  - the radios use arrow keys within one name group;
+  - Esc closes the menu and the dialog.
+- Roles, names, states, and live announcements:
+  - the drive list is a `fieldset` with a `legend`;
+  - the steps are an ordered list with progress bars (`role=progressbar` with value);
+  - the no-space block is `role=alert`; the ready line and later-opening screens are `role=status`;
+  - the dialog is `role=alertdialog` with its title as label; the overlay is `role=status`.
+- Contrast: the slate-500 and amber-900 text is as in 808. A disabled drive's reason stays slate-500.
+
+## Motion And Transitions
+
+- Motion: progress bar width eases over 500 ms, the indeterminate bar slides over 1.4 s, and spinners as in 808.
+- Durations and easing: as the existing product.
+- Reduced-motion behavior: no spinning or sliding; the bar shows at reduced opacity.
+
+## Data, Contract, And Mock Boundaries
+
+| Boundary / Data | UI Dependency | UI Reference Behavior | Production Behavior Required Or Still Unknown |
+| --- | --- | --- | --- |
+| Drives and free space | drive line, list, no-space alert | from the simulated PC (`prototype/windows-pc/windowsPcWorld.ts`) | read from Windows; whether removable or network drives are offered is unknown |
+| Setup sizes and times | step lines, footer | measured on the founder's PC (F-4): 0.42 GB + 2.3 GB, about 10 GB on disk, about 11 s Linux setup, about 9 s to ready | measured again with the release build |
+| Your AutoByteus version and disk | row detail line | from the PC state (1.6.0, 9.2 GB, drive) | from Your AutoByteus |
+| Restart Your AutoByteus | dialog, overlay | scripted (about 13 s), other computers untouched | restart of the WSL distribution only, not the engine's other computers |
+| Shared folder paths | Shared folders list | Mac paths (808) | Windows paths: later brief (F-5) |
+| Windows' surfaces | permission prompt, restart, Settings → Storage / Apps | drawn by `/windows/pc` | Windows' own |
+
+## Final Visual Reference Inventory
+
+All 1440×900 unless noted. The PC references show the Windows app (1200×780) on a simulated Windows 11 desktop. The desktop, taskbar and Windows' prompts are context and not specified.
+
+| Visual ID | Journey / Surface / State | Viewport | Image Path | Requirements-Defining Visible Details | Explicitly Illustrative Fixture Content Or Permitted Variation |
+| --- | --- | --- | --- | --- | --- |
+| VIS-001 | UIS-W1 default, no badge | 1440 | `visual-references/VIS-001-first-start-drive-D.png` | no badge; steps; "Needs about 10 GB of free space on D:." + Change | window chrome of the reference page |
+| VIS-002 | UIS-W1 choosing | 1440 | `visual-references/VIS-002-first-start-change-drive.png` | legend, rows, free space, Done | drive labels and free space |
+| VIS-003 | UXJ-W1 restart asked, drive changeable | 1440 | `visual-references/VIS-003-pc-restart-asked-drive-changeable.png` | Restart now / Later; Change still offered | desktop |
+| VIS-004 | UIS-W1 locked | 1440 | `visual-references/VIS-004-pc-setup-locked-on-D.png` | Welcome back; step 2 progress; "Setting up on D: (about 10 GB)." | progress value |
+| VIS-005 | UIS-W1 small C: | 1440 | `visual-references/VIS-005-pc-small-C-disabled.png` | C: disabled with reason; D: chosen | free space values |
+| VIS-006 | UIS-W1 only C: | 1440 | `visual-references/VIS-006-pc-only-C-no-change.png` | line on C: without Change | — |
+| VIS-007 | UIS-W1 no space | 1440 | `visual-references/VIS-007-pc-no-space-waits.png` | step 1 waiting; amber alert; Check again; no prompt | free space value |
+| VIS-008 | UIS-W2 row | 1440 | `visual-references/VIS-008-computer-engine-your-autobyteus-row.png` | Needed on Windows; empty Shared folders; Your AutoByteus with detail line | version, size, Mac-style path (F-5) |
+| VIS-009 | UIS-W2 menu | 1440 | `visual-references/VIS-009-your-autobyteus-menu.png` | note; Edit folders; Restart; footnote | — |
+| VIS-010 | UIS-W3 dialog | 1440 | `visual-references/VIS-010-restart-your-autobyteus-dialog.png` | title, body, time, Cancel/Restart | the page behind (example folders and Research) |
+| VIS-011 | UIS-W3 overlay | 1440 | `visual-references/VIS-011-restart-reconnecting.png` | overlay copy | page behind |
+| VIS-012 | UIS-W4 starting | 1440 | `visual-references/VIS-012-later-opening-starting.png` | "Starting AutoByteus…" and bar; no logo | bar position |
+| VIS-013 | UIS-W4 updating | 1440 | `visual-references/VIS-013-later-opening-updating.png` | "Updating AutoByteus to 1.6.1…" with percent | version, percent |
+| VIS-014 | UIS-W4 not responding | 1440 | `visual-references/VIS-014-not-responding.png` | title, line, Show details, Restart AutoByteus | — |
+| VIS-015 | `/computers` comparison (review aid, full page) | 1440 full | `visual-references/VIS-015-computers-comparison.png` | not product UI; records the comparison as approved | all |
+| VIS-016 | UIS-W1 choosing, Chinese | 1440 | `visual-references/VIS-016-zh-first-start-change-drive.png` | zh copy | as VIS-002 |
+| VIS-017 | UIS-W1 small C:, Chinese | 1440 | `visual-references/VIS-017-zh-pc-small-C-disabled.png` | zh copy | as VIS-005 |
+| VIS-018 | UIS-W2 menu, Chinese | 1440 | `visual-references/VIS-018-zh-your-autobyteus-menu.png` | zh copy | as VIS-009 |
+| VIS-019 | UIS-W3 dialog, Chinese | 1440 | `visual-references/VIS-019-zh-restart-your-autobyteus-dialog.png` | zh copy | as VIS-010 |
+
+This ticket supersedes these details of shared-folders-808's Windows references (VIS-037…046, 065, 066):
+- the space line "Needs about 8 GB of free space on C:." (now names the drive, 10 GB);
+- the "A" badge above the title.
+Everything else in them stands.
+
+## Linked UI Reference Evidence
+
+- Runnable UI reference: the design repository `personal`, routes `/windows`, `/windows/pc`, `/windows-first-start` and `/computers`.
+- Ticket record: `product-ticket.md`
+- Run instructions: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port <port> --host 127.0.0.1`. Open `/windows` and pick a PC; the first card is UXJ-W1.
+- Relevant supporting artifacts: `design-review-notes.md` (rounds 1–3); interim screens `review-round-1/…3/`
+- Relevant journey, transition, or scenario IDs: UXJ-W1…W4, TR-W1…W7; PC profiles home_off, home_on, small_c, c_only, no_space, set_up, not_answering, updated
+- Mocked boundaries and limitations: see Data, Contract, And Mock Boundaries.
+
+## Implementation Fidelity Boundary
+
+- Exact behavior and visible design to preserve:
+  - the step list and copy;
+  - the drive rule and when the drive locks;
+  - the space check before the permission prompt;
+  - no badge or logo;
+  - the row's detail line;
+  - the menu's items and footnote;
+  - Restart restarts only Your AutoByteus, with the dialog and overlay;
+  - the engine restart is unchanged.
+- UI reference state, fixtures, and simulated mechanisms that do not prescribe production architecture: the simulated PC (`/windows/pc`), its localStorage state, the frame plugin, the scripted timings.
+- Fixture content or visible details allowed to vary: version numbers, sizes measured at release, drive labels and free space, progress values, example folders and computers.
+- Permitted responsive or platform variation: the window size.
+- Existing design-system constraints: shared-folders-808's components and tokens.
+
+## Out Of Scope
+
+- Failure screens (virtualization off, no permission, managed PC, weak internet, Windows too old) are left for the Solution Designer's later brief.
+- Windows paths for Shared folders (F-5).
+- Removable or network drives.
+- The installer and uninstaller windows. They are drawn only as context.
+
+## Open Decisions And Risks
+
+- The sizes and times are from one PC; they may change with the release build.
+- The 10 GB Windows reserve on C: is a design value accepted in D-8.
+
+## Final Consistency Check
+
+- User confirmation is recorded: `Yes`
+- Design repository/root, source pin, and UI reference revision are recorded: `Yes`
+- Ticket record, ticket folder, and linked artifacts agree: `Yes`
+- Every in-scope journey is specified: `Yes`
+- Every surface and state needed to define the approved experience has an applicable final visual reference: `Yes` (the WSL-already-on, Later and No paths reuse VIS-001/003 layouts with the copy above)
+- Every section covers the affected scope or is marked `Unchanged — follows baseline` or `N/A`: `Yes`
+- Recorded visual, content, responsive, accessibility, and motion values come from the existing product or the approved change: `Yes`
+- UI reference, screenshots, and this specification agree: `Yes`
+- Final visuals are production-quality and contain no unintended placeholders, generic starter styling, clipping, overlap, or visual drift: `Yes`
+- Every visible detail is requirements-defining unless an explicit illustrative or permitted-variation entry says otherwise: `Yes`
+- Mocked boundaries and unresolved production behavior are explicit: `Yes`
+- Design repository artifact and visual-reference paths agree with this specification: `Yes`

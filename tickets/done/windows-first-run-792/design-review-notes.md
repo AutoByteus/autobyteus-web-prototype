@@ -237,3 +237,15 @@ design (on `personal`), so Windows follows the same model as the Mac.
 - F-4: the real setup's disk need (drawn "about 8 GB") and the AutoByteus download (drawn "about 2.2 GB") are not
   measured. The founder's test gives only the Linux part (about 420 MB, about 11 seconds).
 - F-5: Windows paths for Shared folders (808 draws Mac paths) remain for the later brief, as you said.
+
+## Round 3 approval (2026-12-13, DEC-009)
+
+- D-8 and D-10 accepted as designed.
+- D-9 changed: Restart in Your AutoByteus's menu restarts only Your AutoByteus. It has its own dialog ("Restart Your
+  AutoByteus? This window reconnects by itself. Your other computers keep running. It takes about 15 seconds.") and the
+  reconnecting overlay. The engine restart stays as 808 has it.
+- F-4 measured on the founder's PC: about 0.42 GB of Linux plus 2.3 GB of AutoByteus (about 2.7 GB); about 10 GB on disk
+  (1.1 + 8.1 GB); AutoByteus ready about 9 seconds after its start. The space line now reads "about 10 GB". C: takes
+  it only with 20 GB free (10 GB stays for Windows). Your AutoByteus uses 9.2 GB. A later opening takes about 13
+  seconds (Linux about 4 s, AutoByteus about 9 s).
+- The canonical description is `ui-ux-spec.md`; the round-3 notes above are history.
