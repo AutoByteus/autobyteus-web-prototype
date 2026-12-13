@@ -29,7 +29,7 @@ const { t } = useLocalization();
 /** SR-008: the desktop card's one line. The phone has no listing view; a known newer version means an update. */
 const reason = computed(() => {
   const application = props.application;
-  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.unavailable.needsNewer');
+  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.card.needsNewer');
   if (application.sourceKind === 'FILE' || application.sourceKind === 'LOCAL_PATH') return t('applicationsPage.unavailable.needsReinstall');
   if (application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS' || application.availableVersion) return t('applicationsPage.unavailable.needsUpdate');
   return t('applicationsPage.unavailable.needsReinstall');

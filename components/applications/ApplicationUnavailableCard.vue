@@ -1,5 +1,6 @@
 <template>
-  <!-- refused-app-look-816 (design): greyed card (slate-100, no shadow, slate-200 tile, slate-600 name), bright Update.
+  <!-- refused-app-look-816 (design): the working card's layout greyed (slate-100, no shadow, slate-200 tile, slate-600
+       name); the working card's own white Update / Reinstall button, or the one grey line when there is no button (SR-008b).
        autobyteus-816 (UC-001..UC-006, UC-013): an installed application the node refused. It stays in Installed with
        its name, its version when known, a neutral tile (a refused package's icon is not trusted), why it does not open
        and what to do: Update to x when AutoByteus's list has a version this node runs (the page's own update), else
@@ -20,11 +21,6 @@
           <!-- SR-007f: the working card's subtitle rule (ApplicationCard.sourceLabel) -->
           <p v-if="sourceLabel" class="mt-0.5 truncate text-xs tabular-nums text-slate-600" :title="application.sourceKind === 'FILE' ? application.fileName ?? '' : ''" data-testid="application-unavailable-version">
             {{ sourceLabel }}
-          </p>
-          <p class="mt-2 flex items-start gap-1.5 text-sm leading-5 text-amber-800" data-testid="application-unavailable-reason">
-            <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
-            <!-- SR-008: one line, what the app needs; it always matches the button -->
-            <span class="font-semibold">{{ $t(`applicationsPage.unavailable.${need}`) }}</span>
           </p>
         </div>
 
@@ -64,22 +60,25 @@
         type="button"
         data-testid="application-unavailable-update"
         :aria-label="$t('applicationsPage.card.updateTitle', { version: listingItem?.version ?? '' })"
-        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        class="relative z-10 inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
         @click="$emit('update', listingItem!.listingId)"
       >
         {{ $t('applicationsPage.card.update') }}
         <span class="ml-1 tabular-nums">{{ listingItem?.version }}</span>
       </button>
-      <!-- SR-008a: Reinstall runs the source's own action (listing reinstall, the file dialog, the folder reload) -->
+      <!-- SR-008b: the working card's own Update button (outlined white), and Reinstall exactly the same; the only thing on
+           the card that is not grey. SR-008a: Reinstall runs the source's own action (listing reinstall, the file dialog, the folder reload) -->
       <button
         v-else-if="remedy === 'reinstall'"
         type="button"
         data-testid="application-unavailable-reinstall"
-        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        class="relative z-10 inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
         @click="$emit('reinstall', application)"
       >
         {{ $t('applicationsPage.unavailable.reinstall') }}
       </button>
+      <!-- SR-008b: no button: the one line, in the card's grey text (no amber, no icon), like the working card's footer line -->
+      <p v-else class="text-sm leading-5 text-slate-600" data-testid="application-unavailable-reason">{{ needText }}</p>
     </div>
   </div>
 </template>
@@ -138,6 +137,7 @@ const need = computed((): 'needsUpdate' | 'needsReinstall' | 'needsNewer' => {
   if (application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS') return 'needsUpdate'
   return props.listState === 'verified' && props.listingItem?.updateAvailable ? 'needsUpdate' : 'needsReinstall'
 })
+const needText = computed(() => (need.value === 'needsNewer' ? $t('applicationsPage.card.needsNewer') : $t(`applicationsPage.unavailable.${need.value}`)))
 const remedy = computed((): 'update' | 'reinstall' | null => {
   const application = props.application
   if (!props.owner || need.value === 'needsNewer') return null

@@ -71,7 +71,6 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.working': '正在安装…',
   'applicationsPage.unavailable.needsUpdate': '需要更新',
   'applicationsPage.unavailable.needsReinstall': '需要重新安装',
-  'applicationsPage.unavailable.needsNewer': '需要更新版 AutoByteus',
   'applicationsPage.unavailable.reinstall': '重新安装',
   'applicationsPage.unavailable.reinstalling': '正在重新安装…',
 } satisfies TranslationCatalog;

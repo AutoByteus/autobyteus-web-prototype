@@ -74,7 +74,6 @@ const applicationsPageMessages = {
   'applicationsPage.working': 'Installing…',
   'applicationsPage.unavailable.needsUpdate': 'Needs an update',
   'applicationsPage.unavailable.needsReinstall': 'Needs reinstall',
-  'applicationsPage.unavailable.needsNewer': 'Needs newer AutoByteus',
   'applicationsPage.unavailable.reinstall': 'Reinstall',
   'applicationsPage.unavailable.reinstalling': 'Reinstalling…',
 } satisfies TranslationCatalog;
