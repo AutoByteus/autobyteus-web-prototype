@@ -10,8 +10,8 @@ export type HostProfileId = 'mac_new' | 'mac_engine_on' | 'linux_no_qemu' | 'lin
 export interface HostState {
   profile: HostProfileId
   os: HostOs
-  /** The Computer Engine at the start: '' not installed, 'on' installed and on. */
-  engine: '' | 'on'
+  /** The Computer Engine: '' not installed, 'installed' installed and on (the `computerEngine` starting state's values). */
+  engine: '' | 'installed'
   /** Linux: QEMU is installed (the Computer Engine runs its Linux on QEMU with KVM there). */
   qemu: boolean
   /** The app window is open (Mac: closing the window keeps AutoByteus running; Linux: closing it quits AutoByteus). */
@@ -35,7 +35,7 @@ export const HOST_PROFILES: HostProfile[] = [
 
 export function initialHostState(profile: HostProfileId): HostState {
   const os = HOST_PROFILES.find((p) => p.id === profile)?.os ?? 'mac'
-  return { profile, os, engine: profile === 'mac_engine_on' ? 'on' : '', qemu: profile === 'linux_ready', appOpen: true, appRunning: true }
+  return { profile, os, engine: profile === 'mac_engine_on' ? 'installed' : '', qemu: profile === 'linux_ready', appOpen: true, appRunning: true }
 }
 
 export function readHostState(): HostState | null {

@@ -38,7 +38,6 @@ definePageMeta({ layout: false })
 
 const groups = [
   { id: 'first', title: 'First time: installing and setting up' },
-  { id: 'cannot', title: 'PCs that can’t run AutoByteus' },
   { id: 'later', title: 'Later openings' },
 ] as const
 

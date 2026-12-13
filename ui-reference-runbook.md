@@ -21,6 +21,23 @@ Open <http://127.0.0.1:4774/applications>. Settings → Applications no longer e
 - **App page** `/applications/sample-app`: the run settings card (Model menu → Runtimes → AutoByteus → `mock/reasoning-prototype` shows Thinking Off/Low/Medium/High and Reset), the Folder row, and the Review team's Members (open one to give it its own model: Customized, Reset, Reset all). Each agent or team is headed by its own name (initials + name). Save keeps the choice in memory until reload ("Saved.", "Reset to defaults"). `/applications/signal-desk` has a single slot.
 - Spec and final screens: `tickets/done/applications-page-774/ui-ux-spec.md`, `visual-references/`.
 
+## computers-baseline-refresh-808 (the workspace's right-panel Computers tab: its tab-strip entry and the panel; Settings → Extensions' Computer Engine card and the shared card changes; these reflect `origin/personal@a8d348cd22`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4809
+```
+
+Open <http://127.0.0.1:4809/workspace> (1440×900), set the starting state, reload, open a run in the left tree (prototype-workspace → Project Task Manager → "Dispatch the approved desktop app Tasks"), then the **Computers** tab. Chinese: `localStorage['autobyteus.localization.preference-mode'] = 'zh-CN'`. State is in memory: a reload resets it.
+
+- **Starting states** (`localStorage.setItem('autobyteus.prototype.computers', …)`): `computers` (a ready computer with its tile, a starting one, the node desktop tile), `computers_only`, `starting`, `node_desktop`, `checking`, (none: empty), `computers_error`, `node_error`, `both_errors` (the error rows with Retry), `computer_gone`, `busy`. Details: `prototype-scenarios.md`.
+- A starting computer is listed ready 6 s after the first ask; open another tab and the Computers tab again to see its tile.
+- Tiles: Disconnect / Connect, View only / Control, Maximize (Esc restores). The picture is a local synthetic image; nothing is streamed.
+- The phone's VNC Viewer (`mobile_node_desktop`) uses the same copied session code and is unchanged.
+- **Settings → Extensions → Computer Engine** (<http://127.0.0.1:4809/settings?section=extensions>, a desktop window: `localStorage.setItem('autobyteus.prototype.context', 'electron_internal')`): starting states `localStorage.setItem('autobyteus.prototype.computerEngine', …)`: (none: not installed; Install runs the scripted steps), `installed`, `running`, `off`, `failed`, `update`, `other_platform`; `electron_external` shows it not available on a node in Docker. Show settings opens the engine's own page (a byte copy of `computer-engine/ui/index.html`); Remove, View log and the switch work as on the other cards.
+- The worlds: `prototype/computers/computersWorld.mjs`, answered by `plugins/00.prototype-state.client.ts` (fetch and the local WebSocket); the Computer Engine lives in `prototype/nodes/private-network-world.mjs` with the other extensions. Restart the dev server after editing files under `prototype/` or `plugins/`.
+- Evidence: `ui-baseline-report.md` (first section), `evidence/computers-baseline-refresh-808/`.
+
 ## applications-settings-baseline-refresh-774 (Settings → Applications, the Settings navigation with Profile, Server Settings → Basics's Applications card; these reflect `origin/personal@f527ea0a18`)
 
 ```bash

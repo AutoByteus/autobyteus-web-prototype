@@ -1,6 +1,6 @@
 <template>
   <!-- windows-first-run-792 (design): NOT product UI. A simulated Windows 11 PC (1440×900, scaled to fit) around the
-       AutoByteus Windows app window. Windows' own surfaces (permission prompt, restart, folder dialog, Settings → Apps)
+       AutoByteus Windows app window. Windows' own surfaces (permission prompt, restart, Settings → Apps and Storage)
        are drawn here so the journey can be walked by clicking. The app window's content is the product. -->
   <div class="fixed inset-0 flex items-center justify-center overflow-hidden bg-black" data-testid="windows-pc">
     <div
@@ -49,52 +49,6 @@
           </div>
           <div class="relative min-h-0 flex-1 bg-white">
             <iframe :key="appKey" :name="APP_FRAME_NAME" src="/" class="h-full w-full border-0" title="AutoByteus" data-testid="win-app-frame" />
-            <!-- Windows' folder dialog belongs to the app window -->
-            <div v-if="folderDialog" class="absolute inset-0 z-10 flex items-center justify-center bg-black/10">
-              <div class="win-window flex h-[480px] w-[760px] flex-col overflow-hidden" role="dialog" aria-label="Select Folder" data-testid="win-folder-dialog">
-                <div class="flex h-8 items-center bg-white px-3 text-[12px]">
-                  <span class="flex-1">Select Folder</span>
-                  <button type="button" class="win-caption win-close -mr-3" aria-label="Close" @click="finishFolder(null)"><svg viewBox="0 0 10 10" class="h-2.5 w-2.5"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg></button>
-                </div>
-                <div class="flex items-center gap-2 border-b border-gray-200 bg-[#f9f9f9] px-3 py-2 text-[12px] text-gray-700">
-                  <span class="text-gray-400">←&nbsp;&nbsp;→&nbsp;&nbsp;↑</span>
-                  <span class="flex-1 rounded border border-gray-200 bg-white px-2 py-1">This PC › Local Disk (C:) › Users › Mia › {{ folderPlace }}</span>
-                  <span class="w-48 rounded border border-gray-200 bg-white px-2 py-1 text-gray-400">Search {{ folderPlace }}</span>
-                </div>
-                <div class="flex min-h-0 flex-1 bg-white text-[12px]">
-                  <ul class="w-44 border-r border-gray-100 py-2">
-                    <li v-for="place in FOLDER_PLACES" :key="place">
-                      <button type="button" class="flex w-full items-center gap-2 px-4 py-1.5 text-left hover:bg-gray-100" :class="place === folderPlace ? 'bg-[#e5f1fb]' : ''" @click="folderPlace = place; folderChoice = null">
-                        <span class="win-folder-glyph" aria-hidden="true" />{{ place }}
-                      </button>
-                    </li>
-                  </ul>
-                  <div class="min-w-0 flex-1 p-2">
-                    <div class="grid grid-cols-[1fr_10rem] border-b border-gray-100 px-2 pb-1 text-gray-500"><span>Name</span><span>Date modified</span></div>
-                    <button
-                      v-for="name in FOLDER_TREE[folderPlace]"
-                      :key="name"
-                      type="button"
-                      class="grid w-full grid-cols-[1fr_10rem] items-center px-2 py-1.5 text-left"
-                      :class="folderChoice === name ? 'bg-[#cce8ff]' : 'hover:bg-[#e5f3ff]'"
-                      :data-testid="`win-folder-${name}`"
-                      @click="folderChoice = name"
-                      @dblclick="folderChoice = name; selectFolder()"
-                    >
-                      <span class="flex items-center gap-2"><span class="win-folder-glyph" aria-hidden="true" />{{ name }}</span>
-                      <span class="text-gray-500">11/28/2026 4:12 PM</span>
-                    </button>
-                    <p v-if="!FOLDER_TREE[folderPlace].length" class="px-2 py-6 text-center text-gray-400">This folder is empty.</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3 border-t border-gray-200 bg-[#f3f3f3] px-4 py-3 text-[12px]">
-                  <span>Folder:</span>
-                  <span class="flex-1 rounded border border-gray-300 bg-white px-2 py-1">{{ folderChoice ?? folderPlace }}</span>
-                  <button type="button" class="win-btn win-btn-accent" data-testid="win-folder-select" @click="selectFolder()">Select Folder</button>
-                  <button type="button" class="win-btn" @click="finishFolder(null)">Cancel</button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -147,11 +101,19 @@
               </template>
               <template v-else-if="settingsPage === 'update'">
                 <h2 class="text-[26px] font-semibold text-gray-900">Windows Update</h2>
-                <div class="mt-5 rounded-md bg-white p-5 text-[13px]"><p class="font-semibold">Updates available</p><p class="mt-1 text-gray-500">Feature update to Windows 10, version 22H2</p><button type="button" class="win-btn win-btn-accent mt-4">Download and install</button></div>
+                <div class="mt-5 rounded-md bg-white p-5 text-[13px]"><p class="font-semibold">You’re up to date</p><p class="mt-1 text-gray-500">Last checked: today, 9:12 AM</p><button type="button" class="win-btn mt-4">Check for updates</button></div>
               </template>
               <template v-else>
                 <h2 class="text-[26px] font-semibold text-gray-900">System <span class="font-normal text-gray-400">›</span> Storage</h2>
-                <div class="mt-5 rounded-md bg-white p-5 text-[13px]"><p class="font-semibold">Local Disk (C:) – 237 GB</p><div class="mt-2 h-2 rounded bg-gray-200"><div class="h-full w-[99%] rounded bg-[#c42b1c]" /></div><p class="mt-1 text-gray-500">234 GB used · 2.8 GB free</p><button type="button" class="win-btn mt-4">Cleanup recommendations</button></div>
+                <div v-for="drive in storageDrives" :key="drive.letter" class="mt-3 rounded-md bg-white p-5 text-[13px] first:mt-5" :data-testid="`win-storage-${drive.letter}`">
+                  <p class="font-semibold">{{ drive.name }} ({{ drive.letter }}:) – {{ drive.total }} GB</p>
+                  <div class="mt-2 h-2 rounded bg-gray-200"><div class="h-full rounded" :class="drive.low ? 'bg-[#c42b1c]' : 'bg-[#005fb8]'" :style="{ width: `${drive.usedPercent}%` }" /></div>
+                  <p class="mt-1 text-gray-500">{{ drive.used }} GB used · {{ drive.free }} GB free</p>
+                </div>
+                <div class="mt-4 flex items-center gap-3">
+                  <button type="button" class="win-btn" :disabled="cleaned" data-testid="win-storage-cleanup" @click="cleanUp()">Clean up temporary files</button>
+                  <span v-if="cleaned" class="text-[12px] text-gray-500">14.2 GB freed on C:</span>
+                </div>
               </template>
             </div>
           </div>
@@ -261,15 +223,9 @@
             <p class="mt-3 text-[13px] text-gray-700">Verified publisher: Microsoft Corporation</p>
             <p class="text-[13px] text-gray-700">File origin: Hard drive on this computer</p>
             <p class="mt-2 text-[13px] text-[#005fb8]">Show more details</p>
-            <template v-if="uac.kind === 'credentials'">
-              <p class="mt-4 text-[13px] text-gray-800">To continue, enter an admin username and password.</p>
-              <input v-model="uacUser" class="mt-2 w-full rounded border border-gray-300 px-2 py-1.5 text-[13px]" placeholder="User name" data-testid="win-uac-user" />
-              <input v-model="uacPassword" type="password" class="mt-2 w-full rounded border border-gray-300 px-2 py-1.5 text-[13px]" placeholder="Password" data-testid="win-uac-password" />
-              <p class="mt-1.5 text-[12px] text-gray-500">Domain: NORTHWIND</p>
-            </template>
           </div>
           <div class="grid grid-cols-2 gap-2 bg-[#f3f3f3] px-6 py-4">
-            <button type="button" class="win-btn win-btn-accent w-full" :disabled="uac.kind === 'credentials' && (!uacUser || !uacPassword)" data-testid="win-uac-yes" @click="answerUac(true)">Yes</button>
+            <button type="button" class="win-btn win-btn-accent w-full" data-testid="win-uac-yes" @click="answerUac(true)">Yes</button>
             <button type="button" class="win-btn w-full" data-testid="win-uac-no" @click="answerUac(false)">No</button>
           </div>
         </div>
@@ -295,7 +251,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  APP_FRAME_NAME, USER_HOME, readPcState, updatePcState, type PcFolder, type PcState, type WindowsPcBridge,
+  APP_FRAME_NAME, USED_GB, readPcState, updatePcState, type PcState, type WindowsPcBridge,
 } from '~/prototype/windows-pc/windowsPcWorld'
 
 definePageMeta({ layout: false })
@@ -321,22 +277,15 @@ const uninstallStage = ref<'ask' | 'removing' | 'done'>('ask')
 const uninstallPercent = ref(0)
 const deleteData = ref(false)
 const edgeUrl = ref('')
-const uac = ref<{ kind: 'consent' | 'credentials'; resolve: (yes: boolean) => void } | null>(null)
-const uacUser = ref('')
-const uacPassword = ref('')
+const uac = ref<{ resolve: (yes: boolean) => void } | null>(null)
 const restartStage = ref<'restarting' | 'welcome' | null>(null)
-const folderDialog = ref<{ resolve: (folder: PcFolder | null) => void } | null>(null)
-const FOLDER_PLACES = ['Projects', 'Documents', 'Desktop', 'Downloads'] as const
-type FolderPlace = typeof FOLDER_PLACES[number]
-const FOLDER_TREE: Record<FolderPlace, string[]> = {
-  Projects: ['garden-shop', 'recipe-app', 'tax-2026'],
-  Documents: ['Invoices', 'Letters', 'Recipes'],
-  Desktop: [],
-  Downloads: ['photos-export'],
-}
-const folderPlace = ref<FolderPlace>('Projects')
-const folderChoice = ref<string | null>(null)
 const SETTINGS_NAV = ['Home', 'System', 'Bluetooth & devices', 'Network & internet', 'Personalization', 'Apps', 'Accounts', 'Time & language', 'Windows Update']
+/** Windows' Storage page: the PC's drives (sizes illustrative; free space from the PC state). */
+const storageDrives = computed(() => (pc.value?.drives ?? []).map((drive) => {
+  const total = drive.letter === 'C' ? 237 : 931
+  const free = Math.round((drive.freeGb - (pc.value?.setup === 'done' && pc.value.drive === drive.letter ? USED_GB : 0)) * 10) / 10
+  return { letter: drive.letter, name: drive.letter === 'C' ? 'Local Disk' : drive.label, total, free, used: Math.round(total - free), usedPercent: Math.round(((total - free) / total) * 100), low: free < 20 }
+}))
 const settingsNavItem = computed(() => ({ apps: 'Apps', update: 'Windows Update', storage: 'System' }[settingsPage.value]))
 
 function fit() {
@@ -370,7 +319,6 @@ function openApp() {
   openWindow('app')
 }
 function closeApp() {
-  if (folderDialog.value) finishFolder(null)
   closeWindow('app')
   appMaximized.value = false
 }
@@ -417,8 +365,8 @@ function runUninstall() {
       clearInterval(timer)
       // Windows' Linux support stays on (other apps may use it). Kept data: setup keeps it at the next install.
       persist({
-        installed: false, installerPresent: true, setup: 'none', downloadedPercent: 0, pendingUpdate: null, notAnswerOnce: false,
-        dataKept: !deleteData.value, folders: deleteData.value ? [] : pc.value?.folders ?? [], freshInstall: deleteData.value,
+        installed: false, installerPresent: true, setup: 'none', pendingUpdate: null, notAnswerOnce: false, continueSetup: false,
+        dataKept: !deleteData.value, drive: deleteData.value ? null : pc.value?.drive ?? null, freshInstall: deleteData.value,
       })
       uninstallStage.value = 'done'
     }
@@ -426,7 +374,7 @@ function runUninstall() {
 }
 
 const installedApps = computed(() => [
-  ...(pc.value?.installed ? [{ name: 'AutoByteus', detail: `${pc.value.version} | AutoByteus | 12/12/2026`, size: '6.4 GB', icon: '<img src="/autobyteus-icon.svg" class="h-7 w-7" alt="" />' }] : []),
+  ...(pc.value?.installed ? [{ name: 'AutoByteus', detail: `${pc.value.version} | AutoByteus | 12/12/2026`, size: `${USED_GB} GB`, icon: '<img src="/autobyteus-icon.svg" class="h-7 w-7" alt="" />' }] : []),
   { name: 'Microsoft Edge', detail: '131.0.2903.86 | Microsoft Corporation | 12/2/2026', size: '612 MB', icon: ICONS.edge },
   { name: 'Spotify', detail: '1.2.52 | Spotify AB | 11/20/2026', size: '388 MB', icon: '<span class="block h-6 w-6 rounded-full bg-[#1db954]"></span>' },
   { name: 'Windows Subsystem for Linux', detail: pc.value?.featureOn ? '2.4.8.0 | Microsoft Corporation | 12/12/2026' : '', size: '7.4 MB', icon: '<span class="flex h-6 w-6 items-center justify-center rounded bg-[#0b5cad] text-[10px] text-white">&gt;_</span>', hidden: !pc.value?.featureOn },
@@ -434,14 +382,11 @@ const installedApps = computed(() => [
 
 // Windows' own surfaces, offered to the app window (same origin).
 function askPermission(): Promise<boolean> {
-  uacUser.value = ''
-  uacPassword.value = ''
-  return new Promise(resolve => { uac.value = { kind: pc.value?.isAdmin === false ? 'credentials' : 'consent', resolve } })
+  return new Promise(resolve => { uac.value = { resolve } })
 }
 function answerUac(yes: boolean) {
   const pending = uac.value
   uac.value = null
-  if (yes) persist({ isAdmin: pc.value?.isAdmin ?? true })
   pending?.resolve(yes)
 }
 
@@ -449,12 +394,13 @@ function restartPc() {
   startOpen.value = false
   powerOpen.value = false
   refresh()
-  const continueSetup = Boolean(pc.value?.openAfterSignIn && pc.value.setup !== 'done')
+  // "Restart now" in the app: it opens by itself after sign-in and continues setup.
+  const continueSetup = Boolean(pc.value?.continueSetup && pc.value.setup !== 'done')
   restartStage.value = 'restarting'
   setTimeout(() => {
     openWindows.value = []
     appMaximized.value = false
-    if (pc.value?.restartPending) persist({ featureOn: true, restartPending: false, continueSetup })
+    if (pc.value?.restartPending) persist({ featureOn: true, restartPending: false })
     restartStage.value = 'welcome'
     setTimeout(() => {
       restartStage.value = null
@@ -463,20 +409,12 @@ function restartPc() {
   }, 2600)
 }
 
-function pickFolder(): Promise<PcFolder | null> {
-  folderPlace.value = 'Projects'
-  folderChoice.value = null
-  return new Promise(resolve => { folderDialog.value = { resolve } })
-}
-function selectFolder() {
-  const name = folderChoice.value ?? folderPlace.value
-  const path = folderChoice.value ? `${USER_HOME}\\${folderPlace.value}\\${folderChoice.value}` : `${USER_HOME}\\${folderPlace.value}`
-  finishFolder({ name, path })
-}
-function finishFolder(folder: PcFolder | null) {
-  const pending = folderDialog.value
-  folderDialog.value = null
-  pending?.resolve(folder)
+/** Windows' storage cleanup: frees space on C: (so a PC without room can check again). */
+const cleaned = ref(false)
+function cleanUp() {
+  const drives = (pc.value?.drives ?? []).map((drive) => (drive.letter === 'C' ? { ...drive, freeGb: Math.round((drive.freeGb + 14.2) * 10) / 10 } : drive))
+  persist({ drives })
+  cleaned.value = true
 }
 
 function leavePc() { navigateTo('/windows') }
@@ -509,9 +447,7 @@ const startTiles = computed(() => [
 const bridge: WindowsPcBridge = {
   askPermission,
   restart: restartPc,
-  pickFolder,
   openExternal,
-  copied: () => {},
 }
 
 onMounted(() => {
@@ -600,13 +536,6 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
-}
-.win-folder-glyph {
-  display: inline-block;
-  height: 12px;
-  width: 15px;
-  border-radius: 2px;
-  background: linear-gradient(#ffd55a, #f8c13a);
 }
 .win-welcome { background: linear-gradient(160deg, #0b3a75, #1c5fae); }
 .win-dots {

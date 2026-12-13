@@ -23,11 +23,6 @@
           class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium leading-5 text-gray-600"
           :data-testid="`extension-update-needs-newer-app-${item.id}`"
         >{{ t('extensions.card.updateNeedsNewerApp', { version: item.catalogVersion ?? '' }) }}</span>
-        <span
-          v-if="installed && item.builtIn"
-          class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium leading-5 text-slate-700"
-          :data-testid="`extension-built-in-${item.id}`"
-        >{{ t('extensions.card.builtIn') }}</span>
       </div>
 
       <div class="col-span-2 row-start-2 min-w-0 sm:col-span-1">
@@ -40,12 +35,12 @@
           class="mt-3 rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:hidden"
           :disabled="busy || !canInstall"
           :data-testid="`extension-update-narrow-${item.id}`"
-          @click="store.update(item.id)"
+          @click="onUpdate"
         >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
             ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
-            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer')
+            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
             : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
         </p>
         <div v-else-if="progress" class="mt-3 max-w-xl" :data-testid="`extension-progress-${item.id}`" role="status" aria-live="polite">
@@ -74,7 +69,7 @@
           <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6.5v4M10 13.5v.01" stroke-linecap="round" /></svg>
           <span lang="en">{{ item.failureMessage }}</span>
         </div>
-        <!-- windows-first-run-792 (design): the one step this computer needs first, with Copy -->
+        <!-- windows-first-run-792 (design): the one step this computer needs first, with Copy (Linux without QEMU) -->
         <div
           v-if="item.state === 'failed' && item.hostCommand"
           class="mt-2 flex max-w-2xl items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-3 pr-1.5"
@@ -99,10 +94,8 @@
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
           <span lang="en">{{ shownMessage }}</span>
         </p>
-        <!-- windows-first-run-792 (design): it comes with the app on this computer -->
-        <p v-if="installed && item.builtIn" class="mt-2 max-w-2xl text-sm leading-6 text-gray-500" :data-testid="`extension-built-in-note-${item.id}`">
-          {{ t('extensions.card.builtInNote') }}
-        </p>
+        <!-- shared-folders-808 (design): a notice core shows for this extension (the Computer Engine's update steps). -->
+        <slot name="notice" />
       </div>
 
       <!-- the one action of this state -->
@@ -115,16 +108,19 @@
           :data-testid="item.state === 'failed' ? `extension-reinstall-${item.id}` : `extension-install-${item.id}`"
           @click="store.install(item.id)"
         >{{ item.state === 'failed' ? t('extensions.card.installAgain') : t('extensions.card.install') }}</button>
-        <template v-else-if="installed && !item.builtIn">
+        <template v-else-if="installed">
           <button
             v-if="item.update === 'available'"
             type="button"
             class="hidden rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:inline-flex"
             :disabled="busy || !canInstall"
             :data-testid="`extension-update-${item.id}`"
-            @click="store.update(item.id)"
+            @click="onUpdate"
           >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
+          <!-- shared-folders-808 (design, flow 5.11): on Windows the app needs the Computer Engine; it cannot be turned off. -->
+          <span v-if="required" class="text-sm text-gray-500" :data-testid="`extension-required-${item.id}`">{{ t('computerEngine.requiredOnWindows') }}</span>
           <button
+            v-else
             type="button"
             role="switch"
             class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
@@ -164,7 +160,7 @@
           @click="store.showLog(item.id)"
         >{{ t('extensions.card.viewLog') }}</button>
         <button
-          v-if="!item.builtIn"
+          v-if="!required"
           type="button"
           class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-60"
           :disabled="busy"
@@ -188,6 +184,7 @@ import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFr
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
@@ -199,7 +196,7 @@ const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const ownVpn = useOwnVpnStore();
 /**
- * own-vpn-736 (design): one network provider is on per node, so turning a second one on is a switch: it opens the switch
+ * autobyteus-736 (UI/UX spec own-vpn-736): one network provider is on per node, so turning a second one on is a switch: it opens the switch
  * dialog (what changes) instead of turning it on.
  */
 function toggle(): void {
@@ -208,6 +205,11 @@ function toggle(): void {
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
 }
+
+/** shared-folders-808 (design): the Computer Engine's Update asks first (flow 5.9); on Windows it is required (flow 5.11). */
+const computers = useManagedComputersStore();
+const onUpdate = () => { if (props.item.id === 'computer-engine') computers.updateAsk = true; else void store.update(props.item.id); };
+const required = computed(() => props.item.id === 'computer-engine' && props.platform.startsWith('win32'));
 
 /** windows-first-run-792 (design): copies the command; the simulated desktop's terminal pastes it from the shared key. */
 const copiedCommand = ref(false);

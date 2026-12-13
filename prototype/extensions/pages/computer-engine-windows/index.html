@@ -17,20 +17,19 @@ li{margin:2px 0}
 </style>
 </head>
 <body>
-<!-- windows-first-run-792 (design, proposed): the Computer Engine's page on Windows, where it is built into the app. -->
+<!-- windows-first-run-792 (design, proposed): the Computer Engine's page on Windows, where AutoByteus itself runs in it. -->
 <div class="stack">
   <section>
     <h3>How it works</h3>
-    <p class="muted">On Windows, AutoByteus itself runs in Windows' own Linux (WSL2) on this PC, with your data and agents'
-      computers. The AutoByteus window connects to it by itself. It starts when you open AutoByteus.</p>
-  </section>
-  <section>
-    <h3>Folders</h3>
-    <p class="muted">AutoByteus and agents' computers use only the Windows folders you add in Settings → This PC.</p>
+    <p class="muted">On Windows, AutoByteus itself runs in WSL (Windows Subsystem for Linux) on this PC, as Your AutoByteus,
+      with your agents and data. This window connects to it. Computers run there too. Windows starts it when the app opens
+      and stops it when nothing uses it. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders,
+      and each computer's own workspace.</p>
   </section>
   <section>
     <h3>What it brought to this PC</h3>
-    <p class="muted">Kept in AutoByteus' own place in Windows' Linux and removed when you uninstall AutoByteus (you choose whether your data goes too).</p>
+    <p class="muted">Kept on the drive chosen at the first start. Uninstalling AutoByteus in Windows Settings → Apps removes
+      it; you choose there whether your data is kept.</p>
     <ul class="muted">
       <li>Ubuntu 26.04 for WSL, Canonical; its packages under their own licences: ubuntu.com/wsl</li>
       <li>Docker Engine 29.10.2 (Moby), Apache License 2.0: github.com/moby/moby</li>
@@ -38,5 +37,10 @@ li{margin:2px 0}
     </ul>
   </section>
 </div>
+<script>
+// The page tells its frame how tall it is (contract §5), as the other extensions' pages do.
+const tellHeight = () => parent.postMessage({ resize: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } }, '*');
+new ResizeObserver(tellHeight).observe(document.documentElement);
+</script>
 </body>
 </html>

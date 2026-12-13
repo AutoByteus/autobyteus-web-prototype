@@ -39,7 +39,14 @@
           {{ t('extensions.page.loading') }}
         </p>
 
-        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="cardItem(item)" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <!-- shared-folders-808 (design, SR-008): the Computer Engine's Shared folders and Computers, above its own page. -->
+          <template #before-page>
+            <ComputerEnginePanels v-if="item.id === 'computer-engine'" :on="item.enabled === true" />
+          </template>
+          <template #notice>
+            <EngineUpdateSteps v-if="item.id === 'computer-engine' && updateStepsSeed && item.state === 'installed'" />
+          </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
@@ -63,17 +70,22 @@
     </template>
 
     <ExtensionDialogs :node-name="nodeName" />
-    <!-- own-vpn-736 (design): switching network providers -->
+    <!-- autobyteus-736 (UI/UX spec own-vpn-736): switching network providers -->
     <ProviderSwitchDialog />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
+import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
+import EngineUpdateSteps from '~/components/settings/sharedFolders/EngineUpdateSteps.vue';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import type { ExtensionItem } from '~/types/extensions';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -105,4 +117,27 @@ onMounted(async () => {
   if (!needsConnecting.value) await store.open();
 });
 onBeforeUnmount(() => store.close());
+
+/** shared-folders-808 (design): the engine's status follows its computers (its machine runs while one runs); here the
+ *  card's line is drawn from the design's computers, in the extension's own words. */
+const computers = useManagedComputersStore();
+const updateStepsSeed = typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.computerEngine') === 'update_steps';
+const cardItem = (item: ExtensionItem): ExtensionItem => {
+  if (item.id !== 'computer-engine' || item.state !== 'installed' || item.enabled !== true) return item;
+  if (computers.phase === 'restarting') return { ...item, message: 'Restarting: computers stop, then the engine starts again (about 20 seconds)', starting: true };
+  return { ...item, message: computers.anyRunning ? 'Running' : 'Stopped: starts when a computer starts' };
+};
+
+/** shared-folders-808 (design): `?extension=<id>` (the Computers tab's "Shared folders") opens that card's settings once it
+ *  is installed and scrolls to its Shared folders. */
+const route = useRoute();
+const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
+let opened = false;
+watch(() => store.items.find((item) => item.id === wanted)?.state, async (state) => {
+  if (!wanted || opened || state !== 'installed') return;
+  opened = true;
+  store.openPages[wanted] = true;
+  await nextTick();
+  document.getElementById('shared-folders')?.parentElement?.closest('section')?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
 </script>

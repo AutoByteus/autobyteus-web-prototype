@@ -124,11 +124,15 @@ export const networkWorldOf = (state) => {
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
       // own-vpn-736 (design)
       ownVpn: state.ownVpn || '',
-      // windows-first-run-792 (design): the computer the app runs on; whether a Linux computer has QEMU now (its desktop).
-      hostOs: state.hostOs || '', computerEngine: state.computerEngine || '',
+      // computers-baseline-refresh-808
+      computerEngine: state.computerEngine || '',
+      // windows-first-run-792 (design): the computer the app runs on; whether that Linux PC has QEMU now (its desktop); the
+      // simulated Mac or Linux computer keeps its Computer Engine across a quit of the app.
+      hostOs: state.hostOs || '',
       qemuPresent: () => { try { return JSON.parse(globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') || '{}').qemu === true } catch { return false } },
-      // The simulated Mac or Linux computer keeps its Computer Engine across a quit of the app (its desktop's state).
-      onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'on' : '' })) } catch { /* no desktop */ } },
+      onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'installed' : '' })) } catch { /* no desktop */ } },
+      // shared-folders-808 (design)
+      computerNodes: state.computerNodes || '',
     })
   }
   return state.world
@@ -530,8 +534,7 @@ export const createdWorkspaceFor = (rootPath) => {
   const root = String(rootPath || '').trim()
   const existing = [workspace, ...createdWorkspaces].find(item => item.workspaceRootPath === root)
   if (existing) return existing
-  // windows-first-run-792 (design): a Windows folder (C:\Users\…\recipe-app) is named by its last part, too.
-  const name = root.split(/[\\/]/).filter(Boolean).at(-1) || root
+  const name = root.split('/').filter(Boolean).at(-1) || root
   const created = { ...workspace, workspaceId: `workspace-created-${createdWorkspaces.length + 1}`, name, displayName: name, workspaceRootPath: root, absolutePath: root }
   createdWorkspaces.push(created)
   return created

@@ -1,18 +1,22 @@
 // windows-first-run-792 (design): the simulated Windows PC that the AutoByteus Windows app runs on.
 //
 // This is NOT product UI. It is the context the product lives in (like the electron_* contexts): which PC this is,
-// whether Windows' Linux support is on, what was installed and downloaded. The PC page (`/windows/pc`) draws Windows
-// around the app window; the app window (an iframe named `autobyteus-windows-app`) loads the normal product entry and
-// reads the same state. Every value here is invented and illustrative (sizes, versions, folders, names).
+// whether WSL is on, its drives, what was installed and downloaded. The PC page (`/windows/pc`) draws Windows around the
+// app window; the app window (an iframe named `autobyteus-windows-app`) loads the normal product entry and reads the same
+// state. Every value here is invented and illustrative (sizes, versions, names), except the setup facts from the founder's
+// own Windows PC (autobyteus-792, 2026-12-13): AutoByteus's Linux downloads about 420 MB and sets up in about 11 seconds;
+// it starts again in about 4 seconds; Windows stops it when nothing uses it.
 
 export type PcProfileId =
-  | 'home_off' | 'home_on' | 'work_pc' | 'flaky_network'
-  | 'no_virtualization' | 'old_windows' | 'low_disk' | 'low_memory'
+  | 'home_off' | 'home_on' | 'small_c' | 'c_only' | 'no_space'
   | 'set_up' | 'not_answering' | 'updated'
 
-export type PcBlocker = 'virtualization' | 'windows_version' | 'disk' | 'memory'
-
-export interface PcFolder { name: string; path: string }
+export interface PcDrive {
+  /** Drive letter without the colon. */
+  letter: string
+  label: string
+  freeGb: number
+}
 
 export interface PcState {
   profile: PcProfileId
@@ -20,18 +24,15 @@ export interface PcState {
   installed: boolean
   /** The installer file is in Downloads (on the desktop in the simulation). */
   installerPresent: boolean
-  /** Windows' built-in Linux support (WSL2 + Virtual Machine Platform) is on and active. */
+  /** WSL (Windows Subsystem for Linux) is on and active. */
   featureOn: boolean
-  /** The feature was turned on and waits for a restart. */
+  /** WSL was turned on and waits for a restart. */
   restartPending: boolean
-  /** The user's Windows account may approve the permission prompt itself (an administrator). */
-  isAdmin: boolean
-  blocker: PcBlocker | null
-  /** Setup of AutoByteus inside: none → downloading (with progress) → done. */
-  setup: 'none' | 'downloading' | 'done'
-  downloadedPercent: number
-  /** The download fails once at about 45 % (flaky network). */
-  downloadFailsOnce: boolean
+  drives: PcDrive[]
+  /** The drive AutoByteus is set up on (chosen before step 2; fixed after it). */
+  drive: string | null
+  /** First start: none → in progress (step 2 started) → done. */
+  setup: 'none' | 'started' | 'done'
   /** The next start does not answer once. */
   notAnswerOnce: boolean
   /** The app was updated; AutoByteus inside updates at the next opening. */
@@ -39,10 +40,6 @@ export interface PcState {
   version: string
   /** The user's AutoByteus data from an earlier installation is still on this PC. */
   dataKept: boolean
-  /** Windows folders AutoByteus may use. */
-  folders: PcFolder[]
-  /** The app should open by itself after the next sign-in (setup continues after a restart). */
-  openAfterSignIn: boolean
   /** Set by the restart: the next opening continues setup without a click. */
   continueSetup: boolean
   /** The app has run its first opening after setup (decides empty vs. populated fixtures). */
@@ -52,49 +49,61 @@ export interface PcState {
 export const PC_KEY = 'autobyteus.prototype.windowsPc'
 export const APP_FRAME_NAME = 'autobyteus-windows-app'
 
-export const USER_HOME = 'C:\\Users\\Mia'
-const SAMPLE_FOLDERS: PcFolder[] = [
-  { name: 'garden-shop', path: `${USER_HOME}\\Projects\\garden-shop` },
-  { name: 'Invoices', path: `${USER_HOME}\\Documents\\Invoices` },
-]
+/** About 8 GB on the drive AutoByteus is set up on (808's line; to be measured with the full setup). */
+export const NEED_GB = 8
+/** Setup never fills C: (the founder: "use Drive:D as much as possible"): C: keeps at least this much free for Windows. */
+export const WINDOWS_RESERVE_GB = 10
+/** Disk AutoByteus uses after setup (illustrative). */
+export const USED_GB = 6.4
+
+export type DriveFit = 'ok' | 'small' | 'windows'
+/** Whether AutoByteus fits on a drive: `small` too little free space; `windows` it would leave C: too little for Windows. */
+export function driveFit(drive: PcDrive): DriveFit {
+  if (drive.freeGb < NEED_GB) return 'small'
+  if (drive.letter === 'C' && drive.freeGb - NEED_GB < WINDOWS_RESERVE_GB) return 'windows'
+  return 'ok'
+}
+/** The drive offered first: any drive other than C: with room (the most free space), else C: when it has room, else none. */
+export function defaultDrive(drives: PcDrive[]): string | null {
+  const others = drives.filter(d => d.letter !== 'C' && driveFit(d) === 'ok').sort((a, b) => b.freeGb - a.freeGb)
+  if (others.length) return others[0].letter
+  return drives.find(d => d.letter === 'C' && driveFit(d) === 'ok') ? 'C' : null
+}
+
+const C = (freeGb: number): PcDrive => ({ letter: 'C', label: 'Windows', freeGb })
+const D = (freeGb: number): PcDrive => ({ letter: 'D', label: 'Data', freeGb })
+/** The drives of the standalone first-start page (`/windows-first-start`): a PC like the founder's, with C: and D:. */
+export const STANDALONE_DRIVES: PcDrive[] = [C(46), D(412)]
 
 export interface PcProfile {
   id: PcProfileId
-  group: 'first' | 'cannot' | 'later'
+  group: 'first' | 'later'
   title: string
   detail: string
 }
 
 export const PC_PROFILES: PcProfile[] = [
-  { id: 'home_off', group: 'first', title: 'Home laptop, Windows 11', detail: 'Windows’ Linux support is off (most PCs): one permission and one restart' },
-  { id: 'home_on', group: 'first', title: 'PC where Windows’ Linux support is already on', detail: 'No permission, no restart' },
-  { id: 'work_pc', group: 'first', title: 'Work PC managed by an organization', detail: 'Mia is not an administrator on it' },
-  { id: 'flaky_network', group: 'first', title: 'PC with a weak internet connection', detail: 'The download stops once' },
-  { id: 'no_virtualization', group: 'cannot', title: 'Virtualization switched off', detail: 'In the PC’s firmware (BIOS/UEFI)' },
-  { id: 'old_windows', group: 'cannot', title: 'Old Windows 10', detail: 'Version 1809' },
-  { id: 'low_disk', group: 'cannot', title: 'Almost full disk', detail: '2.8 GB free on C:' },
-  { id: 'low_memory', group: 'cannot', title: 'Small laptop', detail: '4 GB of memory' },
-  { id: 'set_up', group: 'later', title: 'AutoByteus already set up', detail: 'A later opening' },
+  { id: 'home_off', group: 'first', title: 'Home PC, Windows 11, drives C: and D:', detail: 'WSL is off (most PCs): one permission and one restart. Set up on D:.' },
+  { id: 'home_on', group: 'first', title: 'PC where WSL is already on', detail: 'No permission, no restart' },
+  { id: 'small_c', group: 'first', title: 'PC with a small C: drive', detail: '12 GB free on C:, 230 GB on D:. Only D: can take it.' },
+  { id: 'c_only', group: 'first', title: 'Laptop with only C:', detail: '78 GB free. Set up on C:.' },
+  { id: 'no_space', group: 'first', title: 'Laptop with an almost full C:', detail: '9 GB free and no other drive' },
+  { id: 'set_up', group: 'later', title: 'AutoByteus already set up', detail: 'A later opening (about 4 seconds)' },
   { id: 'not_answering', group: 'later', title: 'AutoByteus set up, but it doesn’t answer', detail: 'A later opening that needs a restart' },
   { id: 'updated', group: 'later', title: 'The app was just updated', detail: 'AutoByteus updates itself at this opening' },
 ]
 
 export function initialPcState(profile: PcProfileId): PcState {
   const base: PcState = {
-    profile, installed: false, installerPresent: true, featureOn: false, restartPending: false, isAdmin: true, blocker: null,
-    setup: 'none', downloadedPercent: 0, downloadFailsOnce: false, notAnswerOnce: false, pendingUpdate: null, version: '1.6.0',
-    dataKept: false, folders: [], openAfterSignIn: false, continueSetup: false, freshInstall: true,
+    profile, installed: false, installerPresent: true, featureOn: false, restartPending: false, drives: [C(46), D(412)], drive: null,
+    setup: 'none', notAnswerOnce: false, pendingUpdate: null, version: '1.6.0', dataKept: false, continueSetup: false, freshInstall: true,
   }
-  const setUp = { ...base, installed: true, installerPresent: false, featureOn: true, setup: 'done' as const, downloadedPercent: 100, folders: [...SAMPLE_FOLDERS], freshInstall: false }
+  const setUp: PcState = { ...base, installed: true, installerPresent: false, featureOn: true, setup: 'done', drive: 'D', freshInstall: false }
   switch (profile) {
     case 'home_on': return { ...base, featureOn: true }
-    case 'work_pc': return { ...base, isAdmin: false }
-    case 'flaky_network': return { ...base, featureOn: true, downloadFailsOnce: true }
-    // The PCs that can't run it start with the app installed (the installer is the same as on any PC).
-    case 'no_virtualization': return { ...base, installed: true, installerPresent: false, blocker: 'virtualization' }
-    case 'old_windows': return { ...base, installed: true, installerPresent: false, blocker: 'windows_version' }
-    case 'low_disk': return { ...base, installed: true, installerPresent: false, featureOn: true, blocker: 'disk' }
-    case 'low_memory': return { ...base, installed: true, installerPresent: false, blocker: 'memory' }
+    case 'small_c': return { ...base, drives: [C(12), D(230)] }
+    case 'c_only': return { ...base, drives: [C(78)] }
+    case 'no_space': return { ...base, drives: [C(9)] }
     case 'set_up': return setUp
     case 'not_answering': return { ...setUp, notAnswerOnce: true }
     case 'updated': return { ...setUp, version: '1.6.0', pendingUpdate: '1.6.1' }
@@ -131,12 +140,8 @@ export interface WindowsPcBridge {
   askPermission(): Promise<boolean>
   /** Restart Windows now (the app window closes; it opens again by itself after sign-in when asked to). */
   restart(): void
-  /** Windows' folder dialog. Resolves the chosen folder or null. */
-  pickFolder(): Promise<PcFolder | null>
   /** Opens a page in the default browser, or a Windows Settings page (`ms-settings:`). */
   openExternal(target: string): void
-  /** Text was copied to the Windows clipboard. */
-  copied(text: string): void
 }
 
 export function pcBridge(): WindowsPcBridge | null {

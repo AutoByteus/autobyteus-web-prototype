@@ -83,36 +83,65 @@
         <p v-if="refusals[slot.key]" class="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ refusals[slot.key] }}</p>
       </section>
 
+      <!-- lead-radar-chat-phone-789 (DC-P01…P05, REQ-013..017): every setting is the same row as the agent rows above
+           (label, value, chevron; the label takes the width it needs), its help under it as on the desktop, and the
+           node's refusal under the setting it refused. Text and number open a sheet with a field; a choice and a
+           multi-choice open the choice sheet; a key shows its state only, with a lock (781 DEC-017). -->
       <section v-if="draft.settings.length" class="mt-3" data-testid="mobile-application-settings">
         <h2 class="flex min-h-[2.75rem] items-center pt-2 text-base font-semibold text-slate-900">Settings</h2>
-        <p v-if="refusals.settings" class="mb-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert" data-testid="mobile-application-settings-error">{{ refusals.settings }}</p>
-        <div v-for="setting in draft.settings" :key="setting.key" class="flex h-14 items-center gap-3 border-b border-slate-100" :data-testid="`mobile-application-setting-${setting.key}`">
-          <label :for="`mobile-app-setting-${setting.key}`" class="w-24 flex-shrink-0 text-[0.9375rem] leading-5 text-slate-500">{{ setting.label }}</label>
-          <template v-if="setting.kind === 'secret'">
-            <span :id="`mobile-app-setting-${setting.key}`" class="min-w-0 flex-1 text-right text-[0.9375rem] leading-5" :class="keyState(setting) === 'Saved' ? 'text-slate-600' : 'font-medium text-amber-700'">{{ keyState(setting) }}</span>
-            <Icon icon="heroicons:lock-closed-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-300" aria-label="Changed on your computer" />
-          </template>
-          <input
-            v-else-if="setting.kind === 'text'"
-            :id="`mobile-app-setting-${setting.key}`"
+        <template v-for="setting in draft.settings" :key="setting.key">
+          <MobileTextSheet
+            v-if="setting.kind === 'text'"
             v-model="setting.value"
-            type="text"
-            class="h-11 min-w-0 flex-1 truncate rounded-lg border-0 bg-transparent px-2 text-right text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-blue-700 focus:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Enter"
+            :label="setting.label"
+            :help="setting.description"
+            :max-length="setting.maxLength"
+            :error="refusals[`setting:${setting.key}`]"
             :disabled="saving"
-          >
-          <input
-            v-else
-            :id="`mobile-app-setting-${setting.key}`"
-            :value="setting.value ?? ''"
-            type="text"
-            inputmode="numeric"
-            class="h-11 min-w-0 flex-1 truncate rounded-lg border-0 bg-transparent px-2 text-right text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-blue-700 focus:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Enter"
+            :test-id="`mobile-application-setting-${setting.key}`"
+          />
+          <MobileTextSheet
+            v-else-if="setting.kind === 'number'"
+            kind="number"
+            :model-value="setting.value === null ? '' : String(setting.value)"
+            :label="setting.label"
+            :help="setting.description"
+            :min="setting.min ?? null"
+            :max="setting.max ?? null"
+            :error="refusals[`setting:${setting.key}`]"
             :disabled="saving"
-            @input="setting.value = ($event.target as HTMLInputElement).value.trim() === '' ? null : Number(($event.target as HTMLInputElement).value.replace(/\D/g, ''))"
-          >
-        </div>
+            :test-id="`mobile-application-setting-${setting.key}`"
+            @update:model-value="setting.value = $event === '' ? null : Number($event)"
+          />
+          <MobileChoiceSheet
+            v-else-if="setting.kind === 'choice'"
+            v-model="setting.value"
+            :label="setting.label"
+            :items="setting.options.map((option) => ({ id: option.value, label: option.label }))"
+            :help="setting.description"
+            :error="refusals[`setting:${setting.key}`]"
+            :disabled="saving"
+            :test-id="`mobile-application-setting-${setting.key}`"
+          />
+          <MobileMultiChoiceSheet
+            v-else-if="setting.kind === 'multiChoice'"
+            v-model="setting.value"
+            :label="setting.label"
+            :options="setting.options"
+            :help="setting.description"
+            :error="refusals[`setting:${setting.key}`]"
+            :disabled="saving"
+            :test-id="`mobile-application-setting-${setting.key}`"
+          />
+          <section v-else class="border-b border-slate-100 bg-white" :data-testid="`mobile-application-setting-${setting.key}`">
+            <div class="flex min-h-[3.5rem] items-center gap-3 py-2">
+              <span class="min-w-0 flex-1 text-[0.9375rem] leading-5 text-slate-700">{{ setting.label }}</span>
+              <span class="min-w-0 max-w-[55%] flex-shrink-0 truncate text-right text-base" :class="keyState(setting) === 'Saved' ? 'text-slate-600' : 'font-medium text-amber-700'" :data-testid="`mobile-application-key-state-${setting.key}`">{{ keyState(setting) }}</span>
+              <Icon icon="heroicons:lock-closed-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-300" role="img" aria-label="Changed on your computer" />
+            </div>
+            <p v-if="setting.description" class="-mt-1 pb-3 pr-8 text-[0.8125rem] leading-5 text-slate-500">{{ setting.description }}</p>
+          </section>
+        </template>
       </section>
 
       <p v-if="draft.settings.some((setting) => setting.kind === 'secret')" class="mt-4 flex items-start gap-2 text-sm leading-5 text-slate-500" data-testid="mobile-application-configure-computer-note">
@@ -122,17 +151,24 @@
 
     </div>
 
-    <div class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
-      <!-- The desktop's note, shown by Save only when there is a change and the application runs. -->
-      <p v-if="dirty && running" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">Changes apply to {{ appName }}’s new work. Agents working now keep their current settings.</p>
-      <button
-        type="button"
-        class="h-14 w-full rounded-2xl bg-blue-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-        :disabled="!dirty || saving"
-        data-testid="mobile-application-configure-save"
-        @click="save"
-      >{{ saving ? 'Saving…' : 'Save' }}</button>
-    </div>
+    <!-- lead-radar-chat-phone-789 (DC-P05, REQ-016): Save shows only when something changed, so it never looks broken;
+         while nothing changed the screen ends with its rows. Saving: "Saving…" and the rows wait. A refusal keeps Save. -->
+    <Transition enter-from-class="translate-y-full" enter-active-class="transition-transform duration-200 ease-out" leave-to-class="translate-y-full" leave-active-class="transition-transform duration-150 ease-in">
+      <div v-if="dirty || saving" class="flex-shrink-0 border-t border-slate-200 bg-white px-4 pb-3 pt-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))" data-testid="mobile-application-configure-save-bar">
+        <!-- The desktop's note, shown by Save only when there is a change and the application runs. -->
+        <p v-if="running" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">Changes apply to {{ appName }}’s new work. Agents working now keep their current settings.</p>
+        <button
+          type="button"
+          class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 text-base font-bold text-white active:bg-blue-700 disabled:cursor-wait"
+          :disabled="saving"
+          data-testid="mobile-application-configure-save"
+          @click="save"
+        >
+          <Icon v-if="saving" icon="svg-spinners:180-ring" class="h-5 w-5" aria-hidden="true" />
+          {{ saving ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </Transition>
   </section>
 </template>
 
@@ -141,6 +177,8 @@ import { Icon } from '@iconify/vue';
 import { computed, reactive, ref } from 'vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
+import MobileTextSheet from '~/components/mobile/newRun/MobileTextSheet.vue';
+import MobileMultiChoiceSheet from '~/components/mobile/newRun/MobileMultiChoiceSheet.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { workspacePathRefusalText } from '~/utils/workspace/workspacePathRefusal';
 import {

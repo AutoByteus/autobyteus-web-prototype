@@ -55,11 +55,15 @@ export function installHostScenario(options = {}) {
       entry('remote-8003', '8003', 'http://localhost:8003', 'srv_Q3xKa8Zt'),
     ] : []),
   ]
-  let registry = nodesScenario ? { version: 3, nodes: nodesRegistry } : {
+  // shared-folders-808 (design, DEC-031): Books, a computer made With AutoByteus, is controlled by this app from its creation.
+  const computerNodes = localStorage.getItem('autobyteus.prototype.computerNodes') === 'books'
+    ? [entry('computer-books', 'Books', 'http://localhost:8011', 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn', { createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' })] : []
+  let registry = nodesScenario ? { version: 3, nodes: [...nodesRegistry, ...computerNodes] } : {
     version: 3,
     nodes: [
       { id: 'embedded-local', name: 'Embedded Node', baseUrl, nodeType: 'embedded', createdAt: '2026-08-22T04:00:00.000Z', updatedAt: '2026-08-22T04:00:00.000Z' },
       { id: 'remote-prototype', name: 'Prototype Remote Node', baseUrl, nodeType: 'remote', createdAt: '2026-08-22T04:00:00.000Z', updatedAt: '2026-08-22T04:00:00.000Z' },
+      ...computerNodes,
     ],
   }
   let extensions = [{
@@ -237,7 +241,11 @@ export function installHostScenario(options = {}) {
     restartServer: async () => { setServer({ status: 'restarting', message: '' }); setTimeout(() => setServer({ status: 'running', message: '' }), 350); return structuredClone(server) },
     onServerStatus: callback => cleanup(listeners.server, callback),
     checkServerHealth: async () => server.status === 'running' ? { status: 'ok', data: { status: 'healthy' } } : server.status === 'error' ? { status: 'error', message: server.message } : { status: 'starting', message: 'Synthetic server is starting.' },
-    openNodeWindow: async () => ({ windowId: 22, created: true }), focusNodeWindow: async () => ({ focused: true }), listNodeWindows: async () => [],
+    // shared-folders-808 (design, DEC-031): Books' window, a computer With AutoByteus, opens as a tab of its own.
+    openNodeWindow: async (entryId) => {
+      if (entryId === 'computer-books') window.open('/agents?computerWindow=cmp_9d2b6f0e13', '_blank')
+      return { windowId: 22, created: true }
+    }, focusNodeWindow: async () => ({ focused: true }), listNodeWindows: async () => [],
     // extensions-ui-516 (design): `localStorage['autobyteus.prototype.windowEntry']` binds a node window to another entry (e.g. remote-linux-box).
     getWindowContext: async () => ({ windowId: embedded ? 1 : 2, entryId: embedded ? 'embedded-local' : (typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.windowEntry')) || (officeAddress ? 'remote-office' : nodesScenario ? 'remote-docker' : 'remote-prototype') }),
     // extensions-nodes-baseline-refresh-736 (autobyteus-685 E3-1): the desktop answers `{ snapshot, revocation }`; removing a node this

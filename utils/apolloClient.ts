@@ -47,8 +47,12 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   localDiscovery: 'autobyteus.prototype.localDiscovery', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
   // own-vpn-736 (design): the VPN this computer is on, and Your VPN on this node.
   ownVpn: 'autobyteus.prototype.ownVpn',
-  // windows-first-run-792 (design): the computer the app runs on (Mac, Linux, Windows) and its Computer Engine.
-  hostOs: 'autobyteus.prototype.hostOs', computerEngine: 'autobyteus.prototype.computerEngine',
+  // computers-baseline-refresh-808: the Computer Engine on this computer's node.
+  computerEngine: 'autobyteus.prototype.computerEngine',
+  // windows-first-run-792 (design): the computer the app runs on (Mac, Linux) for the comparison of the systems.
+  hostOs: 'autobyteus.prototype.hostOs',
+  // shared-folders-808 (design): a computer made With AutoByteus ("Books"), paired and controlled (DEC-031).
+  computerNodes: 'autobyteus.prototype.computerNodes',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the

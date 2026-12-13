@@ -25,11 +25,9 @@ const extensionsMessages = {
   'extensions.state.notReady': 'Not ready',
   'extensions.state.on': 'On',
   'extensions.card.updateAvailable': '{{version}} available',
-  'extensions.card.notAvailableContainer': 'This node runs in Docker and can’t see this computer’s VPN. Your VPN works for AutoByteus running directly on a computer.',
+  'extensions.card.notAvailableContainer': 'This node runs in Docker; {{name}} works for AutoByteus running directly on a computer.',
   'extensions.card.notAvailable': 'There is no build for this computer, {{platform}}. Offered for {{platforms}}.',
   // windows-first-run-792 (design)
-  'extensions.card.builtIn': 'Built in',
-  'extensions.card.builtInNote': 'Comes with AutoByteus on Windows. It can’t be turned off or removed here; uninstalling AutoByteus removes it.',
   'extensions.card.copy': 'Copy',
   'extensions.card.copied': 'Copied',
   'extensions.card.install': 'Install',
