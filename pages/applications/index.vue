@@ -97,7 +97,9 @@
               :together="[entry.state.application.name]"
               :listing-pending="entry.state.application.id in refusedPending ? refusedPending[entry.state.application.id] : entry.state.listingPending"
               :failure="entry.state.application.id in refusedFailure ? refusedFailure[entry.state.application.id] : entry.state.failure"
+:autobyteus-versions="entry.state.autobyteusVersions"
               @update="updateRefused(entry.state)"
+              @reinstall="updateRefused(entry.state, 'reinstall')"
             />
             </template>
           </div>
@@ -190,10 +192,10 @@ const installedEntries = computed(() => [
 /** Update on a refused card: Updating… for a moment, then the node's (scripted) failure, so both states can be seen. */
 const refusedPending = ref<Record<string, string | null>>({})
 const refusedFailure = ref<Record<string, string | null>>({})
-const updateRefused = (state: RefusedCardState) => {
+const updateRefused = (state: RefusedCardState, action: 'update' | 'reinstall' = 'update') => {
   const id = state.application.id
   refusedFailure.value = { ...refusedFailure.value, [id]: null }
-  refusedPending.value = { ...refusedPending.value, [id]: 'update' }
+  refusedPending.value = { ...refusedPending.value, [id]: action }
   window.setTimeout(() => {
     refusedPending.value = { ...refusedPending.value, [id]: null }
     refusedFailure.value = { ...refusedFailure.value, [id]: `The download of ${state.application.name} ${state.listingItem?.version ?? ''} was interrupted. Try again.` }

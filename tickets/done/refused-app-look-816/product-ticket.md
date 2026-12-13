@@ -23,8 +23,8 @@
 
 ## Delivery
 
-- `ui-ux-spec.md` (exact class changes, states, contrast check), `visual-references/VIS-001..015`, `evidence/` (interim look)
-- Checked in the browser: 1440×900, 1024 wide, 390×844; keyboard focus, hover and a click on Update
+- `ui-ux-spec.md` (exact class changes, states, contrast check), `visual-references/VIS-001..018`, `evidence/` (interim look)
+- Checked in the browser: 1440×900, 1024 wide, 390×844; keyboard focus, hover and a click on Update; texts as the Words table at autobyteus-816 `d0c2d7e29b` (SR-007b)
 
 ## Integration record
 
