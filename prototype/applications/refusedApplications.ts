@@ -34,8 +34,6 @@ export interface RefusedCardState {
   listState: 'verified' | 'unavailable' | 'loading'
   listingPending: string | null
   failure: string | null
-  /** SR-007: the desktop window's own AutoByteus versions (embedded node), for "Needs a newer AutoByteus". */
-  autobyteusVersions: { current: string; available: string | null } | null
 }
 
 export const REFUSED_APPS_KEY = 'autobyteus.prototype.refusedApps'
@@ -50,43 +48,32 @@ const app = (id: string, name: string, version: string | null, extra: Partial<Un
 })
 
 const card = (application: UnavailableApplication, extra: Partial<RefusedCardState> = {}): RefusedCardState => ({
-  application, owner: true, listingItem: null, listState: 'verified', listingPending: null, failure: null, autobyteusVersions: null, ...extra,
+  application, owner: true, listingItem: null, listState: 'verified', listingPending: null, failure: null, ...extra,
 })
 
 const listed = (id: string, version: string | null, updateAvailable: boolean): RefusedListingItem => ({ listingId: `listing-${id}`, version, updateAvailable, busy: false })
 
-/** The desktop grid's refused cards, one per state. Sorted by name with the working cards. */
+/** The desktop grid's refused cards, one per SR-008 row. Sorted by name with the working cards. */
 export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
-  // (a) Made for older AutoByteus, with Update {version}
+  // (a) Needs an update + Update {version}: listing, made for an older AutoByteus, a newer version listed
   card(app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0' }), { listingItem: listed('proofline', '0.3.0', true) }),
-  // (b) Made for older AutoByteus, No new version yet
+  // (b) Needs an update, line only: listing, nothing newer listed
   card(app('draft-ledger', 'Draft Ledger', '1.4.0'), { listingItem: listed('draft-ledger', '1.4.0', false) }),
-  // (c) Installed from a folder: Rebuild for this AutoByteus
+  // (c) Needs reinstall + Reinstall: folder install made for an older AutoByteus (runs the folder reload)
   card(app('field-notes', 'Field Notes', '0.9.1', { sourceKind: 'LOCAL_PATH', listingId: null })),
-  // (d) Made for newer AutoByteus, in the embedded node's own window: Update AutoByteus to {available}
-  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), {
-    listingItem: listed('pulse-board', '2.1.0', false), autobyteusVersions: { current: '1.4.2', available: '1.5.0' },
-  }),
-  // (e) Broken: a listing app at the listed version -> Reinstall; Details open
-  card(app('inbox-sorter', 'Inbox Sorter', '1.2.0', {
-    refusal: 'INVALID',
-    detail: 'application.json: "entry" must name a file inside the package (got "../ui/index.html").',
-  }), { listingItem: listed('inbox-sorter', '1.2.0', false) }),
-  // (e) broken, installed from a file -> Reinstall its file
-  card(app('weekly-digest', 'Weekly Digest', '0.4.0', {
-    refusal: 'INVALID', sourceKind: 'FILE', listingId: null, fileName: 'weekly-digest-0.4.0.zip',
-    detail: 'ui/index.html is missing from the package.',
-  })),
-  // (e) broken, a folder -> Fix its folder
-  card(app('lab-console', 'Lab Console', '0.1.0', {
-    refusal: 'INVALID', sourceKind: 'LOCAL_PATH', listingId: null,
-    detail: 'application.json could not be read: Unexpected token } in JSON at line 14.',
-  })),
-  // (e) Reinstalling…
-  card(app('receipt-scanner', 'Receipt Scanner', '2.0.0', {
-    refusal: 'INVALID', detail: 'backend/main.js is missing from the package.',
-  }), { listingItem: listed('receipt-scanner', '2.0.0', false), listingPending: 'reinstall' }),
-  // (f) A window without the owner's rights
+  // (d) Needs newer AutoByteus, line only
+  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), { listingItem: listed('pulse-board', '2.1.0', false) }),
+  // (e1) Needs reinstall + Reinstall: listing, broken, the same version listed (listing reinstall)
+  card(app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }), { listingItem: listed('inbox-sorter', '1.2.0', false) }),
+  // (e2) Needs reinstall + Reinstall: file install, broken (opens the Install-from-file dialog)
+  card(app('weekly-digest', 'Weekly Digest', '0.4.0', { refusal: 'INVALID', sourceKind: 'FILE', listingId: null, fileName: 'weekly-digest-0.4.0.zip' })),
+  // (e3) Needs reinstall + Reinstall: folder install, broken (folder reload)
+  card(app('lab-console', 'Lab Console', '0.1.0', { refusal: 'INVALID', sourceKind: 'LOCAL_PATH', listingId: null })),
+  // (e4) Reinstalling…
+  card(app('receipt-scanner', 'Receipt Scanner', '2.0.0', { refusal: 'INVALID' }), { listingItem: listed('receipt-scanner', '2.0.0', false), listingPending: 'reinstall' }),
+  // (e5) Needs reinstall, line only: listing, broken, no longer listed
+  card(app('snippet-vault', 'Snippet Vault', '0.3.1', { refusal: 'INVALID' }), { listingItem: null }),
+  // (f) A window without the owner's rights: the line only
   card(app('quote-builder', 'Quote Builder', '0.5.0', { availableVersion: '0.6.0' }), { owner: false }),
   // (g) Updating…
   card(app('meeting-brief', 'Meeting Brief', '1.0.3', { availableVersion: '1.1.0' }), { listingItem: listed('meeting-brief', '1.1.0', true), listingPending: 'update' }),
@@ -97,9 +84,8 @@ export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
   }),
 ])
 
-/** The phone's refused rows: one per phone line pair. */
+/** The phone's refused rows: one per line. */
 export const REFUSED_PHONE_APPS: readonly UnavailableApplication[] = Object.freeze([
-  app('draft-ledger', 'Draft Ledger', '1.4.0'),
   app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }),
   app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0' }),
   app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }),

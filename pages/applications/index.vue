@@ -97,9 +97,8 @@
               :together="[entry.state.application.name]"
               :listing-pending="entry.state.application.id in refusedPending ? refusedPending[entry.state.application.id] : entry.state.listingPending"
               :failure="entry.state.application.id in refusedFailure ? refusedFailure[entry.state.application.id] : entry.state.failure"
-:autobyteus-versions="entry.state.autobyteusVersions"
-              @update="updateRefused(entry.state)"
-              @reinstall="updateRefused(entry.state, 'reinstall')"
+@update="updateRefused(entry.state)"
+              @reinstall="reinstallRefused(entry.state)"
             />
             </template>
           </div>
@@ -189,6 +188,12 @@ const installedEntries = computed(() => [
   ...installed.value.map((application) => ({ kind: 'runnable' as const, key: application.id, name: application.name, application })),
   ...(refusedAppsSeeded() ? REFUSED_CARDS : []).map((state) => ({ kind: 'refused' as const, key: `refused:${state.application.id}`, name: state.application.name, state })),
 ].sort((a, b) => a.name.localeCompare(b.name)))
+/** SR-008a: Reinstall runs the source's own action: a file install opens the Install-from-file dialog; a folder or a
+ *  listing app shows Reinstalling… (the folder reload / the listing reinstall), then the scripted outcome. */
+const reinstallRefused = (state: RefusedCardState) => {
+  if (state.application.sourceKind === 'FILE') { installDialogOpen.value = true; return }
+  updateRefused(state, 'reinstall')
+}
 /** Update on a refused card: Updating… for a moment, then the node's (scripted) failure, so both states can be seen. */
 const refusedPending = ref<Record<string, string | null>>({})
 const refusedFailure = ref<Record<string, string | null>>({})
@@ -198,7 +203,7 @@ const updateRefused = (state: RefusedCardState, action: 'update' | 'reinstall' =
   refusedPending.value = { ...refusedPending.value, [id]: action }
   window.setTimeout(() => {
     refusedPending.value = { ...refusedPending.value, [id]: null }
-    refusedFailure.value = { ...refusedFailure.value, [id]: `The download of ${state.application.name} ${state.listingItem?.version ?? ''} was interrupted. Try again.` }
+    refusedFailure.value = { ...refusedFailure.value, [id]: action === 'reinstall' && state.application.sourceKind === 'LOCAL_PATH' ? `${state.application.name}: application.json could not be read (line 14).` : `The download of ${state.application.name} ${state.listingItem?.version ?? ''} was interrupted. Try again.` }
   }, 2500)
 }
 const available = computed(() => listing.items.filter((item) => item.installedPackageId === null && item.version !== null))

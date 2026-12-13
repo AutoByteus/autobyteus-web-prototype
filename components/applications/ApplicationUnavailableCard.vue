@@ -23,12 +23,8 @@
           </p>
           <p class="mt-2 flex items-start gap-1.5 text-sm leading-5 text-amber-800" data-testid="application-unavailable-reason">
             <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
-            <span>
-              <!-- SR-007b: the label only; the reason is in Details (owner) -->
-              <span v-if="application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS'" class="font-semibold">{{ $t('applicationsPage.unavailable.needsUpdate') }}</span>
-              <span v-else-if="application.refusal === 'NEEDS_NEWER_AUTOBYTEUS'" class="font-semibold">{{ $t('applicationsPage.unavailable.needsNewer') }}</span>
-              <span v-else class="font-semibold">{{ $t('applicationsPage.unavailable.invalid') }}</span>
-            </span>
+            <!-- SR-008: one line, what the app needs; it always matches the button -->
+            <span class="font-semibold">{{ $t(`applicationsPage.unavailable.${need}`) }}</span>
           </p>
         </div>
 
@@ -56,12 +52,6 @@
         <span lang="en">{{ failure }}</span>
       </div>
 
-      <!-- The node's message, for the owner only (it may name this computer's folders) -->
-      <!-- SR-007e: Details only on a Broken card (owner), closed by default -->
-      <details v-if="owner && application.detail && application.refusal === 'INVALID'" class="mt-3 text-sm text-slate-600" data-testid="application-unavailable-details">
-        <summary class="cursor-pointer select-none text-xs font-medium text-slate-600 hover:text-slate-900">{{ $t('applicationsPage.unavailable.details') }}</summary>
-        <p lang="en" class="mt-1.5 whitespace-pre-wrap break-words rounded-md bg-white px-2.5 py-2 font-mono text-xs leading-5 text-slate-700" data-testid="application-unavailable-detail">{{ application.detail }}</p>
-      </details>
     </div>
 
     <div class="mt-5 flex min-h-[3.1875rem] flex-wrap items-center gap-2 border-t border-slate-200 pt-4 text-sm">
@@ -80,21 +70,16 @@
         {{ $t('applicationsPage.card.update') }}
         <span class="ml-1 tabular-nums">{{ listingItem?.version }}</span>
       </button>
-      <!-- SR-007 (DEC-011): Reinstall for a broken listing app at the listed version, styled like Update -->
+      <!-- SR-008a: Reinstall runs the source's own action (listing reinstall, the file dialog, the folder reload) -->
       <button
         v-else-if="remedy === 'reinstall'"
         type="button"
         data-testid="application-unavailable-reinstall"
         class="inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-        @click="$emit('reinstall', listingItem!.listingId)"
+        @click="$emit('reinstall', application)"
       >
         {{ $t('applicationsPage.unavailable.reinstall') }}
       </button>
-      <!-- SR-007: the embedded node's own window knows both AutoByteus versions -->
-      <p v-else-if="remedy === 'updateAutoByteus' && autobyteusVersions?.available" class="text-sm leading-5 text-slate-600" data-testid="application-unavailable-remedy">
-        {{ $t('applicationsPage.unavailable.updateAutoByteusTo', { available: autobyteusVersions.available }) }}
-      </p>
-      <p v-else-if="remedy" class="text-sm leading-5 text-slate-600" data-testid="application-unavailable-remedy">{{ $t(`applicationsPage.unavailable.${remedy}`) }}</p>
     </div>
   </div>
 </template>
@@ -123,15 +108,13 @@ const props = withDefaults(defineProps<{
   listingPending?: string | null
   packagePending?: PackageAction | null
   failure?: string | null
-  /** SR-007: this desktop window's own AutoByteus versions (appUpdateStore), when it is the app's embedded node. */
-  autobyteusVersions?: { current: string; available: string | null } | null
 }>(), {
-  owner: false, listingItem: null, listState: 'loading', together: () => [], listingPending: null, packagePending: null, failure: null, autobyteusVersions: null,
+  owner: false, listingItem: null, listState: 'loading', together: () => [], listingPending: null, packagePending: null, failure: null,
 })
 
 defineEmits<{
   (e: 'update', listingId: string): void
-  (e: 'reinstall', listingId: string): void
+  (e: 'reinstall', application: UnavailableApplication): void
   (e: 'remove', application: UnavailableApplication): void
 }>()
 
@@ -147,28 +130,21 @@ const sourceLabel = computed(() => {
   return props.application.installedVersion ?? ''
 })
 
-/**
- * The Words table's desktop remedy: 'update' is the button; any other value names its text. Null while AutoByteus's
- * list is still being read (it decides between the button and the words), and for an INVALID install (Details says why).
- */
-const remedy = computed((): 'update' | 'reinstall' | 'fileAgain' | 'fixFolder' | 'noLongerListed' | 'ownerCanUpdate' | 'updateAutoByteus' | 'newerFile' | 'newerFolder' | 'notOutYet' | 'cannotCheck' | null => {
+/** SR-008 (DEC-013, DEC-014): what the app needs, and the one button that does it (null: the line only). */
+const need = computed((): 'needsUpdate' | 'needsReinstall' | 'needsNewer' => {
   const application = props.application
-  if (!props.owner) return 'ownerCanUpdate'
-  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return 'updateAutoByteus'
-  if (application.refusal === 'INVALID') {
-    // SR-007: by source. Listing: Reinstall at the listed version, Update when a newer one is listed.
-    if (application.sourceKind === 'FILE') return 'fileAgain'
-    if (application.sourceKind === 'LOCAL_PATH') return 'fixFolder'
-    if (props.listState === 'unavailable') return 'cannotCheck'
-    if (props.listState !== 'verified') return null
-    if (props.listingItem?.updateAvailable) return 'update'
-    return props.listingItem?.version === application.installedVersion ? 'reinstall' : 'noLongerListed'
-  }
-  if (application.sourceKind === 'FILE') return 'newerFile'
-  if (application.sourceKind === 'LOCAL_PATH') return 'newerFolder'
-  if (props.listState === 'unavailable') return 'cannotCheck'
+  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return 'needsNewer'
+  if (application.sourceKind === 'FILE' || application.sourceKind === 'LOCAL_PATH') return 'needsReinstall'
+  if (application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS') return 'needsUpdate'
+  return props.listState === 'verified' && props.listingItem?.updateAvailable ? 'needsUpdate' : 'needsReinstall'
+})
+const remedy = computed((): 'update' | 'reinstall' | null => {
+  const application = props.application
+  if (!props.owner || need.value === 'needsNewer') return null
+  if (application.sourceKind === 'FILE' || application.sourceKind === 'LOCAL_PATH') return 'reinstall'
   if (props.listState !== 'verified') return null
-  return props.listingItem?.updateAvailable ? 'update' : 'notOutYet'
+  if (props.listingItem?.updateAvailable) return 'update'
+  return application.refusal === 'INVALID' && props.listingItem?.version === application.installedVersion ? 'reinstall' : null
 })
 
 const busyLabel = computed(() => {

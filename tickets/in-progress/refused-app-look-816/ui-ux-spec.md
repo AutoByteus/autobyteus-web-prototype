@@ -6,14 +6,17 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: **Awaiting review, round SR-007e/f** (texts and the Details rule only; the styling is unchanged and approved).
+- Status: **Awaiting review, round SR-008/SR-008a** (texts and rules only; the styling is unchanged and approved).
 - Styling approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's
   request, 2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling".
 - Round SR-007e (autobyteus-816 design-spec Words table, commit `3c9ab83a39`, DEC-012): the founder found the logic
   strange ("Update needed, but no update yet. What is that?"). Now the label says what is wrong, the footer says what to
-  do, and Details is shown only on Broken cards. The references below show SR-007e.
+  do, and Details is shown only on Broken cards. Superseded by SR-008 below.
 - Direction: the founder, 2026-12-13 (DEC-008): "why not make the card like grey, but make the update version itself
   light".
+- Round SR-008/SR-008a (design-spec `a3b228060c`, DEC-013, DEC-014; the founder: "Just keep it short. Keep it simple"):
+  one amber line and at most one button, and the line always matches the button. This replaces SR-007e's labels,
+  footer texts and Details.
 - No behavior, data or layout structure change beyond the Words table.
 
 ## Repository And Baseline Provenance
@@ -62,8 +65,8 @@ Alternatives considered:
 | 2 | `ApplicationIconTile` (size `card`) | `class="grayscale opacity-60"` | **`class="!bg-slate-200 !text-slate-500"`** (no opacity, no grayscale) |
 | 3 | Name `h3` | `text-slate-500` | **`text-slate-600`** |
 | 4 | Version `p` | `text-slate-500` | **`text-slate-600`** |
-| 5 | Details `summary` | `text-slate-500 hover:text-slate-700` | **`text-slate-600 hover:text-slate-900`** |
-| 6 | Details message `p` (mono) | `bg-slate-50` | **`bg-white`** (keep `text-slate-700`) |
+| 5 | Details `summary` | `text-slate-500 hover:text-slate-700` | removed with Details (SR-008) |
+| 6 | Details message `p` (mono) | `bg-slate-50` | removed with Details (SR-008) |
 | 7 | Footer row `div` | `border-t border-slate-100` | **`border-t border-slate-200`** |
 | 8 | Busy spinner `span` | `border-slate-200 border-t-blue-600` | **`border-slate-300 border-t-blue-600`** |
 
@@ -95,70 +98,66 @@ Unchanged:
 - remedy `text-slate-500`;
 - row background white (not tappable).
 
-## States (desktop; texts from the autobyteus-816 Words table, SR-007e; each sits in the same grid as working cards)
+## States (desktop; texts and rules from the autobyteus-816 Words table, SR-008/SR-008a)
 
-Rules (SR-007e):
+Rules:
 
-- The label (amber, semibold) says what is wrong. The footer says what to do: a button when AutoByteus can do it, else a
-  short instruction or the plain fact. No end periods.
-- **Subtitle under the name (SR-007f, `e06d29fdec`):** the working card's rule (`ApplicationCard.sourceLabel`). A listing
-  app shows its version bare ("0.2.2"). A folder install shows "From a folder" and a file install "From a file" (title:
-  the file name). A window without the owner's rights shows no subtitle. Class unchanged:
-  `mt-0.5 truncate text-xs tabular-nums text-slate-600`.
-- The update button reads "Update {version}": the working card's words (`card.update` + a `tabular-nums` version span,
-  `aria-label` "Update to {version}"), in this card's blue primary style.
-- **Details only on Broken cards**, owner only, **closed by default**. Made for older / newer AutoByteus cards and
-  non-owner cards have none.
+- **One amber line** (semibold, `text-amber-800`, amber-500 warning icon) says what the app needs: "Needs an update",
+  "Needs reinstall" or "Needs newer AutoByteus".
+- **At most one button** in the footer, and it always matches the line: "Needs an update" goes with **Update
+  {version}**, "Needs reinstall" with **Reinstall**. Both are the blue primary button described below. With no button,
+  the footer row stays as an empty strip under its divider (`min-h-[3.1875rem]`). That keeps every card's divider on
+  the same line as its neighbours'. No text goes there.
+- No second line, no footer text, no Details.
+- **Subtitle** (SR-007f): a listing app shows its version bare; "From a folder"; "From a file"; nothing in a non-owner
+  window. Class `mt-0.5 truncate text-xs tabular-nums text-slate-600`.
+- **Busy:** "Updating…" / "Reinstalling…" (spinner line, `text-slate-600`). A folder reload and a file replace also show
+  "Reinstalling…".
+- **Failure:** the red box with the node's message, then the button again.
+- **Non-owner window:** the line only. No button, no ⋯, no subtitle.
 
-| State | Label | Footer | VIS |
-| --- | --- | --- | --- |
-| (a) Update available | Made for older AutoByteus | blue button **Update {version}** | VIS-003 |
-| (b) No newer version listed | Made for older AutoByteus | No new version yet (listing unreachable: Can't check for new versions) | VIS-004 |
-| (c) Folder install (file: Install a newer file) | Made for older AutoByteus | Rebuild for this AutoByteus | VIS-005 |
-| (d) Needs newer AutoByteus (own embedded node with an offered update) | Made for newer AutoByteus | Update AutoByteus to {available} (otherwise: Update AutoByteus) | VIS-006 |
-| (e1) Broken, listing app at the listed version | Broken | blue button **Reinstall** (a newer listed version: **Update {version}**; otherwise Can't check for new versions / No longer listed) | VIS-007, VIS-019 (Details opened) |
-| (e2) Broken, file install | Broken | Reinstall its file | VIS-008 |
-| (e3) Broken, folder install | Broken | Fix its folder | VIS-009 |
-| (e4) Reinstalling… | Broken | spinner + Reinstalling… | VIS-010 |
-| (f) Window without the owner's rights | (label as above) | Owner can fix this (no ⋯, no Details, no button) | VIS-011 |
-| (g) Updating… | Made for older AutoByteus | spinner + Updating… | VIS-012, VIS-016 |
-| (h) Update or reinstall failed | (label as above) | red box with the node's message, then the button again | VIS-013 |
+| State | Line | Button | What the button does (existing actions) | VIS |
+| --- | --- | --- | --- | --- |
+| (a) List app, made for older, newer version listed | Needs an update | **Update {version}** | listing update | VIS-003 |
+| (b) List app, made for older, nothing newer listed or list unreachable | Needs an update | — | — | VIS-004 |
+| (c) Folder install, made for older | Needs reinstall | **Reinstall** | folder reload → "Reinstalling…" | VIS-005, VIS-018 |
+| (d) Made for newer AutoByteus, or any refused built-in app | Needs newer AutoByteus | — | — | VIS-006 |
+| (e1) List app, broken, same version listed | Needs reinstall | **Reinstall** | listing reinstall | VIS-007 |
+| (e2) File install, broken (or made for older) | Needs reinstall | **Reinstall** | opens the Install-from-file dialog | VIS-008, VIS-019 |
+| (e3) Folder install, broken | Needs reinstall | **Reinstall** | folder reload | VIS-009 |
+| (e4) Reinstalling… | Needs reinstall | spinner line | — | VIS-010 |
+| (e5) List app, broken, not listed (or list unreachable) | Needs reinstall | — | — | VIS-011 |
+| (f) Window without the owner's rights | (the line) | — | — | VIS-012 |
+| (g) Updating… | Needs an update | spinner line | — | VIS-013, VIS-017 |
+| (h) Update or reinstall failed | (the line) | red box, then the button | — | VIS-014 |
 
-A built-in install shows "Update AutoByteus" and has no Remove.
+A list app that is broken but has a newer version listed shows "Needs an update" + **Update {version}**, the same look
+as (a).
 
-**Reinstall button:** exactly the Update button's classes:
+**Buttons:** Update and Reinstall have exactly the same classes:
 `inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors
 hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`.
-Its pending line is the same busy line as Updating… (`text-slate-600`, slate-300/blue-600 spinner).
+Update reads "Update {version}" (the working card's `card.update` + a `tabular-nums` version, `aria-label`
+"Update to {version}").
 
-**Phone rows (two lines under the name; the phone never claims an update unless it knows the version):**
+**Phone row:** the name (`text-slate-600`) and the same one amber line (`text-sm font-medium text-amber-800`). Nothing
+else. The row does not open.
 
-| Case | Line 1 (amber-800, medium) | Line 2 (slate-500) |
-| --- | --- | --- |
-| Made for older, version known | {version} available | Update on your computer |
-| Made for older, no known version | Made for older AutoByteus | Check on your computer |
-| Made for newer | Made for newer AutoByteus | Update AutoByteus on your computer |
-| Broken (listing same version, or file) | Broken | Reinstall on your computer |
-| Broken, newer version known | Broken | Update on your computer |
-| Broken (folder, or listing otherwise) | Broken | Check on your computer |
-| Built-in | (label) | Update AutoByteus on your computer |
+zh-CN: 需要更新 / 需要重新安装 / 需要更新版 AutoByteus / 更新 {version} / 重新安装 / 正在更新… / 正在重新安装… (all in
+the reference).
 
-zh-CN for every string is in the Words table. The reference carries all of them.
-
-The fixture's names, versions and node messages are illustrative.
+The fixture's names, versions and messages are illustrative.
 
 ## Contrast Check (measured in the browser, rendered colours, WCAG 2.x)
 
 | Text | Colours | Ratio |
 | --- | --- | --- |
-| Name (18 px semibold), bare version (12 px), Details, footer text, Updating… / Reinstalling… | slate-600 on slate-100 | 6.92 |
-| Label "Made for older AutoByteus" / "Made for newer AutoByteus" / "Broken" | amber-800 on slate-100 | 6.47 |
+| Name (18 px semibold), subtitle (12 px), Updating… / Reinstalling… | slate-600 on slate-100 | 6.92 |
+| Line "Needs an update" / "Needs reinstall" / "Needs newer AutoByteus" | amber-800 on slate-100 | 6.47 |
 | Update {version}, Reinstall | white on blue-600 (hover blue-700: 6.70) | 5.17 |
-| Node's message (Details) | slate-700 on white | 10.35 |
 | Error box | red-800 on red-50 | 7.60 |
 | Phone name | slate-600 on white | 7.58 |
-| Phone line 1 ("0.3.0 available", labels) | amber-800 on white | 7.09 |
-| Phone line 2 ("Update / Check / Reinstall on your computer") | slate-500 on white | 4.76 |
+| Phone line ("Needs …") | amber-800 on white | 7.09 |
 
 For comparison, the interim slate-500 on slate-50 was 4.55, and slate-500 on the new slate-100 would be 4.34 (fails).
 That is why the text tones moved to slate-600.
@@ -180,21 +179,21 @@ and the phone list use no `dark:` classes (only a few chat renderers do). Nothin
 | --- | --- | --- |
 | VIS-001 | Applications page, refused cards beside working cards | 1440×900 |
 | VIS-002 | Installed grid with every state beside the working cards Atlas Notebook, Signal Desk and Tide Planner | 1440 wide |
-| VIS-003…013 | One card per state: (a), (b), (c), (d), (e1)–(e4), (f), (g), (h) | 1440 wide |
-| VIS-014 | (a) Update focused by keyboard | 1440 wide |
-| VIS-015 | (a) Update hovered | 1440 wide |
-| VIS-016 | (a) right after clicking Update: Updating… | 1440 wide |
-| VIS-017 | Installed grid, two columns | 1024 wide |
-| VIS-018 | Phone: refused rows under the working rows | 390×844 |
-| VIS-019 | (e1) with Details opened | 1440 wide |
+| VIS-003…014 | One card per state: (a), (b), (c), (d), (e1)–(e5), (f), (g), (h) | 1440 wide |
+| VIS-015 | (a) Update focused by keyboard | 1440 wide |
+| VIS-016 | (a) Update hovered | 1440 wide |
+| VIS-017 | (a) right after clicking Update: Updating… | 1440 wide |
+| VIS-018 | (c) folder card right after clicking Reinstall: Reinstalling… | 1440 wide |
+| VIS-019 | (e2) file card's Reinstall opens the Install-from-file dialog | 1440×900 |
+| VIS-020 | Installed grid, two columns | 1024 wide |
+| VIS-021 | Phone: refused rows (name + one line) under the working rows | 390×844 |
 
 The interim look, for comparison (older texts):
 
 - `evidence/interim-SR-005-grid-1440w.png`
 - `evidence/interim-SR-005-phone-390x844.png`
 
-The design's working cards show initials (fixture). In the product they show the application's coloured icon, which
-makes the difference from the grey tiles larger, not smaller.
+The working cards show initials here (fixture). In the product they show coloured icons.
 
 ## Runnable Reference And Mock Boundaries
 
@@ -204,7 +203,7 @@ makes the difference from the grey tiles larger, not smaller.
 - The refused list comes from `prototype/applications/refusedApplications.ts` (invented data, one entry per state).
   State (f) is shown by passing `owner: false` to that one card. In the product, a window without the owner's rights
   shows every card that way.
-- Clicking Update or Reinstall shows Updating… / Reinstalling… for 2.5 s, then a scripted failure.
+- Clicking Update, or Reinstall on a list or folder card, shows Updating… / Reinstalling… for 2.5 s, then a scripted failure. Reinstall on the file card opens the Install-from-file dialog.
 
 ## Suggestions (not in this ticket)
 

@@ -10,8 +10,8 @@
     <ApplicationIconTile :application="{ name: application.name, iconAssetPath: null }" size="row" class="mt-0.5 grayscale opacity-60" />
     <span class="min-w-0 flex-1">
       <span class="block min-w-0 truncate text-base font-semibold leading-6 text-slate-600">{{ application.name }}</span>
+      <!-- SR-008: the name and the same one line as the desktop card -->
       <span class="mt-0.5 block text-sm font-medium leading-5 text-amber-800" data-testid="mobile-unavailable-application-reason">{{ reason }}</span>
-      <span class="mt-0.5 block text-sm leading-5 text-slate-500" data-testid="mobile-unavailable-application-remedy">{{ remedy }}</span>
     </span>
   </div>
 </template>
@@ -26,21 +26,12 @@ const props = defineProps<{ application: UnavailableApplication }>();
 
 const { t } = useLocalization();
 
-/** The desktop card's label, shortened to its first words for a row. */
+/** SR-008: the desktop card's one line. The phone has no listing view; a known newer version means an update. */
 const reason = computed(() => {
-  switch (props.application.refusal) {
-    case 'MADE_FOR_OLDER_AUTOBYTEUS': return props.application.availableVersion ? t('applicationsPage.unavailable.phone.available', { version: props.application.availableVersion }) : t('applicationsPage.unavailable.needsUpdate');
-    case 'NEEDS_NEWER_AUTOBYTEUS': return t('applicationsPage.unavailable.needsNewer');
-    default: return t('applicationsPage.unavailable.invalid');
-  }
-});
-
-/** The Words table's phone line 2 (SR-007e): the phone never claims an update exists unless it knows the version. */
-const remedy = computed(() => {
   const application = props.application;
-  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.unavailable.phone.updateAutoByteus');
-  if (application.availableVersion) return t('applicationsPage.unavailable.phone.updateOnComputer');
-  if (application.refusal === 'INVALID' && application.sourceKind !== 'LOCAL_PATH') return t('applicationsPage.unavailable.phone.reinstall');
-  return t('applicationsPage.unavailable.phone.check');
+  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.unavailable.needsNewer');
+  if (application.sourceKind === 'FILE' || application.sourceKind === 'LOCAL_PATH') return t('applicationsPage.unavailable.needsReinstall');
+  if (application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS' || application.availableVersion) return t('applicationsPage.unavailable.needsUpdate');
+  return t('applicationsPage.unavailable.needsReinstall');
 });
 </script>
