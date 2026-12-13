@@ -21,6 +21,7 @@
   - The space line, the drive rule and about 10 GB are unchanged. The drive locks when step 2, now the download, starts.
   - The Your AutoByteus ⋯ menu no longer has Edit folders. Your AutoByteus sees every folder in Shared folders, and its note says so. Restart and the remove footnote stay.
   - For F-5: a Windows folder appears to AutoByteus as `/mnt/<drive>/<path>` (`D:\Tax 2025` → `/mnt/d/Tax 2025`). The UI shows the Windows path (design-spec B.6 C-W3, B.12).
+- **Correction windows-engine-card-792 (2026-12-13).** The Solution Designer accepted the correction above and asked for one more under the same delegation (DEC-009, after DEC-014). On Windows the Computer Engine is the Linux build running inside Your AutoByteus. It does not bring WSL or AutoByteus. Its card and page now read as on Linux (UIS-W5); WSL and the Linux belong to the app's setup (the first start and the Your AutoByteus row's note). The card description, "How it works" and "What it brought to this PC" changed. VIS-008, 009, 010, 018 and 019 were retaken, and VIS-020 was added.
 
 ## Repository And Baseline Provenance
 
@@ -169,6 +170,7 @@
 | UIS-W1 | Windows first start (changes 808 UIS-007) | Windows app's first opening; reference page `/windows-first-start` | Set up; choose the drive | title, lead, four steps, footer (drive line / list / no-space / ready) | VIS-001…007, 016, 017 |
 | UIS-W2 | Your AutoByteus row and menu (extends 808 UIS-007) | Settings → Extensions → Computer Engine → Computers | Open; restart | row with detail line; menu with note, items, footnote | VIS-008, 009, 018 |
 | UIS-W3 | Restart Your AutoByteus dialog and reconnecting overlay | the row's menu → Restart | Confirm the restart | alertdialog; overlay (808 TR-011) | VIS-010, 011, 019 |
+| UIS-W5 | Computer Engine card and page on Windows | Settings → Extensions → Computer Engine | Read what the engine does; manage folders and computers | card (808) with the Windows description; Needed on Windows; the extension's page: How it works, What it brought to this PC | VIS-008, 020 |
 | UIS-W4 | Later-opening screens | Windows app's later openings | Wait, or recover | centered line and bar; not-responding block | VIS-012…014 |
 
 ## Interaction And State Transitions
@@ -226,6 +228,11 @@
   - `computers.ownRestartDialog.body`: "This window reconnects by itself. Your other computers keep running."
   - `computers.ownRestartDialog.time`: "It takes about 15 seconds." / "大约需要 15 秒。"
   - `computers.restartDialog.own` (808, Windows line of the engine restart): "Your AutoByteus restarts too; this window reconnects by itself." This removes the conflicting "(about a minute)".
+  - Computer Engine card description on Windows (the extension's text, `windowsDescription` in the simulated node): "Runs computers for you and your agents in a small Linux virtual machine inside Your AutoByteus on this PC. Set up with Your AutoByteus at its first start. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus)." / "在这台电脑上你的 AutoByteus 内的一个小型 Linux 虚拟机中为你和你的智能体运行计算机。在第一次启动时随你的 AutoByteus 一起设置。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。"
+  - The engine's page on Windows (the extension's own page, English only, as on the Mac and Linux):
+    - "How it works": "Computers run in a small Linux virtual machine inside Your AutoByteus on this PC. It starts with the first computer and stops when none is running. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders it was given, with the access you chose."
+    - "What it brought to this PC": "Everything is kept in this extension's own folder inside Your AutoByteus. Uninstalling AutoByteus removes it." Then the Linux engine's list, as on Linux: Lima 2.3.1; Ubuntu 26.04 cloud image; Docker Engine 29.10.2; Docker CLI 29.10.2, each with its licence and source.
+    - It no longer mentions WSL, AutoByteus itself or your data.
   - The later-opening texts are `windowsSetup.starting`, `restarting`, `updating` and `notAnswering.*`, as in the catalogs.
 - Empty, error, and recovery messages: the no-space alert, and the not-responding block.
 
@@ -291,14 +298,15 @@ All 1440×900 unless noted. The PC references show the Windows app (1200×780) o
 | VIS-005 | UIS-W1 small C: | 1440 | `visual-references/VIS-005-pc-small-C-disabled.png` | C: disabled with reason; D: chosen | free space values |
 | VIS-006 | UIS-W1 only C: | 1440 | `visual-references/VIS-006-pc-only-C-no-change.png` | line on C: without Change | — |
 | VIS-007 | UIS-W1 no space | 1440 | `visual-references/VIS-007-pc-no-space-waits.png` | step 1 waiting; amber alert; Check again; no prompt | free space value |
-| VIS-008 | UIS-W2 row | 1440 | `visual-references/VIS-008-computer-engine-your-autobyteus-row.png` | Needed on Windows; empty Shared folders; Your AutoByteus with detail line | version, size, Mac-style path (F-5) |
+| VIS-008 | UIS-W2 row | 1440 | `visual-references/VIS-008-computer-engine-your-autobyteus-row.png` | Needed on Windows; the Windows engine description (UIS-W5); empty Shared folders; Your AutoByteus with detail line; "How it works" begins | version, size, Mac-style path (F-5) |
 | VIS-009 | UIS-W2 menu | 1440 | `visual-references/VIS-009-your-autobyteus-menu.png` | note (sees every folder in Shared folders); Restart; footnote; no Edit folders | — |
-| VIS-010 | UIS-W3 dialog | 1440 | `visual-references/VIS-010-restart-your-autobyteus-dialog.png` | title, body, time, Cancel/Restart | the page behind (example folders and Research) |
+| VIS-010 | UIS-W3 dialog | 1440 | `visual-references/VIS-010-restart-your-autobyteus-dialog.png` | title, body, time, Cancel/Restart | the page behind (the VIS-008 page) |
 | VIS-011 | UIS-W3 overlay | 1440 | `visual-references/VIS-011-restart-reconnecting.png` | overlay copy | page behind |
 | VIS-012 | UIS-W4 starting | 1440 | `visual-references/VIS-012-later-opening-starting.png` | "Starting AutoByteus…" and bar; no logo | bar position |
 | VIS-013 | UIS-W4 updating | 1440 | `visual-references/VIS-013-later-opening-updating.png` | "Updating AutoByteus to 1.6.1…" with percent | version, percent |
 | VIS-014 | UIS-W4 not responding | 1440 | `visual-references/VIS-014-not-responding.png` | title, line, Show details, Restart AutoByteus | — |
 | VIS-015 | `/computers` comparison (review aid, full page) | 1440 full | `visual-references/VIS-015-computers-comparison.png` | not product UI; records the comparison as approved | all |
+| VIS-020 | UIS-W5 engine page on Windows | 1440 | `visual-references/VIS-020-computer-engine-page-windows.png` | How it works; What it brought to this PC with its intro line and the Linux engine's list; no WSL, no AutoByteus itself | versions and releases in the list |
 | VIS-016 | UIS-W1 choosing, Chinese | 1440 | `visual-references/VIS-016-zh-first-start-change-drive.png` | zh copy | as VIS-002 |
 | VIS-017 | UIS-W1 small C:, Chinese | 1440 | `visual-references/VIS-017-zh-pc-small-C-disabled.png` | zh copy | as VIS-005 |
 | VIS-018 | UIS-W2 menu, Chinese | 1440 | `visual-references/VIS-018-zh-your-autobyteus-menu.png` | zh copy | as VIS-009 |

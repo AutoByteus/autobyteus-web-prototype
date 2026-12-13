@@ -17,21 +17,23 @@ li{margin:2px 0}
 </style>
 </head>
 <body>
-<!-- windows-first-run-792 (design, proposed): the Computer Engine's page on Windows, where AutoByteus itself runs in it. -->
+<!-- windows-engine-card-792 (design, DEC-014): the Computer Engine's page on Windows. It is the Linux build inside
+     Your AutoByteus and reads as on Linux; WSL and AutoByteus itself belong to the app's setup, not to the engine. -->
 <div class="stack">
   <section>
     <h3>How it works</h3>
-    <p class="muted">On Windows, AutoByteus itself runs in WSL (Windows Subsystem for Linux) on this PC, as Your AutoByteus,
-      with your agents and data. This window connects to it. Computers run there too. Windows starts it when the app opens
-      and stops it when nothing uses it. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders,
-      and each computer's own workspace.</p>
+    <p class="muted">Computers run in a small Linux virtual machine inside Your AutoByteus on this PC. It starts with the
+      first computer and stops when none is running. It sees only your AutoByteus-Shared folder, the folders you add to
+      Shared folders, and each computer's own workspace. A computer sees only the folders it was given, with the access
+      you chose.</p>
   </section>
   <section>
     <h3>What it brought to this PC</h3>
-    <p class="muted">Kept on the drive chosen at the first start. Uninstalling AutoByteus in Windows Settings → Apps removes
-      it; you choose there whether your data is kept.</p>
+    <p class="muted">Everything is kept in this extension's own folder inside Your AutoByteus. Uninstalling AutoByteus
+      removes it.</p>
     <ul class="muted">
-      <li>Ubuntu 26.04 for WSL, Canonical; its packages under their own licences: ubuntu.com/wsl</li>
+      <li>Lima 2.3.1, Apache License 2.0: github.com/lima-vm/lima</li>
+      <li>Ubuntu 26.04 cloud image (release 20261129), Canonical; its packages under their own licences: cloud-images.ubuntu.com</li>
       <li>Docker Engine 29.10.2 (Moby), Apache License 2.0: github.com/moby/moby</li>
       <li>Docker CLI 29.10.2, Apache License 2.0: github.com/docker/cli</li>
     </ul>

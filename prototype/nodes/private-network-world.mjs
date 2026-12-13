@@ -95,9 +95,10 @@ const ENGINE_TEXT = {
   checking: 'Checking this computer for KVM and QEMU',
   noQemu: 'QEMU is not installed on this computer. Install it once in a terminal with the command below (it asks for your password), then Install again. Nothing was downloaded.',
   qemuCommand: 'sudo apt install --no-install-recommends qemu-system-x86 qemu-utils',
-  // On Windows the engine is where AutoByteus itself runs (autobyteus-792, proposed): its own description there.
-  windowsDescription: 'Runs AutoByteus itself, your data and the computers you and your agents use, in WSL (Windows Subsystem for Linux) on this PC. Set up by the app at its first start.',
-  windowsDescriptionZh: '在这台电脑上的 WSL（适用于 Linux 的 Windows 子系统）中运行 AutoByteus 本身、你的数据以及你和智能体使用的计算机。由应用在第一次启动时设置。',
+  // windows-engine-card-792 (DEC-014): on Windows the engine is the Linux build inside Your AutoByteus; AutoByteus,
+  // WSL and the Linux belong to the app's setup (first start, Your AutoByteus row), not to the engine.
+  windowsDescription: 'Runs computers for you and your agents in a small Linux virtual machine inside Your AutoByteus on this PC. Set up with Your AutoByteus at its first start. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus).',
+  windowsDescriptionZh: '在这台电脑上你的 AutoByteus 内的一个小型 Linux 虚拟机中为你和你的智能体运行计算机。在第一次启动时随你的 AutoByteus 一起设置。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。',
 }
 const VOICE_TEXT = {
   ready: 'Ready.',

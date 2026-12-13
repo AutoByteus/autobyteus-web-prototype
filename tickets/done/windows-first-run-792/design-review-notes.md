@@ -260,3 +260,14 @@ design (on `personal`), so Windows follows the same model as the Mac.
 - Open: the Computer Engine card on Windows still says it "Runs AutoByteus itself, your data and the computers … in
   WSL", and "What it brought to this PC" lists Ubuntu for WSL. Left as is (B.12: every other screen stays); for the
   Solution Designer to confirm under DEC-014.
+
+## Correction windows-engine-card-792 (2026-12-13)
+
+- The Solution Designer accepted windows-one-download-792 (wording "Download your AutoByteus" / "Start your AutoByteus"
+  kept) and asked to fix the open finding: under DEC-014 the Computer Engine on Windows is the Linux build inside Your
+  AutoByteus, so its card and page read as on Linux. Done: card description, "How it works", "What it brought to this
+  PC" (the Linux engine's list instead of Ubuntu for WSL).
+- Wording choice: the SD wrote "each [computer] in its own small virtual machine". The Linux page (808) says "Computers
+  run in a small Linux virtual machine", and the engine's code makes each computer a container in that one machine
+  (`computer-docker.ts`). I kept the Linux page's wording, with "inside Your AutoByteus on this PC", so the two read the
+  same; to change if the Linux engine (800) gives each computer its own machine.

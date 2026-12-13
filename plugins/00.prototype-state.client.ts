@@ -27,7 +27,7 @@ import tailscalePage from '~/prototype/extensions/pages/private-network-tailscal
 import ownVpnPage from '~/prototype/extensions/pages/private-network-own-vpn/index.html?raw'
 // computers-baseline-refresh-808: the Computer Engine's own page (computer-engine/ui/index.html, autobyteus-extensions@ac4ed3d).
 import computerEnginePage from '~/prototype/extensions/pages/computer-engine/index.html?raw'
-// windows-first-run-792 (design): the Computer Engine's page on Windows, where AutoByteus itself runs in it.
+// windows-first-run-792 (design): the Computer Engine's page on Windows (the Linux build inside Your AutoByteus, DEC-014).
 import computerEngineWindowsPage from '~/prototype/extensions/pages/computer-engine-windows/index.html?raw'
 const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
