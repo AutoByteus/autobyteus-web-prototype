@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `switch-model-settings-820` (package `autobyteus-820-settings-after-switch`, autobyteus-820)
 - Title: The Switch model form offers what Settings offers; Settings shows the run's model after a switch
-- Status: `Baseline Needed` (waiting for `run-settings-baseline-refresh-820`)
+- Status: `Awaiting User Review` (round 1 sent 2026-12-13; review notes `design-review-notes.md`, interim captures `review-round-1/`)
 - Related requirements revision: `requirements-doc.md` SR-001 (Approved 2026-12-13), `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/tickets/in-progress/autobyteus-820-settings-after-switch/`
 - Related IDs: UC-003, UC-005, UC-006; REQ-003, REQ-004, REQ-005, REQ-007; AC-004, AC-006, AC-007, AC-008; DEC-004
 - Requested by: the Solution Designer (run `solution_designer_9832f6cf84fb4d118ecee634dc303d00`), for the founder, 2026-12-13
@@ -36,4 +36,6 @@
 
 ## Outcome And Handoff
 
-- Next expected action: accept the baseline refresh, merge `personal`, then design.
+- Baseline: `run-settings-baseline-refresh-820` accepted and integrated (personal `c35a122c`), merged into this branch.
+- Review URL: http://192.168.2.158:3820/workspace and /mobile (dev server pid 97975, port 3820, LAN; Tailscale stopped).
+- Next expected action: the founder's review of round 1 (sent through the Solution Designer).
