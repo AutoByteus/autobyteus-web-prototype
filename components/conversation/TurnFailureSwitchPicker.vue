@@ -8,7 +8,7 @@
   <div
     ref="rootEl"
     class="turn-failure-picker mt-3 scroll-mb-4 rounded-xl border border-gray-200 bg-white text-gray-800 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-    :class="phone ? 'px-4 pb-3 pt-1' : 'px-4 py-2'"
+    :class="phone ? 'px-4 pb-3 pt-1' : 'w-full max-w-lg px-4 pb-3 pt-2'"
     role="group"
     :aria-label="t('turnFailure.picker.title')"
     data-testid="turn-failure-picker"
@@ -69,7 +69,9 @@
         @change="onCardChange"
       />
 
-      <div class="flex items-center justify-end gap-2" :class="phone ? 'mt-3' : 'mb-1 mt-2'">
+      <!-- Right under the rows, at the right of a card no wider than its rows: Cancel, then Switch and continue (founder, round 1).
+           On the phone the action takes the rest of the row. -->
+      <div class="flex flex-wrap items-center justify-end gap-2" :class="phone ? 'mt-3 [&>button:last-child]:flex-1 [&>button]:px-5' : 'mt-2'">
         <TurnFailureButton variant="secondary" :disabled="submitting" data-testid="turn-failure-picker-cancel" @click="emit('cancel')">
           {{ t('turnFailure.picker.cancel') }}
         </TurnFailureButton>

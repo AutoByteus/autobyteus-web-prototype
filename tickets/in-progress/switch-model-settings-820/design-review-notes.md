@@ -1,4 +1,4 @@
-# Review notes: switch-model-settings-820 (autobyteus-820), round 1
+# Review notes: switch-model-settings-820 (autobyteus-820), rounds 1 and 2
 
 Review build: `http://127.0.0.1:3820/workspace` (desktop) and `http://127.0.0.1:3820/mobile` (phone); on the same Wi-Fi: `http://192.168.2.158:3820/…`. Tailscale is stopped on this Mac, so there is no Tailscale link. Design revision `fb7467c4` on `design/switch-model-settings-820`.
 
@@ -11,6 +11,8 @@ Review build: `http://127.0.0.1:3820/workspace` (desktop) and `http://127.0.0.1:
 - **DC-05: Settings open during a switch, no unsaved edits.** The values change in place to the run's new runtime, model and settings. A running run's rows stay locked; a delegated copy keeps its lock line ("Stop this copy to change its model; its next message resumes it on the new model."), now beside the current values.
 - **DC-06: Settings open during a switch, with unsaved edits.** The edits stay; Save waits; a note above the card says what the run uses now, with Refresh: **"This run now uses GPT-5.6 Sol (Codex App Server)."** [Refresh]. Desktop: the existing note line (amber). Phone: the same sentence and Refresh as an amber row under the run's name (the phone had no refresh note before). Refresh shows the run's current settings. The header shows the run's live status (Running, with its stop icon).
 - **DC-07: the source line after a switch.** A person's switch has no source line (the server records `settings`, which shows none). The Model Router's switch at a usage limit shows its reason at the top of the card and "Model Router · runtime switch" under the rows, with no "View decision" (REQ-010). "Team default" no longer stays under a new model.
+
+- **DC-08 (round 2): the form is no wider than its rows; Cancel, then Switch and continue.** Desktop: the card is at most 32rem (512 px) wide, so the buttons sit right under the rows, at the card's right: **Cancel** on the left, **Switch and continue** on the right. When no other model can run, the card shows the empty sentence with **Cancel** at the right. Phone: the card stays as wide as the conversation; under the rows, **Cancel** keeps its size on the left and **Switch and continue** takes the rest of the row, so it stays on one line. Captures: `review-round-2/` (01 desktop form, Codex suggestion; 02 desktop form, Claude suggestion; 03 empty; 04 phone form; 05 after the switch).
 
 ## How to try it (what triggers each change)
 
