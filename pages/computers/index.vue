@@ -142,7 +142,7 @@ const columns = [
     summary: 'The app is only the window. AutoByteus itself is Your AutoByteus, a row in the Computer Engine’s Computers list, so the engine is set up at the first opening.',
     picks: [
       { id: 'home_off', title: 'Home PC, drives C: and D: (first time)', detail: 'One permission and one restart; set up on D:', go: () => openPc('home_off') },
-      { id: 'set_up', title: 'AutoByteus already set up', detail: 'A later opening (about 4 seconds)', go: () => openPc('set_up') },
+      { id: 'set_up', title: 'AutoByteus already set up', detail: 'A later opening (about 13 seconds)', go: () => openPc('set_up') },
       { id: 'all', title: 'All Windows PCs…', detail: 'Small C: drive, only C:, no space, updates', go: () => navigateTo('/windows') },
     ],
   },
@@ -173,7 +173,7 @@ const rows: Row[] = [
     label: 'Download',
     mac: { value: 'About 1 GB, then about 4 GB of disk.', note: 'its description' },
     linux: { value: 'About 0.9 GB, plus 19 MB for QEMU.', note: 'autobyteus-800' },
-    windows: { value: 'About 420 MB of Linux, set up in about 11 seconds; then about 2.2 GB of AutoByteus. About 8 GB of disk, on D: when possible.', note: 'founder’s PC · 2.2 GB example' },
+    windows: { value: 'About 2.7 GB at the first opening: 0.42 GB of Linux (set up in about 11 seconds), then 2.3 GB of AutoByteus. About 10 GB of disk, on D: when possible.', note: 'founder’s PC' },
   },
   {
     label: 'Password or permission', differs: ['linux', 'windows'],
@@ -195,12 +195,12 @@ const rows: Row[] = [
   {
     label: 'Disk', differs: ['windows'],
     mac: { value: 'On the Mac’s disk.' }, linux: { value: 'On the PC’s disk.' },
-    windows: { value: 'Any drive. D: (or another drive) when it has room; C: only when it keeps at least 10 GB free for Windows. You can change it before setup starts.' },
+    windows: { value: 'Any drive. D: (or another drive) when it has room; C: only when 10 GB stays free on it for Windows (20 GB free). You can change it before setup starts.' },
   },
   {
     label: 'Opening again', differs: ['windows'],
     mac: { value: 'Opens at once.' }, linux: { value: 'Opens at once.' },
-    windows: { value: 'Windows starts Your AutoByteus in about 4 seconds.', note: 'founder’s PC' },
+    windows: { value: 'Windows starts Your AutoByteus: its Linux in about 4 seconds, then AutoByteus is ready about 9 seconds later.', note: 'founder’s PC' },
   },
   {
     label: 'Closing the window', differs: ['mac'],

@@ -143,7 +143,7 @@
           </div>
           <div class="min-h-[170px] bg-[#f9f9f9] px-6 py-5 text-[13px] text-gray-800">
             <template v-if="uninstallStage === 'ask'">
-              <p>AutoByteus will be removed from this PC. This frees about {{ deleteData ? '6.4' : '4.6' }} GB.</p>
+              <p>AutoByteus will be removed from this PC. This frees about {{ deleteData ? '9.2' : '7.4' }} GB.</p>
               <label class="mt-4 flex items-start gap-2.5" data-testid="win-uninstall-delete-data">
                 <input v-model="deleteData" type="checkbox" class="mt-0.5 h-4 w-4 accent-[#005fb8]" />
                 <span><span class="font-medium">Also delete my AutoByteus data (1.8 GB)</span><br /><span class="text-gray-500">Agents, conversations, settings and API keys.</span></span>

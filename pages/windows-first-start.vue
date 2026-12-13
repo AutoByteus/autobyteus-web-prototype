@@ -93,7 +93,7 @@ async function continueSetup() {
   await wait(1500)
   while (pickingDrive.value) await wait(200)
   await runSetup(state)
-  await wait(1800)
+  await wait(1300)
   // The app connects to Your AutoByteus. Here the reference goes on to Settings → Extensions → Computer Engine, where it is listed.
   localStorage.setItem('autobyteus.prototype.context', 'electron_internal')
   localStorage.setItem('autobyteus.prototype.computerEngine', 'windows')

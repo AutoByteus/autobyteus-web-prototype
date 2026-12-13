@@ -4,8 +4,10 @@
 // whether WSL is on, its drives, what was installed and downloaded. The PC page (`/windows/pc`) draws Windows around the
 // app window; the app window (an iframe named `autobyteus-windows-app`) loads the normal product entry and reads the same
 // state. Every value here is invented and illustrative (sizes, versions, names), except the setup facts from the founder's
-// own Windows PC (autobyteus-792, 2026-12-13): AutoByteus's Linux downloads about 420 MB and sets up in about 11 seconds;
-// it starts again in about 4 seconds; Windows stops it when nothing uses it.
+// own Windows PC (autobyteus-792, 2026-12-13): AutoByteus's Linux downloads about 0.42 GB and sets up in about 11 seconds,
+// AutoByteus downloads about 2.3 GB more (about 2.7 GB in all); on disk about 10 GB (Linux 1.1 GB, AutoByteus 8.1 GB);
+// the Linux starts again in about 4 seconds and AutoByteus is ready about 9 seconds after its start; Windows stops it
+// when nothing uses it.
 
 export type PcProfileId =
   | 'home_off' | 'home_on' | 'small_c' | 'c_only' | 'no_space'
@@ -49,12 +51,13 @@ export interface PcState {
 export const PC_KEY = 'autobyteus.prototype.windowsPc'
 export const APP_FRAME_NAME = 'autobyteus-windows-app'
 
-/** About 8 GB on the drive AutoByteus is set up on (808's line; to be measured with the full setup). */
-export const NEED_GB = 8
-/** Setup never fills C: (the founder: "use Drive:D as much as possible"): C: keeps at least this much free for Windows. */
+/** About 10 GB on the drive AutoByteus is set up on (measured on the founder's PC: Linux 1.1 GB + AutoByteus 8.1 GB). */
+export const NEED_GB = 10
+/** Setup never fills C: (the founder: "use Drive:D as much as possible"): C: keeps at least this much free for Windows,
+ *  so C: takes it only with NEED_GB + WINDOWS_RESERVE_GB (20 GB) free. */
 export const WINDOWS_RESERVE_GB = 10
-/** Disk AutoByteus uses after setup (illustrative). */
-export const USED_GB = 6.4
+/** Disk AutoByteus uses after setup (measured: 1.1 + 8.1 GB). */
+export const USED_GB = 9.2
 
 export type DriveFit = 'ok' | 'small' | 'windows'
 /** Whether AutoByteus fits on a drive: `small` too little free space; `windows` it would leave C: too little for Windows. */
@@ -88,7 +91,7 @@ export const PC_PROFILES: PcProfile[] = [
   { id: 'small_c', group: 'first', title: 'PC with a small C: drive', detail: '12 GB free on C:, 230 GB on D:. Only D: can take it.' },
   { id: 'c_only', group: 'first', title: 'Laptop with only C:', detail: '78 GB free. Set up on C:.' },
   { id: 'no_space', group: 'first', title: 'Laptop with an almost full C:', detail: '9 GB free and no other drive' },
-  { id: 'set_up', group: 'later', title: 'AutoByteus already set up', detail: 'A later opening (about 4 seconds)' },
+  { id: 'set_up', group: 'later', title: 'AutoByteus already set up', detail: 'A later opening (about 13 seconds)' },
   { id: 'not_answering', group: 'later', title: 'AutoByteus set up, but it doesn’t answer', detail: 'A later opening that needs a restart' },
   { id: 'updated', group: 'later', title: 'The app was just updated', detail: 'AutoByteus updates itself at this opening' },
 ]

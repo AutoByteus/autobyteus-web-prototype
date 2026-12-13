@@ -16,6 +16,9 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.copyDetails': "Copy details",
   'computers.ownDetail': "Version {{version}} · {{gb}} GB on {{drive}}:",
   'computers.ownRestart': "Restart",
+  'computers.ownRestartDialog.title': "Restart Your AutoByteus?",
+  'computers.ownRestartDialog.body': "This window reconnects by itself. Your other computers keep running.",
+  'computers.ownRestartDialog.time': "It takes about 15 seconds.",
   'computers.ownRemoveNote': "To remove AutoByteus, uninstall it in Windows Settings → Apps. You choose there whether your data is kept.",
 } satisfies TranslationCatalog;
 

@@ -15,6 +15,9 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.copyDetails': "复制详情",
   'computers.ownDetail': "版本 {{version}} · 在 {{drive}}: 盘占用 {{gb}} GB",
   'computers.ownRestart': "重启",
+  'computers.ownRestartDialog.title': "重启你的 AutoByteus？",
+  'computers.ownRestartDialog.body': "此窗口会自动重新连接。你的其他电脑会继续运行。",
+  'computers.ownRestartDialog.time': "大约需要 15 秒。",
   'computers.ownRemoveNote': "要移除 AutoByteus，请在 Windows 设置 → 应用中卸载它。你可以在那里选择是否保留你的数据。",
 } satisfies TranslationCatalog;
 

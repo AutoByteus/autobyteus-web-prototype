@@ -1,6 +1,6 @@
 // windows-first-run-792 (design): the Windows app's own screen before Your AutoByteus (in WSL) answers. The first start is
 // the approved shared-folders-808 design (four steps; WindowsFirstStartView), with the drive AutoByteus is set up on; later
-// openings start it again (about 4 seconds on the founder's PC), update it with the app, or say it doesn't answer. Every
+// openings start it again (about 4 + 9 seconds on the founder's PC), update it with the app, or say it doesn't answer. Every
 // outcome is scripted on the simulated PC (prototype/windows-pc/windowsPcWorld.ts); nothing is downloaded or started.
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
@@ -107,10 +107,11 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     first.linux = 'restartLater'
   }
 
-  /** Later openings: Windows starts Your AutoByteus again when the app opens (about 4 seconds on the founder's PC). */
+  /** Later openings: Windows starts Your AutoByteus again when the app opens: its Linux in about 4 seconds, then
+   *  AutoByteus is ready about 9 seconds later (the founder's PC). */
   async function runStart(kind: 'starting' | 'restarting') {
     phase.value = kind
-    await wait(4000) // about 4 seconds on the founder's PC
+    await wait(13000)
     if (pc.value?.notAnswerOnce) {
       persist({ notAnswerOnce: false })
       await wait(1800)

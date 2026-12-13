@@ -84,7 +84,7 @@
                 :items="computer.own
                   ? [
                     { id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) },
-                    { id: 'restart', label: t('computers.ownRestart'), run: () => (store.restartAsk = true) },
+                    { id: 'restart', label: t('computers.ownRestart'), run: () => (store.ownRestartAsk = true) },
                   ]
                   : [
                     ...(computer.kind === 'autobyteus' ? [{ id: 'open-autobyteus', label: t('computers.openAutobyteus'), run: () => openAutobyteus(computer.id) }] : []),

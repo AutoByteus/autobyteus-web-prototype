@@ -24,7 +24,7 @@ export interface FirstStartState {
 }
 
 export const ENGINE_MB = 420
-export const AUTOBYTEUS_GB = 2.2
+export const AUTOBYTEUS_GB = 2.3
 const ORDER: Stage[] = ['linux', 'engine', 'download', 'start', 'ready']
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -80,6 +80,6 @@ export async function runSetup(s: FirstStartState, onChange: () => void = () => 
   s.stage = 'download'; s.downloadedGb = 0; onChange()
   for (let step = 0; step <= 12; step += 1) { s.downloadedGb = Math.round((AUTOBYTEUS_GB * step) / 12 * 10) / 10; onChange(); await wait(550) }
   s.stage = 'start'; onChange()
-  await wait(1800)
+  await wait(9000) // AutoByteus is ready about 9 seconds after its start (the founder's PC)
   s.stage = 'ready'; onChange()
 }
