@@ -55,6 +55,11 @@
     - **In mirrored:** Allow is offered directly, and the Wi-Fi code adds the firewall step as help.
   - Baseline: Phone Setup was first brought up to the source (`phone-setup-baseline-refresh-792`, accepted and integrated at `personal` `7bad7bde`). The card builds on that refreshed baseline.
   - Retaken: VIS-024, 025, 026, 026b, 028, 029 and 030. Added: VIS-032…058.
+- **Correction windows-docker-card-792 (2026-12-13, SR-019).** The Solution Designer accepted windows-sr014-792 with one correction to the card in a Docker node's window. The SD approved it under DEC-009's delegation (design-spec DS-B12 at `7d5be09095`). The changes:
+  - **Lead.** In a Docker node's window, the card's lead says what is missing: "AutoByteus can't see this PC's networks yet, so it can't list the ways to reach {name}. Do these steps once; they work for every AutoByteus on this PC." Docker Desktop already publishes the node's port on Windows. The own window keeps its lead.
+  - **Port.** The firewall step names Your AutoByteus's port in every window. The reference already did this: both windows read the port of the embedded entry (Your AutoByteus). The product's port is 29695, the desktop's fixed loopback port. The "docker" node is at `localhost:8001`. In the PC profile "with a Docker node", Your AutoByteus is at `127.0.0.1:29695`, so both windows show 29695 (VIS-054, VIS-059). In the other profiles the reference's own mock server stands in for Your AutoByteus at 4391 (VIS-047). The port is illustrative.
+  - The SD's answers: a Docker node's published port needs no Hyper-V rule; "saved" versus "not turned on" comes from comparing the `.wslconfig` change time with WSL's VM start time, so nothing is remembered. The copy and the three layout decisions of windows-sr014-792 are confirmed.
+  - Retaken: VIS-054. Added: VIS-059, VIS-060.
 
 ## Repository And Baseline Provenance
 
@@ -124,7 +129,7 @@
 | DS-B3 | A removed folder that Windows still holds stays visible until Your AutoByteus restarts | UXJ-W8; VIS-025, 029 |
 | B.12 item 5 (SR-014) | Your AutoByteus's tile, sign-in line and folder refusal only in its own window; the failed update's title; Windows paths in full | UXJ-W5…W8, UXJ-W11; VIS-024…026, 028…030, 032…034 |
 | B.12 item 6 (SR-017), DEC-021, UC-B8, REQ-B8, AC-B9 | The PC can't run it: a notice before the steps; a stopped step: its line, Try again, Copy details; the work-PC sentence; the virtualization line | UXJ-W9, UXJ-W10; VIS-035…046 |
-| DS-B12, DEC-019, DEC-020, UC-B12, AC-B15 | NAT: the setup card (own node and a Docker node on the PC), the restart and its lines; Nodes NAT line without Allow; mirrored: Allow offered directly, firewall help | UXJ-W12…W14; VIS-047…058 |
+| DS-B12, DEC-019, DEC-020, UC-B12, AC-B15, SR-019 | NAT: the setup card (own node and a Docker node on the PC, with the Docker lead), the restart and its lines; Nodes NAT line without Allow; mirrored: Allow offered directly, firewall help | UXJ-W12…W14; VIS-047…060 |
 
 ## Visual Language
 
@@ -278,8 +283,8 @@
   - With mirrored networking, the Same Wi-Fi or LAN way is ready as soon as the node reports a Wi-Fi/LAN address and the network is allowed; no check from the PC is needed.
   - When the network is not allowed yet, the tab shows the existing question "Allow phones on this network?" with "Allow and show QR code" at once (VIS-052). It does not wait for a refusal.
   - After Allow, the code shows. Under its footnote: "Phone can’t connect? Check the firewall step:", the command on one line (truncated, full text on hover) and Copy (VIS-053).
-- **UXJ-W14** (VIS-054…056, 058):
-  - A Docker node on the PC uses the PC's network, so in NAT its window's Phone Setup shows the same card ("Let other devices reach docker"); one setup serves every node on the PC.
+- **UXJ-W14** (VIS-054…056, 058…060):
+  - A Docker node on the PC uses the PC's network, so in NAT its window's Phone Setup shows the same card ("Let other devices reach docker"); one setup serves every node on the PC. Its lead says what is missing: "AutoByteus can't see this PC's networks yet, so it can't list the ways to reach docker. …" (Docker Desktop already publishes the node's port). The firewall step names Your AutoByteus's port, the same as in the own window (VIS-054, VIS-059, VIS-060).
   - Manage Nodes in NAT: "Visible on my local network" is off and cannot be turned on. Below its help, the line "Other devices on your Wi-Fi can’t reach Your AutoByteus yet." with the link **Set it up**, which opens Nodes → Phone Setup (VIS-055).
   - Pairing by an address on the Wi-Fi, where the baseline would ask "Allow and pair", shows the same line with Set it up and Cancel, and no Allow (VIS-056).
 - **UXJ-W11** (VIS-034):
@@ -300,7 +305,7 @@
 | UIS-W7 | Runtime sign-in waiting line on Windows | Settings → Agent Runtimes → a runtime's Sign in | Open its screen | waiting line; Open its screen; Cancel | VIS-022, 027 |
 | UIS-W8 | Folder not shared dialog | any folder picker in the Windows app | Choose a shared folder | alertdialog: title, path, body, link, Cancel, Choose another folder | VIS-024, 028 |
 | UIS-W10 | First start, the PC can't run it / a step stops (changes UIS-W1) | Windows app's first opening | Learn why; Check again / Try again | the no-space block's place: title, line, Check again; a stopped step: amber, its line, Try again, Copy details | VIS-035…046 |
-| UIS-W11 | WSL network setup card | Nodes → Phone Setup on Windows, WSL in NAT (own window, or a Docker node's window) | Do the three steps; Restart WSL and AutoByteus | card in place of the no-network line; ways hidden | VIS-047…051, 054, 057 |
+| UIS-W11 | WSL network setup card | Nodes → Phone Setup on Windows, WSL in NAT (own window, or a Docker node's window) | Do the three steps; Restart WSL and AutoByteus | card in place of the no-network line; ways hidden | VIS-047…051, 054, 057, 059, 060 |
 | UIS-W12 | Mirrored Wi-Fi way | Phone Setup → Same Wi-Fi or LAN | Allow and show QR code | as the baseline, with Allow offered directly and the firewall help under the code | VIS-052, 053 |
 | UIS-W13 | Nodes NAT line | Manage Nodes → Local network; pair by address | Set it up | slate line with amber icon and link; switch off and disabled; no Allow | VIS-055, 056, 058 |
 | UIS-W9 | Still-seen row | Settings → Extensions → Computer Engine → Shared folders | Know the folder is still seen | greyed row under the added folders, no actions | VIS-025, 029 |
@@ -354,7 +359,7 @@
 | UIS-W10 PC can't run it | virtualization off / Windows too old / Arm | amber block (title, line); step 1 waiting; no prompt | Check again (not on Arm) | — | VIS-035…037, 044 |
 | UIS-W10 stopped step | a step fails | amber step with its line (no bar) | Try again; Copy details (not for C: below 5 GB) | Try again | VIS-038…043, 045 |
 | UIS-W1 WSL refused | No at the prompt | the line with the work-PC sentence | Try again | — | VIS-046 |
-| UIS-W11 default | NAT, nothing saved | three steps | Copy; Restart WSL and AutoByteus | — | VIS-047, 054, 057 |
+| UIS-W11 default | NAT, nothing saved | three steps | Copy; Restart WSL and AutoByteus | — | VIS-047, 054, 057, 059, 060 |
 | UIS-W11 saved | `.wslconfig` asks for mirrored, WSL runs NAT | "Saved. WSL needs a restart to use it." | Restart | Restart | VIS-049 |
 | UIS-W11 not turned on | still NAT after a restart the card asked for | amber "Windows did not turn on mirrored networking on this PC." | Restart | — | VIS-051 |
 | UIS-W11 restarting | Restart confirmed | full-window "Restarting WSL and AutoByteus…"; another window's button "Restarting…", disabled | none | — | VIS-050 |
@@ -427,6 +432,7 @@
   - DS-B12 (`localization/messages/{en,zh-CN}/windowsNetworkSetup.ts`):
     - `windowsNetwork.title`: "Let other devices reach {name}" / "让其他设备连接到 {name}"
     - `windowsNetwork.lead`: "For now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC." / "目前 Windows 只允许这台电脑访问它。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。"
+    - `windowsNetwork.leadDocker` (the card in a Docker node's window): "AutoByteus can't see this PC's networks yet, so it can't list the ways to reach {name}. Do these steps once; they work for every AutoByteus on this PC." / "AutoByteus 还看不到这台电脑的网络，所以无法列出连接到 {name} 的方式。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。"
     - `windowsNetwork.step1`: "Add these two lines to %USERPROFILE%\.wslconfig:"; the lines `[wsl2]` / `networkingMode=mirrored`
     - `windowsNetwork.step1Warning`: "This changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines."
     - `windowsNetwork.step2`: "Allow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:"; the command `New-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts <port>`
@@ -497,8 +503,8 @@
 | Folder picker | UIS-W8 | a design-only stand-in for Windows' dialog (`SystemFolderPicker`) with Mac-style paths; the check uses AutoByteus-Shared and the Shared folders list | Windows' dialog; the Linux path of the chosen shared folder (C-W3, F-5) |
 | Remove that Windows still holds | UIS-W9 | the folder "Scans" is held (`HELD_BY_WINDOWS` in `stores/sharedFoldersStore.ts`); cleared when Your AutoByteus restarts | when both unmounts fail (DS-B3) |
 | PC checks and setup failures | UIS-W10 | PC profiles on `/windows` (`pcCheck`, `setupFails`, `virtualizationOffUnchecked`); each failure happens once, then Try again goes on (virtualization off fails every time); Copy details copies illustrative text | the starter's checks (build, processor, virtualization) and its error codes and messages (design-spec B.12 item 6, DEC-021) |
-| WSL networking | UIS-W11…W13 | the PC state's `wslNetworking` / `wslNetworkingRequested` / `mirroredUnsupported`; the frame answers `getYourAutoByteusInfo` and `restartWsl`; the simulated PC applies mirrored at the restart; the node's `/remote-access/network` reports `wslNetworking` and, in NAT, no addresses | `wslinfo --networking-mode` at each start; `your-autobyteus:get-info` (`wslNetworkingRequested`); `your-autobyteus:restart-wsl` (stop, `wsl --shutdown`, start). The product must keep the fact that it restarted WSL for mirrored, to tell "saved" from "not turned on" (the reference keeps it on the simulated PC) |
-| Firewall port | UIS-W11, W12 | the embedded entry's port: 4391 in the app's own window (the reference's node address), 29695 in a node window. Illustrative | Your AutoByteus's fixed port (29695) |
+| WSL networking | UIS-W11…W13 | the PC state's `wslNetworking` / `wslNetworkingRequested` / `mirroredUnsupported`; the frame answers `getYourAutoByteusInfo` and `restartWsl`; the simulated PC applies mirrored at the restart; the node's `/remote-access/network` reports `wslNetworking` and, in NAT, no addresses | `wslinfo --networking-mode` at each start; `your-autobyteus:get-info` (`wslNetworkingRequested`); `your-autobyteus:restart-wsl` (stop, `wsl --shutdown`, start). The product tells "saved" from "not turned on" by comparing the `.wslconfig` change time with WSL's VM start time (get-info `wslConfigNewerThanVm`, SR-019); nothing is remembered. The reference keeps its simulation on the PC state |
+| Firewall port | UIS-W11, W12 | Your AutoByteus's port (the embedded entry's) in every window: 29695 in the profile "with a Docker node" (both windows, VIS-054/059), 4391 where the reference's mock server stands in for Your AutoByteus (VIS-047). Never the Docker node's port (`localhost:8001`). Illustrative | Your AutoByteus's fixed port (29695); a Docker node's published port needs no Hyper-V rule |
 | Docker node on the PC | UXJ-W14 | PC profile "AutoByteus set up, with a Docker node" (scenario `nodes_user`: "docker" at `localhost:8001`) | recognized as `local_container`; on Windows, this computer's addresses come from `this-computer:addresses` (IR4-F4); not drawn |
 | A failed update | UIS-W4 | PC profile "The app was just updated, but the update fails" stops at 56 % | the starter's failure; its message goes in the details (DS-B4) |
 
@@ -559,11 +565,13 @@ All 1440×900 unless noted. The PC references show the Windows app (1200×780) o
 | VIS-051 | UIS-W11 not turned on | 1440 | `visual-references/VIS-051-not-turned-on.png` | amber line above Restart | port |
 | VIS-052 | UIS-W12 Allow | 1440 | `visual-references/VIS-052-mirrored-allow.png` | the Wi-Fi tab with the question and Allow and show QR code, offered without a refusal | node name |
 | VIS-053 | UIS-W12 code | 1440 | `visual-references/VIS-053-mirrored-code-firewall-help.png` | the code; under the footnote, the firewall help with the one-line command and Copy | QR, timer, port |
-| VIS-054 | UXJ-W14 Docker node | 1440 | `visual-references/VIS-054-docker-node-setup-card.png` | the card in the Docker node's window ("Let other devices reach docker") | node name, port |
+| VIS-054 | UXJ-W14 Docker node | 1440 | `visual-references/VIS-054-docker-node-setup-card.png` | the card in the Docker node's window ("Let other devices reach docker"), the Docker lead, the firewall step with Your AutoByteus's port | node name, port |
 | VIS-055 | UIS-W13 visibility | 1440 | `visual-references/VIS-055-nodes-not-yet.png` | switch Off (disabled); the line with Set it up | the node list |
 | VIS-056 | UIS-W13 pairing | 1440 | `visual-references/VIS-056-pair-not-yet.png` | the line with Set it up and Cancel in place of Allow and pair | the address |
 | VIS-057 | VIS-047, Chinese | 1440 | `visual-references/VIS-057-zh-setup-card.png` | zh copy | as VIS-047 |
 | VIS-058 | VIS-055, Chinese | 1440 | `visual-references/VIS-058-zh-nodes-not-yet.png` | zh copy, no space before 「去设置」 | as VIS-055 |
+| VIS-059 | UXJ-W14, own window, same profile | 1440 | `visual-references/VIS-059-own-window-docker-profile.png` | the own window in the profile "with a Docker node": its lead, and the firewall step with the same port as VIS-054 | node name, port |
+| VIS-060 | VIS-054, Chinese | 1440 | `visual-references/VIS-060-zh-docker-node-setup-card.png` | zh Docker lead | as VIS-054 |
 | VIS-016 | UIS-W1 choosing, Chinese | 1440 | `visual-references/VIS-016-zh-first-start-change-drive.png` | zh copy | as VIS-002 |
 | VIS-017 | UIS-W1 small C:, Chinese | 1440 | `visual-references/VIS-017-zh-pc-small-C-disabled.png` | zh copy | as VIS-005 |
 | VIS-018 | UIS-W2 menu, Chinese | 1440 | `visual-references/VIS-018-zh-your-autobyteus-menu.png` | zh copy | as VIS-009 |
@@ -627,9 +635,9 @@ Everything else in them stands.
 - The 10 GB Windows reserve on C: is a design value accepted in D-8.
 - The SR-011 architecture review ran in parallel with windows-own-desktop-792; a change from it may need another correction.
 - The copy the designer added beyond the request ("Share this folder first", "Choose another folder", "Open its screen", the update-failed body) was confirmed by the Solution Designer.
-- Copy the designer added in windows-sr014-792, for the Solution Designer to confirm: the card's title "Let other devices reach {name}" and lead; the confirmation title "Restart WSL and AutoByteus?" with Cancel/Restart; "Restarting…" / "Restarting WSL and AutoByteus…"; "Set it up"; "Phone can’t connect? Check the firewall step:".
-- Design decisions in windows-sr014-792 for the Solution Designer to confirm: in NAT the four ways are hidden under the card; "Visible on my local network" is disabled in NAT; the page stays mounted under "Restarting WSL and AutoByteus…".
-- The firewall rule names Your AutoByteus's port. Whether a Docker node's published port needs its own rule in mirrored mode is for the architecture (the card shows one rule).
+- Confirmed by the Solution Designer (SR-019): the copy the designer added in windows-sr014-792: the card's title "Let other devices reach {name}" and lead; the confirmation title "Restart WSL and AutoByteus?" with Cancel/Restart; "Restarting…" / "Restarting WSL and AutoByteus…"; "Set it up"; "Phone can’t connect? Check the firewall step:".
+- Confirmed by the Solution Designer (SR-019): the design decisions in windows-sr014-792: in NAT the four ways are hidden under the card; "Visible on my local network" is disabled in NAT; the page stays mounted under "Restarting WSL and AutoByteus…".
+- Answered (SR-019): the firewall rule names Your AutoByteus's port in every window; a Docker node's published port needs no Hyper-V rule (Windows' own firewall applies). A Docker node's ways without this setup are FU-792-08.
 
 ## Final Consistency Check
 

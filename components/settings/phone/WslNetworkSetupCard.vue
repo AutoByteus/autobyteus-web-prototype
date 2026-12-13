@@ -7,7 +7,7 @@
       <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
       {{ t('windowsNetwork.title', { name: nodeName }) }}
     </p>
-    <p class="mt-0.5 pl-7 text-sm leading-6 text-slate-600">{{ t('windowsNetwork.lead') }}</p>
+    <p class="mt-0.5 pl-7 text-sm leading-6 text-slate-600">{{ dockerNode ? t('windowsNetwork.leadDocker', { name: nodeName }) : t('windowsNetwork.lead') }}</p>
 
     <ol class="mt-4 space-y-4 pl-7">
       <li class="flex gap-3" data-testid="wsl-setup-step-1">
@@ -81,8 +81,10 @@ import { wslFirewallCommand } from '~/utils/phoneAccess/wslFirewallCommand'
 const props = defineProps<{
   /** The node the card is for ("Your AutoByteus", or a Docker node on this PC). */
   nodeName: string
-  /** Your AutoByteus's fixed port (the firewall rule stays valid). */
+  /** Your AutoByteus's fixed port in every window (the firewall rule is for Your AutoByteus). */
   port: number
+  /** A Docker node on this PC: Docker Desktop already publishes its port; only AutoByteus's view of the PC's networks is missing. */
+  dockerNode?: boolean
 }>()
 const emit = defineEmits<{ restarted: [] }>()
 const { t } = useLocalization()

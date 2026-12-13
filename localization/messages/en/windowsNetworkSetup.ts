@@ -6,6 +6,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const windowsNetworkSetupMessages = {
   'windowsNetwork.title': 'Let other devices reach {{name}}',
   'windowsNetwork.lead': 'For now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.',
+  'windowsNetwork.leadDocker': "AutoByteus can't see this PC's networks yet, so it can't list the ways to reach {{name}}. Do these steps once; they work for every AutoByteus on this PC.",
   'windowsNetwork.step1': 'Add these two lines to %USERPROFILE%\\.wslconfig:',
   'windowsNetwork.step1Warning': 'This changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.',
   'windowsNetwork.step2': 'Allow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:',

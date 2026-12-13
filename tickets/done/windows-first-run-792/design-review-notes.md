@@ -321,3 +321,11 @@ The Solution Designer requested these under DEC-009's delegation: a result corre
   - every PC profile walked in en, and the key ones in zh-CN;
   - the Mac's Phone Setup (`wifi_refused`, `wifi_ask`) unchanged;
   - no page errors.
+
+## Correction windows-docker-card-792 (2026-12-13, SR-019)
+
+- The Solution Designer walked windows-sr014-792 at `77a39d36` and accepted it except for the card in a Docker node's window (design-spec DS-B12 at `7d5be09095`).
+- **Lead.** Added `windowsNetwork.leadDocker` (en, zh-CN). The card takes `dockerNode` (PhonesPanel passes `kind === 'local_container'`). The own window keeps its lead.
+- **Port.** The SD read 29695 in VIS-054 as the Docker node's port. In fact it is Your AutoByteus's port. Both windows already read the embedded entry's port. The product's desktop listens on 29695 (`autobyteus-server-ts/docker/README.md`: "the hub's desktop loopback URL (`http://127.0.0.1:29695`)"). The setup's own failure details use the same port. The Docker node is at `localhost:8001` (`prototype/nodes/network-world.mjs` l.705, the Docker README's `8001`). VIS-059 shows the own window in the same profile with the same 29695. 4391 in VIS-047 is the reference's mock server standing in for Your AutoByteus. I kept that, because changing the address would break the fixtures, and the port is illustrative. No code change was needed for the port.
+- Walked docker_node in en and zh: the Docker window shows the Docker lead; the own window keeps its lead; both firewall steps say `-LocalPorts 29695`; no page errors.
+- Visual check: the Docker lead wraps to two lines in both languages and the card layout is unchanged.

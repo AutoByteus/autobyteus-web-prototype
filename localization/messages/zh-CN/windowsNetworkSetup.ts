@@ -4,6 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const windowsNetworkSetupMessages = {
   'windowsNetwork.title': '让其他设备连接到 {{name}}',
   'windowsNetwork.lead': '目前 Windows 只允许这台电脑访问它。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。',
+  'windowsNetwork.leadDocker': 'AutoByteus 还看不到这台电脑的网络，所以无法列出连接到 {{name}} 的方式。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。',
   'windowsNetwork.step1': '在 %USERPROFILE%\\.wslconfig 中添加这两行：',
   'windowsNetwork.step1Warning': '这会改变这台电脑上所有 WSL 的网络，包括 Docker Desktop 和你自己的 Linux。Microsoft 推荐这样做；删除这两行即可撤销。',
   'windowsNetwork.step2': '在 WSL 的防火墙中允许 AutoByteus：以管理员身份在 PowerShell 中运行一次：',

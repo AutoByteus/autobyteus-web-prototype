@@ -46,7 +46,7 @@
 
         <!-- windows-sr014-792 (DS-B12): WSL in NAT. The setup card takes the place of the no-network line; the ways are
              hidden, as none of them can reach the node until the steps are done. -->
-        <WslNetworkSetupCard v-if="store.blockedReason === 'wsl_nat'" :node-name="store.nodeName" :port="store.yourAutoByteusPort" @restarted="store.load()" />
+        <WslNetworkSetupCard v-if="store.blockedReason === 'wsl_nat'" :node-name="store.nodeName" :port="store.yourAutoByteusPort" :docker-node="store.kind === 'local_container'" @restarted="store.load()" />
 
         <div v-if="store.blockedReason !== 'wsl_nat'" class="mt-5">
           <div class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 md:rounded-full" role="tablist" :aria-label="t('settings.components.settings.phone.tabs.aria')">
