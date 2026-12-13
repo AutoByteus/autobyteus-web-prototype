@@ -15,8 +15,9 @@
             role="switch"
             :aria-checked="network.visibility.localNetwork"
             aria-labelledby="ln-visible-label"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
             :class="network.visibility.localNetwork ? 'bg-emerald-500' : 'bg-slate-300'"
+            :disabled="network.wslNat"
             data-testid="local-network-visible-switch"
             @click="toggle"
           ><span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none" :class="network.visibility.localNetwork ? 'translate-x-5' : 'translate-x-0.5'" /></button>
@@ -24,6 +25,12 @@
       </div>
       <p class="mt-0.5 max-w-2xl text-sm leading-6 text-slate-500">{{ t('nodes.localNetwork.help') }}</p>
       <p v-if="network.visibility.localNetwork" class="mt-1 text-sm text-slate-600" data-testid="local-network-visible-as">{{ t('nodes.localNetwork.visibleAs', { name: nodeName }) }} <span class="font-mono text-xs text-slate-500">{{ network.localAddress }}</span></p>
+      <!-- windows-sr014-792 (DS-B12): WSL in NAT; no device on the Wi-Fi can reach Your AutoByteus, so nothing to allow yet.
+           The link opens Phone Setup, where the setup card is. -->
+      <p v-if="network.wslNat" class="mt-2 flex max-w-2xl items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 text-slate-700" role="status" data-testid="local-network-not-yet">
+        <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
+        <span>{{ t('windowsNetwork.nodes.notYet') }} <NuxtLink to="/nodes?nodeTab=phoneSetup" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="local-network-not-yet-set-up">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink></span>
+      </p>
       <!-- Turning it on while this node does not accept local-network connections (the existing per-network setting) -->
       <div v-if="asking" class="mt-2 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900" role="alertdialog" :aria-label="t('nodes.localNetwork.allowTitle')" data-testid="local-network-allow">
         <p class="font-medium">{{ t('nodes.localNetwork.allowTitle') }}</p>
@@ -40,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { Icon } from '@iconify/vue'
 import { ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
@@ -51,6 +59,7 @@ const network = usePrivateNetworkNodesStore()
 const asking = ref(false)
 const allowing = ref(false)
 const toggle = async (): Promise<void> => {
+  if (network.wslNat) return
   if (network.visibility.localNetwork) { await network.setVisibility({ localNetwork: false }); return }
   // The node decides: while it does not accept this local network it asks to allow it first (TR-114).
   if (!network.localAllowed || (await network.setVisibility({ localNetwork: true })) === 'needsAllow') asking.value = true

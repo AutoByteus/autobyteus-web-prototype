@@ -12,6 +12,8 @@
   - DEC-009: round-3 decisions D-8, D-9 (changed) and D-10; F-4 measured sizes.
   - DEC-012: Windows 11 only. DEC-014: AutoByteus and its own Linux are one download (correction above).
   - SR-011: DEC-017 (the window's same-computer features on Windows: only shared folders can be picked; no Reset server data), DEC-018 (Your AutoByteus's own desktop and browser); UC-B10, UC-B11, REQ-B12, REQ-B13; design-spec DS-B3 (Remove), DS-B4 (follow the app's release).
+  - SR-014: design-spec B.12 item 5 (which window, the failed update's title, Windows paths) and DS-B12 (DEC-019, DEC-020: phones and other devices on Windows).
+  - SR-017 and DEC-021: design-spec B.12 item 6, the setup's failure screens (UC-B8, REQ-B8, AC-B9).
   - shared-folders-808: flow 5.11, UXJ-009, UIS-007, TR-011, REQ-020, DEC-038.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:3792/windows`, `/windows-first-start`, `/computers` (the ticket's dev server during review)
@@ -35,6 +37,16 @@
     - the restart bar's later line is 808's `later`;
     - with no agent computer running, the engine status reads "Stopped: starts when a computer starts".
   - VIS-008, 009, 010, 018, 019 and 020 were retaken. VIS-021…031 and VIS-026b were added.
+- **Correction windows-sr014-792 (2026-12-13).** The Solution Designer's result correction of windows-own-desktop-792 (SR-014, design-spec B.12 item 5 and DS-B12), with two additions: SR-017 (B.12 item 6) and DEC-021. All are under DEC-009's delegation. The changes:
+  - **Which window (SR-014 item 1).** The "Your AutoByteus" tile title, the sign-in line with Open its screen, and the folder picker's refusal belong only to the Windows app's own window: the window on Your AutoByteus (`isEmbeddedWindow`, Windows). A Windows app window on a Docker node or another node keeps today's tile, today's sign-in line and today's picker. The reference had keyed them on "the app runs on Windows".
+  - **The failed update has its own title (SR-014 item 2):** "The update didn’t finish". Body, details and Continue are unchanged.
+  - **The still-seen line (SR-014 item 3)** names Your AutoByteus: "Removed. Your AutoByteus can still see this folder until it restarts."
+  - **Windows paths (SR-014 item 4).** The Shared folders list, the picker's refusal and the engine page show the full Windows path (`D:\Tax 2025`, `C:\Users\Mia\Documents\Contracts`, `C:\Users\Mia\AutoByteus-Shared`), never `~` or `/mnt/…`. This settles F-5 for this ticket.
+  - **The setup's failure screens (SR-017, DEC-021).** These use only the two accepted patterns, with no new component:
+    - **The PC can't run it** (before the steps): the "Not enough free space" block, with its own title and line, for virtualization off, Windows too old (Check again) and an Arm PC (no action). Nothing is asked or downloaded.
+    - **A step stops** (as "Windows didn't get your permission"): the step's line takes the place of its progress, with Try again. Copy details is added when the cause is technical.
+    - WSL refused adds a sentence for work PCs.
+    - When WSL reports its virtualization error, the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings."
 
 ## Repository And Baseline Provenance
 
@@ -77,10 +89,10 @@
   - Restart Your AutoByteus;
   - later openings (starting, updating, not responding, update failed);
   - Your AutoByteus's screen in Computers, runtime sign-in, the folder-picker refusal and the still-seen row (windows-own-desktop-792);
+  - the setup's failure screens, Windows paths, and which window shows Your AutoByteus's lines (windows-sr014-792);
   - the comparison page `/computers` (review aid, not product).
 - Non-goals:
-  - the failure screens the Solution Designer will brief later (virtualization off, no permission, managed PCs, weak internet);
-  - Windows paths for Shared folders;
+  - setup failures beyond B.12 item 6 (for example a PC managed by policy that blocks WSL with no prompt);
   - Windows' own UI, which is drawn only to walk the journeys;
   - the Mac and Linux start screens (unchanged);
   - the installer and uninstaller windows. They are drawn as part of the simulated PC; their wording is illustrative, not specified here.
@@ -102,6 +114,8 @@
 | DEC-017, UC-B10, REQ-B12 | Only a folder inside AutoByteus-Shared or a shared folder can be used; others are refused with a link to the list; no Reset server data | UXJ-W7, UXJ-W4; VIS-024, 028, 026 |
 | DS-B4 | Updating line; a failed update keeps the older version, with Continue | UXJ-W4; VIS-013, 026, 026b, 030 |
 | DS-B3 | A removed folder that Windows still holds stays visible until Your AutoByteus restarts | UXJ-W8; VIS-025, 029 |
+| B.12 item 5 (SR-014) | Your AutoByteus's tile, sign-in line and folder refusal only in its own window; the failed update's title; Windows paths in full | UXJ-W5…W8, UXJ-W11; VIS-024…026, 030, 032, 033, 034 |
+| B.12 item 6 (SR-017), DEC-021, UC-B8, REQ-B8, AC-B9 | The PC can't run it: a notice before the steps; a stopped step: its line, Try again, Copy details; the work-PC sentence; the virtualization line | UXJ-W9, UXJ-W10; VIS-035…043 |
 
 ## Visual Language
 
@@ -133,16 +147,16 @@
 
 | Component | Purpose | Variants And States | UI Reference Location |
 | --- | --- | --- | --- |
-| WindowsFirstStartView | The first-start screen, shared by both entries | steps; ready; drive line (changeable / locked / no Change for one drive); drive list; no-space alert | `components/windows/WindowsFirstStartView.vue` |
-| WindowsSetup | The Windows app's screen until Your AutoByteus answers | setup (WindowsFirstStartView); starting; restarting; updating; not responding | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
+| WindowsFirstStartView | The first-start screen, shared by both entries | steps (a step can be `problem` with its own line); ready; drive line (changeable / locked / no Change for one drive); drive list; no-space alert; the PC can't run it (same block, own title and line, Check again or no action) | `components/windows/WindowsFirstStartView.vue`, `prototype/windows-pc/firstStartSteps.ts` |
+| WindowsSetup | The Windows app's screen until Your AutoByteus answers | setup (WindowsFirstStartView, with Try again and Copy details on a stopped step); starting; restarting; updating; not responding | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
 | Your AutoByteus row (ComputersManager) | AutoByteus itself as a computer | detail line "Version {v} · {gb} GB on {drive}:"; menu note, Restart, footnote | `components/settings/sharedFolders/ComputersManager.vue` |
 | RowMenu | Adds the optional `footnote` under the items | with or without footnote | `components/settings/sharedFolders/RowMenu.vue` |
 | Restart Your AutoByteus dialog | Confirms the own restart (D-9) | default | `components/settings/sharedFolders/ComputerDialogs.vue` |
-| Your AutoByteus tile (ComputersPanel) | The node desktop tile, titled on Windows | View only / Control (existing) | `components/workspace/tools/ComputersPanel.vue` |
-| Sign-in waiting line (AgentRuntimeRow) | Names Your AutoByteus's browser on Windows; Open its screen | waiting | `components/settings/agent-runtimes/AgentRuntimeRow.vue`, `composables/useGoToComputer.ts` |
-| WindowsFolderPick | Windows' folder picker, then the refusal for a folder that isn't shared | picking; refused | `components/windows/WindowsFolderPick.vue`, `stores/windowsFolderPickStore.ts`, `plugins/12.windows-folder-pick.client.ts` |
+| Your AutoByteus tile (ComputersPanel) | The node desktop tile, titled in the Windows app's own window (`managedComputersStore.yourAutoByteusWindow`) | View only / Control (existing) | `components/workspace/tools/ComputersPanel.vue` |
+| Sign-in waiting line (AgentRuntimeRow) | Names Your AutoByteus's browser in the Windows app's own window; Open its screen | waiting | `components/settings/agent-runtimes/AgentRuntimeRow.vue`, `composables/useGoToComputer.ts` |
+| WindowsFolderPick | Windows' folder picker, then the refusal for a folder that isn't shared; only in the Windows app's own window | picking; refused (full Windows path) | `components/windows/WindowsFolderPick.vue`, `stores/windowsFolderPickStore.ts`, `plugins/12.windows-folder-pick.client.ts` |
 | Still-seen row (SharedFoldersPanel) | A removed folder Windows still holds | greyed, no actions | `components/settings/sharedFolders/SharedFoldersPanel.vue`, `stores/sharedFoldersStore.ts` |
-| WindowsSetup update failed | The not-responding block for a failed update | body, details, Continue | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
+| WindowsSetup update failed | The not-responding block for a failed update | its own title, body, details, Continue | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
 
 ## Journey Inventory
 
@@ -156,6 +170,9 @@
 | UXJ-W6 | Windows user, runtime not signed in | Settings → Agent Runtimes, Codex "Not signed in" | Sign in to the runtime | Codex "Signed in" after finishing on Your AutoByteus's screen | DEC-018, UC-B11 |
 | UXJ-W7 | Windows user, picking a folder | New workspace (or application, skill source, integration import) → Windows' folder picker | Use a folder | A folder inside AutoByteus-Shared or a shared folder is used; another is refused | DEC-017, REQ-B12 |
 | UXJ-W8 | Windows user, a file in a shared folder is open in a Windows program | Shared folders list | Remove the folder | The folder stays greyed with the still-seen line until Your AutoByteus restarts | DS-B3 |
+| UXJ-W9 | Windows user whose PC can't run it (virtualization off, Windows 10, Arm processor) | AutoByteus just installed | Learn why; fix it if they can | Setup continues after Check again finds the PC ready; an Arm PC has nothing to do | SR-017, DEC-021 |
+| UXJ-W10 | Windows user, a setup step stops (download, damaged download, set up, C: running low, start) | Setup in progress | Finish setup | Try again goes on from the stopped step to ready | SR-017, DEC-021 |
+| UXJ-W11 | Windows user with a Docker node or another node in the node list | Nodes → Open on that node | Use that node in its own window | The window shows today's tile, sign-in line and picker for that node; Your AutoByteus's lines stay in the app's own window | B.12 item 5 |
 
 ## Journey Details
 
@@ -189,8 +206,9 @@
   - A later opening shows "Starting AutoByteus…" with an indeterminate bar for about 13 s (the Linux in about 4 s, then AutoByteus ready about 9 s later).
   - After an app update: "Updating AutoByteus to {version}…" with a percent, then Starting.
   - If it does not answer: "AutoByteus isn't responding" and "Restarting it usually helps. Your work is kept.", with Show details and Restart AutoByteus.
-  - If the update fails (VIS-026, 026b, 030): the bar stops and the same screen shows "AutoByteus isn't responding" with "The update to 1.6.1 didn't finish. Continue opens version 1.6.0; your work is kept.", Show details and **Continue** (in place of Restart AutoByteus). The details name the app version, the step where the update stopped, and what is kept. Continue shows "Starting AutoByteus…", then the app at the older version.
+  - If the update fails (VIS-026, 026b, 030): the bar stops and the same block shows its own title, "The update didn't finish", with "The update to 1.6.1 didn't finish. Continue opens version 1.6.0; your work is kept.", Show details and **Continue** (in place of Restart AutoByteus). The details name the app version, the step where the update stopped, and what is kept. Continue shows "Starting AutoByteus…", then the app at the older version.
   - The Windows screen never has Reset server data: on Windows it would delete Your AutoByteus's agents and data (DEC-017).
+- **Which window (windows-sr014-792).** UXJ-W5, W6 and W7's Your AutoByteus behavior holds only in the Windows app's own window, the one on Your AutoByteus. That is the condition `ComputersManager.vue` already uses (`isEmbeddedWindow && !nodeSharesThisComputer` with the app on Windows); the reference names it `managedComputersStore.yourAutoByteusWindow`. A window on another node is UXJ-W11.
 - **UXJ-W5** (VIS-021, 023):
   - In a conversation's Computers tab, the agents' computers come first (for example "Research Assistant's computer"), then the node desktop tile titled **Your AutoByteus**. Your AutoByteus is not listed again as a computer tile.
   - The tile is the existing node desktop tile: View only by default, with Control, and the same expand and focus behavior.
@@ -202,12 +220,33 @@
 - **UXJ-W7** (VIS-024, 028):
   - The picker is Windows' own folder dialog (a stand-in in the reference).
   - A folder inside AutoByteus-Shared or inside a folder of the Shared folders list (not missing) is used, as on the Mac.
-  - Any other folder opens the dialog "Share this folder first": the chosen path, "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders.", the link **Open Shared folders**, then Cancel and **Choose another folder**.
+  - Any other folder opens the dialog "Share this folder first": the chosen path in full Windows form (`C:\Users\Mia\Documents\Contracts`), "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders.", the link **Open Shared folders**, then Cancel and **Choose another folder**.
   - Open Shared folders closes the dialog and opens Settings → Extensions → Computer Engine. Choose another folder opens the picker again. Cancel ends the pick, as cancelling Windows' dialog does.
 - **UXJ-W8** (VIS-025, 029):
   - Remove works as in 808 (its confirm and, with agent computers running, its restart bar).
-  - When Windows cannot let go of the folder at once, the folder stays in the list, greyed (slate-500 name, slate-400 path, a slate-100 icon), with no actions and the line "Removed. AutoByteus can still see this folder until it restarts."
+  - When Windows cannot let go of the folder at once, the folder stays in the list, greyed (slate-500 name, slate-400 path, a slate-100 icon), with no actions and the line "Removed. Your AutoByteus can still see this folder until it restarts."
   - It leaves the list when Your AutoByteus restarts (its row's Restart, or the next opening).
+- **UXJ-W9** (VIS-035…037, 041):
+  - The PC is checked before setup asks anything, as free space is. When it can't run Your AutoByteus, the steps wait (step 1 waiting, no permission prompt). In place of the drive line, the amber block shows the check's title and line:
+    - virtualization off: "Virtualization is turned off on this PC", with **Check again**;
+    - Windows too old: "This version of Windows is too old", with **Check again**;
+    - an Arm PC: "This PC isn't supported yet", with no action.
+  - Nothing is downloaded and nothing on the PC changes (DEC-021).
+  - Check again checks the PC again. If it is ready now, setup goes on as at a first opening: the space check, then Windows' permission (or step 2 when WSL is on). Otherwise the block stays as it is.
+- **UXJ-W10** (VIS-038…040, 042, 043):
+  - A step that stops turns amber. Its line takes the place of its progress (no bar) and says what happened, with **Try again**. When the cause is technical it also has **Copy details**, the link style of the not-responding screen. The raw text is never shown inline. Copy details copies the starter's text and shows "Copied".
+  - The lines:
+    - Download: "The download didn't finish…" (Try again continues where it stopped); "The download was damaged…" (Try again downloads the damaged part again).
+    - Set up: "Setting up on D: didn't finish. Nothing was left half set up."; "Stopped so that C: keeps at least 5 GB free for Windows…" (no Copy details).
+    - Start: "Your AutoByteus didn't start."
+  - Try again goes on from the stopped step. The earlier steps stay Done and the drive stays locked.
+  - When WSL's answer carries its virtualization error (`HCS_E_HYPERV_NOT_INSTALLED`, 0x80370102), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." It goes on whichever step's WSL answer carries the code: Set up (`wsl --import` first starts WSL's VM) or Start. The reference's profile shows it on Set up. Try again fails the same way until virtualization is on. It is a fallback; the check before the steps normally stops setup first (the SD, spec `ce83acc9f6`).
+  - The two C: guards are separate (the SD): about 10 GB is kept free on C: when the drive is chosen, before setup; C_BELOW_5_GB is the hard stop during setup when C: fills from elsewhere.
+  - WSL refused (UXJ-W1's No) reads "Windows didn't get your permission. AutoByteus needs it to turn on Linux. On a work PC, your IT department may need to turn on WSL."
+- **UXJ-W11** (VIS-034):
+  - Nodes → Open on a node opens the Windows app's window on that node, titled "AutoByteus — {node}".
+  - That window has no "Your AutoByteus" tile title, its sign-in line is today's (a remote node shows "Status only"), and its folder picker is today's dialog with no refusal.
+  - The app's own window is unchanged.
 
 ## Screen And Surface Specification
 
