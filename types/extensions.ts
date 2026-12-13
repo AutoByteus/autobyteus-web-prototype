@@ -32,6 +32,11 @@ export interface ExtensionItem {
   starting: boolean
   update: 'available' | 'needsNewerAutoByteus' | 'none' | null
   failureMessage: string | null
+  /**
+   * windows-first-run-792 (design, proposed field): a failed install that needs one step on this computer first names the
+   * command for it (the Computer Engine on Linux without QEMU, autobyteus-800); the card shows it with Copy.
+   */
+  hostCommand?: string | null
 }
 
 export interface ExtensionList {

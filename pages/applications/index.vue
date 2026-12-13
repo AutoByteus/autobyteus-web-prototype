@@ -68,25 +68,40 @@
             <h3 class="text-lg font-semibold text-slate-900">{{ $t('applicationsPage.nothingInstalled') }}</h3>
           </div>
           <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <template v-for="entry in installedEntries" :key="entry.key">
             <ApplicationCard
-              v-for="application in installed"
-              :key="application.id"
-              :application="application"
+              v-if="entry.kind === 'runnable'"
+              :application="entry.application"
               :owner="owner"
-              :pkg="packageOf(application)"
-              :listing-item="listingItemOf(application)"
-              :together="togetherOf(application)"
-              :listing-pending="listingPendingOf(application)"
-              :package-pending="page.pending[application.packageId] ?? null"
-              :failure="failureOf(application)"
-              :failed-update="failedUpdateOf(application)"
-              :mark="page.marks[application.packageId] ?? null"
+              :pkg="packageOf(entry.application)"
+              :listing-item="listingItemOf(entry.application)"
+              :together="togetherOf(entry.application)"
+              :listing-pending="listingPendingOf(entry.application)"
+              :package-pending="page.pending[entry.application.packageId] ?? null"
+              :failure="failureOf(entry.application)"
+              :failed-update="failedUpdateOf(entry.application)"
+              :mark="page.marks[entry.application.packageId] ?? null"
               :list-verified="listing.listing?.status === 'VERIFIED'"
               @open="openApplication"
               @update="update"
               @reload="page.reload"
-              @remove="(app) => page.askRemove(app, packageOf(app), listingItemOf(app))"
+              @remove="(app: ApplicationCatalogEntry) => page.askRemove(app, packageOf(app), listingItemOf(app))"
             />
+            <!-- refused-app-look-816 (design): an installed application the node refused (autobyteus-816) -->
+            <ApplicationUnavailableCard
+              v-else
+              :application="entry.state.application"
+              :owner="owner && entry.state.owner"
+              :listing-item="entry.state.listingItem"
+              :list-state="entry.state.listState"
+              :together="[entry.state.application.name]"
+              :listing-pending="entry.state.application.id in refusedPending ? refusedPending[entry.state.application.id] : entry.state.listingPending"
+              :failure="entry.state.application.id in refusedFailure ? refusedFailure[entry.state.application.id] : entry.state.failure"
+@update="updateRefused(entry.state)"
+              @reinstall="reinstallRefused(entry.state)"
+              @update-autobyteus="navigateTo('/settings?section=updates')"
+            />
+            </template>
           </div>
         </section>
 
@@ -141,6 +156,8 @@ import { storeToRefs } from 'pinia'
 import { Icon } from '@iconify/vue'
 import ApplicationAvailableCard from '~/components/applications/ApplicationAvailableCard.vue'
 import ApplicationCard from '~/components/applications/ApplicationCard.vue'
+import ApplicationUnavailableCard from '~/components/applications/ApplicationUnavailableCard.vue'
+import { REFUSED_CARDS, refusedAppsSeeded, type RefusedCardState } from '~/prototype/applications/refusedApplications'
 import ApplicationInstallDialog from '~/components/applications/ApplicationInstallDialog.vue'
 import ApplicationRemoveDialog from '~/components/applications/ApplicationRemoveDialog.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -167,6 +184,29 @@ const owner = computed(() => page.isOwner)
 const nodeName = computed(() => nodeStore.getEntryById(windowNode.entryId)?.name ?? $t('applicationsPage.thisNode'))
 const applications = computed(() => catalog.value)
 const installed = computed(() => [...catalog.value].sort((a, b) => a.name.localeCompare(b.name)))
+/** refused-app-look-816 (design): the Installed grid's entries, runnable and refused, by name (as the source sorts them). */
+const installedEntries = computed(() => [
+  ...installed.value.map((application) => ({ kind: 'runnable' as const, key: application.id, name: application.name, application })),
+  ...(refusedAppsSeeded() ? REFUSED_CARDS : []).map((state) => ({ kind: 'refused' as const, key: `refused:${state.application.id}`, name: state.application.name, state })),
+].sort((a, b) => a.name.localeCompare(b.name)))
+/** SR-008a: Reinstall runs the source's own action: a file install opens the Install-from-file dialog; a folder or a
+ *  listing app shows Reinstalling… (the folder reload / the listing reinstall), then the scripted outcome. */
+const reinstallRefused = (state: RefusedCardState) => {
+  if (state.application.sourceKind === 'FILE') { installDialogOpen.value = true; return }
+  updateRefused(state, 'reinstall')
+}
+/** Update on a refused card: Updating… for a moment, then the node's (scripted) failure, so both states can be seen. */
+const refusedPending = ref<Record<string, string | null>>({})
+const refusedFailure = ref<Record<string, string | null>>({})
+const updateRefused = (state: RefusedCardState, action: 'update' | 'reinstall' = 'update') => {
+  const id = state.application.id
+  refusedFailure.value = { ...refusedFailure.value, [id]: null }
+  refusedPending.value = { ...refusedPending.value, [id]: action }
+  window.setTimeout(() => {
+    refusedPending.value = { ...refusedPending.value, [id]: null }
+    refusedFailure.value = { ...refusedFailure.value, [id]: action === 'reinstall' && state.application.sourceKind === 'LOCAL_PATH' ? `${state.application.name}: application.json could not be read (line 14).` : `The download of ${state.application.name} ${state.listingItem?.version ?? ''} was interrupted. Try again.` }
+  }, 2500)
+}
 const available = computed(() => listing.items.filter((item) => item.installedPackageId === null && item.version !== null))
 /** The Available section shows for an owner, with the list or with what the list could not do. */
 const showAvailable = computed(() => owner.value)

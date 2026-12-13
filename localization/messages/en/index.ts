@@ -51,6 +51,7 @@ import extensionsDesignMessages from './extensionsDesign';
 import sharedFoldersMessages from './sharedFolders';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
+import windowsSetupMessages from './windowsSetup';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const enMessages: TranslationCatalog = {
@@ -107,6 +108,7 @@ const enMessages: TranslationCatalog = {
   ...sharedFoldersMessages,
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,
+  ...windowsSetupMessages,
 };
 
 export default enMessages;

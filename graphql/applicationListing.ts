@@ -12,6 +12,7 @@ export const ApplicationListingFields = gql`
       icon
       translations
       needsNewerAutoByteus
+      minimumAutoByteus
       installedPackageId
       installedVersion
       updateAvailable

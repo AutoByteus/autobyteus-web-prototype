@@ -60,6 +60,10 @@
             </span>
           </button>
         </li>
+        <!-- refused-app-look-816 (design, autobyteus-816 UC-003): then the applications the node refused, which do not open -->
+        <li v-for="application in refusedApps" :key="`unavailable:${application.id}`" class="border-b border-slate-100 last:border-b-0">
+          <MobileUnavailableApplicationRow :application="application" />
+        </li>
       </ul>
     </div>
   </section>
@@ -69,12 +73,15 @@
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
 import MobileApplicationIcon from '~/components/mobile/applications/MobileApplicationIcon.vue';
+import MobileUnavailableApplicationRow from '~/components/mobile/applications/MobileUnavailableApplicationRow.vue';
+import { REFUSED_PHONE_APPS, refusedAppsSeeded } from '~/prototype/applications/refusedApplications';
 import { loadPhoneApplications, usePhoneApplications } from '~/prototype/phone-applications/phoneApplicationsWorld';
 
 defineProps<{ nodeName: string; connected: boolean }>();
 defineEmits<{ (event: 'back'): void; (event: 'open', id: string): void; (event: 'open-connection'): void }>();
 
 const world = usePhoneApplications();
+const refusedApps = refusedAppsSeeded() ? REFUSED_PHONE_APPS : [];
 const statusLabel = (id: string): string => (world.running[id] === 'running' ? 'Running' : world.running[id] === 'starting' ? 'Starting…' : world.notSetUp[id] ? 'Not set up' : '');
 const retry = (): void => loadPhoneApplications();
 </script>

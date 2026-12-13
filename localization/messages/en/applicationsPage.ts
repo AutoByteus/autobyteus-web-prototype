@@ -27,6 +27,7 @@ const applicationsPageMessages = {
   'applicationsPage.card.updateTitle': 'Update to {{version}}',
   'applicationsPage.card.open': 'Open',
   'applicationsPage.card.needsNewer': 'Needs a newer AutoByteus',
+  'applicationsPage.card.needsMinimum': 'Needs AutoByteus {{minimum}}+',
   'applicationsPage.card.needsNewerTitle': 'Update AutoByteus to install {{name}}.',
   'applicationsPage.card.updateNeedsNewerText': 'Version {{version}} needs a newer AutoByteus.',
   'applicationsPage.card.notListed': 'No longer in the list. It stays installed until you remove it.',
@@ -72,6 +73,18 @@ const applicationsPageMessages = {
   'applicationsPage.folder.install': 'Install',
   'applicationsPage.folder.tip': 'The folder is used where it is. After you rebuild it, choose Reload in the application\'s ⋯ menu.',
   'applicationsPage.working': 'Installing…',
+  'applicationsPage.unavailable.reinstall': 'Reinstall',
+  'applicationsPage.unavailable.reinstalling': 'Reinstalling…',
+  'applicationsPage.unavailable.updateAutoByteus': 'Update AutoByteus',
+  'applicationsPage.unavailable.why': 'Why it can\'t open',
+  'applicationsPage.unavailable.reason.older': 'Made for an older AutoByteus.',
+  'applicationsPage.unavailable.reason.newer': 'Made for a newer AutoByteus.',
+  'applicationsPage.unavailable.reason.newerMinimum': 'Needs AutoByteus {{minimum}}+.',
+  'applicationsPage.unavailable.reason.broken': 'Its files are damaged.',
+  'applicationsPage.unavailable.reason.notOutYet': 'No new version yet.',
+  'applicationsPage.unavailable.reason.cannotReachList': 'Can\'t reach the app list.',
+  'applicationsPage.unavailable.reason.noLongerListed': 'No longer listed.',
+  'applicationsPage.unavailable.reason.ownerOnly': 'Only the node\'s owner can fix it.',
 } satisfies TranslationCatalog;
 
 export default applicationsPageMessages;
