@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `refused-app-look-816` (package autobyteus-816, "Visual State Of A Refused App", SR-005, DEC-008)
 - Title: The look of an installed app that needs an update (greyed card, bright Update), desktop card and phone row
-- Status: `Awaiting User Review` (reopened 2026-12-13 for SR-007e texts; styling approved earlier by the Solution Designer at the founder's request)
+- Status: `Awaiting User Review`, round SR-008d + SR-008e + SR-008g (reopened 2026-12-13; styling approved earlier by the Solution Designer at the founder's request)
 - Requested by: Solution Designer run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`, on the founder's idea (2026-12-13)
 - Related: autobyteus-816 `design-spec.md` (Words table; Visual State Of A Refused App), `requirements-doc.md`
 - In scope: `ApplicationUnavailableCard.vue` states (a)–(h), `MobileUnavailableApplicationRow.vue`
@@ -37,3 +37,11 @@
 
 - Request: Solution Designer, SR-007e (design-spec `3c9ab83a39`): labels say what is wrong, footers what to do, Details only on Broken, phone "Check on your computer".
 - Worktree recreated from `origin/personal@0d707a69` on `design/refused-app-look-816`; review server `127.0.0.1:3816` (detached).
+
+## Round SR-008d + SR-008e + SR-008g (2026-12-13)
+
+- SR-008d (`e927b8df8e`): no text lines on the card; Update AutoByteus {minimum}+ opens Settings → Updates.
+- SR-008e (`fb7e645661`): the reason in an info icon after the name, with a popover (owner: plus the node's message).
+- SR-008f (`f5596f9c7d`) was superseded by SR-008g (`5838408340`) before it was shown: a button only when its click
+  acts now; no disabled buttons; non-owner has no button and no ⋯; the phone line is the info sentence.
+- References retaken: VIS-001…029. Spec: `ui-ux-spec.md`.

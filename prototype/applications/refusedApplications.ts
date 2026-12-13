@@ -23,6 +23,8 @@ export interface UnavailableApplication {
   detail: string | null
   /** SR-007: the listing's newer version that runs here (LISTING rows), else null. */
   availableVersion: string | null
+  /** SR-008g (phone): the minimum AutoByteus, only when the row's source knows it (the phone reads no list). */
+  minimumAutoByteus?: string | null
 }
 
 export interface RefusedListingItem { listingId: string; version: string | null; updateAvailable: boolean; busy: boolean; minimumAutoByteus?: string | null }
@@ -53,28 +55,28 @@ const card = (application: UnavailableApplication, extra: Partial<RefusedCardSta
 
 const listed = (id: string, version: string | null, updateAvailable: boolean): RefusedListingItem => ({ listingId: `listing-${id}`, version, updateAvailable, busy: false })
 
-/** The desktop grid's refused cards, one per SR-008 row. Sorted by name with the working cards. */
+/** The desktop grid's refused cards, one per SR-008g state. Sorted by name with the working cards. */
 export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
   // (a) Needs an update + Update {version}: listing, made for an older AutoByteus, a newer version listed
-  card(app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0' }), { listingItem: listed('proofline', '0.3.0', true) }),
-  // (b) Needs an update, line only: listing, nothing newer listed
-  card(app('draft-ledger', 'Draft Ledger', '1.4.0'), { listingItem: listed('draft-ledger', '1.4.0', false) }),
+  card(app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0', detail: 'Proofline 0.2.2 declares application API 1; this node supports API 2 and newer.' }), { listingItem: listed('proofline', '0.3.0', true) }),
+  // (b) old, nothing newer listed: no button; the info icon adds "No new version yet." (SR-008g)
+  card(app('draft-ledger', 'Draft Ledger', '1.4.0', { detail: 'Draft Ledger 1.4.0 declares application API 1; this node supports API 2 and newer.' }), { listingItem: listed('draft-ledger', '1.4.0', false) }),
   // (c) Needs reinstall + Reinstall: folder install made for an older AutoByteus (runs the folder reload)
   card(app('field-notes', 'Field Notes', '0.9.1', { sourceKind: 'LOCAL_PATH', listingId: null })),
-  // (d) Needs newer AutoByteus, line only
-  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), { listingItem: { ...listed('pulse-board', '2.1.0', false), minimumAutoByteus: '1.5.17' } }),
+  // (d) needs a newer AutoByteus: Update AutoByteus 1.5.17+ (Settings → Updates)
+  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS', detail: 'Pulse Board 2.1.0 declares application API 3; this node supports up to API 2.' }), { listingItem: { ...listed('pulse-board', '2.1.0', false), minimumAutoByteus: '1.5.17' } }),
   // (e1) Needs reinstall + Reinstall: listing, broken, the same version listed (listing reinstall)
-  card(app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }), { listingItem: listed('inbox-sorter', '1.2.0', false) }),
+  card(app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID', detail: 'application.json: "entry" points to ui/index.html, which is missing.' }), { listingItem: listed('inbox-sorter', '1.2.0', false) }),
   // (e2) Needs reinstall + Reinstall: file install, broken (opens the Install-from-file dialog)
   card(app('weekly-digest', 'Weekly Digest', '0.4.0', { refusal: 'INVALID', sourceKind: 'FILE', listingId: null, fileName: 'weekly-digest-0.4.0.zip' })),
   // (e3) Needs reinstall + Reinstall: folder install, broken (folder reload)
   card(app('lab-console', 'Lab Console', '0.1.0', { refusal: 'INVALID', sourceKind: 'LOCAL_PATH', listingId: null })),
   // (e4) Reinstalling…
   card(app('receipt-scanner', 'Receipt Scanner', '2.0.0', { refusal: 'INVALID' }), { listingItem: listed('receipt-scanner', '2.0.0', false), listingPending: 'reinstall' }),
-  // (e5) Needs reinstall, line only: listing, broken, no longer listed
-  card(app('snippet-vault', 'Snippet Vault', '0.3.1', { refusal: 'INVALID' }), { listingItem: null }),
-  // (f) A window without the owner's rights: the line only
-  card(app('quote-builder', 'Quote Builder', '0.5.0', { availableVersion: '0.6.0' }), { owner: false }),
+  // (e5) broken, no longer listed: no button; the info icon adds "No longer listed." (SR-008g)
+  card(app('snippet-vault', 'Snippet Vault', '0.3.1', { refusal: 'INVALID', detail: 'application.json could not be read: unexpected end of input at line 14.' }), { listingItem: null }),
+  // (f) a window without the owner's rights: no button, no ⋯; the info icon adds "Only the node's owner can fix it." (the node's message is not shown)
+  card(app('quote-builder', 'Quote Builder', '0.5.0', { availableVersion: '0.6.0', detail: 'Quote Builder 0.5.0 declares application API 1; this node supports API 2 and newer.' }), { owner: false }),
   // (g) Updating…
   card(app('meeting-brief', 'Meeting Brief', '1.0.3', { availableVersion: '1.1.0' }), { listingItem: listed('meeting-brief', '1.1.0', true), listingPending: 'update' }),
   // (h) The update failed (the node's message), the button stays to try again

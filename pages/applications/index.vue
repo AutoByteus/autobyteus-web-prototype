@@ -99,6 +99,7 @@
               :failure="entry.state.application.id in refusedFailure ? refusedFailure[entry.state.application.id] : entry.state.failure"
 @update="updateRefused(entry.state)"
               @reinstall="reinstallRefused(entry.state)"
+              @update-autobyteus="navigateTo('/settings?section=updates')"
             />
             </template>
           </div>
