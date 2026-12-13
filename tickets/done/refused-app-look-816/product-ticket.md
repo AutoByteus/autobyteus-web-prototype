@@ -53,4 +53,13 @@
 
 ## Integration record (final round)
 
-- (filled at integration)
+- 2026-12-13: `design/refused-app-look-816` integrated into `personal` at `db4f471f`. The rounds were `6b791d37`,
+  `1384e2fe`, `8b211dcb`, `47f8b526`, `aabb8c7e`, `5ddcf8e4` and the approval record `d82a6685`. `personal` had moved to
+  `53fdf20e` (windows-first-run-792, no shared files), so it was merged into the branch (`db4f471f`). The merged result
+  was smoke-checked: VIS-026 re-rendered pixel-identical. Then a fast-forward push; `origin/personal` and the canonical
+  checkout were both at `db4f471f` before this record.
+- Default entry point: `/applications` and `/mobile` → Applications, starting state
+  `localStorage['autobyteus.prototype.refusedApps']='all'` (README entry).
+- Cleanup: dev server on 3816 stopped, worktree removed, local branch `design/refused-app-look-816` deleted (never
+  pushed as a branch), scratch capture folders removed.
+- Integration result: Completed.
