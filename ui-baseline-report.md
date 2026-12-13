@@ -9,7 +9,7 @@
 - Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
 - Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `switch-model-settings-820` (package `autobyteus-820-settings-after-switch`). Ticket: `tickets/in-progress/run-settings-baseline-refresh-820/product-ticket.md`.
 - Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/switch-model-settings-820`.
-- Handed off before the last evidence was recaptured, at the user's request, so the design ticket is not blocked. Follow-ups that do not change the baseline unless they find a gap: (1) recapture the failed-turn card images (TF-*, checked on 2026-12-13 before a machine restart wiped the scratch folder with the images); (2) the load-and-look pass of the unchanged surfaces listed below. Any finding is sent to the Product UI/UX Designer as an addendum.
+- Handed off before the last evidence was recaptured, at the user's request, so the design ticket is not blocked. Follow-ups, done after the handoff with no finding: the failed-turn card images recaptured (TF-*, `evidence/run-settings-baseline-refresh-820/baseline-only/`), the picker's model menu opened, and the load-and-look pass of the unchanged surfaces listed below.
 
 ### Identity
 
@@ -88,15 +88,15 @@ Conditions: Chrome (headless) driven by disposable Playwright scripts under `/tm
 | RS-18 | Phone model sheet, model with thinking (Thinking switch, Effort row), switch on, Effort sheet (low / medium / high), Save returns to the run | pass: structure identical; pixels differ only at the run name |
 | RS-19 | zh-CN phone Settings: running copy and after Stop | pass: structure identical |
 | RS-20 | Phone Settings, stopped run whose latest turn failed: "Error", editable rows, no stop icon | baseline only (the source harness cannot set `lastTurnFailed` on the phone); the same rule as the source's `displayedRunStatus` and `isActive` |
-| TF-01 | Failed-turn card (usage limit): title, Resets at, guidance, Continue / Switch model, "Show the runtime's message" | baseline only: components byte-identical; text and states as the source's catalogs (checked; images pending recapture) |
-| TF-02 | Switch model: "Looking for models that can run now…", the form (Model, Suggested, explanation, Cancel / Switch and continue), the model menu (pending: opening it), "Switching…", the marker row, "Continued after an error" | baseline only, as TF-01 |
+| TF-01 | Failed-turn card (usage limit): title, Resets at, guidance, Continue / Switch model, "Show the runtime's message" | baseline only: components byte-identical; text and states as the source's catalogs (`baseline-only/f1…f6`) |
+| TF-02 | Switch model: "Looking for models that can run now…", the form (Model, Suggested, explanation, Cancel / Switch and continue), the model menu (Suggested, Runtimes), "Switching…", the marker row, "Continued after an error" | baseline only, as TF-01 |
 | TF-03 | Another error: "An Error Occurred", Continue → "Continuing…" | baseline only, as TF-01 |
 | TF-04 | No other model: "No other model can run now; continue after the reset." | baseline only, as TF-01 |
 | TF-05 | Failed again: two cards, only the latest with buttons | baseline only, as TF-01 |
 | TF-06 | The node's refusals: already continued, not continuable (buttons go), continue failed ("Couldn't continue. Nothing changed; try again."), already switched, switch refused ("Couldn't switch: the runtime refused this model. Nothing changed."), switched not continued (Continue stays; the next Continue writes the marker) | baseline only, as TF-01 |
 | TF-07 | Phone failed-turn card and the Team member's card | baseline only, as TF-01 |
 
-Unchanged surfaces to give a load-and-look pass (pending, see Status; shared files changed under them): New chat's model menu and thinking control, Settings → provider settings, an application's Configure (desktop and phone), the Project Task Manager run with running copies.
+Unchanged surfaces given a load-and-look pass (shared files changed under them; `baseline-only/look-*.png`), all load and behave as before: New chat's model menu and thinking control, Settings → provider settings, an application's Configure (desktop and phone), the Project Task Manager run with running copies.
 
 ### Known gaps
 
