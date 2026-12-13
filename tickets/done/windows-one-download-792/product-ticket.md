@@ -19,9 +19,9 @@
 - Accepted design base: `c35a122c` (`origin/personal`, fetched 2026-12-13; local `personal` equal)
 - Baseline: the accepted design `windows-first-run-792` (`tickets/done/windows-first-run-792/ui-ux-spec.md`) and shared-folders-808
 - Runtime isolation: dev server `127.0.0.1:3793` (this ticket's, PID in `/tmp/w792dl/dev.pid`, log `/tmp/w792dl/dev.log`); review aids under `/tmp/w792dl/` (disposable)
-- Integration target and result: `personal`, Pending
-- Cleanup: Pending
-- Ticket folder: `tickets/in-progress/windows-one-download-792/`
+- Integration target and result: `personal`, Completed. Ticket commit `1d5a78d5`, merged with `origin/personal` `bb5492ab` (switch-model-settings-820, no shared files) as `32c982a5`, pushed fast-forward; canonical checkout fast-forwarded to `32c982a5`. Checked from the canonical checkout (127.0.0.1:3794): first start steps, home_off journey to the Computer Engine page, the Your AutoByteus menu; no page errors. This record follows as the next commit on `personal`.
+- Cleanup: both dev servers (3793, 3794) stopped; worktree removed, branch `design/windows-one-download-792` deleted, `/tmp/w792dl` deleted after this record.
+- Ticket folder: `tickets/done/windows-one-download-792/`
 
 ## Delivery
 
