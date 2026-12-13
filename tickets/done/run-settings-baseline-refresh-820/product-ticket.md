@@ -42,4 +42,4 @@
 
 - Committed `5f97e816`; `personal` had advanced to `4c1c4174` (windows-first-run-792, refused-app-look-816), merged cleanly as `cfbfa948` (overlaps: `plugins/00.prototype-state.client.ts`, `prototype/source-observation/fixtures.mjs`, `utils/apolloClient.ts`, auto-merged). Rechecked after the merge: the switch form and a running Team copy member's Settings, unchanged.
 - Pushed to `origin/personal` as a fast-forward; the canonical checkout fast-forwarded. `personal` = `origin/personal` = `cfbfa948`, plus this record.
-- Integration: `Completed`. Cleanup: the worktree stays until the Bootstrapper's follow-ups end (its dev servers on 4820/4821 run from it); then remove worktree and branch.
+- Integration: `Completed`. The Bootstrapper's addendum (follow-ups done, nothing found; report Status and 26 baseline-only images in `evidence/run-settings-baseline-refresh-820/baseline-only/`) committed after it. Cleanup: worktree and branch removed after that commit.
