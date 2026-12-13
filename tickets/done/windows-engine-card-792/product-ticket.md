@@ -27,5 +27,6 @@
 
 ## Outcome And Handoff
 
-- Integration and cleanup: see the integration record below.
+- Integration: `personal`, Completed. Ticket commit `db00c3b9` pushed fast-forward from base `fe1f899f`; canonical checkout fast-forwarded to `db00c3b9`. Checked from the canonical checkout (127.0.0.1:3796): the home_on journey to the Computer Engine card, the Windows description, the engine page, the menu and the Restart dialog; no page errors. This record follows as the next commit on `personal`.
+- Cleanup: dev servers 3795 and 3796 stopped; worktree removed, branch `design/windows-engine-card-792` deleted, `/tmp/w792ec` deleted after this record.
 - Design Completed; reported to the Solution Designer.
