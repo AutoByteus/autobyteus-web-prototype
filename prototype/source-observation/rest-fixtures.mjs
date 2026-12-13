@@ -5,6 +5,8 @@
 // outcome. The network facts come from the simulated network of nodes (prototype/nodes/network-world.mjs). Every value is invented;
 // nothing is paired or stored.
 
+import { NODE_IDS, tailscaleServeOf } from '../nodes/network-world.mjs'
+
 const MINUTE = 60_000
 const PHONE_NAMES = ['Pixel 6', 'Phone', 'Galaxy S21', 'Phone', 'Moto G', 'Phone', 'Pixel 7a', 'Phone']
 const WAYS = ['tailscale', 'local_network', 'tailscale', 'vpn', 'tailscale', 'local_network']
@@ -59,6 +61,11 @@ export const restFixture = (method, pathname, body, state, world) => {
     return { status: 200, json: { phoneAccessEnabled: rest.phoneAccessEnabled, pairingAvailable: rest.phoneAccessEnabled, nodeId: world.boundNodeId } }
   }
   if (pathname === '/remote-access/network' && world) return { status: 200, json: { network: world.networkOf(world.boundNodeId) } }
+  // phone-setup-baseline-refresh-792 (D-3): this computer's Tailscale Serve configuration, read by the desktop's own node only.
+  if (pathname === '/remote-access/network/tailscale-serve' && world) {
+    if (world.boundNodeId !== NODE_IDS.E) return { status: 404, json: { message: 'Not found' } }
+    return { status: 200, json: { tailscaleServe: tailscaleServeOf(world.phone) } }
+  }
   const allow = pathname.match(/^\/remote-access\/network\/local-networks\/([^/]+)$/)
   if (allow && method === 'PUT' && world) {
     const networkId = decodeURIComponent(allow[1])

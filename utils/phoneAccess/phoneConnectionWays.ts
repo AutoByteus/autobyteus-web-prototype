@@ -9,7 +9,8 @@ export const CONNECTION_WAY_TABS: readonly ConnectionWay[] = ['local_network', '
 /**
  * - `embedded`: the desktop's own node; its facts are this computer's.
  * - `local_container`: a node in a container on this computer (it says it runs in a container and the desktop reaches it
- *   at a loopback address); this computer's facts come from the embedded node, the port from the node's address.
+ *   at a loopback address or one of this computer's own addresses); this computer's facts come from the embedded node,
+ *   the port from the node's address.
  * - `remote`: a node on another computer (or in a container there); its own facts plus the address the desktop uses.
  */
 export type PhoneNodeKind = 'embedded' | 'local_container' | 'remote';
@@ -34,7 +35,8 @@ export type BlockedReason = 'no_network' | 'docker_unpublished';
 const THIS_COMPUTER_NETWORK_ID = 'this-computer';
 const TAILSCALE_DNS_SUFFIX = '.ts.net';
 
-const parseIpv4 = (host: string): number[] | null => {
+/** Exported for `phoneNodeName.ts` (D-5: an address-like registry name may be a bare IPv4 address). */
+export const parseIpv4 = (host: string): number[] | null => {
   const parts = host.split('.');
   if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null;
   const octets = parts.map(Number);
@@ -63,15 +65,30 @@ const hostOfBaseUrl = (baseUrl: string): string => new URL(baseUrl).hostname.toL
 
 const httpUrl = (address: string, port: number): string => `http://${address}:${port}`;
 
-/** Recognises the node's kind from its window entry and its own network report. */
+/**
+ * This computer's own addresses, from the embedded node's network report: its Tailscale address, its local network
+ * addresses and its VPN addresses (autobyteus-22 D.2). None without the report.
+ */
+export const thisComputerAddressesOf = (network: NodeNetwork | null): string[] => network
+  ? [...(network.tailscale ? [network.tailscale.address] : []), ...(network.localNetwork?.addresses ?? []), ...network.vpnAddresses]
+    .map((address) => address.toLowerCase())
+  : [];
+
+/**
+ * Recognises the node's kind from its window entry and its own network report. A node in a container is on this
+ * computer when the desktop reaches it at a loopback address or at one of `thisComputerAddresses` (a Docker node added
+ * from its access code is at this computer's Tailscale or LAN address).
+ */
 export const recognizeNodeKind = (input: {
   isEmbeddedEntry: boolean;
   targetBaseUrl: string;
   targetNetwork: NodeNetwork;
+  thisComputerAddresses: readonly string[];
 }): PhoneNodeKind => {
   if (input.isEmbeddedEntry) return 'embedded';
-  if (input.targetNetwork.runsInContainer && isLoopbackHost(hostOfBaseUrl(input.targetBaseUrl))) return 'local_container';
-  return 'remote';
+  if (!input.targetNetwork.runsInContainer) return 'remote';
+  const host = hostOfBaseUrl(input.targetBaseUrl);
+  return isLoopbackHost(host) || input.thisComputerAddresses.includes(host) ? 'local_container' : 'remote';
 };
 
 const unique = (values: string[]): string[] => [...new Set(values)];
@@ -101,8 +118,11 @@ export const composeConnectionWays = (input: {
   targetNetwork: NodeNetwork;
   /** This computer's facts from the embedded node; required for `local_container`. */
   hostNetwork?: NodeNetwork | null;
-  /** The node's Tailscale Serve HTTPS port when it is a `local_container` (8443…8542). */
-  tailscaleServePort?: number | null;
+  /**
+   * The Tailscale Serve HTTPS port for the `https://` candidate (D-4 step 3): the chosen port for `embedded` and
+   * `local_container`; `443` for `remote` (that computer's default Serve name, as today; no `null` branch remains).
+   */
+  tailscaleHttpsPort: number;
 }): ComposedWays => {
   const port = portOfBaseUrl(input.targetBaseUrl);
   const facts = input.kind === 'local_container' ? input.hostNetwork ?? null : input.targetNetwork;
@@ -120,9 +140,9 @@ export const composeConnectionWays = (input: {
   let tailscaleHttpsUrl: string | null = null;
   if (facts?.tailscale) {
     if (facts.tailscale.dnsName) {
-      tailscaleHttpsUrl = input.kind === 'local_container' && input.tailscaleServePort
-        ? `https://${facts.tailscale.dnsName}:${input.tailscaleServePort}`
-        : `https://${facts.tailscale.dnsName}`;
+      tailscaleHttpsUrl = input.tailscaleHttpsPort === 443
+        ? `https://${facts.tailscale.dnsName}`
+        : `https://${facts.tailscale.dnsName}:${input.tailscaleHttpsPort}`;
       candidates.tailscale.push(tailscaleHttpsUrl);
     }
     candidates.tailscale.push(httpUrl(facts.tailscale.address, port));
@@ -194,3 +214,20 @@ export const blockedReason = (kind: PhoneNodeKind, composed: ComposedWays, readi
  */
 export const httpAcknowledgedFor = (way: ConnectionWay, localNetworkAllowed: boolean): boolean =>
   way === 'local_network' ? localNetworkAllowed : true;
+
+/**
+ * D-6 (PFU-001, REQ-011): offers "Allow and show QR code" for a local network this node has just refused, so the
+ * first Same Wi-Fi/LAN setup for a node that does not yet accept this network is not a dead end. Non-null only when
+ * `local_network` is not ready, the network is not already allowed (AC-020), and a `local_network` candidate
+ * actually answered the refusal (AC-019: a timeout, an unreachable address or another node's ID never offer it).
+ */
+export const wifiAllowOffer = (input: {
+  composed: ComposedWays;
+  readiness: WayReadiness;
+  networkRefusedAddresses: ReadonlySet<string>;
+}): { address: string } | null => {
+  if (input.readiness.local_network.ready) return null;
+  if (input.composed.localNetwork.allowed) return null;
+  const refused = input.composed.candidates.local_network.find((address) => input.networkRefusedAddresses.has(address));
+  return refused ? { address: refused } : null;
+};
