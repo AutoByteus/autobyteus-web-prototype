@@ -10,6 +10,7 @@
 - Review URL (during review): `http://127.0.0.1:3808/review-808` (Tailscale `:8451`), now closed; the runbook below starts it again
 - Explicit user-confirmation reference: approved 2026-12-12 by the Solution Designer (`solution_designer_203abb71c38646eba7fc166f1d02fb3c`) under the founder's delegation ("The founder delegated the approval to my validation"): "Verified 0ef290c6, and the mock is approved … consistent with the flow (SR-016) across the card, the Computers tab, the Nodes page, states, messages and en/zh-CN (160 each)." Recorded in `requirements-doc.md` (Document Status) of the package.
 - Final check date: 2026-12-12
+- Correction 2026-12-13 (`windows-wsl-step-792`, DEC-006 of autobyteus-792, the founder: "why dont we say turn on the WSL feature, be more clear?", then "yes i like the texts"): Windows first start, step 1 now reads **Turn on WSL (Windows Subsystem for Linux)** with the line **A free part of Windows that AutoByteus runs in. Windows asks for your permission, then restarts your PC once.** (zh-CN: **打开 WSL（适用于 Linux 的 Windows 子系统）** / **Windows 的一个免费组件，AutoByteus 就运行在其中。Windows 会请求你的许可，然后重新启动一次电脑。**). Keys `windowsFirstStart.step.linux` and `windowsFirstStart.linux.permission`; nothing else changed. VIS-037…039 retaken; VIS-065 and VIS-066 added.
 
 ## Repository And Baseline Provenance
 
@@ -17,7 +18,7 @@
 - Selected frontend application or product surface: `autobyteus-web`: Settings → Extensions → Computer Engine card; the conversation view's right-side Computers tab; Settings → Nodes; Windows first start
 - Pinned source commit or revision: `origin/personal@a8d348cd22`
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`)
-- UI reference revision or commit: **`0ef290c6`** on `design/shared-folders-808`: the approved and frozen reference. Later commits on the branch add only this specification, the final references and the ticket record, plus a merge of `personal` (base advancement, phone screens of `lead-radar-chat-phone-789` only; no file this design touches). Any later change to the design goes through the Solution Designer first.
+- UI reference revision or commit: **`0ef290c6`** on `design/shared-folders-808`: the approved and frozen reference, with the step-1 copy correction of `windows-wsl-step-792` (2026-12-13, on `personal`). Later commits on the branch add only this specification, the final references and the ticket record, plus a merge of `personal` (base advancement, phone screens of `lead-radar-chat-phone-789` only; no file this design touches). Any later change to the design goes through the Solution Designer first.
 - Ticket folder: `tickets/done/shared-folders-808/` (after integration; `tickets/in-progress/shared-folders-808/` before)
 - Baseline report path: `ui-baseline-report.md` (repository root), with `computers-baseline-refresh-808` (Computers tab and Computer Engine card, accepted 2026-12-12)
 
@@ -272,6 +273,8 @@ Viewport 1440×900 (390 = 390×844), as the screen shows it; Settings scrolls in
 | VIS-062 | Books ⋯ in Chinese | 1440 | VIS-062-zh-books-menu.png |
 | VIS-063 | Books' window in Chinese | 1440 | VIS-063-zh-books-window.png |
 | VIS-064 | Nodes Stopped in Chinese | 1440 | VIS-064-zh-nodes-stopped.png |
+| VIS-065 | Windows: step 1, Turn on WSL, before Windows' prompt | 1440 | VIS-065-windows-step-wsl.png |
+| VIS-066 | Windows: step 1 in Chinese | 1440 | VIS-066-zh-windows-step-wsl.png |
 
 ## Linked UI Reference Evidence
 
