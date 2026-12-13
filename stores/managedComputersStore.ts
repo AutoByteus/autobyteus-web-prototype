@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
-  MAX_KEPT, MAX_RUNNING, seededComputers, seededDesktopDownloaded,
+  AGENT_COMPUTERS, MAX_KEPT, MAX_RUNNING, seededComputers, seededDesktopDownloaded,
   type ComputerKind, type ManagedComputer,
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { designScreens } from '~/prototype/computers/computersWorld.mjs'
+import { isWindowsAppFrame, readPcState } from '~/prototype/windows-pc/windowsPcWorld'
 
 /**
  * shared-folders-808 (design, flow part 5): the Computer Engine card's Computers. The node keeps the computers; here they
@@ -33,6 +34,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   if (seed === 'windows') {
     // Flow 5.11: the app made "Your AutoByteus" at its first start and is connected to it.
     computers.value = [{ id: 'cmp_0a6e2d9f51', name: 'Your AutoByteus', kind: 'autobyteus', kept: true, own: true, state: 'running', folders: [] }]
+    // windows-own-desktop-792 (design): a PC set up earlier also has an agent's computer running in a conversation.
+    if (isWindowsAppFrame() && readPcState()?.freshInstall === false) computers.value.push({ ...AGENT_COMPUTERS[0]! })
   }
   const downloaded = ref<Record<ComputerKind, boolean>>({ plain: seededDesktopDownloaded(seed), autobyteus: seededDesktopDownloaded(seed) || seed === 'windows' })
   const download = ref<(Download & { id: string }) | null>(null)
@@ -64,7 +67,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
 
   const kept = computed(() => computers.value.filter((computer) => computer.kept))
   const agents = computed(() => computers.value.filter((computer) => !computer.kept))
-  const running = computed(() => computers.value.filter((computer) => computer.state === 'running' || computer.state === 'starting'))
+  // windows-own-desktop-792 (DEC-014): Your AutoByteus is the Linux the engine runs in, not one of the engine's computers.
+  const running = computed(() => computers.value.filter((computer) => !computer.own && (computer.state === 'running' || computer.state === 'starting')))
   /** The engine's machine runs while any computer runs (flow facts). */
   const anyRunning = computed(() => running.value.length > 0 || phase.value !== 'idle')
   const keptFull = computed(() => kept.value.length >= MAX_KEPT)
@@ -178,7 +182,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   /** "Restart now" (flow 3.3, 5.10): agents' computers close; kept computers stop and come back Stopped. About 20 s. */
   /** Bumped when the engine has restarted with everything in it (Restart now, Update): what waited now applies. */
   const restartedAt = ref(0)
-  /** Windows (flow 5.11): Your AutoByteus runs inside the engine, so it restarts with it and comes back with its new folders. */
+  /** Restart Your AutoByteus (DEC-009): it starts again. Since DEC-014 the engine runs inside it, so restarting or updating
+   *  the engine does not restart it (windows-own-desktop-792). */
   const restartOwn = () => computers.value.map((computer) => (computer.own
     ? { ...computer, state: 'starting' as const, folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined }
     : computer))
@@ -200,10 +205,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     phase.value = 'restarting'
     computers.value = computers.value.filter((computer) => computer.kept || computer.own)
       .map((computer) => (computer.own ? computer : { ...computer, state: 'stopped' as const, folders: computer.pendingFolders ?? computer.folders, pendingFolders: undefined }))
-    computers.value = restartOwn()
     syncScreens()
     await wait(4000)
-    ownBack()
     phase.value = 'idle'
     restartedAt.value += 1
   }
@@ -226,14 +229,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     updateAsk.value = false
     computers.value = computers.value.filter((computer) => computer.kept)
       .map((computer) => (computer.own ? computer : { ...computer, state: 'stopped' as const }))
-    if (platform.value !== 'windows') { syncScreens(); return }
-    phase.value = 'updating'
-    computers.value = restartOwn()
     syncScreens()
-    await wait(6000)
-    ownBack()
-    phase.value = 'idle'
-    restartedAt.value += 1
   }
 
   return {

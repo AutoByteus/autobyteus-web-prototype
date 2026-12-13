@@ -37,6 +37,8 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.signIn.signingIn": "登录中…",
   "settings.agentRuntimes.signIn.waiting": "请在浏览器中完成 {{name}} 的登录。",
   "settings.agentRuntimes.signIn.waitingOnNode": "请在该节点的浏览器中完成 {{name}} 的登录（VNC 查看器）。",
+  "settings.agentRuntimes.signIn.waitingYourAutoByteus": "请在你的 AutoByteus 的浏览器中完成 {{name}} 的登录。它的屏幕在“电脑”中。",
+  "settings.agentRuntimes.signIn.openScreen": "打开它的屏幕",
   "settings.agentRuntimes.signIn.cancel": "取消",
   "settings.agentRuntimes.signIn.failed": "登录未完成。请重试。",
   "settings.agentRuntimes.update.action": "更新",

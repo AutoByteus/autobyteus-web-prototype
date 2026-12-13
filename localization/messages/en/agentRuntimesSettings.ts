@@ -37,6 +37,8 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.signIn.signingIn": "Signing in…",
   "settings.agentRuntimes.signIn.waiting": "Finish signing in to {{name}} in your browser.",
   "settings.agentRuntimes.signIn.waitingOnNode": "Finish signing in to {{name}} in the browser on that node (VNC Viewer).",
+  "settings.agentRuntimes.signIn.waitingYourAutoByteus": "Finish signing in to {{name}} in Your AutoByteus’s browser. Its screen is in Computers.",
+  "settings.agentRuntimes.signIn.openScreen": "Open its screen",
   "settings.agentRuntimes.signIn.cancel": "Cancel",
   "settings.agentRuntimes.signIn.failed": "Sign-in didn't finish. Try again.",
   "settings.agentRuntimes.update.action": "Update",

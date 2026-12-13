@@ -107,13 +107,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h, nextTick, watch, type PropType } from 'vue'
-import { useRouter } from 'vue-router'
-import { useComputerFocus } from '~/composables/useComputerFocus'
-import { useRightSideTabs } from '~/composables/useRightSideTabs'
-import { useActiveContextStore } from '~/stores/activeContextStore'
-import { buildAgentRunChatRoute, resolveSelectionRoute } from '~/services/workspace/workspaceNavigationService'
-import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
+import { computed, defineComponent, h, watch, type PropType } from 'vue'
+import { useGoToComputer } from '~/composables/useGoToComputer'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useManagedComputersStore, type ComputerNote } from '~/stores/managedComputersStore'
@@ -133,31 +128,13 @@ const ownDetail = computed(() => {
   return { version: pc?.version ?? '1.6.0', gb: USED_GB.toFixed(1), drive: pc?.drive ?? 'D' }
 })
 
-/** Open (DEC-027): the conversation view's Computers tab with this computer selected: an agent's computer in its own
- *  conversation, a kept one under Yours. Managing stays here. */
-const router = useRouter()
-const { openComputer } = useComputerFocus()
-const rightTabs = useRightSideTabs()
-const activeContext = useActiveContextStore()
-const selection = useAgentSelectionStore()
-/** A kept computer opens in the conversation the user last had open (the tab lists kept computers in every one), else New chat. */
-const lastConversation = () => {
-  const type = selection.selectedType
-  const runId = selection.selectedRunId
-  return runId && (type === 'agent' || type === 'team') ? resolveSelectionRoute({ type, runId }) : '/chat'
-}
+/** Open (DEC-027): the conversation view's Computers tab with this computer selected (useGoToComputer). Managing stays here. */
+const goToComputer = useGoToComputer()
 watch(() => store.goTo?.serial, async () => {
   const target = store.goTo
   if (!target) return
   store.goTo = null
-  // The view's tool shell reveals the Computers tab for the request (docked, or the drawer on a narrow window).
-  await router.push(target.runId ? buildAgentRunChatRoute(target.runId) : lastConversation())
-  // The conversation opens first, so its own default tab does not replace Computers.
-  for (let waited = 0; target.runId && activeContext.activeAgentContext?.state.runId !== target.runId && waited < 8000; waited += 100) {
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  await nextTick()
-  await openComputer(target.id, (tab) => rightTabs.selectTabExplicitly(tab))
+  await goToComputer(target)
 })
 
 const nameOf = (computer: ManagedComputer) => (computer.kept ? computer.name : t('computers.agentComputer', { agent: computer.agent?.name ?? '' }))

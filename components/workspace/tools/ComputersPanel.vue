@@ -33,7 +33,13 @@
             {{ $t('workspace.components.workspace.tools.ComputersPanel.retry') }}
           </button>
         </div>
-        <DesktopTile v-if="availability === 'available'" :target="NODE_DESKTOP_TARGET" />
+        <!-- windows-own-desktop-792 (design, DEC-018): on Windows the node's desktop is Your AutoByteus's, with its browser. -->
+        <DesktopTile
+          v-if="availability === 'available'"
+          :ref="(tile) => setTile(NODE_TILE, tile)"
+          :target="NODE_DESKTOP_TARGET"
+          :label="onWindows ? $t('computers.yourAutoByteus') : undefined"
+        />
         <div
           v-else-if="availability === 'error'"
           class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500"
@@ -107,7 +113,10 @@ const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI
 /** shared-folders-808 (design, flow 5.3): the kept computers join this conversation's computers in one list. */
 const managedComputers = useManagedComputersStore();
 const { t } = useLocalization();
-const yours = computed(() => (isDesktopApp ? managedComputers.kept : []));
+/** windows-own-desktop-792 (DEC-018): on Windows, Your AutoByteus is the node desktop tile, not a computer tile. */
+const onWindows = computed(() => managedComputers.platform === 'windows');
+const NODE_TILE = 'node-desktop';
+const yours = computed(() => (isDesktopApp ? managedComputers.kept.filter((computer) => !computer.own) : []));
 const firstRank = new Map<string, number>();
 type Item = { id: string; name: string | null; state: ComputerState; temporary: boolean; computer: ManagedComputer };
 const items = computed<Item[]>(() => {
@@ -145,6 +154,14 @@ let reaskedFor: number | null = null;
 
 const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
   if (!request) return;
+  // Open on the Your AutoByteus row (Windows): its screen is the node desktop tile.
+  if (onWindows.value && managedComputers.byId(request.computerId)?.own) {
+    if (availability.value !== 'available') return;
+    settleFocusRequest(request);
+    await nextTick();
+    tiles.get(NODE_TILE)?.focus();
+    return;
+  }
   const kept = yours.value.find((listed) => listed.id === request.computerId);
   if (kept) {
     if (kept.state !== 'running') return;
@@ -171,5 +188,5 @@ const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
   settleFocusRequest(request);
 };
 
-watch([focusRequest, computers, computersStatus, yours], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
+watch([focusRequest, computers, computersStatus, yours, availability], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
 </script>

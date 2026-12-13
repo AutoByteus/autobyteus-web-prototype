@@ -151,7 +151,7 @@ const advanceRuntimes = (ns) => {
         const note = ns.notifications.find(entry => entry.kind === 'AGENT_RUNTIME' && entry.sourceId === item.kind)
         if (note && note.state === 'WAITING') Object.assign(note, { state: 'HANDLED', read: true, outcome: operation.automatic ? 'AUTO_UPDATED' : null, handledRevision: to, handledAt: new Date().toISOString() })
       }
-    } else if (operation.steps >= SIGN_IN_READS) {
+    } else if (operation.steps >= (ns.runtimes.signInReads ?? SIGN_IN_READS)) {
       if (item.signInFails) item.operation = { kind: 'SIGN_IN', state: 'DID_NOT_FINISH', command: null, step: null, fromVersion: null, toVersion: null, error: null, steps: 0 }
       else { item.account = 'SIGNED_IN'; item.accountState = 'SIGNED_IN'; item.operation = null }
     }
@@ -190,6 +190,14 @@ const nodeSettingsState = (state) => {
   if (state.nodeSettings) return state.nodeSettings
   const scenario = state.scenario
   const runtimes = { rows: runtimeRows(scenario), reads: 0 }
+  // windows-own-desktop-792 (design, DEC-018): in the Windows app (its frame answers this key) Codex is not signed in yet,
+  // and its sign-in, finished by the user in Your AutoByteus's browser, takes longer than on the Mac.
+  const windows = typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.computerEngine') === 'windows'
+  if (windows) {
+    const codex = runtimes.rows.find(item => item.kind === 'codex_app_server')
+    if (codex) Object.assign(codex, { account: 'SIGNED_OUT', accountState: 'SIGNED_OUT' })
+    runtimes.signInReads = 8
+  }
   const sources = scenario === 'updates_many' ? manyNotifications() : scenario === 'updates_auto_on' ? outcomeNotifications()
     : scenario === 'updates_outcomes_only' ? [outcomeNotifications()[0]]
       : scenario === 'updates_waiting' || scenario === 'updates_off' || scenario === 'updates_backoff' ? waitingNotifications()

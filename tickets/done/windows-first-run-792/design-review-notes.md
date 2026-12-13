@@ -271,3 +271,23 @@ design (on `personal`), so Windows follows the same model as the Mac.
   run in a small Linux virtual machine", and the engine's code makes each computer a container in that one machine
   (`computer-docker.ts`). I kept the Linux page's wording, with "inside Your AutoByteus on this PC", so the two read the
   same; to change if the Linux engine (800) gives each computer its own machine.
+
+## Correction windows-own-desktop-792 (2026-12-13, SR-011)
+
+- Your AutoByteus's screen: I used the existing node desktop tile, titled "Your AutoByteus", instead of a new computer
+  tile. It already has View only / Control and is what a Docker node shows (DEC-018). Your AutoByteus is no longer
+  listed again as a computer tile on Windows; Open on its row focuses that tile.
+- Sign-in: the waiting line names Your AutoByteus's browser and adds "Open its screen", because the user must go to
+  Computers to finish; without the button they would need to know where that is. Alternative not drawn: opening the
+  screen automatically when sign-in starts (it would take the user out of Settings unasked).
+- Folder picker: a refusal dialog after Windows' dialog, not a disabled folder in the picker, because Windows' dialog
+  cannot be changed. "Choose another folder" reopens the picker; "Open Shared folders" is the link the SD asked for.
+  No "Share it" action (FU-792-04).
+- Failed update: the not-responding screen with Continue in place of Restart AutoByteus, since restarting would only try
+  the update again; the details say where it stopped and what is kept.
+- Still seen: the folder stays in the list greyed, with no actions, so the user sees why it is still reachable; it goes
+  at the next restart of Your AutoByteus.
+- DEC-014 consequences I applied (not in the request; for the SD to confirm): Your AutoByteus is the Linux the engine runs
+  in, so it no longer counts as a running engine computer; the engine restart and update no longer restart it, and their
+  "Your AutoByteus restarts too" line is gone; the restart bar's later line is 808's; the engine reads "Stopped: starts
+  when a computer starts" when no agent computer runs.

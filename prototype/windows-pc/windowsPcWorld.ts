@@ -11,7 +11,7 @@
 
 export type PcProfileId =
   | 'home_off' | 'home_on' | 'small_c' | 'c_only' | 'no_space'
-  | 'set_up' | 'not_answering' | 'updated'
+  | 'set_up' | 'not_answering' | 'updated' | 'update_fails'
 
 export interface PcDrive {
   /** Drive letter without the colon. */
@@ -39,6 +39,8 @@ export interface PcState {
   notAnswerOnce: boolean
   /** The app was updated; AutoByteus inside updates at the next opening. */
   pendingUpdate: string | null
+  /** windows-own-desktop-792 (DS-B4): Your AutoByteus's update to the app's version does not finish (the older one stays). */
+  updateFails?: boolean
   version: string
   /** The user's AutoByteus data from an earlier installation is still on this PC. */
   dataKept: boolean
@@ -94,6 +96,7 @@ export const PC_PROFILES: PcProfile[] = [
   { id: 'set_up', group: 'later', title: 'AutoByteus already set up', detail: 'A later opening (about 13 seconds)' },
   { id: 'not_answering', group: 'later', title: 'AutoByteus set up, but it doesn’t answer', detail: 'A later opening that needs a restart' },
   { id: 'updated', group: 'later', title: 'The app was just updated', detail: 'AutoByteus updates itself at this opening' },
+  { id: 'update_fails', group: 'later', title: 'The app was just updated, but the update fails', detail: 'The older AutoByteus keeps working' },
 ]
 
 export function initialPcState(profile: PcProfileId): PcState {
@@ -110,6 +113,7 @@ export function initialPcState(profile: PcProfileId): PcState {
     case 'set_up': return setUp
     case 'not_answering': return { ...setUp, notAnswerOnce: true }
     case 'updated': return { ...setUp, version: '1.6.0', pendingUpdate: '1.6.1' }
+    case 'update_fails': return { ...setUp, version: '1.6.0', pendingUpdate: '1.6.1', updateFails: true }
     default: return base
   }
 }

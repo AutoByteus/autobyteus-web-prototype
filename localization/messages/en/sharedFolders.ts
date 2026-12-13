@@ -35,7 +35,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.restartBar.ask_one': '1 computer is running. Restart the Computer Engine to use the change now?',
   'sharedFolders.restartBar.ask_other': '{{count}} computers are running. Restart the Computer Engine to use the change now?',
   'sharedFolders.restartBar.later': 'The change applies by itself once no computer is running.',
-  'sharedFolders.restartBar.laterOwn': 'The change applies the next time Your AutoByteus starts.',
+  'sharedFolders.stillSeen': 'Removed. AutoByteus can still see this folder until it restarts.',
   'sharedFolders.restartBar.removed': 'Removed for new computers: {{names}}. Running computers keep it until then.',
   'sharedFolders.restartBar.now': 'Restart now',
   'sharedFolders.restartBar.laterButton': 'Later',
@@ -132,7 +132,6 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.restartDialog.kept': 'Computers you made stop and keep everything.',
   'computers.reconnecting.title': 'Your AutoByteus is restarting',
   'computers.reconnecting.line': 'This window reconnects by itself.',
-  'computers.restartDialog.own': 'Your AutoByteus restarts too; this window reconnects by itself.',
   'computers.restartDialog.time': 'It takes about 20 seconds.',
   'computers.restartDialog.confirm': 'Restart',
 

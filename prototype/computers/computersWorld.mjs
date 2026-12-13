@@ -42,6 +42,10 @@ export const COMPUTERS_PRESETS = {
   computer_gone: { nodeDesktop: 'unavailable', computers: [{ computerId: GONE, state: 'ready', gone: true }] },
   busy: { nodeDesktop: 'unavailable', computers: [{ computerId: READY, state: 'ready', busy: true }] },
   // shared-folders-808 (design): a Mac node (no node desktop) whose run has two ready computers.
+  // windows-own-desktop-792 (design, DEC-018): the Windows app's node is Your AutoByteus, which has its own desktop like a
+  // Docker node; `windows_own_computer` adds an agent's computer in the viewed conversation.
+  windows_own: { nodeDesktop: 'available', computers: [] },
+  windows_own_computer: { nodeDesktop: 'available', computers: [{ computerId: READY, state: 'ready' }] },
   shared_folders_808: { nodeDesktop: 'unavailable', computers: [{ computerId: READY, state: 'ready' }, { computerId: STARTING, state: 'ready' }] },
 }
 

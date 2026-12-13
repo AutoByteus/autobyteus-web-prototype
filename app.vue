@@ -14,6 +14,9 @@
       <ToastContainer />
       <SkillNameConflictDialog />
 
+      <!-- windows-own-desktop-792 (design): the Windows app's folder picker keeps only shared folders. -->
+      <WindowsFolderPick v-if="isWindowsApp" />
+
       <NuxtLayout v-if="isAppReady">
         <NuxtPage />
       </NuxtLayout>
@@ -28,6 +31,7 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import ServerLoading from '~/components/server/ServerLoading.vue'
 import ServerShutdown from '~/components/server/ServerShutdown.vue'
 import WindowsSetup from '~/components/server/WindowsSetup.vue'
+import WindowsFolderPick from '~/components/windows/WindowsFolderPick.vue'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { isWindowsAppFrame } from '~/prototype/windows-pc/windowsPcWorld'
 import AppLocalizationGate from '~/components/app/AppLocalizationGate.vue'

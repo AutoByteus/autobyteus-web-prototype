@@ -32,7 +32,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.restartBar.ask_one': '有 1 台电脑正在运行。要重新启动计算机引擎，立即使用这项更改吗？',
   'sharedFolders.restartBar.ask_other': '有 {{count}} 台电脑正在运行。要重新启动计算机引擎，立即使用这项更改吗？',
   'sharedFolders.restartBar.later': '没有电脑运行时，更改会自动生效。',
-  'sharedFolders.restartBar.laterOwn': '下次你的 AutoByteus 启动时，更改生效。',
+  'sharedFolders.stillSeen': '已移除。在 AutoByteus 重启之前，它仍能看到这个文件夹。',
   'sharedFolders.restartBar.removed': '新电脑已不能使用：{{names}}。正在运行的电脑在此之前仍保留它。',
   'sharedFolders.restartBar.now': '立即重新启动',
   'sharedFolders.restartBar.laterButton': '稍后',
@@ -129,7 +129,6 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.restartDialog.kept': '你创建的电脑会停止，其中的一切都会保留。',
   'computers.reconnecting.title': '你的 AutoByteus 正在重新启动',
   'computers.reconnecting.line': '此窗口会自动重新连接。',
-  'computers.restartDialog.own': '你的 AutoByteus 也会重新启动；此窗口会自动重新连接。',
   'computers.restartDialog.time': '大约需要 20 秒。',
   'computers.restartDialog.confirm': '重新启动',
 

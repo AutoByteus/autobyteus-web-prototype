@@ -40,11 +40,28 @@
       <FolderRow :folder="store.root" kind="shared" />
 
       <!-- Any other folder the user added -->
-      <li v-if="store.added.length || store.draft?.kind === 'picked'" class="flex items-baseline justify-between gap-3 bg-slate-50/70 px-4 pb-1.5 pt-3" data-testid="shared-folders-added-heading">
+      <li v-if="store.added.length || store.stillSeen.length || store.draft?.kind === 'picked'" class="flex items-baseline justify-between gap-3 bg-slate-50/70 px-4 pb-1.5 pt-3" data-testid="shared-folders-added-heading">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('sharedFolders.addedHeading') }}</span>
         <span class="text-xs tabular-nums text-slate-400">{{ t('sharedFolders.addedCount', { count: store.added.length, max: MAX_ADDED }) }}</span>
       </li>
       <FolderRow v-for="folder in store.added" :key="folder.id" :folder="folder" kind="added" />
+      <!-- windows-own-desktop-792 (DS-B3): removed, but Windows could not let go of it at once; it stays here, without
+           actions, until Your AutoByteus restarts. -->
+      <li
+        v-for="folder in store.stillSeen"
+        :key="`still-${folder.id}`"
+        class="flex items-start gap-3 px-4 py-3"
+        :data-testid="`shared-folder-still-seen-${folder.id}`"
+      >
+        <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M2.5 5.25A1.75 1.75 0 0 1 4.25 3.5h3.3c.46 0 .9.18 1.23.5l1.27 1.25h5.7c.97 0 1.75.78 1.75 1.75v7.75c0 .97-.78 1.75-1.75 1.75H4.25A1.75 1.75 0 0 1 2.5 14.75z" /></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-medium text-slate-500">{{ folder.name }}</p>
+          <p class="truncate text-xs text-slate-400">{{ displayPath(folder.path) }}</p>
+          <p class="mt-1 text-xs text-slate-600" role="status">{{ t('sharedFolders.stillSeen') }}</p>
+        </div>
+      </li>
       <DraftRow v-if="store.draft?.kind === 'picked'" />
     </ul>
 
@@ -58,7 +75,7 @@
     >
       <svg class="h-4 w-4 flex-shrink-0" :class="store.later ? 'text-slate-400' : 'text-blue-500'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6.5V10l2.5 1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <div class="min-w-0 flex-1 basis-60">
-        <p class="text-slate-800">{{ store.later ? t(computers.platform === 'windows' ? 'sharedFolders.restartBar.laterOwn' : 'sharedFolders.restartBar.later') : t(computers.running.length === 1 ? 'sharedFolders.restartBar.ask_one' : 'sharedFolders.restartBar.ask_other', { count: computers.running.length }) }}</p>
+        <p class="text-slate-800">{{ store.later ? t('sharedFolders.restartBar.later') : t(computers.running.length === 1 ? 'sharedFolders.restartBar.ask_one' : 'sharedFolders.restartBar.ask_other', { count: computers.running.length }) }}</p>
         <p v-if="store.removedWaiting.length" class="mt-0.5 text-xs text-slate-500" data-testid="shared-folders-removed-waiting">
           {{ t('sharedFolders.restartBar.removed', { names: store.removedWaiting.join(', ') }) }}
         </p>

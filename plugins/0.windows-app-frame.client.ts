@@ -25,6 +25,8 @@ export default defineNuxtPlugin({
           if (key === 'autobyteus.prototype.computerEngine') return 'windows'
           if (key === 'autobyteus.prototype.managedComputers') return 'windows'
           if (key === 'autobyteus.prototype.sharedFolders') return readPcState()?.freshInstall ? 'empty' : ''
+          // windows-own-desktop-792 (DEC-018): Your AutoByteus has its own desktop (the node desktop), as a Docker node does.
+          if (key === 'autobyteus.prototype.computers') return readPcState()?.freshInstall ? 'windows_own' : 'windows_own_computer'
         } else {
           if (key === 'autobyteus.prototype.hostOs') return readHostState()?.os ?? 'mac'
           if (key === 'autobyteus.prototype.computerEngine') return readHostState()?.engine ?? ''

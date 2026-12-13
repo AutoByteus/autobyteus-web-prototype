@@ -11,6 +11,7 @@
   - DEC-006: step 1 wording.
   - DEC-009: round-3 decisions D-8, D-9 (changed) and D-10; F-4 measured sizes.
   - DEC-012: Windows 11 only. DEC-014: AutoByteus and its own Linux are one download (correction above).
+  - SR-011: DEC-017 (the window's same-computer features on Windows: only shared folders can be picked; no Reset server data), DEC-018 (Your AutoByteus's own desktop and browser); UC-B10, UC-B11, REQ-B12, REQ-B13; design-spec DS-B3 (Remove), DS-B4 (follow the app's release).
   - shared-folders-808: flow 5.11, UXJ-009, UIS-007, TR-011, REQ-020, DEC-038.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:3792/windows`, `/windows-first-start`, `/computers` (the ticket's dev server during review)
@@ -22,6 +23,18 @@
   - The Your AutoByteus ⋯ menu no longer has Edit folders. Your AutoByteus sees every folder in Shared folders, and its note says so. Restart and the remove footnote stay.
   - For F-5: a Windows folder appears to AutoByteus as `/mnt/<drive>/<path>` (`D:\Tax 2025` → `/mnt/d/Tax 2025`). The UI shows the Windows path (design-spec B.6 C-W3, B.12).
 - **Correction windows-engine-card-792 (2026-12-13).** The Solution Designer accepted the correction above and asked for one more under the same delegation (DEC-009, after DEC-014). On Windows the Computer Engine is the Linux build running inside Your AutoByteus. It does not bring WSL or AutoByteus. Its card and page now read as on Linux (UIS-W5); WSL and the Linux belong to the app's setup (the first start and the Your AutoByteus row's note). The card description, "How it works" and "What it brought to this PC" changed. VIS-008, 009, 010, 018 and 019 were retaken, and VIS-020 was added.
+- **Correction windows-own-desktop-792 (2026-12-13).** Design round 2 of the solution (SR-011: DEC-017, DEC-018; design-spec DS-B3, DS-B4, C-W3), asked by the Solution Designer under the same delegation. The changes:
+  - **Your AutoByteus has its own screen (DEC-018).** On Windows, the node desktop tile in a conversation's Computers tab is titled "Your AutoByteus", next to the agents' computers (UIS-W6). It is the existing tile: View only by default, with Control. Agents browse in computers; the app's Browser tab is unchanged.
+  - **Runtime sign-in opens there.** On Windows, a runtime's sign-in (Codex, Grok) opens in Your AutoByteus's browser. The waiting line names that browser, with **Open its screen** (UIS-W7).
+  - **Folder picker (DEC-017, REQ-B12).** On Windows, a folder chosen for a workspace, an application, a skill source or an integration import must be inside AutoByteus-Shared or a shared folder. Any other folder is refused with "Share this folder first" and a link to the Shared folders list (UIS-W8).
+  - **A failed update (DS-B4, UIS-W4).** If an update fails, the not-responding screen says which update didn't finish, with Show details and **Continue**, which opens the older version. The Windows not-responding screen never has Reset server data (DEC-017).
+  - **Remove that Windows still holds (DS-B3, UIS-W9).** When Windows cannot let go of a removed folder at once, the folder stays in the list, greyed, with "Removed. AutoByteus can still see this folder until it restarts." It goes when Your AutoByteus restarts.
+  - **Consequences of DEC-014, made in this correction.** Your AutoByteus is the Linux the engine runs in, not a computer of the engine:
+    - it is not counted as a running computer;
+    - the engine restart and the engine update no longer restart it, and their dialogs lose the "Your AutoByteus restarts too" line;
+    - the restart bar's later line is 808's `later`;
+    - with no agent computer running, the engine status reads "Stopped: starts when a computer starts".
+  - VIS-008, 009, 010, 018, 019 and 020 were retaken. VIS-021…031 and VIS-026b were added.
 
 ## Repository And Baseline Provenance
 
@@ -62,7 +75,8 @@
   - the first start (UIS-007 as changed here);
   - the Your AutoByteus row and its menu;
   - Restart Your AutoByteus;
-  - later openings (starting, updating, not responding);
+  - later openings (starting, updating, not responding, update failed);
+  - Your AutoByteus's screen in Computers, runtime sign-in, the folder-picker refusal and the still-seen row (windows-own-desktop-792);
   - the comparison page `/computers` (review aid, not product).
 - Non-goals:
   - the failure screens the Solution Designer will brief later (virtualization off, no permission, managed PCs, weak internet);
@@ -83,7 +97,11 @@
 | DEC-009 D-10 | The remove note is the footnote of Your AutoByteus's menu | UIS-W2; VIS-009 |
 | F-4 (measured), DEC-014 | About 10 GB on disk; one 2.3 GB download (AutoByteus with its own Linux), set up in about 30 s; ready about 9 s after start | UIS-W1; VIS-001, 004, 004b; `/computers` |
 | 808 UXJ-009, TR-011 | Your AutoByteus row and reconnecting overlay (no Edit folders since the correction: it sees every Shared folder) | UIS-W2; VIS-008, 009, 011 |
-| 808 REQ-020, DEC-038 | The engine restart dialog names the computers it closes (unchanged) | Unchanged — follows 808 |
+| 808 REQ-020, DEC-038 | The engine restart dialog names the computers it closes; on Windows it no longer lists Your AutoByteus | UIS-W3; VIS-031 |
+| DEC-018, UC-B11, REQ-B13 | Your AutoByteus's screen in Computers; runtime sign-in in its browser | UXJ-W5, UXJ-W6; VIS-021…023, 027 |
+| DEC-017, UC-B10, REQ-B12 | Only a folder inside AutoByteus-Shared or a shared folder can be used; others are refused with a link to the list; no Reset server data | UXJ-W7, UXJ-W4; VIS-024, 028, 026 |
+| DS-B4 | Updating line; a failed update keeps the older version, with Continue | UXJ-W4; VIS-013, 026, 026b, 030 |
+| DS-B3 | A removed folder that Windows still holds stays visible until Your AutoByteus restarts | UXJ-W8; VIS-025, 029 |
 
 ## Visual Language
 
@@ -120,6 +138,11 @@
 | Your AutoByteus row (ComputersManager) | AutoByteus itself as a computer | detail line "Version {v} · {gb} GB on {drive}:"; menu note, Restart, footnote | `components/settings/sharedFolders/ComputersManager.vue` |
 | RowMenu | Adds the optional `footnote` under the items | with or without footnote | `components/settings/sharedFolders/RowMenu.vue` |
 | Restart Your AutoByteus dialog | Confirms the own restart (D-9) | default | `components/settings/sharedFolders/ComputerDialogs.vue` |
+| Your AutoByteus tile (ComputersPanel) | The node desktop tile, titled on Windows | View only / Control (existing) | `components/workspace/tools/ComputersPanel.vue` |
+| Sign-in waiting line (AgentRuntimeRow) | Names Your AutoByteus's browser on Windows; Open its screen | waiting | `components/settings/agent-runtimes/AgentRuntimeRow.vue`, `composables/useGoToComputer.ts` |
+| WindowsFolderPick | Windows' folder picker, then the refusal for a folder that isn't shared | picking; refused | `components/windows/WindowsFolderPick.vue`, `stores/windowsFolderPickStore.ts`, `plugins/12.windows-folder-pick.client.ts` |
+| Still-seen row (SharedFoldersPanel) | A removed folder Windows still holds | greyed, no actions | `components/settings/sharedFolders/SharedFoldersPanel.vue`, `stores/sharedFoldersStore.ts` |
+| WindowsSetup update failed | The not-responding block for a failed update | body, details, Continue | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
 
 ## Journey Inventory
 
@@ -128,7 +151,11 @@
 | UXJ-W1 | Windows user, PC with C: and D:, WSL off | AutoByteus just installed | Set up AutoByteus | Computer Engine page; Your AutoByteus Running on D: | DEC-001, 002, 006, 009 D-8 |
 | UXJ-W2 | Windows user, PC without room | AutoByteus just installed | Learn what is needed; continue after freeing space | Setup continues from step 1 | DEC-009 D-8 |
 | UXJ-W3 | Windows user, AutoByteus set up | Computer Engine page | Restart Your AutoByteus | Reconnected; other computers still running | DEC-009 D-9, TR-011 |
-| UXJ-W4 | Windows user, later opening | App opened again | Use AutoByteus | The app after "Starting AutoByteus…" (or updating; or Restart AutoByteus if it doesn't answer) | DEC-002 |
+| UXJ-W4 | Windows user, later opening | App opened again | Use AutoByteus | The app after "Starting AutoByteus…" (or updating; or Restart AutoByteus if it doesn't answer; or Continue on the older version if the update fails) | DEC-002, DS-B4, DEC-017 |
+| UXJ-W5 | Windows user, in a conversation | Computers tab | See and use Your AutoByteus's screen | The tile "Your AutoByteus", View only, with Control | DEC-018 |
+| UXJ-W6 | Windows user, runtime not signed in | Settings → Agent Runtimes, Codex "Not signed in" | Sign in to the runtime | Codex "Signed in" after finishing on Your AutoByteus's screen | DEC-018, UC-B11 |
+| UXJ-W7 | Windows user, picking a folder | New workspace (or application, skill source, integration import) → Windows' folder picker | Use a folder | A folder inside AutoByteus-Shared or a shared folder is used; another is refused | DEC-017, REQ-B12 |
+| UXJ-W8 | Windows user, a file in a shared folder is open in a Windows program | Shared folders list | Remove the folder | The folder stays greyed with the still-seen line until Your AutoByteus restarts | DS-B3 |
 
 ## Journey Details
 
@@ -162,6 +189,25 @@
   - A later opening shows "Starting AutoByteus…" with an indeterminate bar for about 13 s (the Linux in about 4 s, then AutoByteus ready about 9 s later).
   - After an app update: "Updating AutoByteus to {version}…" with a percent, then Starting.
   - If it does not answer: "AutoByteus isn't responding" and "Restarting it usually helps. Your work is kept.", with Show details and Restart AutoByteus.
+  - If the update fails (VIS-026, 026b, 030): the bar stops and the same screen shows "AutoByteus isn't responding" with "The update to 1.6.1 didn't finish. Continue opens version 1.6.0; your work is kept.", Show details and **Continue** (in place of Restart AutoByteus). The details name the app version, the step where the update stopped, and what is kept. Continue shows "Starting AutoByteus…", then the app at the older version.
+  - The Windows screen never has Reset server data: on Windows it would delete Your AutoByteus's agents and data (DEC-017).
+- **UXJ-W5** (VIS-021, 023):
+  - In a conversation's Computers tab, the agents' computers come first (for example "Research Assistant's computer"), then the node desktop tile titled **Your AutoByteus**. Your AutoByteus is not listed again as a computer tile.
+  - The tile is the existing node desktop tile: View only by default, with Control, and the same expand and focus behavior.
+  - Open on the Your AutoByteus row (Settings → Computer Engine) also leads here and focuses that tile.
+- **UXJ-W6** (VIS-022, 023, 027):
+  - Codex reads "Not signed in". Sign in starts its sign-in, and the row's waiting line reads "Finish signing in to Codex in Your AutoByteus's browser. Its screen is in Computers.", with **Open its screen** and Cancel.
+  - Open its screen goes to the last conversation's Computers tab with the Your AutoByteus tile focused (UXJ-W5). The user takes Control there to finish the sign-in page.
+  - Back in Settings → Agent Runtimes, the row reads "Signed in" when the runtime confirms.
+- **UXJ-W7** (VIS-024, 028):
+  - The picker is Windows' own folder dialog (a stand-in in the reference).
+  - A folder inside AutoByteus-Shared or inside a folder of the Shared folders list (not missing) is used, as on the Mac.
+  - Any other folder opens the dialog "Share this folder first": the chosen path, "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders.", the link **Open Shared folders**, then Cancel and **Choose another folder**.
+  - Open Shared folders closes the dialog and opens Settings → Extensions → Computer Engine. Choose another folder opens the picker again. Cancel ends the pick, as cancelling Windows' dialog does.
+- **UXJ-W8** (VIS-025, 029):
+  - Remove works as in 808 (its confirm and, with agent computers running, its restart bar).
+  - When Windows cannot let go of the folder at once, the folder stays in the list, greyed (slate-500 name, slate-400 path, a slate-100 icon), with no actions and the line "Removed. AutoByteus can still see this folder until it restarts."
+  - It leaves the list when Your AutoByteus restarts (its row's Restart, or the next opening).
 
 ## Screen And Surface Specification
 
@@ -171,7 +217,11 @@
 | UIS-W2 | Your AutoByteus row and menu (extends 808 UIS-007) | Settings → Extensions → Computer Engine → Computers | Open; restart | row with detail line; menu with note, items, footnote | VIS-008, 009, 018 |
 | UIS-W3 | Restart Your AutoByteus dialog and reconnecting overlay | the row's menu → Restart | Confirm the restart | alertdialog; overlay (808 TR-011) | VIS-010, 011, 019 |
 | UIS-W5 | Computer Engine card and page on Windows | Settings → Extensions → Computer Engine | Read what the engine does; manage folders and computers | card (808) with the Windows description; Needed on Windows; the extension's page: How it works, What it brought to this PC | VIS-008, 020 |
-| UIS-W4 | Later-opening screens | Windows app's later openings | Wait, or recover | centered line and bar; not-responding block | VIS-012…014 |
+| UIS-W4 | Later-opening screens | Windows app's later openings | Wait, or recover | centered line and bar; not-responding block (no Reset server data); update-failed block with Continue | VIS-012…014, 026, 026b, 030 |
+| UIS-W6 | Your AutoByteus tile | a conversation → Computers tab | See Your AutoByteus's screen; take Control | the agents' computer tiles, then the node desktop tile titled "Your AutoByteus" | VIS-021, 023 |
+| UIS-W7 | Runtime sign-in waiting line on Windows | Settings → Agent Runtimes → a runtime's Sign in | Open its screen | waiting line; Open its screen; Cancel | VIS-022, 027 |
+| UIS-W8 | Folder not shared dialog | any folder picker in the Windows app | Choose a shared folder | alertdialog: title, path, body, link, Cancel, Choose another folder | VIS-024, 028 |
+| UIS-W9 | Still-seen row | Settings → Extensions → Computer Engine → Shared folders | Know the folder is still seen | greyed row under the added folders, no actions | VIS-025, 029 |
 
 ## Interaction And State Transitions
 
@@ -184,6 +234,14 @@
 | TR-W5 | UIS-W2 menu | Restart | The dialog opens | UIS-W3 dialog | none | Cancel; Restart |
 | TR-W6 | UIS-W3 dialog | Restart | The reconnecting overlay | Your AutoByteus Running again (about 15 s) | only Your AutoByteus restarts | none during; then the page |
 | TR-W7 | UIS-W4 not responding | Restart AutoByteus | "Restarting AutoByteus…" | The app | Your AutoByteus restarts | none during |
+| TR-W8 | UIS-W4 updating | The update fails | The bar stops | Update-failed block | the older version stays | Show details; Continue |
+| TR-W9 | UIS-W4 update failed | Continue | "Starting AutoByteus…" | The app at the older version | none | the app |
+| TR-W10 | UIS-W7 waiting | Open its screen | The last conversation opens | Computers tab, Your AutoByteus tile focused (UIS-W6) | none | Control; back to Settings |
+| TR-W11 | UIS-W7 waiting | The user finishes on Your AutoByteus's screen | none on that screen | The row reads "Signed in" | runtime signed in | — |
+| TR-W12 | Windows' folder picker | Choose a folder not inside a shared folder | The dialog opens, Cancel focused | UIS-W8 | nothing is used | Open Shared folders; Cancel; Choose another folder |
+| TR-W13 | UIS-W8 | Choose another folder / Open Shared folders / Cancel | The dialog closes | the picker again / the Computer Engine page / the pick ends unused | none | — |
+| TR-W14 | Shared folders, Remove confirm | Remove, and Windows cannot let go at once | The row turns grey with the line | UIS-W9 | the folder is no longer shared; it is still seen until restart | 808's restart bar when agent computers run |
+| TR-W15 | UIS-W9 | Your AutoByteus restarts | The row goes | The list without it | — | — |
 
 ## State Behavior
 
@@ -197,6 +255,13 @@
 | UIS-W2 menu | ⋯ | note; Restart; footnote | Restart | Esc / outside click | VIS-009, 018 |
 | UIS-W3 | Restart | dialog; then overlay | Cancel; Restart | — | VIS-010, 011, 019 |
 | UIS-W4 | later opening | "Starting AutoByteus…"; "Updating AutoByteus to {v}…"; not responding | Restart AutoByteus; Show details | — | VIS-012…014 |
+| UIS-W4 update failed | the update stops | title; update-failed body; details (three lines) | Show details / Hide details; Copy details; Continue | Continue | VIS-026, 026b, 030 |
+| UIS-W5 engine status | no agent computer running | "Stopped: starts when a computer starts" (Your AutoByteus does not count) | — | — | VIS-008 |
+| UIS-W6 | Windows, node desktop available | tile titled "Your AutoByteus" after the agents' computers | View only / Control | — | VIS-021, 023 |
+| UIS-W7 | Sign in on Windows | waiting line (Your AutoByteus's browser) | Open its screen; Cancel | Cancel; or "Sign-in didn't finish. Try again." | VIS-022, 027 |
+| UIS-W8 | a folder not inside a shared folder | dialog copy below; the chosen path | Open Shared folders; Cancel; Choose another folder | Esc = Cancel | VIS-024, 028 |
+| UIS-W9 | Remove, Windows still holds the folder | greyed row with the still-seen line | none | restart of Your AutoByteus | VIS-025, 029 |
+| 808 engine restart and update dialogs, Windows | Restart now / Update | 808's copy without the Your AutoByteus line | as 808 | as 808 | VIS-031 |
 
 ## Content, Labels, Validation, And Feedback
 
@@ -227,20 +292,33 @@
   - `computers.ownRestartDialog.title`: "Restart Your AutoByteus?" / "重启你的 AutoByteus？"
   - `computers.ownRestartDialog.body`: "This window reconnects by itself. Your other computers keep running."
   - `computers.ownRestartDialog.time`: "It takes about 15 seconds." / "大约需要 15 秒。"
-  - `computers.restartDialog.own` (808, Windows line of the engine restart): "Your AutoByteus restarts too; this window reconnects by itself." This removes the conflicting "(about a minute)".
+  - Removed in windows-own-desktop-792: `computers.restartDialog.own` ("Your AutoByteus restarts too…") and `sharedFolders.restartBar.laterOwn`. The engine restart and update no longer restart Your AutoByteus; the restart bar uses 808's `sharedFolders.restartBar.later`.
+  - `computers.yourAutoByteus` (the tile's title): "Your AutoByteus" / "你的 AutoByteus"
+  - `settings.agentRuntimes.signIn.waitingYourAutoByteus`: "Finish signing in to {name} in Your AutoByteus’s browser. Its screen is in Computers." / "请在你的 AutoByteus 的浏览器中完成 {name} 的登录。它的屏幕在“电脑”中。"
+  - `settings.agentRuntimes.signIn.openScreen`: "Open its screen" / "打开它的屏幕"
+  - `windowsFolderPick.title`: "Share this folder first" / "请先共享这个文件夹"
+  - `windowsFolderPick.body`: "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders." / "AutoByteus 只能使用你共享过的 Windows 文件夹。请在 设置 → 扩展 → 计算机引擎 → 共享文件夹 中添加它。"
+  - `windowsFolderPick.openList`: "Open Shared folders" / "打开共享文件夹"
+  - `windowsFolderPick.again`: "Choose another folder" / "选择其他文件夹"; Cancel is the product's "Cancel" / "取消"
+  - `sharedFolders.stillSeen`: "Removed. AutoByteus can still see this folder until it restarts." / "已移除。在 AutoByteus 重启之前，它仍能看到这个文件夹。"
+  - `windowsSetup.updating`: "Updating AutoByteus to {version}…" / "正在将 AutoByteus 更新到 {version}…" (existing)
+  - `windowsSetup.updateFailed.body`: "The update to {version} didn’t finish. Continue opens version {current}; your work is kept." / "更新到 {version} 没有完成。点“继续”会打开 {current} 版本，你的工作会保留。"
+  - `windowsSetup.updateFailed.continue`: "Continue" / "继续"
+  - Update-failed details (from the starter, illustrative wording): "AutoByteus 1.6.1 (Windows app)"; "Your AutoByteus: update from 1.6.0 to 1.6.1 stopped at step 2 of 3 (importing the new version)"; "Kept: version 1.6.0 on D:, with your agents and data".
   - Computer Engine card description on Windows (the extension's text, `windowsDescription` in the simulated node): "Runs computers for you and your agents in a small Linux virtual machine inside Your AutoByteus on this PC. Set up with Your AutoByteus at its first start. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus)." / "在这台电脑上你的 AutoByteus 内的一个小型 Linux 虚拟机中为你和你的智能体运行计算机。在第一次启动时随你的 AutoByteus 一起设置。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。"
   - The engine's page on Windows (the extension's own page, English only, as on the Mac and Linux):
     - "How it works": "Computers run in a small Linux virtual machine inside Your AutoByteus on this PC. It starts with the first computer and stops when none is running. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders it was given, with the access you chose."
     - "What it brought to this PC": "Everything is kept in this extension's own folder inside Your AutoByteus. Uninstalling AutoByteus removes it." Then the Linux engine's list, as on Linux: Lima 2.3.1; Ubuntu 26.04 cloud image; Docker Engine 29.10.2; Docker CLI 29.10.2, each with its licence and source.
     - It no longer mentions WSL, AutoByteus itself or your data.
   - The later-opening texts are `windowsSetup.starting`, `restarting`, `updating` and `notAnswering.*`, as in the catalogs.
-- Empty, error, and recovery messages: the no-space alert, and the not-responding block.
+- Empty, error, and recovery messages: the no-space alert, the not-responding block, the update-failed block, the folder-not-shared dialog and the still-seen line.
 
 ### Form And Input Validation
 
 | Field / Control | Input Type | Required | Validation Rule | Validation Trigger | Exact Message |
 | --- | --- | --- | --- | --- | --- |
 | Drive | radio | one | fits: free ≥ 10 GB; for C:, free − 10 GB ≥ 10 GB | shown on render | "Too little free space" / "Would leave too little space for Windows" (row disabled) |
+| Picked folder (Windows) | Windows' folder dialog | one | inside AutoByteus-Shared, or inside a Shared folders entry that is not missing | on choosing | UIS-W8 dialog (title and body above) |
 
 ## Responsive And Platform Behavior
 
@@ -256,7 +334,9 @@
 - Focus order:
   - drive line → Change → radios → Done;
   - menu items in order;
-  - the dialog's Cancel, then Restart.
+  - the dialog's Cancel, then Restart;
+  - the folder-not-shared dialog: Open Shared folders, Cancel (focused on open), Choose another folder;
+  - the sign-in waiting line: Open its screen, then Cancel.
 - Keyboard interaction:
   - the radios use arrow keys within one name group;
   - Esc closes the menu and the dialog.
@@ -264,7 +344,10 @@
   - the drive list is a `fieldset` with a `legend`;
   - the steps are an ordered list with progress bars (`role=progressbar` with value);
   - the no-space block is `role=alert`; the ready line and later-opening screens are `role=status`;
-  - the dialog is `role=alertdialog` with its title as label; the overlay is `role=status`.
+  - the dialog is `role=alertdialog` with its title as label; the overlay is `role=status`;
+  - the folder-not-shared dialog is `role=alertdialog`, labelled by its title and described by its body;
+  - the still-seen line is `role=status`; the update-failed block keeps the not-responding block's roles;
+  - the Your AutoByteus tile's name is its title.
 - Contrast: the slate-500 and amber-900 text is as in 808. A disabled drive's reason stays slate-500.
 
 ## Motion And Transitions
@@ -283,6 +366,11 @@
 | Restart Your AutoByteus | dialog, overlay | scripted (about 13 s), other computers untouched | restart of the WSL distribution only, not the engine's other computers |
 | Shared folder paths | Shared folders list | Mac paths (808) | Windows paths: later brief (F-5). The UI shows the Windows path; AutoByteus sees it as `/mnt/<drive>/<path>` (`D:\Tax 2025` → `/mnt/d/Tax 2025`). Your AutoByteus sees every folder in the list |
 | Windows' surfaces | permission prompt, restart, Settings → Storage / Apps | drawn by `/windows/pc` | Windows' own |
+| Your AutoByteus's screen | UIS-W6 tile | the existing node desktop tile with its illustrative picture (`windows_own` / `windows_own_computer` presets of `prototype/computers/computersWorld.mjs`) | the image's own desktop in its Linux, reachable only through AutoByteus (REQ-B13) |
+| Runtime sign-in | UIS-W7 | in the Windows app, Codex starts "Not signed in" and is signed in after 8 status reads (`node-settings-fixtures.mjs`); nothing is drawn on the tile | the runtime's sign-in page in Your AutoByteus's browser |
+| Folder picker | UIS-W8 | a design-only stand-in for Windows' dialog (`SystemFolderPicker`) with Mac-style paths; the check uses AutoByteus-Shared and the Shared folders list | Windows' dialog; the Linux path of the chosen shared folder (C-W3, F-5) |
+| Remove that Windows still holds | UIS-W9 | the folder "Scans" is held (`HELD_BY_WINDOWS` in `stores/sharedFoldersStore.ts`); cleared when Your AutoByteus restarts | when both unmounts fail (DS-B3) |
+| A failed update | UIS-W4 | PC profile "The app was just updated, but the update fails" stops at 56 % | the starter's failure; its message goes in the details (DS-B4) |
 
 ## Final Visual Reference Inventory
 
@@ -307,6 +395,18 @@ All 1440×900 unless noted. The PC references show the Windows app (1200×780) o
 | VIS-014 | UIS-W4 not responding | 1440 | `visual-references/VIS-014-not-responding.png` | title, line, Show details, Restart AutoByteus | — |
 | VIS-015 | `/computers` comparison (review aid, full page) | 1440 full | `visual-references/VIS-015-computers-comparison.png` | not product UI; records the comparison as approved | all |
 | VIS-020 | UIS-W5 engine page on Windows | 1440 | `visual-references/VIS-020-computer-engine-page-windows.png` | How it works; What it brought to this PC with its intro line and the Linux engine's list; no WSL, no AutoByteus itself | versions and releases in the list |
+| VIS-021 | UIS-W6 Computers tab | 1440 | `visual-references/VIS-021-computers-tab-your-autobyteus.png` | "Research Assistant's computer", then the tile "Your AutoByteus"; no Your AutoByteus computer tile | the conversation, the screen pictures |
+| VIS-022 | UIS-W7 waiting | 1440 | `visual-references/VIS-022-sign-in-waiting-your-autobyteus.png` | waiting line naming Your AutoByteus's browser; Open its screen; Cancel | other runtimes' rows |
+| VIS-023 | UIS-W6 after Open its screen | 1440 | `visual-references/VIS-023-your-autobyteus-screen.png` | the Computers tab with the Your AutoByteus tile focused, View only | screen picture, conversation |
+| VIS-024 | UIS-W8 | 1440 | `visual-references/VIS-024-folder-not-shared.png` | title, path line, body, Open Shared folders, Cancel, Choose another folder | the path (Mac-style until F-5) |
+| VIS-025 | UIS-W9 | 1440 | `visual-references/VIS-025-removed-still-seen.png` | greyed "Scans" row with the still-seen line, no actions; 808's restart bar (an agent computer runs) | folder names, paths |
+| VIS-026 | UIS-W4 update failed | 1440 | `visual-references/VIS-026-update-failed.png` | title, update-failed body, Show details, Continue; no Reset server data | versions |
+| VIS-026b | UIS-W4 update failed, details | 1440 | `visual-references/VIS-026b-update-failed-details.png` | the details block with its three lines and Copy details | versions, step wording |
+| VIS-031 | 808 engine restart dialog on Windows | 1440 | `visual-references/VIS-031-engine-restart-dialog-windows.png` | 808's dialog naming the agent computer it closes; no Your AutoByteus line | computer names |
+| VIS-027 | UIS-W7, Chinese | 1440 | `visual-references/VIS-027-zh-sign-in-waiting-your-autobyteus.png` | zh copy | as VIS-022 |
+| VIS-028 | UIS-W8, Chinese | 1440 | `visual-references/VIS-028-zh-folder-not-shared.png` | zh copy | as VIS-024 |
+| VIS-029 | UIS-W9, Chinese | 1440 | `visual-references/VIS-029-zh-removed-still-seen.png` | zh copy | as VIS-025 |
+| VIS-030 | UIS-W4 update failed, Chinese | 1440 | `visual-references/VIS-030-zh-update-failed.png` | zh copy | as VIS-026 |
 | VIS-016 | UIS-W1 choosing, Chinese | 1440 | `visual-references/VIS-016-zh-first-start-change-drive.png` | zh copy | as VIS-002 |
 | VIS-017 | UIS-W1 small C:, Chinese | 1440 | `visual-references/VIS-017-zh-pc-small-C-disabled.png` | zh copy | as VIS-005 |
 | VIS-018 | UIS-W2 menu, Chinese | 1440 | `visual-references/VIS-018-zh-your-autobyteus-menu.png` | zh copy | as VIS-009 |
@@ -323,7 +423,7 @@ Everything else in them stands.
 - Ticket record: `product-ticket.md`
 - Run instructions: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port <port> --host 127.0.0.1`. Open `/windows` and pick a PC; the first card is UXJ-W1.
 - Relevant supporting artifacts: `design-review-notes.md` (rounds 1–3); interim screens `review-round-1/…3/`
-- Relevant journey, transition, or scenario IDs: UXJ-W1…W4, TR-W1…W7; PC profiles home_off, home_on, small_c, c_only, no_space, set_up, not_answering, updated
+- Relevant journey, transition, or scenario IDs: UXJ-W1…W8, TR-W1…W15; PC profiles home_off, home_on, small_c, c_only, no_space, set_up, not_answering, updated, update_fails ("The app was just updated, but the update fails"). UXJ-W5…W8 use set_up (Research Assistant's computer runs) or home_on; the folder held by Windows is "Scans".
 - Mocked boundaries and limitations: see Data, Contract, And Mock Boundaries.
 
 ## Implementation Fidelity Boundary
@@ -336,8 +436,12 @@ Everything else in them stands.
   - the row's detail line;
   - the menu's items and footnote;
   - Restart restarts only Your AutoByteus, with the dialog and overlay;
-  - the engine restart is unchanged.
-- UI reference state, fixtures, and simulated mechanisms that do not prescribe production architecture: the simulated PC (`/windows/pc`), its localStorage state, the frame plugin, the scripted timings.
+  - the engine restart and update do not restart Your AutoByteus and do not mention it; Your AutoByteus does not count as a running computer;
+  - the Your AutoByteus tile in Computers, the sign-in waiting line with Open its screen;
+  - the shared-folder check on every folder picker, and the refusal dialog with its link;
+  - the still-seen row;
+  - the update-failed block with Continue; no Reset server data on Windows.
+- UI reference state, fixtures, and simulated mechanisms that do not prescribe production architecture: the simulated PC (`/windows/pc`), its localStorage state, the frame plugins (`0.windows-app-frame`, `12.windows-folder-pick`), the folder-picker stand-in, `HELD_BY_WINDOWS`, the sign-in read count, the scripted timings.
 - Fixture content or visible details allowed to vary: version numbers, sizes measured at release, drive labels and free space, progress values, example folders and computers.
 - Permitted responsive or platform variation: the window size.
 - Existing design-system constraints: shared-folders-808's components and tokens.
@@ -348,11 +452,17 @@ Everything else in them stands.
 - Windows paths for Shared folders (F-5).
 - Removable or network drives.
 - The installer and uninstaller windows. They are drawn only as context.
+- The Browser tab: unchanged. Agents get no app-browser tools on Windows (REQ-B13); that is not visible UI.
+- A "Share it" action in the refusal dialog (FU-792-04).
+- Opening files and dropping files on Windows (REQ-B12): no visible change.
+- A runtime's Update on Windows: unchanged.
 
 ## Open Decisions And Risks
 
 - The sizes and times are from one PC; they may change with the release build.
 - The 10 GB Windows reserve on C: is a design value accepted in D-8.
+- The SR-011 architecture review ran in parallel with windows-own-desktop-792; a change from it may need another correction.
+- The copy the designer added beyond the request ("Share this folder first", "Choose another folder", "Open its screen", the update-failed body) is for the Solution Designer to confirm.
 
 ## Final Consistency Check
 

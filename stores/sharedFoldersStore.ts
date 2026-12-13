@@ -17,6 +17,9 @@ export type Note = { id: string; kind: 'runningKeep'; name?: string }
 export type ListRefusal = { path: string; reason: Refusal | 'listed' | 'full'; name?: string }
 
 const SEED_KEY = 'autobyteus.prototype.sharedFolders'
+/** windows-own-desktop-792 (design): on the simulated Windows PC a file in Scans is open in a Windows program, so Windows
+ *  cannot let go of that folder at once when it is removed (the real cause is Windows'; any held folder behaves so). */
+const HELD_BY_WINDOWS = new Set(['sf-scans'])
 const NAME_CHARS = /^[\p{L}\p{N} -]+$/u
 const HAS_WORD = /[\p{L}\p{N}]/u
 export const ROOT_ID = 'sf-root'
@@ -47,6 +50,9 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   const removeFor = ref<string | null>(null)
   const recentId = ref<string | null>(null)
   const note = ref<Note | null>(null)
+  /** windows-own-desktop-792 (DS-B3): removed folders Windows could not let go of at once; Your AutoByteus still
+   *  sees them until it restarts. */
+  const stillSeen = ref<SharedFolder[]>([])
   const copiedId = ref<string | null>(null)
   const busy = ref(false)
   let serial = 0
@@ -67,6 +73,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   watch(() => computers.anyRunning, (runningNow) => { if (!runningNow) settle() })
   // Windows: Your AutoByteus always runs, so what waited applies when the engine restarts with it (flow 5.11).
   watch(() => computers.restartedAt, () => settle())
+  // Your AutoByteus restarted: the folders Windows held are gone from its Linux (the next start does not mount them).
+  watch(() => computers.phase, (now, before) => { if (before === 'restarting_own' && now === 'idle') stillSeen.value = [] })
 
   const problemOf = (name: string): { problem: NameProblem | null; takenBy: string | null } => {
     const trimmed = name.trim()
@@ -164,13 +172,14 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     removeFor.value = null
     if (!folder) return
     added.value = added.value.filter((item) => item.id !== folder.id)
+    if (computers.platform === 'windows' && HELD_BY_WINDOWS.has(folder.id) && !folder.missing) stillSeen.value = [...stillSeen.value, folder]
     // Agents can't get it from now on; computers running now keep it until the restart.
     if (computers.anyRunning && folder.waiting !== 'add' && !folder.missing) { removedWaiting.value = [...removedWaiting.value, folder.name]; later.value = false }
   }
 
   return {
     added, folders, root, usable, waitingCount, removedWaiting, later, draft, refusal, pickerOpen, fileWindowPath,
-    removeFor, recentId, note, copiedId, busy,
+    removeFor, recentId, note, copiedId, busy, stillSeen,
     showList, setDraftName, cancelDraft, submitDraft, startPick, picked, open, closeFileWindow, copyPath, setAccess,
     askRemove, confirmRemove, clearTransient,
   }

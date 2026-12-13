@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router'
 import { defaultDrive, isWindowsAppFrame, pcBridge, readPcState, updatePcState, type PcState } from '~/prototype/windows-pc/windowsPcWorld'
 import { runSetup, type FirstStartState } from '~/prototype/windows-pc/firstStartSteps'
 
-export type WindowsSetupPhase = 'off' | 'setup' | 'starting' | 'restarting' | 'updating' | 'not_answering' | 'ready'
+export type WindowsSetupPhase = 'off' | 'setup' | 'starting' | 'restarting' | 'updating' | 'update_failed' | 'not_answering' | 'ready'
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -127,9 +127,20 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     while (updatePercent.value < 100) {
       await wait(160)
       updatePercent.value = Math.min(100, updatePercent.value + 4)
+      // windows-own-desktop-792 (DS-B4): the update stops; the older version is kept and Continue opens it.
+      if (pc.value?.updateFails && updatePercent.value >= 56) {
+        await wait(900)
+        phase.value = 'update_failed'
+        return
+      }
     }
     persist({ version: pc.value?.pendingUpdate ?? pc.value?.version, pendingUpdate: null })
     await runStart('starting')
+  }
+
+  /** After a failed update: the older version starts (the app tries the update again at its next opening). */
+  function continueOlder() {
+    void runStart('starting')
   }
 
   function restartAutoByteus() {
@@ -143,6 +154,6 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
 
   return {
     phase, pc, resumed, updatePercent, toast, pickingDrive, first, isWindowsApp, isReady,
-    init, askPermission, chooseDrive, checkSpace, restartNow, later, restartAutoByteus, copied,
+    init, askPermission, chooseDrive, checkSpace, restartNow, later, restartAutoByteus, continueOlder, copied,
   }
 })

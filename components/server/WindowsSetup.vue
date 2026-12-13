@@ -46,18 +46,21 @@
       </div>
     </div>
 
-    <!-- Your AutoByteus doesn't answer -->
-    <div v-else-if="store.phase === 'not_answering'" class="flex min-h-full items-center justify-center px-6 py-10">
+    <!-- Your AutoByteus doesn't answer, or its update did not finish (windows-own-desktop-792, DS-B4: Continue opens the
+         older version). No Reset server data on Windows: it would delete Your AutoByteus's agents and data. -->
+    <div v-else-if="store.phase === 'not_answering' || store.phase === 'update_failed'" class="flex min-h-full items-center justify-center px-6 py-10">
       <section class="w-full max-w-lg" aria-labelledby="windows-not-answering-title" data-testid="windows-not-answering">
         <h1 id="windows-not-answering-title" class="text-2xl font-semibold text-slate-900">{{ t('windowsSetup.notAnswering.title') }}</h1>
-        <p class="mt-2 text-sm leading-6 text-slate-600">{{ t('windowsSetup.notAnswering.body') }}</p>
+        <p v-if="updateFailed" class="mt-2 text-sm leading-6 text-slate-600" data-testid="windows-update-failed">{{ t('windowsSetup.updateFailed.body', { version: store.pc?.pendingUpdate ?? '', current: store.pc?.version ?? '' }) }}</p>
+        <p v-else class="mt-2 text-sm leading-6 text-slate-600">{{ t('windowsSetup.notAnswering.body') }}</p>
         <div v-if="showDetails" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3" data-testid="windows-details">
           <pre class="max-h-40 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-slate-700">{{ detailsText }}</pre>
           <button type="button" class="mt-2 text-sm font-medium text-blue-700 hover:text-blue-800" @click="copyDetails">{{ t('windowsSetup.notAnswering.copyDetails') }}</button>
         </div>
         <div class="mt-7 flex items-center justify-between gap-3">
           <button type="button" class="text-sm font-medium text-slate-600 hover:text-slate-900" data-testid="windows-details-toggle" @click="showDetails = !showDetails">{{ t(showDetails ? 'windowsSetup.notAnswering.hideDetails' : 'windowsSetup.notAnswering.showDetails') }}</button>
-          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="windows-restart-autobyteus" @click="store.restartAutoByteus()">{{ t('windowsSetup.notAnswering.restart') }}</button>
+          <button v-if="updateFailed" type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="windows-continue" @click="showDetails = false; store.continueOlder()">{{ t('windowsSetup.updateFailed.continue') }}</button>
+          <button v-else type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="windows-restart-autobyteus" @click="store.restartAutoByteus()">{{ t('windowsSetup.notAnswering.restart') }}</button>
         </div>
       </section>
     </div>
@@ -78,7 +81,12 @@ const store = useWindowsSetupStore()
 const showDetails = ref(false)
 const steps = computed(() => buildFirstStartSteps(t, store.first))
 
-const detailsText = computed(() => [
+const updateFailed = computed(() => store.phase === 'update_failed')
+const detailsText = computed(() => updateFailed.value ? [
+  `AutoByteus ${store.pc?.pendingUpdate ?? ''} (Windows app)`,
+  `Your AutoByteus: update from ${store.pc?.version ?? ''} to ${store.pc?.pendingUpdate ?? ''} stopped at step 2 of 3 (importing the new version)`,
+  `Kept: version ${store.pc?.version ?? ''} on ${store.pc?.drive ?? ''}:, with your agents and data`,
+].join('\n') : [
   `AutoByteus ${store.pc?.version ?? ''} (Windows app)`,
   'Your AutoByteus: started in WSL, no answer at http://127.0.0.1:29695 after 60 s',
   'WSL: version 2.6.1, distribution autobyteus, state Running',
