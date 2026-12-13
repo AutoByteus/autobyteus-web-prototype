@@ -33,5 +33,7 @@ Walked the docker_node profile in en and zh through `/windows`:
 
 ## Integration
 
-- Ticket commit: see git history (`design(windows-docker-card-792): …`)
-- Integration: Pending
+- Ticket commit: `1074d151`, pushed to `origin/personal` as a fast-forward from `77a39d36`; the canonical checkout was fast-forwarded to `1074d151`.
+- Default-entry check from the canonical checkout (port 3801, `/windows` → "with a Docker node"): the Docker window shows the Docker lead; both windows show `-LocalPorts 29695`; no page errors.
+- Integration: Completed. This record is the follow-up commit on `personal`.
+- Cleanup: the worktree and branch are removed, servers 3799 and 3801 stopped, and `/tmp/wdc792` deleted.
