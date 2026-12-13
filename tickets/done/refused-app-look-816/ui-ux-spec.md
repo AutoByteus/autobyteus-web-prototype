@@ -6,14 +6,20 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: Final styling for autobyteus-816.
+- Status: **Approved**, final styling for autobyteus-816.
+- Approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's request,
+  2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling. I reviewed it at the founder's
+  request against the Words table, every state and the non-owner card".
 - Direction: the founder, 2026-12-13 (DEC-008): "why not make the card like grey, but make the update version itself
   light". In other words, grey the card so it reads as "cannot be opened now", and keep the Update button bright.
-- Approval basis: the direction is the founder's own. The remaining choices are visual (which grey, which text tone),
-  and the founder's standing rule is that the designer decides visual questions ("You're the product UI designer … You'll
-  make sure that the UI looks nice"). The Solution Designer requested this design and receives it as the final styling.
-  If the Solution Designer or the founder rejects the look, that is a new design round on this ticket.
-- No words, behavior, data or layout structure change.
+- No behavior, data or layout structure change. The words are the autobyteus-816 Words table's.
+- **Texts after approval (SR-007d, recorded in autobyteus-816 design-spec.md; the references were not retaken, at the
+  Solution Designer's word):**
+  - the refused card's button reads **"Update {version}"** (the working card's wording), not "Update to {version}" as
+    the references show;
+  - the version shows bare ("0.2.2"), without "Version", as on the working card.
+
+  The styling of both is unchanged.
 
 ## Repository And Baseline Provenance
 
@@ -94,33 +100,58 @@ Unchanged:
 - remedy `text-slate-500`;
 - row background white (not tappable).
 
-## States (desktop, the Words table texts; each sits in the same grid as working cards)
+## States (desktop; texts from the autobyteus-816 Words table, SR-007b; each sits in the same grid as working cards)
 
-| State | What shows | VIS |
+The texts are the Solution Designer's final SR-007b words ("only keep necessary words", the founder, 2026-12-13): short
+phrases with no end periods. The reason ("made for an older AutoByteus") is the node's message under Details (owner).
+The earlier DEC-010 and DEC-011 texts are superseded.
+
+| State | Label (amber, semibold) | Footer (remedy) | VIS |
+| --- | --- | --- | --- |
+| (a) Update available | Update needed | blue button **Update to {version}** | VIS-003 |
+| (b) No newer version listed | Update needed | No update yet (listing unreachable: Can't check updates) | VIS-004 |
+| (c) Folder install (file: Install newer file) | Update needed | Update its folder | VIS-005 |
+| (d) Needs newer AutoByteus (own embedded node with an offered update) | Needs newer AutoByteus | Update AutoByteus to {available} (otherwise: Update AutoByteus) | VIS-006 |
+| (e1) Broken, listing app at the listed version | Broken | blue button **Reinstall** (a newer listed version: **Update to {version}**; otherwise Can't check updates / No longer listed) | VIS-007 |
+| (e2) Broken, file install | Broken | Reinstall its file | VIS-008 |
+| (e3) Broken, folder install | Broken | Fix its folder | VIS-009 |
+| (e4) Reinstalling… | Broken | spinner + Reinstalling… | VIS-010 |
+| (f) Window without the owner's rights | (same label) | Owner can fix this (no ⋯, no Details, no button) | VIS-011 |
+| (g) Updating… | Update needed | spinner + Updating… | VIS-012, VIS-016 |
+| (h) Update or reinstall failed | (same label) | red box with the node's message, then the button again | VIS-013 |
+
+Details (owner): closed by default, and open for Broken. A built-in install shows "Update AutoByteus" and has no Remove.
+
+**Reinstall button:** exactly the Update button's classes:
+`inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors
+hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`.
+Its pending line is the same busy line as Updating… (`text-slate-600`, slate-300/blue-600 spinner).
+
+**Phone rows (two lines under the name):**
+
+| Case | Line 1 (amber-800, medium) | Line 2 (slate-500) |
 | --- | --- | --- |
-| (a) Needs an update, update available | grey card, amber reason, blue **Update to {version}** | VIS-003 |
-| (b) Needs an update, not out yet | grey card, amber reason, footer "A newer version is not out yet." | VIS-004 |
-| (c) File / folder install | footer "Install a newer version of its folder." (file: "… of its file.") | VIS-005 |
-| (d) Needs a newer AutoByteus | reason "Needs a newer AutoByteus.", footer "Update AutoByteus." | VIS-006 |
-| (e) Can't be opened | reason "Can't be opened.", Details open with the node's message in a white box, empty footer | VIS-007 |
-| (f) Window without the owner's rights | footer "The node's owner can update it.", no ⋯, no button | VIS-008 |
-| (g) Updating… | footer spinner (slate-300 track, blue arc) + "Updating…" | VIS-009, VIS-013 |
-| (h) Update failed | red error box with the node's message above the footer, Update to {version} stays | VIS-010 |
+| Update needed, version known | {version} available | Update on your computer |
+| Update needed, no known version | Update needed | Update on your computer |
+| Needs newer AutoByteus | Needs newer AutoByteus | Update on your computer |
+| Broken | Broken | Reinstall on your computer |
+| Built-in | (label) | Update AutoByteus on your computer |
 
-The fixture's names, versions and messages are illustrative. The failure message is the node's own text.
+The fixture's names, versions and node messages are illustrative. zh-CN comes from the Words table. The reference
+shows English for the strings the table does not translate yet.
 
 ## Contrast Check (measured in the browser, rendered colours, WCAG 2.x)
 
 | Text | Colours | Ratio |
 | --- | --- | --- |
-| Name (18 px semibold), version (12 px), Details, remedy, Updating… | slate-600 on slate-100 | 6.92 |
-| Reason "Needs an update." / "This version…" | amber-800 on slate-100 | 6.47 |
-| Update to {version} | white on blue-600 (hover blue-700: 6.70) | 5.17 |
+| Name (18 px semibold), version (12 px), Details, remedy, Updating… / Reinstalling… | slate-600 on slate-100 | 6.92 |
+| Label "Update needed" / "Needs newer AutoByteus" / "Broken" | amber-800 on slate-100 | 6.47 |
+| Update to {version}, Reinstall | white on blue-600 (hover blue-700: 6.70) | 5.17 |
 | Node's message (Details) | slate-700 on white | 10.35 |
 | Error box | red-800 on red-50 | 7.60 |
 | Phone name | slate-600 on white | 7.58 |
-| Phone reason | amber-800 on white | 7.09 |
-| Phone remedy | slate-500 on white | 4.76 |
+| Phone line 1 ("0.3.0 available", labels) | amber-800 on white | 7.09 |
+| Phone line 2 ("Update on your computer") | slate-500 on white | 4.76 |
 
 For comparison, the interim slate-500 on slate-50 was 4.55, and slate-500 on the new slate-100 would be 4.34 (fails).
 That is why the text tones moved to slate-600.
@@ -138,18 +169,18 @@ and the phone list use no `dark:` classes (only a few chat renderers do). Nothin
 
 ## Final Visual Reference Inventory (`visual-references/`)
 
-| ID | File | Viewport |
+| ID | State | Viewport |
 | --- | --- | --- |
-| VIS-001 | `VIS-001-applications-page-refused-and-working-1440x900.png` | 1440×900 |
-| VIS-002 | `VIS-002-installed-grid-all-states-1440w.png` (all states (a)–(h) beside the working cards Atlas Notebook, Signal Desk, Tide Planner) | 1440 wide |
-| VIS-003…010 | one card per state (a)…(h) | 1440 wide |
-| VIS-011 | (a) Update focused by keyboard | 1440 wide |
-| VIS-012 | (a) Update hovered | 1440 wide |
-| VIS-013 | (a) right after clicking Update: Updating… | 1440 wide |
-| VIS-014 | `VIS-014-installed-grid-two-columns-1024w.png` | 1024 wide |
-| VIS-015 | `VIS-015-phone-applications-refused-rows-390x844.png` (refused rows under working rows) | 390×844 |
+| VIS-001 | Applications page, refused cards beside working cards | 1440×900 |
+| VIS-002 | Installed grid with every state beside the working cards Atlas Notebook, Signal Desk and Tide Planner | 1440 wide |
+| VIS-003…013 | One card per state: (a), (b), (c), (d), (e1)–(e4), (f), (g), (h) | 1440 wide |
+| VIS-014 | (a) Update focused by keyboard | 1440 wide |
+| VIS-015 | (a) Update hovered | 1440 wide |
+| VIS-016 | (a) right after clicking Update: Updating… | 1440 wide |
+| VIS-017 | Installed grid, two columns | 1024 wide |
+| VIS-018 | Phone: refused rows under the working rows | 390×844 |
 
-The interim look, for comparison:
+The interim look, for comparison (older texts):
 
 - `evidence/interim-SR-005-grid-1440w.png`
 - `evidence/interim-SR-005-phone-390x844.png`
@@ -165,7 +196,7 @@ makes the difference from the grey tiles larger, not smaller.
 - The refused list comes from `prototype/applications/refusedApplications.ts` (invented data, one entry per state).
   State (f) is shown by passing `owner: false` to that one card. In the product, a window without the owner's rights
   shows every card that way.
-- Clicking Update shows Updating… for 2.5 s, then a scripted failure.
+- Clicking Update or Reinstall shows Updating… / Reinstalling… for 2.5 s, then a scripted failure.
 
 ## Suggestions (not in this ticket)
 

@@ -29,7 +29,7 @@ const { t } = useLocalization();
 /** The desktop card's label, shortened to its first words for a row. */
 const reason = computed(() => {
   switch (props.application.refusal) {
-    case 'MADE_FOR_OLDER_AUTOBYTEUS': return t('applicationsPage.unavailable.needsUpdate');
+    case 'MADE_FOR_OLDER_AUTOBYTEUS': return props.application.availableVersion ? t('applicationsPage.unavailable.phone.available', { version: props.application.availableVersion }) : t('applicationsPage.unavailable.needsUpdate');
     case 'NEEDS_NEWER_AUTOBYTEUS': return t('applicationsPage.unavailable.needsNewer');
     default: return t('applicationsPage.unavailable.invalid');
   }
@@ -38,7 +38,7 @@ const reason = computed(() => {
 /** The Words table's phone remedy: the phone cannot read AutoByteus's list, so the computer decides the rest. */
 const remedy = computed(() => {
   const application = props.application;
-  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.unavailable.phone.updateAutoByteus');
+  if (application.sourceKind === 'BUILT_IN') return t('applicationsPage.unavailable.phone.updateAutoByteus');
   if (application.refusal === 'INVALID') return t('applicationsPage.unavailable.phone.check');
   return t('applicationsPage.unavailable.phone.updateOnComputer');
 });

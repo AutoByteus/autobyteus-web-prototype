@@ -69,21 +69,27 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.folder.install': '安装',
   'applicationsPage.folder.tip': '文件夹就地使用。重新构建后，请在应用程序的 ⋯ 菜单中选择“重新加载”。',
   'applicationsPage.working': '正在安装…',
-  'applicationsPage.unavailable.needsUpdate': '需要更新。',
-  'applicationsPage.unavailable.madeForOlder': '此版本是为旧版 AutoByteus 制作的。',
-  'applicationsPage.unavailable.needsNewer': '需要更新的 AutoByteus。',
-  'applicationsPage.unavailable.invalid': '无法打开。',
+  'applicationsPage.unavailable.needsUpdate': '需要更新',
+  'applicationsPage.unavailable.needsNewer': '需要更新版 AutoByteus',
+  'applicationsPage.unavailable.invalid': '已损坏',
   'applicationsPage.unavailable.version': '版本 {{version}}',
-  'applicationsPage.unavailable.notOutYet': '新版本尚未发布。',
-  'applicationsPage.unavailable.cannotCheck': '暂时无法检查是否有新版本。',
-  'applicationsPage.unavailable.newerFile': '请安装其文件的新版本。',
-  'applicationsPage.unavailable.newerFolder': '请安装其文件夹的新版本。',
-  'applicationsPage.unavailable.updateAutoByteus': '请更新 AutoByteus。',
-  'applicationsPage.unavailable.ownerCanUpdate': '节点的所有者可以更新它。',
+  'applicationsPage.unavailable.notOutYet': '暂无更新',
+  'applicationsPage.unavailable.cannotCheck': '无法检查更新',
+  'applicationsPage.unavailable.newerFile': 'Install newer file', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.newerFolder': 'Update its folder', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.updateAutoByteus': 'Update AutoByteus', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.updateAutoByteusTo': 'Update AutoByteus to {{available}}', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.ownerCanUpdate': '仅所有者可处理',
+  'applicationsPage.unavailable.fileAgain': 'Reinstall its file', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.fixFolder': 'Fix its folder', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.noLongerListed': '已不在列表中',
+  'applicationsPage.unavailable.reinstall': '重新安装',
+  'applicationsPage.unavailable.reinstalling': '正在重新安装…',
   'applicationsPage.unavailable.details': '详细信息',
-  'applicationsPage.unavailable.phone.updateOnComputer': '请在电脑上的 AutoByteus 中更新它。',
-  'applicationsPage.unavailable.phone.updateAutoByteus': '请在电脑上更新 AutoByteus。',
-  'applicationsPage.unavailable.phone.check': '请在电脑上的 AutoByteus 中检查它。',
+  'applicationsPage.unavailable.phone.available': '{{version}} 可用',
+  'applicationsPage.unavailable.phone.updateOnComputer': '在电脑上更新',
+  'applicationsPage.unavailable.phone.updateAutoByteus': 'Update AutoByteus on your computer', // zh-CN: from the autobyteus-816 Words table at implementation
+  'applicationsPage.unavailable.phone.check': '在电脑上重新安装',
 } satisfies TranslationCatalog;
 
 export default zhCnApplicationsPageMessages;
