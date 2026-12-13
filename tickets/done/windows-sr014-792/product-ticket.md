@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `windows-sr014-792`. It is a result correction of `windows-own-desktop-792` (SR-014), for package autobyteus-792-windows-computer-engine, Project Task autobyteus-792.
 - Title: Your AutoByteus's lines only in its own window; the failed update's title; the still-seen line; Windows paths; the Phone access setup card on Windows.
-- Status: `In Progress`. Items 1–4 and item 6 (SR-017) are done in the worktree. Item 5's card and restart are built; its wiring into Phone Setup and Nodes waits for the baseline ticket `phone-setup-baseline-refresh-792`.
+- Status: `Completed`. All items are designed, checked and specified. The result is integrated into `personal` (see Integration).
 - Requested by: Solution Designer run `solution_designer_203abb71c38646eba7fc166f1d02fb3c`, 2026-12-13, by message, under DEC-009's delegation.
 - Basis: design-spec B.12 item 5 and DS-B12 (DEC-019, DEC-020), at `fd2d8482e5`.
 - Items:
@@ -65,3 +65,15 @@
   - `restartWsl` on the simulated PC (`pages/windows/pc.vue`), and the main window's "Restarting WSL and AutoByteus…" phase.
   - `getYourAutoByteusInfo` and `restartWsl` on the frame's `electronAPI` (plugin 12).
   - PC profiles `wsl_saved`, `wsl_unsupported`, `wsl_mirrored`, `docker_node`.
+- Item 5 (done after the baseline was integrated at `7bad7bde` and merged into this branch):
+  - `NodeNetwork.wslNetworking`, threaded through the simulated network (`wslNetworking` seed, answered by the Windows frame from the PC state). NAT reports no addresses; mirrored reports the PC's Wi-Fi as "Home PC".
+  - `phoneConnectionWays`:
+    - `blockedReason` `wsl_nat` for the own node and a `local_container` node;
+    - in mirrored, `local_network` is ready on allowed, with no probe;
+    - in mirrored, `wifiAllowOffer` offers Allow directly.
+  - `PhonesPanel` shows the card in NAT and hides the ways. `PhoneCodeBlock` adds the firewall help in mirrored.
+  - `privateNetworkNodesStore.wslNat` drives the Nodes NAT line in `LocalNetworkVisibility` and `LocalAllowPrompt`.
+  - `app.vue` keeps the page mounted during "Restarting WSL and AutoByteus…".
+  - Checked: NAT card and confirmation; saved, then restart, then mirrored Allow and the code with the firewall help; not turned on; the Docker node window's card; the Nodes line and the pairing line; zh-CN; the Mac's Phone Setup unchanged; no page errors.
+- Final check and references: VIS-024…026b and 028…030 retaken; VIS-032…058 added (`tickets/done/windows-first-run-792/visual-references/`). The spec and review notes are updated in `tickets/done/windows-first-run-792/`.
+- Approval: the Solution Designer's requests of 2026-12-13 under DEC-009's delegation (SR-014; SR-017 and DEC-021 final; wording agreed at spec `ce83acc9f6`). New designer copy and three layout decisions are listed for confirmation in the spec's Open Decisions.

@@ -47,12 +47,20 @@
     - **A step stops** (as "Windows didn't get your permission"): the step's line takes the place of its progress, with Try again. Copy details is added when the cause is technical.
     - WSL refused adds a sentence for work PCs.
     - When WSL reports its virtualization error, the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings."
+  - **Phones and other devices on Windows (DS-B12, DEC-019, DEC-020).**
+    - **In WSL's NAT (its default):** Phone access shows a setup card in place of the no-network line. The card has three steps the user does once: two `.wslconfig` lines with Copy and a warning, a firewall command with Copy, and **Restart WSL and AutoByteus**, which asks first.
+    - **State lines:** "Saved. WSL needs a restart to use it." while the setting waits; "Windows did not turn on mirrored networking on this PC." after a restart that didn't apply it.
+    - **Nodes:** local-network visibility and the pairing Allow prompt say "Other devices on your Wi-Fi can't reach Your AutoByteus yet." with **Set it up**, and offer no Allow.
+    - **A Docker node on the PC** shows the same card.
+    - **In mirrored:** Allow is offered directly, and the Wi-Fi code adds the firewall step as help.
+  - Baseline: Phone Setup was first brought up to the source (`phone-setup-baseline-refresh-792`, accepted and integrated at `personal` `7bad7bde`). The card builds on that refreshed baseline.
+  - Retaken: VIS-024, 025, 026, 026b, 028, 029 and 030. Added: VIS-032…058.
 
 ## Repository And Baseline Provenance
 
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only)
 - Selected frontend application or product surface: the AutoByteus desktop app as the Windows app (`electron_internal` context in a simulated Windows PC)
-- Pinned source commit or revision: `origin/personal@a8d348cd22` (checked at ticket start)
+- Pinned source commit or revision: `origin/personal@a8d348cd22` (checked at ticket start); Phone Setup and the Nodes local network refreshed to `origin/personal@631ac539d6` (`phone-setup-baseline-refresh-792`) before windows-sr014-792
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, default branch `personal`
 - UI reference revision or commit: the integration commit on `personal` recorded in `product-ticket.md`. It is built on design base `2c44969c`, which includes shared-folders-808 and the DEC-006 correction.
 - Ticket folder: `tickets/done/windows-first-run-792/`
@@ -114,8 +122,9 @@
 | DEC-017, UC-B10, REQ-B12 | Only a folder inside AutoByteus-Shared or a shared folder can be used; others are refused with a link to the list; no Reset server data | UXJ-W7, UXJ-W4; VIS-024, 028, 026 |
 | DS-B4 | Updating line; a failed update keeps the older version, with Continue | UXJ-W4; VIS-013, 026, 026b, 030 |
 | DS-B3 | A removed folder that Windows still holds stays visible until Your AutoByteus restarts | UXJ-W8; VIS-025, 029 |
-| B.12 item 5 (SR-014) | Your AutoByteus's tile, sign-in line and folder refusal only in its own window; the failed update's title; Windows paths in full | UXJ-W5…W8, UXJ-W11; VIS-024…026, 030, 032, 033, 034 |
-| B.12 item 6 (SR-017), DEC-021, UC-B8, REQ-B8, AC-B9 | The PC can't run it: a notice before the steps; a stopped step: its line, Try again, Copy details; the work-PC sentence; the virtualization line | UXJ-W9, UXJ-W10; VIS-035…043 |
+| B.12 item 5 (SR-014) | Your AutoByteus's tile, sign-in line and folder refusal only in its own window; the failed update's title; Windows paths in full | UXJ-W5…W8, UXJ-W11; VIS-024…026, 028…030, 032…034 |
+| B.12 item 6 (SR-017), DEC-021, UC-B8, REQ-B8, AC-B9 | The PC can't run it: a notice before the steps; a stopped step: its line, Try again, Copy details; the work-PC sentence; the virtualization line | UXJ-W9, UXJ-W10; VIS-035…046 |
+| DS-B12, DEC-019, DEC-020, UC-B12, AC-B15 | NAT: the setup card (own node and a Docker node on the PC), the restart and its lines; Nodes NAT line without Allow; mirrored: Allow offered directly, firewall help | UXJ-W12…W14; VIS-047…058 |
 
 ## Visual Language
 
@@ -156,7 +165,12 @@
 | Sign-in waiting line (AgentRuntimeRow) | Names Your AutoByteus's browser in the Windows app's own window; Open its screen | waiting | `components/settings/agent-runtimes/AgentRuntimeRow.vue`, `composables/useGoToComputer.ts` |
 | WindowsFolderPick | Windows' folder picker, then the refusal for a folder that isn't shared; only in the Windows app's own window | picking; refused (full Windows path) | `components/windows/WindowsFolderPick.vue`, `stores/windowsFolderPickStore.ts`, `plugins/12.windows-folder-pick.client.ts` |
 | Still-seen row (SharedFoldersPanel) | A removed folder Windows still holds | greyed, no actions | `components/settings/sharedFolders/SharedFoldersPanel.vue`, `stores/sharedFoldersStore.ts` |
-| WindowsSetup update failed | The not-responding block for a failed update | its own title, body, details, Continue | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
+| WindowsSetup update failed | The not-responding block for a failed update | its own title, body, details, Continue |
+| WslNetworkSetupCard (new) | Phone access on Windows while WSL runs NAT: three steps | default; saved; not turned on; restarting; confirmation | `components/settings/phone/WslNetworkSetupCard.vue`, `utils/phoneAccess/wslFirewallCommand.ts` |
+| PhonesPanel | Shows the card for `blockedReason === 'wsl_nat'`, in place of the blocked line and the ways | NAT; otherwise as the baseline | `components/settings/phone/PhonesPanel.vue`, `stores/phoneAccessStore.ts`, `utils/phoneAccess/phoneConnectionWays.ts` |
+| PhoneCodeBlock | Firewall help under a Wi-Fi code in mirrored mode | mirrored Wi-Fi code; otherwise as the baseline | `components/settings/phone/PhoneCodeBlock.vue` |
+| LocalNetworkVisibility, LocalAllowPrompt | The NAT line with Set it up; no Allow | NAT; otherwise as the baseline | `components/settings/nodes/…`, `stores/privateNetworkNodesStore.ts` (`wslNat`) |
+| WindowsSetup restarting WSL | "Restarting WSL and AutoByteus…" over the page, which stays mounted | — | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts`, `app.vue` | `components/server/WindowsSetup.vue`, `stores/windowsSetupStore.ts` |
 
 ## Journey Inventory
 
@@ -172,6 +186,9 @@
 | UXJ-W8 | Windows user, a file in a shared folder is open in a Windows program | Shared folders list | Remove the folder | The folder stays greyed with the still-seen line until Your AutoByteus restarts | DS-B3 |
 | UXJ-W9 | Windows user whose PC can't run it (virtualization off, Windows 10, Arm processor) | AutoByteus just installed | Learn why; fix it if they can | Setup continues after Check again finds the PC ready; an Arm PC has nothing to do | SR-017, DEC-021 |
 | UXJ-W10 | Windows user, a setup step stops (download, damaged download, set up, C: running low, start) | Setup in progress | Finish setup | Try again goes on from the stopped step to ready | SR-017, DEC-021 |
+| UXJ-W12 | Windows user, WSL in NAT (the default) | Nodes → Phone Setup | Connect a phone | The setup card; after the steps and the restart, Phone Setup's ways (UXJ-W13) | DS-B12, DEC-019 |
+| UXJ-W13 | Windows user, mirrored networking on | Nodes → Phone Setup → Same Wi-Fi or LAN | Connect a phone over Wi-Fi | "Allow and show QR code" at once; the code with the firewall help | DS-B12 |
+| UXJ-W14 | Technical user with a Docker node on the PC | Nodes → Open on the Docker node → Phone Setup; or Manage Nodes in NAT | Connect a phone; make this node visible; pair | The same setup card; Nodes says the Wi-Fi can't reach Your AutoByteus yet, with Set it up | DEC-020, DS-B12 |
 | UXJ-W11 | Windows user with a Docker node or another node in the node list | Nodes → Open on that node | Use that node in its own window | The window shows today's tile, sign-in line and picker for that node; Your AutoByteus's lines stay in the app's own window | B.12 item 5 |
 
 ## Journey Details
@@ -243,6 +260,28 @@
   - When WSL's answer carries its virtualization error (`HCS_E_HYPERV_NOT_INSTALLED`, 0x80370102), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." It goes on whichever step's WSL answer carries the code: Set up (`wsl --import` first starts WSL's VM) or Start. The reference's profile shows it on Set up. Try again fails the same way until virtualization is on. It is a fallback; the check before the steps normally stops setup first (the SD, spec `ce83acc9f6`).
   - The two C: guards are separate (the SD): about 10 GB is kept free on C: when the drive is chosen, before setup; C_BELOW_5_GB is the hard stop during setup when C: fills from elsewhere.
   - WSL refused (UXJ-W1's No) reads "Windows didn't get your permission. AutoByteus needs it to turn on Linux. On a work PC, your IT department may need to turn on WSL."
+- **UXJ-W12** (VIS-047…051, 057):
+  - Phone Setup on Windows with WSL in NAT shows the setup card in place of the no-network line. The four ways are hidden: none of them can reach the node until the steps are done. Phone access and Connected phones stay.
+  - The card:
+    - title "Let other devices reach {node}" (the panel's node name), with the amber warning icon;
+    - the lead "For now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.";
+    - **1** "Add these two lines to %USERPROFILE%\.wslconfig:", with the two lines in a code box and Copy. Below, in slate-500, the warning "This changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.";
+    - **2** "Allow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:", with the `New-NetFirewallHyperVRule …` command (Your AutoByteus's port) and Copy;
+    - **3** the primary button **Restart WSL and AutoByteus**.
+  - Copy turns into "Copied" with a check for about 2 s.
+  - When `.wslconfig` asks for mirrored but WSL still runs NAT, step 3 begins with "Saved. WSL needs a restart to use it." (VIS-049).
+  - Restart WSL and AutoByteus first asks "Restart WSL and AutoByteus?" with "Your other WSL Linux programs and Docker Desktop will stop once.", Cancel and Restart (VIS-048).
+  - Restart covers the window with "Restarting WSL and AutoByteus…" and the thin bar (VIS-050). The page stays mounted underneath. When Your AutoByteus answers again (about 15 s), the user is back on Phone Setup:
+    - mirrored running: the ways show (UXJ-W13);
+    - still NAT: the card's step 3 reads "Windows did not turn on mirrored networking on this PC." in amber, and Restart stays offered (VIS-051).
+- **UXJ-W13** (VIS-052, 053):
+  - With mirrored networking, the Same Wi-Fi or LAN way is ready as soon as the node reports a Wi-Fi/LAN address and the network is allowed; no check from the PC is needed.
+  - When the network is not allowed yet, the tab shows the existing question "Allow phones on this network?" with "Allow and show QR code" at once (VIS-052). It does not wait for a refusal.
+  - After Allow, the code shows. Under its footnote: "Phone can’t connect? Check the firewall step:", the command on one line (truncated, full text on hover) and Copy (VIS-053).
+- **UXJ-W14** (VIS-054…056, 058):
+  - A Docker node on the PC uses the PC's network, so in NAT its window's Phone Setup shows the same card ("Let other devices reach docker"); one setup serves every node on the PC.
+  - Manage Nodes in NAT: "Visible on my local network" is off and cannot be turned on. Below its help, the line "Other devices on your Wi-Fi can’t reach Your AutoByteus yet." with the link **Set it up**, which opens Nodes → Phone Setup (VIS-055).
+  - Pairing by an address on the Wi-Fi, where the baseline would ask "Allow and pair", shows the same line with Set it up and Cancel, and no Allow (VIS-056).
 - **UXJ-W11** (VIS-034):
   - Nodes → Open on a node opens the Windows app's window on that node, titled "AutoByteus — {node}".
   - That window has no "Your AutoByteus" tile title, its sign-in line is today's (a remote node shows "Status only"), and its folder picker is today's dialog with no refusal.
@@ -260,6 +299,10 @@
 | UIS-W6 | Your AutoByteus tile | a conversation → Computers tab | See Your AutoByteus's screen; take Control | the agents' computer tiles, then the node desktop tile titled "Your AutoByteus" | VIS-021, 023 |
 | UIS-W7 | Runtime sign-in waiting line on Windows | Settings → Agent Runtimes → a runtime's Sign in | Open its screen | waiting line; Open its screen; Cancel | VIS-022, 027 |
 | UIS-W8 | Folder not shared dialog | any folder picker in the Windows app | Choose a shared folder | alertdialog: title, path, body, link, Cancel, Choose another folder | VIS-024, 028 |
+| UIS-W10 | First start, the PC can't run it / a step stops (changes UIS-W1) | Windows app's first opening | Learn why; Check again / Try again | the no-space block's place: title, line, Check again; a stopped step: amber, its line, Try again, Copy details | VIS-035…046 |
+| UIS-W11 | WSL network setup card | Nodes → Phone Setup on Windows, WSL in NAT (own window, or a Docker node's window) | Do the three steps; Restart WSL and AutoByteus | card in place of the no-network line; ways hidden | VIS-047…051, 054, 057 |
+| UIS-W12 | Mirrored Wi-Fi way | Phone Setup → Same Wi-Fi or LAN | Allow and show QR code | as the baseline, with Allow offered directly and the firewall help under the code | VIS-052, 053 |
+| UIS-W13 | Nodes NAT line | Manage Nodes → Local network; pair by address | Set it up | slate line with amber icon and link; switch off and disabled; no Allow | VIS-055, 056, 058 |
 | UIS-W9 | Still-seen row | Settings → Extensions → Computer Engine → Shared folders | Know the folder is still seen | greyed row under the added folders, no actions | VIS-025, 029 |
 
 ## Interaction And State Transitions
@@ -281,6 +324,14 @@
 | TR-W13 | UIS-W8 | Choose another folder / Open Shared folders / Cancel | The dialog closes | the picker again / the Computer Engine page / the pick ends unused | none | — |
 | TR-W14 | Shared folders, Remove confirm | Remove, and Windows cannot let go at once | The row turns grey with the line | UIS-W9 | the folder is no longer shared; it is still seen until restart | 808's restart bar when agent computers run |
 | TR-W15 | UIS-W9 | Your AutoByteus restarts | The row goes | The list without it | — | — |
+| TR-W16 | UIS-W10 PC can't run it | Check again | The PC is checked again | Ready: the space check, then the prompt (or step 2); not ready: unchanged | none | Check again |
+| TR-W17 | UIS-W10 stopped step | Try again | The step turns active again (blue, its progress) | Setup goes on from that step | a download continues where it stopped; a damaged part downloads again | — |
+| TR-W18 | UIS-W10 stopped step | Copy details | "Copied" toast | unchanged | the starter's text (with WSL's own error) on the clipboard | Try again |
+| TR-W19 | UIS-W11 | Copy (step 1 or 2) | The button reads "Copied" with a check, about 2 s | unchanged | the lines or the command on the clipboard | — |
+| TR-W20 | UIS-W11 | Restart WSL and AutoByteus | The confirmation | dialog | none | Cancel; Restart |
+| TR-W21 | UIS-W11 confirmation | Restart | "Restarting WSL and AutoByteus…" over the window (every app window hears it; another window's card shows "Restarting…") | mirrored: UIS-W12; still NAT: the not-turned-on line | Your AutoByteus stops cleanly, `wsl --shutdown`, it starts again | — |
+| TR-W22 | UIS-W12, not allowed | Allow and show QR code | The button is busy | The code with the firewall help; the allowed switch | the network is allowed (today's PUT) | Close; Copy |
+| TR-W23 | UIS-W13 | Set it up | Nodes → Phone Setup opens | UIS-W11 | none | — |
 
 ## State Behavior
 
@@ -300,6 +351,15 @@
 | UIS-W7 | Sign in on Windows | waiting line (Your AutoByteus's browser) | Open its screen; Cancel | Cancel; or "Sign-in didn't finish. Try again." | VIS-022, 027 |
 | UIS-W8 | a folder not inside a shared folder | dialog copy below; the chosen path | Open Shared folders; Cancel; Choose another folder | Esc = Cancel | VIS-024, 028 |
 | UIS-W9 | Remove, Windows still holds the folder | greyed row with the still-seen line | none | restart of Your AutoByteus | VIS-025, 029 |
+| UIS-W10 PC can't run it | virtualization off / Windows too old / Arm | amber block (title, line); step 1 waiting; no prompt | Check again (not on Arm) | — | VIS-035…037, 044 |
+| UIS-W10 stopped step | a step fails | amber step with its line (no bar) | Try again; Copy details (not for C: below 5 GB) | Try again | VIS-038…043, 045 |
+| UIS-W1 WSL refused | No at the prompt | the line with the work-PC sentence | Try again | — | VIS-046 |
+| UIS-W11 default | NAT, nothing saved | three steps | Copy; Restart WSL and AutoByteus | — | VIS-047, 054, 057 |
+| UIS-W11 saved | `.wslconfig` asks for mirrored, WSL runs NAT | "Saved. WSL needs a restart to use it." | Restart | Restart | VIS-049 |
+| UIS-W11 not turned on | still NAT after a restart the card asked for | amber "Windows did not turn on mirrored networking on this PC." | Restart | — | VIS-051 |
+| UIS-W11 restarting | Restart confirmed | full-window "Restarting WSL and AutoByteus…"; another window's button "Restarting…", disabled | none | — | VIS-050 |
+| UIS-W12 | mirrored | Allow offered directly; firewall help under the Wi-Fi code | Allow and show QR code; Copy | — | VIS-052, 053 |
+| UIS-W13 | NAT | Nodes line; switch disabled; no Allow | Set it up; Cancel (pairing) | — | VIS-055, 056, 058 |
 | 808 engine restart and update dialogs, Windows | Restart now / Update | 808's copy without the Your AutoByteus line | as 808 | as 808 | VIS-031 |
 
 ## Content, Labels, Validation, And Feedback
@@ -339,9 +399,10 @@
   - `windowsFolderPick.body`: "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders." / "AutoByteus 只能使用你共享过的 Windows 文件夹。请在 设置 → 扩展 → 计算机引擎 → 共享文件夹 中添加它。"
   - `windowsFolderPick.openList`: "Open Shared folders" / "打开共享文件夹"
   - `windowsFolderPick.again`: "Choose another folder" / "选择其他文件夹"; Cancel is the product's "Cancel" / "取消"
-  - `sharedFolders.stillSeen`: "Removed. AutoByteus can still see this folder until it restarts." / "已移除。在 AutoByteus 重启之前，它仍能看到这个文件夹。"
+  - `sharedFolders.stillSeen`: "Removed. Your AutoByteus can still see this folder until it restarts." / "已移除。在你的 AutoByteus 重启之前，它仍能看到这个文件夹。"
   - `windowsSetup.updating`: "Updating AutoByteus to {version}…" / "正在将 AutoByteus 更新到 {version}…" (existing)
   - `windowsSetup.updateFailed.body`: "The update to {version} didn’t finish. Continue opens version {current}; your work is kept." / "更新到 {version} 没有完成。点“继续”会打开 {current} 版本，你的工作会保留。"
+  - `windowsSetup.updateFailed.title`: "The update didn’t finish" / "更新没有完成"
   - `windowsSetup.updateFailed.continue`: "Continue" / "继续"
   - Update-failed details (from the starter, illustrative wording): "AutoByteus 1.6.1 (Windows app)"; "Your AutoByteus: update from 1.6.0 to 1.6.1 stopped at step 2 of 3 (importing the new version)"; "Kept: version 1.6.0 on D:, with your agents and data".
   - Computer Engine card description on Windows (the extension's text, `windowsDescription` in the simulated node): "Runs computers for you and your agents in a small Linux virtual machine inside Your AutoByteus on this PC. Set up with Your AutoByteus at its first start. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus)." / "在这台电脑上你的 AutoByteus 内的一个小型 Linux 虚拟机中为你和你的智能体运行计算机。在第一次启动时随你的 AutoByteus 一起设置。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。"
@@ -349,7 +410,33 @@
     - "How it works": "Computers run in a small Linux virtual machine inside Your AutoByteus on this PC. It starts with the first computer and stops when none is running. It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders it was given, with the access you chose."
     - "What it brought to this PC": "Everything is kept in this extension's own folder inside Your AutoByteus. Uninstalling AutoByteus removes it." Then the Linux engine's list, as on Linux: Lima 2.3.1; Ubuntu 26.04 cloud image; Docker Engine 29.10.2; Docker CLI 29.10.2, each with its licence and source.
     - It no longer mentions WSL, AutoByteus itself or your data.
-  - The later-opening texts are `windowsSetup.starting`, `restarting`, `updating` and `notAnswering.*`, as in the catalogs.
+  - The later-opening texts are `windowsSetup.starting`, `restarting`, `updating` and `notAnswering.*`, as in the catalogs. `windowsSetup.restartingWsl`: "Restarting WSL and AutoByteus…" / "正在重启 WSL 和 AutoByteus…".
+  - Windows paths (C-W3): the full Windows path in every visible place, `D:\Tax 2025`, `C:\Users\<name>\AutoByteus-Shared`; a drive root reads `C:\`. Never `~` or `/mnt/…`.
+  - SR-017 (en / zh-CN, design-spec B.12 item 6 at `ce83acc9f6`):
+    - `windowsFirstStart.blocked.VIRTUALIZATION_OFF.title`: "Virtualization is turned off on this PC" / "此电脑已关闭虚拟化"; `.line`: "AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again." / "AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再次检查。"
+    - `windowsFirstStart.blocked.WINDOWS_TOO_OLD.title`: "This version of Windows is too old" / "此 Windows 版本太旧"; `.line`: "AutoByteus needs Windows 11. Update Windows, then check again." / "AutoByteus 需要 Windows 11。请更新 Windows，然后再次检查。"
+    - `windowsFirstStart.blocked.NOT_X64.title`: "This PC isn't supported yet" / "暂不支持此电脑"; `.line`: "AutoByteus for Windows needs a PC with an Intel or AMD processor. PCs with an Arm processor aren't supported yet." / "Windows 版 AutoByteus 需要 Intel 或 AMD 处理器的电脑，暂不支持 Arm 处理器的电脑。"
+    - `windowsFirstStart.failure.DOWNLOAD_FAILED`: "The download didn't finish. Check your internet connection; Try again continues where it stopped." / "下载没有完成。请检查网络连接；点“重试”会从中断处继续。"
+    - `windowsFirstStart.failure.ARCHIVE_MISMATCH`: "The download was damaged. Try again downloads the damaged part again." / "下载的文件已损坏。点“重试”会重新下载损坏的部分。"
+    - `windowsFirstStart.failure.IMPORT_FAILED`: "Setting up on {drive}: didn't finish. Nothing was left half set up." / "在 {drive}: 盘上的设置没有完成，没有留下未完成的内容。"
+    - `windowsFirstStart.failure.C_BELOW_5_GB`: "Stopped so that C: keeps at least 5 GB free for Windows. Free up space on C:, then try again." / "已停止，以便 C: 盘为 Windows 保留至少 5 GB 空间。请清理 C: 盘后重试。"
+    - `windowsFirstStart.failure.START_FAILED`: "Your AutoByteus didn't start." / "你的 AutoByteus 没有启动。"
+    - `windowsFirstStart.failure.virtualization` (added to the failing step's line): "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。" (zh joins without a space)
+    - `windowsFirstStart.linux.refused`: "Windows didn't get your permission. AutoByteus needs it to turn on Linux. On a work PC, your IT department may need to turn on WSL." / "…如果这是工作电脑，可能需要你的 IT 部门来开启 WSL。"
+    - Actions reuse `windowsFirstStart.checkAgain` ("Check again" / 「再次检查」), `windowsFirstStart.tryAgain` ("Try again" / 「重试」) and `windowsSetup.notAnswering.copyDetails` ("Copy details" / 「复制详情」).
+  - DS-B12 (`localization/messages/{en,zh-CN}/windowsNetworkSetup.ts`):
+    - `windowsNetwork.title`: "Let other devices reach {name}" / "让其他设备连接到 {name}"
+    - `windowsNetwork.lead`: "For now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC." / "目前 Windows 只允许这台电脑访问它。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。"
+    - `windowsNetwork.step1`: "Add these two lines to %USERPROFILE%\.wslconfig:"; the lines `[wsl2]` / `networkingMode=mirrored`
+    - `windowsNetwork.step1Warning`: "This changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines."
+    - `windowsNetwork.step2`: "Allow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:"; the command `New-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts <port>`
+    - `windowsNetwork.restart`: "Restart WSL and AutoByteus" / "重启 WSL 和 AutoByteus"; `.restarting`: "Restarting…"
+    - `windowsNetwork.saved`: "Saved. WSL needs a restart to use it."; `.notTurnedOn`: "Windows did not turn on mirrored networking on this PC."
+    - `windowsNetwork.copy` / `.copied`: "Copy" / "Copied" (「复制」/「已复制」)
+    - `windowsNetwork.confirm.title`: "Restart WSL and AutoByteus?"; `.body`: "Your other WSL Linux programs and Docker Desktop will stop once."; `.cancel`: "Cancel"; `.restart`: "Restart"
+    - `windowsNetwork.nodes.notYet`: "Other devices on your Wi-Fi can’t reach Your AutoByteus yet." / "你 Wi-Fi 上的其他设备暂时还无法连接到你的 AutoByteus。"; `.setUp`: "Set it up" / "去设置"
+    - `windowsNetwork.firewallHelp`: "Phone can’t connect? Check the firewall step:"
+    - The zh-CN text of every key is in the catalog; the en text above is normative.
 - Empty, error, and recovery messages: the no-space alert, the not-responding block, the update-failed block, the folder-not-shared dialog and the still-seen line.
 
 ### Form And Input Validation
@@ -403,12 +490,16 @@
 | Setup sizes and times | step lines, footer | one 2.3 GB download, set up in "about 30 seconds", about 10 GB on disk, about 9 s to ready (F-4, DEC-014). The reference shortens the set-up step to 5 s | measured again with the release build |
 | Your AutoByteus version and disk | row detail line | from the PC state (1.6.0, 9.2 GB, drive) | from Your AutoByteus |
 | Restart Your AutoByteus | dialog, overlay | scripted (about 13 s), other computers untouched | restart of the WSL distribution only, not the engine's other computers |
-| Shared folder paths | Shared folders list | Mac paths (808) | Windows paths: later brief (F-5). The UI shows the Windows path; AutoByteus sees it as `/mnt/<drive>/<path>` (`D:\Tax 2025` → `/mnt/d/Tax 2025`). Your AutoByteus sees every folder in the list |
+| Shared folder paths | Shared folders list, picker refusal | a Windows PC world for the user "Mia" (`useWindowsPaths()` in `prototype/shared-folders/sharedFoldersWorld.ts`): C:, D:, E: (missing), the picker stand-in with This PC and drive labels | the Windows path in full (C-W3 converts it); AutoByteus sees it as `/mnt/<drive>/<path>` (F-5 settled) |
 | Windows' surfaces | permission prompt, restart, Settings → Storage / Apps | drawn by `/windows/pc` | Windows' own |
 | Your AutoByteus's screen | UIS-W6 tile | the existing node desktop tile with its illustrative picture (`windows_own` / `windows_own_computer` presets of `prototype/computers/computersWorld.mjs`) | the image's own desktop in its Linux, reachable only through AutoByteus (REQ-B13) |
 | Runtime sign-in | UIS-W7 | in the Windows app, Codex starts "Not signed in" and is signed in after 8 status reads (`node-settings-fixtures.mjs`); nothing is drawn on the tile | the runtime's sign-in page in Your AutoByteus's browser |
 | Folder picker | UIS-W8 | a design-only stand-in for Windows' dialog (`SystemFolderPicker`) with Mac-style paths; the check uses AutoByteus-Shared and the Shared folders list | Windows' dialog; the Linux path of the chosen shared folder (C-W3, F-5) |
 | Remove that Windows still holds | UIS-W9 | the folder "Scans" is held (`HELD_BY_WINDOWS` in `stores/sharedFoldersStore.ts`); cleared when Your AutoByteus restarts | when both unmounts fail (DS-B3) |
+| PC checks and setup failures | UIS-W10 | PC profiles on `/windows` (`pcCheck`, `setupFails`, `virtualizationOffUnchecked`); each failure happens once, then Try again goes on (virtualization off fails every time); Copy details copies illustrative text | the starter's checks (build, processor, virtualization) and its error codes and messages (design-spec B.12 item 6, DEC-021) |
+| WSL networking | UIS-W11…W13 | the PC state's `wslNetworking` / `wslNetworkingRequested` / `mirroredUnsupported`; the frame answers `getYourAutoByteusInfo` and `restartWsl`; the simulated PC applies mirrored at the restart; the node's `/remote-access/network` reports `wslNetworking` and, in NAT, no addresses | `wslinfo --networking-mode` at each start; `your-autobyteus:get-info` (`wslNetworkingRequested`); `your-autobyteus:restart-wsl` (stop, `wsl --shutdown`, start). The product must keep the fact that it restarted WSL for mirrored, to tell "saved" from "not turned on" (the reference keeps it on the simulated PC) |
+| Firewall port | UIS-W11, W12 | the embedded entry's port: 4391 in the app's own window (the reference's node address), 29695 in a node window. Illustrative | Your AutoByteus's fixed port (29695) |
+| Docker node on the PC | UXJ-W14 | PC profile "AutoByteus set up, with a Docker node" (scenario `nodes_user`: "docker" at `localhost:8001`) | recognized as `local_container`; on Windows, this computer's addresses come from `this-computer:addresses` (IR4-F4); not drawn |
 | A failed update | UIS-W4 | PC profile "The app was just updated, but the update fails" stops at 56 % | the starter's failure; its message goes in the details (DS-B4) |
 
 ## Final Visual Reference Inventory
@@ -437,15 +528,42 @@ All 1440×900 unless noted. The PC references show the Windows app (1200×780) o
 | VIS-021 | UIS-W6 Computers tab | 1440 | `visual-references/VIS-021-computers-tab-your-autobyteus.png` | "Research Assistant's computer", then the tile "Your AutoByteus"; no Your AutoByteus computer tile | the conversation, the screen pictures |
 | VIS-022 | UIS-W7 waiting | 1440 | `visual-references/VIS-022-sign-in-waiting-your-autobyteus.png` | waiting line naming Your AutoByteus's browser; Open its screen; Cancel | other runtimes' rows |
 | VIS-023 | UIS-W6 after Open its screen | 1440 | `visual-references/VIS-023-your-autobyteus-screen.png` | the Computers tab with the Your AutoByteus tile focused, View only | screen picture, conversation |
-| VIS-024 | UIS-W8 | 1440 | `visual-references/VIS-024-folder-not-shared.png` | title, path line, body, Open Shared folders, Cancel, Choose another folder | the path (Mac-style until F-5) |
-| VIS-025 | UIS-W9 | 1440 | `visual-references/VIS-025-removed-still-seen.png` | greyed "Scans" row with the still-seen line, no actions; 808's restart bar (an agent computer runs) | folder names, paths |
-| VIS-026 | UIS-W4 update failed | 1440 | `visual-references/VIS-026-update-failed.png` | title, update-failed body, Show details, Continue; no Reset server data | versions |
+| VIS-024 | UIS-W8 | 1440 | `visual-references/VIS-024-folder-not-shared.png` | title, the full Windows path, body, Open Shared folders, Cancel, Choose another folder | the folder |
+| VIS-025 | UIS-W9 | 1440 | `visual-references/VIS-025-removed-still-seen.png` | greyed "Scans" row with "Removed. Your AutoByteus can still see this folder until it restarts.", no actions; Windows paths; 808's restart bar (an agent computer runs) | folder names, paths |
+| VIS-026 | UIS-W4 update failed | 1440 | `visual-references/VIS-026-update-failed.png` | the title "The update didn’t finish", update-failed body, Show details, Continue; no Reset server data | versions |
 | VIS-026b | UIS-W4 update failed, details | 1440 | `visual-references/VIS-026b-update-failed-details.png` | the details block with its three lines and Copy details | versions, step wording |
 | VIS-031 | 808 engine restart dialog on Windows | 1440 | `visual-references/VIS-031-engine-restart-dialog-windows.png` | 808's dialog naming the agent computer it closes; no Your AutoByteus line | computer names |
 | VIS-027 | UIS-W7, Chinese | 1440 | `visual-references/VIS-027-zh-sign-in-waiting-your-autobyteus.png` | zh copy | as VIS-022 |
 | VIS-028 | UIS-W8, Chinese | 1440 | `visual-references/VIS-028-zh-folder-not-shared.png` | zh copy | as VIS-024 |
 | VIS-029 | UIS-W9, Chinese | 1440 | `visual-references/VIS-029-zh-removed-still-seen.png` | zh copy | as VIS-025 |
 | VIS-030 | UIS-W4 update failed, Chinese | 1440 | `visual-references/VIS-030-zh-update-failed.png` | zh copy | as VIS-026 |
+| VIS-032 | Shared folders on Windows | 1440 | `visual-references/VIS-032-shared-folders-windows-paths.png` | `C:\Users\Mia\AutoByteus-Shared`, `D:\Tax 2025`, `D:\Archive\Scans`, `E:\Photos 2019` (Missing) | names, the user name |
+| VIS-033 | VIS-032, Chinese | 1440 | `visual-references/VIS-033-zh-shared-folders-windows-paths.png` | zh copy; same paths | as VIS-032 |
+| VIS-034 | UXJ-W11 node window | 1440 | `visual-references/VIS-034-node-window.png` | the app's window on another node, "AutoByteus — Prototype Remote Node", over the app's own window | the node |
+| VIS-035 | UIS-W10 virtualization off | 1440 | `visual-references/VIS-035-virtualization-off.png` | steps waiting; amber block title, line, Check again; no prompt | — |
+| VIS-036 | UIS-W10 Windows too old | 1440 | `visual-references/VIS-036-windows-too-old.png` | as VIS-035 with its copy | — |
+| VIS-037 | UIS-W10 Arm PC | 1440 | `visual-references/VIS-037-pc-not-supported.png` | block without an action | the drive on the line |
+| VIS-038 | UIS-W10 download stopped | 1440 | `visual-references/VIS-038-download-failed.png` | step 2 amber with its line; Try again; Copy details | — |
+| VIS-039 | UIS-W10 damaged download | 1440 | `visual-references/VIS-039-download-damaged.png` | as VIS-038 with its line | — |
+| VIS-040 | UIS-W10 set up stopped | 1440 | `visual-references/VIS-040-setup-failed.png` | step 3 amber "Setting up on D: didn't finish…"; Try again; Copy details | drive |
+| VIS-041 | UIS-W10 C: below 5 GB | 1440 | `visual-references/VIS-041-c-below-5-gb.png` | step 3 line; Try again only | — |
+| VIS-042 | UIS-W10 start stopped | 1440 | `visual-references/VIS-042-start-failed.png` | step 4 "Your AutoByteus didn't start."; Try again; Copy details | — |
+| VIS-043 | UIS-W10 virtualization line | 1440 | `visual-references/VIS-043-virtualization-line.png` | step 3 line with the added BIOS sentence | which step carries it (Set up or Start) |
+| VIS-044 | VIS-035, Chinese | 1440 | `visual-references/VIS-044-zh-virtualization-off.png` | zh copy, 「再次检查」 | — |
+| VIS-045 | VIS-038, Chinese | 1440 | `visual-references/VIS-045-zh-download-failed.png` | zh copy, “重试” quotes | — |
+| VIS-046 | UIS-W1 WSL refused | 1440 | `visual-references/VIS-046-wsl-refused-work-pc.png` | the line with the work-PC sentence; Try again | — |
+| VIS-047 | UIS-W11 default | 1440 | `visual-references/VIS-047-setup-card.png` | title, lead, three steps, code boxes with Copy, warning, Restart; ways hidden; Phone access and Connected phones kept | node name, port |
+| VIS-048 | UIS-W11 confirmation | 1440 | `visual-references/VIS-048-restart-wsl-confirm.png` | title, body, Cancel, Restart | — |
+| VIS-049 | UIS-W11 saved | 1440 | `visual-references/VIS-049-setup-card-saved.png` | "Saved. WSL needs a restart to use it." above Restart | port |
+| VIS-050 | UIS-W11 restarting | 1440 | `visual-references/VIS-050-restarting-wsl.png` | "Restarting WSL and AutoByteus…" with the bar | bar position |
+| VIS-051 | UIS-W11 not turned on | 1440 | `visual-references/VIS-051-not-turned-on.png` | amber line above Restart | port |
+| VIS-052 | UIS-W12 Allow | 1440 | `visual-references/VIS-052-mirrored-allow.png` | the Wi-Fi tab with the question and Allow and show QR code, offered without a refusal | node name |
+| VIS-053 | UIS-W12 code | 1440 | `visual-references/VIS-053-mirrored-code-firewall-help.png` | the code; under the footnote, the firewall help with the one-line command and Copy | QR, timer, port |
+| VIS-054 | UXJ-W14 Docker node | 1440 | `visual-references/VIS-054-docker-node-setup-card.png` | the card in the Docker node's window ("Let other devices reach docker") | node name, port |
+| VIS-055 | UIS-W13 visibility | 1440 | `visual-references/VIS-055-nodes-not-yet.png` | switch Off (disabled); the line with Set it up | the node list |
+| VIS-056 | UIS-W13 pairing | 1440 | `visual-references/VIS-056-pair-not-yet.png` | the line with Set it up and Cancel in place of Allow and pair | the address |
+| VIS-057 | VIS-047, Chinese | 1440 | `visual-references/VIS-057-zh-setup-card.png` | zh copy | as VIS-047 |
+| VIS-058 | VIS-055, Chinese | 1440 | `visual-references/VIS-058-zh-nodes-not-yet.png` | zh copy, no space before 「去设置」 | as VIS-055 |
 | VIS-016 | UIS-W1 choosing, Chinese | 1440 | `visual-references/VIS-016-zh-first-start-change-drive.png` | zh copy | as VIS-002 |
 | VIS-017 | UIS-W1 small C:, Chinese | 1440 | `visual-references/VIS-017-zh-pc-small-C-disabled.png` | zh copy | as VIS-005 |
 | VIS-018 | UIS-W2 menu, Chinese | 1440 | `visual-references/VIS-018-zh-your-autobyteus-menu.png` | zh copy | as VIS-009 |
@@ -462,7 +580,7 @@ Everything else in them stands.
 - Ticket record: `product-ticket.md`
 - Run instructions: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port <port> --host 127.0.0.1`. Open `/windows` and pick a PC; the first card is UXJ-W1.
 - Relevant supporting artifacts: `design-review-notes.md` (rounds 1–3); interim screens `review-round-1/…3/`
-- Relevant journey, transition, or scenario IDs: UXJ-W1…W8, TR-W1…W15; PC profiles home_off, home_on, small_c, c_only, no_space, set_up, not_answering, updated, update_fails ("The app was just updated, but the update fails"). UXJ-W5…W8 use set_up (Research Assistant's computer runs) or home_on; the folder held by Windows is "Scans".
+- Relevant journey, transition, or scenario IDs: UXJ-W1…W8, TR-W1…W15; PC profiles home_off, home_on, small_c, c_only, no_space, virtualization_off, windows_too_old, arm_pc, download_fails, download_damaged, setup_fails, c_fills_up, start_fails, virtualization_unknown, set_up, not_answering, updated, update_fails, wsl_saved, wsl_unsupported, wsl_mirrored, docker_node. UXJ-W12 uses set_up (NAT), wsl_saved and wsl_unsupported; UXJ-W13 wsl_mirrored (or wsl_saved after the restart); UXJ-W14 docker_node and set_up. UXJ-W5…W8 use set_up (Research Assistant's computer runs) or home_on; the folder held by Windows is "Scans".
 - Mocked boundaries and limitations: see Data, Contract, And Mock Boundaries.
 
 ## Implementation Fidelity Boundary
@@ -479,7 +597,12 @@ Everything else in them stands.
   - the Your AutoByteus tile in Computers, the sign-in waiting line with Open its screen;
   - the shared-folder check on every folder picker, and the refusal dialog with its link;
   - the still-seen row;
-  - the update-failed block with Continue; no Reset server data on Windows.
+  - the update-failed block with its own title and Continue; no Reset server data on Windows;
+  - Your AutoByteus's lines only in the app's own window; Windows paths in full;
+  - the PC checks before anything is asked; the stopped-step line in place of progress, Try again from that step, Copy details only for technical causes;
+  - the setup card in NAT for the own node and a Docker node on the PC, its three steps, the confirmation and the two state lines; the page kept under the restart screen;
+  - mirrored: Wi-Fi ready on allowed without a probe, Allow offered directly, firewall help under the Wi-Fi code;
+  - Nodes in NAT: no Allow, the line and Set it up.
 - UI reference state, fixtures, and simulated mechanisms that do not prescribe production architecture: the simulated PC (`/windows/pc`), its localStorage state, the frame plugins (`0.windows-app-frame`, `12.windows-folder-pick`), the folder-picker stand-in, `HELD_BY_WINDOWS`, the sign-in read count, the scripted timings.
 - Fixture content or visible details allowed to vary: version numbers, sizes measured at release, drive labels and free space, progress values, example folders and computers.
 - Permitted responsive or platform variation: the window size.
@@ -487,8 +610,10 @@ Everything else in them stands.
 
 ## Out Of Scope
 
-- Failure screens (virtualization off, no permission, managed PC, weak internet, Windows too old) are left for the Solution Designer's later brief.
-- Windows paths for Shared folders (F-5).
+- Setup failures beyond B.12 item 6 (for example a PC whose policy blocks WSL with no prompt).
+- `restart-wsl` failures (`STOP_FAILED`, `SHUTDOWN_FAILED`, `START_FAILED`): not drawn; the restart screen gives way to the not-responding screen as any start that does not answer.
+- Editing `.wslconfig` or the firewall from AutoByteus: the user does both (DEC-019).
+- The Docker node's own sign-in line ("VNC Viewer"): FU-792-06.
 - Removable or network drives.
 - The installer and uninstaller windows. They are drawn only as context.
 - The Browser tab: unchanged. Agents get no app-browser tools on Windows (REQ-B13); that is not visible UI.
@@ -501,7 +626,10 @@ Everything else in them stands.
 - The sizes and times are from one PC; they may change with the release build.
 - The 10 GB Windows reserve on C: is a design value accepted in D-8.
 - The SR-011 architecture review ran in parallel with windows-own-desktop-792; a change from it may need another correction.
-- The copy the designer added beyond the request ("Share this folder first", "Choose another folder", "Open its screen", the update-failed body) is for the Solution Designer to confirm.
+- The copy the designer added beyond the request ("Share this folder first", "Choose another folder", "Open its screen", the update-failed body) was confirmed by the Solution Designer.
+- Copy the designer added in windows-sr014-792, for the Solution Designer to confirm: the card's title "Let other devices reach {name}" and lead; the confirmation title "Restart WSL and AutoByteus?" with Cancel/Restart; "Restarting…" / "Restarting WSL and AutoByteus…"; "Set it up"; "Phone can’t connect? Check the firewall step:".
+- Design decisions in windows-sr014-792 for the Solution Designer to confirm: in NAT the four ways are hidden under the card; "Visible on my local network" is disabled in NAT; the page stays mounted under "Restarting WSL and AutoByteus…".
+- The firewall rule names Your AutoByteus's port. Whether a Docker node's published port needs its own rule in mirrored mode is for the architecture (the card shows one rule).
 
 ## Final Consistency Check
 

@@ -291,3 +291,33 @@ design (on `personal`), so Windows follows the same model as the Mac.
   in, so it no longer counts as a running engine computer; the engine restart and update no longer restart it, and their
   "Your AutoByteus restarts too" line is gone; the restart bar's later line is 808's; the engine reads "Stopped: starts
   when a computer starts" when no agent computer runs.
+
+## windows-sr014-792 (2026-12-13): SR-014, SR-017, DEC-021, DS-B12
+
+The Solution Designer requested these under DEC-009's delegation: a result correction of windows-own-desktop-792, plus two additions.
+
+- **Which window.** The reference had keyed Your AutoByteus's tile, sign-in line and folder refusal on "the app runs on Windows". There is now one fact, `managedComputersStore.yourAutoByteusWindow`: the embedded window, with the app on Windows. The simulated PC can open the app's window on another node (Nodes → Open) to show the difference (VIS-034).
+- **Windows paths.** The design had kept Mac paths until F-5. A Windows PC world for "Mia" replaces them on the PC. The picker stand-in reads "This PC" and drive labels, with "Select Folder".
+- **SR-017.** No new component.
+  - The pre-step checks reuse the no-space block in its place.
+  - A stopped step reuses the "Windows didn't get your permission" pattern: amber number, the line in place of the progress, Try again. Copy details takes the not-responding screen's link style. The raw text is never shown inline.
+  - SR-018 briefly dropped the checks and was withdrawn (DEC-021 final).
+  - The SD agreed to my wording points (spec `ce83acc9f6`): 「再次检查」, typographic quotes, the virtualization line on whichever step's WSL answer carries the code, and the two separate C: guards.
+- **DS-B12 card.**
+  - **Placement.** The card takes the no-network line's place. Considered: keeping the four ways below it, as today's no-network state does. Chosen: hiding them. In NAT none of them can reach WSL, and four "not found" tabs under a set of instructions read as noise and contradict the card.
+  - **Visual language.**
+    - The slate panel with the amber warning icon is the existing `phones-blocked` treatment.
+    - The steps are small ringed numbers, quieter than the first start's filled circles.
+    - The code boxes and Copy follow Phone Setup's Advanced. The command wraps at spaces (`overflow-wrap:anywhere`), so it is readable before copying.
+    - The confirmation is the accepted "Restart Your AutoByteus?" dialog.
+  - **Restart.** It covers the window with the later-opening line and keeps the page mounted, so the user comes back to the card or to the ways. The first version unmounted the page and returned to Manage Nodes; I found that while walking the not-turned-on path.
+  - **Firewall help.**
+    - It was first placed between the scan hint and the timer. It pushed the code's primary actions down, so I moved it under the footnote as secondary help.
+    - It is a one-line truncated command with Copy, as in Advanced.
+    - A markup slip in that move broke the code block. I caught it in the final screenshot (VIS-053), fixed it and retook the screenshot.
+  - **Nodes.** The NAT line is the same slate and amber line with the "Set it up" link to `/nodes?nodeTab=phoneSetup`, a route the product already has. The visibility switch is disabled rather than hidden, so the setting stays findable.
+- **Baseline.** Phone Setup was behind the source: the D-6 Allow offer, `notAllowedYet`, `notConfirmed` and the port caution were missing. A scoped Bootstrapper refresh was accepted and integrated first (`phone-setup-baseline-refresh-792`, 88 steps compared against the source, copies byte-identical, invented fixtures).
+- **Checks** (browser, port 3799):
+  - every PC profile walked in en, and the key ones in zh-CN;
+  - the Mac's Phone Setup (`wifi_refused`, `wifi_ask`) unchanged;
+  - no page errors.

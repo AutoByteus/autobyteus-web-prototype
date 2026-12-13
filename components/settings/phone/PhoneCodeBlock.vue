@@ -15,7 +15,6 @@
         <span class="min-w-0 break-words">{{ resultLine }}</span>
       </p>
       <p class="mt-1 text-sm leading-6 text-slate-600">{{ t('settings.components.settings.phone.code.scanHint') }}</p>
-      </div>
 
       <p v-if="!expired" class="mt-3 inline-flex items-center gap-1.5 text-sm tabular-nums" :class="secondsLeft <= 60 ? 'font-semibold text-amber-700' : 'text-slate-600'" role="timer" data-testid="phone-code-timer">
         <Icon icon="heroicons:clock-20-solid" class="h-4 w-4" aria-hidden="true" />
@@ -49,6 +48,7 @@
             {{ firewallCopied ? t('windowsNetwork.copied') : t('windowsNetwork.copy') }}
           </button>
         </div>
+      </div>
       <button type="button" class="mt-1 flex items-center gap-1 rounded-md py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-expanded="aboutOpen" data-testid="phone-about-code-toggle" @click="aboutOpen = !aboutOpen">
         <Icon icon="heroicons:chevron-right-20-solid" class="h-3.5 w-3.5 text-slate-400 transition-transform" :class="aboutOpen ? 'rotate-90' : ''" aria-hidden="true" />
         {{ t('settings.components.settings.phone.code.aboutToggle') }}
