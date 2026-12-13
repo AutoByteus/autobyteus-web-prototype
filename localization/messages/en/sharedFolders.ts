@@ -35,7 +35,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.restartBar.ask_one': '1 computer is running. Restart the Computer Engine to use the change now?',
   'sharedFolders.restartBar.ask_other': '{{count}} computers are running. Restart the Computer Engine to use the change now?',
   'sharedFolders.restartBar.later': 'The change applies by itself once no computer is running.',
-  'sharedFolders.stillSeen': 'Removed. AutoByteus can still see this folder until it restarts.',
+  'sharedFolders.stillSeen': 'Removed. Your AutoByteus can still see this folder until it restarts.',
   'sharedFolders.restartBar.removed': 'Removed for new computers: {{names}}. Running computers keep it until then.',
   'sharedFolders.restartBar.now': 'Restart now',
   'sharedFolders.restartBar.laterButton': 'Later',
@@ -158,7 +158,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'windowsFirstStart.step.setupNoDrive': 'Set up',
   'windowsFirstStart.step.start': 'Start your AutoByteus',
   'windowsFirstStart.linux.permission': 'A free part of Windows that AutoByteus runs in. Windows asks for your permission, then restarts your PC once.',
-  'windowsFirstStart.linux.refused': "Windows didn't get your permission. AutoByteus needs it to turn on Linux.",
+  'windowsFirstStart.linux.refused': "Windows didn't get your permission. AutoByteus needs it to turn on Linux. On a work PC, your IT department may need to turn on WSL.",
   'windowsFirstStart.linux.restart': 'Windows needs to restart once to finish. Save your work in other apps first. AutoByteus opens by itself after the restart and continues.',
   'windowsFirstStart.linux.restartLater': 'Restart your PC when you are ready. AutoByteus continues after it.',
   'windowsFirstStart.linux.alreadyOn': 'Already on',
@@ -183,6 +183,19 @@ const sharedFoldersMessages: TranslationCatalog = {
   'windowsFirstStart.noSpace.title': 'Not enough free space',
   'windowsFirstStart.noSpace.line': 'AutoByteus needs about {{gb}} GB on one drive, and leaves at least {{reserve}} GB free on C: for Windows. Free up space, then check again.',
   'windowsFirstStart.checkAgain': 'Check again',
+  // windows-sr014-792 (SR-017, design-spec B.12 item 6): the PC can't run it (before the steps), and a stopped step.
+  'windowsFirstStart.blocked.VIRTUALIZATION_OFF.title': 'Virtualization is turned off on this PC',
+  'windowsFirstStart.blocked.VIRTUALIZATION_OFF.line': "AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again.",
+  'windowsFirstStart.blocked.WINDOWS_TOO_OLD.title': 'This version of Windows is too old',
+  'windowsFirstStart.blocked.WINDOWS_TOO_OLD.line': 'AutoByteus needs Windows 11. Update Windows, then check again.',
+  'windowsFirstStart.blocked.NOT_X64.title': "This PC isn't supported yet",
+  'windowsFirstStart.blocked.NOT_X64.line': "AutoByteus for Windows needs a PC with an Intel or AMD processor. PCs with an Arm processor aren't supported yet.",
+  'windowsFirstStart.failure.DOWNLOAD_FAILED': "The download didn't finish. Check your internet connection; Try again continues where it stopped.",
+  'windowsFirstStart.failure.ARCHIVE_MISMATCH': 'The download was damaged. Try again downloads the damaged part again.',
+  'windowsFirstStart.failure.IMPORT_FAILED': "Setting up on {{drive}}: didn't finish. Nothing was left half set up.",
+  'windowsFirstStart.failure.C_BELOW_5_GB': 'Stopped so that C: keeps at least 5 GB free for Windows. Free up space on C:, then try again.',
+  'windowsFirstStart.failure.START_FAILED': "Your AutoByteus didn't start.",
+  'windowsFirstStart.failure.virtualization': "Virtualization may be turned off in your PC's BIOS settings.",
 };
 
 export default sharedFoldersMessages;

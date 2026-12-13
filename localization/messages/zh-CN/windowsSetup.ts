@@ -13,6 +13,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.showDetails': "显示详情",
   'windowsSetup.notAnswering.hideDetails': "隐藏详情",
   'windowsSetup.notAnswering.copyDetails': "复制详情",
+  'windowsSetup.updateFailed.title': "更新没有完成",
   'windowsSetup.updateFailed.body': "更新到 {{version}} 没有完成。点“继续”会打开 {{current}} 版本，你的工作会保留。",
   'windowsSetup.updateFailed.continue': "继续",
   'windowsFolderPick.title': "请先共享这个文件夹",

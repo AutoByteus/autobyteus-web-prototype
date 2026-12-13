@@ -9,17 +9,23 @@
  * - `autobyteus.prototype.managedComputers` = '' (two kept computers, one running; two agents' computers running)
  *   · `idle` (two kept computers, stopped; nothing running) · `none` (no computer yet; the desktop not downloaded)
  *   · `kept_full` (4 kept computers) · `windows` (a Windows PC: the engine just installed, no computer yet).
+ *
+ * windows-sr014-792 (design, B.12 item 5): on Windows (`computerEngine: windows`) the computer is the simulated PC's: user
+ * "Mia", drives C: and D:, and an unplugged USB drive E:. Paths are kept with `/` inside this world and shown as Windows
+ * paths in full (`D:\Tax 2025`, `C:\Users\Mia\Documents\Contracts`), never `~` or `/mnt/…` (design-spec C-W3 converts).
  */
 
-export const HOME = '/Users/alex'
 export const SHARED_NAME = 'AutoByteus-Shared'
-export const SHARED_ROOT = `${HOME}/${SHARED_NAME}`
+// Live bindings: `useWindowsPaths()` switches them to the Windows PC before any store reads them.
+export let HOME = '/Users/alex'
+export let SHARED_ROOT = `${HOME}/${SHARED_NAME}`
 export const MAX_ADDED = 10
 export const MAX_KEPT = 4
 export const MAX_RUNNING = 4
 
+type Tree = Record<string, { folders: string[]; files: string[] }>
 /** Folder path → its subfolders and files (a folder not listed here is empty). */
-const tree: Record<string, { folders: string[]; files: string[] }> = {
+let tree: Tree = {
   '/': { folders: ['Applications', 'Library', 'System', 'Users', 'Volumes', 'opt'], files: [] },
   '/Users': { folders: ['alex', 'Shared'], files: [] },
   [HOME]: { folders: ['Applications', SHARED_NAME, 'Desktop', 'Documents', 'Downloads', 'Library', 'Pictures', 'Projects', '.autobyteus', '.aws', '.local', '.ssh'], files: [] },
@@ -46,16 +52,69 @@ const tree: Record<string, { folders: string[]; files: string[] }> = {
   '/System': { folders: ['Library', 'Volumes'], files: [] },
 }
 
+const WINDOWS_HOME = '/C:/Users/Mia'
+const WINDOWS_SHARED = `${WINDOWS_HOME}/${SHARED_NAME}`
+/** The Windows PC's folders (`/C:/…` is `C:\…`). Names and files are invented. */
+const windowsTree = (): Tree => ({
+  '/': { folders: ['C:', 'D:'], files: [] },
+  '/C:': { folders: ['Program Files', 'ProgramData', 'Users', 'Windows'], files: [] },
+  '/C:/Users': { folders: ['Mia', 'Public'], files: [] },
+  [WINDOWS_HOME]: { folders: ['.ssh', SHARED_NAME, 'AppData', 'Desktop', 'Documents', 'Downloads', 'Pictures'], files: [] },
+  [WINDOWS_SHARED]: { folders: ['Drafts', 'Invoices', 'Reports'], files: ['Price list.pdf'] },
+  [`${WINDOWS_SHARED}/Drafts`]: { folders: [], files: ['Letter to landlord.docx', 'Offer v2.docx'] },
+  [`${WINDOWS_SHARED}/Invoices`]: { folders: [], files: ['2026-10 Northwind.pdf', '2026-11 Acme.pdf', '2026-11 Northwind.pdf'] },
+  [`${WINDOWS_SHARED}/Reports`]: { folders: [], files: ['Q3 summary.docx', 'Q3 numbers.xlsx'] },
+  [`${WINDOWS_HOME}/AppData`]: { folders: ['Local', 'Roaming'], files: [] },
+  [`${WINDOWS_HOME}/Documents`]: { folders: ['Contracts', 'receipts_2024'], files: ['Notes.txt'] },
+  [`${WINDOWS_HOME}/Documents/Contracts`]: { folders: [], files: ['Lease 2026.pdf', 'Supplier agreement.pdf'] },
+  [`${WINDOWS_HOME}/Documents/receipts_2024`]: { folders: [], files: ['Receipt 001.jpg', 'Receipt 002.jpg'] },
+  [`${WINDOWS_HOME}/Desktop`]: { folders: [], files: ['Screenshot.png'] },
+  [`${WINDOWS_HOME}/Pictures`]: { folders: ['Holidays'], files: [] },
+  '/D:': { folders: ['Archive', 'Projects', 'Tax 2025'], files: [] },
+  '/D:/Tax 2025': { folders: [], files: ['Bank statements.pdf', 'Donations.xlsx', 'Payslips.pdf'] },
+  '/D:/Archive': { folders: ['Scans'], files: [] },
+  '/D:/Archive/Scans': { folders: [], files: ['Scan 0001.pdf', 'Scan 0002.pdf'] },
+  '/D:/Projects': { folders: ['data-export', 'website'], files: [] },
+  '/D:/Projects/website': { folders: ['src'], files: ['README.md', 'package.json'] },
+})
+const DRIVE_LABELS: Record<string, string> = { 'C:': 'Local Disk (C:)', 'D:': 'Data (D:)', 'E:': 'USB Drive (E:)' }
+
+let windowsPaths = false
+/** Whether this world is the Windows PC (decided once, from the starting state the Windows app answers). */
+export const onWindowsPaths = () => windowsPaths
+/** Switches this world to the Windows PC when the app runs on Windows; called by the stores and the picker on setup. */
+export function useWindowsPaths(): void {
+  if (windowsPaths || typeof localStorage === 'undefined' || localStorage.getItem('autobyteus.prototype.computerEngine') !== 'windows') return
+  windowsPaths = true
+  HOME = WINDOWS_HOME
+  SHARED_ROOT = WINDOWS_SHARED
+  tree = windowsTree()
+  pickerPlaces = [
+    { label: 'Mia', path: WINDOWS_HOME, icon: 'heroicons:home' },
+    { label: 'Documents', path: `${WINDOWS_HOME}/Documents`, icon: 'heroicons:document' },
+    { label: 'Desktop', path: `${WINDOWS_HOME}/Desktop`, icon: 'heroicons:computer-desktop' },
+    { label: 'This PC', path: '/', icon: 'heroicons:computer-desktop' },
+    { label: 'Local Disk (C:)', path: '/C:', icon: 'heroicons:circle-stack' },
+    { label: 'Data (D:)', path: '/D:', icon: 'heroicons:circle-stack' },
+  ]
+}
+
 export const childrenOf = (path: string) => tree[path] ?? { folders: [], files: [] }
 export const join = (parent: string, name: string) => (parent === '/' ? `/${name}` : `${parent}/${name}`)
 export const parentOf = (path: string) => (path.lastIndexOf('/') <= 0 ? '/' : path.slice(0, path.lastIndexOf('/')))
-export const baseName = (path: string) => (path === '/' ? 'Macintosh HD' : path.slice(path.lastIndexOf('/') + 1))
-/** Shown with ~ for the home folder, as people know it. */
-export const displayPath = (path: string) => (path === HOME ? '~' : path.startsWith(`${HOME}/`) ? `~${path.slice(HOME.length)}` : path)
+export const baseName = (path: string) => {
+  const name = path === '/' ? (windowsPaths ? 'This PC' : 'Macintosh HD') : path.slice(path.lastIndexOf('/') + 1)
+  return windowsPaths ? DRIVE_LABELS[name] ?? name : name
+}
+/** Shown with ~ for the home folder, as people know it on the Mac; on Windows, the Windows path in full. */
+export const displayPath = (path: string) => {
+  if (windowsPaths) return path === '/' ? 'This PC' : /^\/[A-Z]:$/.test(path) ? `${path.slice(1)}\\` : path.slice(1).replace(/\//g, '\\')
+  return path === HOME ? '~' : path.startsWith(`${HOME}/`) ? `~${path.slice(HOME.length)}` : path
+}
 export const exists = (path: string) => path === '/' || childrenOf(parentOf(path)).folders.includes(baseName(path))
 
 /** Places in the system folder picker's sidebar. */
-export const pickerPlaces = [
+export let pickerPlaces = [
   { label: 'alex', path: HOME, icon: 'heroicons:home' },
   { label: 'Documents', path: `${HOME}/Documents`, icon: 'heroicons:document' },
   { label: 'Desktop', path: `${HOME}/Desktop`, icon: 'heroicons:computer-desktop' },
@@ -76,8 +135,9 @@ export function refusalOf(path: string): Refusal | null {
   const segments = path.split('/')
   if (segments.some((segment) => CREDENTIAL_NAMES.has(segment))) return 'credentials'
   if (segments.some((segment) => segment.startsWith('.autobyteus'))) return 'appData'
-  if (inside(path, `${HOME}/Library`)) return 'library'
-  if (['/System', '/dev', '/cores', '/private/var/vm'].some((root) => inside(path, root))) return 'system'
+  if (inside(path, `${HOME}/${windowsPaths ? 'AppData' : 'Library'}`)) return 'library'
+  const system = windowsPaths ? ['/C:/Windows', '/C:/Program Files', '/C:/ProgramData'] : ['/System', '/dev', '/cores', '/private/var/vm']
+  if (system.some((root) => inside(path, root))) return 'system'
   return null
 }
 
@@ -87,7 +147,7 @@ export function writableAllowed(path: string): boolean {
   if (refusalOf(path)) return false
   if (path.split('/').some((segment) => segment.startsWith('.'))) return false
   if (inside(path, `${HOME}/Applications`)) return false
-  const onOtherDisk = path.startsWith('/Volumes/') && path.split('/').length > 3
+  const onOtherDisk = windowsPaths ? /^\/[D-Z]:\/./.test(path) : path.startsWith('/Volumes/') && path.split('/').length > 3
   return path.startsWith(`${HOME}/`) || onOtherDisk
 }
 
@@ -104,9 +164,21 @@ const ADDED_FULL: [string, string][] = [
   ['Desktop', `${HOME}/Desktop`], ['Downloads', `${HOME}/Downloads`], ['datasets', '/opt/datasets'], ['receipts 2024', `${HOME}/Documents/receipts_2024`],
 ]
 
+const WINDOWS_FULL = ['/D:/Tax 2025', `${WINDOWS_HOME}/Documents/Contracts`, '/D:/Archive/Scans', '/D:/Projects/website', '/D:/Projects/data-export',
+  `${WINDOWS_HOME}/Pictures/Holidays`, `${WINDOWS_HOME}/Desktop`, `${WINDOWS_HOME}/Downloads`, '/D:/datasets', `${WINDOWS_HOME}/Documents/receipts_2024`]
+
 /** The list as the node keeps it: inside folders carry only their access (their names come from the disk). */
 export function seededFolders(seed: string): SharedFolder[] {
   if (seed === 'empty') return []
+  if (windowsPaths) {
+    // Windows: Tax 2025 on D:, Contracts stays unshared (the picker's refusal), Photos 2019 on a USB drive that is unplugged.
+    if (seed === 'full') return ADDED_FULL.map(([name], index) => ({ id: `sf-a${index}`, name, path: WINDOWS_FULL[index]!, access: 'read', place: 'added' }))
+    return [
+      { id: 'sf-tax', name: 'Tax 2025', path: '/D:/Tax 2025', access: 'read', place: 'added' },
+      { id: 'sf-scans', name: 'Scans', path: '/D:/Archive/Scans', access: 'change', place: 'added' },
+      { id: 'sf-photos', name: 'Photos 2019', path: '/E:/Photos 2019', access: 'read', place: 'added', missing: true },
+    ]
+  }
   if (seed === 'full') return ADDED_FULL.map(([name, path], index) => ({ id: `sf-a${index}`, name, path, access: 'read', place: 'added' }))
   return [
     { id: 'sf-tax', name: 'Tax 2025', path: `${HOME}/Documents/Tax 2025`, access: 'read', place: 'added' },

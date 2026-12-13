@@ -33,6 +33,13 @@
         {{ t('windowsFirstStart.ready') }}
       </p>
 
+      <!-- windows-sr014-792 (SR-017): the PC can't run it; the "Not enough free space" block, with its own title and line -->
+      <div v-else-if="blocked" class="mt-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3" role="alert" data-testid="windows-pc-blocked">
+        <p class="text-sm font-medium text-amber-900">{{ t(`windowsFirstStart.blocked.${blocked}.title`) }}</p>
+        <p class="mt-1 text-sm leading-6 text-amber-900">{{ t(`windowsFirstStart.blocked.${blocked}.line`) }}</p>
+        <button v-if="pcCheckHasAction(blocked)" type="button" class="mt-3 rounded-md border border-amber-300 bg-white px-3.5 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" data-testid="windows-check-again" @click="emit('checkAgain')">{{ t('windowsFirstStart.checkAgain') }}</button>
+      </div>
+
       <!-- No drive can take it: setup waits before step 2 -->
       <div v-else-if="!drive" class="mt-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3" role="alert" data-testid="windows-no-space">
         <p class="text-sm font-medium text-amber-900">{{ t('windowsFirstStart.noSpace.title') }}</p>
@@ -40,7 +47,7 @@
         <ul class="mt-1 text-sm text-amber-900">
           <li v-for="d in drives" :key="d.letter">{{ driveName(d) }}: {{ t('windowsFirstStart.drive.free', { gb: d.freeGb }) }}</li>
         </ul>
-        <button type="button" class="mt-3 rounded-md border border-amber-300 bg-white px-3.5 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" data-testid="windows-check-space" @click="emit('checkSpace')">{{ t('windowsFirstStart.checkAgain') }}</button>
+        <button type="button" class="mt-3 rounded-md border border-amber-300 bg-white px-3.5 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" data-testid="windows-check-space" @click="emit('checkAgain')">{{ t('windowsFirstStart.checkAgain') }}</button>
       </div>
 
       <!-- The drive: changeable until step 2 starts -->
@@ -92,7 +99,7 @@
 import { ref, watch } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { NEED_GB, WINDOWS_RESERVE_GB, driveFit, type PcDrive } from '~/prototype/windows-pc/windowsPcWorld'
-import type { FirstStartStep } from '~/prototype/windows-pc/firstStartSteps'
+import { pcCheckHasAction, type FirstStartStep, type PcCheck } from '~/prototype/windows-pc/firstStartSteps'
 
 const props = defineProps<{
   resumed: boolean
@@ -103,8 +110,10 @@ const props = defineProps<{
   drive: string | null
   /** Step 2 has started: the drive can no longer change. */
   driveLocked: boolean
+  /** windows-sr014-792 (SR-017): the PC can't run it. */
+  blocked?: PcCheck | null
 }>()
-const emit = defineEmits<{ chooseDrive: [letter: string]; checkSpace: []; choosing: [open: boolean] }>()
+const emit = defineEmits<{ chooseDrive: [letter: string]; checkAgain: []; choosing: [open: boolean] }>()
 const { t } = useLocalization()
 const choosing = ref(false)
 const driveName = (d: PcDrive) => `${d.label} (${d.letter}:)`

@@ -6,6 +6,7 @@ import {
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { designScreens } from '~/prototype/computers/computersWorld.mjs'
 import { isWindowsAppFrame, readPcState } from '~/prototype/windows-pc/windowsPcWorld'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 
 /**
  * shared-folders-808 (design, flow part 5): the Computer Engine card's Computers. The node keeps the computers; here they
@@ -37,6 +38,11 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     // windows-own-desktop-792 (design): a PC set up earlier also has an agent's computer running in a conversation.
     if (isWindowsAppFrame() && readPcState()?.freshInstall === false) computers.value.push({ ...AGENT_COMPUTERS[0]! })
   }
+  /** windows-sr014-792 (design, B.12 item 5): the Windows app's own window, the window of Your AutoByteus (embedded window,
+   *  its node not on this computer's file system). Its tile title, its sign-in line and the folder picker's refusal belong to
+   *  this window only; a Windows app window on a Docker node or another node keeps today's. */
+  const windowContext = useWindowNodeContextStore()
+  const yourAutoByteusWindow = computed(() => platform.value === 'windows' && windowContext.isEmbeddedWindow)
   const downloaded = ref<Record<ComputerKind, boolean>>({ plain: seededDesktopDownloaded(seed), autobyteus: seededDesktopDownloaded(seed) || seed === 'windows' })
   const download = ref<(Download & { id: string }) | null>(null)
   /** The engine's own phase while the user restarts or updates it. */
@@ -233,7 +239,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   }
 
   return {
-    platform, computers, downloaded, download, phase, note, recentId,
+    platform, yourAutoByteusWindow, computers, downloaded, download, phase, note, recentId,
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, ownRestartAsk, goTo,
     restartedAt, readyForWindow, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,
     startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose, restartEngine, restartYourAutoByteus, stopAllForUpdate,

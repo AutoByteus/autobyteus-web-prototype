@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import {
-  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, refusalOf, seedDisk, seededFolders,
+  MAX_ADDED, SHARED_NAME, SHARED_ROOT, baseName, refusalOf, seedDisk, seededFolders, useWindowsPaths,
   type Access, type Refusal, type SharedFolder,
 } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
@@ -31,6 +31,7 @@ export const cleanName = (name: string) => name.replace(/[^\p{L}\p{N} -]+/gu, ' 
 
 export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   const seed = typeof localStorage !== 'undefined' ? localStorage.getItem(SEED_KEY) ?? '' : ''
+  useWindowsPaths() // windows-sr014-792: the Windows PC's folders and paths when the app runs on Windows
   seedDisk(seed)
   const computers = useManagedComputersStore()
 

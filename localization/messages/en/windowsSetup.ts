@@ -14,6 +14,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.showDetails': "Show details",
   'windowsSetup.notAnswering.hideDetails': "Hide details",
   'windowsSetup.notAnswering.copyDetails': "Copy details",
+  'windowsSetup.updateFailed.title': "The update didn’t finish",
   'windowsSetup.updateFailed.body': "The update to {{version}} didn’t finish. Continue opens version {{current}}; your work is kept.",
   'windowsSetup.updateFailed.continue': "Continue",
   'windowsFolderPick.title': "Share this folder first",

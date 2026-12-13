@@ -3,11 +3,11 @@
 // those or inside one; any other folder is refused with a line that says to share it first, and a link to that list.
 // Every picker of the window goes through it (workspace, application, skill source, integration import), because they
 // all ask the desktop's folder dialog (`electronAPI.showFolderDialog`, wrapped in plugins/12.windows-folder-pick).
-// The system picker itself is the design-only stand-in (SystemFolderPicker); its folders are the illustrative ones of
-// the shared-folders world until the Windows-paths brief (F-5). The production picker gives the Linux path (C-W3).
+// The system picker itself is the design-only stand-in (SystemFolderPicker), here with the Windows PC's folders; the
+// refusal shows the Windows path in full (windows-sr014-792). The production picker gives the Linux path to AutoByteus (C-W3).
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { SHARED_ROOT } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { SHARED_ROOT, useWindowsPaths } from '~/prototype/shared-folders/sharedFoldersWorld'
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
 
 export type FolderDialogResult = { canceled: boolean; path: string | null }
@@ -15,6 +15,7 @@ export type FolderDialogResult = { canceled: boolean; path: string | null }
 const inside = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
 export const useWindowsFolderPickStore = defineStore('windowsFolderPick', () => {
+  useWindowsPaths()
   /** `picking`: the system picker is open; `refused`: AutoByteus's own line about a folder that is not shared. */
   const step = ref<'idle' | 'picking' | 'refused'>('idle')
   const refusedPath = ref<string | null>(null)

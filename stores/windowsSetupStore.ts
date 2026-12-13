@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router'
 import { defaultDrive, isWindowsAppFrame, pcBridge, readPcState, updatePcState, type PcState } from '~/prototype/windows-pc/windowsPcWorld'
 import { runSetup, type FirstStartState } from '~/prototype/windows-pc/firstStartSteps'
 
-export type WindowsSetupPhase = 'off' | 'setup' | 'starting' | 'restarting' | 'updating' | 'update_failed' | 'not_answering' | 'ready'
+export type WindowsSetupPhase = 'off' | 'setup' | 'starting' | 'restarting' | 'restarting_wsl' | 'updating' | 'update_failed' | 'not_answering' | 'ready'
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -21,7 +21,7 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
   const toast = ref<string | null>(null)
   /** The drives are open (Change): step 2 waits until Done. */
   const pickingDrive = ref(false)
-  const first = reactive<FirstStartState>({ linux: 'permission', stage: 'linux', downloadedGb: 0, drive: null })
+  const first = reactive<FirstStartState>({ linux: 'permission', stage: 'linux', downloadedGb: 0, drive: null, blocked: null, failure: null })
 
   const isWindowsApp = computed(() => phase.value !== 'off')
   const isReady = computed(() => phase.value === 'ready')
@@ -34,12 +34,21 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     if (!isWindowsAppFrame()) return
     pc.value = readPcState()
     if (!pc.value) return
+    // windows-sr014-792 (DS-B12): Restart WSL and AutoByteus, from any window's setup card: this window waits for it.
+    pcBridge()?.onWslRestart((stage) => {
+      if (stage === 'stopping') { phase.value = 'restarting_wsl'; return }
+      pc.value = readPcState()
+      phase.value = 'ready'
+    })
     if (pc.value.setup === 'done') {
       if (pc.value.pendingUpdate) return runUpdate()
       return runStart('starting')
     }
     phase.value = 'setup'
     first.drive = pc.value.drive ?? defaultDrive(pc.value.drives)
+    // windows-sr014-792 (SR-017): a PC that can't run it is told so before anything is asked (Check again).
+    first.blocked = pc.value.setup === 'none' ? pc.value.pcCheck ?? null : null
+    if (first.blocked) return
     if (pc.value.continueSetup || pc.value.setup === 'started') {
       // Opened by itself after the restart (or reopened during setup): it continues without a click.
       persist({ continueSetup: false, featureOn: true, restartPending: false })
@@ -75,11 +84,14 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     first.drive = letter
   }
 
-  /** Check again: the PC's free space is read again (the user may have freed some). */
-  function checkSpace() {
+  /** Check again: the PC is read again (the user may have freed space, turned on virtualization or updated Windows). */
+  function checkAgain() {
     pc.value = readPcState()
     if (!pc.value) return
+    first.blocked = pc.value.pcCheck ?? null
+    if (first.blocked) return
     first.drive = defaultDrive(pc.value.drives)
+    if (pc.value.featureOn && first.linux === 'permission') first.linux = 'alreadyOn'
     if (!first.drive) return
     if (first.linux === 'done' || first.linux === 'alreadyOn') void continueSetup()
     else if (first.linux === 'permission') void askPermission()
@@ -89,13 +101,24 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     while (pickingDrive.value) await wait(200)
     if (!first.drive) return // waits for free space (the line under the steps says so)
     persist({ setup: 'started', drive: first.drive })
-    await runSetup(first)
+    // windows-sr014-792 (SR-017): a step may stop once (the PC profile); Try again goes on from that step.
+    // DEC-021: with virtualization off, WSL fails at the setup step every time, with its virtualization error.
+    const virtualizationOff = !!pc.value?.virtualizationOffUnchecked
+    const fails = virtualizationOff ? 'IMPORT_FAILED' : pc.value?.setupFails ?? null
+    if (pc.value?.setupFails) persist({ setupFails: null })
+    first.virtualizationError = virtualizationOff
+    if (await runSetup(first, undefined, fails)) return
     persist({ setup: 'done', freshInstall: !pc.value?.dataKept })
     await wait(1300)
     // As on /windows-first-start (shared-folders-808): the app opens at the Computer Engine, where Your AutoByteus and
     // the (empty) Shared folders list are.
     await router.replace('/settings?section=extensions&extension=computer-engine')
     phase.value = 'ready'
+  }
+
+  /** Try again on a stopped step. */
+  function retry() {
+    void continueSetup()
   }
 
   function restartNow() {
@@ -154,6 +177,6 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
 
   return {
     phase, pc, resumed, updatePercent, toast, pickingDrive, first, isWindowsApp, isReady,
-    init, askPermission, chooseDrive, checkSpace, restartNow, later, restartAutoByteus, continueOlder, copied,
+    init, askPermission, chooseDrive, checkAgain, retry, restartNow, later, restartAutoByteus, continueOlder, copied,
   }
 })

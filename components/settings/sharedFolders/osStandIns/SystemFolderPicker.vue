@@ -64,7 +64,7 @@
         <div v-else class="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-3 py-2.5">
           <button type="button" class="mr-auto rounded-md border border-gray-300 bg-white px-3 py-1 text-gray-700" data-testid="system-folder-picker-new-folder" @click="startNaming">New Folder</button>
           <button type="button" class="rounded-md border border-gray-300 bg-white px-4 py-1 text-gray-700" data-testid="system-folder-picker-cancel" @click="finish(null)">Cancel</button>
-          <button type="button" class="rounded-md bg-blue-600 px-4 py-1 font-medium text-white" data-testid="system-folder-picker-choose" @click="finish(selected ?? current)">Open</button>
+          <button type="button" class="rounded-md bg-blue-600 px-4 py-1 font-medium text-white" data-testid="system-folder-picker-choose" @click="finish(selected ?? current)">{{ onWindowsPaths() ? 'Select Folder' : 'Open' }}</button>
         </div>
       </div>
     </div>
@@ -74,7 +74,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { HOME, baseName, childrenOf, join, makeFolderIn, parentOf, pickerPlaces } from '~/prototype/shared-folders/sharedFoldersWorld'
+import { HOME, baseName, childrenOf, join, makeFolderIn, parentOf, pickerPlaces, onWindowsPaths, useWindowsPaths } from '~/prototype/shared-folders/sharedFoldersWorld'
+useWindowsPaths()
 
 const emit = defineEmits<{ (event: 'result', path: string | null): void }>()
 const current = ref(HOME)

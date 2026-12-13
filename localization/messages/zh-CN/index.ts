@@ -52,6 +52,7 @@ import sharedFoldersMessages from './sharedFolders';
 import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import windowsSetupMessages from './windowsSetup';
+import windowsNetworkSetupMessages from './windowsNetworkSetup';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const zhCnMessages: TranslationCatalog = {
@@ -109,6 +110,7 @@ const zhCnMessages: TranslationCatalog = {
   ...mobileOnThisPhoneMessages,
   ...agentPackageDefinitionsMessages,
   ...windowsSetupMessages,
+  ...windowsNetworkSetupMessages,
 };
 
 export default zhCnMessages;

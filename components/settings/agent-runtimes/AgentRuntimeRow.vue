@@ -103,8 +103,8 @@
       <!-- the runtime's own sign-in, finished in the browser -->
       <div v-if="canSignInHere(nodeAccess) && (signingIn || signInDidNotFinish)" class="agent-runtime-outcome" :data-testid="`runtime-${id}-signin-outcome`">
         <div v-if="signingIn" class="flex flex-wrap items-center gap-x-3 text-sm text-gray-600" role="status">
-          <!-- windows-own-desktop-792 (design, DEC-018): on Windows the sign-in page opens in Your AutoByteus's browser, on
-               its own desktop; Open its screen goes to it in Computers. -->
+          <!-- windows-own-desktop-792 (design, DEC-018): in the Windows app's own window the sign-in page opens in Your
+               AutoByteus's browser, on its own desktop; Open its screen goes to it in Computers. -->
           <span :data-testid="`runtime-${id}-signin-waiting`">{{ onWindows ? t('settings.agentRuntimes.signIn.waitingYourAutoByteus', { name }) : ownNode ? t('settings.agentRuntimes.signIn.waiting', { name }) : t('settings.agentRuntimes.signIn.waitingOnNode', { name }) }}</span>
           <button v-if="onWindows" type="button" class="rounded-md px-2 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-signin-open-screen`" @click="openOwnScreen">{{ t('settings.agentRuntimes.signIn.openScreen') }}</button>
           <button type="button" class="rounded-md px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-signin-cancel`" @click="emit('cancel-sign-in')">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
@@ -154,9 +154,10 @@ const id = computed(() => props.runtime.runtimeKind)
 const name = computed(() => runtimeName(props.runtime.runtimeKind))
 /** On a remote node the copy says where sign-in happens: on that node. */
 const ownNode = computed(() => props.nodeAccess === 'own')
-/** windows-own-desktop-792 (DEC-018): the Windows app's node is Your AutoByteus, with its own desktop and browser. */
+/** windows-own-desktop-792 (DEC-018): the Windows app's own window's node is Your AutoByteus, with its own desktop and
+ *  browser (windows-sr014-792: only that window; a window on a Docker node or another node keeps today's line). */
 const computers = useManagedComputersStore()
-const onWindows = computed(() => computers.platform === 'windows')
+const onWindows = computed(() => computers.yourAutoByteusWindow)
 const goToComputer = useGoToComputer()
 const openOwnScreen = () => {
   const own = computers.computers.find((computer) => computer.own)

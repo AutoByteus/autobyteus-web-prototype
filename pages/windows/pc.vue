@@ -52,6 +52,24 @@
           </div>
         </div>
 
+        <!-- windows-sr014-792: the app's window on another node (Nodes → Open), as the desktop opens one per node -->
+        <div
+          v-else-if="win.id === 'node' && nodeWin"
+          class="win-window absolute flex flex-col overflow-hidden"
+          :style="{ left: '190px', top: '60px', width: '1140px', height: '740px', zIndex: zOf('node') }"
+          data-testid="win-node-window"
+          @mousedown="focus('node')"
+        >
+          <div class="flex h-8 flex-shrink-0 items-center bg-white text-[12px] text-gray-800">
+            <img src="/autobyteus-icon.svg" alt="" class="ml-3 h-4 w-4" aria-hidden="true" />
+            <span class="ml-2.5 flex-1">AutoByteus — {{ nodeWin.name }}</span>
+            <button type="button" class="win-caption win-close" aria-label="Close" data-testid="win-node-close" @click.stop="closeWindow('node'); nodeWin = null"><svg viewBox="0 0 10 10" class="h-2.5 w-2.5"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg></button>
+          </div>
+          <div class="relative min-h-0 flex-1 bg-white">
+            <iframe :key="nodeWin.entryId" :name="`${NODE_FRAME_PREFIX}${nodeWin.entryId}`" src="/" class="h-full w-full border-0" :title="`AutoByteus — ${nodeWin.name}`" data-testid="win-node-frame" />
+          </div>
+        </div>
+
         <!-- AutoByteus Setup (one-click installer) -->
         <div v-else-if="win.id === 'installer'" class="win-window absolute flex w-[440px] flex-col overflow-hidden" :style="{ left: '500px', top: '320px', zIndex: zOf('installer') }" data-testid="win-installer">
           <div class="flex h-8 items-center bg-white px-3 text-[12px]"><img src="/autobyteus-icon.svg" alt="" class="mr-2 h-4 w-4" aria-hidden="true" />AutoByteus Setup</div>
@@ -251,7 +269,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  APP_FRAME_NAME, USED_GB, readPcState, updatePcState, type PcState, type WindowsPcBridge,
+  APP_FRAME_NAME, NODE_FRAME_PREFIX, USED_GB, readPcState, updatePcState, type PcState, type WindowsPcBridge,
 } from '~/prototype/windows-pc/windowsPcWorld'
 
 definePageMeta({ layout: false })
@@ -277,6 +295,7 @@ const uninstallStage = ref<'ask' | 'removing' | 'done'>('ask')
 const uninstallPercent = ref(0)
 const deleteData = ref(false)
 const edgeUrl = ref('')
+const nodeWin = ref<{ entryId: string; name: string } | null>(null)
 const uac = ref<{ resolve: (yes: boolean) => void } | null>(null)
 const restartStage = ref<'restarting' | 'welcome' | null>(null)
 const SETTINGS_NAV = ['Home', 'System', 'Bluetooth & devices', 'Network & internet', 'Personalization', 'Apps', 'Accounts', 'Time & language', 'Windows Update']
@@ -444,10 +463,37 @@ const startTiles = computed(() => [
   ...(pc.value?.installed ? [{ label: 'AutoByteus', svg: '<img src="/autobyteus-icon.svg" class="h-7 w-7" alt="" />', open: openApp }] : []),
 ])
 
+function openNodeWindow(entryId: string, name: string) {
+  if (nodeWin.value?.entryId !== entryId) { closeWindow('node'); nodeWin.value = { entryId, name } }
+  openWindow('node')
+}
+
+// windows-sr014-792 (DS-B12): Restart WSL and AutoByteus, as the desktop does it: a clean stop, `wsl --shutdown` (WSL's
+// VM stops, so `.wslconfig` applies at the next start), then Your AutoByteus starts again (about 13 s). Windows applies
+// mirrored networking when it was asked for, unless this PC can't use it (it stays NAT).
+const wslListeners = new Set<(stage: 'stopping' | 'started') => void>()
+const tell = (stage: 'stopping' | 'started') => wslListeners.forEach((listener) => { try { listener(stage) } catch { wslListeners.delete(listener) } })
+async function restartWsl() {
+  tell('stopping')
+  await new Promise((resolve) => setTimeout(resolve, 2500))
+  refresh()
+  const asked = pc.value?.wslNetworkingRequested === 'mirrored'
+  persist(asked && !pc.value?.mirroredUnsupported ? { wslNetworking: 'mirrored', wslRestartTried: false } : { wslRestartTried: asked })
+  await new Promise((resolve) => setTimeout(resolve, 13000))
+  tell('started')
+}
+function onWslRestart(listener: (stage: 'stopping' | 'started') => void) {
+  wslListeners.add(listener)
+  return () => { wslListeners.delete(listener) }
+}
+
 const bridge: WindowsPcBridge = {
   askPermission,
   restart: restartPc,
   openExternal,
+  openNodeWindow,
+  restartWsl,
+  onWslRestart,
 }
 
 onMounted(() => {

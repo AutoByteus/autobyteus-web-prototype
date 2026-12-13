@@ -32,7 +32,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.restartBar.ask_one': '有 1 台电脑正在运行。要重新启动计算机引擎，立即使用这项更改吗？',
   'sharedFolders.restartBar.ask_other': '有 {{count}} 台电脑正在运行。要重新启动计算机引擎，立即使用这项更改吗？',
   'sharedFolders.restartBar.later': '没有电脑运行时，更改会自动生效。',
-  'sharedFolders.stillSeen': '已移除。在 AutoByteus 重启之前，它仍能看到这个文件夹。',
+  'sharedFolders.stillSeen': '已移除。在你的 AutoByteus 重启之前，它仍能看到这个文件夹。',
   'sharedFolders.restartBar.removed': '新电脑已不能使用：{{names}}。正在运行的电脑在此之前仍保留它。',
   'sharedFolders.restartBar.now': '立即重新启动',
   'sharedFolders.restartBar.laterButton': '稍后',
@@ -155,7 +155,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'windowsFirstStart.step.setupNoDrive': '设置',
   'windowsFirstStart.step.start': '启动你的 AutoByteus',
   'windowsFirstStart.linux.permission': 'Windows 的一个免费组件，AutoByteus 就运行在其中。Windows 会请求你的许可，然后重新启动一次电脑。',
-  'windowsFirstStart.linux.refused': 'Windows 没有得到你的许可。AutoByteus 需要它来打开 Linux。',
+  'windowsFirstStart.linux.refused': 'Windows 没有得到你的许可。AutoByteus 需要它来打开 Linux。如果这是工作电脑，可能需要你的 IT 部门来开启 WSL。',
   'windowsFirstStart.linux.restart': 'Windows 需要重新启动一次才能完成。请先保存其他应用中的工作。重新启动后 AutoByteus 会自动打开并继续。',
   'windowsFirstStart.linux.restartLater': '准备好后请重新启动电脑。之后 AutoByteus 会继续。',
   'windowsFirstStart.linux.alreadyOn': '已经打开',
@@ -180,6 +180,19 @@ const sharedFoldersMessages: TranslationCatalog = {
   'windowsFirstStart.noSpace.title': '可用空间不足',
   'windowsFirstStart.noSpace.line': 'AutoByteus 需要在一个盘上有约 {{gb}} GB 可用空间，并在 C: 盘为 Windows 保留至少 {{reserve}} GB。请释放空间后再检查。',
   'windowsFirstStart.checkAgain': '再次检查',
+  // windows-sr014-792 (SR-017, design-spec B.12 item 6)
+  'windowsFirstStart.blocked.VIRTUALIZATION_OFF.title': '此电脑已关闭虚拟化',
+  'windowsFirstStart.blocked.VIRTUALIZATION_OFF.line': 'AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再次检查。',
+  'windowsFirstStart.blocked.WINDOWS_TOO_OLD.title': '此 Windows 版本太旧',
+  'windowsFirstStart.blocked.WINDOWS_TOO_OLD.line': 'AutoByteus 需要 Windows 11。请更新 Windows，然后再次检查。',
+  'windowsFirstStart.blocked.NOT_X64.title': '暂不支持此电脑',
+  'windowsFirstStart.blocked.NOT_X64.line': 'Windows 版 AutoByteus 需要 Intel 或 AMD 处理器的电脑，暂不支持 Arm 处理器的电脑。',
+  'windowsFirstStart.failure.DOWNLOAD_FAILED': '下载没有完成。请检查网络连接；点“重试”会从中断处继续。',
+  'windowsFirstStart.failure.ARCHIVE_MISMATCH': '下载的文件已损坏。点“重试”会重新下载损坏的部分。',
+  'windowsFirstStart.failure.IMPORT_FAILED': '在 {{drive}}: 盘上的设置没有完成，没有留下未完成的内容。',
+  'windowsFirstStart.failure.C_BELOW_5_GB': '已停止，以便 C: 盘为 Windows 保留至少 5 GB 空间。请清理 C: 盘后重试。',
+  'windowsFirstStart.failure.START_FAILED': '你的 AutoByteus 没有启动。',
+  'windowsFirstStart.failure.virtualization': '电脑的 BIOS 设置中可能关闭了虚拟化。',
 };
 
 export default sharedFoldersMessages;

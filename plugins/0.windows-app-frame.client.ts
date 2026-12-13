@@ -5,20 +5,24 @@
 // earlier shows the usual example data. On Windows the app runs in Your AutoByteus, so the Computer Engine is the Windows
 // one of shared-folders-808 (`computerEngine: windows`, "Needed on Windows") and the Computers list starts with the Your
 // AutoByteus row (`managedComputers: windows`). On the Mac and Linux, `hostOs` and `computerEngine` come from the desktop.
-import { APP_FRAME_NAME, readPcState } from '~/prototype/windows-pc/windowsPcWorld'
+import { APP_FRAME_NAME, readPcState, windowsNodeFrameEntry } from '~/prototype/windows-pc/windowsPcWorld'
 import { DESKTOP_FRAME_NAME, readHostState } from '~/prototype/computers/hostComputer'
 
 export default defineNuxtPlugin({
   name: 'windows-app-frame',
   enforce: 'pre',
   setup() {
-    const windows = window.name === APP_FRAME_NAME
+    // windows-sr014-792: a window of the Windows app on another node (Nodes → Open) is the desktop's external window,
+    // bound to that node's entry; it runs on the same Windows PC.
+    const nodeEntry = windowsNodeFrameEntry()
+    const windows = window.name === APP_FRAME_NAME || nodeEntry !== null
     const desktop = window.name === DESKTOP_FRAME_NAME
     if (!windows && !desktop) return
     const original = Storage.prototype.getItem
     Storage.prototype.getItem = function getItem(this: Storage, key: string) {
       if (this === window.localStorage) {
-        if (key === 'autobyteus.prototype.context') return 'electron_internal'
+        if (key === 'autobyteus.prototype.context') return nodeEntry ? 'electron_external' : 'electron_internal'
+        if (key === 'autobyteus.prototype.windowEntry' && nodeEntry) return nodeEntry
         if (key === 'autobyteus.prototype.scenario') return windows && readPcState()?.freshInstall ? 'empty' : 'populated'
         if (windows) {
           if (key === 'autobyteus.prototype.hostOs') return ''

@@ -33,7 +33,8 @@
             {{ $t('workspace.components.workspace.tools.ComputersPanel.retry') }}
           </button>
         </div>
-        <!-- windows-own-desktop-792 (design, DEC-018): on Windows the node's desktop is Your AutoByteus's, with its browser. -->
+        <!-- windows-own-desktop-792 (design, DEC-018): in the Windows app's own window the node's desktop is Your AutoByteus's,
+             with its browser (windows-sr014-792: only that window; a window on another node keeps the plain tile). -->
         <DesktopTile
           v-if="availability === 'available'"
           :ref="(tile) => setTile(NODE_TILE, tile)"
@@ -113,8 +114,9 @@ const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI
 /** shared-folders-808 (design, flow 5.3): the kept computers join this conversation's computers in one list. */
 const managedComputers = useManagedComputersStore();
 const { t } = useLocalization();
-/** windows-own-desktop-792 (DEC-018): on Windows, Your AutoByteus is the node desktop tile, not a computer tile. */
-const onWindows = computed(() => managedComputers.platform === 'windows');
+/** windows-own-desktop-792 (DEC-018): in the Windows app's own window, Your AutoByteus is the node desktop tile, not a
+ *  computer tile (windows-sr014-792: that window only). Your AutoByteus is never one of the engine's computers. */
+const onWindows = computed(() => managedComputers.yourAutoByteusWindow);
 const NODE_TILE = 'node-desktop';
 const yours = computed(() => (isDesktopApp ? managedComputers.kept.filter((computer) => !computer.own) : []));
 const firstRank = new Map<string, number>();
