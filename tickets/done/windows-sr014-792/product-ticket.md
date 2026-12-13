@@ -77,3 +77,14 @@
   - Checked: NAT card and confirmation; saved, then restart, then mirrored Allow and the code with the firewall help; not turned on; the Docker node window's card; the Nodes line and the pairing line; zh-CN; the Mac's Phone Setup unchanged; no page errors.
 - Final check and references: VIS-024…026b and 028…030 retaken; VIS-032…058 added (`tickets/done/windows-first-run-792/visual-references/`). The spec and review notes are updated in `tickets/done/windows-first-run-792/`.
 - Approval: the Solution Designer's requests of 2026-12-13 under DEC-009's delegation (SR-014; SR-017 and DEC-021 final; wording agreed at spec `ce83acc9f6`). New designer copy and three layout decisions are listed for confirmation in the spec's Open Decisions.
+
+## Integration
+
+- Ticket commit `e56060e7` on `design/windows-sr014-792`. It contains the baseline merge from `7bad7bde`. Pushed to `origin/personal` as a fast-forward from `7bad7bde`. Canonical `personal` was fast-forwarded to `e56060e7`.
+- Default-entry check, from the canonical checkout on port 3801, entering at `/windows`:
+  - `set_up` → Nodes → Phone Setup shows the setup card;
+  - Manage Nodes shows the NAT line with Set it up;
+  - `download_fails` shows the stopped download line with Try again and Copy details;
+  - no page errors.
+- Integration: `Completed`.
+- Cleanup: the dev servers (3799, 3801) stopped; the worktree removed; the branch deleted; `/tmp/w792sr` deleted.
