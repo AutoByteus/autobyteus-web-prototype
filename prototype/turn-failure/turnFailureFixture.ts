@@ -44,7 +44,8 @@ export type Entry =
   | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number }
   | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string }
 
-export type Launch = { runtimeKind: string; model: string }
+/** switch-model-settings-820: a switch also carries the chosen model settings (null: the model's defaults). */
+export type Launch = { runtimeKind: string; model: string; llmConfig?: Record<string, unknown> | null }
 export type ExampleRun = {
   runId: string
   /** The agent's name in the conversation and the header; absent: the Research Assistant. */
@@ -52,7 +53,8 @@ export type ExampleRun = {
   summary: string
   launch: Launch
   /** Which reading of the node this run's picker sees. */
-  node: 'normal' | 'only_codex'
+  /** switch-model-settings-820: `codex_open` = Codex has room (the run failed on Claude), so its models can run now. */
+  node: 'normal' | 'only_codex' | 'codex_open'
   /** The picker's suggestion (REQ-010): this agent's most recent usable launch; null = the node knows none. */
   suggestion: Launch | null
   transcript: Entry[]
@@ -115,8 +117,8 @@ export const RUNS: readonly ExampleRun[] = [
     runId: OTHER_RUN_ID,
     summary: 'Draft the changelog for 1.6',
     launch: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
-    node: 'normal',
-    suggestion: { runtimeKind: AUTOBYTEUS, model: 'mock/gpt-prototype' },
+    node: 'codex_open',
+    suggestion: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
     transcript: [
       { kind: 'message', role: 'user', content: 'Draft the changelog for 1.6 from the merged pull requests in docs/prs-1.6.md.', ts: ago(15) },
       { kind: 'failure', turnId: 'turn-tf-other-1', code: 'API_KEY_INVALID', message: KEY_MESSAGE, errorKind: null, runtimeKind: CLAUDE, model: 'claude-sonnet-4.5', ts: ago(14) },
@@ -224,9 +226,10 @@ const codexBlocked = (reset: string | null) => ({ until: reset, by: 'Weekly limi
 /** What the node reports now. Signed-out runtimes are not listed (the product's rule). */
 export const readingFor = (run: ExampleRun | null, resetKnown: boolean): AvailableAgentRuntimesReport => {
   const until = resetKnown ? RESET_AT : null
+  const open = run?.node === 'codex_open'
   const codex = {
-    runtime: CODEX as const, name: 'Codex', limits: [{ name: 'Weekly', remainingPercent: 0, resetsAt: until }],
-    models: ['gpt-5.6-sol', 'gpt-5.6-mini', 'gpt-5.6-instant'].map((id) => m(id, { blocked: codexBlocked(until) })),
+    runtime: CODEX as const, name: 'Codex', limits: [{ name: 'Weekly', remainingPercent: open ? 62 : 0, resetsAt: until }],
+    models: ['gpt-5.6-sol', 'gpt-5.6-mini', 'gpt-5.6-instant'].map((id) => m(id, open ? {} : { blocked: codexBlocked(until) })),
   }
   if (run?.node === 'only_codex') return { checkedAt: new Date().toISOString(), agentRuntimes: [codex as any] }
   return {
@@ -261,6 +264,8 @@ export const failureState = reactive({
   refusal: {} as Record<string, Refusal>,
   /** runId -> the launch the run uses now (after a switch). */
   launch: {} as Record<string, Launch>,
+  /** switch-model-settings-820: runs the node holds again after a continue (live: Settings locks their model). */
+  live: {} as Record<string, boolean>,
 })
 export const changed = () => { failureState.revision += 1 }
 
@@ -324,9 +329,9 @@ export const withTurnFailures = (name: string, variables: Record<string, any>, d
       const launch = launchOf(run.runId)
       return {
         getAgentRunResumeConfig: {
-          ...data.getAgentRunResumeConfig, runId: run.runId, isActive: false,
-          metadataConfig: { ...data.getAgentRunResumeConfig.metadataConfig, runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.model, llmConfig: null, autoExecuteTools: true },
-          modelConfigEditability: { editable: true, reason: null },
+          ...data.getAgentRunResumeConfig, runId: run.runId, isActive: Boolean(failureState.live[run.runId]),
+          metadataConfig: { ...data.getAgentRunResumeConfig.metadataConfig, runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.model, llmConfig: launch.llmConfig ? JSON.parse(JSON.stringify(launch.llmConfig)) : null, autoExecuteTools: true },
+          modelConfigEditability: failureState.live[run.runId] ? { editable: false, reason: 'RUN_ACTIVE' } : { editable: true, reason: null },
         },
       }
     }

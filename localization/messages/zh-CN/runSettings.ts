@@ -54,6 +54,7 @@ const runSettingsMessages = {
   'runSettings.existing.refreshNote': '需要刷新已保存的设置后才能更改。',
   'runSettings.existing.runtimeChangeHint': '更换智能体运行时的智能体会保留其运行及对话。该智能体下次收到消息时，新的智能体运行时将接手。',
   'runSettings.existing.savedRefreshFailed': '设置已保存，但未能刷新。请先刷新再继续修改。',
+  'runSettings.existing.switchedNote': '此运行现在使用 {{model}}（{{runtime}}）。',
   'runSettings.existing.refresh': '刷新',
   'runSettings.subject.thisAgent': '此智能体',
   'runSettings.subject.teamSettings': '团队设置',

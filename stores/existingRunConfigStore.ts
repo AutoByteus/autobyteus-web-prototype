@@ -83,6 +83,8 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     loadingCanonical: false,
     reconciling: false,
     reconciliationRequired: false,
+    /** switch-model-settings-820 (autobyteus-820 REQ-003): the run was switched while this view had unsaved edits; what it uses now. */
+    runChangedTo: null as { runtimeKind: string; llmModelIdentifier: string } | null,
     canonicalLoadRequestId: 0,
     canonicalBindingRevision: -1,
     loadTarget: null as CanonicalLoadTarget | null,
@@ -140,6 +142,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.loadingCanonical = false
       this.reconciling = false
       this.reconciliationRequired = false
+      this.runChangedTo = null
       this.loadTarget = null
       this.cachedLifecycleLock = null
       this.feedback = null
@@ -157,6 +160,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.loadingCanonical = true
       this.reconciling = false
       this.reconciliationRequired = false
+      this.runChangedTo = null
       this.loadTarget = target
       this.cachedLifecycleLock = null
       this.feedback = null
@@ -251,6 +255,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.schemaStateByAddress = { '/': loadingSchemaState() }
       this.fieldErrors = []
       this.reconciliationRequired = false
+      this.runChangedTo = null
       this.applyCachedLifecycleLock({ kind: 'agent', runId: payload.runId })
       void this.refreshModelOptions()
       if (!sameSubject) this.feedback = null
@@ -270,6 +275,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       )
       this.fieldErrors = []
       this.reconciliationRequired = false
+      this.runChangedTo = null
       this.applyCachedLifecycleLock({ kind: 'team', teamRunId: payload.teamRunId })
       void this.refreshModelOptions()
       if (!sameSubject) this.feedback = null
@@ -286,6 +292,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       )
       this.fieldErrors = []
       this.reconciliationRequired = false
+      this.runChangedTo = null
       void this.refreshModelOptions()
       if (!sameSubject) this.feedback = null
     },

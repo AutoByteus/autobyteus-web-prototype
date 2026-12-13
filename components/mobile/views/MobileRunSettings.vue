@@ -28,6 +28,24 @@
         </button>
       </div>
 
+      <!-- switch-model-settings-820 (autobyteus-820 REQ-003): the run was switched on another screen while this one had
+           unsaved edits. The edits stay (Save waits) until Refresh shows the run's new launch. The desktop's note, as a row. -->
+      <div
+        v-if="store.reconciliationRequired && store.runChangedTo"
+        class="mb-1 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 py-1 pl-3 pr-1 text-sm leading-5 text-amber-900"
+        role="alert"
+        data-testid="mobile-run-settings-switched"
+      >
+        <Icon icon="heroicons:exclamation-triangle-20-solid" class="h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
+        <span class="min-w-0 flex-1 py-1.5">{{ switchedText }}</span>
+        <button
+          type="button"
+          class="h-11 flex-shrink-0 rounded-lg px-3 font-semibold text-blue-700 active:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          data-testid="mobile-run-settings-refresh"
+          @click="store.retryCanonicalRefresh()"
+        >{{ t('runSettings.existing.refresh') }}</button>
+      </div>
+
       <!-- A run on another node: this node cannot change it (REQ-004). -->
       <p v-if="scope.kind === 'remote'" class="py-3 text-[0.9375rem] leading-6 text-slate-600" data-testid="mobile-run-settings-remote">{{ t('mobile.settings.remoteRun', { node: remoteView.remote.value?.nodeName ?? '' }) }}</p>
 
@@ -69,6 +87,7 @@ import { useRunStopAction, type RunStopSubject } from '~/prototype/mobile-runs/m
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExistingRunConfigStore } from '~/prototype/mobile-runs/mobileRunSettingsStore';
+import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation';
 import type { ExistingAgentRunSelection } from '~/types/agent/ExistingRunModelConfigDraft';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { type MobileRunSettingsScope } from '~/utils/mobile/mobileRunSettingsScope';
@@ -87,6 +106,12 @@ const subjectLine = computed(() => mobileRunSubjectLine({
 }));
 
 const store = useExistingRunConfigStore();
+const presentation = useRunSettingsPresentation();
+watch(() => store.runChangedTo?.runtimeKind, (runtimeKind) => presentation.ensureCatalog(runtimeKind));
+const switchedText = computed(() => {
+  const to = store.runChangedTo;
+  return to ? t('runSettings.existing.switchedNote', { model: presentation.modelLabel(to) || to.llmModelIdentifier, runtime: presentation.runtimeLabel(to.runtimeKind) }) : '';
+});
 const draft = computed(() => store.draft);
 /**
  * The open run's scope, the same object while it is the same run and member: a Save or a stop changes the open run's

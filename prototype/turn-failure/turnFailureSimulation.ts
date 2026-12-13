@@ -21,6 +21,9 @@ import {
   FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, handoverText, changed, continueNoticeText, continuedReply,
   failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
+import { onSwitchElsewhere, reportSwitch, sameRunIds, type SwitchReport } from './switchElsewhere'
+import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
+import { useExistingRunConfigStore as usePhoneRunConfigStore } from '~/prototype/mobile-runs/mobileRunSettingsStore'
 
 const SEED_KEY = 'autobyteus.design.turnFailure.next'
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -63,6 +66,8 @@ export const renderRun = (runId: string, context: any, status?: string) => {
   if (context.config) {
     context.config.runtimeKind = launch.runtimeKind
     context.config.llmModelIdentifier = launch.model
+    // switch-model-settings-820: the model settings the switch applied (null: the model's defaults).
+    context.config.llmConfig = launch.llmConfig ? JSON.parse(JSON.stringify(launch.llmConfig)) : null
     // The phone opens a run with its own default name ("Agent"); an example run belongs to the Research Assistant on both.
     const name = String(context.config.agentDefinitionName ?? '').trim()
     if (!name || name === 'Agent') context.config.agentDefinitionName = runOf(runId)?.agentName ?? 'Research Assistant'
@@ -142,6 +147,7 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
     failureState.launch[runId] = switchTo
     pendingMarkers[runId] = { from, to: switchTo }
     refuse(seed)
+    reportSwitch({ runId, from, to: switchTo, continued: false })
     return
   }
   if (openFailureOf(runId) !== turnId) { refuse('not_continuable'); return }
@@ -156,28 +162,84 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
   delete pendingMarkers[runId]
   if (switchTo) {
     // A person's switch in place: the switch's marker row first, then the continue notice (the hand-over has no row of its own).
-    rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(launchOf(runId), switchTo) })
+    const from = launchOf(runId)
+    rows.push({ kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(from, switchTo) })
     failureState.launch[runId] = switchTo
+    // switch-model-settings-820: the node reports the run's changed launch to every screen that holds it.
+    reportSwitch({ runId, from, to: switchTo, continued: true })
   }
   rows.push(continueNotice(now() + 0.01, switchTo ? handoverText(runId) : undefined))
   addEntries(runId, rows)
   delete failureState.pending[turnId]
+  failureState.live[runId] = true
   refresh()
   await runTurn(runId, continuedReply(runId), true)
+}
+
+// --- A switch made on another screen (switch-model-settings-820) ----------------------------------------
+
+const sameLaunch = (a: Launch, b: Launch) => a.runtimeKind === b.runtimeKind && a.model === b.model
+  && JSON.stringify(a.llmConfig ?? null) === JSON.stringify(b.llmConfig ?? null)
+
+/**
+ * autobyteus-820 REQ-003: an open Settings view follows its run. With no unsaved edits it shows the run's new launch at
+ * once; with unsaved edits it keeps them and says what the run uses now, with Refresh.
+ */
+const followOpenSettings = (runId: string, to: Launch, continued: boolean) => {
+  const desktop: any = useExistingRunConfigStore()
+  if (desktop.loadTarget?.kind === 'agent' && desktop.loadTarget.runId === runId && desktop.draft) {
+    if (desktop.dirty) {
+      desktop.reconciliationRequired = true
+      desktop.runChangedTo = { runtimeKind: to.runtimeKind, llmModelIdentifier: to.model }
+      // The run's status is live (the node reports it at once): a continued run is running again, so its header says so.
+      if (continued) desktop.draft.isActive = true
+    }
+    else void desktop.reloadCanonical()
+  }
+  const phone: any = usePhoneRunConfigStore()
+  if (activeContextOf(runId) && phone.draft) phone.followRunChange({ runtimeKind: to.runtimeKind, llmModelIdentifier: to.model }, continued)
+}
+
+const applySwitchElsewhere = (report: SwitchReport) => {
+  for (const runId of sameRunIds(report.runId)) {
+    if (failureState.launch[runId] && sameLaunch(failureState.launch[runId]!, report.to)) continue
+    failureState.launch[runId] = report.to
+    const open = openFailureOf(runId)
+    if (report.continued && open) {
+      failureState.closed[runId] = [...(failureState.closed[runId] ?? []), open]
+      addEntries(runId, [
+        { kind: 'notice', senderId: RUNTIME_SWITCH_SENDER_ID, ts: now(), content: switchMarkerText(report.from, report.to) },
+        continueNotice(now() + 0.01, handoverText(runId)),
+      ])
+      failureState.live[runId] = true
+      const context = activeContextOf(runId)
+      if (context) renderRun(runId, context, AgentStatus.Running)
+      window.setTimeout(() => {
+        addEntries(runId, [{ kind: 'message', role: 'assistant', content: continuedReply(runId), ts: now() }])
+        const shown = activeContextOf(runId); if (shown) renderRun(runId, shown, AgentStatus.Idle)
+      }, 1500)
+    } else {
+      changed()
+      const context = activeContextOf(runId)
+      if (context) renderRun(runId, context)
+    }
+    followOpenSettings(runId, report.to, report.continued)
+  }
 }
 
 // --- Install --------------------------------------------------------------------------------------
 
 export const installTurnFailureSimulation = (): void => {
+  onSwitchElsewhere(applySwitchElsewhere)
   // The source card's two store calls (autobyteus-83): whether the shown run takes a Continue, and the Continue itself.
   const activeStore: any = useActiveContextStore()
   activeStore.canContinueFailedTurn = (runId: string): boolean => {
     const context: any = activeStore.activeWorkspaceTarget?.context
     return Boolean(context && context.state.runId === runId && isFailureRun(runId))
   }
-  activeStore.continueFailedTurnOf = (card: { turnId: string }, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null): Promise<void> => {
+  activeStore.continueFailedTurnOf = (card: { turnId: string }, switchTo: { runtimeKind: string; llmModelIdentifier: string; llmConfig?: Record<string, unknown> | null } | null): Promise<void> => {
     const runId = activeStore.activeWorkspaceTarget?.context?.state.runId
-    return continueFailedTurn(runId, card.turnId, switchTo ? { runtimeKind: switchTo.runtimeKind, model: switchTo.llmModelIdentifier } : null)
+    return continueFailedTurn(runId, card.turnId, switchTo ? { runtimeKind: switchTo.runtimeKind, model: switchTo.llmModelIdentifier, llmConfig: switchTo.llmConfig ? JSON.parse(JSON.stringify(switchTo.llmConfig)) : null } : null)
   }
   const agentRun = useAgentRunStore()
   const contexts = useAgentContextsStore()
