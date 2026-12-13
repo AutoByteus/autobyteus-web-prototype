@@ -24,8 +24,8 @@
 - Accepted design base: `cf2251e8406a4f02c963aacdd818d0b516d95889`; then `personal` after the baseline refresh is integrated
 - Baseline: refresh `run-settings-baseline-refresh-820` (see that ticket for why)
 - Runtime isolation: dev server port 3820, owned by this ticket
-- Integration target and result: `personal`, Pending
-- Cleanup result: Pending
+- Integration target and result: `personal`, Completed: design commit a76ad830 was pushed to `origin/personal` as a fast-forward from c35a122c (`origin/personal` had not advanced), and the canonical checkout was fast-forwarded to it. The served build that was checked is this revision. This integration record follows as the next commit on `personal`.
+- Cleanup result: Completed. The dev server (pid 97975, port 3820) was stopped. The worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/switch-model-settings-820` and the branch `design/switch-model-settings-820` were removed after this record was pushed.
 - Ticket folder: `tickets/done/switch-model-settings-820/`
 
 ## Data answers from the Solution Designer (2026-12-13; DEC-006, REQ-010, requirements commit c246e2ae7b, E12)
@@ -37,7 +37,7 @@
 ## Outcome And Handoff
 
 - Baseline: `run-settings-baseline-refresh-820` accepted and integrated (personal `c35a122c`), merged into this branch.
-- Review URL: http://192.168.2.158:3820/workspace and /mobile (dev server pid 97975, port 3820, LAN; Tailscale stopped).
+- Review URL (closed): http://192.168.2.158:3820/workspace and /mobile (dev server pid 97975, port 3820, LAN; stopped at finalization). To run it again, see `ui-reference-runbook.md` → switch-model-settings-820.
 - Round 1 feedback (founder, via the Solution Designer, 2026-12-13): the form card was as wide as the chat with its buttons far at the right ("make the card fit its content size"); then "Cancel on the left and Switch and continue on the right". Kept: the label "Switch and continue" (not "Save"; the Solution Designer's recommendation) and DEC-004 (unsaved edits stay, note and Refresh).
 - Round 2 (262c1cb8): approved in the founder's name by the Solution Designer under DEC-007 (requirements commit 04349b48cc), 2026-12-13. The approval checked DC-08 and the consistency of DC-01..DC-07 with REQ-003/004/005/007/010, DEC-004 and DEC-006.
 - Final check (2026-12-13, headless Chrome through `/workspace` and `/mobile`): UXJ-001..UXJ-004 clicked through; final references VIS-001..VIS-016 captured from the approved build (desktop 1440×900, phone 412×915).
