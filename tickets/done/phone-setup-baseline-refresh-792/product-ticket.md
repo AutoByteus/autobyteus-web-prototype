@@ -47,3 +47,9 @@
 - **Known gaps:** none in scope.
 - **Result:** accepted. Integrated into `personal` (below). Then `personal` is merged into `design/windows-sr014-792`.
 
+
+## Integration
+
+- Baseline commit `a67faa21` on `design/phone-setup-baseline-refresh-792`, pushed to `origin/personal` as a fast-forward from `0af209a2`. Canonical `personal` fast-forwarded to `a67faa21`.
+- Default-entry check: from the canonical checkout (port 3801), `/nodes?nodeTab=phoneSetup` with phone state `wifi_refused` shows the D-6 refusal offer ("This node doesn’t accept devices on this Wi-Fi or LAN yet.", Allow and show QR code). No page errors.
+- Integration: `Completed`. Cleanup: the Bootstrapper's server (4792) stopped, worktree removed, branch deleted.
