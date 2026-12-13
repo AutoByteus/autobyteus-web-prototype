@@ -29,7 +29,7 @@
            The link opens Phone Setup, where the setup card is. -->
       <p v-if="network.wslNat" class="mt-2 flex max-w-2xl items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 text-slate-700" role="status" data-testid="local-network-not-yet">
         <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
-        <span>{{ t('windowsNetwork.nodes.notYet') }} <NuxtLink to="/nodes?nodeTab=phoneSetup" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="local-network-not-yet-set-up">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink></span>
+        <span>{{ t('windowsNetwork.nodes.notYet') }}<NuxtLink to="/nodes?nodeTab=phoneSetup" class="ml-1 rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="local-network-not-yet-set-up">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink></span>
       </p>
       <!-- Turning it on while this node does not accept local-network connections (the existing per-network setting) -->
       <div v-if="asking" class="mt-2 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900" role="alertdialog" :aria-label="t('nodes.localNetwork.allowTitle')" data-testid="local-network-allow">

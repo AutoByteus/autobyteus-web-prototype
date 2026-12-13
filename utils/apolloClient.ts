@@ -53,6 +53,8 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   hostOs: 'autobyteus.prototype.hostOs',
   // shared-folders-808 (design): a computer made With AutoByteus ("Books"), paired and controlled (DEC-031).
   computerNodes: 'autobyteus.prototype.computerNodes',
+  // windows-sr014-792 (design): the networking WSL runs in on the simulated Windows PC (DS-B12).
+  wslNetworking: 'autobyteus.prototype.wslNetworking',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the

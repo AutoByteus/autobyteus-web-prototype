@@ -6,7 +6,7 @@
   <div v-if="network.wslNat" class="max-w-2xl rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 text-slate-700" role="status" data-testid="local-allow-not-yet">
     <p class="flex items-start gap-2">
       <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
-      <span>{{ t('windowsNetwork.nodes.notYet') }} <NuxtLink to="/nodes?nodeTab=phoneSetup" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="local-allow-not-yet-set-up">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink></span>
+      <span>{{ t('windowsNetwork.nodes.notYet') }}<NuxtLink to="/nodes?nodeTab=phoneSetup" class="ml-1 rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="local-allow-not-yet-set-up">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink></span>
     </p>
     <div class="mt-2 pl-7"><button type="button" class="h-8 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="emit('cancel')">{{ t('nodes.privateNetwork.cancel') }}</button></div>
   </div>

@@ -5,7 +5,7 @@
 // earlier shows the usual example data. On Windows the app runs in Your AutoByteus, so the Computer Engine is the Windows
 // one of shared-folders-808 (`computerEngine: windows`, "Needed on Windows") and the Computers list starts with the Your
 // AutoByteus row (`managedComputers: windows`). On the Mac and Linux, `hostOs` and `computerEngine` come from the desktop.
-import { APP_FRAME_NAME, readPcState, windowsNodeFrameEntry } from '~/prototype/windows-pc/windowsPcWorld'
+import { APP_FRAME_NAME, readPcState, windowsNodeFrameEntry, wslNetworkingOf } from '~/prototype/windows-pc/windowsPcWorld'
 import { DESKTOP_FRAME_NAME, readHostState } from '~/prototype/computers/hostComputer'
 
 export default defineNuxtPlugin({
@@ -23,11 +23,15 @@ export default defineNuxtPlugin({
       if (this === window.localStorage) {
         if (key === 'autobyteus.prototype.context') return nodeEntry ? 'electron_external' : 'electron_internal'
         if (key === 'autobyteus.prototype.windowEntry' && nodeEntry) return nodeEntry
-        if (key === 'autobyteus.prototype.scenario') return windows && readPcState()?.freshInstall ? 'empty' : 'populated'
+        // windows-sr014-792 (DEC-020): a technical user's PC also runs a Docker node ("docker", Docker 8001 on this PC).
+        if (key === 'autobyteus.prototype.scenario') return windows && readPcState()?.freshInstall ? 'empty' : windows && readPcState()?.dockerNode ? 'nodes_user' : 'populated'
         if (windows) {
           if (key === 'autobyteus.prototype.hostOs') return ''
           if (key === 'autobyteus.prototype.computerEngine') return 'windows'
           if (key === 'autobyteus.prototype.managedComputers') return 'windows'
+          // windows-sr014-792 (DS-B12): the networking WSL runs in; mirrored reports the PC's Wi-Fi, not allowed yet.
+          if (key === 'autobyteus.prototype.wslNetworking') return wslNetworkingOf(readPcState())
+          if (key === 'autobyteus.prototype.phonePairing') return 'wifi_ask'
           if (key === 'autobyteus.prototype.sharedFolders') return readPcState()?.freshInstall ? 'empty' : ''
           // windows-own-desktop-792 (DEC-018): Your AutoByteus has its own desktop (the node desktop), as a Docker node does.
           if (key === 'autobyteus.prototype.computers') return readPcState()?.freshInstall ? 'windows_own' : 'windows_own_computer'

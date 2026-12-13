@@ -30,7 +30,7 @@
         <div class="min-w-0 flex-1">
           <p class="text-sm leading-6 text-slate-800">{{ t('windowsNetwork.step2') }}</p>
           <div class="mt-1.5 flex items-start gap-2">
-            <code class="min-w-0 flex-1 break-all rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs leading-5 text-slate-800" data-testid="wsl-setup-firewall">{{ firewallCommand }}</code>
+            <code class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono [overflow-wrap:anywhere] text-xs leading-5 text-slate-800" data-testid="wsl-setup-firewall">{{ firewallCommand }}</code>
             <button type="button" :class="COPY_BUTTON" data-testid="wsl-setup-copy-firewall" @click="copy('firewall', firewallCommand)">
               <Icon :icon="copied === 'firewall' ? 'heroicons:check-20-solid' : 'heroicons:clipboard-document-20-solid'" class="h-4 w-4" aria-hidden="true" />
               {{ copied === 'firewall' ? t('windowsNetwork.copied') : t('windowsNetwork.copy') }}
@@ -76,6 +76,7 @@
 import { Icon } from '@iconify/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { wslFirewallCommand } from '~/utils/phoneAccess/wslFirewallCommand'
 
 const props = defineProps<{
   /** The node the card is for ("Your AutoByteus", or a Docker node on this PC). */
@@ -87,7 +88,7 @@ const emit = defineEmits<{ restarted: [] }>()
 const { t } = useLocalization()
 
 const WSLCONFIG_LINES = '[wsl2]\nnetworkingMode=mirrored'
-const firewallCommand = computed(() => `New-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts ${props.port}`)
+const firewallCommand = computed(() => wslFirewallCommand(props.port))
 const COPY_BUTTON = 'inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 
 // `your-autobyteus:get-info`: what .wslconfig asks for. The card shows only while WSL runs NAT, so "mirrored" here means

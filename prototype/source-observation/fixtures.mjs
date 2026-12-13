@@ -133,6 +133,8 @@ export const networkWorldOf = (state) => {
       onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'installed' : '' })) } catch { /* no desktop */ } },
       // shared-folders-808 (design)
       computerNodes: state.computerNodes || '',
+      // windows-sr014-792 (design, DS-B12)
+      wslNetworking: state.wslNetworking || '',
     })
   }
   return state.world

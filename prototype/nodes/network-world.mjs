@@ -245,7 +245,9 @@ export const OFFICE_ADDRESS = {
   remote_wifi_refused: 'http://100.88.20.20:29695', remote_wifi_refused_unconfirmed: 'http://100.88.20.20:29695',
 }
 export const phoneStateOf = (value) => (PHONE_STATES.includes(value) ? value : 'tailscale')
-const phoneFacts = (phone, nodeId) => {
+// windows-sr014-792 (DS-B12): on the simulated Windows PC, Your AutoByteus (the embedded node) runs in WSL. `wsl` is the networking
+// WSL runs in: `nat` (the default) reports no address any device can reach; `mirrored` reports the PC's own network, as on the Mac.
+const phoneFacts = (phone, nodeId, wsl = '') => {
   const facts = { computerName: '', runsInContainer: false, configuredBaseUrl: null, tailscale: null, vpnAddresses: [], localNetwork: null }
   const lan = (networkId, address, allowed = false) => ({ networkId, addresses: [address], allowed })
   if (nodeId === N.OFFICE) {
@@ -260,6 +262,8 @@ const phoneFacts = (phone, nodeId) => {
   if (nodes_in_container.has(nodeId)) return { ...facts, computerName: 'c0ntainer8001', runsInContainer: true }
   if (nodeId !== N.E) return { ...facts, computerName: 'node' }
   facts.computerName = 'Home Mac'
+  if (wsl) { facts.computerName = 'Home PC'; facts.wslNetworking = wsl }
+  if (wsl === 'nat') return facts
   if (phone === 'nothing') return facts
   const home = phone === 'wifi_new_network' ? 'net-cafe-guest' : 'net-home-5g'
   facts.localNetwork = lan(home, '192.168.2.10', phone === 'wifi_allowed')
@@ -270,8 +274,8 @@ const phoneFacts = (phone, nodeId) => {
 }
 const nodes_in_container = new Set([N.D1, N.D3, N.D4, N.D5])
 /** The addresses of the phone state that answer this window (and the node that answers there). */
-const phoneListeners = (phone) => {
-  const facts = phoneFacts(phone, N.E)
+const phoneListeners = (phone, wsl = '') => {
+  const facts = phoneFacts(phone, N.E, wsl)
   const listeners = {}
   if (facts.tailscale) {
     listeners['100.88.10.10:29695'] = N.E
@@ -280,8 +284,8 @@ const phoneListeners = (phone) => {
   }
   if (facts.configuredBaseUrl) listeners['autobyteus.example.com:443'] = N.E
   for (const address of facts.vpnAddresses) listeners[`${address}:29695`] = N.E
-  // Docker 8001's port is published on this computer's network, except in `docker_unpublished`.
-  if (phone !== 'docker_unpublished') { listeners['192.168.2.10:8001'] = N.D1; listeners['100.88.10.10:8001'] = N.D1 }
+  // Docker 8001's port is published on this computer's network, except in `docker_unpublished` (and under WSL's NAT).
+  if (phone !== 'docker_unpublished' && wsl !== 'nat') { listeners['192.168.2.10:8001'] = N.D1; listeners['100.88.10.10:8001'] = N.D1 }
   const office = OFFICE_ADDRESS[phone]
   if (office) listeners[office.replace(/^https?:\/\//, '')] = N.OFFICE
   if (phone === 'remote_lan') listeners['192.168.2.60:29695'] = N.OFFICE
@@ -315,7 +319,8 @@ export const createNetworkWorld = (scenario, options = {}) => {
   const afterUpdate = options.pairing === 'after_update'
   const boundNodeId = options.boundNodeId || N.E
   const phone = phoneStateOf(options.phone)
-  const extraListeners = { ...phoneListeners(phone), ...(options.extraListeners || {}) }
+  const wsl = options.wslNetworking === 'nat' || options.wslNetworking === 'mirrored' ? options.wslNetworking : ''
+  const extraListeners = { ...phoneListeners(phone, wsl), ...(options.extraListeners || {}) }
   // shared-folders-808 (design, DEC-031, seed `computerNodes: books`): Books runs in the Computer Engine on this computer, made
   // With AutoByteus by the user, so it is paired with this node and controlled by this app; the Nodes page labels it "computer".
   if (options.computerNodes === 'books') {
@@ -327,7 +332,7 @@ export const createNetworkWorld = (scenario, options = {}) => {
   // The local networks a node keeps an answer for ("allow phones on this network"), by node and network.
   const allowedNetworks = new Map()
   const networkOf = (nodeId) => {
-    const facts = phoneFacts(phone, nodeId)
+    const facts = phoneFacts(phone, nodeId, wsl)
     const answer = facts.localNetwork && allowedNetworks.get(`${nodeId}|${facts.localNetwork.networkId}`)
     if (answer !== undefined && facts.localNetwork) facts.localNetwork.allowed = answer
     return facts

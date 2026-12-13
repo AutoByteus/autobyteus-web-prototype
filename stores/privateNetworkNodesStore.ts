@@ -85,6 +85,8 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const pending = ref<PendingPairRequest[]>([])
   const outstanding = ref<OutstandingPairRequest[]>([])
   const localNetwork = ref<NodeNetwork['localNetwork']>(null)
+  /** windows-sr014-792 (DS-B12): Your AutoByteus runs in WSL's NAT, so no device on the Wi-Fi can reach it yet. */
+  const wslNat = ref(false)
   /** This computer's own (embedded) node is on the private network: the desktop reaches private addresses through it. */
   const thisComputerReady = ref(false)
   /**
@@ -159,7 +161,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
       query<{ nodeVisibility: { privateNetwork: boolean; localNetwork: boolean } }>(GetNodeVisibility).then((data) => { if (data) visibility.value = { ...data.nodeVisibility } }).catch(() => undefined),
       loadFound(),
       loadRequests(),
-      apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => { localNetwork.value = response.data.network.localNetwork }).catch(() => undefined),
+      apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => { localNetwork.value = response.data.network.localNetwork; wslNat.value = response.data.network.wslNetworking === 'nat' }).catch(() => undefined),
     ])
     const embedded = input.isEmbeddedWindow !== false
       ? { state: state.value, machines: overview.value?.machines ?? [] }
@@ -322,7 +324,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
-    state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
+    state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress, wslNat,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow, readMachines,

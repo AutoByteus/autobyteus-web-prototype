@@ -145,6 +145,10 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   /** The Advanced command applies to nodes on this computer, where its Tailscale runs. */
   const offersTailscaleServeCommand = computed(() => kind.value !== 'remote' && readiness.value.tailscale.ready);
   const nodePort = computed(() => portOfBaseUrl(targetBaseUrl.value));
+  /** windows-sr014-792 (DS-B12): the networking WSL runs this PC's node in (Windows only). */
+  const wslNetworking = computed(() => composed.value?.wslNetworking ?? null);
+  /** Your AutoByteus's fixed port, for the WSL firewall rule (one rule for the PC). */
+  const yourAutoByteusPort = computed(() => (embeddedEntry.value ? portOfBaseUrl(embeddedEntry.value.baseUrl) : nodePort.value));
 
   /** This computer's Tailscale Serve configuration, always from the embedded node (D-3); `unreadable` on any error. */
   async function readTailscaleServe(): Promise<TailscaleServeStatus> {
@@ -231,7 +235,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
       const result = results[index];
       return !result.ok && result.cause === 'network_refused';
     }));
-    readiness.value = readinessFromChecks(ways.candidates, reachedAddresses.value);
+    readiness.value = readinessFromChecks(ways.candidates, reachedAddresses.value, ways);
   }
 
   async function refreshDevices(): Promise<void> {
@@ -490,6 +494,8 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     kind,
     nodeName,
     nodePort,
+    wslNetworking,
+    yourAutoByteusPort,
     readiness,
     recommendedWay,
     blockedReason,

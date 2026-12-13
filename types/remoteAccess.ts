@@ -15,6 +15,11 @@ export type NodeNetwork = {
   tailscale: { address: string; dnsName: string | null } | null;
   vpnAddresses: string[];
   localNetwork: { networkId: string; addresses: string[]; allowed: boolean } | null;
+  /**
+   * windows-sr014-792 (DS-B12): the networking WSL runs Your AutoByteus in (`AUTOBYTEUS_WSL_NETWORKING`); `null` (or absent)
+   * on every other node. With `nat` the node reports no local network, no Tailscale and no VPN addresses.
+   */
+  wslNetworking?: 'mirrored' | 'nat' | null;
 };
 
 /**

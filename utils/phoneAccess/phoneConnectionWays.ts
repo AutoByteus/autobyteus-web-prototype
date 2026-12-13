@@ -26,11 +26,14 @@ export type ComposedWays = {
   /** Whether the target's computer runs Tailscale at all (the Advanced command is offered only then). */
   tailscaleDetected: boolean;
   localNetwork: { networkId: string; allowed: boolean; keeper: AllowAnswerKeeper };
+  /** windows-sr014-792 (DS-B12): the networking WSL runs this computer's node in on Windows; `null` elsewhere. */
+  wslNetworking: 'mirrored' | 'nat' | null;
 };
 
 export type WayReadiness = Record<ConnectionWay, { ready: boolean; address: string | null }>;
 
-export type BlockedReason = 'no_network' | 'docker_unpublished';
+/** `wsl_nat` (windows-sr014-792, DS-B12): on Windows, WSL's NAT lets only this PC reach the node; the setup card shows. */
+export type BlockedReason = 'no_network' | 'docker_unpublished' | 'wsl_nat';
 
 const THIS_COMPUTER_NETWORK_ID = 'this-computer';
 const TAILSCALE_DNS_SUFFIX = '.ts.net';
@@ -176,15 +179,26 @@ export const composeConnectionWays = (input: {
       allowed: localFacts?.allowed ?? false,
       keeper: input.kind === 'remote' ? 'target' : 'embedded',
     },
+    // Only this computer's own node (and a container on it) runs in WSL.
+    wslNetworking: input.kind === 'remote' ? null : facts?.wslNetworking ?? null,
   };
 };
 
-/** Each way's first candidate that reached the node. */
+/**
+ * Each way's first candidate that reached the node. windows-sr014-792 (DS-B12, AR-016 item 2): with mirrored networking the
+ * PC cannot reach the node through its own Wi-Fi address, so a probe proves nothing: `local_network` is ready when the node
+ * reports a local-network address and that network is allowed (the phone's own connection is the proof).
+ */
 export const readinessFromChecks = (
   candidates: Record<ConnectionWay, string[]>,
   reached: ReadonlySet<string>,
+  composed?: Pick<ComposedWays, 'wslNetworking' | 'localNetwork'>,
 ): WayReadiness => {
   const entry = (way: ConnectionWay) => {
+    if (way === 'local_network' && composed?.wslNetworking === 'mirrored') {
+      const address = composed.localNetwork.allowed ? candidates.local_network[0] ?? null : null;
+      return { ready: address !== null, address };
+    }
     const address = candidates[way].find((candidate) => reached.has(candidate)) ?? null;
     return { ready: address !== null, address };
   };
@@ -202,6 +216,8 @@ export const recommendedWay = (readiness: WayReadiness): ConnectionWay | null =>
 
 /** Why no way works, when none does. */
 export const blockedReason = (kind: PhoneNodeKind, composed: ComposedWays, readiness: WayReadiness): BlockedReason | null => {
+  // windows-sr014-792 (DS-B12): WSL in NAT, for this PC's own node and a Docker node on it: the setup card, not "no network".
+  if (kind !== 'remote' && composed.wslNetworking === 'nat') return 'wsl_nat';
   if (recommendedWay(readiness)) return null;
   const hasCandidates = CONNECTION_WAY_PRIORITY.some((way) => composed.candidates[way].length > 0);
   if (kind === 'local_container' && hasCandidates) return 'docker_unpublished';
@@ -228,6 +244,11 @@ export const wifiAllowOffer = (input: {
 }): { address: string } | null => {
   if (input.readiness.local_network.ready) return null;
   if (input.composed.localNetwork.allowed) return null;
+  // windows-sr014-792 (DS-B12): with mirrored networking Allow is offered directly; it does not wait for a refusal.
+  if (input.composed.wslNetworking === 'mirrored') {
+    const reported = input.composed.candidates.local_network[0];
+    return reported ? { address: reported } : null;
+  }
   const refused = input.composed.candidates.local_network.find((address) => input.networkRefusedAddresses.has(address));
   return refused ? { address: refused } : null;
 };

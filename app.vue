@@ -53,7 +53,8 @@ const isWindowsApp = isWindowsAppFrame()
 const windowsSetup = useWindowsSetupStore()
 const isAppReady = computed(() =>
   (!isEmbeddedWindow.value || serverStore.status === ServerStatus.RUNNING)
-  && (!isWindowsApp || windowsSetup.isReady)
+  // windows-sr014-792: Restart WSL and AutoByteus covers the page and keeps it, so the user returns to where they were.
+  && (!isWindowsApp || windowsSetup.isReady || windowsSetup.phase === 'restarting_wsl')
 )
 // Agents, Teams, Orgs, packages and the `@` menus follow agent package definition changes without a page reload.
 useAgentPackageDefinitionChangeFeed(isAppReady)
