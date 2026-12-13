@@ -48,7 +48,7 @@ const ENTRIES = {
   'quill-ledger': {
     listingId: 'quill-ledger', name: 'Quill Ledger', publisher: 'Example Labs', version: '3.1.0', icon: null,
     description: 'A synthetic ledger that records what each agent spent on a task.',
-    translations: null, needsNewer: true,
+    translations: null, needsNewer: true, minimumAutoByteus: '1.5.17',
   },
 }
 
@@ -112,7 +112,7 @@ function listingView(world) {
     return {
       __typename: 'ApplicationListingItem', listingId: entry.listingId, name: entry.name, description: entry.description,
       publisher: entry.publisher, version: entry.version, icon: entry.icon, translations: entry.translations,
-      needsNewerAutoByteus: !runnable, installedPackageId: record?.packageId ?? null, installedVersion: record?.version ?? null,
+      needsNewerAutoByteus: !runnable, minimumAutoByteus: entry.minimumAutoByteus ?? null, installedPackageId: record?.packageId ?? null, installedVersion: record?.version ?? null,
       updateAvailable: runnable && record !== null && record.version !== entry.version, busy: Boolean(world.busy[entry.listingId]),
     }
   })
@@ -120,7 +120,7 @@ function listingView(world) {
   for (const record of records.filter((row) => !listed.has(row.listingId)).sort((a, b) => a.name.localeCompare(b.name))) {
     items.push({
       __typename: 'ApplicationListingItem', listingId: record.listingId, name: record.name, description: null, publisher: null,
-      version: null, icon: null, translations: null, needsNewerAutoByteus: false, installedPackageId: record.packageId,
+      version: null, icon: null, translations: null, needsNewerAutoByteus: false, minimumAutoByteus: null, installedPackageId: record.packageId,
       installedVersion: record.version, updateAvailable: false, busy: false,
     })
   }

@@ -137,7 +137,11 @@ const need = computed((): 'needsUpdate' | 'needsReinstall' | 'needsNewer' => {
   if (application.refusal === 'MADE_FOR_OLDER_AUTOBYTEUS') return 'needsUpdate'
   return props.listState === 'verified' && props.listingItem?.updateAvailable ? 'needsUpdate' : 'needsReinstall'
 })
-const needText = computed(() => (need.value === 'needsNewer' ? $t('applicationsPage.card.needsNewer') : $t(`applicationsPage.unavailable.${need.value}`)))
+const needText = computed(() => {
+  if (need.value !== 'needsNewer') return $t(`applicationsPage.unavailable.${need.value}`)
+  // SR-008c (DEC-016): "Needs AutoByteus {minimum}+" where the listing names the release, else "Needs a newer AutoByteus"
+  return props.listingItem?.minimumAutoByteus ? $t('applicationsPage.card.needsMinimum', { minimum: props.listingItem.minimumAutoByteus }) : $t('applicationsPage.card.needsNewer')
+})
 const remedy = computed((): 'update' | 'reinstall' | null => {
   const application = props.application
   if (!props.owner || need.value === 'needsNewer') return null

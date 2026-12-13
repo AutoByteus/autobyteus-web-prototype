@@ -25,7 +25,7 @@ export interface UnavailableApplication {
   availableVersion: string | null
 }
 
-export interface RefusedListingItem { listingId: string; version: string | null; updateAvailable: boolean; busy: boolean }
+export interface RefusedListingItem { listingId: string; version: string | null; updateAvailable: boolean; busy: boolean; minimumAutoByteus?: string | null }
 
 export interface RefusedCardState {
   application: UnavailableApplication
@@ -62,7 +62,7 @@ export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
   // (c) Needs reinstall + Reinstall: folder install made for an older AutoByteus (runs the folder reload)
   card(app('field-notes', 'Field Notes', '0.9.1', { sourceKind: 'LOCAL_PATH', listingId: null })),
   // (d) Needs newer AutoByteus, line only
-  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), { listingItem: listed('pulse-board', '2.1.0', false) }),
+  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), { listingItem: { ...listed('pulse-board', '2.1.0', false), minimumAutoByteus: '1.5.17' } }),
   // (e1) Needs reinstall + Reinstall: listing, broken, the same version listed (listing reinstall)
   card(app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }), { listingItem: listed('inbox-sorter', '1.2.0', false) }),
   // (e2) Needs reinstall + Reinstall: file install, broken (opens the Install-from-file dialog)

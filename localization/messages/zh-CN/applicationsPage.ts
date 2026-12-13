@@ -24,6 +24,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.card.updateTitle': '更新到 {{version}}',
   'applicationsPage.card.open': '打开',
   'applicationsPage.card.needsNewer': '需要更新的 AutoByteus',
+  'applicationsPage.card.needsMinimum': '需要 AutoByteus {{minimum}}+',
   'applicationsPage.card.needsNewerTitle': '请先更新 AutoByteus 再安装 {{name}}。',
   'applicationsPage.card.updateNeedsNewerText': '版本 {{version}} 需要更新的 AutoByteus。',
   'applicationsPage.card.notListed': '已不在列表中。移除之前它会保持已安装。',

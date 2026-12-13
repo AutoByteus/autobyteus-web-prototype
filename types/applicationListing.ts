@@ -16,6 +16,8 @@ export interface ApplicationListingItem {
   icon: string | null
   translations: ApplicationListingTranslations | null
   needsNewerAutoByteus: boolean
+  /** SR-008c (DEC-016): the AutoByteus release the listing says the app needs, when it names one. */
+  minimumAutoByteus?: string | null
   installedPackageId: string | null
   installedVersion: string | null
   updateAvailable: boolean

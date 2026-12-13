@@ -6,7 +6,7 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: **Awaiting review, round SR-008b** (texts and rules only; the styling is unchanged and approved).
+- Status: **Awaiting review, round SR-008b/SR-008c** (the Solution Designer accepted the slate-600 footer line and the slate-300 spinner track) (texts and rules only; the styling is unchanged and approved).
 - Styling approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's
   request, 2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling".
 - Round SR-007e (autobyteus-816 design-spec Words table, commit `3c9ab83a39`, DEC-012): the founder found the logic
@@ -22,6 +22,10 @@ what the interim list left on the screen.
   greyed. A card with a button shows no line, and the button is the working card's own white Update button (Reinstall
   is the same button). A card without a button shows the one line in grey in the footer. This supersedes the filled
   blue buttons and the amber line.
+- Round SR-008c (design-spec `d3fbc3c329`, DEC-016; the founder: "Needs AutoByteus {minimum}+"): where the listing
+  names the release an app needs (new optional listing field), the line reads "Needs AutoByteus {minimum}+" (zh-CN
+  "需要 AutoByteus {minimum}+"), on the refused card and on the Available card. Elsewhere, and always on the phone, it
+  stays "Needs a newer AutoByteus".
 - No behavior, data or layout structure change beyond the Words table.
 
 ## Repository And Baseline Provenance
@@ -133,7 +137,7 @@ Rules:
 | (a) List app, made for older, newer version listed | **Update {version}** | listing update | VIS-003 |
 | (b) List app, made for older, nothing newer listed or list unreachable | line "Needs an update" | — | VIS-004 |
 | (c) Folder install, made for older | **Reinstall** | folder reload → "Reinstalling…" | VIS-005, VIS-018 |
-| (d) Made for newer AutoByteus, or any refused built-in app | line "Needs a newer AutoByteus" | — | VIS-006 |
+| (d) Made for newer AutoByteus, or any refused built-in app | line "Needs AutoByteus {minimum}+" when the listing names the release (fixture: 1.5.17), else "Needs a newer AutoByteus" | — | VIS-006 |
 | (e1) List app, broken, same version listed | **Reinstall** | listing reinstall | VIS-007 |
 | (e2) File install, broken (or made for older) | **Reinstall** | opens the Install-from-file dialog | VIS-008, VIS-019 |
 | (e3) Folder install, broken | **Reinstall** | folder reload | VIS-009 |
@@ -143,13 +147,16 @@ Rules:
 | (g) Updating… | spinner line | — | VIS-013, VIS-017 |
 | (h) Update or reinstall failed | red box above the divider, then the button | — | VIS-014 |
 
+The Available card uses the same rule for its needs-newer footer line (unchanged `text-sm text-slate-500` on white): Quill
+Ledger reads "Needs AutoByteus 1.5.17+" (VIS-022).
+
 A list app that is broken but has a newer version listed shows **Update {version}**, the same as (a).
 
 **Phone row:** the name (`text-slate-600`) and the same one line (`text-sm font-medium text-amber-800`). The phone row
 is unchanged (Solution Designer, SR-008b). The amber stays there because a phone row is not greyed: the line is its only
 signal. The row does not open.
 
-zh-CN: 需要更新 / 需要重新安装 / `card.needsNewer`'s existing zh-CN / 更新 + version / 重新安装 / 正在更新… / 正在重新安装…
+zh-CN: 需要更新 / 需要重新安装 / `card.needsNewer`'s existing zh-CN / 需要 AutoByteus {minimum}+ / 更新 + version / 重新安装 / 正在更新… / 正在重新安装…
 
 The fixture's names, versions and messages are illustrative.
 
@@ -191,7 +198,8 @@ and the phone list use no `dark:` classes (only a few chat renderers do). Nothin
 | VIS-018 | (c) folder card right after clicking Reinstall: Reinstalling… | 1440 wide |
 | VIS-019 | (e2) file card's Reinstall opens the Install-from-file dialog | 1440×900 |
 | VIS-020 | Installed grid, two columns | 1024 wide |
-| VIS-021 | Phone: refused rows (name + one line) under the working rows | 390×844 |
+| VIS-021 | Phone: refused rows (name + one line; Pulse Board "Needs a newer AutoByteus") under the working rows | 390×844 |
+| VIS-022 | Available section: Quill Ledger "Needs AutoByteus 1.5.17+" | 1440 wide |
 
 The interim look, for comparison (older texts):
 

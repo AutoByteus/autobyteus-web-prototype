@@ -27,6 +27,7 @@ const applicationsPageMessages = {
   'applicationsPage.card.updateTitle': 'Update to {{version}}',
   'applicationsPage.card.open': 'Open',
   'applicationsPage.card.needsNewer': 'Needs a newer AutoByteus',
+  'applicationsPage.card.needsMinimum': 'Needs AutoByteus {{minimum}}+',
   'applicationsPage.card.needsNewerTitle': 'Update AutoByteus to install {{name}}.',
   'applicationsPage.card.updateNeedsNewerText': 'Version {{version}} needs a newer AutoByteus.',
   'applicationsPage.card.notListed': 'No longer in the list. It stays installed until you remove it.',
