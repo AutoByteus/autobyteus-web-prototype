@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `refused-app-look-816` (package autobyteus-816, "Visual State Of A Refused App", SR-005, DEC-008)
 - Title: The look of an installed app that needs an update (greyed card, bright Update), desktop card and phone row
-- Status: `Completed` (final styling delivered 2026-12-13; approval basis in `ui-ux-spec.md`)
+- Status: `Completed` (approved by the Solution Designer at the founder's request, 2026-12-13; SR-007d text alignments recorded in the spec)
 - Requested by: Solution Designer run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`, on the founder's idea (2026-12-13)
 - Related: autobyteus-816 `design-spec.md` (Words table; Visual State Of A Refused App), `requirements-doc.md`
 - In scope: `ApplicationUnavailableCard.vue` states (a)–(h), `MobileUnavailableApplicationRow.vue`

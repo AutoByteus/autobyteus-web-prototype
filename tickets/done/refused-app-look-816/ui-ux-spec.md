@@ -6,14 +6,20 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: Final styling for autobyteus-816.
+- Status: **Approved**, final styling for autobyteus-816.
+- Approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's request,
+  2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling. I reviewed it at the founder's
+  request against the Words table, every state and the non-owner card".
 - Direction: the founder, 2026-12-13 (DEC-008): "why not make the card like grey, but make the update version itself
   light". In other words, grey the card so it reads as "cannot be opened now", and keep the Update button bright.
-- Approval basis: the direction is the founder's own. The remaining choices are visual (which grey, which text tone),
-  and the founder's standing rule is that the designer decides visual questions ("You're the product UI designer … You'll
-  make sure that the UI looks nice"). The Solution Designer requested this design and receives it as the final styling.
-  If the Solution Designer or the founder rejects the look, that is a new design round on this ticket.
-- No words, behavior, data or layout structure change.
+- No behavior, data or layout structure change. The words are the autobyteus-816 Words table's.
+- **Texts after approval (SR-007d, recorded in autobyteus-816 design-spec.md; the references were not retaken, at the
+  Solution Designer's word):**
+  - the refused card's button reads **"Update {version}"** (the working card's wording), not "Update to {version}" as
+    the references show;
+  - the version shows bare ("0.2.2"), without "Version", as on the working card.
+
+  The styling of both is unchanged.
 
 ## Repository And Baseline Provenance
 
