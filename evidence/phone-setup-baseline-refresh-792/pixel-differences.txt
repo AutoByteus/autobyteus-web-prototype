@@ -1,0 +1,89 @@
+# baseline (left) vs source (right), per captured step, threshold 24/255. Non-zero only inside the QR (the code carries its own expiry time) and at the Valid-for timer second.
+D01-tailscale-advanced	diffpx 0	bbox None
+D01-tailscale-start	diffpx 0	bbox None
+D02-serve-unreadable-advanced	diffpx 0	bbox None
+D02-serve-unreadable-start	diffpx 0	bbox None
+D03-wifi-ask-after	diffpx 1476	bbox (139, 319, 237, 456)
+D03-wifi-ask-lan	diffpx 0	bbox None
+D03-wifi-ask-start	diffpx 0	bbox None
+D04-wifi-refused-after	diffpx 1661	bbox (139, 304, 237, 456)
+D04-wifi-refused-lan	diffpx 0	bbox None
+D04-wifi-refused-start	diffpx 0	bbox None
+D05-wifi-refused-unconfirmed-after	diffpx 0	bbox None
+D05-wifi-refused-unconfirmed-lan	diffpx 0	bbox None
+D05-wifi-refused-unconfirmed-start	diffpx 0	bbox None
+D06-unpublished-start	diffpx 0	bbox None
+D07-wifi-allowed-lan	diffpx 0	bbox None
+D07-wifi-allowed-start	diffpx 0	bbox None
+E01-tailscale-about	diffpx 1026	bbox (138, 207, 308, 365)
+E01-tailscale-advanced	diffpx 0	bbox None
+E01-tailscale-closed	diffpx 0	bbox None
+E01-tailscale-code	diffpx 1026	bbox (138, 207, 308, 365)
+E01-tailscale-history	diffpx 0	bbox None
+E01-tailscale-revoke-all	diffpx 0	bbox None
+E01-tailscale-start	diffpx 0	bbox None
+E02-no-https-advanced	diffpx 0	bbox None
+E02-no-https-copied	diffpx 0	bbox None
+E02-no-https-start	diffpx 0	bbox None
+E03-serve-unreadable-advanced	diffpx 0	bbox None
+E03-serve-unreadable-start	diffpx 0	bbox None
+E04-wifi-ask-after	diffpx 18863	bbox (139, 296, 319, 476)
+E04-wifi-ask-closed	diffpx 0	bbox None
+E04-wifi-ask-lan	diffpx 0	bbox None
+E04-wifi-ask-start	diffpx 0	bbox None
+E04-wifi-ask-switched-off	diffpx 0	bbox None
+E05-wifi-allowed-lan	diffpx 0	bbox None
+E05-wifi-allowed-start	diffpx 0	bbox None
+E06-wifi-new-network-lan	diffpx 0	bbox None
+E06-wifi-new-network-start	diffpx 0	bbox None
+E07-wifi-refused-after	diffpx 1556	bbox (139, 304, 234, 468)
+E07-wifi-refused-lan	diffpx 0	bbox None
+E07-wifi-refused-start	diffpx 0	bbox None
+E08-wifi-refused-unconfirmed-after	diffpx 0	bbox None
+E08-wifi-refused-unconfirmed-again	diffpx 0	bbox None
+E08-wifi-refused-unconfirmed-lan	diffpx 0	bbox None
+E08-wifi-refused-unconfirmed-start	diffpx 0	bbox None
+E09-vpn-code	diffpx 19670	bbox (139, 196, 319, 376)
+E09-vpn-start	diffpx 0	bbox None
+E10-company-company	diffpx 0	bbox None
+E10-company-start	diffpx 0	bbox None
+E11-nothing-company	diffpx 0	bbox None
+E11-nothing-start	diffpx 0	bbox None
+E11-nothing-typed	diffpx 0	bbox None
+E12-expired-expired	diffpx 372	bbox (139, 207, 308, 362)
+E12-expired-new	diffpx 872	bbox (138, 209, 311, 365)
+E12-expired-start	diffpx 0	bbox None
+E13-no-phones-start	diffpx 0	bbox None
+E14-access-off-start	diffpx 0	bbox None
+E14-access-off-turned-on	diffpx 1177	bbox (138, 207, 465, 365)
+N01-visibility-ask-ask	diffpx 0	bbox None
+N01-visibility-ask-off	diffpx 0	bbox None
+N01-visibility-ask-on	diffpx 0	bbox None
+N01-visibility-ask-start	diffpx 0	bbox None
+N02-visibility-allowed-on	diffpx 0	bbox None
+N02-visibility-allowed-start	diffpx 0	bbox None
+N03-visibility-visible-start	diffpx 0	bbox None
+N04-allow-prompt-prompt	diffpx 0	bbox None
+N04-allow-prompt-sent	diffpx 0	bbox None
+N04-allow-prompt-start	diffpx 0	bbox None
+N05-found-office-start	diffpx 0	bbox None
+R01-lan-after	diffpx 1330	bbox (139, 319, 228, 456)
+R01-lan-start	diffpx 0	bbox None
+R02-tailscale-start	diffpx 0	bbox None
+R03-vpn-start	diffpx 0	bbox None
+R04-unreachable-start	diffpx 0	bbox None
+R05-nothing-start	diffpx 0	bbox None
+R06-wifi-refused-after	diffpx 1528	bbox (139, 319, 237, 468)
+R06-wifi-refused-lan	diffpx 0	bbox None
+R06-wifi-refused-start	diffpx 0	bbox None
+R07-wifi-refused-unconfirmed-after	diffpx 0	bbox None
+R07-wifi-refused-unconfirmed-lan	diffpx 0	bbox None
+R07-wifi-refused-unconfirmed-start	diffpx 0	bbox None
+Z01-wifi-refused-after	diffpx 18829	bbox (139, 296, 319, 476)
+Z01-wifi-refused-lan	diffpx 0	bbox None
+Z01-wifi-refused-start	diffpx 0	bbox None
+Z02-wifi-refused-unconfirmed-after	diffpx 0	bbox None
+Z02-wifi-refused-unconfirmed-lan	diffpx 0	bbox None
+Z02-wifi-refused-unconfirmed-start	diffpx 0	bbox None
+Z03-serve-unreadable-advanced	diffpx 0	bbox None
+Z03-serve-unreadable-start	diffpx 0	bbox None

@@ -1,0 +1,21 @@
+# Files of the scope compared with origin/personal@631ac539d6 (git show | cmp)
+identical  components/settings/phone/PhoneWayTab.vue
+identical  components/settings/phone/PhonesPanel.vue
+identical  components/settings/phone/PhoneCodeBlock.vue
+identical  components/settings/phone/ConnectedPhones.vue
+identical  stores/phoneAccessStore.ts
+identical  utils/phoneAccess/phoneConnectionWays.ts
+identical  utils/phoneAccess/tailscaleServeCommand.ts
+identical  utils/phoneAccess/phoneNodeName.ts
+identical  utils/phoneAccess/phoneSetupTextKey.ts
+identical  utils/phoneAccessRemoteNode.ts
+identical  utils/nodeIdentityProbe.ts
+identical  stores/privateNetworkNodesStore.ts
+identical  types/remoteAccess.ts
+identical  components/settings/nodes/LocalNetworkVisibility.vue
+identical  components/settings/nodes/LocalAllowPrompt.vue
+identical  components/settings/nodes/LocalNetworkFoundCard.vue
+identical  localization/messages/en/phoneSetupRemoteNode.ts
+identical  localization/messages/zh-CN/phoneSetupRemoteNode.ts
+identical  localization/messages/en/settings.ts: every settings.components.settings.phone.* line (other keys keep their pins)
+identical  localization/messages/zh-CN/settings.ts: every settings.components.settings.phone.* line (other keys keep their pins)

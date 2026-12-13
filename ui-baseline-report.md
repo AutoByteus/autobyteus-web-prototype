@@ -1,6 +1,84 @@
 # UI Baseline Report
 
-## Scoped refresh `run-settings-baseline-refresh-820` (read this first)
+## Scoped refresh `phone-setup-baseline-refresh-792` (read this first)
+
+**Phone Setup (the Nodes page's Phone Setup tab, the Phones panel, in every state, for the desktop's own node, a Docker node on this computer and a node on another computer) and the Nodes page's local-network visibility and Allow prompt now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `windows-sr014-792` (package `autobyteus-792-windows-computer-engine`, autobyteus-792). Ticket: `tickets/in-progress/phone-setup-baseline-refresh-792/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/windows-sr014-792`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/phone-setup-baseline-refresh-792` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-setup-baseline-refresh-792`, dedicated to this ticket.
+- Accepted design base: `0af209a2` (worktree `HEAD`).
+- Source: `autobyteus-web` at `origin/personal@631ac539d6`. Previous pin of Phone Setup: `b768c50` (refresh 516); of the local-network visibility and Allow prompt: `032c69e8e1` (refresh 736).
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile` (for this check the worktree's `node_modules` is a symlink to `../windows-sr014-792/node_modules`, untracked; replace it with an install if that worktree goes), then `corepack pnpm dev --port 4792`, then open `http://127.0.0.1:4792/nodes` (1440×900) and the **Phone Setup** tab.
+  - Starting state (localStorage, then reload): `autobyteus.prototype.scenario = nodes_user`; `autobyteus.prototype.context = electron_internal` (the desktop's own node, "Home Mac") or `electron_external` (a window on Docker 8001 on this computer; with a `remote_*` phone state, a window on "Office Mac" on another computer); `autobyteus.prototype.phonePairing` = one of the phone states below.
+  - Phone states: `tailscale` (served), `tailscale_no_https` (not served), `tailscale_serve_unreadable` (new: Serve cannot be read → the Advanced port caution), `wifi_ask`, `wifi_allowed`, `wifi_new_network`, `wifi_refused` (new: the node refuses this Wi-Fi/LAN until allowed → "Allow and show QR code" before the way is ready; the allow makes the code), `wifi_refused_unconfirmed` (new: it keeps refusing after the allow → "notConfirmed", the allow taken back), `vpn`, `company_address`, `nothing`, `expired`, `no_phones`, `access_off`, `docker_unpublished`; remote: `remote_lan`, `remote_tailscale`, `remote_vpn`, `remote_unreachable`, `remote_nothing`, `remote_wifi_refused`, `remote_wifi_refused_unconfirmed` (new, both).
+  - Nodes page: **Manage Nodes** → This node → **Visible on my local network** (seed `autobyteus.prototype.localDiscovery` = `''` asks first, `allowed`, `allowed,visible`); **Pair with someone else's node** with a LAN address such as `192.168.5.40:29695` shows the Allow prompt.
+- Reset: reload (state is in memory); remove the localStorage keys above.
+
+### What the source changed and what was done
+
+The source has the phone-setup follow-ups (`e869d08331`, autobyteus-792 D-3…D-6, REQ-011). Copied unchanged from `631ac539d6` (audit `evidence/phone-setup-baseline-refresh-792/copied-files-audit.txt`):
+- `components/settings/phone/PhoneWayTab.vue`: the D-6 offer (a Same Wi-Fi/LAN tab whose node refused this network shows the Wi-Fi question and "Allow and show QR code" before the way is ready, with the status line `status.local_network.notAllowedYet`) and the Advanced port caution (`advanced.checkPortFree`).
+- `stores/phoneAccessStore.ts`: address checks through the node-identity probe (a "network refused" answer recorded), allow-then-confirm (three re-checks one second apart, then the code, or the allow taken back with `wifi.notConfirmed`), the Tailscale Serve read and port choice, the phone-facing node name.
+- `utils/phoneAccess/{phoneConnectionWays, tailscaleServeCommand}.ts`, new `utils/phoneAccess/phoneNodeName.ts`.
+- `stores/privateNetworkNodesStore.ts`: a found node's `provider` field, and private-network found nodes without a machine left out (autobyteus-736). Neither shows on these surfaces: the design's `GetFoundNodes` query document (`graphql/queries/privateNetworkNodesQueries.ts`, shared with the Manage Nodes surfaces outside this scope) keeps its pin without `provider`, and the simulated network never reports a found node without a machine.
+- `localization/messages/{en,zh-CN}/settings.ts`: the three new phone strings, at the source's positions; every `settings.components.settings.phone.*` line now equals the source's. Other keys keep their pins.
+- Already equal, unchanged: `PhonesPanel.vue`, `PhoneCodeBlock.vue`, `ConnectedPhones.vue`, `types/remoteAccess.ts`, `utils/nodeIdentityProbe.ts`, `LocalNetworkVisibility.vue`, `LocalAllowPrompt.vue`, `LocalNetworkFoundCard.vue`.
+
+### Reconciliation with accepted design changes
+
+- No accepted design change covers these files; nothing was preserved or replaced. `components/settings/NodeManager.vue` differs from the source only in a comment and stays.
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/nodes/network-world.mjs` (the existing phone world, extended): five new phone states (above). In the refusal states a node answers requests that reach it at its Wi-Fi/LAN address with 403 `NODE_NETWORK_REFUSED` while that network is not allowed (the keeper: Office Mac for itself, the desktop's own node for this computer's nodes); `*_unconfirmed` keeps refusing after the allow. Office Mac's refusal states: reached at its Tailscale address `100.88.20.20`, LAN `192.168.7.20` (`net-office-lan`). New `tailscaleServeOf`: this computer's Serve configuration (`{ status: 'read', servedPorts: [{ port: 443, localPort: 29695 }] }` once served, nothing served otherwise, `unreadable` in `tailscale_serve_unreadable`), answered at `GET /rest/remote-access/network/tailscale-serve` of the desktop's own node, both from its own window (`prototype/source-observation/rest-fixtures.mjs`) and from another node's window (the world's window request).
+- `prototype/shared/install-host-scenario.js`: the two new remote states open on Office Mac at `http://100.88.20.20:29695`.
+- Ports are the source's own choice on these facts: 443 for the desktop's own node, 8443 for Docker 8001, 443 for a remote node (which never shows the caution, by the source's rule).
+
+### Mock data origin
+
+Every name, address and network ID is the existing invented phone world (RFC 1918 / CGNAT ranges, `.example` and `.ts.net` names: Home Mac, Docker 8001, Office Mac, `net-home-5g`, `net-office-lan`, `192.168.7.20`, `100.88.20.20`); nothing was copied from the source's content or any real response. The refusal message text is invented and never shown (the UI shows its own copy). Values are illustrative: node and computer names, addresses, phones, the pairing code and QR content.
+
+### Inventory and results
+
+Conditions: Chrome (headless) driven by a disposable Playwright script kept outside the repository (`~/.cache/ui-baseline/phone-setup-792/tools`), a fresh browser context per side and case, the same scenario, window and phone state on both sides, timezone UTC, reduced motion, 1440×1400 (desktop). The pinned source is an exact `git archive` export of `631ac539d6` (`autobyteus-web` and its five contract packages; the export of refresh 820, same pin, re-verified file by file for the scope), served by `nuxt dev --port 4793` against the observation node (`prototype/source-observation/mock-node.mjs`, port 4391) with a disposable harness plugin in the export only: the same simulated desktop shell, a fetch that sends other addresses to the observation node's simulated network (`/__network/request`), and an axios adapter over that fetch. Each case opens `/nodes`, then the Phone Setup tab, as a user does. Per captured step, the Phones panel (or the Nodes page region) is compared as UI text with digits masked, the element signature (tag, classes, size, disabled / checked / selected of every visible element) and pixels. Evidence: `evidence/phone-setup-baseline-refresh-792/` (each image: baseline left, source right; `comparison-results.txt`, `pixel-differences.txt`, `copied-files-audit.txt`).
+
+Result: 88 captured steps in 36 cases; text and element signature identical in all; pixels identical except inside the QR (the code carries its own expiry time) and the Valid-for timer second. One scripted step found nothing to press, on both sides alike (logged as STEP ERROR in `comparison-results.txt`): Office Mac's Tailscale tab has no Advanced fold.
+
+| ID | Surface / state | Evidence | Result |
+| --- | --- | --- | --- |
+| PS-01 | Own node, Tailscale served: Recommended, Advanced ("Ready"), Show QR code, the code, About this code, Close, History fold, Revoke all confirmation | `E01-*` | pass |
+| PS-02 | Own node, not served: Advanced with the command (443), Copy → Copied, no caution | `E02-*` | pass |
+| PS-03 | Own node, Serve unreadable: Advanced with the command and the port caution | `E03-*` | pass |
+| PS-04 | Wi-Fi question (ready, not allowed), Allow and show QR code → code and the allowed switch, Close, switch off | `E04-*` | pass |
+| PS-05 | Wi-Fi allowed (switch on); a new network asks again | `E05-*`, `E06-*` | pass |
+| PS-06 | D-6 refusal offer: "This node doesn't accept devices on this Wi-Fi or LAN yet.", the question and "Allow and show QR code" before the way is ready; allow → the code with the allowed switch | `E07-*` | pass |
+| PS-07 | D-6 not confirmed: allow → "The node still didn't answer at its Wi-Fi or LAN address, so the network was not kept…", the offer stays; a second try gives the same | `E08-*` | pass |
+| PS-08 | VPN code; Company address tab; no network (blocked notice, Company address field, a typed address that does not reach the node) | `E09-*`–`E11-*` | pass |
+| PS-09 | Code expired → New code | `E12-*` | pass |
+| PS-10 | No phones (empty Connected phones); phone access off → Turn on and show QR code | `E13-*`, `E14-*` | pass |
+| PS-11 | Docker 8001 (local_container): Tailscale ready, Advanced command with 8443, no caution; Serve unreadable → caution | `D01-*`, `D02-*` | pass |
+| PS-12 | Docker 8001: Wi-Fi question and allow; D-6 refusal offer and allow → code; not confirmed; Wi-Fi allowed; port not published (blocked notice) | `D03-*`–`D07-*` | pass |
+| PS-13 | Office Mac (remote): LAN with its code; Tailscale (no Advanced, as the source: a remote node keeps 443 and offers no command); VPN; unreachable; nothing | `R01-*`–`R05-*` | pass |
+| PS-14 | Office Mac: D-6 refusal offer and allow → code; not confirmed | `R06-*`, `R07-*` | pass |
+| PS-15 | zh-CN: refusal offer, not confirmed, Docker's port caution | `Z01-*`–`Z03-*` | pass |
+| NL-01 | Nodes page, Visible on my local network: off → the Allow question → Allow and make visible → on with "Visible as" → off | `N01-*` | pass |
+| NL-02 | Visible on my local network with the network already allowed; already visible | `N02-*`, `N03-*` | pass |
+| NL-03 | Pair with someone else's node at a LAN address: the Allow prompt ("Accept connections from this network?", Allow and pair, Cancel) → Allow and pair → the address answer | `N04-*` | pass |
+| NL-04 | Manage Nodes with a node found on the local network (the found card, the store's changed found list) | `N05-*` | pass |
+
+### Known gaps
+
+- None in the scope. Not simulated: Tailscale, Serve, real network admission and real phone connections; these are scripted facts and answers. `typecheck`, `lint` and tests were not run (design work).
+
+## Scoped refresh `run-settings-baseline-refresh-820`
 
 **A run's Settings (the desktop's Agent Configuration panel and the phone's Settings screen, for a standalone agent, a root Team's member and a delegated copy, running and stopped), the failed-turn card with its Switch model form in every state, and the model menu and thinking control as these surfaces use them now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.**
 

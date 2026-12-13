@@ -230,12 +230,19 @@ const isHttpUrl = (value) => /^https?:\/\/[^\s/?#]+$/i.test(String(value).trim()
 // (RFC 1918 / CGNAT ranges, `.example` and `.ts.net` names). This computer is "Home Mac"; Docker 8001 runs on it; "Office Mac" is a
 // node on another computer.
 export const PHONE_STATES = ['tailscale', 'tailscale_no_https', 'company_address', 'vpn', 'wifi_ask', 'wifi_allowed', 'wifi_new_network', 'nothing',
-  'docker_unpublished', 'remote_unreachable', 'remote_lan', 'remote_tailscale', 'remote_vpn', 'remote_nothing', 'expired', 'no_phones', 'access_off']
+  'docker_unpublished', 'remote_unreachable', 'remote_lan', 'remote_tailscale', 'remote_vpn', 'remote_nothing', 'expired', 'no_phones', 'access_off',
+  // phone-setup-baseline-refresh-792 (the source's phone-setup follow-ups, autobyteus-792 D-6 / D-4): a node that refuses this Wi-Fi
+  // or LAN until it is allowed (`*_unconfirmed`: it keeps refusing after the allow), and a Tailscale Serve configuration that
+  // cannot be read (the Advanced port caution).
+  'wifi_refused', 'wifi_refused_unconfirmed', 'remote_wifi_refused', 'remote_wifi_refused_unconfirmed', 'tailscale_serve_unreadable']
+/** The phone states in which a node answers its Wi-Fi or LAN address with "network refused" (403 `NODE_NETWORK_REFUSED`). */
+const NETWORK_REFUSING_STATES = new Set(['wifi_refused', 'wifi_refused_unconfirmed', 'remote_wifi_refused', 'remote_wifi_refused_unconfirmed'])
 const HOME_TS = { address: '100.88.10.10', dnsName: 'home-mac.tail0c0ffee.ts.net' }
 /** The address the desktop uses for "Office Mac" in each remote state (an SSH tunnel on this computer where the node has no usable way). */
 export const OFFICE_ADDRESS = {
   remote_lan: 'http://192.168.2.60:29695', remote_tailscale: 'http://100.88.20.20:29695', remote_vpn: 'http://10.8.0.20:29695',
   remote_unreachable: 'http://localhost:29700', remote_nothing: 'http://localhost:29700',
+  remote_wifi_refused: 'http://100.88.20.20:29695', remote_wifi_refused_unconfirmed: 'http://100.88.20.20:29695',
 }
 export const phoneStateOf = (value) => (PHONE_STATES.includes(value) ? value : 'tailscale')
 const phoneFacts = (phone, nodeId) => {
@@ -247,6 +254,7 @@ const phoneFacts = (phone, nodeId) => {
     if (phone === 'remote_tailscale') { facts.tailscale = { address: '100.88.20.20', dnsName: null }; facts.localNetwork = lan('net-office-lan', '192.168.7.20') }
     if (phone === 'remote_vpn') facts.vpnAddresses = ['10.8.0.20']
     if (phone === 'remote_unreachable') { facts.tailscale = { address: '100.88.20.30', dnsName: null }; facts.localNetwork = lan('net-office-lan', '192.168.7.20') }
+    if (phone.startsWith('remote_wifi_refused')) { facts.tailscale = { address: '100.88.20.20', dnsName: null }; facts.localNetwork = lan('net-office-lan', '192.168.7.20') }
     return facts
   }
   if (nodes_in_container.has(nodeId)) return { ...facts, computerName: 'c0ntainer8001', runsInContainer: true }
@@ -255,7 +263,7 @@ const phoneFacts = (phone, nodeId) => {
   if (phone === 'nothing') return facts
   const home = phone === 'wifi_new_network' ? 'net-cafe-guest' : 'net-home-5g'
   facts.localNetwork = lan(home, '192.168.2.10', phone === 'wifi_allowed')
-  if (['tailscale', 'tailscale_no_https', 'expired', 'no_phones', 'access_off', 'docker_unpublished'].includes(phone) || phone.startsWith('remote_')) facts.tailscale = { ...HOME_TS }
+  if (['tailscale', 'tailscale_no_https', 'expired', 'no_phones', 'access_off', 'docker_unpublished', 'wifi_refused', 'wifi_refused_unconfirmed', 'tailscale_serve_unreadable'].includes(phone) || phone.startsWith('remote_')) facts.tailscale = { ...HOME_TS }
   if (phone === 'company_address') facts.configuredBaseUrl = 'https://autobyteus.example.com'
   if (phone === 'vpn') facts.vpnAddresses = ['10.8.0.6']
   return facts
@@ -268,7 +276,7 @@ const phoneListeners = (phone) => {
   if (facts.tailscale) {
     listeners['100.88.10.10:29695'] = N.E
     // the secure web address answers once `tailscale serve` was run on this computer
-    if (phone !== 'tailscale_no_https' && phone !== 'docker_unpublished') listeners['home-mac.tail0c0ffee.ts.net:443'] = N.E
+    if (!SERVE_NOT_RUN.has(phone)) listeners['home-mac.tail0c0ffee.ts.net:443'] = N.E
   }
   if (facts.configuredBaseUrl) listeners['autobyteus.example.com:443'] = N.E
   for (const address of facts.vpnAddresses) listeners[`${address}:29695`] = N.E
@@ -279,7 +287,21 @@ const phoneListeners = (phone) => {
   if (phone === 'remote_lan') listeners['192.168.2.60:29695'] = N.OFFICE
   if (phone === 'remote_tailscale') listeners['100.88.20.20:29695'] = N.OFFICE
   if (phone === 'remote_vpn') listeners['10.8.0.20:29695'] = N.OFFICE
+  if (phone.startsWith('remote_wifi_refused')) { listeners['100.88.20.20:29695'] = N.OFFICE; listeners['192.168.7.20:29695'] = N.OFFICE }
   return listeners
+}
+/** The phone states in which `tailscale serve` was not run on this computer (the secure web address does not answer). */
+const SERVE_NOT_RUN = new Set(['tailscale_no_https', 'docker_unpublished', 'tailscale_serve_unreadable'])
+/**
+ * This computer's Tailscale Serve configuration as the desktop's own node reads it (`GET /rest/remote-access/network/tailscale-serve`,
+ * autobyteus-792 D-3): `unreadable` in `tailscale_serve_unreadable`; otherwise the HTTPS port 443 served to the node's port 29695 once
+ * `tailscale serve` was run, or nothing served.
+ */
+export const tailscaleServeOf = (phone) => {
+  const state = phoneStateOf(phone)
+  if (state === 'tailscale_serve_unreadable') return { status: 'unreadable' }
+  const facts = phoneFacts(state, N.E)
+  return { status: 'read', servedPorts: facts.tailscale && !SERVE_NOT_RUN.has(state) ? [{ port: 443, localPort: 29695 }] : [] }
 }
 
 /**
@@ -555,6 +577,15 @@ export const createNetworkWorld = (scenario, options = {}) => {
       return { failure: r.cause, delayMs: r.delayMs }
     }
     const target = nodes[r.nodeId]
+    // phone-setup-baseline-refresh-792 (D-6): a node refuses requests that reach it over a Wi-Fi or LAN it does not accept (the
+    // node that keeps the answer: Office Mac for itself, the desktop's own node for this computer's nodes).
+    if (NETWORK_REFUSING_STATES.has(phone)) {
+      const keeper = networkOf(r.nodeId === N.OFFICE ? N.OFFICE : N.E)
+      if (keeper.localNetwork?.addresses.includes(parsed.hostname) && (phone.endsWith('_unconfirmed') || !keeper.localNetwork.allowed)) {
+        return { status: 403, json: { code: 'NODE_NETWORK_REFUSED', message: 'This node does not accept connections from this network.' }, delayMs: Math.min(r.delayMs, 300) }
+      }
+    }
+    if (parsed.pathname === '/rest/remote-access/network/tailscale-serve' && r.nodeId === N.E) return { status: 200, json: { tailscaleServe: tailscaleServeOf(phone) }, delayMs: Math.min(r.delayMs, 200) }
     if (parsed.pathname === '/rest/remote-access/status') {
       if (r.nodeId === N.SPARE_OTHER) return { status: 200, json: { phoneAccessEnabled: true, pairingAvailable: true, nodeId: N.SPARE_OTHER, serverName: 'spare' }, delayMs: r.delayMs }
       return { status: 200, json: { phoneAccessEnabled: true, pairingAvailable: true, nodeId: r.nodeId, serverName: target?.selfName ?? 'node' }, delayMs: r.delayMs }

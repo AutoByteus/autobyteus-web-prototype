@@ -37,6 +37,8 @@ export function installHostScenario(options = {}) {
   const officeAddress = {
     remote_lan: 'http://192.168.2.60:29695', remote_tailscale: 'http://100.88.20.20:29695', remote_vpn: 'http://10.8.0.20:29695',
     remote_unreachable: 'http://localhost:29700', remote_nothing: 'http://localhost:29700',
+    // phone-setup-baseline-refresh-792: Office Mac reached over Tailscale while its LAN refuses this network (D-6).
+    remote_wifi_refused: 'http://100.88.20.20:29695', remote_wifi_refused_unconfirmed: 'http://100.88.20.20:29695',
   }[phoneState] || null
   // autobyteus-356: "Update automatically" is a registry field of a remote entry (Docker 8001's is on in the automatic-update scenarios).
   const dockerAutoUpdate = ['nodes_auto_updated', 'nodes_auto_failed'].includes(scenario)
