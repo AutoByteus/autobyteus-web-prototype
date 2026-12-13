@@ -6,9 +6,15 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: **Awaiting review, round SR-008d + SR-008e + SR-008g** (autobyteus-816 design-spec `e927b8df8e`, `fb7e645661`,
-  `5838408340`; SR-008f's disabled buttons were superseded by SR-008g before they were shown). The card's grey styling is
-  unchanged and approved; this round adds the info icon and popover and changes which footers have a button.
+- Status: **Approved** (2026-12-13), round SR-008d + SR-008e + SR-008g + SR-008h (autobyteus-816 design-spec
+  `e927b8df8e`, `fb7e645661`, `5838408340`; SR-008f's disabled buttons were superseded by SR-008g before they were
+  shown). The card's grey styling is unchanged and approved; this round adds the info icon and popover and changes which
+  footers have a button.
+- Approval: the Solution Designer, 2026-12-13: the reference at `5ddcf8e4` passes the 11-rule consistency check
+  (autobyteus-816 `ui-consistency-checklist.md`, commit `8e7cf58ea7`), under the founder's standing word that a
+  consistent design is approved automatically. The empty footer on cards without a button is accepted. One string
+  changed before integration (SR-008h): the needs-minimum popover sentence is "Needs AutoByteus {minimum}+."
+  (需要 AutoByteus {minimum}+。), matching the button and the Available card.
 - Styling approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's
   request, 2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling".
 - Round SR-007e (autobyteus-816 design-spec Words table, commit `3c9ab83a39`, DEC-012): the founder found the logic
@@ -165,7 +171,7 @@ Rules:
 | (b) List app, made for older, nothing newer listed | — | Made for an older AutoByteus. / No new version yet. + message | — | VIS-004, VIS-023 |
 | (b′) the same, the list unreachable | — | … / Can't reach the app list. + message | — | (rule only) |
 | (c) Folder install, made for older | **Reinstall** | Made for an older AutoByteus. | folder reload → Reinstalling… | VIS-005, VIS-018 |
-| (d) Made for newer AutoByteus, or a refused built-in app | **Update AutoByteus 1.5.17+** (minimum listed), else **Update AutoByteus** | Needs AutoByteus 1.5.17 or newer. (else Made for a newer AutoByteus.) + message | Settings → Updates (a remote node's window: the Nodes page) | VIS-006, VIS-025, VIS-026 |
+| (d) Made for newer AutoByteus, or a refused built-in app | **Update AutoByteus 1.5.17+** (minimum listed), else **Update AutoByteus** | Needs AutoByteus 1.5.17+. (else Made for a newer AutoByteus.) + message | Settings → Updates (a remote node's window: the Nodes page) | VIS-006, VIS-025, VIS-026 |
 | (e1) List app, broken, same version listed | **Reinstall** | Its files are damaged. + message | listing reinstall | VIS-007, VIS-028 |
 | (e2) File install, broken or old | **Reinstall** | Its files are damaged. | Install-from-file dialog | VIS-008, VIS-019 |
 | (e3) Folder install, broken | **Reinstall** | Its files are damaged. | folder reload | VIS-009 |
@@ -181,12 +187,12 @@ The Available card keeps its needs-newer footer line (`text-sm text-slate-500` o
 AutoByteus 1.5.17+" (VIS-022).
 
 **Phone row (SR-008g):** the name (`text-slate-600`) and the info icon's sentence as the one line (`text-sm
-font-medium leading-5 text-amber-800`): "Made for an older AutoByteus." / "Needs AutoByteus {minimum} or newer." or
+font-medium leading-5 text-amber-800`): "Made for an older AutoByteus." / "Needs AutoByteus {minimum}+." or
 "Made for a newer AutoByteus." / "Its files are damaged." No "… on your computer". The phone reads no list, so the
 fixture's Pulse Board says "Made for a newer AutoByteus." (VIS-021). The amber stays: a phone row is not greyed, and
 the line is its only signal. The row does not open.
 
-zh-CN: 为何无法打开 / 为旧版 AutoByteus 制作。/ 为新版 AutoByteus 制作。/ 需要 AutoByteus {minimum} 或更高版本。/
+zh-CN: 为何无法打开 / 为旧版 AutoByteus 制作。/ 为新版 AutoByteus 制作。/ 需要 AutoByteus {minimum}+。/
 文件已损坏。/ 暂无新版本。/ 无法连接应用列表。/ 已不在列表中。/ 仅节点所有者可处理。/ 更新 + version / 重新安装 /
 更新 AutoByteus / 正在更新… / 正在重新安装…
 
@@ -240,7 +246,7 @@ and the phone list use no `dark:` classes. Nothing to check there.
 | VIS-023 | (b) popover on hover: reason, "No new version yet.", node message | 1440 wide |
 | VIS-024 | (e5) popover pinned by a click: "Its files are damaged." / "No longer listed." + message | 1440 wide |
 | VIS-025 | (d) Update AutoByteus opens Settings → Updates | 1440×900 |
-| VIS-026 | (d) popover: "Needs AutoByteus 1.5.17 or newer." + message | 1440 wide |
+| VIS-026 | (d) popover: "Needs AutoByteus 1.5.17+." + message | 1440 wide |
 | VIS-027 | (f) non-owner popover: reason + "Only the node's owner can fix it.", no message | 1440 wide |
 | VIS-028 | (e1) popover on a card that has a button: the reason only + message | 1440 wide |
 | VIS-029 | (a) info icon focused by keyboard (after the scripted failed update of VIS-017) | 1440 wide |
@@ -267,7 +273,5 @@ The working cards show initials here (fixture). In the product they show coloure
 
 - The ⋯ menu trigger's dots (slate-400) are 2.3–2.6:1 on both white and grey cards, below the 3:1 for graphics.
   This applies to every card on the page; raise it to slate-500 in a later page pass.
-- A card without a button keeps an empty footer under its divider (to line up with its row). If the founder finds it
-  empty-looking, the footer could be dropped on those cards; the grid rows would then stretch the card body instead.
 - On a grey card the ⋯ trigger's hover background (`hover:bg-slate-100`) equals the card, so its hover shows only as
   darker dots. That is acceptable for this ticket; the same later pass could use `hover:bg-slate-200` on refused cards.

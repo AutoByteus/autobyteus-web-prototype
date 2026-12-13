@@ -79,7 +79,7 @@ const applicationsPageMessages = {
   'applicationsPage.unavailable.why': 'Why it can\'t open',
   'applicationsPage.unavailable.reason.older': 'Made for an older AutoByteus.',
   'applicationsPage.unavailable.reason.newer': 'Made for a newer AutoByteus.',
-  'applicationsPage.unavailable.reason.newerMinimum': 'Needs AutoByteus {{minimum}} or newer.',
+  'applicationsPage.unavailable.reason.newerMinimum': 'Needs AutoByteus {{minimum}}+.',
   'applicationsPage.unavailable.reason.broken': 'Its files are damaged.',
   'applicationsPage.unavailable.reason.notOutYet': 'No new version yet.',
   'applicationsPage.unavailable.reason.cannotReachList': 'Can\'t reach the app list.',

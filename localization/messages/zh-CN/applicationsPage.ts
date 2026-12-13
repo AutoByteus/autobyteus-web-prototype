@@ -76,7 +76,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.unavailable.why': '为何无法打开',
   'applicationsPage.unavailable.reason.older': '为旧版 AutoByteus 制作。',
   'applicationsPage.unavailable.reason.newer': '为新版 AutoByteus 制作。',
-  'applicationsPage.unavailable.reason.newerMinimum': '需要 AutoByteus {{minimum}} 或更高版本。',
+  'applicationsPage.unavailable.reason.newerMinimum': '需要 AutoByteus {{minimum}}+。',
   'applicationsPage.unavailable.reason.broken': '文件已损坏。',
   'applicationsPage.unavailable.reason.notOutYet': '暂无新版本。',
   'applicationsPage.unavailable.reason.cannotReachList': '无法连接应用列表。',

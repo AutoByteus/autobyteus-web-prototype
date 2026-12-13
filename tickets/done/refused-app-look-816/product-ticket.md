@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `refused-app-look-816` (package autobyteus-816, "Visual State Of A Refused App", SR-005, DEC-008)
 - Title: The look of an installed app that needs an update (greyed card, bright Update), desktop card and phone row
-- Status: `Awaiting User Review`, round SR-008d + SR-008e + SR-008g (reopened 2026-12-13; styling approved earlier by the Solution Designer at the founder's request)
+- Status: `Done` (approved 2026-12-13, round SR-008d + SR-008e + SR-008g + SR-008h; styling approved earlier by the Solution Designer at the founder's request)
 - Requested by: Solution Designer run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`, on the founder's idea (2026-12-13)
 - Related: autobyteus-816 `design-spec.md` (Words table; Visual State Of A Refused App), `requirements-doc.md`
 - In scope: `ApplicationUnavailableCard.vue` states (a)–(h), `MobileUnavailableApplicationRow.vue`
@@ -19,14 +19,14 @@
 - Baseline: no refresh (user, 2026-12-13: another project is updating a baseline; this ticket changes only the UI).
   The two components were copied from the source branch unchanged except this spec's classes.
 - Runtime: dev server `127.0.0.1:3816` (this ticket's, detached), state `localStorage['autobyteus.prototype.refusedApps']`
-- Ticket folder: `tickets/in-progress/refused-app-look-816/` (reopened)
+- Ticket folder: `tickets/done/refused-app-look-816/`
 
 ## Delivery
 
-- `ui-ux-spec.md` (exact class changes, states, contrast check), `visual-references/VIS-001..019`, `evidence/` (interim look)
-- Checked in the browser: 1440×900, 1024 wide, 390×844; keyboard focus, hover and a click on Update; texts as the Words table at autobyteus-816 `d0c2d7e29b` (SR-007b)
+- `ui-ux-spec.md` (exact classes, states, popover, contrast check), `visual-references/VIS-001..029`, `evidence/` (interim look)
+- Checked in the browser: 1440×900, 1024 wide, 390×844; keyboard focus, hover and clicks on the buttons and the info icon; texts as the Words table at autobyteus-816 `5838408340` (SR-008g) plus SR-008h
 
-## Integration record
+## Integration record (first round, SR-007d)
 
 - 2026-12-13: `design/refused-app-look-816` fast-forwarded into `personal`: grey card `2c44969c` (pushed during review), then `d6c1f91d`, `05859a8a` and the approval record `19e0c6d3`. Remote `origin/personal` and the canonical checkout were both at `19e0c6d3` before this record.
 - Default entry point: `/applications` and `/mobile` → Applications, starting state `localStorage['autobyteus.prototype.refusedApps']='all'`, served from `19e0c6d3` (README entry added).
@@ -45,3 +45,12 @@
 - SR-008f (`f5596f9c7d`) was superseded by SR-008g (`5838408340`) before it was shown: a button only when its click
   acts now; no disabled buttons; non-owner has no button and no ⋯; the phone line is the info sentence.
 - References retaken: VIS-001…029. Spec: `ui-ux-spec.md`.
+- Approval (2026-12-13): the Solution Designer: the reference at `5ddcf8e4` passes the 11-rule consistency check
+  (autobyteus-816 `ui-consistency-checklist.md`, `8e7cf58ea7`), approved under the founder's standing word that a
+  consistent design is approved automatically. The empty footer on cards without a button is accepted.
+- SR-008h before integration: the needs-minimum popover sentence is "Needs AutoByteus {minimum}+." (需要 AutoByteus
+  {minimum}+。); VIS-026 retaken.
+
+## Integration record (final round)
+
+- (filled at integration)
