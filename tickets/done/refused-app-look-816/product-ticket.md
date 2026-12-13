@@ -28,4 +28,7 @@
 
 ## Integration record
 
-- (filled at integration)
+- 2026-12-13: `design/refused-app-look-816` fast-forwarded into `personal`: grey card `2c44969c` (pushed during review), then `d6c1f91d`, `05859a8a` and the approval record `19e0c6d3`. Remote `origin/personal` and the canonical checkout were both at `19e0c6d3` before this record.
+- Default entry point: `/applications` and `/mobile` → Applications, starting state `localStorage['autobyteus.prototype.refusedApps']='all'`, served from `19e0c6d3` (README entry added).
+- Cleanup: dev server on 3816 stopped, worktree removed, branch `design/refused-app-look-816` deleted (local; it was never pushed as a branch).
+- Integration result: Completed.
