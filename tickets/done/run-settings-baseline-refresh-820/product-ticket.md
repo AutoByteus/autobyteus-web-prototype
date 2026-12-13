@@ -37,3 +37,9 @@
   - **Data boundary:** the fixture changes (`fixtures.mjs`, `turnFailureFixture.ts`, `turnFailureSimulation.ts`, `delegatedCopyTasksFixture.ts`) add states only (running copies, saved runtime, refusal outcomes); every model, run and message is the design's invented world.
   - **Screens:** I opened the failed-turn card and its Switch model form (desktop 1440×900 and phone 412×915), a running Team copy's member Settings (subject header, "This agent | Team settings", "Team default", the lock line) and the phone Settings screen (Runtime, Model, Thinking, Reasoning Effort, Fast mode). They match the founder's screenshots of the product. My captures are added to the evidence as `tf02-…`, `tf07-…`, `rs09-…-designer-check-…`; they stand in for the TF images the Bootstrapper lost in the restart.
 - Recorded gaps, accepted (outside this design's scope): the source harness cannot open a running root Team (covered by identical code); the phone run list and run screen and the desktop left tree stay at their pins; the load-and-look of New chat's model menu, provider settings and app Configure is left to the Bootstrapper's addendum, if any.
+
+## Integration (2026-12-13)
+
+- Committed `5f97e816`; `personal` had advanced to `4c1c4174` (windows-first-run-792, refused-app-look-816), merged cleanly as `cfbfa948` (overlaps: `plugins/00.prototype-state.client.ts`, `prototype/source-observation/fixtures.mjs`, `utils/apolloClient.ts`, auto-merged). Rechecked after the merge: the switch form and a running Team copy member's Settings, unchanged.
+- Pushed to `origin/personal` as a fast-forward; the canonical checkout fast-forwarded. `personal` = `origin/personal` = `cfbfa948`, plus this record.
+- Integration: `Completed`. Cleanup: the worktree stays until the Bootstrapper's follow-ups end (its dev servers on 4820/4821 run from it); then remove worktree and branch.
