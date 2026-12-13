@@ -102,12 +102,14 @@ Unchanged:
 | (b) Needs an update, not out yet | grey card, amber reason, footer "A newer version is not out yet." | VIS-004 |
 | (c) File / folder install | footer "Install a newer version of its folder." (file: "… of its file.") | VIS-005 |
 | (d) Needs a newer AutoByteus | reason "Needs a newer AutoByteus.", footer "Update AutoByteus." | VIS-006 |
-| (e) Can't be opened | reason "Can't be opened.", Details open with the node's message in a white box, empty footer | VIS-007 |
+| (e) Its files have a problem (INVALID) | reason "Its files have a problem." (DEC-010; was "Can't be opened."), Details open with the node's message in a white box, empty footer | VIS-007 |
 | (f) Window without the owner's rights | footer "The node's owner can update it.", no ⋯, no button | VIS-008 |
 | (g) Updating… | footer spinner (slate-300 track, blue arc) + "Updating…" | VIS-009, VIS-013 |
 | (h) Update failed | red error box with the node's message above the footer, Update to {version} stays | VIS-010 |
 
 The fixture's names, versions and messages are illustrative. The failure message is the node's own text.
+
+Phone remedy for INVALID: "See why in AutoByteus on your computer." (DEC-010; zh-CN "请在电脑上的 AutoByteus 中查看原因。"). Desktop label zh-CN: "它的文件有问题。".
 
 ## Contrast Check (measured in the browser, rendered colours, WCAG 2.x)
 

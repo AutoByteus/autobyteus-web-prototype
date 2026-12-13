@@ -72,7 +72,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.unavailable.needsUpdate': '需要更新。',
   'applicationsPage.unavailable.madeForOlder': '此版本是为旧版 AutoByteus 制作的。',
   'applicationsPage.unavailable.needsNewer': '需要更新的 AutoByteus。',
-  'applicationsPage.unavailable.invalid': '无法打开。',
+  'applicationsPage.unavailable.invalid': '它的文件有问题。',
   'applicationsPage.unavailable.version': '版本 {{version}}',
   'applicationsPage.unavailable.notOutYet': '新版本尚未发布。',
   'applicationsPage.unavailable.cannotCheck': '暂时无法检查是否有新版本。',
@@ -83,7 +83,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.unavailable.details': '详细信息',
   'applicationsPage.unavailable.phone.updateOnComputer': '请在电脑上的 AutoByteus 中更新它。',
   'applicationsPage.unavailable.phone.updateAutoByteus': '请在电脑上更新 AutoByteus。',
-  'applicationsPage.unavailable.phone.check': '请在电脑上的 AutoByteus 中检查它。',
+  'applicationsPage.unavailable.phone.check': '请在电脑上的 AutoByteus 中查看原因。',
 } satisfies TranslationCatalog;
 
 export default zhCnApplicationsPageMessages;

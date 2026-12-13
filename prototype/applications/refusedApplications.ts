@@ -61,7 +61,7 @@ export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
   card(app('field-notes', 'Field Notes', '0.9.1', { sourceKind: 'LOCAL_PATH', listingId: null })),
   // (d) Needs a newer AutoByteus
   card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), { listingItem: listed('pulse-board', '2.1.0', false) }),
-  // (e) Can't be opened, with Details
+  // (e) Its files have a problem (INVALID), with Details
   card(app('inbox-sorter', 'Inbox Sorter', null, {
     refusal: 'INVALID', sourceKind: 'FILE', listingId: null, fileName: 'inbox-sorter.zip',
     detail: 'application.json: "entry" must name a file inside the package (got "../ui/index.html").',

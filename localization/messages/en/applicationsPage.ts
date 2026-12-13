@@ -75,7 +75,7 @@ const applicationsPageMessages = {
   'applicationsPage.unavailable.needsUpdate': 'Needs an update.',
   'applicationsPage.unavailable.madeForOlder': 'This version was made for an older AutoByteus.',
   'applicationsPage.unavailable.needsNewer': 'Needs a newer AutoByteus.',
-  'applicationsPage.unavailable.invalid': 'Can\'t be opened.',
+  'applicationsPage.unavailable.invalid': 'Its files have a problem.',
   'applicationsPage.unavailable.version': 'Version {{version}}',
   'applicationsPage.unavailable.notOutYet': 'A newer version is not out yet.',
   'applicationsPage.unavailable.cannotCheck': 'Can\'t check for a newer version right now.',
@@ -86,7 +86,7 @@ const applicationsPageMessages = {
   'applicationsPage.unavailable.details': 'Details',
   'applicationsPage.unavailable.phone.updateOnComputer': 'Update it in AutoByteus on your computer.',
   'applicationsPage.unavailable.phone.updateAutoByteus': 'Update AutoByteus on your computer.',
-  'applicationsPage.unavailable.phone.check': 'Check it in AutoByteus on your computer.',
+  'applicationsPage.unavailable.phone.check': 'See why in AutoByteus on your computer.',
 } satisfies TranslationCatalog;
 
 export default applicationsPageMessages;
