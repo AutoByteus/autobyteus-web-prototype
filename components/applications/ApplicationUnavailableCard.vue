@@ -17,8 +17,9 @@
 
         <div class="min-w-0 flex-1" :class="canRemove ? 'pr-7' : ''">
           <h3 class="max-w-full truncate text-lg font-semibold text-slate-600">{{ application.name }}</h3>
-          <p v-if="application.installedVersion" class="mt-0.5 truncate text-xs tabular-nums text-slate-600" data-testid="application-unavailable-version">
-            {{ application.installedVersion }}
+          <!-- SR-007f: the working card's subtitle rule (ApplicationCard.sourceLabel) -->
+          <p v-if="sourceLabel" class="mt-0.5 truncate text-xs tabular-nums text-slate-600" :title="application.sourceKind === 'FILE' ? application.fileName ?? '' : ''" data-testid="application-unavailable-version">
+            {{ sourceLabel }}
           </p>
           <p class="mt-2 flex items-start gap-1.5 text-sm leading-5 text-amber-800" data-testid="application-unavailable-reason">
             <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
@@ -137,6 +138,14 @@ defineEmits<{
 const { t: $t } = useLocalization()
 
 const canRemove = computed(() => props.owner && props.application.removable)
+/** SR-007f: as the working card: a folder or file install says where it came from, a listing app shows its version, a
+ *  window without the owner's rights shows nothing. */
+const sourceLabel = computed(() => {
+  if (!props.owner) return ''
+  if (props.application.sourceKind === 'LOCAL_PATH') return $t('applicationsPage.card.fromFolder')
+  if (props.application.sourceKind === 'FILE') return $t('applicationsPage.card.fromFile')
+  return props.application.installedVersion ?? ''
+})
 
 /**
  * The Words table's desktop remedy: 'update' is the button; any other value names its text. Null while AutoByteus's

@@ -6,7 +6,7 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: **Awaiting review, round SR-007e** (texts and the Details rule only; the styling is unchanged and approved).
+- Status: **Awaiting review, round SR-007e/f** (texts and the Details rule only; the styling is unchanged and approved).
 - Styling approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's
   request, 2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling".
 - Round SR-007e (autobyteus-816 design-spec Words table, commit `3c9ab83a39`, DEC-012): the founder found the logic
@@ -101,7 +101,10 @@ Rules (SR-007e):
 
 - The label (amber, semibold) says what is wrong. The footer says what to do: a button when AutoByteus can do it, else a
   short instruction or the plain fact. No end periods.
-- The installed version shows bare under the name ("0.2.2"), as on working cards.
+- **Subtitle under the name (SR-007f, `e06d29fdec`):** the working card's rule (`ApplicationCard.sourceLabel`). A listing
+  app shows its version bare ("0.2.2"). A folder install shows "From a folder" and a file install "From a file" (title:
+  the file name). A window without the owner's rights shows no subtitle. Class unchanged:
+  `mt-0.5 truncate text-xs tabular-nums text-slate-600`.
 - The update button reads "Update {version}": the working card's words (`card.update` + a `tabular-nums` version span,
   `aria-label` "Update to {version}"), in this card's blue primary style.
 - **Details only on Broken cards**, owner only, **closed by default**. Made for older / newer AutoByteus cards and
