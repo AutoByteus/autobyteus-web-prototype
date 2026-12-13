@@ -19,6 +19,7 @@
           :drive-locked="store.first.stage !== 'linux'"
           @choose-drive="store.chooseDrive"
           @check-space="store.checkSpace"
+          @choosing="(open) => (store.pickingDrive = open)"
         >
           <template #actions="{ step }">
             <div v-if="step.id === 'linux' && (store.first.linux === 'restart' || store.first.linux === 'restartLater')" class="mt-3 flex flex-wrap gap-2">

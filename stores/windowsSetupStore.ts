@@ -4,6 +4,7 @@
 // outcome is scripted on the simulated PC (prototype/windows-pc/windowsPcWorld.ts); nothing is downloaded or started.
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { defaultDrive, isWindowsAppFrame, pcBridge, readPcState, updatePcState, type PcState } from '~/prototype/windows-pc/windowsPcWorld'
 import { runSetup, type FirstStartState } from '~/prototype/windows-pc/firstStartSteps'
 
@@ -12,11 +13,14 @@ export type WindowsSetupPhase = 'off' | 'setup' | 'starting' | 'restarting' | 'u
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 export const useWindowsSetupStore = defineStore('windowsSetup', () => {
+  const router = useRouter()
   const phase = ref<WindowsSetupPhase>('off')
   const pc = ref<PcState | null>(null)
   const resumed = ref(false)
   const updatePercent = ref(0)
   const toast = ref<string | null>(null)
+  /** The drives are open (Change): step 2 waits until Done. */
+  const pickingDrive = ref(false)
   const first = reactive<FirstStartState>({ linux: 'permission', stage: 'linux', engineMb: 0, engineSettingUp: false, downloadedGb: 0, drive: null })
 
   const isWindowsApp = computed(() => phase.value !== 'off')
@@ -41,6 +45,8 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
       persist({ continueSetup: false, featureOn: true, restartPending: false })
       resumed.value = true
       first.linux = 'done'
+      // A moment to see the drive before step 2 starts (as when WSL is already on).
+      if (pc.value?.setup !== 'started') await wait(1500)
       return continueSetup()
     }
     if (pc.value.restartPending) { first.linux = 'restartLater'; return }
@@ -50,6 +56,8 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
       await wait(1500)
       return continueSetup()
     }
+    // Free space is checked before setup asks anything: with no drive that can take it, it waits (Check again).
+    if (!first.drive) return
     await wait(900)
     return askPermission()
   }
@@ -72,15 +80,21 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     pc.value = readPcState()
     if (!pc.value) return
     first.drive = defaultDrive(pc.value.drives)
-    if (first.drive && (first.linux === 'done' || first.linux === 'alreadyOn')) void continueSetup()
+    if (!first.drive) return
+    if (first.linux === 'done' || first.linux === 'alreadyOn') void continueSetup()
+    else if (first.linux === 'permission') void askPermission()
   }
 
   async function continueSetup() {
+    while (pickingDrive.value) await wait(200)
     if (!first.drive) return // waits for free space (the line under the steps says so)
     persist({ setup: 'started', drive: first.drive })
     await runSetup(first)
     persist({ setup: 'done', freshInstall: !pc.value?.dataKept })
     await wait(1300)
+    // As on /windows-first-start (shared-folders-808): the app opens at the Computer Engine, where Your AutoByteus and
+    // the (empty) Shared folders list are.
+    await router.replace('/settings?section=extensions&extension=computer-engine')
     phase.value = 'ready'
   }
 
@@ -96,7 +110,7 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
   /** Later openings: Windows starts Your AutoByteus again when the app opens (about 4 seconds on the founder's PC). */
   async function runStart(kind: 'starting' | 'restarting') {
     phase.value = kind
-    await wait(kind === 'starting' ? 2200 : 2600)
+    await wait(4000) // about 4 seconds on the founder's PC
     if (pc.value?.notAnswerOnce) {
       persist({ notAnswerOnce: false })
       await wait(1800)
@@ -127,7 +141,7 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
   }
 
   return {
-    phase, pc, resumed, updatePercent, toast, first, isWindowsApp, isReady,
+    phase, pc, resumed, updatePercent, toast, pickingDrive, first, isWindowsApp, isReady,
     init, askPermission, chooseDrive, checkSpace, restartNow, later, restartAutoByteus, copied,
   }
 })

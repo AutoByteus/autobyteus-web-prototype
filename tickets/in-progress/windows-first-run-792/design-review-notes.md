@@ -1,4 +1,4 @@
-# Design review notes: windows-first-run-792 (round 1 and round 2, 2026-12-12)
+# Design review notes: windows-first-run-792 (rounds 1 and 2, 2026-12-12; round 3, 2026-12-13)
 
 Try it: <http://127.0.0.1:3792/windows> on this Mac (a desktop browser; the PC is drawn at 1440×900 and scaled to fit).
 Screens of every state: `review-round-1/` (01–36).
@@ -161,3 +161,79 @@ The founder asked to see the three systems next to each other, "so I can see the
   Both are design proposals. Neither exists in the extension contract today.
 - F-3 (Linux): the drawn QEMU command and its size (`sudo apt install --no-install-recommends qemu-system-x86 qemu-utils`,
   about 19 MB) come from autobyteus-800's proposed DEC-001. The apt output in the simulated terminal is invented.
+
+# Round 3 (2026-12-13): Windows on the shared-folders design
+
+The founder asked to update this ticket, not close it ("why there is something like this PC so strange to me"). The
+Solution Designer's two messages of 2026-12-13 set the scope. This round builds on the approved shared-folders-808
+design (on `personal`), so Windows follows the same model as the Mac.
+
+## What changed
+
+- **This PC is removed.** Settings has no This PC section on Windows.
+  - Folders are the **Shared folders** list in Settings → Extensions → Computer Engine, as on the Mac.
+  - AutoByteus itself is the **Your AutoByteus** row in the Computer Engine's Computers list (808 UIS-007, UXJ-009).
+    It keeps 808's row: Open, status, the menu with Edit folders, no Delete. The engine shows "Needed on Windows" with
+    no switch and no Remove.
+- **What This PC had that is useful moved into that row and its menu:**
+  - a second line on the row: "Version 1.6.0 · 6.4 GB on D:", with the drive it is set up on;
+  - a **Restart** item in its menu. It opens 808's restart dialog, then 808's reconnecting overlay (TR-011);
+  - the remove note at the bottom of the menu: "To remove AutoByteus, uninstall it in Windows Settings → Apps. You
+    choose there whether your data is kept."
+- **One first-start design.** The simulated PC's app now shows 808's first-start screen. It is the same component as
+  `/windows-first-start`: four steps, with step 1 as in the DEC-006 correction. Round 1's own setup screen is gone.
+  After setup, the app opens at Settings → Extensions → Computer Engine, as on `/windows-first-start`.
+- **No "A" badge.** The founder: "it shows A, and afterwards some texts, i think just remove the A words". The badge is
+  removed from the first start, and no logo is shown on the later-opening screens (starting, updating, not responding).
+  The title-bar icon of the standalone window is the AutoByteus icon, as in the Windows app's own title bar.
+- **The space line names the drive.**
+  - It reads "Needs about 8 GB of free space on D:." with **Change**. Change lists the drives with their free space.
+  - The drive offered first is a drive other than C: with room: the one with the most free space ("use Drive:D as much
+    as possible").
+  - C: is offered only when at least 10 GB stays free on it for Windows. Otherwise its row is disabled with the
+    reason "Would leave too little space for Windows". A drive with less than 8 GB free reads "Too little free space".
+  - The drive can change until step 2 starts. Setup waits while the drives are open. After that the line reads
+    "Setting up on D: (about 8 GB)." with no Change, and step 2 ends "Done · on D:".
+  - A PC with only C: shows the line without Change.
+- **Free space is checked before setup asks anything.** With no drive that can take it, the screen says "Not enough
+  free space", lists the drives, and offers **Check again**. Step 1 waits, and Windows' permission prompt does not
+  appear. In the simulation, Windows Settings → System → Storage → "Clean up temporary files" frees space on C:. Check
+  again then finds the room and asks for permission. This is a minimal case; the fuller failure screens come with your
+  later brief.
+- **Facts from the founder's PC are used:**
+  - step 2 downloads about 420 MB ("Downloading · 140 of 420 MB"), then "Setting up · about 10 seconds";
+  - a later opening shows "Starting AutoByteus…" for about 4 seconds;
+  - the Computer Engine's Windows page says that Windows starts it when the app opens and stops it when nothing uses it.
+- The restart dialog's Windows line no longer says "(about a minute)". It also said "It takes about 20 seconds", so the
+  two times disagreed.
+- **The comparison page** (`/computers`) is updated: the Windows column, and the rows for folders, disk, opening again
+  and closing the window.
+- Round 1's PCs that only showed failures (work PC with IT, weak internet, virtualization off, old Windows) are removed
+  until the failure-screens brief. The simulated PCs are now:
+  - **first time:** C: and D:, WSL already on, small C:, only C:, no space;
+  - **later openings:** set up, not responding, updated.
+
+## How to review it
+
+- `http://127.0.0.1:3792/windows-first-start` (the shared-folders reference page).
+- `http://127.0.0.1:3792/windows`: pick a PC. The first card is the main journey: double-click AutoByteus Setup, Yes,
+  Restart now. Setup continues on D:, then the app opens at the Computer Engine. Then try the Your AutoByteus row's ⋯
+  menu, Restart.
+- `http://127.0.0.1:3792/computers`: the three systems side by side.
+
+## Decisions for you (round 3)
+
+- **D-8. The drive rule:** another drive first; C: only with 10 GB left for Windows; changeable until step 2. The 10 GB
+  reserve and the "about 8 GB" need are design values to confirm with the real setup's size.
+- **D-9. Restart lives in the Your AutoByteus menu** and restarts the Computer Engine with it, using 808's dialog. On
+  Windows the two cannot restart separately. The alternative, a Restart button on the row, would add a third button
+  next to Open; it is not drawn.
+- **D-10. The remove note is a footnote in the Your AutoByteus menu.** That is where someone looking for Delete looks.
+
+## Findings for the Solution Designer (round 3)
+
+- F-2 is reduced: `builtIn` is no longer needed. 808's "Needed on Windows" (required on win32) replaces it.
+  `hostCommand` (Linux) remains a proposal.
+- F-4: the real setup's disk need (drawn "about 8 GB") and the AutoByteus download (drawn "about 2.2 GB") are not
+  measured. The founder's test gives only the Linux part (about 420 MB, about 11 seconds).
+- F-5: Windows paths for Shared folders (808 draws Mac paths) remain for the later brief, as you said.

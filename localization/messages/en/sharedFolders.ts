@@ -132,8 +132,8 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.restartDialog.lost': 'Pages open in them and their logins are lost; the files in their workspaces stay.',
   'computers.restartDialog.kept': 'Computers you made stop and keep everything.',
   'computers.reconnecting.title': 'Your AutoByteus is restarting',
-  'computers.reconnecting.line': 'This window reconnects by itself (about a minute).',
-  'computers.restartDialog.own': 'Your AutoByteus restarts too; this window reconnects by itself (about a minute).',
+  'computers.reconnecting.line': 'This window reconnects by itself.',
+  'computers.restartDialog.own': 'Your AutoByteus restarts too; this window reconnects by itself.',
   'computers.restartDialog.time': 'It takes about 20 seconds.',
   'computers.restartDialog.confirm': 'Restart',
 

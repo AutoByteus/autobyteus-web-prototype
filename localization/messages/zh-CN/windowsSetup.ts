@@ -13,7 +13,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.showDetails': "显示详情",
   'windowsSetup.notAnswering.hideDetails': "隐藏详情",
   'windowsSetup.notAnswering.copyDetails': "复制详情",
-  'computers.ownDetail': "AutoByteus {{version}} · 在 {{drive}}: 盘占用 {{gb}} GB",
+  'computers.ownDetail': "版本 {{version}} · 在 {{drive}}: 盘占用 {{gb}} GB",
   'computers.ownRestart': "重启",
   'computers.ownRemoveNote': "要移除 AutoByteus，请在 Windows 设置 → 应用中卸载它。你可以在那里选择是否保留你的数据。",
 } satisfies TranslationCatalog;

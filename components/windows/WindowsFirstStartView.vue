@@ -104,9 +104,11 @@ const props = defineProps<{
   /** Step 2 has started: the drive can no longer change. */
   driveLocked: boolean
 }>()
-const emit = defineEmits<{ chooseDrive: [letter: string]; checkSpace: [] }>()
+const emit = defineEmits<{ chooseDrive: [letter: string]; checkSpace: []; choosing: [open: boolean] }>()
 const { t } = useLocalization()
 const choosing = ref(false)
 const driveName = (d: PcDrive) => `${d.label} (${d.letter}:)`
 watch(() => props.driveLocked, (locked) => { if (locked) choosing.value = false })
+// Setup waits before step 2 while the drives are open.
+watch(choosing, (open) => emit('choosing', open))
 </script>

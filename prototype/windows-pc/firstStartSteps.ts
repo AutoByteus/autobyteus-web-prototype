@@ -31,7 +31,12 @@ type T = (key: string, params?: Record<string, string | number>) => string
 
 export function buildFirstStartSteps(t: T, s: FirstStartState): FirstStartStep[] {
   const statusOf = (id: Stage): FirstStartStep['status'] => {
-    if (id === 'linux') return s.linux === 'done' || s.linux === 'alreadyOn' ? 'done' : s.linux === 'refused' ? 'problem' : 'active'
+    if (id === 'linux') {
+      if (s.linux === 'done' || s.linux === 'alreadyOn') return 'done'
+      if (s.linux === 'refused') return 'problem'
+      // No drive can take it yet: nothing is asked until there is space.
+      return s.linux === 'permission' && !s.drive ? 'waiting' : 'active'
+    }
     const at = ORDER.indexOf(s.stage)
     const mine = ORDER.indexOf(id)
     return at > mine ? 'done' : at === mine ? 'active' : 'waiting'

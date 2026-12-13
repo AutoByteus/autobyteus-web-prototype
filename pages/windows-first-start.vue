@@ -20,6 +20,7 @@
         :drive="state.drive"
         :drive-locked="state.stage !== 'linux'"
         @choose-drive="state.drive = $event"
+        @choosing="pickingDrive = $event"
       >
         <template #actions="{ step }">
           <div v-if="step.id === 'linux' && (state.linux === 'restart' || state.linux === 'restartLater')" class="mt-3 flex flex-wrap gap-2">
@@ -74,6 +75,7 @@ const state = reactive<FirstStartState>({
   drive: defaultDrive(STANDALONE_DRIVES),
 })
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const pickingDrive = ref(false)
 
 function askPermission() { state.linux = 'permission'; uacShown.value = false; setTimeout(() => { uacShown.value = true }, 900) }
 function permitted(yes: boolean) { uacShown.value = false; state.linux = yes ? 'restart' : 'refused' }
@@ -87,8 +89,9 @@ async function restartPc() {
 }
 
 async function continueSetup() {
-  // A PC where WSL is already on: a moment to see the drive before step 2 starts.
-  if (seed === 'linux_on') await wait(1500)
+  // A moment to see the drive before step 2 starts (after the restart, or when WSL is already on); it waits while the drives are open.
+  await wait(1500)
+  while (pickingDrive.value) await wait(200)
   await runSetup(state)
   await wait(1800)
   // The app connects to Your AutoByteus. Here the reference goes on to Settings → Extensions → Computer Engine, where it is listed.

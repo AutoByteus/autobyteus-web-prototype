@@ -14,7 +14,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.showDetails': "Show details",
   'windowsSetup.notAnswering.hideDetails': "Hide details",
   'windowsSetup.notAnswering.copyDetails': "Copy details",
-  'computers.ownDetail': "AutoByteus {{version}} · {{gb}} GB on {{drive}}:",
+  'computers.ownDetail': "Version {{version}} · {{gb}} GB on {{drive}}:",
   'computers.ownRestart': "Restart",
   'computers.ownRemoveNote': "To remove AutoByteus, uninstall it in Windows Settings → Apps. You choose there whether your data is kept.",
 } satisfies TranslationCatalog;

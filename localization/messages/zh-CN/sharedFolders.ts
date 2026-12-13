@@ -129,8 +129,8 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.restartDialog.lost': '其中打开的网页和登录会丢失；工作区中的文件会保留。',
   'computers.restartDialog.kept': '你创建的电脑会停止，其中的一切都会保留。',
   'computers.reconnecting.title': '你的 AutoByteus 正在重新启动',
-  'computers.reconnecting.line': '此窗口会自动重新连接（约一分钟）。',
-  'computers.restartDialog.own': '你的 AutoByteus 也会重新启动；此窗口会自动重新连接（约一分钟）。',
+  'computers.reconnecting.line': '此窗口会自动重新连接。',
+  'computers.restartDialog.own': '你的 AutoByteus 也会重新启动；此窗口会自动重新连接。',
   'computers.restartDialog.time': '大约需要 20 秒。',
   'computers.restartDialog.confirm': '重新启动',
 
