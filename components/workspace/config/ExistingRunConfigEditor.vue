@@ -58,6 +58,8 @@
 </template>
 
 <script setup lang="ts">
+import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
+import { withUsageLimitSwitches } from '~/prototype/turn-failure/usageLimitSwitch'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ExistingRunSettings from '~/components/run-settings/ExistingRunSettings.vue'
@@ -204,8 +206,15 @@ const runtimeChangePending = computed(() => {
     : Object.values(current.planner.scopesByAddress).some((scope) => runtimeChanged(scope.originalSelection, scope.draftSelection))
   return own || delegatedDraft.changes.some(({ key, selection }) => runtimeChanged(delegatedDraft.originals[key]! as any, selection as any))
 })
+const presentation = useRunSettingsPresentation()
+watch(() => draftStore.runChangedTo?.runtimeKind, (runtimeKind) => presentation.ensureCatalog(runtimeKind))
 const saveError = computed(() => (draftStore.feedback?.kind === 'error' ? draftStore.feedback.message
-  : delegatedDraft.feedback?.kind === 'error' ? delegatedDraft.feedback.message : null))
+  : delegatedDraft.feedback?.kind === 'error' ? delegatedDraft.feedback.message
+  // switch-model-settings-820 (REQ-003): the run was switched while edits were unsaved; the note names what it uses now.
+  : draftStore.reconciliationRequired && draftStore.runChangedTo ? t('runSettings.existing.switchedNote', {
+    model: presentation.modelLabel(draftStore.runChangedTo) || draftStore.runChangedTo.llmModelIdentifier,
+    runtime: presentation.runtimeLabel(draftStore.runChangedTo.runtimeKind) })
+  : null))
 
 const schemaFor = (runtimeKind: string, llmModelIdentifier: string) => catalogs.modelConfigSchemaByIdentifier(runtimeKind, llmModelIdentifier)
 
@@ -285,7 +294,8 @@ const delegatedControl = computed<DelegatedRowControl>(() => {
 const delegatedRows = computed<readonly RunMemberNode[]>(() => {
   const current = draft.value
   // delegated-runtime-model-routing (design-only): the router's decisions over the rows, and the rows of copies another node runs.
-  return withRoutingRows(current?.kind === 'agent' ? current.runId : null, delegatedRowsOfRun(), { schemaFor, sameWorkspace: sameRunWorkspaceChoice })
+  // switch-model-settings-820 (design-only): a copy the Model Router switched at a usage limit, as the node reports its row.
+  return withUsageLimitSwitches(withRoutingRows(current?.kind === 'agent' ? current.runId : null, delegatedRowsOfRun(), { schemaFor, sameWorkspace: sameRunWorkspaceChoice }))
 })
 const delegatedRowsOfRun = (): readonly RunMemberNode[] => {
   const current = draft.value

@@ -1,5 +1,19 @@
 # UI Reference Runbook
 
+## switch-model-settings-820 (autobyteus-820: the failed turn's Switch model form offers Settings' model rows; Settings follows a switch)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 3820
+```
+
+- **Desktop** <http://127.0.0.1:3820/workspace> (1440×900): `prototype-workspace` → `Research Assistant` → **Draft the changelog for 1.6** → **Switch model**: Model (GPT-5.6 Sol · Codex App Server, Suggested), Thinking, Fast mode; Cancel, Switch and continue. **Send the pilot invitation email (one time)**: a Claude suggestion. **Reconcile the invoice export**: no other model can run. After **Switch and continue**, the gear opens Settings with the new values, locked while the run runs.
+- **Settings open during a switch**: two tabs; Tab A opens the run's Settings (gear), Tab B switches the same run. No edits: Tab A changes in place. With an edit in Tab A: "This run now uses … (…)." with Refresh.
+- **Refusal**: `localStorage.setItem('autobyteus.design.turnFailure.next', 'switch_refused')`, then switch once.
+- **Model Router switch of a running Team copy member**: `localStorage.setItem('autobyteus.prototype.runningCopies','worker-team-review-001'); localStorage.setItem('autobyteus.design.usageLimitSoon','worker-team-review-researcher-001')`, reload, open **Compare current navigation states** → **product review team** → **researcher** → gear; about 20 s after the load the member switches to GPT-5.6 Sol with the router's reason and "Model Router · runtime switch".
+- **Phone** <http://127.0.0.1:3820/mobile> (412 px): **Draft the changelog for 1.6** → **Switch model** (Runtime, Model, Thinking, Reasoning Effort, Fast mode as rows with sheets); ⋮ → **Settings** after the switch. Two tabs give the amber note with Refresh.
+- Reset: `localStorage.clear()`, reload. Evidence: `tickets/done/switch-model-settings-820/visual-references/`.
+
 ## run-settings-baseline-refresh-820 (a run's Settings on the desktop and the phone, the failed-turn card and its Switch model form, the model menu and thinking control there; these reflect `origin/personal@631ac539d6`)
 
 ```bash

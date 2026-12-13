@@ -65,6 +65,8 @@ const state = reactive({
   reconciling: false,
   reconciliationRequired: false,
   feedback: null as { kind: 'success' | 'error'; message: string } | null,
+  /** switch-model-settings-820 (REQ-003): the run was switched while this screen had unsaved edits; what it uses now. */
+  runChangedTo: null as { runtimeKind: string; llmModelIdentifier: string } | null,
   /** A "not offered" refusal leaves the refused model's settings unavailable until another choice (as the source does). */
   modelBlocked: false,
 });
@@ -99,13 +101,25 @@ const update = (next: Selection): void => {
 
 const store = reactive({
   ...toRefsOf(state),
-  canSave: computed(() => Boolean(state.draft && state.scope && !state.draft.isActive && state.draft.editability.editable
+  canSave: computed(() => Boolean(state.draft && state.scope && !state.draft.isActive && state.draft.editability.editable && !state.reconciliationRequired
     && !state.modelBlocked && !same(state.scope.original, state.scope.draft))),
   loadAgentCanonical: (_runId: string) => load(),
   loadTeamCanonical: (_teamRunId: string) => load(),
   loadAgentOrgCanonical: (_orgRunId: string) => load(),
   reloadCanonical: async (): Promise<void> => { build(); },
-  clear: (): void => { state.draft = null; state.scope = null; state.feedback = null; state.modelBlocked = false; },
+  /** switch-model-settings-820: the open run was switched elsewhere. No unsaved edit: show its new launch; otherwise keep the edits and say so. */
+  followRunChange: (to: { runtimeKind: string; llmModelIdentifier: string }, continued = false): void => {
+    if (state.scope && !same(state.scope.original, state.scope.draft)) {
+      state.reconciliationRequired = true; state.runChangedTo = to;
+      // The run's status is live: a continued run is running again (its stop icon shows).
+      if (continued && state.draft) state.draft = { ...state.draft, isActive: true } as Draft;
+      return;
+    }
+    state.scope = null; build();
+  },
+  /** Refresh: the run's saved launch replaces the unsaved edits. */
+  retryCanonicalRefresh: async (): Promise<void> => { state.reconciliationRequired = false; state.runChangedTo = null; state.scope = null; build(); },
+  clear: (): void => { state.draft = null; state.scope = null; state.feedback = null; state.modelBlocked = false; state.reconciliationRequired = false; state.runChangedTo = null; },
   updateAgentModelConfig: (selection: { llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }, runtimeKind: string): void =>
     update({ runtimeKind, llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig ?? null }),
   updateTeamScopeModelConfig: (_address: string, selection: Selection): void => update(selection),

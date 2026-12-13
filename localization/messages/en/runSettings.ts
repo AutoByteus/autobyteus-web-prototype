@@ -55,6 +55,7 @@ const runSettingsMessages = {
   'runSettings.existing.refreshNote': 'Saved settings need a refresh before you can change them.',
   'runSettings.existing.runtimeChangeHint': 'An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message.',
   'runSettings.existing.savedRefreshFailed': 'Settings were saved, but could not be refreshed. Refresh before making more changes.',
+  'runSettings.existing.switchedNote': 'This run now uses {{model}} ({{runtime}}).',
   'runSettings.existing.refresh': 'Refresh',
   'runSettings.subject.thisAgent': 'This agent',
   'runSettings.subject.teamSettings': 'Team settings',

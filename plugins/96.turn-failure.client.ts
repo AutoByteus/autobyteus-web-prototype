@@ -1,5 +1,6 @@
 import { defineNuxtPlugin } from '#app'
 import { installTurnFailureSimulation } from '~/prototype/turn-failure/turnFailureSimulation'
+import { installUsageLimitSwitch } from '~/prototype/turn-failure/usageLimitSwitch'
 import { designOnlyLayersEnabled } from '~/prototype/shared/design-only-layers'
 
 /**
@@ -13,4 +14,6 @@ export default defineNuxtPlugin(() => {
   // Comparison runs against the pinned source turn the design-only data off (design-only-layers.ts).
   if (!designOnlyLayersEnabled()) return
   installTurnFailureSimulation()
+  // switch-model-settings-820: the Model Router's switch of a running copy at a usage limit (hidden seed; time triggers it).
+  installUsageLimitSwitch()
 })

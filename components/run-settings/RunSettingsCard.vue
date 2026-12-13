@@ -42,19 +42,29 @@
               <span class="truncate whitespace-nowrap text-gray-400">{{ presentation.runtimeLabel(values.runtimeKind) }}</span>
               <Icon icon="heroicons:lock-closed" class="h-3 w-3 flex-shrink-0 text-gray-300" aria-hidden="true" />
             </span>
-            <ChatModelMenu
-              v-else
-              :runtime-kind="values.runtimeKind"
-              :llm-model-identifier="values.llmModelIdentifier"
-              :model-label="modelText"
-              placement="auto"
-              :align="nested ? 'right' : 'left'"
-              :runtime-locked="runtimeLocked"
-              :locked-models="lockedModels"
-              :locked-models-state="lockedModelsState"
-              :drill-in="nested"
-              @select="emit('change', { field: 'model', choice: $event })"
-            />
+            <!-- switch-model-settings-820: the failed turn's Switch model form uses this same row, with the node's reading of
+                 what can run now (`catalog`) and its suggestion, which is listed first and marked "Suggested" while it is chosen. -->
+            <div v-else class="flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 [&>div>button]:max-w-full [&>div]:max-w-full">
+              <ChatModelMenu
+                :runtime-kind="values.runtimeKind"
+                :llm-model-identifier="values.llmModelIdentifier"
+                :model-label="modelText"
+                placement="auto"
+                :align="nested ? 'right' : 'left'"
+                :runtime-locked="runtimeLocked"
+                :locked-models="lockedModels"
+                :locked-models-state="lockedModelsState"
+                :drill-in="nested"
+                :catalog="catalog"
+                :suggested="suggested"
+                @select="emit('change', { field: 'model', choice: $event })"
+              />
+              <span
+                v-if="valuesAreSuggested"
+                class="flex-shrink-0 rounded-full bg-blue-50 px-1.5 py-px text-[0.6875rem] font-medium text-blue-700"
+                data-test="run-setting-suggested"
+              >{{ $t('turnFailure.picker.suggested') }}</span>
+            </div>
             <p v-if="modelUnavailable" class="px-2 pb-1 text-xs leading-5 text-amber-700" data-test="run-setting-model-unavailable">
               {{ $t('runSettings.model.unavailable', { runtime: presentation.runtimeLabel(values.runtimeKind) }) }}
             </p>
@@ -173,7 +183,7 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
 import ChatModelOptionControl from '~/components/chat/ChatModelOptionControl.vue'
 import { applyModelOption, type ModelOption } from '~/utils/runSettings/modelOptions'
-import type { ChatCatalogState, ChatModelOption } from '~/composables/chat/useChatModelCatalog'
+import type { ChatCatalogState, ChatModelCatalog, ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'
 import { isAutoApproveLockedForRuntime } from '~/utils/agentRunRuntimeDraftPolicy'
 import {
@@ -209,6 +219,10 @@ const props = withDefaults(defineProps<{
   testSuffix?: string
   /** applications-page-774: the Model menu's text when no single model is set (an app team's members differ). */
   emptyModelLabel?: string
+  /** switch-model-settings-820: the Switch model form's list (only models that can run now), in place of the runtime catalogs. */
+  catalog?: ChatModelCatalog | null
+  /** switch-model-settings-820: the form's suggestion, listed first in the menu and marked while it is the chosen model. */
+  suggested?: ChatModelOption | null
 }>(), {
   fields: () => ALL_RUN_SETTING_FIELDS,
   locked: () => ({}),
@@ -221,6 +235,8 @@ const props = withDefaults(defineProps<{
   nested: false,
   testSuffix: '',
   emptyModelLabel: '',
+  catalog: null,
+  suggested: null,
 })
 
 const emit = defineEmits<{
@@ -248,6 +264,8 @@ const thinkingHidden = computed(() => thinking.value.mode === 'hidden')
 const thinkingSummary = computed(() => (thinking.value.mode === 'hidden' ? '' : thinking.value.summary))
 const thinkingActive = computed(() => thinking.value.mode !== 'hidden' && thinking.value.active)
 const modelOptions = computed<ModelOption[]>(() => presentation.modelOptions(props.values))
+const valuesAreSuggested = computed(() => Boolean(props.suggested && props.suggested.runtimeKind === props.values.runtimeKind
+  && props.suggested.llmModelIdentifier === props.values.llmModelIdentifier))
 const approvalRuntimeLocked = computed(() => isAutoApproveLockedForRuntime(props.values.runtimeKind))
 
 const isCustomized = (field: RunSettingField) => Boolean(props.member?.customized[field])
