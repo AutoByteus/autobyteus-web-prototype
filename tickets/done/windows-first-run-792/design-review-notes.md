@@ -249,3 +249,14 @@ design (on `personal`), so Windows follows the same model as the Mac.
   it only with 20 GB free (10 GB stays for Windows). Your AutoByteus uses 9.2 GB. A later opening takes about 13
   seconds (Linux about 4 s, AutoByteus about 9 s).
 - The canonical description is `ui-ux-spec.md`; the round-3 notes above are history.
+
+## Correction windows-one-download-792 (2026-12-13)
+
+- DEC-014: AutoByteus and its own Linux are one 2.3 GB download, so step 2 is "Download your AutoByteus" and step 3
+  "Set up on {drive}:" ("About 30 seconds"). The 420 MB Linux step is gone. The drive locks when the download starts.
+- Your AutoByteus sees every folder in Shared folders, so its menu has no Edit folders; the note says so.
+- Wording kept: the SD wrote "Download AutoByteus" and "Start"; the screen keeps the existing "Download your
+  AutoByteus" and "Start your AutoByteus", which match the title "Setting up your AutoByteus…".
+- Open: the Computer Engine card on Windows still says it "Runs AutoByteus itself, your data and the computers … in
+  WSL", and "What it brought to this PC" lists Ubuntu for WSL. Left as is (B.12: every other screen stays); for the
+  Solution Designer to confirm under DEC-014.

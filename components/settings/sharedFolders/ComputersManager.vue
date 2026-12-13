@@ -48,7 +48,6 @@
             <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]">{{ kindLabel(computer.kind) }} · {{ computer.own ? t('computers.ownLine') : foldersLine(computer.folders) }}</p>
             <!-- windows-first-run-792 (design): what This PC showed, now on the row: version, disk used and the drive. -->
             <p v-if="computer.own" class="mt-0.5 text-xs text-slate-500 tabular-nums" :data-testid="`computer-own-detail-${computer.id}`">{{ t('computers.ownDetail', ownDetail) }}</p>
-            <p v-if="computer.own && computer.folders.length" class="mt-0.5 text-xs text-slate-500">{{ foldersLine(computer.folders) }}</p>
             <p v-if="missingOf(computer).length && computer.state === 'stopped'" class="mt-1 text-xs text-amber-800" :data-testid="`computer-missing-${computer.id}`">
               {{ t('computers.startsWithout', { names: missingOf(computer).join(', ') }) }}
             </p>
@@ -83,7 +82,7 @@
                 :footnote="computer.own ? t('computers.ownRemoveNote') : undefined"
                 :items="computer.own
                   ? [
-                    { id: 'edit', label: t('computers.editFolders'), run: () => (store.editFor = computer.id) },
+                    // windows-one-download-792 (DEC-014): Your AutoByteus sees the whole Shared folders list; no Edit folders.
                     { id: 'restart', label: t('computers.ownRestart'), run: () => (store.ownRestartAsk = true) },
                   ]
                   : [

@@ -71,7 +71,7 @@ const screen = ref<'app' | 'restarting'>('app')
 const uacShown = ref(false)
 const resumed = ref(false)
 const state = reactive<FirstStartState>({
-  linux: seed === 'linux_on' ? 'alreadyOn' : 'permission', stage: 'linux', engineMb: 0, engineSettingUp: false, downloadedGb: 0,
+  linux: seed === 'linux_on' ? 'alreadyOn' : 'permission', stage: 'linux', downloadedGb: 0,
   drive: defaultDrive(STANDALONE_DRIVES),
 })
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

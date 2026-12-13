@@ -21,7 +21,7 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
   const toast = ref<string | null>(null)
   /** The drives are open (Change): step 2 waits until Done. */
   const pickingDrive = ref(false)
-  const first = reactive<FirstStartState>({ linux: 'permission', stage: 'linux', engineMb: 0, engineSettingUp: false, downloadedGb: 0, drive: null })
+  const first = reactive<FirstStartState>({ linux: 'permission', stage: 'linux', downloadedGb: 0, drive: null })
 
   const isWindowsApp = computed(() => phase.value !== 'off')
   const isReady = computed(() => phase.value === 'ready')

@@ -34,9 +34,16 @@
               <svg viewBox="0 0 12 16" class="h-3.5 w-3" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 1v14M2.5 4.5 6 1l3.5 3.5M2.5 11.5 6 15l3.5-3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
               connects by itself
             </div>
+            <!-- windows-one-download-792 (DEC-014): on Windows, AutoByteus runs directly in its own Linux; the engine runs in it. -->
+            <div v-if="col.own" class="rounded-lg border border-blue-300 bg-white px-3 py-2">
+              <p class="text-sm font-semibold text-blue-900">Your AutoByteus <span class="block text-xs font-normal text-blue-900/70">{{ col.own.kind }}</span></p>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                <span v-for="thing in col.own.holds" :key="thing" class="rounded-md bg-blue-50 px-2 py-0.5 text-xs text-blue-900 ring-1 ring-blue-200">{{ thing }}</span>
+              </div>
+            </div>
             <div
               class="rounded-lg border px-3 py-2"
-              :class="col.id === 'windows' ? 'border-emerald-300 bg-emerald-50' : 'mt-2 border-dashed border-emerald-300 bg-emerald-50/50'"
+              :class="col.id === 'windows' ? 'mt-2 border-emerald-300 bg-emerald-50' : 'mt-2 border-dashed border-emerald-300 bg-emerald-50/50'"
             >
               <p class="flex items-start justify-between gap-2 text-sm font-semibold text-emerald-900">
                 <span>Computer Engine <span class="block text-xs font-normal text-emerald-900/70">{{ col.engineKind }}</span></span>
@@ -121,7 +128,7 @@ const columns = [
   {
     id: 'mac' as ColId, title: 'Mac', status: 'App released · Engine built, not released', statusClass: 'bg-blue-50 text-blue-700',
     computer: 'Your Mac (macOS)', diagramLabel: 'On a Mac, AutoByteus runs on macOS; the Computer Engine holds agents’ computers only.',
-    appHolds: ['window', 'AutoByteus itself', 'your data'],
+    appHolds: ['window', 'AutoByteus itself', 'your data'], own: null,
     engineKind: 'an extension, its own small Linux', engineTag: 'optional', engineHolds: ['agents’ computers'],
     summary: 'AutoByteus is a normal Mac app. Add the Computer Engine when you want agents to have computers.',
     picks: [hostPick('mac_new'), hostPick('mac_engine_on')],
@@ -129,17 +136,18 @@ const columns = [
   {
     id: 'linux' as ColId, title: 'Linux', status: 'App released · Engine proposed', statusClass: 'bg-amber-50 text-amber-800',
     computer: 'Your Linux PC (Ubuntu)', diagramLabel: 'On Linux, AutoByteus runs on Linux; the Computer Engine holds agents’ computers only and needs QEMU.',
-    appHolds: ['window', 'AutoByteus itself', 'your data'],
+    appHolds: ['window', 'AutoByteus itself', 'your data'], own: null,
     engineKind: 'an extension, its own small Linux on QEMU', engineTag: 'optional', engineHolds: ['agents’ computers'],
     summary: 'As on the Mac. The Computer Engine needs QEMU on the PC first: one terminal command, once.',
     picks: [hostPick('linux_no_qemu'), hostPick('linux_ready')],
   },
   {
     id: 'windows' as ColId, title: 'Windows', status: 'Being designed (this review)', statusClass: 'bg-violet-50 text-violet-700',
-    computer: 'Your Windows PC', diagramLabel: 'On Windows, the app is only the window; AutoByteus itself runs as Your AutoByteus in the Computer Engine, in WSL, next to agents’ computers.',
+    computer: 'Your Windows PC (Windows 11)', diagramLabel: 'On Windows, the app is only the window; AutoByteus runs directly in its own Linux in WSL, as Your AutoByteus, and its Computer Engine runs there too.',
     appHolds: ['window only'],
-    engineKind: 'its own Linux in WSL, on D: when possible', engineTag: 'needed', engineHolds: ['Your AutoByteus: AutoByteus itself and your data', 'agents’ computers'],
-    summary: 'The app is only the window. AutoByteus itself is Your AutoByteus, a row in the Computer Engine’s Computers list, so the engine is set up at the first opening.',
+    own: { kind: 'its own Linux in WSL, on D: when possible', holds: ['AutoByteus itself', 'your data'] },
+    engineKind: 'the Linux build, inside Your AutoByteus', engineTag: 'needed', engineHolds: ['agents’ computers'],
+    summary: 'The app is only the window. AutoByteus runs directly in its own Linux, shown as Your AutoByteus in the Computer Engine’s Computers list. It is downloaded and set up at the first opening.',
     picks: [
       { id: 'home_off', title: 'Home PC, drives C: and D: (first time)', detail: 'One permission and one restart; set up on D:', go: () => openPc('home_off') },
       { id: 'set_up', title: 'AutoByteus already set up', detail: 'A later opening (about 13 seconds)', go: () => openPc('set_up') },
@@ -155,13 +163,13 @@ const rows: Row[] = [
   {
     label: 'Where AutoByteus runs', differs: ['windows'],
     mac: { value: 'On macOS, directly.' }, linux: { value: 'On Linux, directly.' },
-    windows: { value: 'In the Computer Engine, as Your AutoByteus (its own Linux in WSL). The app is the window to it.' },
+    windows: { value: 'Directly in its own Linux in WSL, as Your AutoByteus. The app is the window to it.' },
   },
   {
-    label: 'The Computer Engine is for', differs: ['windows'],
+    label: 'The Computer Engine is for',
     mac: { value: 'Agents’ computers only. Without it AutoByteus works fully; agents have no computers.' },
     linux: { value: 'Agents’ computers only.' },
-    windows: { value: 'Your AutoByteus (AutoByteus itself and your data) and agents’ computers.' },
+    windows: { value: 'Agents’ computers, as on Linux; it runs inside Your AutoByteus’s Linux and is set up with it.' },
   },
   {
     label: 'How you get it', differs: ['linux', 'windows'],
@@ -173,7 +181,7 @@ const rows: Row[] = [
     label: 'Download',
     mac: { value: 'About 1 GB, then about 4 GB of disk.', note: 'its description' },
     linux: { value: 'About 0.9 GB, plus 19 MB for QEMU.', note: 'autobyteus-800' },
-    windows: { value: 'About 2.7 GB at the first opening: 0.42 GB of Linux (set up in about 11 seconds), then 2.3 GB of AutoByteus. About 10 GB of disk, on D: when possible.', note: 'founder’s PC' },
+    windows: { value: 'About 2.3 GB at the first opening: AutoByteus with its own Linux, one download, then set up in about 30 seconds. About 10 GB of disk, on D: when possible.', note: 'founder’s PC' },
   },
   {
     label: 'Password or permission', differs: ['linux', 'windows'],
@@ -190,7 +198,7 @@ const rows: Row[] = [
     label: 'Folders computers may see',
     mac: { value: 'AutoByteus-Shared and the folders you add under Shared folders (Settings → Extensions → Computer Engine).', note: 'shared-folders-808' },
     linux: { value: 'The same: AutoByteus-Shared and your Shared folders.', note: 'proposed' },
-    windows: { value: 'The same, and Your AutoByteus sees them too (its menu: Edit folders).' },
+    windows: { value: 'The same; Your AutoByteus sees every folder in Shared folders. A Windows folder shows its Windows path.' },
   },
   {
     label: 'Disk', differs: ['windows'],
