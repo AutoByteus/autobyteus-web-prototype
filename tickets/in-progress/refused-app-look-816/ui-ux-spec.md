@@ -6,20 +6,15 @@ what the interim list left on the screen.
 
 ## Status And User Confirmation
 
-- Status: **Approved**, final styling for autobyteus-816.
-- Approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's request,
-  2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling. I reviewed it at the founder's
-  request against the Words table, every state and the non-owner card".
+- Status: **Awaiting review, round SR-007e** (texts and the Details rule only; the styling is unchanged and approved).
+- Styling approval: the Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`), at the founder's
+  request, 2026-12-13: "your refused-app styling (05859a8a) is approved as the final styling".
+- Round SR-007e (autobyteus-816 design-spec Words table, commit `3c9ab83a39`, DEC-012): the founder found the logic
+  strange ("Update needed, but no update yet. What is that?"). Now the label says what is wrong, the footer says what to
+  do, and Details is shown only on Broken cards. The references below show SR-007e.
 - Direction: the founder, 2026-12-13 (DEC-008): "why not make the card like grey, but make the update version itself
-  light". In other words, grey the card so it reads as "cannot be opened now", and keep the Update button bright.
-- No behavior, data or layout structure change. The words are the autobyteus-816 Words table's.
-- **Texts after approval (SR-007d, recorded in autobyteus-816 design-spec.md; the references were not retaken, at the
-  Solution Designer's word):**
-  - the refused card's button reads **"Update {version}"** (the working card's wording), not "Update to {version}" as
-    the references show;
-  - the version shows bare ("0.2.2"), without "Version", as on the working card.
-
-  The styling of both is unchanged.
+  light".
+- No behavior, data or layout structure change beyond the Words table.
 
 ## Repository And Baseline Provenance
 
@@ -100,58 +95,67 @@ Unchanged:
 - remedy `text-slate-500`;
 - row background white (not tappable).
 
-## States (desktop; texts from the autobyteus-816 Words table, SR-007b; each sits in the same grid as working cards)
+## States (desktop; texts from the autobyteus-816 Words table, SR-007e; each sits in the same grid as working cards)
 
-The texts are the Solution Designer's final SR-007b words ("only keep necessary words", the founder, 2026-12-13): short
-phrases with no end periods. The reason ("made for an older AutoByteus") is the node's message under Details (owner).
-The earlier DEC-010 and DEC-011 texts are superseded.
+Rules (SR-007e):
 
-| State | Label (amber, semibold) | Footer (remedy) | VIS |
+- The label (amber, semibold) says what is wrong. The footer says what to do: a button when AutoByteus can do it, else a
+  short instruction or the plain fact. No end periods.
+- The installed version shows bare under the name ("0.2.2"), as on working cards.
+- The update button reads "Update {version}": the working card's words (`card.update` + a `tabular-nums` version span,
+  `aria-label` "Update to {version}"), in this card's blue primary style.
+- **Details only on Broken cards**, owner only, **closed by default**. Made for older / newer AutoByteus cards and
+  non-owner cards have none.
+
+| State | Label | Footer | VIS |
 | --- | --- | --- | --- |
-| (a) Update available | Update needed | blue button **Update to {version}** | VIS-003 |
-| (b) No newer version listed | Update needed | No update yet (listing unreachable: Can't check updates) | VIS-004 |
-| (c) Folder install (file: Install newer file) | Update needed | Update its folder | VIS-005 |
-| (d) Needs newer AutoByteus (own embedded node with an offered update) | Needs newer AutoByteus | Update AutoByteus to {available} (otherwise: Update AutoByteus) | VIS-006 |
-| (e1) Broken, listing app at the listed version | Broken | blue button **Reinstall** (a newer listed version: **Update to {version}**; otherwise Can't check updates / No longer listed) | VIS-007 |
+| (a) Update available | Made for older AutoByteus | blue button **Update {version}** | VIS-003 |
+| (b) No newer version listed | Made for older AutoByteus | No new version yet (listing unreachable: Can't check for new versions) | VIS-004 |
+| (c) Folder install (file: Install a newer file) | Made for older AutoByteus | Rebuild for this AutoByteus | VIS-005 |
+| (d) Needs newer AutoByteus (own embedded node with an offered update) | Made for newer AutoByteus | Update AutoByteus to {available} (otherwise: Update AutoByteus) | VIS-006 |
+| (e1) Broken, listing app at the listed version | Broken | blue button **Reinstall** (a newer listed version: **Update {version}**; otherwise Can't check for new versions / No longer listed) | VIS-007, VIS-019 (Details opened) |
 | (e2) Broken, file install | Broken | Reinstall its file | VIS-008 |
 | (e3) Broken, folder install | Broken | Fix its folder | VIS-009 |
 | (e4) Reinstalling… | Broken | spinner + Reinstalling… | VIS-010 |
-| (f) Window without the owner's rights | (same label) | Owner can fix this (no ⋯, no Details, no button) | VIS-011 |
-| (g) Updating… | Update needed | spinner + Updating… | VIS-012, VIS-016 |
-| (h) Update or reinstall failed | (same label) | red box with the node's message, then the button again | VIS-013 |
+| (f) Window without the owner's rights | (label as above) | Owner can fix this (no ⋯, no Details, no button) | VIS-011 |
+| (g) Updating… | Made for older AutoByteus | spinner + Updating… | VIS-012, VIS-016 |
+| (h) Update or reinstall failed | (label as above) | red box with the node's message, then the button again | VIS-013 |
 
-Details (owner): closed by default, and open for Broken. A built-in install shows "Update AutoByteus" and has no Remove.
+A built-in install shows "Update AutoByteus" and has no Remove.
 
 **Reinstall button:** exactly the Update button's classes:
 `inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors
 hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`.
 Its pending line is the same busy line as Updating… (`text-slate-600`, slate-300/blue-600 spinner).
 
-**Phone rows (two lines under the name):**
+**Phone rows (two lines under the name; the phone never claims an update unless it knows the version):**
 
 | Case | Line 1 (amber-800, medium) | Line 2 (slate-500) |
 | --- | --- | --- |
-| Update needed, version known | {version} available | Update on your computer |
-| Update needed, no known version | Update needed | Update on your computer |
-| Needs newer AutoByteus | Needs newer AutoByteus | Update on your computer |
-| Broken | Broken | Reinstall on your computer |
+| Made for older, version known | {version} available | Update on your computer |
+| Made for older, no known version | Made for older AutoByteus | Check on your computer |
+| Made for newer | Made for newer AutoByteus | Update AutoByteus on your computer |
+| Broken (listing same version, or file) | Broken | Reinstall on your computer |
+| Broken, newer version known | Broken | Update on your computer |
+| Broken (folder, or listing otherwise) | Broken | Check on your computer |
 | Built-in | (label) | Update AutoByteus on your computer |
 
-The fixture's names, versions and node messages are illustrative. zh-CN comes from the Words table. The reference
-shows English for the strings the table does not translate yet.
+zh-CN for every string is in the Words table. The reference carries all of them.
+
+The fixture's names, versions and node messages are illustrative.
 
 ## Contrast Check (measured in the browser, rendered colours, WCAG 2.x)
 
 | Text | Colours | Ratio |
 | --- | --- | --- |
-| Name (18 px semibold), version (12 px), Details, remedy, Updating… / Reinstalling… | slate-600 on slate-100 | 6.92 |
-| Label "Update needed" / "Needs newer AutoByteus" / "Broken" | amber-800 on slate-100 | 6.47 |
-| Update to {version}, Reinstall | white on blue-600 (hover blue-700: 6.70) | 5.17 |
+| Name (18 px semibold), bare version (12 px), Details, footer text, Updating… / Reinstalling… | slate-600 on slate-100 | 6.92 |
+| Label "Made for older AutoByteus" / "Made for newer AutoByteus" / "Broken" | amber-800 on slate-100 | 6.47 |
+| Update {version}, Reinstall | white on blue-600 (hover blue-700: 6.70) | 5.17 |
 | Node's message (Details) | slate-700 on white | 10.35 |
 | Error box | red-800 on red-50 | 7.60 |
 | Phone name | slate-600 on white | 7.58 |
 | Phone line 1 ("0.3.0 available", labels) | amber-800 on white | 7.09 |
-| Phone line 2 ("Update on your computer") | slate-500 on white | 4.76 |
+| Phone line 2 ("Update / Check / Reinstall on your computer") | slate-500 on white | 4.76 |
 
 For comparison, the interim slate-500 on slate-50 was 4.55, and slate-500 on the new slate-100 would be 4.34 (fails).
 That is why the text tones moved to slate-600.
@@ -179,6 +183,7 @@ and the phone list use no `dark:` classes (only a few chat renderers do). Nothin
 | VIS-016 | (a) right after clicking Update: Updating… | 1440 wide |
 | VIS-017 | Installed grid, two columns | 1024 wide |
 | VIS-018 | Phone: refused rows under the working rows | 390×844 |
+| VIS-019 | (e1) with Details opened | 1440 wide |
 
 The interim look, for comparison (older texts):
 

@@ -18,7 +18,7 @@
         <div class="min-w-0 flex-1" :class="canRemove ? 'pr-7' : ''">
           <h3 class="max-w-full truncate text-lg font-semibold text-slate-600">{{ application.name }}</h3>
           <p v-if="application.installedVersion" class="mt-0.5 truncate text-xs tabular-nums text-slate-600" data-testid="application-unavailable-version">
-            {{ $t('applicationsPage.unavailable.version', { version: application.installedVersion }) }}
+            {{ application.installedVersion }}
           </p>
           <p class="mt-2 flex items-start gap-1.5 text-sm leading-5 text-amber-800" data-testid="application-unavailable-reason">
             <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
@@ -56,7 +56,8 @@
       </div>
 
       <!-- The node's message, for the owner only (it may name this computer's folders) -->
-      <details v-if="owner && application.detail" class="mt-3 text-sm text-slate-600" :open="application.refusal === 'INVALID'" data-testid="application-unavailable-details">
+      <!-- SR-007e: Details only on a Broken card (owner), closed by default -->
+      <details v-if="owner && application.detail && application.refusal === 'INVALID'" class="mt-3 text-sm text-slate-600" data-testid="application-unavailable-details">
         <summary class="cursor-pointer select-none text-xs font-medium text-slate-600 hover:text-slate-900">{{ $t('applicationsPage.unavailable.details') }}</summary>
         <p lang="en" class="mt-1.5 whitespace-pre-wrap break-words rounded-md bg-white px-2.5 py-2 font-mono text-xs leading-5 text-slate-700" data-testid="application-unavailable-detail">{{ application.detail }}</p>
       </details>
@@ -71,10 +72,12 @@
         v-else-if="remedy === 'update'"
         type="button"
         data-testid="application-unavailable-update"
+        :aria-label="$t('applicationsPage.card.updateTitle', { version: listingItem?.version ?? '' })"
         class="inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
         @click="$emit('update', listingItem!.listingId)"
       >
-        {{ $t('applicationsPage.card.updateTitle', { version: listingItem?.version ?? '' }) }}
+        {{ $t('applicationsPage.card.update') }}
+        <span class="ml-1 tabular-nums">{{ listingItem?.version }}</span>
       </button>
       <!-- SR-007 (DEC-011): Reinstall for a broken listing app at the listed version, styled like Update -->
       <button

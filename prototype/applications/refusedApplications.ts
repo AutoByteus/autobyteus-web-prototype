@@ -46,8 +46,7 @@ export const refusedAppsSeeded = (): boolean => {
 
 const app = (id: string, name: string, version: string | null, extra: Partial<UnavailableApplication> = {}): UnavailableApplication => ({
   id, packageId: `pkg-${id}`, name, installedVersion: version, sourceKind: 'LISTING', removable: true,
-  listingId: `listing-${id}`, fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS',
-  detail: 'Made for an older AutoByteus (application contract 6; this AutoByteus runs contract 7).', availableVersion: null, ...extra,
+  listingId: `listing-${id}`, fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null, availableVersion: null, ...extra,
 })
 
 const card = (application: UnavailableApplication, extra: Partial<RefusedCardState> = {}): RefusedCardState => ({
@@ -58,14 +57,14 @@ const listed = (id: string, version: string | null, updateAvailable: boolean): R
 
 /** The desktop grid's refused cards, one per state. Sorted by name with the working cards. */
 export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
-  // (a) Update needed, with Update to {version}
+  // (a) Made for older AutoByteus, with Update {version}
   card(app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0' }), { listingItem: listed('proofline', '0.3.0', true) }),
-  // (b) Update needed, no update yet
+  // (b) Made for older AutoByteus, No new version yet
   card(app('draft-ledger', 'Draft Ledger', '1.4.0'), { listingItem: listed('draft-ledger', '1.4.0', false) }),
-  // (c) Installed from a folder
+  // (c) Installed from a folder: Rebuild for this AutoByteus
   card(app('field-notes', 'Field Notes', '0.9.1', { sourceKind: 'LOCAL_PATH', listingId: null })),
-  // (d) Needs newer AutoByteus, in the embedded node's own window: Update AutoByteus to {available}
-  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS', detail: 'Needs a newer AutoByteus (application contract 8; this AutoByteus runs contract 7).' }), {
+  // (d) Made for newer AutoByteus, in the embedded node's own window: Update AutoByteus to {available}
+  card(app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }), {
     listingItem: listed('pulse-board', '2.1.0', false), autobyteusVersions: { current: '1.4.2', available: '1.5.0' },
   }),
   // (e) Broken: a listing app at the listed version -> Reinstall; Details open
@@ -98,9 +97,10 @@ export const REFUSED_CARDS: readonly RefusedCardState[] = Object.freeze([
   }),
 ])
 
-/** The phone's refused rows: one per phone label and remedy line. */
+/** The phone's refused rows: one per phone line pair. */
 export const REFUSED_PHONE_APPS: readonly UnavailableApplication[] = Object.freeze([
+  app('draft-ledger', 'Draft Ledger', '1.4.0'),
+  app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }),
   app('proofline', 'Proofline', '0.2.2', { availableVersion: '0.3.0' }),
   app('pulse-board', 'Pulse Board', '2.1.0', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }),
-  app('inbox-sorter', 'Inbox Sorter', '1.2.0', { refusal: 'INVALID' }),
 ])

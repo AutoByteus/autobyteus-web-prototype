@@ -35,11 +35,12 @@ const reason = computed(() => {
   }
 });
 
-/** The Words table's phone remedy: the phone cannot read AutoByteus's list, so the computer decides the rest. */
+/** The Words table's phone line 2 (SR-007e): the phone never claims an update exists unless it knows the version. */
 const remedy = computed(() => {
   const application = props.application;
-  if (application.sourceKind === 'BUILT_IN') return t('applicationsPage.unavailable.phone.updateAutoByteus');
-  if (application.refusal === 'INVALID') return t('applicationsPage.unavailable.phone.check');
-  return t('applicationsPage.unavailable.phone.updateOnComputer');
+  if (application.sourceKind === 'BUILT_IN' || application.refusal === 'NEEDS_NEWER_AUTOBYTEUS') return t('applicationsPage.unavailable.phone.updateAutoByteus');
+  if (application.availableVersion) return t('applicationsPage.unavailable.phone.updateOnComputer');
+  if (application.refusal === 'INVALID' && application.sourceKind !== 'LOCAL_PATH') return t('applicationsPage.unavailable.phone.reinstall');
+  return t('applicationsPage.unavailable.phone.check');
 });
 </script>
