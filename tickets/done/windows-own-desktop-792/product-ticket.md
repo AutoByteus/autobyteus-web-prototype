@@ -84,5 +84,18 @@ Run on 127.0.0.1:3797 with no page errors:
 
 ## Outcome And Handoff
 
-- Integration: pending.
-- Cleanup: pending.
+- Integration into `personal`: Completed.
+  - Ticket commit `4fcdcb9f` was pushed as a fast-forward from base `7df845f8`.
+  - The canonical checkout was fast-forwarded to `4fcdcb9f`.
+- Check from the canonical checkout (127.0.0.1:3798), with no page errors:
+  - `home_on`;
+  - `set_up`: the tiles, Remove of Scans with the still-seen line, the restart dialog without a Your AutoByteus line;
+  - the folder picker refusal, then Reports added;
+  - sign-in through Open its screen to "Signed in";
+  - `update_fails` through Continue to the app.
+- This record follows as the next commit on `personal`.
+- Cleanup:
+  - dev servers 3797 and 3798 stopped;
+  - worktree removed and branch `design/windows-own-desktop-792` deleted;
+  - `/tmp/w792od` deleted after this record.
+- Design Completed; reported to the Solution Designer.
