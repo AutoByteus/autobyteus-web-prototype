@@ -41,6 +41,12 @@ export function useMobileRunOpening(_disclosure?: unknown) {
             : await runHistory.openTeamMemberRun(team.id, target.id, { selectionMode: 'mobile' }))
         : await runHistory.openRun(target.id, { selectionMode: 'mobile' })
       if (result.disposition !== 'committed') { opening.fail(key); return }
+      // run-settings-baseline-refresh-820: opening a Team (or its member) unfolds the Team, as the product's shared open
+      // does (setTeamExpanded), so the opened member's row reads "· in <Team>".
+      if (team) {
+        const teamRow = world.allRows.find((candidate) => candidate.node.id === team.id)
+        if (teamRow) world.open(teamRow.key)
+      }
       // The run's own answer: the rich run's conversation holds every message and segment type (invented).
       const conversation = conversationOf(target.id)
       const context = contexts.getRun(target.id)

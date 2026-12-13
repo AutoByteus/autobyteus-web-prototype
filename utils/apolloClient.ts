@@ -23,7 +23,7 @@ import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shar
 // beneath the source's memory search, index and Work Journal stores.
 import { isMemoryOperation, memoryOperation, withMemoryWorld } from '~/prototype/memory-search/memoryDesignFixture'
 import { agentIdOfSemanticWorkspace, isSemanticMemoryOperation, semanticFileText, semanticMemoryOperation, semanticSearch } from '~/prototype/memory-semantic/semanticMemoryFixture'
-import { seedDelegatedCopyTasks, withDelegatedCopyTasks } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
+import { seedDelegatedCopyTasks, withDelegatedCopyTasks, withRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { withModelRouting } from '~/prototype/model-routing/modelRoutingFixture'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
 import { demoFileText, demoModelNames, isIosDemo } from '~/prototype/ios-demo/iosDemo'
@@ -89,6 +89,7 @@ const fixtureState = (): Record<string, any> => {
     localFixtureState.taskContextFiles = {}
     localFixtureState.archivedAgentGroup = false
     localFixtureState.delegatedSelections = null
+    localFixtureState.delegatedRuntimeKinds = null
     localFixtureState.applicationsWorld = null
     localFixtureState.applicationsSettingsWorld = null
     localFixtureState.personAvatarUrl = null
@@ -154,6 +155,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const state = fixtureState()
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)
+  // run-settings-baseline-refresh-820: the hidden running-copies seed (localStorage `autobyteus.prototype.runningCopies`).
+  if (name === 'GetAgentRunCollaboration') data = withRunningCopies(data)
   // The simulated nodes answer after their own delay (prototype/nodes/network-world.mjs).
   if (state.lastDelayMs) await new Promise(done => setTimeout(done, state.lastDelayMs))
   // run-settings-ui-unification: a Team launched from New chat opens its own run, whichever Team it is.

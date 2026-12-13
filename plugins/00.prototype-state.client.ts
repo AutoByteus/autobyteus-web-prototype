@@ -37,7 +37,7 @@ import { liveStreamFrames } from '~/prototype/source-observation/live-streams.mj
 // remote-runs-in-tree (design-only): the live stream of a run that delegated copies to another node.
 import { demoFileText, demoFolderTree, demoImageFor, demoModelNames, demoReplyFrames, isDemoImage, isIosDemo, rememberDemoAttachment } from '~/prototype/ios-demo/iosDemo'
 import { PTM_HOST_RUN_ID, remoteInterruptReply, remoteSendReply, remoteStopFrames, remoteStreamIsLive, remoteSummaryFrames, remoteTimeline } from '~/prototype/remote-runs/remoteRunsFixture'
-import { collaborationView } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
+import { collaborationView, runningCopyIds, stopRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { designOnlyLayersEnabled } from '~/prototype/shared/design-only-layers'
 import { GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 import { isLaunchedOrgRunId } from '~/prototype/run-settings/launchedOrgFixture'
@@ -119,7 +119,7 @@ const localActions: Record<string, Set<string>> = {
   // run-settings-ui-unification (round 27): saved Org run settings load like Agent and Team ones.
   // WEB-BASELINE-REFRESH-010 (3126536): the Agent canonical read with its delegated copies, and the
   // reconciliation reads after a Save, run the same way.
-  existingRunConfig: new Set(['loadAgentCanonical', 'loadTeamCanonical', 'loadAgentOrgCanonical', 'refreshModelOptions', 'readAgentCanonical', 'reloadCanonical', 'retryCanonicalRefresh', 'reconcileAgentFailure', 'reconcileTeamFailure', 'reconcileAgentOrgFailure']),
+  existingRunConfig: new Set(['loadAgentCanonical', 'loadTeamCanonical', 'loadAgentOrgCanonical', 'refreshModelOptions', 'reloadModelOptions', 'readAgentCanonical', 'reloadCanonical', 'retryCanonicalRefresh', 'reconcileAgentFailure', 'reconcileTeamFailure', 'reconcileAgentOrgFailure']),
   // Reads the Org run's configuration through the local GraphQL fixtures (AgentOrgRunConfig).
   // run-settings-ui-unification (SR-003): Stop Agent Org runs the source's stop (local TerminateAgentOrgRun).
   agentOrgContexts: new Set(['readRunConfig', 'stopAndInspect']),
@@ -136,7 +136,7 @@ const localActions: Record<string, Set<string>> = {
   mediaLibrary: new Set(['setCategory', 'changePage']),
   // Synchronous catalog reads and local projection helpers used directly by
   // current source presentation (for example the media default-model card).
-  llmProviderConfig: new Set(['providerGroups', 'applyProviderSnapshotLocal', 'applyCredentialSetting', 'resetCatalogState']),
+  llmProviderConfig: new Set(['providerGroups', 'applyProviderSnapshotLocal', 'applyCredentialSetting', 'resetCatalogState', 'refreshCatalog', 'refreshModelList']),
   messagingSetupNavigationStore: new Set(['selectedStepForProvider', 'setSelectedStep', 'clearSelectedStep']),
   messagingProviderScopeStore: new Set(['applyManagedAccountHints', 'setSelectedProvider']),
   messagingVerificationStore: new Set(['resetVerificationChecks', 'setVerificationCheckStatusForProvider', 'setVerificationResultForProvider', 'clearVerificationResultForProvider', 'resetAllProviderVerificationStates']),
@@ -385,6 +385,18 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
       if (reference) store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: isIosDemo() ? demoModelNames(clone(reference.catalogByRuntimeKind[runtime])) : clone(reference.catalogByRuntimeKind[runtime]) } })
     }
     return store.catalogByRuntimeKind?.[runtime]
+  }
+  // run-settings-baseline-refresh-820: a picker's background re-read and "Refresh models" (the source's refreshCatalog /
+  // refreshModelList) re-read a loaded list: it shows "Refreshing models…" for a moment, then the same list (scripted).
+  if (store.$id === 'llmProviderConfig' && action === 'readRuntimeCatalog') {
+    const runtime = String(args[0] || 'autobyteus')
+    const current = store.catalogSnapshot(runtime)
+    if (!args[1] || current.state !== 'ready') return current
+    store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...current, refreshing: true, refreshError: null } } })
+    return new Promise(resolve => window.setTimeout(() => {
+      store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...store.catalogSnapshot(runtime), refreshing: false, refreshError: null } } })
+      resolve(store.catalogSnapshot(runtime))
+    }, 450))
   }
   if (store.$id === 'llmProviderConfig' && action === 'fetchProviderCredentialSettings') {
     if (!store.hasFetchedProviderCredentialSettings) {
@@ -761,6 +773,24 @@ export default defineNuxtPlugin({
           })
         })
       }
+      // run-settings-baseline-refresh-820: stopping a running copy (the hidden running-copies seed) ends its run, as the
+      // node does: its agents report offline, so Settings shows it Stopped and its model unlocks.
+      if (store.$id === 'delegatedLaunchDraft') {
+        store.$onAction(({ name, args, after }) => {
+          if (name !== 'stop') return
+          after((stopped) => {
+            const [root, reference] = args as [any, any]
+            if (!stopped || !root?.rootRunId) return
+            const context: any = pinia._s.get('agentRunCollaboration') ? (pinia._s.get('agentRunCollaboration') as any).contextFor(root.rootRunId) : null
+            const task = reference?.teamRunId ? context?.view?.execution_tree?.taskExecutions?.find((item: any) => item.teamRunId === reference.teamRunId) : null
+            const ids: string[] = reference?.agentRunId ? [reference.agentRunId] : [reference?.teamRunId, ...(task?.members ?? []).map((member: any) => member.agentRunId)].filter(Boolean)
+            if (!ids.some((id) => runningCopyIds().includes(id))) return
+            stopRunningCopies(ids)
+            // The copy reads Running until its run reports offline (a moment after the stop is accepted).
+            window.setTimeout(() => { for (const id of ids) { const agent = context?.getAgentContext?.(id); if (agent) agent.state.currentStatus = 'offline' } }, 400)
+          })
+        })
+      }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
           if (name === 'sendUserInputAndSubscribe') after(() => { liveRunSession = true })
@@ -837,6 +867,8 @@ export default defineNuxtPlugin({
             const captured = readyStoreState('llmProviderConfig', state => state.catalogByRuntimeKind?.[runtime]?.state === 'ready')
             if (store.catalogByRuntimeKind?.[runtime]?.state !== 'ready' && !captured) return originalAction.apply(store, args)
           }
+          // run-settings-baseline-refresh-820: that first read now goes through the source's readRuntimeCatalog.
+          if (store.$id === 'llmProviderConfig' && actionName === 'readRuntimeCatalog' && !args[1]) return originalAction.apply(store, args)
           // WEB-BASELINE-REFRESH-009: a replaced backend action answers after a short network-like delay
           // (longer than a rendering frame, as any node response is), so the source's busy state renders
           // first: "Reloading..." with a disabled Reload button, which moves focus as in the source.

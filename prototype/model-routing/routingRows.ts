@@ -21,15 +21,20 @@ const decisionByAgentRunId = (): Map<string, { delegation: RoutingDelegation; ch
   return map
 }
 
-const overlay = (node: RunMemberNode, decisions: ReturnType<typeof decisionByAgentRunId>): RunMemberNode => {
+/** Where a copy agent's decision is recorded (the source's locator: the delegating run, the copy and the agent). */
+const locatorOf = (hostRunId: string | null, copy: string, agent: string) => (hostRunId ? { runId: hostRunId, copy, agent } : null)
+const addressOf = (key: string): string => key.slice(0, key.indexOf('@'))
+
+const overlay = (node: RunMemberNode, decisions: ReturnType<typeof decisionByAgentRunId>, hostRunId: string | null, copyAddress: string | null = null): RunMemberNode => {
   const found = node.kind === 'agent' ? decisions.get(agentRunIdOf(node.key)) : undefined
-  const children = node.children.map((child) => overlay(child, decisions))
+  const copy = copyAddress ?? addressOf(node.key)
+  const children = node.children.map((child) => overlay(child, decisions, hostRunId, copy))
   if (!found) return children.some((child, index) => child !== node.children[index]) ? Object.freeze({ ...node, children: Object.freeze(children) }) : node
   const { delegation, choice } = found
   return Object.freeze({
     ...node,
     sourceKey: SOURCE_OF[choice.source],
-    ...(choice.source === 'router' ? { routing: { decisionId: null, taskKind: choice.kind, reason: choice.reason } } : {}),
+    ...(choice.source === 'router' ? { routing: { decision: locatorOf(hostRunId, copy, addressOf(node.key)), taskKind: choice.kind, reason: choice.reason } } : {}),
     children: Object.freeze(children),
   })
 }
@@ -47,11 +52,12 @@ const remoteRows = (hostRunId: string, template: RunMemberNode | undefined, deps
       const node = memberNode({
         key: `${delegation.targetAddress}/${choice.agent}@remote-${delegation.id}-${choice.agent}`, kind: 'agent', name: choice.agent.replace(/_/g, ' '),
         values, parentValues: values, fields: MEMBER_RUN_SETTING_FIELDS, locked: LOCKED,
-        launch: { badge: 'delegated_copy', sourceKey: SOURCE_OF[choice.source], notes: [] },
+        launch: { badge: 'delegated_run', sourceKey: SOURCE_OF[choice.source], notes: [] },
       }, deps)
       return Object.freeze({
         ...node, remoteNode: delegation.node!,
-        ...(choice.source === 'router' ? { routing: { decisionId: null, taskKind: choice.kind, reason: choice.reason } } : {}),
+        agentRunId: `remote-${delegation.id}-${choice.agent}`,
+        ...(choice.source === 'router' ? { routing: { decision: locatorOf(hostRunId, delegation.targetAddress, `${delegation.targetAddress}/${choice.agent}`), taskKind: choice.kind, reason: choice.reason } } : {}),
       }) as RunMemberNode
     })
     if (delegation.choices.length === 1) { rows.push(agentRows[0]); continue }
@@ -59,7 +65,7 @@ const remoteRows = (hostRunId: string, template: RunMemberNode | undefined, deps
     const team = memberNode({
       key: `${delegation.targetAddress}@remote-${delegation.id}`, kind: 'team', name: delegation.targetName,
       values, parentValues: values, fields: MEMBER_RUN_SETTING_FIELDS, locked: LOCKED, children: agentRows,
-      launch: { badge: 'delegated_copy', notes: [] },
+      launch: { badge: 'delegated_run', notes: [] },
     }, deps)
     rows.push(Object.freeze({ ...team, remoteNode: delegation.node! }) as RunMemberNode)
   }
@@ -69,7 +75,7 @@ const remoteRows = (hostRunId: string, template: RunMemberNode | undefined, deps
 export const withRoutingRows = (hostRunId: string | null, rows: readonly RunMemberNode[], deps: RunMemberTreeDeps): readonly RunMemberNode[] => {
   if (!rows.length && !hostRunId) return rows
   const decisions = decisionByAgentRunId()
-  const overlaid = rows.map((row) => overlay(row, decisions))
+  const overlaid = rows.map((row) => overlay(row, decisions, hostRunId))
   const firstAgent = (nodes: readonly RunMemberNode[]): RunMemberNode | undefined => {
     for (const node of nodes) { if (node.kind === 'agent') return node; const inner = firstAgent(node.children); if (inner) return inner }
     return undefined

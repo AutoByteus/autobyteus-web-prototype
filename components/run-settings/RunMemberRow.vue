@@ -34,7 +34,7 @@
             <span class="truncate text-sm font-medium text-gray-900">{{ node.name }}</span>
             <span v-if="node.isCoordinator" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600">{{ $t('runSettings.members.coordinator') }}</span>
             <span v-if="node.badge" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600" data-test="run-member-badge">{{ t(BADGE_KEY[node.badge]) }}</span>
-            <!-- delegated-runtime-model-routing: the node that runs this copy, when it is not this one. -->
+            <!-- autobyteus-32: the node that runs this copy, when it is not this one. -->
             <RemoteNodeChip v-if="node.remoteNode" :node-name="node.remoteNode" />
           </span>
           <span class="mt-0.5 flex min-w-0 items-center gap-1 text-xs" data-test="run-member-summary">
@@ -49,11 +49,11 @@
               <span class="truncate text-gray-600">{{ summary }}</span>
             </template>
           </span>
-          <!-- delegated-runtime-model-routing: why the Model Router chose this launch, and where the decision is recorded. -->
-          <span v-if="node.routing && node.routing.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
+          <!-- autobyteus-32: why the Model Router chose this launch, and where the decision is recorded. -->
+          <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}
             <span
-              v-if="node.routing.decisionId"
+              v-if="node.routing.decision"
               role="link"
               tabindex="0"
               class="ml-1 cursor-pointer whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
@@ -118,8 +118,14 @@
       </button>
     </div>
 
-    <!-- applications-page-774: on a phone the opened member's rows use the full width (no avatar indent), so the model stays readable. -->
-    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-3 pr-3 pt-1.5 sm:pl-[3.25rem]" data-test="run-member-detail">
+    <!-- autobyteus-774: with `narrowFullWidth` (an application's Configure), below 640 px the opened member's rows use the
+         full width (no avatar indent), so the model stays readable; other run settings keep the indent. -->
+    <div
+      v-if="expanded"
+      class="border-t border-gray-100 pb-2.5 pr-3 pt-1.5"
+      :class="narrowFullWidth ? 'pl-3 sm:pl-[3.25rem]' : 'pl-[3.25rem]'"
+      data-test="run-member-detail"
+    >
       <!-- A copy Team: its own (Team-level) notes once, then its agents. -->
       <p
         v-for="(note, index) in notesInDetail ? noteTexts : []"
@@ -137,8 +143,9 @@
         :fields="node.fields"
         :member="node"
         :locked="node.locked ?? locked"
-        :runtime-locked="runtimeLocked"
+        :runtime-locked="runtimeLocked || Boolean((node.locked ?? locked).model)"
         :locked-models="lockedModelsFor?.(node.key) ?? null"
+        :model-unavailable="modelUnavailableFor?.(node.key) ?? false"
         :resettable="!readOnly"
         :test-suffix="node.key"
         @change="emit('change', node.key, $event)"
@@ -165,7 +172,9 @@
             :locked="locked"
             :runtime-locked="runtimeLocked"
             :locked-models-for="lockedModelsFor"
+            :model-unavailable-for="modelUnavailableFor"
             :read-only="readOnly"
+            :narrow-full-width="narrowFullWidth"
             @toggle="emit('toggle', $event)"
             @change="(key, change) => emit('change', key, change)"
             @reset="(key, reset) => emit('reset', key, reset)"
@@ -179,7 +188,6 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { useRouter } from 'vue-router'
 import { MISSING_MEMBER_ADDRESSES } from '~/composables/agentReconnect/useAgentReconnect'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -191,15 +199,12 @@ import {
   countCustomizedMembers,
   countRunMemberNotes,
   isRunMemberCustomized,
-  type RunMemberLaunchFallback,
-  type RunMemberLaunchSource,
   type RunMemberNode,
-  type RunMemberNote,
   type RunMemberDelegatedFacts,
 } from '~/utils/runSettings/runMemberTree'
-import type { MemberLaunchNote } from '~/utils/runSettings/memberLaunchDefaults'
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue'
 import RunSettingsCard from './RunSettingsCard.vue'
+import { useRunMemberFacts } from './useRunMemberFacts'
 import { useRunSettingsPresentation } from './useRunSettingsPresentation'
 
 defineOptions({ name: 'RunMemberRow' })
@@ -211,9 +216,13 @@ const props = withDefaults(defineProps<{
   runtimeLocked?: boolean
   /** Saved runs: the models each scope may switch to. */
   lockedModelsFor?: ((key: string) => readonly ChatModelOption[] | null) | null
+  /** G-5 (REQ-016): whether a member's saved model is no longer offered by its runtime; the card shows the note. */
+  modelUnavailableFor?: ((key: string) => boolean) | null
   /** Saved runs show what a member sets itself but offer no reset. */
   readOnly?: boolean
-}>(), { locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, readOnly: false })
+  /** autobyteus-774: below 640 px an opened member's rows drop the avatar indent (an application's Configure). */
+  narrowFullWidth?: boolean
+}>(), { locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, modelUnavailableFor: null, readOnly: false, narrowFullWidth: false })
 
 const emit = defineEmits<{
   (event: 'toggle', key: string): void
@@ -223,44 +232,16 @@ const emit = defineEmits<{
 }>()
 
 const presentation = useRunSettingsPresentation()
-const router = useRouter()
-/** Opens the Model Routing page on this copy's decision. */
-const openDecision = (): void => {
-  if (props.node.routing?.decisionId) void router.push({ path: '/settings', query: { section: 'model-routing', tab: 'decisions', decision: props.node.routing.decisionId } })
-}
 const { t } = useLocalization()
-const UNUSABLE_REASON_KEY: Readonly<Record<MemberLaunchNote['reason'], string>> = {
-  incomplete: 'runSettings.members.defaultUnusable.incomplete',
-  runtime_unavailable: 'runSettings.members.defaultUnusable.runtime_unavailable',
-  model_unavailable: 'runSettings.members.defaultUnusable.model_unavailable',
-}
 const BADGE_KEY: Readonly<Record<NonNullable<RunMemberNode['badge']>, string>> = {
-  delegated_copy: 'runSettings.delegated.copy',
+  delegated_run: 'runSettings.delegated.delegatedRun',
 }
-const SOURCE_LABEL_KEY: Readonly<Record<RunMemberLaunchSource, string>> = {
-  model_router: 'runSettings.delegated.source.model_router',
-  agent_default: 'runSettings.delegated.source.agent_default',
-  team_default: 'runSettings.delegated.source.team_default',
-  inherited: 'runSettings.delegated.source.inherited',
-  configured: 'runSettings.delegated.source.configured',
-  not_recorded: 'runSettings.delegated.source.notRecorded',
-}
-const LAYER_LABEL_KEY: Readonly<Record<RunMemberLaunchFallback['layer'], string>> = {
-  agent_default: 'runSettings.delegated.layer.agent_default',
-  team_default: 'runSettings.delegated.layer.team_default',
-}
-const modelOf = (runtimeKind: string | null, llmModelIdentifier: string | null): string =>
-  [runtimeKind ? presentation.runtimeShortLabel(runtimeKind) : null, llmModelIdentifier].filter(Boolean).join(' · ') || '—'
-/** An own default a fresh start could not use (it follows its parent), or a recorded fallback of a copy. */
-const noteText = (note: RunMemberNote): string => note.kind === 'unusable_default'
-  ? t('runSettings.members.defaultUnusable', { model: modelOf(note.runtimeKind, note.llmModelIdentifier), reason: t(UNUSABLE_REASON_KEY[note.reason]) })
-  : t('runSettings.delegated.fallback', { layer: t(LAYER_LABEL_KEY[note.layer]), model: modelOf(note.runtimeKind, note.llmModelIdentifier), detail: note.detail })
-const noteTexts = computed(() => props.node.launchNotes.map(noteText))
+const { noteTexts, sourceLabel, openDecision } = useRunMemberFacts(() => props.node)
+const missingAddresses = inject(MISSING_MEMBER_ADDRESSES, null)
+const agentMissing = computed(() => Boolean(missingAddresses?.value.has(props.node.key)))
 /** A copy Team: collapsed, it counts the notes below it; expanded, it shows its own notes once. */
 const notesInDetail = computed(() => props.node.kind === 'team' && Boolean(props.node.badge))
 const noteCount = computed(() => countRunMemberNotes(props.node))
-const missingAddresses = inject(MISSING_MEMBER_ADDRESSES, null)
-const agentMissing = computed(() => Boolean(missingAddresses?.value.has(props.node.key)))
 const expanded = computed(() => props.expandedKeys.has(props.node.key))
 /** The copy itself (not one member of a Team) while it runs or is being stopped. */
 const stopVisible = computed(() => Boolean(props.node.delegated?.stop && (props.node.delegated.running || props.node.delegated.stopping)))
@@ -276,11 +257,11 @@ const summary = computed(() => {
   const values = props.node.values
   const parts: string[] = []
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
-  if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeShortLabel(values.runtimeKind)}`)
+  if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
   parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
-  // applications-page-774: an app's member has no Tool approval row, so its summary leaves it out.
+  // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
   if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
-  if (props.node.sourceKey) parts.push(t(SOURCE_LABEL_KEY[props.node.sourceKey]))
+  if (sourceLabel.value) parts.push(sourceLabel.value)
   if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')
 })

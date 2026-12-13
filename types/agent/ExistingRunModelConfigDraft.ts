@@ -8,12 +8,13 @@ export type ExistingRunModelConfigSchemaState = Readonly<{
   message: string | null
 }>
 
+/** The baseline's stopped Agent run keeps its delegated view (the source reads its copies from the run tree). */
+export type ExistingAgentDelegatedSnapshot = Pick<AgentRunCollaborationViewDto, 'execution_tree' | 'closed_task_executions'>
+
 export type ExistingRunModelConfigFieldError = Readonly<{
   path: string
   message: string
 }>
-
-export type ExistingAgentDelegatedSnapshot = Pick<AgentRunCollaborationViewDto, 'execution_tree' | 'closed_task_executions'>
 
 export type ExistingAgentModelConfigDraft = Readonly<{
   kind: 'agent'
@@ -21,7 +22,7 @@ export type ExistingAgentModelConfigDraft = Readonly<{
   isActive: boolean
   editability: RunModelConfigEditability
   metadata: RunMetadataConfigPayload
-  draftSelection: ExistingRunModelSelection
+  draftSelection: ExistingAgentRunSelection
   delegatedSnapshot: ExistingAgentDelegatedSnapshot | null
 }>
 
@@ -38,12 +39,16 @@ export type ExistingRunModelSelection = Readonly<{
   llmModelIdentifier: string
   llmConfig: Record<string, unknown> | null
 }>
+/** A stopped Agent run's selection: its agent runtime too (the settings can switch it); teams edit the model only. */
+export type ExistingAgentRunSelection = ExistingRunModelSelection & Readonly<{ runtimeKind: string }>
 export type ExistingRunModelOptions = Readonly<{
   currentModelIdentifier: string
   currentModel: ExistingRunModelChoice | null
   replacements: readonly ExistingRunModelChoice[]
   unavailableReason: string | null
 }>
+/** What the server answers for one scope: `modelListReadable` is false only when the runtime's model list could not be read. */
+export type ExistingRunModelOptionsAnswer = ExistingRunModelOptions & Readonly<{ modelListReadable: boolean }>
 export type ExistingRunModelChoice = Readonly<{
   llmModelIdentifier: string
   providerName: string
@@ -56,4 +61,6 @@ export type ExistingRunModelChoice = Readonly<{
 export type ExistingRunModelOptionsState = Readonly<{
   status: 'loading' | 'ready' | 'unavailable'
   options: ExistingRunModelOptions | null
+  /** Why the options are `unavailable`, in the server's words, when it answered that the model list could not be read. */
+  message?: string | null
 }>

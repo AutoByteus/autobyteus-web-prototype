@@ -1049,6 +1049,15 @@ const withDelegatedSelections = (state, collaboration) => {
     if (task.agentRunId && selections[`agent:${task.agentRunId}`]) task.userLaunchSelection = selections[`agent:${task.agentRunId}`]
     if (task.teamRunId && selections[`team:${task.teamRunId}`]) task.userTeamLaunchSelection = selections[`team:${task.teamRunId}`]
     for (const member of task.members || []) if (selections[`agent:${member.agentRunId}`]) member.userLaunchSelection = selections[`agent:${member.agentRunId}`]
+    // run-settings-baseline-refresh-820: a stopped copy's saved agent runtime is its run's own launch from then on.
+    const runtimes = state.delegatedRuntimeKinds || {}
+    if (task.agentRunId && runtimes[`agent:${task.agentRunId}`] && task.source?.launchConfiguration) task.source.launchConfiguration.runtimeKind = runtimes[`agent:${task.agentRunId}`]
+    if (task.teamRunId && runtimes[`team:${task.teamRunId}`] && task.source?.defaultLaunchConfiguration) task.source.defaultLaunchConfiguration.runtimeKind = runtimes[`team:${task.teamRunId}`]
+    for (const member of task.members || []) {
+      const runtime = runtimes[`agent:${member.agentRunId}`]
+      const configured = runtime && task.source?.members?.find(item => item.address === member.address)
+      if (configured?.launchConfiguration) configured.launchConfiguration.runtimeKind = runtime
+    }
   }
   return next
 }
@@ -1062,6 +1071,7 @@ export function delegatedMutationFixture(operationName, variables = {}, state) {
   for (const change of input.changes || []) {
     const key = change.agentRunId ? `agent:${change.agentRunId}` : `team:${change.teamRunId}`
     selections[key] = { llmModelIdentifier: change.selection.llmModelIdentifier, llmConfig: change.selection.llmConfig ?? null, selectedAt: fixedNow }
+    if (change.selection.runtimeKind) (state.delegatedRuntimeKinds ??= {})[key] = change.selection.runtimeKind
   }
   return { updateDelegatedLaunchSelections: { __typename: 'UpdateDelegatedLaunchSelectionsResult', success: true, outcome: 'SAVED', message: 'Saved. A stopped copy uses its new model on its next message.', fieldErrors: [] } }
 }

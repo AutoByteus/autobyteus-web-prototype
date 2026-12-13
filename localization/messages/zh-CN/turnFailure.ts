@@ -20,6 +20,7 @@ const turnFailureMessages = {
   'turnFailure.refusal.notContinuable': '这一轮已无法继续。',
   'turnFailure.refusal.alreadySwitched': '运行已在此期间切换到其他模型，未做任何更改。',
   'turnFailure.refusal.switchRefused': '无法切换：{{reason}} 未做任何更改。',
+  'turnFailure.refusal.switchedNotContinued': '运行已切换，但无法继续。请点击“继续”。',
   'turnFailure.refusal.continueFailed': '无法继续，未做任何更改，请重试。',
 
   'turnFailure.picker.title': '切换模型并继续',

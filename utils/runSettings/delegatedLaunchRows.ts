@@ -53,7 +53,8 @@ type RecordedSource = Readonly<{
   origin: Exclude<RunMemberLaunchSource, 'not_recorded'>
   fallbacks: readonly RunMemberLaunchFallback[]
 }>
-type Selection = Readonly<{ llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }>
+/** An unsaved choice of this edit: its model and settings and, when it names one, its agent runtime. */
+type Selection = Readonly<{ runtimeKind?: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }>
 type StopReference = NonNullable<RunMemberDelegatedFacts['stop']>
 type TargetKey = RunMemberDelegatedFacts['target']
 
@@ -81,7 +82,8 @@ const valuesOf = (launch: Launch): RunSettingsValues => ({
   llmConfig: launch?.llmConfig ? { ...launch.llmConfig } : null,
   autoExecuteTools: launch?.autoExecuteTools ?? false,
 })
-const selectionOf = (launch: Launch): Selection => ({
+const selectionOf = (launch: Launch): Selection & Readonly<{ runtimeKind: string }> => ({
+  runtimeKind: launch?.runtimeKind ?? '',
   llmModelIdentifier: launch?.llmModelIdentifier ?? '',
   llmConfig: launch?.llmConfig ? { ...launch.llmConfig } : null,
 })
@@ -123,6 +125,8 @@ const factsOf = (source: RecordedSource | null, ownNotes = true, badge?: RunMemb
 type RowInput = Readonly<{
   key: string
   address: string
+  /** An agent row's run ID (a Team row has none: a Team is never the focused agent). */
+  agentRunId?: string
   /** The launch before any user choice. */
   started: Launch
   /** The user's choices recorded on the run (what it runs with now). */
@@ -146,10 +150,14 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, rule: L
     const recordedAgent = isTeam ? null : input.recorded.agent ?? null
     // A Team row's card is the Team's choice; an agent follows the Team's choice only when it follows the Team.
     const followsTeam = isTeam || Boolean(input.followsTeam)
-    const draftTeam = isTeam ? control.draftOf(input.target) : input.teamTarget ? control.draftOf(input.teamTarget) : null
+    // As in the source (CR-461-089): each row shows its own choice only; a Team row's is its Team's default.
+    const draftTeam = isTeam ? control.draftOf(input.target) : null
     const draftAgent = isTeam ? null : control.draftOf(input.target)
     const original = rule({ started: input.started, followsTeam, team: recordedTeam, agent: recordedAgent })
-    const current = rule({ started: input.started, followsTeam, team: draftTeam ?? recordedTeam, agent: draftAgent ?? recordedAgent })
+    const ruled = rule({ started: input.started, followsTeam, team: draftTeam ?? recordedTeam, agent: draftAgent ?? recordedAgent })
+    // A stopped copy can switch its agent runtime (the source's draft rule): the choice names it.
+    const draftRuntime = (isTeam ? draftTeam : draftAgent)?.runtimeKind
+    const current = draftRuntime && ruled.launch ? { ...ruled, launch: { ...ruled.launch, runtimeKind: draftRuntime } } : ruled
     const stopping = input.stop ? control.isStopping(input.stop) : false
     const delegated: RunMemberDelegatedFacts = {
       target: input.target,
@@ -169,7 +177,7 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, rule: L
   return {
     agent: (input: RowInput, isCoordinator = false): RunMemberNode => {
       const { values, ...rest } = rowFacts(input, false)
-      return memberNode({ key: input.key, kind: 'agent', name: nameOf(input.address), isCoordinator, values, parentValues: values,
+      return memberNode({ key: input.key, kind: 'agent', name: nameOf(input.address), agentRunId: input.agentRunId, isCoordinator, values, parentValues: values,
         fields: MEMBER_RUN_SETTING_FIELDS, ...rest }, deps)
     },
     team: (input: RowInput, children: readonly RunMemberNode[]): RunMemberNode => {
@@ -210,11 +218,11 @@ export const teamDelegatedLaunchNodes = (
     for (const task of tasks) {
       if (task.kind === 'task_agent') {
         if (closedKeys.has(`agent:${task.agent_run_id}`)) continue
-        result.push(build.agent({ key: `${task.address}@${task.agent_run_id}`, address: task.address,
+        result.push(build.agent({ key: `${task.address}@${task.agent_run_id}`, address: task.address, agentRunId: task.agent_run_id,
           started: snakeLaunch(task.source.launch_configuration),
           recorded: { agent: snakeChoice(task.user_launch_selection) },
           target: `agent:${task.agent_run_id}`, stop: { agentRunId: task.agent_run_id }, running: live([task.agent_run_id]),
-          facts: factsOf(snakeSource(task.source.launch_source), true, 'delegated_copy') }))
+          facts: factsOf(snakeSource(task.source.launch_source), true, 'delegated_run') }))
         continue
       }
       if (closedKeys.has(`team:${task.team_run_id}`)) continue
@@ -225,7 +233,7 @@ export const teamDelegatedLaunchNodes = (
       const running = live(task.members.map((member) => member.agent_run_id))
       const members = task.members.map((member) => {
         const recorded = source.members.find((candidate) => candidate.address === member.address)
-        return build.agent({ key: `${member.address}@${member.agent_run_id}`, address: member.address,
+        return build.agent({ key: `${member.address}@${member.agent_run_id}`, address: member.address, agentRunId: member.agent_run_id,
           started: snakeLaunch(recorded?.launch_configuration),
           recorded: { agent: snakeChoice(member.user_launch_selection), team: teamChoice },
           followsTeam: recorded?.follows_team ?? false,
@@ -235,7 +243,7 @@ export const teamDelegatedLaunchNodes = (
       })
       result.push(build.team({ key: `${task.address}@${task.team_run_id}`, address: task.address, started: teamStarted,
         recorded: { team: teamChoice }, target: teamTarget, stop: { teamRunId: task.team_run_id }, running,
-        facts: factsOf(snakeSource(source.default_launch_source), true, 'delegated_copy') }, members))
+        facts: factsOf(snakeSource(source.default_launch_source), true, 'delegated_run') }, members))
       visit(task.task_executions)
     }
   }
@@ -271,11 +279,11 @@ export const collaborationDelegatedLaunchNodes = (input: Readonly<{
     for (const task of tasks) {
       if ('agentRunId' in task) {
         if (closedKeys.has(`agent:${task.agentRunId}`)) continue
-        result.push(build.agent({ key: `${task.address}@${task.agentRunId}`, address: task.address,
+        result.push(build.agent({ key: `${task.address}@${task.agentRunId}`, address: task.address, agentRunId: task.agentRunId,
           started: camelLaunch(task.source.launchConfiguration),
           recorded: { agent: camelChoice(task.userLaunchSelection) },
           target: `agent:${task.agentRunId}`, stop: { agentRunId: task.agentRunId }, running: live([task.agentRunId]),
-          facts: factsOf(camelSource(task.source.launchSource), true, 'delegated_copy') }))
+          facts: factsOf(camelSource(task.source.launchSource), true, 'delegated_run') }))
         continue
       }
       if (closedKeys.has(`team:${task.teamRunId}`)) continue
@@ -286,7 +294,7 @@ export const collaborationDelegatedLaunchNodes = (input: Readonly<{
       const running = live(task.members.map((member) => member.agentRunId))
       const members = task.members.map((member) => {
         const recorded = source.members.find((candidate) => candidate.address === member.address)
-        return build.agent({ key: `${member.address}@${member.agentRunId}`, address: member.address,
+        return build.agent({ key: `${member.address}@${member.agentRunId}`, address: member.address, agentRunId: member.agentRunId,
           started: camelLaunch(recorded?.launchConfiguration),
           recorded: { agent: camelChoice(member.userLaunchSelection), team: teamChoice },
           followsTeam: recorded?.followsTeam ?? false,
@@ -296,7 +304,7 @@ export const collaborationDelegatedLaunchNodes = (input: Readonly<{
       })
       result.push(build.team({ key: `${task.address}@${task.teamRunId}`, address: task.address, started: teamStarted,
         recorded: { team: teamChoice }, target: teamTarget, stop: { teamRunId: task.teamRunId }, running,
-        facts: factsOf(camelSource(source.defaultLaunchSource), true, 'delegated_copy') }, members))
+        facts: factsOf(camelSource(source.defaultLaunchSource), true, 'delegated_run') }, members))
       visit(task.taskExecutions)
     }
   }

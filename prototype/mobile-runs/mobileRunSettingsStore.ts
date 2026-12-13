@@ -49,7 +49,10 @@ const isActiveRun = (runId: string, agentRunId: string | undefined): boolean => 
     const run = mobileRunNode(runId);
     return run ? run.status !== 'offline' && !hasBeenStopped(agentRunId) : status !== 'offline';
   }
-  return status !== 'offline';
+  // run-settings-baseline-refresh-820: an agent run whose status is Error is a stopped run whose latest turn failed (the
+  // world's failed-turn twins, `isActive: false` as on the desktop); the source reads Error from `lastTurnFailed` and
+  // keeps it editable, with no stop icon.
+  return status !== 'offline' && status !== 'error';
 };
 
 let refusedOnce = false;

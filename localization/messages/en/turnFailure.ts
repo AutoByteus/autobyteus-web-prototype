@@ -24,6 +24,7 @@ const turnFailureMessages = {
   'turnFailure.refusal.notContinuable': 'This turn can no longer be continued.',
   'turnFailure.refusal.alreadySwitched': 'The run was switched to another model in the meantime. Nothing changed.',
   'turnFailure.refusal.switchRefused': 'Couldn’t switch: {{reason}} Nothing changed.',
+  'turnFailure.refusal.switchedNotContinued': 'The run was switched, but it could not be continued. Use Continue.',
   'turnFailure.refusal.continueFailed': 'Couldn’t continue. Nothing changed; try again.',
 
   // The picker (REQ-009, REQ-010)

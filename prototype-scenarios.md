@@ -229,3 +229,15 @@ The same key seeds the Applications page (`/applications`, context `electron_int
 | `autobyteus.prototype.applicationsSettings` | (none) owner: Installed (Atlas Notebook with Update to 1.3.0, Signal Desk from a folder, Tide Planner) and Available (Harbor Sketch, Quill Ledger needs a newer AutoByteus) · `new_node` (nothing installed; the list) · `more` (adds: update needs a newer AutoByteus, another window installing Harbor Sketch for 3 s, Compass Journal no longer in the list, Lantern Board from a file, relay-kit folder with Relay Console and Relay Monitor, Field Guide built in) · `empty` · `unreachable` · `unverified` · `read_fails` · `failures` (Install, Update, Reload, Install from folder and from a file fail with the node's reason) · `not_owner` (with context `electron_external`, `autobyteus.prototype.scenario=nodes_user` and `autobyteus.prototype.windowEntry=remote-linux-box`: the window on linux-box without the owner credential) |
 
 Running application: `autobyteus.prototype.runningApps` (set by Enter, or seeded). Every application, publisher, path and message is invented; the design world shows initials for every application.
+
+## Starting states of run-settings-baseline-refresh-820 (a run's Settings, the failed-turn card)
+
+Set the key in the browser console, then reload; remove it to reset.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.runningCopies` | Comma-separated delegated copy IDs shown as running (any stored Agent run's copies): an agent copy by its run ID (`worker-writer-001`), a Team copy by its team run ID or a member's run ID (`worker-team-review-researcher-001`). A copy's Stop removes its IDs. |
+| `autobyteus.prototype.scenario` | `live_runs`: the root run "Compare current navigation states" and its copies are live (Running). |
+| `autobyteus.design.turnFailure.next` | One-shot answer of the node to the next Continue or Switch and continue: `already_continued`, `not_continuable` (the card closes), `continue_failed`, `already_switched`, `switch_refused`, `switched_not_continued` (the switch is made, Continue stays; the next Continue writes the runtime-switch row first). |
+
+Every run, copy, model and message is invented.

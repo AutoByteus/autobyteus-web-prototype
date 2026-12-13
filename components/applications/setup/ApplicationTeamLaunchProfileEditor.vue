@@ -36,6 +36,7 @@
       :title="$t('runSettings.members.title')"
       :nodes="memberNodes"
       :read-only="disabled"
+      narrow-full-width
       @change="onMemberChange"
       @reset="onMemberReset"
       @reset-all="resetAllMembers"

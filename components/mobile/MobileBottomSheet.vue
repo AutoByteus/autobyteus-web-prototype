@@ -1,7 +1,7 @@
 <template>
   <!-- The phone's bottom sheet (UIS-009, UIS-010): a 40% backdrop, the handle, a 56px header (the title and Close), the
-       body as tall as its content up to 85% of the screen, and an optional footer. ios-demo-mode-279: on a tablet (768 CSS px
-       and wider) it is a 512 px card above the bottom edge instead of a full-width sheet. -->
+       body as tall as its content up to 85% of the screen, and an optional footer. On a tablet (768 CSS px and wider,
+       autobyteus-279 REQ-008) it is a centered 512 px card above the bottom edge instead of a full-width sheet. -->
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex flex-col justify-end" :data-testid="testId" @keydown.esc="$emit('close')">
       <button type="button" class="absolute inset-0 bg-slate-900/40" tabindex="-1" aria-label="Close" @click="$emit('close')" />

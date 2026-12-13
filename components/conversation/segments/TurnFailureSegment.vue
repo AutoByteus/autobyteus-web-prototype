@@ -1,6 +1,6 @@
 <template>
-  <!-- turn-failure-error-and-continue: one failed turn, one card, at the turn. It is the error row (same red family and
-       left border) with what to do. Continue and Switch model are on the latest failed turn's card only. -->
+  <!-- autobyteus-83: one failed turn, one card, at the turn. It is the error row (same red family and left border) with
+       what to do. Continue is on the latest failed turn's card only; an older card keeps its text. -->
   <section
     class="turn-failure-card error-segment my-4 rounded-r-lg border-l-4 border-red-500 bg-red-50 p-4 text-red-800 dark:border-red-600 dark:bg-gray-800 dark:text-red-300"
     role="group"
@@ -22,21 +22,19 @@
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
-          <button
-            type="button"
-            class="tf-btn tf-btn-primary"
+          <TurnFailureButton
+            variant="primary"
             :disabled="busy"
             :aria-label="t('turnFailure.continueAria')"
-            :aria-busy="pending === 'continue' ? 'true' : undefined"
+            :aria-busy="segment.pending === 'continue' ? 'true' : undefined"
             data-testid="turn-failure-continue"
             @click="onContinue"
           >
-            <Icon v-if="pending === 'continue'" icon="heroicons:arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            {{ pending === 'continue' ? t('turnFailure.continuing') : t('turnFailure.continue') }}
-          </button>
-          <button
-            type="button"
-            class="tf-btn tf-btn-secondary"
+            <Icon v-if="segment.pending === 'continue'" icon="heroicons:arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            {{ segment.pending === 'continue' ? t('turnFailure.continuing') : t('turnFailure.continue') }}
+          </TurnFailureButton>
+          <TurnFailureButton
+            variant="secondary"
             :disabled="busy"
             :aria-label="t('turnFailure.switchModelAria')"
             aria-haspopup="true"
@@ -45,19 +43,19 @@
             @click="pickerOpen = !pickerOpen"
           >
             {{ t('turnFailure.switchModel') }}
-          </button>
+          </TurnFailureButton>
         </div>
 
-        <p v-if="refusal" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
+        <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
           <Icon icon="heroicons:information-circle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
-          <span>{{ refusal.text }}</span>
+          <span>{{ refusalText }}</span>
         </p>
 
         <TurnFailureSwitchPicker
           v-if="open && pickerOpen"
-          :run-id="runId"
-          :segment="segment"
-          :submitting="pending === 'switch'"
+          :agent-definition-id="agentDefinitionId"
+          :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
+          :submitting="segment.pending === 'switch'"
           @submit="onSwitch"
           @cancel="pickerOpen = false"
         />
@@ -72,60 +70,82 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Icon } from '@iconify/vue'
-import type { TurnFailureSegment } from '~/types/segments'
-import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue'
-import { useLocalization } from '~/composables/useLocalization'
-import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
-import { failureState, openFailureOf, readingOf, runtimeName, type Launch } from '~/prototype/turn-failure/turnFailureFixture'
-import { continueFailedTurn } from '~/prototype/turn-failure/turnFailureSimulation'
+import { computed, onMounted, ref, watch } from 'vue';
+import { Icon } from '@iconify/vue';
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
+import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
+import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
+import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
+import { useLocalization } from '~/composables/useLocalization';
+import { useActiveContextStore } from '~/stores/activeContextStore';
+import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
+import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
+import type { FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 
-const props = defineProps<{ segment: TurnFailureSegment; runId: string }>()
-const { t, resolvedLocale } = useLocalization()
-const titleId = `tf-title-${props.segment.turnId}`
+const props = defineProps<{
+  segment: TurnFailureSegment;
+  /** The run the card is shown for. */
+  runId: string;
+  /** The card's message in the conversation: Continue is on the conversation's last message only. */
+  messageIndex: number;
+}>();
 
-/** The card of the run's latest failed turn offers Continue and Switch model; an older card keeps its text only. */
-const open = computed(() => { void failureState.revision; return openFailureOf(props.runId) === props.segment.turnId })
-const pending = computed(() => failureState.pending[props.segment.turnId] ?? null)
-const refusal = computed(() => failureState.refusal[props.segment.turnId] ?? null)
-const busy = computed(() => Boolean(pending.value))
-const pickerOpen = ref(false)
-watch(open, (value) => { if (!value) pickerOpen.value = false })
+const { t, resolvedLocale } = useLocalization();
+const active = useActiveContextStore();
+const titleId = `turn-failure-title-${props.segment.turnId}`;
 
-const isUsageLimit = computed(() => props.segment.errorKind === 'usage_limit')
+/**
+ * The latest failed turn's card offers Continue: its message is the conversation's last, this continue was not taken yet
+ * (here or on another screen), and the shown run takes a Continue (not a peer's, an application's or a read-only view).
+ */
+const open = computed(() => {
+  const conversation = active.activeAgentContext?.state.conversation;
+  return !props.segment.continued
+    && conversation !== undefined && conversation.messages.length - 1 === props.messageIndex
+    && active.canContinueFailedTurn(props.runId);
+});
+const busy = computed(() => props.segment.pending !== null);
+const isUsageLimit = computed(() => props.segment.errorKind === 'usage_limit');
 
-/** The reset time is not stored (DEC-010): it is read from the node's runtime reading when the card is shown. */
-const resetAt = computed<string | null>(() => {
-  for (const entry of readingOf(props.runId).agentRuntimes as any[]) {
-    if (entry.runtime !== props.segment.runtimeKind || !Array.isArray(entry.models)) continue
-    const model = entry.models.find((item: any) => item.id === props.segment.llmModelIdentifier)
-    if (model?.blocked?.until) return model.blocked.until as string
-  }
-  return null
-})
+/** The reset time is not stored with the failure (DEC-010): it is read from the node's runtimes when the card is shown. */
+const resetAt = ref<string | null>(null);
+onMounted(async () => {
+  if (!isUsageLimit.value) return;
+  resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
+});
 const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
-  : '')
+  : '');
 const title = computed(() => isUsageLimit.value
-  ? t('turnFailure.title.usageLimit', { runtime: runtimeName(props.segment.runtimeKind) })
-  : t('turnFailure.title.other'))
+  ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
+  : t('turnFailure.title.other'));
 const guidance = computed(() => !isUsageLimit.value
   ? t('turnFailure.guidance.other')
-  : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'))
+  : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 
-const onContinue = () => { void continueFailedTurn(props.runId, props.segment.turnId) }
-const onSwitch = (launch: Launch) => { void continueFailedTurn(props.runId, props.segment.turnId, launch) }
+const REFUSAL_KEYS: Record<TurnFailureRefusalOutcome, 'turnFailure.refusal.alreadyContinued' | 'turnFailure.refusal.notContinuable'
+  | 'turnFailure.refusal.alreadySwitched' | 'turnFailure.refusal.switchRefused' | 'turnFailure.refusal.continueFailed'
+  | 'turnFailure.refusal.switchedNotContinued'> = {
+  already_continued: 'turnFailure.refusal.alreadyContinued',
+  not_continuable: 'turnFailure.refusal.notContinuable',
+  already_switched: 'turnFailure.refusal.alreadySwitched',
+  switch_refused: 'turnFailure.refusal.switchRefused',
+  not_accepted: 'turnFailure.refusal.continueFailed',
+  switched_not_continued: 'turnFailure.refusal.switchedNotContinued',
+};
+const refusalText = computed(() => props.segment.refusal
+  ? t(REFUSAL_KEYS[props.segment.refusal.outcome], { reason: props.segment.refusal.reason ?? '' })
+  : '');
+
+const onContinue = () => { void active.continueFailedTurnOf(props.segment, null); };
+
+/**
+ * "Switch model": the picker below the buttons; its pick is sent as one Switch and continue. The form closes with the buttons,
+ * when the node accepts (the card is continued) or Cancel is clicked; a refused switch keeps it open, so the user can pick
+ * another model (TR-008, UXJ-005).
+ */
+const pickerOpen = ref(false);
+const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
+const onSwitch = (launch: FailedLaunch) => { void active.continueFailedTurnOf(props.segment, launch); };
+watch(open, (value) => { if (!value) pickerOpen.value = false; });
 </script>
-
-<style scoped>
-/* Buttons: the product's primary (blue) and secondary (white, grey border) buttons. */
-.tf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.375rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
-.tf-btn:focus { outline: none; }
-.tf-btn:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6; }
-.tf-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-.tf-btn-primary { background: #2563eb; color: #fff; }
-.tf-btn-primary:hover:not(:disabled) { background: #1d4ed8; }
-.tf-btn-secondary { background: #fff; color: #1f2937; border: 1px solid #d1d5db; }
-.tf-btn-secondary:hover:not(:disabled) { background: #f9fafb; }
-</style>

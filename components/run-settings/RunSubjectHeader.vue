@@ -9,6 +9,7 @@
       <Icon v-else-if="kind === 'team'" icon="heroicons:user-group" class="h-[1.125rem] w-[1.125rem]" />
       <template v-else>{{ initialsFor(name) }}</template>
     </span>
+    <div class="min-w-0">
     <div class="flex min-w-0 items-center gap-2">
       <h2 class="truncate text-[0.9375rem] font-semibold leading-5 text-gray-900" data-test="run-subject-name">{{ name }}</h2>
       <span
@@ -22,6 +23,11 @@
       </span>
       <slot />
     </div>
+    <!-- What the name alone does not say: the agent's group, its role, the node that runs it. -->
+    <div v-if="$slots.details" class="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-gray-500" data-test="run-subject-details">
+      <slot name="details" />
+    </div>
+    </div>
   </div>
 </template>
 
@@ -32,7 +38,7 @@ import { initialsFor } from '~/components/chat/chatComposerMenus'
 defineProps<{
   kind: 'agent' | 'team' | 'org'
   name: string
-  /** turn-failure-error-and-continue: `error` while the run's latest turn failed (live or stopped). */
+  /** `error`: the run's shown status is Error (a live agent in error, or a stopped run whose latest turn failed, autobyteus-83). */
   status: 'active' | 'stopped' | 'error'
 }>()
 </script>

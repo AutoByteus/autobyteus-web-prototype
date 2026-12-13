@@ -1,10 +1,9 @@
 <template>
-  <section :class="title ? 'mt-6' : ''" :data-test="testId">
+  <section :class="title ? 'mt-6' : ''" data-test="run-members">
     <!-- An optional heading (saved runs) and "Reset all" (only when something is customized). -->
     <div v-if="title || (customizedCount && !readOnly)" class="mb-2 flex items-baseline justify-between gap-3">
       <div v-if="title" class="min-w-0">
         <h3 class="text-xs font-medium text-gray-500">{{ title }}</h3>
-        <p v-if="description" class="mt-0.5 text-xs text-gray-400" data-test="run-members-description">{{ description }}</p>
       </div>
       <button
         v-if="customizedCount && !readOnly"
@@ -27,7 +26,9 @@
         :locked="locked"
         :runtime-locked="runtimeLocked"
         :locked-models-for="lockedModelsFor"
+        :model-unavailable-for="modelUnavailableFor"
         :read-only="readOnly"
+        :narrow-full-width="narrowFullWidth"
         @toggle="toggle"
         @change="(key, change) => emit('change', key, change)"
         @reset="(key, reset) => emit('reset', key, reset)"
@@ -47,14 +48,15 @@ import RunMemberRow from './RunMemberRow.vue'
 const props = withDefaults(defineProps<{
   nodes: readonly RunMemberNode[]
   title?: string
-  description?: string
   locked?: RunSettingFlags
   runtimeLocked?: boolean
   lockedModelsFor?: ((key: string) => readonly ChatModelOption[] | null) | null
+  /** G-5 (REQ-016): whether a member's saved model is no longer offered by its runtime; the card shows the note. */
+  modelUnavailableFor?: ((key: string) => boolean) | null
   readOnly?: boolean
-  /** The section's `data-test` (a saved run has a second, read-only section for delegated copies). */
-  testId?: string
-}>(), { testId: 'run-members', title: '', description: '', locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, readOnly: false })
+  /** autobyteus-774: below 640 px an opened member's rows drop the avatar indent (an application's Configure). */
+  narrowFullWidth?: boolean
+}>(), { title: '', locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, modelUnavailableFor: null, readOnly: false, narrowFullWidth: false })
 
 const emit = defineEmits<{
   (event: 'stop', reference: NonNullable<RunMemberDelegatedFacts['stop']>): void

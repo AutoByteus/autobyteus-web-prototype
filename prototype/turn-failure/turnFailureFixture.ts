@@ -193,8 +193,8 @@ export function handoverText(runId: string): string {
 /** The runtime-switch marker a switch writes (runtime-switch.ts): the same row a Settings switch shows at the next input. */
 export function switchMarkerText(from: Launch, to: Launch): string {
   return from.runtimeKind === to.runtimeKind
-    ? `Model changed from ${modelName(from.model)} to ${modelName(to.model)}.`
-    : `Agent runtime changed from ${runtimeKindToLabel(from.runtimeKind)} (${modelName(from.model)}) to ${runtimeKindToLabel(to.runtimeKind)} (${modelName(to.model)}).`
+    ? `Model changed from ${from.model} to ${to.model}.`
+    : `Agent runtime changed from ${runtimeKindToLabel(from.runtimeKind)} (${from.model}) to ${runtimeKindToLabel(to.runtimeKind)} (${to.model}).`
 }
 
 // --- What the agent says after a continue ----------------------------------------------------
@@ -248,7 +248,7 @@ export const readingOf = (runId: string | null | undefined): AvailableAgentRunti
 
 // --- State of the example (browser memory only) --------------------------------------------------
 
-export type Refusal = { code: 'ALREADY_CONTINUED' | 'NOT_CONTINUABLE' | 'ALREADY_SWITCHED' | 'SWITCH_REFUSED' | 'CONTINUE_FAILED'; text: string }
+export type Refusal = { outcome: import('~/types/segments').TurnFailureRefusalOutcome; reason: string | null }
 export const failureState = reactive({
   revision: 0,
   /** runId -> the entries added in this example (messages, notices, new failures). */

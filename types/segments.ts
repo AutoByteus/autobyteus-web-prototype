@@ -129,8 +129,15 @@ export interface TurnFailureSegment {
   runtimeKind: string;
   llmModelIdentifier: string;
   /** ISO time the turn failed. */
-  occurredAt: string;
+  occurredAt?: string;
+  pending: 'continue' | 'switch' | null;
+  refusal: { outcome: TurnFailureRefusalOutcome; reason: string | null } | null;
+  continued: boolean;
 }
+
+/** How a Continue was refused (autobyteus-83): the answers a card shows as one line and that change nothing. */
+export type TurnFailureRefusalOutcome =
+  | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
 
 export type AIResponseSegment = 
   | AIResponseTextSegment 

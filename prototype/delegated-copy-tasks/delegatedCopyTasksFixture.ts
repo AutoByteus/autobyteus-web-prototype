@@ -95,6 +95,44 @@ const taskExecution = (copy: Copy) => copy.kind === 'agent'
       taskExecutions: [],
     }
 
+/**
+ * run-settings-baseline-refresh-820: optional hidden starting state, copies of this run that are running now (their own run
+ * status): `localStorage['autobyteus.prototype.runningCopies']` = comma-separated copy run IDs, a Team copy by its team run ID
+ * (`ptm-set-0001`) or an agent copy by its run ID (`ptm-apc-0001`). Absent: every copy is stopped, as before.
+ */
+export const runningCopyIds = (): readonly string[] => {
+  try { return String(globalThis.localStorage?.getItem('autobyteus.prototype.runningCopies') ?? '').split(',').map((id) => id.trim()).filter(Boolean) } catch { return [] }
+}
+/** run-settings-baseline-refresh-820: a stopped copy leaves the hidden running-copies seed (its run is stopped). */
+export const stopRunningCopies = (ids: readonly string[]): void => {
+  try {
+    const left = runningCopyIds().filter((id) => !ids.includes(id))
+    globalThis.localStorage?.setItem('autobyteus.prototype.runningCopies', left.join(','))
+  } catch { /* no storage */ }
+}
+const runningCopyStatuses = () => {
+  const ids = new Set(runningCopyIds())
+  const entry = (member_address: string, agent_run_id: string) => ({ member_address, agent_run_id, status: 'running', trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null })
+  return COPIES.flatMap((copy) => copy.kind === 'agent'
+    ? (ids.has(copy.agentRunId) ? [entry(copy.address, copy.agentRunId)] : [])
+    : (ids.has(copy.teamRunId) ? copy.members.map((member) => entry(`${copy.address}/${member.name}`, member.agentRunId)) : []))
+}
+/**
+ * run-settings-baseline-refresh-820: the same hidden seed for any stored Agent run's copies. A listed agent copy, a
+ * listed Team copy (all its members) or a listed Team copy member reports `running` in the run's view.
+ */
+export const withRunningCopies = <T extends { agentRunCollaboration?: any }>(data: T): T => {
+  const ids = new Set(runningCopyIds())
+  const root = data?.agentRunCollaboration?.root_agent
+  if (!ids.size || !root?.execution_tree?.taskExecutions) return data
+  const entry = (member_address: string, agent_run_id: string) => ({ member_address, agent_run_id, status: 'running', trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null })
+  const added = (root.execution_tree.taskExecutions as any[]).flatMap((task: any) => task.agentRunId
+    ? (ids.has(task.agentRunId) ? [entry(task.address, task.agentRunId)] : [])
+    : (task.members ?? []).filter((member: any) => ids.has(task.teamRunId) || ids.has(member.agentRunId)).map((member: any) => entry(member.address, member.agentRunId)))
+  if (!added.length) return data
+  const kept = (root.agent_statuses ?? []).filter((status: any) => !added.some((item) => item.agent_run_id === status.agent_run_id))
+  return { ...data, agentRunCollaboration: { ...data.agentRunCollaboration, root_agent: { ...root, agent_statuses: [...kept, ...added] } } }
+}
 export const collaborationView = (scenario = 'populated') => ({
   root_subject_kind: 'agent', root_run_id: PTM_RUN_ID,
   root_agent: {
@@ -108,7 +146,7 @@ export const collaborationView = (scenario = 'populated') => ({
     },
     closed_task_executions: [],
     communication_messages: { schemaVersion: 1, subjectKind: 'agent', hostRunId: PTM_RUN_ID, messages: [] },
-    agent_statuses: [],
+    agent_statuses: keepsLocalCopies(scenario) ? runningCopyStatuses() : [],
     agent_input_states: [],
     // remote-runs-in-tree (shipped): the runs this root delegated to other nodes; their summaries arrive as events.
     remote_task_executions: remoteTaskExecutionDtos(scenario, PTM_RUN_ID),
