@@ -64,7 +64,7 @@
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
 import { computed, nextTick, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
-import { useConversationTapToFold, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
+import { onScreenKeyboardShowing, useConversationTapToFold, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
 import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
@@ -139,20 +139,30 @@ const composerFolded = computed(() => foldAvailable.value && hasComposer.value &
 watch(effectiveRunId, () => { folded.value = false; });
 watch(foldAvailable, (available) => { if (!available) folded.value = false; });
 const composerField = () => composerRegion.value?.querySelector('textarea') ?? null;
+const composerHasFocus = () => Boolean(composerRegion.value && document.activeElement instanceof HTMLElement
+  && composerRegion.value.contains(document.activeElement));
 const foldTap = useConversationTapToFold({
-  keyboardOpen: () => Boolean(composerRegion.value && document.activeElement instanceof HTMLElement
-    && composerRegion.value.contains(document.activeElement)),
+  // The keyboard is open only when the box's field has focus and the keyboard really shows (round 2: on Android the
+  // keyboard can be put away while the field keeps focus; that tap folds).
+  keyboardOpen: () => composerHasFocus() && onScreenKeyboardShowing(),
   closeKeyboard: () => { (document.activeElement as HTMLElement | null)?.blur(); },
-  fold: () => { folded.value = true; },
+  fold: () => {
+    if (composerHasFocus()) (document.activeElement as HTMLElement).blur();
+    folded.value = true;
+  },
 });
 const onConversationClick = (event: MouseEvent) => {
   if (!foldAvailable.value || !hasComposer.value || folded.value) return;
   foldTap.onClick(event);
 };
-/** The button brings the box back with the cursor in its field, so the keyboard opens with it. */
+/** The button brings the box back with the cursor in its field, so the keyboard opens with it. The box is shown and the
+    field focused synchronously inside the tap: iOS opens the keyboard only for a focus made within the gesture. */
 const unfoldComposer = () => {
+  const region = composerRegion.value;
+  if (region) region.style.display = '';
   folded.value = false;
-  void nextTick(() => composerField()?.focus());
+  composerField()?.focus();
+  void nextTick(() => { if (document.activeElement !== composerField()) composerField()?.focus(); });
 };
 /** A notice about the box (a message that did not reach the node: its draft is back in the box) opens it. */
 const composerTarget = useComposerTarget();

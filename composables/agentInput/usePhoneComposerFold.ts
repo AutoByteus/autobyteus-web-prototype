@@ -8,7 +8,10 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
  * - Which taps: a plain tap on the conversation. Never a scroll or swipe (the browser sends no click), a long press, a
  *   tap that clears a text selection, or a tap on anything that acts on a tap (links, buttons, file chips, tool cards,
  *   expanders, media, form controls).
- * - With the keyboard open (the box's field has focus), the tap only closes the keyboard; the next tap folds.
+ * - With the keyboard open, the tap only closes the keyboard; the next tap folds. "Keyboard open" is the box's field
+ *   having focus AND the visual viewport being clearly shorter than without a keyboard: on Android the keyboard can be
+ *   put away (Back, the keyboard's own hide key) while the field keeps focus, and then the first tap must fold (round 2,
+ *   the founder's phone).
  */
 export const PHONE_FOLD_MAX_SIDE = 600;
 const LONG_PRESS_MS = 500;
@@ -84,4 +87,29 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
   };
 
   return { onPointerDown, onClick };
+};
+
+/**
+ * Whether an on-screen keyboard is showing: the visual viewport is at least 120 px (or 15%) shorter than its height
+ * without one. The height without a keyboard is the tallest seen at this width (a rotation starts again).
+ */
+let fullHeight = 0;
+let fullHeightWidth = 0;
+const noteViewport = () => {
+  const vv = window.visualViewport;
+  const width = vv?.width ?? window.innerWidth;
+  const height = vv?.height ?? window.innerHeight;
+  if (Math.abs(width - fullHeightWidth) > 1) { fullHeightWidth = width; fullHeight = height; }
+  else fullHeight = Math.max(fullHeight, height);
+};
+if (typeof window !== 'undefined') {
+  noteViewport();
+  window.visualViewport?.addEventListener('resize', noteViewport);
+  window.addEventListener('resize', noteViewport);
+}
+export const onScreenKeyboardShowing = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  noteViewport();
+  const height = window.visualViewport?.height ?? window.innerHeight;
+  return fullHeight - height > Math.max(120, fullHeight * 0.15);
 };

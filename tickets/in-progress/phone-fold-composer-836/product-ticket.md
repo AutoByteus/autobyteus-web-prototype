@@ -4,12 +4,12 @@
 
 - Ticket / request ID: `phone-fold-composer-836` (package `phone-fold-composer-836`, Task autobyteus-836, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Fold the phone's message box into a bottom-right button; two fixes in passing on the same screen
-- Status: `Awaiting User Review` (round 1)
+- Status: `Awaiting User Review` (round 2)
 - Mode: `product-experience-design`, New Request
 - Requested by: Solution Designer, phone UI Software Engineering Team (run `solution_designer_529aaf7328ab4ca5a0ba571f7910cbb3`), 2026-12-14
 - Requirements context: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/` (`product-design-request.md`, `requirements-doc.md` SR-001, `investigation-notes.md`); founder's screenshot `ctx_fa7ca847c451__12.jpg`
-- In scope: UC-001…UC-009, DEC-003. The phone run screen's message box, its folded button, the fold and unfold taps, stop while folded, defaults; the Context Files row on a phone (UC-007); the Switch model rows (UC-006).
-- Non-goals: the desktop composer; sending, attachments and stop behavior themselves; a new composer beyond folding and the two fixes.
+- In scope: UC-001…UC-009 except UC-007, DEC-003. The phone run screen's message box folding into a button, the fold and unfold taps, stop while folded, defaults; the Switch model rows (UC-006). Round 2: the founder's two phone bugs (first tap not folding; blank screen above the box after unfolding).
+- Non-goals: the desktop composer; any change to the message box's own form (rows, wording, +; UC-007 dropped by the founder in round 2); sending, attachments and stop behavior themselves.
 
 ## Design & Repository Context
 
@@ -25,3 +25,5 @@
 - 2026-12-14: opened; `Baseline Needed` (scoped refresh sent to `/ui_baseline_bootstrapper`, run `ui_baseline_bootstrapper_20b55394d7304fd5a3d85138c6f93212`).
 - 2026-12-14: baseline refresh accepted and integrated (`personal` @ `e4fecac7`), merged here; `In Progress`.
 - 2026-12-14: round 1 sent for review (`design-review-notes.md`, `review-round-1/`); review URL `https://normys-macbook-pro.tail0347f8.ts.net:8449/mobile` (Tailscale Serve entry 8449 is this ticket's; entries 443, 8443–8448, 8451, 8452 untouched). `Awaiting User Review`.
+- 2026-12-14: round 1 feedback (via the Solution Designer): fold behavior confirmed; fixes asked: iOS synchronous focus, a sweep. Then the founder: keep his input form as it is ("you shouldn't change my agent input form"), so UC-007 is dropped and its files restored to `personal`; two bugs from his Android phone (first tap not folding; blank above the box after unfolding). `In Progress`.
+- 2026-12-14: round 2: form restored; keyboard judged by `visualViewport`; `interactive-widget=resizes-content` on `/mobile`; synchronous focus. Checked with `round-2-sweep/sweep.mjs` (every run, 4 configs) and `round-2-sweep/emulator-walk.mjs` (Android 15 emulator, Chrome 124, real keyboard). Android emulator AVD started read-only for this ticket. `Awaiting User Review` (round 2).

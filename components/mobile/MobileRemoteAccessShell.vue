@@ -28,6 +28,7 @@ import type { MobileFeatureId } from '~/utils/mobileFeatureGates';
 import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 import { closeAllLiveStreams } from '~/services/liveStreamLifecycle/closeAllLiveStreams';
 import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
+import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
 import { isIosDemo } from '~/prototype/ios-demo/iosDemo';
 
 // Keep the component name in the compiled chunk stable for existing page tests.
@@ -37,6 +38,8 @@ const sessionStore = useMobileNodeSessionStore();
 const route = useRoute();
 // The page's scroll comes back when the keyboard closes (autobyteus-738 D-1).
 useMobileKeyboardScrollRestore();
+// phone-fold-composer-836: the keyboard resizes the page, so the header and conversation stay above the box.
+useKeyboardResizesContent();
 /** ios-demo-mode-279: the iOS app's demo has no node and no pairing; its screens open on the sample world. */
 const demo = isIosDemo();
 
