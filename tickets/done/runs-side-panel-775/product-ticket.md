@@ -31,6 +31,10 @@
   - The strip's spacing now tightens when the icons do not fit, instead of below a fixed 540 px height. The old rule scrolled between 541 and 649 px and fitted again at 540.
   - The rejected variant (a) seed was removed.
 - Final references: `visual-references/VIS-001..VIS-019`; spec `ui-ux-spec.md`.
+- Design revision: `391bddc0` on `design/runs-side-panel-775`.
+- Integration: `Completed`. Pushed fast-forward to `origin/personal` (`c08f76ca..391bddc0`); canonical checkout fast-forwarded. Default-entry check on the canonical checkout (port 3801, `/workspace`): the Runs button, the panel and the strip are present, there is no slider, and Runs switches to the full-names menu.
+- Ticket moved to `tickets/done/runs-side-panel-775/` in the following finalization commit.
+- Cleanup: dev servers stopped (3775, 3801); ticket worktree removed; branch `design/runs-side-panel-775` deleted locally and on `origin` (it had been pushed for the round 1 review).
 - Round 1 review package: `tickets/in-progress/runs-side-panel-775/review-notes.md`, interim screenshots in `review-screenshots/` (R01–R18).
 
 ## Outcome And Handoff

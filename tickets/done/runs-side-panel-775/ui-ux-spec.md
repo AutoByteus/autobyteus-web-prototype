@@ -23,8 +23,8 @@ The final screenshots in `visual-references/` are normative. Every visible detai
 - Pinned source revision: `origin/personal@2102e534b9`.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket branch `design/runs-side-panel-775`.
   - Accepted base: `personal@c08f76ca`, which includes the run-section refresh `run-section-baseline-refresh-775` (`2433cfe1`).
-- UI reference revision: the final ticket commit, recorded in `product-ticket.md` (Delivery).
-- Ticket folder: `tickets/done/runs-side-panel-775/` after integration.
+- UI reference revision: `391bddc0` (integrated into `personal`; the ticket move follows in the next commit).
+- Ticket folder: `tickets/done/runs-side-panel-775/`.
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`, plus the run-section refresh evidence in `tickets/done/run-section-baseline-refresh-775/`.
 
 ## Problem And Design Rationale
@@ -346,7 +346,7 @@ All references are at 1200×800 at device scale 2 unless noted. They are in `vis
 ## Final Consistency Check
 
 - User confirmation is recorded: `Yes`
-- Design repository/root, source pin, and UI reference revision are recorded: `Yes` (revision in `product-ticket.md`)
+- Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
 - Every surface and state needed has a final visual reference: `Yes`
