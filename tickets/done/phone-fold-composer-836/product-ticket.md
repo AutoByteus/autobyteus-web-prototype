@@ -35,4 +35,11 @@
 
 ## Integration And Cleanup
 
-- Integration: see the final section appended at integration.
+- Integration: `Completed`, 2026-12-14. Ticket result `26de29da` was fast-forward pushed to `origin/personal` (from `e4fecac7`) and the canonical checkout was fast-forwarded; local and remote `personal` matched at `26de29da`.
+- Default-entry check after integration: from `personal`, `/mobile` → "Draft the changelog for 1.6" → a plain tap folds, the button unfolds with the cursor in the field, the Context Files row is present, and the viewport meta carries `interactive-widget=resizes-content`.
+- Cleanup:
+  - the dev server on 3836 was stopped;
+  - Tailscale Serve 8449 was removed, leaving every other entry (443, 8443–8448, 8451, 8452) untouched;
+  - the Android emulator (read-only) was stopped and its adb reverse and forward removed;
+  - the scratch folder `/tmp/pfc836` was removed;
+  - the worktree and the local `design/phone-fold-composer-836` branch were removed after this record was pushed.
