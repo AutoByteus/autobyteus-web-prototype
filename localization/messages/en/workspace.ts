@@ -356,6 +356,12 @@ const messages = {
   "workspace.pathRefusal.notAbsoluteWindows": "Enter a full path, starting with a drive like C:\\.",
   "workspace.pathRefusal.missing": "No folder at this path.",
   "workspace.pathRefusal.notAFolder": "This path is a file, not a folder.",
+  // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
+  "workspace.agentOrg.history.error": "Error",
+  "workspace.history.hierarchy.leaving": "Leaving",
+  "workspace.history.hierarchy.leaving_title": "Removed from the team; finishing its current turn",
+  "workspace.history.delegatedRunTask.locate": "Show Task in Projects: {{title}}",
+  "workspace.history.delegatedRunTask.accessible": "Task: {{title}}",
 } satisfies TranslationCatalog;
 
 export default messages;

@@ -1,5 +1,5 @@
 import type { CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
-import type { Conversation, Message, AIMessage } from '~/types/conversation';
+import type { Conversation, Message, AIMessage, UserMessage } from '~/types/conversation';
 import { generateBaseInvocationId } from '~/utils/toolUtils';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
@@ -45,6 +45,8 @@ export class AgentRunState {
   /** Background tasks the agent has running, from its status (autobyteus-448); work beyond its turn. */
   public backgroundTasksRunning = 0;
   public conversation: Conversation;
+  /** run-section-baseline-refresh-775: the source's pending tray, which the copied run titles read (autobyteus-688 C-3); the design has none, so it stays empty. */
+  public pendingMessages: UserMessage[] = [];
   public agent_tool_invocation_counts = new Map<string, number>();
   public recoverableBlock: CompactionRecoveryBlockDto | null = null;
   public inputProjection: { runInstanceId: string; revision: number } | null = null;

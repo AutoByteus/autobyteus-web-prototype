@@ -1,3 +1,4 @@
+import { isRunSectionOperation, runSectionAnswer } from '../run-section/runSectionWorld.mjs'
 import { createTokenUsageSummary } from '../shared/token-usage-fixture.js'
 import { APPLICATIONS, APPLICATION_SCENARIOS } from '../applications/applicationsWorld.mjs'
 // applications-settings-baseline-refresh-774: Settings → Applications (the listing, installs, the catalog they make).
@@ -1143,8 +1144,16 @@ export const mcpImportResult = (jsonString) => {
   return { __typename: 'McpImportResult', success: failures.length === 0, message: failures.length ? 'Some server configurations could not be imported.' : 'Synthetic operation completed.', importedCount, failedCount: failures.length, failures }
 }
 
-// package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
+// run-section-baseline-refresh-775 (2102e534b9): the run section's reads, in the source's current shapes, extend the existing
+// world's answers with prototype/run-section/runSectionWorld.mjs (both the baseline and the observation node call this).
 export function operationFixture(operationName, variables = {}, state) {
+  const data = operationFixtureBeforeRunSection(operationName, variables, state)
+  if (!isRunSectionOperation(operationName)) return data
+  return runSectionAnswer(operationName, variables, data, state, (name, vars) => operationFixtureBeforeRunSection(name, vars, state))
+}
+
+// package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
+export function operationFixtureBeforeRunSection(operationName, variables = {}, state) {
   const applicationsSettings = applicationsSettingsOperation(operationName, variables, state)
   if (applicationsSettings !== undefined) return applicationsSettings
   // applications-settings-baseline-refresh-774: Settings → Profile's picture (kept in memory, reset with the scenario; invented).

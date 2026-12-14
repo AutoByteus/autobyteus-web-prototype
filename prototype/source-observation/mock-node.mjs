@@ -9,6 +9,7 @@ import { applicationsRestAnswer } from '../applications/applicationsWorld.mjs'
 import { applicationsSettingsRestAnswer } from '../applications/applicationsSettingsWorld.mjs'
 import { createSchemaFiller } from './schema-filler.mjs'
 import { restFixture } from './rest-fixtures.mjs'
+import { runSectionReadDelayMs } from '../run-section/runSectionWorld.mjs'
 import { subscribeNotificationChanges } from './node-settings-fixtures.mjs'
 
 // Optional comparison hook (disposable scaffolding): a module that adds what the baseline's design layers answer, so the pinned source
@@ -87,6 +88,8 @@ const server = http.createServer(async (req, res) => {
       if (input.scenario) applyScenario(input.scenario)
       if (Number.isFinite(input.requestDelayMs)) state.requestDelayMs = Math.max(0, Number(input.requestDelayMs))
       if (typeof input.designLayers === 'string') state.designLayers = input.designLayers
+      // run-section-baseline-refresh-775: the run section's starting state (prototype/run-section/runSectionWorld.mjs).
+      if (typeof input.runSection === 'string') { state.runSectionSeed = input.runSection; state.runSection = null }
       if (typeof input.hostContext === 'string') { state.hostContext = input.hostContext; state.world = null }
       if (typeof input.phonePairing === 'string') { state.phonePairing = input.phonePairing; state.world = null; state.restState = null }
       // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing (private-network-world.mjs).
@@ -135,6 +138,9 @@ const server = http.createServer(async (req, res) => {
     let fixture = operationFixture(operationName, payload.variables || {}, state)
     if (hookModule?.graphqlHook) fixture = hookModule.graphqlHook(operationName, payload.variables || {}, fixture, state)
     if (state.lastDelayMs) await new Promise(resolve => setTimeout(resolve, state.lastDelayMs))
+    // run-section-baseline-refresh-775: `history_slow` delays the first history read (runSectionWorld.mjs).
+    const runSectionDelay = runSectionReadDelayMs(operationName, state)
+    if (runSectionDelay) await new Promise(resolve => setTimeout(resolve, runSectionDelay))
     if (fixture?.__projectError) return send(res, 200, { data: null, errors: [fixture.__projectError] })
     // Like the real node, a created TeamRun appears as active in later history reads.
     if (operationName === 'CreateAgentTeamRun') state.launchedTeamRun = true

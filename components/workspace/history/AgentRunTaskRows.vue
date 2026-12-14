@@ -13,14 +13,14 @@
     @after-leave="onRowLeaveSettled"
     @leave-cancelled="onRowLeaveSettled"
   >
-    <WorkspaceTransientExecutionRow
-      v-for="display in visibleRows"
+    <WorkspaceDelegatedRunRow
+      v-for="display in rows"
       :key="display.row.rowKey"
       :row="display.row"
       :team-status="display.teamStatus ?? undefined"
       :is-selected="isSelected(display.row)"
       :has-children="display.row.hasChildren"
-      :expanded="isExpanded(display.row)"
+      :expanded="collaboration.isTreeRowExpanded(runId, display.tree)"
       :continuing-ancestor-depths="display.continuingAncestorDepths"
       :has-following-sibling="display.hasFollowingSibling"
       :task="taskOf(display.row)"
@@ -33,13 +33,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import WorkspaceTransientExecutionRow from '~/components/workspace/history/WorkspaceTransientExecutionRow.vue'
+import { computed, ref, watch } from 'vue'
+import WorkspaceDelegatedRunRow from '~/components/workspace/history/WorkspaceDelegatedRunRow.vue'
 import { useLeavingTreeRows } from '~/components/workspace/history/useLeavingTreeRows'
 import { useLocalization } from '~/composables/useLocalization'
 import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks'
-import type { RunHistoryTransientExecutionRow } from '~/stores/runHistoryTypes'
+import type { RunHistoryDelegatedRunRow } from '~/stores/runHistoryTypes'
 import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore'
+import { useRunTreeStore } from '~/stores/runTreeStore'
+import { useRunStatusStore } from '~/stores/runStatusStore'
+import { openRunTarget } from '~/composables/useRunOpening'
+import { runTreeDisplayRows } from '~/utils/runTree/runTreeDisplayRows'
 import type { TaskWorkerTask } from '~/types/project'
 
 const props = defineProps<{
@@ -49,11 +53,6 @@ const props = defineProps<{
   runSelected: boolean
   /** The run has a stored collaboration package. */
   hasCollaboration: boolean
-  /**
-   * projects-left-navigation (REQ-008): in Projects mode under Project P, only the run's delegated work for P's Tasks,
-   * plus work that belongs to no Project Task (Temp tasks) when the run was started under P. Null in Workspaces.
-   */
-  projectScope?: { projectId: string; startedUnder: boolean } | null
 }>()
 /**
  * `select-run` opens the run with its last selected child; `open-run` opens the run's own conversation, as
@@ -63,69 +62,54 @@ const emit = defineEmits<{ (event: 'select-run'): void; (event: 'open-run'): voi
 const { t } = useLocalization()
 const collaboration = useAgentRunCollaborationStore()
 
-// The stored view is read without restoring the run; a live run is kept current by its stream.
-const loadStored = () => {
-  if (props.hasCollaboration && !collaboration.contextFor(props.runId)) void collaboration.inspect(props.runId)
-}
-onMounted(loadStored)
-watch(() => props.hasCollaboration, loadStored)
+const trees = useRunTreeStore()
+const runStatus = useRunStatusStore()
+const tree = computed(() => ({ kind: 'agent' as const, runId: props.runId }))
 
-const rows = computed(() => collaboration.taskRows(props.runId))
+// The run's tree, built on the server (autobyteus-461 SR-084): its open view's stream feeds it, else it is read, and
+// read again when its rows change. The stored view is still read for the Team tab and a peer's run (rule 2 aside).
+watch(() => [props.runId, props.hasCollaboration] as const, ([, hasCollaboration], _previous, onCleanup) => {
+  if (!hasCollaboration) return
+  collaboration.ensureStoredView(props.runId, true)
+  onCleanup(trees.hold(tree.value))
+}, { immediate: true })
+
+const rows = computed(() => runTreeDisplayRows({
+  rows: trees.rowsOf(tree.value), rootKey: `agent:${props.runId}`, topRunId: props.runId,
+  isExpanded: (row) => collaboration.isTreeRowExpanded(props.runId, row),
+  // Each row's status is its own run's, by the ID the server named: an agent's, or a team run's own (SR-086 G-A4).
+  statusOf: (row, id) => row.kind === 'team' || row.kind === 'peer_team'
+    ? runStatus.runStateOf({ kind: 'agent_team', runId: id })?.status ?? null
+    : runStatus.statusOf(id),
+  turnFailedOf: runStatus.treeRowLastTurnFailedOf,
+}))
 // Task workers show their current Task's summary; it locates the Task in Projects.
 const { taskOf, locate } = useTaskWorkerTasks(() => rows.value.map((display) => display.row))
-// Projects mode: a top-level worker is listed under Project P when its Task is P's, or has no Project and the run was
-// started under P; its members and sub-work follow it. Connectors are recomputed for the rows that remain.
-const visibleRows = computed(() => {
-  const scope = props.projectScope
-  if (!scope) return rows.value
-  let keepGroup = false
-  const kept = rows.value.filter((display) => {
-    if (display.row.depth === 0) {
-      const task = taskOf(display.row)
-      keepGroup = task ? task.projectId === scope.projectId || (task.projectId === null && scope.startedUnder) : scope.startedUnder
-    }
-    return keepGroup
-  })
-  const lastTop = kept.map((display) => display.row.depth).lastIndexOf(0)
-  return kept.map((display, index) => {
-    if (display.row.depth === 0) return { ...display, hasFollowingSibling: index < lastTop }
-    // A deeper row keeps its ancestors' connector at depth 0 only while another top-level row follows.
-    let nextTopFollows = false
-    for (let ahead = index + 1; ahead < kept.length; ahead += 1) if (kept[ahead].row.depth === 0) { nextTopFollows = true; break }
-    return { ...display, continuingAncestorDepths: display.continuingAncestorDepths.filter((depth) => depth !== 0 || nextTopFollows) }
-  })
-})
 // The run row directly precedes this tree.
 const { leaving, onBeforeLeave, onLeaveSettled } = useLeavingTreeRows(
   (tree) => tree.previousElementSibling instanceof HTMLElement ? tree.previousElementSibling : null)
 // The tree stays mounted while its last rows leave (their leave hooks need the group); once they
 // have settled, the empty list is not rendered.
 const rendered = ref(false)
-watch(() => visibleRows.value.length > 0, (hasRows) => { if (hasRows) rendered.value = true }, { immediate: true })
+watch(() => rows.value.length > 0, (hasRows) => { if (hasRows) rendered.value = true }, { immediate: true })
 const onRowLeaveSettled = (): void => {
   onLeaveSettled()
-  if (leaving.value === 0 && visibleRows.value.length === 0) rendered.value = false
+  if (leaving.value === 0 && rows.value.length === 0) rendered.value = false
 }
-const isExpanded = (row: RunHistoryTransientExecutionRow): boolean =>
-  Boolean(row.teamRunIdForNode && collaboration.isTaskTeamExpanded(props.runId, row.teamRunIdForNode))
-const isSelected = (row: RunHistoryTransientExecutionRow): boolean =>
+/** The row that shows the opened agent (CR-461-108): a delegated Team opened at its coordinator selects the coordinator's row. */
+const isSelected = (row: RunHistoryDelegatedRunRow): boolean =>
   props.runSelected && row.agentRunId !== null && collaboration.selectedChild(props.runId) === row.agentRunId
 
-const toggle = (row: RunHistoryTransientExecutionRow): void => {
-  if (row.teamRunIdForNode) collaboration.toggleTaskTeam(props.runId, row.teamRunIdForNode)
-}
+const toggle = (row: RunHistoryDelegatedRunRow): void => collaboration.toggleTreeRow(props.runId, row.rowKey)
 
 /**
- * Opens the task Agent's conversation; a task Team row opens its coordinator. The run is always
- * (re)opened as well, so a click opens the conversation from any page, also when this run is
- * already the selected run (F-006); re-selecting the current run only navigates.
+ * Opens the row where the server says (`openRunTarget`): a delegated agent's conversation, a delegated team at its
+ * coordinator. The run is always (re)opened as well, so a click opens the conversation from any page, also when this
+ * run is already the selected run (F-006); re-selecting the current run only navigates.
  */
-const select = (row: RunHistoryTransientExecutionRow): void => {
-  const context = collaboration.contextFor(props.runId)
-  if (!context) return
-  const agentRunId = row.agentRunId ?? (row.teamRunIdForNode ? context.index.coordinatorRunIdOf(row.teamRunIdForNode) : null)
-  collaboration.selectChild(props.runId, agentRunId)
-  emit('select-run')
+const select = (row: RunHistoryDelegatedRunRow): void => {
+  const display = rows.value.find((candidate) => candidate.row.rowKey === row.rowKey)
+  if (display && openRunTarget(tree.value, display.tree)) emit('select-run')
 }
 </script>
 

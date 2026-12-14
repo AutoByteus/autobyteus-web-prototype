@@ -39,6 +39,8 @@ import { designSkillSourceData, designRegistryError, designSkillSourceMutation }
 // source's Apollo client, a refused answer of one of its operations rejects (the section shows the reason or the owner note).
 import { APPLICATIONS_SETTINGS_MUTATIONS, APPLICATIONS_SETTINGS_QUERIES } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 
+import { forDesignOrgSchema, normalizeRunSectionHistory, runSectionReadDelayMs, RUN_SECTION_SEED_KEY } from '~/prototype/run-section/runSectionWorld.mjs'
+
 type OperationRequest = { query?: any, mutation?: any, variables?: Record<string, unknown>, errorPolicy?: string }
 
 /** extensions-nodes-baseline-refresh-736: the design's starting-state keys of the simulated extensions and private network. */
@@ -118,6 +120,8 @@ const fixtureState = (): Record<string, any> => {
   const seeds = Object.fromEntries(Object.entries(PRIVATE_NETWORK_SEEDS).map(([field, key]) => [field, (() => { try { return localStorage.getItem(key) || '' } catch { return '' } })()]))
   if (Object.entries(seeds).some(([field, value]) => localFixtureState[field] !== undefined && localFixtureState[field] !== value)) localFixtureState.world = null
   Object.assign(localFixtureState, seeds)
+  // run-section-baseline-refresh-775: the run section's starting state (prototype/run-section/runSectionWorld.mjs).
+  localFixtureState.runSectionSeed = (() => { try { return localStorage.getItem(RUN_SECTION_SEED_KEY) || '' } catch { return '' } })()
   // applications-settings-baseline-refresh-774: Settings → Applications' starting state (prototype/applications/applicationsSettingsWorld.mjs).
   localFixtureState.applicationsSettings = (() => { try { return localStorage.getItem('autobyteus.prototype.applicationsSettings') || '' } catch { return '' } })()
   // delegated-copy-task-locator (design-only): the Project Task Manager run's Tasks.
@@ -208,6 +212,10 @@ const resolveLocally = async (request: OperationRequest = {}) => {
     data = { fileContent: text }
   }
   if (semanticAgent && name === 'SearchFiles') data = { searchFiles: semanticSearch(semanticAgent, String(request.variables?.query ?? ''), scenario) }
+  // run-section-baseline-refresh-775: the design layers' runs read in the source's current history shape; `history_slow` delays the first read.
+  data = forDesignOrgSchema(name, normalizeRunSectionHistory(name, data))
+  const runSectionDelay = runSectionReadDelayMs(name, state)
+  if (runSectionDelay) await new Promise(done => setTimeout(done, runSectionDelay))
   // WEB-BASELINE-REFRESH-011: a scripted read failure (for example the Embedding status) answers as GraphQL errors.
   if (data?.__projectError) return settle(name, request, { data: null, errors: [data.__projectError] })
   return { data: data ? structuredClone(data) : {} }
@@ -219,7 +227,9 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS])
+const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
+  // run-section-baseline-refresh-775: the run section's row actions (stop, archive, delete), answered by its world.
+  'ArchiveStoredRun', 'DeleteStoredRun', 'ArchiveStoredTeamRun', 'DeleteStoredTeamRun', 'ArchiveStoredAgentOrgRun', 'DeleteStoredAgentOrgRun', 'TerminateAgentRun', 'TerminateAgentTeamRun'])
 
 const resolveMutationLocally = async (request: OperationRequest = {}) => {
   const definition = request.mutation?.definitions?.find((entry: any) => entry.kind === 'OperationDefinition')
@@ -235,7 +245,8 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   await new Promise<void>(done => setTimeout(done, 40))
   const state = fixtureState()
   if (name === 'CreateAgentOrgRun') return { data: recordOrgLaunch(request.variables || {}) }
-  if (name === 'TerminateAgentOrgRun') return { data: recordOrgTermination(request.variables || {}) }
+  // run-section-baseline-refresh-775: the run section's world records the stop too (its status and rows follow it).
+  if (name === 'TerminateAgentOrgRun') { operationFixture(name, request.variables || {}, state); return { data: recordOrgTermination(request.variables || {}) } }
   // skill-sources-dialog-redesign (design-only): timed, scripted skill-source outcomes.
   if (designOnlyLayersEnabled()) {
     const scripted = await designSkillSourceMutation(name, request.variables || {}, state)
