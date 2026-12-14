@@ -38,3 +38,9 @@
 - **Reconciliation:** workspace-tree-vs-chooser has shipped in the source and is now the baseline. The 732 design bits are replaced by the source's autobyteus-732 version. flat-run-list-648 is unaffected (its own branch).
 - **Known gaps:** none in scope. Closes "Run section kept at its pin" (L01–L03).
 - **Result:** accepted. Integrated into `personal` (below), then merged into `design/runs-side-panel-775`.
+
+## Integration
+
+- Baseline commit `2433cfe1` on `design/run-section-baseline-refresh-775`, pushed to `origin/personal` as a fast-forward from `82677150`. Canonical `personal` fast-forwarded to `2433cfe1`.
+- Default-entry check: from the canonical checkout (port 3801, stopped afterwards), `/workspace` shows the run section titled "Workspaces" with its View menu (`run-section-view-menu`). No page errors.
+- Integration: `Completed`. Cleanup: worktree removed and branch deleted after this record. The Bootstrapper reported its servers stopped; its scripts are in `~/.cache/ui-baseline/run-section-775` (disposable).
