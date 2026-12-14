@@ -25,7 +25,8 @@ import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import { targetDisplayName } from '~/utils/workspace/targetDisplayName'
 
 const REPLY = 'Noted. I will take that into account and report back here when it is done.'
-const RUN_MS = 6000
+// phone-fold-composer-836: long enough to fold the box and reach Stop while the run works.
+const RUN_MS = 20000
 
 const read = (key: string): string | null => {
   try { return localStorage.getItem(key) } catch { return null }

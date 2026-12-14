@@ -1,6 +1,7 @@
 <template>
-  <!-- autobyteus-789 (DC-P01, DC-P02, DC-P04): the phone's one setting row. The label takes the width it needs, the value
-       gives way and truncates (at most 55%), an empty value is grey; the help line runs under the row, and the node's
+  <!-- autobyteus-789 (DC-P01, DC-P02, DC-P04): the phone's one setting row. phone-fold-composer-836 (UC-006): the label
+       takes the width it needs and wraps only between words, never inside one; the value takes the rest of the row and
+       truncates at its end; an empty value is grey; the help line runs under the row, and the node's
        refusal in red in the same place. `kind`: `sheet` (the row is a button that opens its sheet, given as the default
        slot), `switch` (an on/off switch in the row) or `static` (a value shown only, with the `trailing` slot, e.g. a
        key's lock). -->
@@ -15,12 +16,12 @@
       :aria-expanded="expanded"
       @click="$emit('open')"
     >
-      <span class="min-w-0 flex-1 text-[0.9375rem] leading-5 text-slate-700">{{ label }}</span>
-      <span class="min-w-0 max-w-[55%] flex-shrink-0 truncate text-right text-base" :class="valueClass" :data-testid="`${testId}-value`">{{ shownValue }}</span>
+      <span class="setting-row-label flex-[0_1_auto] text-[0.9375rem] leading-5 text-slate-700">{{ label }}</span>
+      <span class="min-w-0 flex-1 truncate text-right text-base" :class="valueClass" :data-testid="`${testId}-value`">{{ shownValue }}</span>
       <Icon icon="heroicons:chevron-right-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-300" aria-hidden="true" />
     </button>
     <div v-else class="flex min-h-[3.5rem] w-full items-center gap-3 py-2">
-      <span :id="`${testId}-label`" class="min-w-0 flex-1 text-[0.9375rem] leading-5 text-slate-700">{{ label }}</span>
+      <span :id="`${testId}-label`" class="setting-row-label text-[0.9375rem] leading-5 text-slate-700" :class="kind === 'switch' ? 'flex-1' : 'flex-[0_1_auto]'">{{ label }}</span>
       <button
         v-if="kind === 'switch'"
         type="button"
@@ -36,7 +37,7 @@
         <span class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform" :class="checked ? 'translate-x-[1.375rem]' : 'translate-x-0.5'" aria-hidden="true" />
       </button>
       <template v-else>
-        <span class="min-w-0 max-w-[55%] flex-shrink-0 truncate text-right text-base" :class="valueClass" :data-testid="`${testId}-value`">{{ shownValue }}</span>
+        <span class="min-w-0 flex-1 truncate text-right text-base" :class="valueClass" :data-testid="`${testId}-value`">{{ shownValue }}</span>
         <slot name="trailing" />
       </template>
     </div>
@@ -70,3 +71,9 @@ defineEmits<{ open: []; toggle: [value: boolean] }>();
 const shownValue = computed(() => props.value || props.placeholder);
 const valueClass = computed(() => props.valueTone || (props.value ? 'font-medium text-slate-900' : 'text-slate-400'));
 </script>
+
+<style scoped>
+/* phone-fold-composer-836 (UC-006): a label never breaks inside a word, even inside a conversation row that lets long
+   words break (`break-words`); its narrowest width is its longest word. */
+.setting-row-label { overflow-wrap: normal; word-break: normal; min-width: min-content; }
+</style>

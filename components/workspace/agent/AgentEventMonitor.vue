@@ -2,8 +2,8 @@
   <!-- On the phone (autobyteus-506): the phone conversation layout, at the phone's Text size through the root font size
        (autobyteus-525); the desktop keeps its own. -->
   <div
-    class="flex h-full min-h-0 flex-col gap-3 overflow-hidden overscroll-none p-4"
-    :class="{ 'phone-conversation': phoneConversation }"
+    class="relative flex h-full min-h-0 flex-col gap-3 overflow-hidden overscroll-none p-4"
+    :class="{ 'phone-conversation': phoneConversation, 'composer-folded': composerFolded }"
     data-testid="agent-event-monitor"
   >
     <AgentConversationFeed
@@ -25,6 +25,8 @@
       @file-path-action="handleFilePathAction"
       @load-earlier="earlier.loadEarlier"
       @back-to-latest="earlier.backToLatest"
+      @pointerdown.capture="foldTap.onPointerDown"
+      @click="onConversationClick"
     />
 
     <!-- Why a file link did not open: on read-only conversations too (autobyteus-426 REQ-019). -->
@@ -40,7 +42,9 @@
     </div>
     <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
     <ApplicationOwnedRunNotice v-if="!readOnly && owningApplication" class="m-3 shrink-0" :application-id="owningApplication.applicationId" />
-    <div v-else-if="!readOnly" class="shrink-0">
+    <!-- phone-fold-composer-836: on a phone the box folds into the bottom-right button and back; it stays mounted (hidden),
+         so the draft, its files and skill tags stay exactly as they were, and the field can take focus in the same tap. -->
+    <div v-else-if="!readOnly" v-show="!composerFolded" :id="composerRegionId" ref="composerRegion" class="shrink-0" data-testid="agent-event-monitor-composer">
       <!-- agent-definition-reconnect-ui: the run's agent no longer exists → Reconnect; then "Reconnected". -->
       <AgentReconnectComposerNotice />
       <slot name="composerContext" />
@@ -52,12 +56,16 @@
         <AgentUserInputForm :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="composerPlaceholder" />
       </slot>
     </div>
+    <PhoneFoldedComposer v-if="composerFolded" :controls="composerRegionId" @unfold="unfoldComposer" />
   </div>
 </template>
 
 <script setup lang="ts">
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
-import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
+import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
+import { useConversationTapToFold, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
+import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
@@ -120,6 +128,35 @@ const mobileNavigation = isMobileRemoteAccessRuntime() ? useMobileNavigation() :
 const phoneConversation = isMobileRemoteAccessRuntime();
 let isLive = true;
 onBeforeUnmount(() => { isLive = false; });
+/* phone-fold-composer-836: folding the box on a phone. A run screen always opens with the box open; the fold lasts
+   while this run stays on screen (nothing is saved); sending never folds. */
+const foldAvailable = usePhoneFoldAvailable(phoneConversation);
+const folded = ref(false);
+const composerRegion = ref<HTMLElement | null>(null);
+const composerRegionId = `run-composer-${useId()}`;
+const hasComposer = computed(() => !props.readOnly && !props.owningApplication);
+const composerFolded = computed(() => foldAvailable.value && hasComposer.value && folded.value);
+watch(effectiveRunId, () => { folded.value = false; });
+watch(foldAvailable, (available) => { if (!available) folded.value = false; });
+const composerField = () => composerRegion.value?.querySelector('textarea') ?? null;
+const foldTap = useConversationTapToFold({
+  keyboardOpen: () => Boolean(composerRegion.value && document.activeElement instanceof HTMLElement
+    && composerRegion.value.contains(document.activeElement)),
+  closeKeyboard: () => { (document.activeElement as HTMLElement | null)?.blur(); },
+  fold: () => { folded.value = true; },
+});
+const onConversationClick = (event: MouseEvent) => {
+  if (!foldAvailable.value || !hasComposer.value || folded.value) return;
+  foldTap.onClick(event);
+};
+/** The button brings the box back with the cursor in its field, so the keyboard opens with it. */
+const unfoldComposer = () => {
+  folded.value = false;
+  void nextTick(() => composerField()?.focus());
+};
+/** A notice about the box (a message that did not reach the node: its draft is back in the box) opens it. */
+const composerTarget = useComposerTarget();
+watch(() => composerTarget.value?.context.messageNotDelivered, (notice) => { if (notice) folded.value = false; });
 const earlier = useEarlierHistory({ context: () => props.historyContext ?? null, subject: () => props.browseSubject });
 
 const { t } = useLocalization();

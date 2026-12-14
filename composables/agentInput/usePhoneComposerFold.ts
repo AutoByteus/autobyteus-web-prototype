@@ -1,0 +1,87 @@
+import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
+
+/**
+ * phone-fold-composer-836: on a phone, a tap on the conversation folds the message box into the bottom-right button.
+ *
+ * - Where: phones only (DEC-003): the device's shorter screen side is under 600 px (every phone, both orientations), or
+ *   the window is narrower than 600 px. A full-screen or split iPad keeps the box open, as today.
+ * - Which taps: a plain tap on the conversation. Never a scroll or swipe (the browser sends no click), a long press, a
+ *   tap that clears a text selection, or a tap on anything that acts on a tap (links, buttons, file chips, tool cards,
+ *   expanders, media, form controls).
+ * - With the keyboard open (the box's field has focus), the tap only closes the keyboard; the next tap folds.
+ */
+export const PHONE_FOLD_MAX_SIDE = 600;
+const LONG_PRESS_MS = 500;
+
+/** Elements that act on a tap: a tap on them (or inside them) never folds. */
+const ACTS_ON_TAP = [
+  'a', 'button', 'input', 'textarea', 'select', 'summary', 'label', 'video', 'audio', 'img', 'iframe',
+  '[role="button"]', '[role="link"]', '[role="switch"]', '[role="tab"]', '[role="menuitem"]', '[role="checkbox"]',
+  '[role="option"]', '[tabindex]:not([tabindex="-1"])', '[contenteditable="true"]', '[contenteditable=""]',
+  '.cursor-pointer', '[data-no-fold]',
+].join(',');
+
+const isPhoneDevice = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const shorterScreenSide = Math.min(window.screen?.width ?? Infinity, window.screen?.height ?? Infinity);
+  return shorterScreenSide < PHONE_FOLD_MAX_SIDE || window.innerWidth < PHONE_FOLD_MAX_SIDE;
+};
+
+/** Whether the fold applies here (re-read on resize and rotation). */
+export const usePhoneFoldAvailable = (enabled: boolean): Ref<boolean> => {
+  const available = ref(enabled && isPhoneDevice());
+  const update = () => { available.value = enabled && isPhoneDevice(); };
+  onMounted(() => { update(); window.addEventListener('resize', update); });
+  onBeforeUnmount(() => window.removeEventListener('resize', update));
+  return available;
+};
+
+export interface ConversationTapOptions {
+  /** The box's field has focus (the keyboard is up). */
+  keyboardOpen: () => boolean;
+  closeKeyboard: () => void;
+  fold: () => void;
+}
+
+/**
+ * Listeners for the conversation: `pointerdown` (capture) notes what was true before the tap, `click` decides.
+ * The browser sends no click for a scroll or a swipe, so scrolling never folds.
+ */
+export const useConversationTapToFold = (options: ConversationTapOptions) => {
+  let downAt = 0;
+  let hadSelection = false;
+  let keyboardWasOpen = false;
+
+  const onPointerDown = () => {
+    downAt = Date.now();
+    const selection = typeof window !== 'undefined' ? window.getSelection() : null;
+    hadSelection = Boolean(selection && !selection.isCollapsed && selection.toString().trim());
+    keyboardWasOpen = options.keyboardOpen();
+  };
+
+  const actsOnTap = (target: EventTarget | null, root: Element): boolean => {
+    let el = target instanceof Element ? target : null;
+    while (el && el !== root) {
+      if (!el.classList.contains('conv-feed') && el.matches(ACTS_ON_TAP)) return true;
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const root = event.currentTarget as Element | null;
+    if (!root || event.defaultPrevented) return;
+    if (actsOnTap(event.target, root)) return;
+    if (hadSelection) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && selection.toString().trim()) return;
+    if (downAt && Date.now() - downAt > LONG_PRESS_MS) return;
+    if (keyboardWasOpen || options.keyboardOpen()) {
+      options.closeKeyboard();
+      return;
+    }
+    options.fold();
+  };
+
+  return { onPointerDown, onClick };
+};

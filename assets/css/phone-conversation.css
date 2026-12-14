@@ -94,3 +94,11 @@
 .phone-conversation .conv-feed .turn-failure-card .tf-btn { min-height: 44px; font-size: 0.9em; }
 .phone-conversation .turn-failure-card [data-test="chat-model-menu"] [data-row],
 .phone-conversation .turn-failure-card [data-test="chat-model-trigger"] { min-height: 44px; }
+
+/* phone-fold-composer-836 (UC-006): the Switch model form spans the whole card on the phone, from the error icon's left
+   edge (the icon's 1.5rem column and its 0.75rem gap), so its rows have room for their labels and values. */
+.phone-conversation .conv-feed .turn-failure-card .turn-failure-picker { margin-left: -2.25rem; width: calc(100% + 2.25rem); max-width: none; }
+
+/* phone-fold-composer-836: with the box folded, the conversation runs to the bottom; its last line can scroll clear of
+   the folded buttons (44 px, 16 px from the bottom, i.e. 52 px above the feed's own end) with 8 px to spare. */
+.phone-conversation.composer-folded .conv-feed { padding-bottom: 60px; }

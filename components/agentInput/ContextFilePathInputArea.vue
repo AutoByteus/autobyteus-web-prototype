@@ -1,6 +1,9 @@
 <template>
+  <!-- phone-fold-composer-836 (UC-007), `compact` (the phone): no "(drag, paste, or upload)" and no + in this row (the
+       + sits beside the text field); with no file and no error the area shows nothing. -->
   <div
     class="bg-white px-3 py-2"
+    :class="{ hidden: compact && !visible }"
     data-file-drop-target="true"
     @dragover.prevent
     @drop.prevent="onFileDrop"
@@ -15,7 +18,7 @@
       @change="onFileSelect"
     />
 
-    <div class="flex items-center justify-between" :class="{ 'mb-2': isContextListExpanded && displayedItems.length > 0 }">
+    <div v-if="!compact || displayedItems.length > 0" class="flex items-center justify-between" :class="{ 'mb-2': isContextListExpanded && displayedItems.length > 0 }">
       <div
         class="flex items-center flex-grow cursor-pointer px-1 py-1 rounded hover:bg-gray-50 transition-colors"
         role="button"
@@ -43,6 +46,7 @@
       </div>
 
       <button
+        v-if="!compact"
         class="text-blue-500 hover:text-white hover:bg-blue-500 transition-colors duration-200 p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 ml-2 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
         :title="canUpload
           ? $t('agentInput.components.agentInput.ContextFilePathInputArea.upload_files')
@@ -208,6 +212,8 @@ import FullScreenImageModal from '~/components/common/FullScreenImageModal.vue';
 
 const props = defineProps<{
   target: ComposerTarget | null;
+  /** The phone's box (phone-fold-composer-836, UC-007): the row shows only with files or errors; the + is elsewhere. */
+  compact?: boolean;
 }>();
 
 const { t } = useLocalization();
@@ -348,6 +354,9 @@ const triggerFileInput = (): void => {
     fileInputRef.value?.click();
   }
 };
+/** Whether the area shows anything: a file or an error line (phone-fold-composer-836). */
+const visible = computed(() => displayedItems.value.length > 0 || attachmentErrorLines.value.length > 0);
+defineExpose({ triggerFileInput, canUpload, visible });
 
 const onFileSelect = async (event: Event): Promise<void> => {
   const input = event.target as HTMLInputElement;

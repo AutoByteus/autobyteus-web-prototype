@@ -1,6 +1,6 @@
 <template>
   <!-- The lower corners follow the composer box's 12 px radius, so its border stays continuous (autobyteus-506 VIS-019). -->
-  <div class="flex flex-col rounded-b-[11px] bg-white">
+  <div class="flex flex-col bg-white" :class="leadingAction ? 'rounded-[11px]' : 'rounded-b-[11px]'">
     <p v-if="targetContext?.state.recoverableBlock && targetContext.state.recoverableBlock.state !== 'recovering'" role="status" class="px-3 pt-2 text-xs text-amber-700">
       {{ $t('agentInput.components.agentInput.AgentUserInputTextArea.compaction_retry') }}
     </p>
@@ -9,7 +9,7 @@
         :text="internalRequirement"
         :mentions="targetContext?.requestedMentions"
         :metrics="mirrorMetrics"
-        padding="10px 56px 10px 12px"
+        :padding="leadingAction ? '16px 56px 16px 48px' : '10px 56px 10px 12px'"
       />
       <textarea
         :value="internalRequirement"
@@ -18,6 +18,8 @@
         :aria-label="t('chat.mentions.messageLabel')"
         ref="textarea"
         class="composer-text relative w-full border-0 focus:ring-0 focus:outline-none resize-none bg-transparent"
+        :class="{ 'composer-text--leading': leadingAction }"
+        :rows="leadingAction ? 1 : undefined"
         :style="{
           height: `${textareaHeight}px`,
           minHeight: `${MIN_TEXTAREA_HEIGHT}px`,
@@ -37,10 +39,14 @@
         data-file-drop-target="true"
       ></textarea>
 
-      <VoiceInputButton :target="voiceTarget" class="absolute bottom-2 right-14" />
+      <!-- phone-fold-composer-836 (UC-007): the phone's + at the field's left end, on the send button's line. -->
+      <div v-if="leadingAction" class="absolute bottom-2.5 left-1.5"><slot name="leading" /></div>
+
+      <VoiceInputButton :target="voiceTarget" class="absolute right-14" :class="leadingAction ? 'bottom-2.5' : 'bottom-2'" />
 
       <MessagePrimaryActionButton
-        class="absolute bottom-2 right-2"
+        class="absolute right-2"
+        :class="leadingAction ? 'bottom-2.5' : 'bottom-2'"
         :kind="primaryAction.kind === 'interrupt' || primaryAction.kind === 'stopping' ? 'interrupt' : 'send'"
         :disabled="isActionDisabled"
         :busy="primaryAction.kind === 'stopping'"
@@ -125,6 +131,8 @@ const props = defineProps<{
   /** `/` skill tags; supplied only for standalone agent runs. */
   skillTagging?: SkillTaggingCapability | null;
   placeholder?: string | null;
+  /** A control at the field's left end (the phone's +, phone-fold-composer-836): the text starts after it. */
+  leadingAction?: boolean;
 }>();
 
 const { t } = useLocalization();
@@ -415,6 +423,9 @@ const voiceTarget = useComposerVoiceTarget(() => props.target);
   overflow-wrap: break-word;
   word-break: normal;
 }
+/* phone-fold-composer-836 (UC-007): on the phone the field is one line high when empty (56 px) and its text line is
+   centred on the + and send buttons (36 px, 10 px from the bottom); the text starts after the + (36 px at 6 px, then 6 px). */
+.composer-text.composer-text--leading { padding: 16px 56px 16px 48px; }
 textarea {
   outline: none;
   overflow-y: hidden;

@@ -6,9 +6,9 @@
     <!-- With a `/` or `@` menu, only the Context Files area clips, so the menu can open above the box. -->
     <!-- autobyteus-278: a run another node runs takes text only (attachments across nodes come later). -->
     <div v-if="!remote" :class="hasMenus ? 'overflow-hidden rounded-t-xl' : ''">
-      <ContextFilePathInputArea :target="target" />
+      <ContextFilePathInputArea ref="contextFiles" :target="target" :compact="phone" />
     </div>
-    <div :class="[remote ? '' : 'border-t border-gray-100', hasMenus ? (remote ? 'rounded-xl' : 'rounded-b-xl') : '']">
+    <div :class="[remote || (phone && !contextFiles?.visible) ? '' : 'border-t border-gray-100', hasMenus ? (remote || (phone && !contextFiles?.visible) ? 'rounded-xl' : 'rounded-b-xl') : '']">
       <div
         v-if="skillTagging && requestedSkillNames.length"
         class="flex flex-wrap items-center gap-1.5 px-3 pt-2.5"
@@ -16,7 +16,21 @@
       >
         <SkillTagChips :names="requestedSkillNames" @remove="removeSkill" />
       </div>
-      <AgentUserInputTextArea :target="target" :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="placeholder" />
+      <AgentUserInputTextArea :target="target" :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="placeholder" :leading-action="phone && !remote">
+        <!-- phone-fold-composer-836 (UC-007): on the phone, attaching files is the + at the text field's left end. -->
+        <template #leading>
+          <button
+            type="button"
+            class="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
+            :aria-label="t('agentInput.components.agentInput.ContextFilePathInputArea.upload_files')"
+            :disabled="!target || !contextFiles?.canUpload"
+            data-testid="composer-attach-files"
+            @click="contextFiles?.triggerFileInput()"
+          >
+            <Icon icon="heroicons:plus" class="h-6 w-6" aria-hidden="true" />
+          </button>
+        </template>
+      </AgentUserInputTextArea>
     </div>
   </div>
 </template>
@@ -26,7 +40,10 @@ import ContextFilePathInputArea from '~/components/agentInput/ContextFilePathInp
 import { useRemoteRun } from '~/composables/remoteRuns/useRemoteRun';
 import AgentUserInputTextArea from '~/components/agentInput/AgentUserInputTextArea.vue';
 import SkillTagChips from '~/components/chat/SkillTagChips.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { Icon } from '@iconify/vue';
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
+import { useLocalization } from '~/composables/useLocalization';
 import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
 
@@ -38,6 +55,10 @@ const props = defineProps<{
 }>();
 
 const target = useComposerTarget();
+const { t } = useLocalization();
+/** The phone UI (phones and iPad): the compact box (phone-fold-composer-836, UC-007). */
+const phone = isMobileRemoteAccessRuntime();
+const contextFiles = ref<{ triggerFileInput: () => void; canUpload: boolean; visible: boolean } | null>(null);
 const remote = useRemoteRun(() => target.value?.context.state.runId);
 const requestedSkillNames = computed(() => target.value?.context.requestedSkillNames ?? []);
 const hasMenus = computed(() => Boolean(props.skillTagging) || Boolean(target.value?.mentionScope));
