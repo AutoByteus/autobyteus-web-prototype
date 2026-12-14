@@ -1,6 +1,6 @@
 # Review Notes: runs-side-panel-775 (round 1)
 
-The founder's review package. These are interim screenshots, not final references; the final VIS-* screenshots are taken after approval.
+Historical: round 1 as sent for review. Approved at SR-002; variant (a) and its `runsPanelMenu` seed were removed after approval, and the floors were corrected in the final check (see `ui-ux-spec.md`, DEC-010). The founder's review package. These are interim screenshots, not final references; the final VIS-* screenshots are taken after approval.
 
 ## How to review
 

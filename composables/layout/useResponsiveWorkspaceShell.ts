@@ -28,11 +28,11 @@ export function useResponsiveWorkspaceShell(): {
   const { rect: viewportRect } = useResponsiveElementRect()
   const { isLeftPanelVisible, leftPanelWidth } = useLeftPanel()
   const { isRightPanelVisible, preferredRightPanelWidth, rightPanelResizeIntent } = useRightPanel()
-  const { runsPanelOpen, menuVariant } = useRunsPanel()
+  const { runsPanelOpen } = useRunsPanel()
   // runs-side-panel-775: menu (icons beside the open panel, else names) plus the open runs panel; the policy adds the
   // width handle for a docked left side.
   const leftColumnsWidth = computed(() => {
-    const menu = runsPanelOpen.value && menuVariant.value === 'icons' ? LEFT_PANEL_STRIP_WIDTH_PX : LEFT_MENU_NAMES_WIDTH_PX
+    const menu = runsPanelOpen.value ? LEFT_PANEL_STRIP_WIDTH_PX : LEFT_MENU_NAMES_WIDTH_PX
     return runsPanelOpen.value ? menu + leftPanelWidth.value : menu - LEFT_PANEL_RESIZE_HANDLE_WIDTH_PX
   })
 

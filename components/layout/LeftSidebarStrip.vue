@@ -8,12 +8,13 @@
   >
     <!-- runs-side-panel-775: the icon menu beside the open runs panel and in narrow windows (DEC-002, DEC-005). Every
          icon opens its page at once; Runs opens and closes the runs panel. Only this list scrolls, and only when the
-         window is shorter than the whole menu (DEC-006). On short windows the icons sit closer (REQ-010). -->
+         window is shorter than the whole menu (DEC-006). When the icons do not fit at their normal spacing they sit closer
+         first (REQ-010); only when they do not fit even then does the list scroll. -->
     <div
       ref="listRef"
       data-test="left-menu-icons-list"
-      class="flex min-h-0 flex-1 flex-col items-center space-y-2 [@media(max-height:540px)]:space-y-1"
-      :class="listOverflows ? 'overflow-y-auto' : ''"
+      class="flex min-h-0 flex-1 flex-col items-center"
+      :class="[listCompact ? 'space-y-1' : 'space-y-2', listOverflows ? 'overflow-y-auto' : '']"
     >
       <template v-for="item in primaryNavItems" :key="item.key">
       <button
@@ -195,15 +196,22 @@ const stripClasses = computed(() =>
 const isSettingsActive = computed(() => route.path.startsWith('/settings'));
 const showSettingsNavigation = computed(() => isFeatureAvailableInRuntime('desktopSettings'));
 
-// Only the menu's own list scrolls, and only when the window is too short for it (DEC-006); otherwise it does not clip,
-// so the icons' name tips show beside the strip.
+// The icons sit closer when they do not fit at their normal 8 px spacing, and the list scrolls only when they do not fit
+// at 4 px either (DEC-006, REQ-010). Measured from the icons' own heights, so the spacing never decides itself. Without
+// a scroll the list does not clip, so the icons' name tips show beside the strip.
 const listRef = ref<HTMLElement | null>(null);
+const listCompact = ref(false);
 const listOverflows = ref(false);
 let resizeObserver: ResizeObserver | null = null;
+let mutationObserver: MutationObserver | null = null;
 const measure = (): void => {
   const el = listRef.value;
   if (!el) return;
-  listOverflows.value = el.scrollHeight > el.clientHeight + 1;
+  const items = Array.from(el.children) as HTMLElement[];
+  const itemsHeight = items.reduce((sum, item) => sum + item.offsetHeight, 0);
+  const gaps = Math.max(items.length - 1, 0);
+  listCompact.value = itemsHeight + gaps * 8 > el.clientHeight + 1;
+  listOverflows.value = itemsHeight + gaps * 4 > el.clientHeight + 1;
 };
 
 const pushRoute = async (target: RouteLocationRaw): Promise<void> => {
@@ -269,8 +277,15 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined' && listRef.value) {
     resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(listRef.value);
-    Array.from(listRef.value.children).forEach((child) => resizeObserver?.observe(child));
+  }
+  if (typeof MutationObserver !== 'undefined' && listRef.value) {
+    // A Draft icon or the shown application's tile comes and goes.
+    mutationObserver = new MutationObserver(() => void nextTick(measure));
+    mutationObserver.observe(listRef.value, { childList: true });
   }
 });
-onBeforeUnmount(() => resizeObserver?.disconnect());
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  mutationObserver?.disconnect();
+});
 </script>

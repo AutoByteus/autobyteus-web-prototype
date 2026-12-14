@@ -8,11 +8,9 @@ import { computed, ref, watch } from 'vue';
  * - Over the content (narrow windows, DEC-005): a drawer opened by the Runs button; choosing a run, Escape or a click
  *   outside closes it. Not remembered.
  *
- * The menu beside the open docked panel is the icon menu (DEC-002 (b)). A design seed
- * `autobyteus.prototype.runsPanelMenu=names` shows the comparison variant (a): full names beside the open panel.
+ * The menu beside the open docked panel is the icon menu; while the panel is closed it shows full names (DEC-002 (b)).
  */
 export const RUNS_PANEL_OPEN_STORAGE_KEY = 'autobyteus.leftPanel.runsPanelOpen';
-const MENU_VARIANT_SEED_KEY = 'autobyteus.prototype.runsPanelMenu';
 
 const storage = (): Storage | null => (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
 
@@ -20,7 +18,6 @@ const readOpen = (): boolean => storage()?.getItem(RUNS_PANEL_OPEN_STORAGE_KEY) 
 
 const runsPanelOpen = ref(readOpen());
 const runsDrawerOpen = ref(false);
-const menuVariant = ref<'icons' | 'names'>(storage()?.getItem(MENU_VARIANT_SEED_KEY) === 'names' ? 'names' : 'icons');
 
 watch(runsPanelOpen, (open) => {
   storage()?.setItem(RUNS_PANEL_OPEN_STORAGE_KEY, open ? 'true' : 'false');
@@ -42,13 +39,12 @@ export function useRunsPanel() {
   const toggleRunsDrawer = (): void => {
     runsDrawerOpen.value = !runsDrawerOpen.value;
   };
-  /** Docked: the icon menu beside the open panel, full names while it is closed (variant (a): names always). */
-  const menuShowsIcons = computed(() => runsPanelOpen.value && menuVariant.value === 'icons');
+  /** Docked: the icon menu beside the open panel, full names while it is closed. */
+  const menuShowsIcons = computed(() => runsPanelOpen.value);
 
   return {
     runsPanelOpen,
     runsDrawerOpen,
-    menuVariant,
     menuShowsIcons,
     setRunsPanelOpen,
     toggleRunsPanel,
