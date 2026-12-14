@@ -72,13 +72,27 @@ export const RUN_SECTION_SEED_KEY = 'autobyteus.prototype.runSection'
 
 const worldOf = (state) => {
   if (!state.runSection || state.runSection.scenario !== state.scenario || state.runSection.seed !== (state.runSectionSeed || '')) {
-    state.runSection = { scenario: state.scenario, seed: state.runSectionSeed || '', removed: new Set(), stopped: new Set(), reads: 0 }
+    state.runSection = { scenario: state.scenario, seed: state.runSectionSeed || '', removed: new Set(), stopped: new Set(), reads: 0, working: new Map() }
   }
   return state.runSection
 }
 
-const isLive = (world, runId) => !world.stopped.has(runId)
-const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (isLive(world, ownerRunId) ? LIVE[agentRunId] : undefined)
+// runs-side-panel-775: seed `calm` starts with no run running (a run starts when the user sends it a message).
+const isLive = (world, runId) => (world.working?.get(runId) ?? 0) > Date.now() || (!world.stopped.has(runId) && world.seed !== 'calm')
+const workingNow = (world, agentRunId) => (world.working?.get(agentRunId) ?? 0) > Date.now()
+const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (workingNow(world, agentRunId)
+  ? { status: 'running', backgroundTasksRunning: 0 }
+  : (world.seed !== 'calm' && isLive(world, ownerRunId) ? LIVE[agentRunId] : undefined))
+
+/**
+ * runs-side-panel-775: a message the user sends in one of this world's agent runs makes it work for a while (a scripted
+ * turn), as the node reports it on `/ws/run-status`; then it is idle again.
+ */
+export const startRunWork = (state, agentRunId, ms = 20000) => {
+  const world = worldOf(state)
+  world.working.set(agentRunId, Date.now() + ms)
+  world.stopped.delete(agentRunId)
+}
 
 /** A stored agent run in the source's history shape. */
 const agentHistoryRun = (world, item) => {

@@ -19,6 +19,7 @@ import { applicationsSettingsRestAnswer } from '~/prototype/applications/applica
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
+import { startRunWork } from '~/prototype/run-section/runSectionWorld.mjs'
 import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 // extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
 import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
@@ -799,7 +800,12 @@ export default defineNuxtPlugin({
       }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
-          if (name === 'sendUserInputAndSubscribe') after(() => { liveRunSession = true })
+          if (name === 'sendUserInputAndSubscribe') after(() => {
+            liveRunSession = true
+            // runs-side-panel-775: a message sent in a run of the run section's world starts a scripted turn there.
+            const runId = String((pinia._s.get('agentSelection') as any)?.selectedRunId ?? '')
+            if (runId.startsWith('rs-')) startRunWork(currentFixtureState(), runId)
+          })
         })
       }
       // run-settings-ui-unification (SR-003): a launched Org run is live client state too, so route
