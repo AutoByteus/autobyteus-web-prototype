@@ -81,6 +81,8 @@ const extensionsMessages = {
   'extensions.page.catalogOffline': '无法获取扩展列表。已安装的扩展可继续使用；请稍后再试。',
   'extensions.card.updateNeedsNewerApp': '{{version}} 需要更新版本的 AutoByteus',
   'extensions.card.installedAndOn': '已安装并已开启。',
+  // shared-file-system-834 (design)
+  'extensions.remove.text.shared-file-system': '这会从 {{node}} 删除共享文件系统。它会先停止共享并断开连接；在这些文件夹中工作的智能体会收到错误。文件保留在共享它们的电脑上，一次性设置也会保留。',
   'extensions.remove.text.general': '这会从 {{node}} 删除 {{name}}，包括它安装的所有内容和它的设置。',
   'extensions.voice.systemDefaultShort': '系统默认',
   'extensions.voice.chinese': '中文',

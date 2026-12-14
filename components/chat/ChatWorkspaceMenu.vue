@@ -136,6 +136,29 @@
           </button>
         </template>
 
+        <!-- shared-file-system-834 (design, DC-004): the shares this node is connected to (Shared File System), one click to
+             work in one. A share already used as a workspace is listed above, under Your workspaces, only. -->
+        <template v-if="filteredSharedFolders.length">
+          <h4 class="px-3 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400" data-test="chat-workspace-shared-heading">{{ t('chat.workspace.sharedFileSystem') }}</h4>
+          <button
+            v-for="item in filteredSharedFolders"
+            :key="item.path"
+            type="button"
+            role="option"
+            data-option
+            aria-selected="false"
+            :data-test="`chat-workspace-shared-${item.name}`"
+            class="flex w-full items-start gap-2.5 px-3 py-1.5 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+            @click="chooseShared(item.path)"
+          >
+            <Icon icon="heroicons:folder" class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium text-gray-900">{{ item.name }}</span>
+              <span class="block truncate text-xs text-gray-500">{{ item.reachable ? t('chat.workspace.sharedFrom', { node: item.node, path: item.path }) : t('chat.workspace.sharedNotReachable', { node: item.node }) }}</span>
+            </span>
+          </button>
+        </template>
+
         <button
           v-if="pendingVisible && pendingFolder"
           type="button"
@@ -202,6 +225,7 @@
 </template>
 
 <script setup lang="ts">
+import { connectedShares } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useAnchoredPopover } from '~/composables/popover/useAnchoredPopover'
@@ -298,8 +322,21 @@ const filteredUserWorkspaces = computed(() => filterWorkspaceOptions(
   userWorkspaces.value.map((workspace) => ({ name: workspace.name, path: workspace.absolutePath ?? '', workspace })),
   query.value,
 ).map((option) => option.workspace))
+// shared-file-system-834 (design, DC-004): this window's node's connected shares (the extension reports them; simulated).
+const sharedFolders = ref(nodeContext.isEmbeddedWindow ? connectedShares('home') : [])
+watch(popover.open, (open) => { if (open) sharedFolders.value = nodeContext.isEmbeddedWindow ? connectedShares('home') : [] })
+const filteredSharedFolders = computed(() => filterWorkspaceOptions(
+  sharedFolders.value
+    .filter((share) => !workspaceStore.findWorkspaceInfoByRootPath(share.path) && share.path !== pendingFolder.value)
+    .map((share) => ({ name: share.name, path: share.path, share })),
+  query.value,
+).map((option) => option.share))
+const chooseShared = (rootPath: string) => {
+  emit('select', { kind: 'folder', rootPath })
+  popover.close(true)
+}
 const pendingVisible = computed(() => !!pendingFolder.value && matches([{ name: folderName(pendingFolder.value), path: pendingFolder.value }]))
-const noMatches = computed(() => !tempVisible.value && !filteredUserWorkspaces.value.length && !pendingVisible.value)
+const noMatches = computed(() => !tempVisible.value && !filteredUserWorkspaces.value.length && !pendingVisible.value && !filteredSharedFolders.value.length)
 const isSelected = (workspaceId: string) => props.workspace.kind === 'existing' && props.workspace.workspaceId === workspaceId
 const selectedName = computed(() => {
   if (props.workspace.kind === 'folder') return folderName(props.workspace.rootPath)

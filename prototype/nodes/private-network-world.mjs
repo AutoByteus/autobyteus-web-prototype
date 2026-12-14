@@ -29,6 +29,9 @@
 //     autobyteus-800 proposes, after its KVM and QEMU check); qemuPresent(): whether that PC has QEMU now; onEngineChange():
 //     tells the simulated computer that the engine was installed or removed (kept across a quit of the app).
 
+// shared-file-system-834 (design): the Shared File System extension (its shares live in their own small world).
+import * as sharedFs from '../shared-file-system/sharedFileSystemWorld.mjs'
+
 const later = (ms) => Date.now() + ms
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
 const fail = (message, code, extensions = {}) => ({ errors: [{ message, extensions: { code, ...extensions } }] })
@@ -41,6 +44,7 @@ const PRIVATE_NETWORK_ROLE = 'private-network'
 // own-vpn-736 (design): the provider for a VPN the person already runs (autobyteus-736 DEC-736-01: "Your VPN").
 const OWN_VPN = 'private-network-own-vpn'
 const PROVIDERS = [TAILSCALE, OWN_VPN]
+const SHARED_FS = sharedFs.SFS
 // computers-baseline-refresh-808: the engine computers run in (autobyteus-770); its name, description, platforms and
 // translation are the extension's own (computer-engine/extension.json at autobyteus-extensions@ac4ed3d), kept exact.
 const COMPUTER_ENGINE = 'computer-engine'
@@ -56,6 +60,13 @@ const CATALOG = [
     description: 'Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers\' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password.',
     platforms: ['darwin-arm64'],
     translations: { 'zh-CN': { name: '计算机引擎', description: '在这台电脑上的一个小型 Linux 虚拟机中为你和你的智能体运行计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。无需管理员密码。' } },
+  },
+  // shared-file-system-834 (design): one folder of one of your computers, used from your others (autobyteus-834).
+  {
+    id: SHARED_FS, name: 'Shared File System', version: '1.0.0', offeredOn: 'every-node', provides: null,
+    description: 'Use one folder across your computers. A folder one of your nodes shares appears on your others as an ordinary folder, at the same path on each, so agents can work in it. Only your own nodes; never opened to the internet. Asks for the administrator password once on each computer.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'],
+    translations: { 'zh-CN': { name: '共享文件系统', description: '在你的多台电脑之间使用同一个文件夹。你的一个节点共享的文件夹会作为普通文件夹出现在你的其他节点上，每台电脑上的路径都相同，智能体可以在其中工作。仅限你自己的节点；永远不会暴露到互联网。每台电脑需要输入一次管理员密码。' } },
   },
   {
     id: TAILSCALE, name: 'Tailscale', version: '1.1.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,
@@ -264,7 +275,9 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (isEmbedded && engineSeed === 'off') engine = record({ version: '1.0.0', enabled: false })
     if (isEmbedded && engineSeed === 'failed') engine.failure = 'Could not download Ubuntu 26.04: the download stopped before it finished. Nothing was changed; install again to retry.'
     if (runsInContainer(nodeId)) engine = record() // no virtual machine runs on a node in Docker
-    extensionsOf[nodeId] = { [VOICE]: voice, [COMPUTER_ENGINE]: engine, [TAILSCALE]: network, [OWN_VPN]: ownVpn }
+    // shared-file-system-834 (design): installed where its world says (this computer's node, linux-box, Office Mac).
+    const sfs = !runsInContainer(nodeId) && sharedFs.installedOn(nodeId, N) ? record({ version: '1.0.0', enabled: true }) : record()
+    extensionsOf[nodeId] = { [VOICE]: voice, [COMPUTER_ENGINE]: engine, [TAILSCALE]: network, [OWN_VPN]: ownVpn, [SHARED_FS]: sfs }
     logs[nodeId] = {
       [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
       [TAILSCALE]: network.installed ? seededLog(TAILSCALE, seed) : [],
@@ -284,6 +297,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
         ]),
       ] : [],
       [OWN_VPN]: ownVpn.installed ? [`${LOG_DAY}2:00.000Z install: ${OWN_VPN} 1.0.0 installed`, `${LOG_DAY}2:00.010Z start: started`] : [],
+      [SHARED_FS]: sfs.installed ? [`2026-12-14T07:5${nodeId === N.E ? 5 : 0}:00.000Z install: ${SHARED_FS} 1.0.0 installed`, `2026-12-14T07:5${nodeId === N.E ? 5 : 0}:00.010Z start: started`] : [],
     }
     return extensionsOf[nodeId]
   }
@@ -540,7 +554,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
         if (roleTaken) { log(nodeId, id, `install: ${id} ${entry.version} installed (turned off: another network provider is on)`); rec.op = null; continue }
         log(nodeId, id, `install: ${id} ${entry.version} installed`)
         log(nodeId, id, 'start: starting')
-        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN ? 1000 : 2500)
+        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN || id === SHARED_FS ? 1000 : 2500)
+        if (id === SHARED_FS) sharedFs.setInstalled(nodeId, N)
         if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
         if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(true)
       } else {
@@ -570,7 +585,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (!supported(entry)) return { ...base, state: 'notAvailableHere', notAvailableReason: 'newerAutoByteus' }
       // The node's order (autobyteus-770): newer AutoByteus, then container, then platform. A node in a container never sees
       // the computer's VPN (Your VPN), and runs no virtual machine (the Computer Engine).
-      if ((entry.id === OWN_VPN || entry.id === COMPUTER_ENGINE) && runsInContainer(nodeId)) return { ...base, state: 'notAvailableHere', notAvailableReason: 'container' }
+      if ((entry.id === OWN_VPN || entry.id === COMPUTER_ENGINE || entry.id === SHARED_FS) && runsInContainer(nodeId)) return { ...base, state: 'notAvailableHere', notAvailableReason: 'container' }
       if (!entry.platforms.includes(platform)) return { ...base, state: 'notAvailableHere', notAvailableReason: 'platform' }
       return { ...base, state: 'notInstalled' }
     }
@@ -581,6 +596,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     // The node asks the engine's status on or off: its machine runs only while an agent has a computer.
     else if (entry.id === COMPUTER_ENGINE) status = { ready: true, message: engineSeed === 'running' && rec.installed.enabled ? ENGINE_TEXT.running : ENGINE_TEXT.stopped }
     else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
+    // shared-file-system-834 (design): its server part's line: sharing, connected, or a share that can't be reached.
+    else if (entry.id === SHARED_FS) status = rec.installed.enabled ? sharedFs.cardStatus(nodeId, N) : { ready: false, message: 'Shared File System is installed but turned off on this node.' }
     else if (!rec.installed.enabled) status = { ready: false, message: NET_TEXT.off }
     else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
     const newer = compare(entry.version, rec.installed.version) > 0 && entry.platforms.includes(platform)
@@ -605,7 +622,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const voice = id === VOICE
       const steps = voice
         ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
-        : id === OWN_VPN ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
+        : id === OWN_VPN || id === SHARED_FS ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
         // computers-baseline-refresh-808: the engine downloads its four pinned files, then sets up its machine (scripted, seconds).
         // shared-folders-808 (design, REQ-026): an Update replaces the programs in place and keeps the machine and its computers.
         : id === COMPUTER_ENGINE && kind === 'update' ? [[`Downloading ${entry.name} ${entry.version}`, null, 900],
@@ -631,6 +648,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (id === TAILSCALE) { membership[nodeId] = null; delete membership[nodeId]; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
       if (id === VOICE) delete voiceLanguage[nodeId]
       if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(false)
+      if (id === SHARED_FS) sharedFs.removeFrom(nodeId, N)
       if (id === OWN_VPN) { vpnStateOf(nodeId).chosen = null; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
     } else {
       if (!rec.installed) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
@@ -989,6 +1007,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       let input = body
       if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
       if (id === OWN_VPN) return ownVpnAction(nodeId, decodeURIComponent(action[2]), input)
+      if (id === SHARED_FS) return sharedFs.action(nodeId, N, decodeURIComponent(action[2]), input)
       return id === TAILSCALE ? tailscaleAction(nodeId, decodeURIComponent(action[2]), input) : voiceAction(nodeId, decodeURIComponent(action[2]), input)
     }
     // own-vpn-736 (design): what switching providers would change, and the switch itself (one step on the node: the new

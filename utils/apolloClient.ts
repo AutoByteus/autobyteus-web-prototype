@@ -55,6 +55,8 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   computerNodes: 'autobyteus.prototype.computerNodes',
   // windows-sr014-792 (design): the networking WSL runs in on the simulated Windows PC (DS-B12).
   wslNetworking: 'autobyteus.prototype.wslNetworking',
+  // shared-file-system-834 (design): the shares of the owner's nodes (prototype/shared-file-system/sharedFileSystemWorld.mjs).
+  sharedFs: 'autobyteus.prototype.sharedFs',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the
@@ -111,6 +113,10 @@ const fixtureState = (): Record<string, any> => {
   }
   localFixtureState.scenario = scenario
   localFixtureState.hostContext = (() => { try { return localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { return 'desktop' } })()
+  // shared-file-system-834 (design): the node entry this window is bound to (a window opened on linux-box).
+  const windowEntry = (() => { try { return localStorage.getItem('autobyteus.prototype.windowEntry') || '' } catch { return '' } })()
+  if (localFixtureState.windowEntry !== undefined && localFixtureState.windowEntry !== windowEntry) localFixtureState.world = null
+  localFixtureState.windowEntry = windowEntry
   // extensions-nodes-baseline-refresh-516: the Phone Setup starting state (the simulated network's phone facts; a reload applies a change).
   localFixtureState.phonePairing = (() => { try { return localStorage.getItem('autobyteus.prototype.phonePairing') || '' } catch { return '' } })()
   // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing

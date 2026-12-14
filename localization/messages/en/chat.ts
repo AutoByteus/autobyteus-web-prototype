@@ -29,6 +29,10 @@ const chatMessages = {
   'chat.workspace.defaultBadge': 'Default',
   'chat.workspace.tempDescription': 'Scratch folder for quick chats',
   'chat.workspace.yourWorkspaces': 'Your workspaces',
+  // shared-file-system-834 (design)
+  'chat.workspace.sharedFileSystem': 'Shared File System',
+  'chat.workspace.sharedFrom': '{{node}} · {{path}}',
+  'chat.workspace.sharedNotReachable': '{{node}} can’t be reached',
   'chat.workspace.openAnotherFolder': 'Open another folder…',
   'chat.workspace.browse': 'Browse…',
   'chat.workspace.openingPicker': 'Opening…',

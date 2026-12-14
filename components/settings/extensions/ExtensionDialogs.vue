@@ -80,6 +80,8 @@ const keptNames = computed(() => computers.kept.map((computer) => computer.name)
 /** Voice Input has its own Remove text (what it deletes); another extension gets the general one. */
 const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
   ? t('extensions.remove.text.voice-input', { node: nodeName.value })
+  // shared-file-system-834 (design): what Remove stops, and what stays.
+  : item.id === 'shared-file-system' ? t('extensions.remove.text.shared-file-system', { node: nodeName.value })
   : item.id === 'computer-engine' ? (computers.kept.length ? t('computerEngine.removeWithKept', { node: nodeName.value }) : t('computerEngine.removeNoKept', { node: nodeName.value }))
   : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
 

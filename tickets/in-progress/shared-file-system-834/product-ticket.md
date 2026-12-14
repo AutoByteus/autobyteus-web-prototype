@@ -1,0 +1,75 @@
+# Product Ticket: shared-file-system-834 (the Shared File System extension)
+
+## Identity And Scope
+
+- Ticket / request ID: `shared-file-system-834` (package `autobyteus-834-shared-file-system`, Project Task autobyteus-834)
+- Requester: Solution Designer, run `solution_designer_b2b085ced16d45479c46350d19ae49a2`
+- Status: `Awaiting User Review` (review package sent to the Solution Designer, 2026-12-14; the founder's standing rule: the Solution Designer checks the logic and consistency, and a consistent design is approved, unless a point needs the founder)
+- Mode: Product Experience UI/UX Design (evolves the accepted Settings → Extensions baseline; adds one small hint to the composer's workspace menu)
+- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (UC-001…007, REQ-001…007, DEC-834-01…05)
+- In scope: Settings → Extensions → Shared File System (card and its own page) on a storage computer and on a computer that uses a share; the one administrator step per computer (macOS's own password window; a terminal command on Linux); refusals; Docker and Windows not available; not reachable and back; Stop sharing, Disconnect, Remove; the plain notes; using a share as an agent's workspace. en and zh-CN; 1440 and 390 px.
+- Not shown as certain (unproven, brief): the traffic through AutoByteus's node-to-node link (no UI of its own), automatic reconnection (shown as the intended behaviour; fallback below), speed across the internet (a plain note only).
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
+- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/shared-file-system-834` / `design/shared-file-system-834`
+- Accepted design base: `82677150` (`origin/personal`, 2026-12-14)
+- Source (read only): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web`. Extensions baseline: the card, dialogs and page frame of `computers-baseline-refresh-808` (`a8d348cd22`) plus accepted designs 808/792. Checked 2026-12-14 against `origin/personal@b8485fcf1b`: `ExtensionPageFrame.vue` is identical; the other differences in `ExtensionCard.vue`, `ExtensionDialogs.vue`, the store and catalogs are the accepted 808/792 design changes and the source's own implementation of 808 (Computer Engine update steps), which this ticket does not touch. No refresh needed for this scope.
+- Runtime: dev server `127.0.0.1:4834` from this worktree (pid in `/tmp/sfs834/dev.pid`, log `/tmp/sfs834/dev.log`); tailnet review entry `https://normys-macbook-pro.tail0347f8.ts.net:8452` (this ticket's own Serve entry; remove with `tailscale serve --https=8452 off`). Shares state: localStorage `autobyteus.prototype.sharedFsWorld` (reset: remove it, or change `autobyteus.prototype.sharedFs`).
+
+## Review
+
+- Review URL: `http://127.0.0.1:4834/settings?section=extensions` (phone/tailnet: `https://normys-macbook-pro.tail0347f8.ts.net:8452/settings?section=extensions`). A desktop window on this computer's node: localStorage `autobyteus.prototype.context = electron_internal`, `autobyteus.prototype.scenario = nodes_user`, then reload. Open the Shared File System card → Show settings. An agent's browser tab: wait about 20 s after opening; the dev server renders late in a hidden tab.
+- Starting states (`autobyteus.prototype.sharedFs`, then reload): (none) installed nowhere · `installed` (this computer's node and linux-box; nothing shared; no computer set up) · `sharing` (linux-box shares projects; this computer not set up) · `connected` · `unreachable` (linux-box off; back after about 20 s) · `nearly_full` (bigdisk 96 GB left) · `two_connected`.
+- linux-box's window: Nodes → linux-box → Open (opens a tab of its own, linux-box's AutoByteus), then Settings → Extensions. Its terminal (for the one Linux step): `/computers/terminal` in another tab (Paste, Enter, any password, Enter).
+- A node in Docker: `autobyteus.prototype.context = electron_external` (Docker 8001's window). Windows: `autobyteus.prototype.computerEngine = windows`.
+- Workspace use: a new chat's composer → workspace chip → "Shared File System" group (in `connected`).
+
+## Journeys built
+
+1. Storage (linux-box's window, `installed`): Show settings → Shared from this computer → Share a folder… → Folder (disk chips: bigdisk /mnt/bigdisk · 3.4 TB free) → Name (suggested from the folder; "Your other computers see it at /Volumes/autobyteus-shared/projects.") → Share → first time: "One step first on linux-box" with the command and Copy → run it in linux-box's terminal → the page goes on by itself → Sharing projects (Folder, Free space, Path on your computers, Connected nodes).
+   Refusals (inline, under Folder): a whole disk (`/mnt/bigdisk`, `/`), a system folder (`/etc`, `/usr`, `/System`, …), a folder holding keys or passwords (`~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.kube`, `~/.docker`, `~/.config/gh`, `~/Library/Keychains`, `~/.autobyteus`), a folder containing one (the home folder), `/Volumes/autobyteus-shared` itself, a place the computer can't write to; a name another node already uses.
+2. Use (this computer's own window, `sharing`): Shares on your nodes (projects · linux-box · 3.4 TB free · Connect; photos · Office Mac · not reachable) → Connect → first time: "One step first on Embedded Node" + macOS's own password window (AutoByteus never sees the password) → Connected, path `/Volumes/autobyteus-shared/projects`, Copy path, Disconnect → the composer's workspace menu lists it under "Shared File System". Cancel in the password window: "The password window was closed. Nothing was changed." with Try again / Cancel.
+3. Not reachable (`unreachable`): the card turns "Not ready" with "projects on linux-box can't be reached. Agents working in it get errors until it is back."; the row says the same and "it reconnects by itself"; back to Connected by itself.
+4. Stop: Stop sharing (confirm names the connected nodes; files stay in the folder) · Disconnect (confirm; files stay on linux-box) · Remove (the dialog says it stops sharing and disconnects first; the files and the one-time setup stay).
+5. Plain notes at the page's foot: "If two computers save the same file at the same moment, the last save wins." "Over the internet, work with many small files is slower than at home." Nearly full: an amber line on the storage page and on each connected row below 5% free.
+6. Not available: a node in Docker ("This node runs in Docker; Shared File System works for AutoByteus running directly on a computer."); Windows (no build, offered for macOS and Linux).
+
+## Design decisions (proposed; for the Solution Designer's consistency check)
+
+- D1 One page, two sections, stable order: "Shares on your nodes" first (the everyday use), "Shared from this computer" second (the folder form opens from "Share a folder…", so a computer that only uses shares is not crowded by a form); plain notes at the foot.
+- D2 One share per computer (the brief's recommendation): after sharing, the form is gone until Stop sharing.
+- D3 Connect per share (the brief's recommendation); nothing connects by itself.
+- D4 The one administrator step comes with the first Share or Connect on a computer, not as a separate setup screen; a hint says so beforehand. macOS: its own password window (with a prompt naming /Volumes/autobyteus-shared). Linux: one terminal command with Copy (works on a headless storage computer and over SSH); the page goes on by itself when it is done.
+- D5 The storage computer takes the same step, so its agents also use `/Volumes/autobyteus-shared/<name>` (DEC-834-05: the same path on every computer). See question Q1.
+- D6 Free space: on the storage page (of the disk) and on every row of Shares on your nodes; the warning below 5% free.
+- D7 Folder input: a typed path (the product's pattern for a node's folder, as the workspace form in a remote window) plus the computer's disks as chips that fill the mount point; a folder that doesn't exist yet is made when shared ("New folder: linux-box makes it when you share.").
+- D8 Not reachable: no button (nothing to press); it reconnects by itself (see Q3).
+- D9 A share being used as a workspace: one more group in the composer's workspace menu, "Shared File System", listing this node's connected shares (name; node · path). A share already used as a workspace shows under Your workspaces only.
+- D10 The card's status line stays current while Settings → Extensions is open (read every 4 s when nothing installs). Today the line is read only when the page opens or while something installs, so a page action or a lost share left it stale (Tailscale's "Trying again by itself" has the same gap).
+
+## Questions for the Solution Designer (and the founder where it changes direction)
+
+- Q1 (D5) The storage computer also needs the administrator step for the same path. Alternative: no step on the storage computer, and its agents use the real folder (`/mnt/bigdisk/projects`), with AutoByteus translating paths in delegation (REQ-007). Recommended: the same step (one rule for every computer; agents' paths identical).
+- Q2 (D9) The workspace-menu group is a small core change (the menu reads the extension's connected shares). Alternative: only "Copy path" on the page, and the user pastes it into "Open another folder…".
+- Q3 Automatic reconnection is unproven. If it can't be built in the first version, the not-reachable row gets "Connect again" instead of "it reconnects by itself" (same place; card line unchanged).
+- Q4 (D10) The 4-second read of the Extensions list is a change to the shared page, used by every extension.
+- Q5 On a Mac seen through another node's window (e.g. Office Mac's window), the password window opens on that Mac's screen; the text says "macOS asks for it in its own window on that computer". Confirm that is acceptable for the first version (no remote step).
+
+## Findings
+
+- F1 The extension page frame is sandboxed without forms: a `<form>` submit never fires in it. The page uses plain buttons and Enter on its fields. Engineering should do the same for Shared File System's page.
+- F2 The cards' status lines are not refreshed after an extension page's action (source `extensionsStore.callAction`); see D10.
+- F3 The card's status line is the extension's English text in every language (as Your VPN and Tailscale today); the page itself is localized.
+
+## Simulation (no backend; every value invented)
+
+- `prototype/shared-file-system/sharedFileSystemWorld.mjs`: the shares of the owner's nodes (Embedded Node = this Mac, linux-box with "bigdisk", Office Mac with "photos"), setup per computer, connections, reachability, folder checks, scripted delays; kept in localStorage so the two windows agree.
+- `prototype/nodes/private-network-world.mjs`: the catalog entry, install/remove, card status, container rule, page and actions.
+- `plugins/sfs-macos-prompt.client.ts`: macOS's own password window (the operating system's, not product UI). `pages/computers/terminal.vue`: linux-box's terminal (not product UI). `plugins/0.node-window.client.ts` + `install-host-scenario.js`: Nodes → Open on linux-box opens its window in a tab.
+
+## Status History
+
+- 2026-12-14 In Progress: worktree created from `origin/personal@82677150`; baseline checked (no refresh needed).
+- 2026-12-14 Awaiting User Review: review package sent to the Solution Designer.

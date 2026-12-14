@@ -28,6 +28,10 @@ const chatMessages = {
   'chat.workspace.defaultBadge': '默认',
   'chat.workspace.tempDescription': '用于快速对话的临时文件夹',
   'chat.workspace.yourWorkspaces': '你的工作区',
+  // shared-file-system-834 (design)
+  'chat.workspace.sharedFileSystem': '共享文件系统',
+  'chat.workspace.sharedFrom': '{{node}} · {{path}}',
+  'chat.workspace.sharedNotReachable': '无法访问 {{node}}',
   'chat.workspace.openAnotherFolder': '打开其他文件夹…',
   'chat.workspace.browse': '浏览…',
   'chat.workspace.openingPicker': '正在打开…',
