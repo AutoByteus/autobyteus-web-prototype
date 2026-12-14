@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `phone-run-screen-baseline-refresh-836` (baseline ticket for the design ticket `phone-fold-composer-836`, package `phone-fold-composer-836`, autobyteus-836)
 - Title: Scoped baseline refresh of the phone run screen (conversation and message box) and the phone Switch model rows
-- Status: `Completed` (baseline accepted 2026-12-14; integration below)
+- Status: `Completed` (baseline accepted and integrated 2026-12-14)
 - Mode: baseline refresh (Bootstrapper), scoped, requested by the Product UI/UX Designer
 - Why (git check 2026-12-14, design base `82677150` against source `origin/personal@b8485fcf1b`): the in-scope UI files changed since their pins (phone `f7b4d68711`; failed-turn card and Switch model form `631ac539d6`).
   - `components/workspace/agent/AgentConversationFeed.vue` (159 lines) and `AgentEventMonitor.vue` (57): the feed's earlier-history and "back to latest" control (`earlier.*` instead of the design's `browse.*`), pending messages, the user avatar, the composer area's notices (`MessageNotDeliveredNotice`), the application-owned notice.
@@ -38,3 +38,8 @@
   - **Data boundary:** the new fixtures (`prototype/mobile-runs/earlierHistoryFixture.ts`, `phoneRunSimulation.ts`, `services/agentStreaming/earlierHistory.ts` stand-in) hold invented turns and scripted outcomes only; no copied content.
   - **Screens:** at 412×915 (touch, Chrome for Testing) I opened the failed run's card and its Switch model form (Runtime, Model with "Suggested", Thinking, Reasoning Effort, Fast mode, Cancel / Switch and continue) and the long Daily Assistant conversation with the message box ("Context Files (0) (drag, paste, or upload) +", the placeholder and the send button). They match the founder's phone screenshot of the product (his is at a larger Text size).
 - Recorded gaps, accepted: voice input is not offered by the phone source; the application-owned notice is not passed to the phone run screen; the run list and other phone views keep their pins; desktop shared components were load-checked only.
+
+## Integration (2026-12-14)
+
+- Committed `6924574e`; `personal` had advanced to `f4ac9961` (runs-side-panel-775 and run-section-baseline-refresh-775), merged as `d59e3d79`. Conflicts: `ui-baseline-report.md` (both added a first section: this refresh's section first, then 775's) and `localization/messages/{en,zh-CN}/workspace.ts` (both added keys: both kept). Rechecked after the merge: the phone failed-turn Switch model form and the long conversation are pixel-identical to the pre-merge captures; the desktop workspace loads without page errors.
+- Pushed to `origin/personal` as a fast-forward; the canonical checkout fast-forwarded. Integration: `Completed`. Ticket moved to `tickets/done/`. Cleanup: worktree and branch removed after this record.
