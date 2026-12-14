@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `runs-side-panel-775` (package `runs-side-panel-775`, Project Task autobyteus-775).
 - Title: The left menu always there, runs in a second panel opened by a Runs button, no slider.
-- Status: `In Progress` (waiting for baseline ticket `run-section-baseline-refresh-775` before review)
+- Status: `Awaiting User Review` (round 1 sent to the Solution Designer for the founder's approval)
 - Related requirements revision: `SR-001` (Solution Designer, 2026-12-14), `/Users/normy/autobyteus_org/autobyteus-worktrees/runs-side-panel-775/tickets/in-progress/runs-side-panel-775/requirements-doc.md`.
 - Related IDs: UC-001..UC-013, REQ-001..REQ-012, AC-001..AC-012, DEC-001..DEC-009.
 - Critical journey: work in a run → open another run (one click) → open Skills (panel stays) → back to a run → close the panel → a run starts working, the Runs button shows it → reopen; the open run's row is in view.
@@ -18,7 +18,7 @@
 - Design ticket branch: `design/runs-side-panel-775`.
 - Source repository and selected frontend: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only).
 - Pinned source revision: `origin/personal@2102e534b9`.
-- Accepted baseline revision: `82677150`, plus the run-section refresh (`run-section-baseline-refresh-775`) once accepted and integrated.
+- Accepted baseline revision: `c08f76ca` on `personal` (includes the run-section refresh `run-section-baseline-refresh-775`, integrated at `2433cfe1`), merged into this branch.
 - Baseline report: `/Users/normy/autobyteus_org/autobyteus-web-design/ui-baseline-report.md`.
 - Runtime isolation: dev server port 3775 on 127.0.0.1, scratch `/tmp/rsp775/`.
 - Design revision, integration, cleanup: pending.
@@ -26,8 +26,8 @@
 
 ## Delivery
 
-- Pending.
+- Round 1 review package: `tickets/in-progress/runs-side-panel-775/review-notes.md`, interim screenshots in `review-screenshots/` (R01–R18).
 
 ## Outcome And Handoff
 
-- Next expected action: build the design on the shell (menu, strip, layout are at parity with the pin); merge `personal` after the run-section refresh is integrated; then founder review.
+- Next expected action: the founder's answers on DEC-001..DEC-008 via the Solution Designer. After approval: final check, VIS-* screenshots, `ui-ux-spec.md`, integration into `personal`.
