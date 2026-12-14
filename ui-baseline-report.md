@@ -1,6 +1,86 @@
 # UI Baseline Report
 
-## Scoped refresh `phone-setup-baseline-refresh-792` (read this first)
+## Scoped refresh `run-section-baseline-refresh-775` (read this first)
+
+**The docked left panel's run section now reflects `origin/personal@2102e534b943feff01527792b3dc798ce1ac588d`, in English and zh-CN.** That is the run section header (view name and the ⋯ View menu: Runs / Workspaces / Projects), the Runs view, the Workspaces view and the Projects view, their folds, row actions, empty, error and loading states, and the strip's run-entry name, which follows the chosen view. The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin). Every other surface keeps its earlier pin. This closes the known gap "Run section kept at its pin" (inventory L01–L03 of `applications-baseline-refresh-732` below).
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer. Ticket: `tickets/in-progress/run-section-baseline-refresh-775/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, and integrates into `personal`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/run-section-baseline-refresh-775` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/run-section-baseline-refresh-775`, dedicated to this ticket.
+- Accepted design base: `82677150` (worktree `HEAD`).
+- Source: `autobyteus-web` at `origin/personal@2102e534b9`. Previous pin of the run section: the baseline's accepted state (`WEB-BASELINE-REFRESH-015` and the phone refreshes; the source has since replaced the "Workspaces | Projects" tabs with the run section).
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile` (for this check the worktree's `node_modules` is a symlink to `../runs-side-panel-775/node_modules`, same lock, untracked; replace it with an install if that worktree goes), then `corepack pnpm dev --port 4775`, then open `http://127.0.0.1:4775/workspace` (1440×900).
+  - Views: the ⋯ menu beside the section's name (Runs, Workspaces, Projects). The choice is kept per node in `autobyteus.leftPanel.runSectionMode.embedded-local`, as in the source.
+  - Scenarios (localStorage, then reload): `autobyteus.prototype.scenario` = `populated` (default) or `empty` (no runs); `autobyteus.prototype.runSection` = `''` (default), `history_error` (the history read fails), `history_slow` (the first history read takes 2.5 s). For the comparisons `autobyteus.prototype.designOnlyLayers = off`. zh-CN: `autobyteus.localization.preference-mode = zh-CN`.
+- Reset: reload (the run world is in memory); remove the localStorage keys above.
+
+### What the source changed and what was done
+
+The source's run section is `RunSectionPanel` (header + one of three views) over the run-history read model, the server-built run trees (`runTree(run)`) and the run status feed (`/ws/run-status`). Copied unchanged from `2102e534b9` (80 files, audit `evidence/run-section-baseline-refresh-775/copied-files-audit.txt`):
+- `components/runList/*` (Runs view); `components/workspace/history/*` (the panel, header, definition groups, Projects tree and sections, Org member tree, delegated rows, team trees, status dots, contracts) — every file of the folder now equals the source; `components/workspace/common/StatusDot.vue` (the background-task mark); `components/common/DefinitionAvatar.vue`; `components/common/ToastContainer.vue` (its icons, which the run section's feedback shows; the design's class-icons did not render).
+- The run-history read model: `stores/runHistory{Types,ReadModel,StoreSupport,NavigationProjection,TeamRows,TeamExecutionRows,TeamHelpers,RetiredRuns,LoadActions,WorkspaceHistoryActions,MutationActions,NavigationStoreActions,NavigationPatches,SelectionActions}.ts`, `stores/{runSectionModeStore,topLevelRunSources,projectRunsProjection,projectRunsStore,definitionAvatarStore,teamStreamRecoveryStore,applicationRunOwnersStore}.ts`.
+- Composables (`useRunListDisclosure`, `useRunListArchiveOlder`, `useProjectsTreeState`, `useHeldRunStates`, `useRunOpening`, `useWorkspaceHistory{TreeState,SelectionActions,SubjectActions,GroupArchive}`, `useRunHistoryAvatarState`, `runHistory/{orgTreeSelection,useRouteSelectedAgentOrg}`, `applications/useApplicationRunOwner`, `projects/useTaskWorkerTasks`), utils (`runListProjection`, `runTreeProjection`, `runTreeSummary`, `runTreeLiveStatusMerge`, `runTree/*`, `workspaceTeamAggregateStatus`, `workspace/runnableWorkspaceKind`, `runGroupArchiveSummary`), services (`runOpen/teamMountedElsewhereError`, `runStatus/heldRuns`, `runConfigEditing/delegatedRunLiveness`, `delegatedRuns/delegatedRunSubjects`), queries (`runTreeQueries`, `projectRunHistoryQueries`, `definitionAvatarQueries`; `AgentRunHistoryPage` appended to `runHistoryQueries.ts`).
+- Localization: `workspaceFolders.ts` (en, zh-CN; registered in each `index.ts`), the source's `runList.*` (shell), `workspace.history.*`/`workspace.agentOrg.history.*` (workspace) entries the design lacked, and `projectsTree.emptyHelp` (now the source's wording). Other keys keep their pins.
+- `components/AppLeftPanel.vue` mounts `RunSectionPanel` (the design's `onMounted(ensurePrimaryNavigationReady)` of `applications-page-774` stays); `components/layout/LeftSidebarStrip.vue` names its run entry from `runSectionModeStore` (Runs / Workspaces / Projects), only those lines; its accepted application-tile differences stay.
+- Removed, as in the source: `WorkspaceAgentRunsTreePanel.vue`, `WorkspaceTransientExecutionRow.vue` (nothing else used them).
+- `stores/runHistoryStore.ts` is the source's, plus two members the design's other surfaces call (`reconcileFocusedTeamMemberProjection`, used by the Team stream; `createWorkspace`, the folder add). `stores/runHistoryTeamMemberInspectionActions.ts` keeps the design's version (a superset).
+
+### Reconciliation with accepted design changes
+
+- `application-full-mode-exit-732` design bits in `WorkspaceHistoryWorkspaceSection.vue` and `runHistoryReadModel.ts` (application folder listing from `prototype/applications/applicationAgentRuns.mjs`, no delete on an application run) were replaced by the source: autobyteus-732 shipped, and the source reads the `application` field of each run from the node.
+- `utils/runListProjection.ts`: the design's version differed by a phone comment only; the source's keeps `agentRunRowKey`/`agentRunIdOfRowKey`, which the phone uses.
+- `workspace-tree-vs-chooser` (approved, not integrated) shipped in the source and is now the baseline; `flat-run-list-648` (in progress, not integrated) had no accepted layer to keep. Nothing accepted was dropped.
+- The phone (`/mobile`) keeps its pin. It shares store IDs with the run section, so the shared stores branch on the route: `stores/runListStore.ts` (desktop: the source's store in `prototype/run-section/sourceRunListStore.ts`; phone: its accepted stand-in), `composables/runHistory/useRunHistorySectionLoad.ts` (desktop: the source's in `prototype/run-section/sourceRunHistorySectionLoad.ts`; phone: its accepted one in `phoneRunHistorySectionLoad.ts`), `stores/runTreeStore.ts` (the phone's peer runs from `mobileRunTreeStore` first).
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/run-section/runSectionWorld.mjs` (new) is the one synthetic run world. `operationFixture` (`prototype/source-observation/fixtures.mjs`) passes every run-section read and mutation through it, so the baseline (`utils/apolloClient.ts`) and the source-side observation node (`mock-node.mjs`) answer alike: workspace and Org history in the node's current shape, the server-built run trees (`GetRunTree`, rows by the pin's `run-tree-view.ts` rules), Project run listings, definition pictures, the added Team/Org runs' configurations and views, archive/delete (the run leaves the lists), the agent-group archive (its idle runs leave), and Stop (the run's agents report offline).
+- Statuses: `runStatusSnapshot` answers `/ws/run-status` from the same world: in the baseline `stores/runStatusStore.ts` (the source's store, its socket replaced by a local feed that answers the held runs at once and every 1.5 s); on the source side the harness hook.
+- Kept as stand-ins (no stream stack ported): `stores/runTreeStore.ts` (the source's store; the contracts' two runtime helpers in `prototype/run-section/runTreeContract.ts`, since the design's vendored contracts predate run trees), `stores/delegatedRunsStore.ts` (no run is owned by a delegator's view), tree-row selection on the design's `agentRunCollaborationStore`, `agentTeamContextsStore` and `agentOrgContextsStore` (a delegated row is selected and highlighted under its run; the center view is the design's), `getDisplayName` on the design's Team view, an empty `pendingMessages` on the design's `AgentRunState` (the source's pending tray, read by run titles).
+- `utils/apolloClient.ts` adds back empty `taskExecutions` on Org trees before the design's vendored schema parses them (the node at the pin sends none; nothing shown reads them), and answers the run section's mutations locally. `plugins/00.prototype-state.client.ts` lets the run section's history reads and row actions run the source's own code, and Stop on a world run (`rs-*`) run the stop's own code (other surfaces keep their scripted stop).
+
+### Mock data origin
+
+Every run, summary, name and time is invented for this refresh or is the baseline's existing synthetic fixture (agents Research Assistant and Documentation Writer, the team Product Review Team, the org Product Launch Org, folders `/synthetic/prototype-workspace` and Temp Workspace, the project Prototype Launch). Added runs: agent runs `rs-run-*` (one running, one whose last turn failed, older ones for Show older), the running team run `rs-team-pricing` (one member with a background task) and the running org run `rs-org-beta` (the existing org's tree under its own IDs). The one definition picture is a generated teal badge (SVG data URL). Nothing was copied from the source's content or a real response. No credentials, live services or production writes. Illustrative values: every run summary, name, count and age; UI-controlled copy is exact.
+
+### Inventory and results
+
+Conditions: Chrome (headless) driven by disposable Playwright scripts kept outside the repository (`~/.cache/ui-baseline/run-section-775/tools`), a fresh browser context per side and case, the same scenario and seed on both sides, timezone UTC, reduced motion, animations frozen for the capture, 1440×900 (1440×1800 for the fully unfolded trees). The pinned source is an exact `git archive` export of `2102e534b9` (`autobyteus-web` and its five contract packages), installed outside the repository and served by `nuxt dev --port 4776` against the observation node (`prototype/source-observation/mock-node.mjs`, port 4391, `PROTOTYPE_SCHEMA_PATH=<export>/generated/graphql.ts`) with a disposable hook in the export's harness only: `/ws/run-status` answered from the run world, and the existing world's Team configuration and Org view answers reshaped to the node's current shape (no task lists). Each case is done as a user does it: the ⋯ menu, the chevrons (only disclosure controls, never a row's open), hover, the row's buttons and the confirmation dialogs. Per case the panel region is compared as pixels (difference > 40 of 255) and as the panel's UI text. Evidence: `evidence/run-section-baseline-refresh-775/<ID>.png` (baseline left, source right), `comparison-results.txt`, `copied-files-audit.txt`.
+
+Result: 45 cases, UI text identical in all, 0 pixels differing in all (a few cases show single antialiasing pixels of a tree line, Δ ≤ 40). No page error on either side.
+
+| ID | Surface / state | Evidence | Result |
+| --- | --- | --- | --- |
+| RN-01 | Workspaces view: folders folded; unfolded (agent groups with counts and +, TEAMS, ORGS, Temp Workspace) | `R01`, `R02` | pass |
+| RN-02 | ⋯ View menu open (VIEW, Runs / Workspaces / Projects, check on the current view); opened and moved through with the keyboard | `R03`, `R04` | pass |
+| RN-03 | Runs view: agent, team and org runs newest first, delegated runs nested under their run (agent, team and agent rows with Task summaries, a definition picture and initials), Stop on running runs, ages, Show older (9); Show older open | `R05`, `R06` | pass |
+| RN-04 | Projects view: the Project, its agent groups and runs with delegated rows, TEAMS with members | `R07` | pass |
+| RN-05 | Every fold open in each view: agent runs, team runs with members, org runs with their members and org team, delegated runs and a delegated team's members; status marks idle / running / error (failed last turn) / background task, the team and org rows' own statuses | `R08`–`R10` | pass |
+| RN-06 | Row actions on hover: running run (Stop), failed run (archive, delete), org run; a Workspaces run row | `A01`–`A04` | pass |
+| RN-07 | Delete: confirmation dialog, then the run leaves the list; Archive: the run leaves; Stop of an agent, a team and an org run (the run reads stopped, its Stop goes) | `A05`–`A10` | pass |
+| RN-08 | Archive older: confirmation, then the older runs leave | `A11`, `A12` | pass |
+| RN-09 | Workspaces: Stop a running run; delete an org run (confirmation, done); archive an agent group with a running run ("Stop running runs first." toast), archive a group (confirmation, done) | `A13`–`A18` | pass |
+| RN-10 | Empty states: Workspaces ("No runs in any folder yet"), Runs ("No runs yet"), Projects ("No Projects yet") | `S01`, `S02`, `S04` | pass |
+| RN-11 | History read fails (Workspaces: the read's error lines above "No runs in any folder yet"; Runs: "Couldn’t load your runs." with Retry); loading (Workspaces "Loading…"; Runs loading row, shown while no run is listed) | `S03`, `S05`–`S07` | pass |
+| RN-12 | Strip run entry with the panel collapsed: its name follows the view (Workspaces, Your runs, Projects) | `T01`–`T03`, `comparison-results.txt` | pass |
+| RN-13 | zh-CN: unfolded Workspaces and Runs, the menu, Runs empty, history error, the strip's name | `Z01`–`Z06` | pass |
+| L01–L03 | Docked left panel on the Applications list (the run section, earlier known gap); the application page and full mode show the same panel component | `L01` | pass |
+
+Quick load-and-look of the unchanged rest (no page errors): `/`, `/workspace`, `/agents`, `/agent-teams`, `/agent-orgs`, `/projects`, `/skills`, `/memory`, `/nodes`, `/integrations`, `/settings`, `/applications` and `/mobile` (the phone's run list keeps its own world).
+
+### Known gaps
+
+- None in the scope. Not simulated: the run and stream stack (run trees are answered whole, statuses by a local feed); opening a run from the run section shows the design's center view, which keeps its pin. A delegated row's open selects and highlights the row; the conversation shown for it is the design's.
+- `typecheck`, `lint` and tests were not run (design work). The comparison scripts were disposable and kept outside the repository.
+
+## Scoped refresh `phone-setup-baseline-refresh-792`
 
 **Phone Setup (the Nodes page's Phone Setup tab, the Phones panel, in every state, for the desktop's own node, a Docker node on this computer and a node on another computer) and the Nodes page's local-network visibility and Allow prompt now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin.
 
@@ -516,7 +596,7 @@ What changed for the user (the source wins):
   - The source also hides Integrations in the phone runtime. That runtime has no Applications entry, so this never shows on these routes; it belongs to a `/mobile` refresh.
 - No accepted design layer touches the Applications files. The Settings → Applications card (Application Packages) is out of scope and unchanged.
 
-#### Run section kept at its pin (known gap, L01–L03)
+#### Run section kept at its pin (known gap, L01–L03; closed by `run-section-baseline-refresh-775` above)
 
 - What the source shows: "Workspaces" with a ⋯ menu (Runs | Workspaces | Projects), rendered by `RunSectionPanel`.
 - What the baseline shows: the "Workspaces | Projects" tabs of its accepted state.
@@ -575,13 +655,13 @@ Comparison conditions:
 | E01–E05 | 700 px: settings, list, full panel; empty list; Applications turned off | identical |
 | F01–F05 | Team slot, agent and team model pickers open (Refresh models), zh-CN team slot, full configure of resources | identical (antialiasing ≤17 px) |
 | L04–L15 | Left navigation: full mode, primary navigation docked, collapsed strip and its tooltip, redock, narrow strip and drawer (into an application), zh-CN strip and navigation, full mode with strip | identical |
-| L01–L03 | Docked left panel on the list, an application and full mode | **differs in the run section only** (known gap above); everything else matches |
+| L01–L03 | Docked left panel on the list, an application and full mode | **differs in the run section only** (known gap above; now refreshed and passing in `run-section-baseline-refresh-775`); everything else matches |
 
 No side logged a page error. Quick load-and-look pass of the unchanged rest (no page errors): `/`, `/workspace`, `/agents`, `/agent-teams`, `/agent-orgs`, `/projects`, `/skills`, `/memory`, `/nodes`, `/integrations`, `/settings`, `/settings?section=application-packages` and `/mobile`.
 
 ### Known gaps
 
-- The docked left panel's run section is still at its pin (L01–L03). It needs a separate refresh.
+- The docked left panel's run section is still at its pin (L01–L03). It needs a separate refresh. (Done: `run-section-baseline-refresh-775`.)
 - Settings → Applications (Application Packages) was not refreshed (out of scope). Its card still counts "Applications: 1" from its earlier fixture, while the list now has three.
 - Not simulated: the secret vault, page tokens, application backends, real application pages and the SDK beyond the ready message. The page frame is a stand-in.
 - As design work, no typecheck, lint or tests were run or added. The comparison scripts were disposable and kept outside the repository.

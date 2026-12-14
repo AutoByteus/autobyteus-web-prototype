@@ -1,4 +1,4 @@
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type {
@@ -20,7 +20,7 @@ import {
   DEFAULT_DRAFT_SUMMARY_PREFIX,
   DRAFT_RUN_ID_PREFIX,
 } from '~/utils/runTreeProjectionConstants';
-import { resolveFirstUserMessageSummary } from '~/utils/runTreeSummary';
+import { resolveRunTitleSummary } from '~/utils/runTreeSummary';
 import {
   buildTeamNodes,
   resolveTeamLastActivityAt,
@@ -28,7 +28,7 @@ import {
   summarizeTeamDraft,
 } from '~/stores/runHistoryTeamHelpers';
 import { flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
-import { applicationAgentRunById, applicationOfFolder } from '~/prototype/applications/applicationAgentRuns.mjs';
+import { isRunnableWorkspaceKind } from '~/utils/workspace/runnableWorkspaceKind';
 
 export const UNASSIGNED_TEAM_WORKSPACE_KEY = 'unassigned-team-workspace';
 export const UNASSIGNED_TEAM_WORKSPACE_LABEL = 'Unassigned Team Workspace';
@@ -84,18 +84,19 @@ export const resolveWorkspaceRootPath = (
   );
 };
 
-const summarizeDraftRun = (
-  conversation: Conversation,
+/** The row title of a run of this session the history does not list yet: its first message, else "New - <agent>". */
+export const localRunSummary = (
+  state: Parameters<typeof resolveRunTitleSummary>[0],
   agentName: string,
 ): string => {
-  const firstUserSummary = resolveFirstUserMessageSummary(conversation);
+  const firstUserSummary = resolveRunTitleSummary(state);
   if (firstUserSummary) {
     return firstUserSummary;
   }
   return `${DEFAULT_DRAFT_SUMMARY_PREFIX}${agentName}`.trim();
 };
 
-const toRunStatus = (status: AgentStatus): { isActive: boolean; lastKnownStatus: ProjectionRunKnownStatus } => {
+export const runStatusOf = (status: AgentStatus): { isActive: boolean; lastKnownStatus: ProjectionRunKnownStatus } => {
   if (status === AgentStatus.Error) {
     return { isActive: true, lastKnownStatus: 'ERROR' };
   }
@@ -128,9 +129,8 @@ const resolveVisibleRunWorkspaceDescriptor = (workspace: {
 
   const isFixedTempWorkspace = workspaceId === TEMP_WORKSPACE_ID;
   const isTempWorkspace = workspace.kind === 'temp' || workspace.isTemp === true || isFixedTempWorkspace;
-  const isFilesystemWorkspace = !workspace.kind || workspace.kind === 'filesystem';
-
-  if (!isFilesystemWorkspace && !isTempWorkspace) {
+  // A descriptor without a kind is a folder workspace, as the workspace store reads it.
+  if (!isTempWorkspace && !isRunnableWorkspaceKind(workspace.kind || 'filesystem')) {
     return null;
   }
 
@@ -139,7 +139,6 @@ const resolveVisibleRunWorkspaceDescriptor = (workspace: {
     workspaceRootPath: normalizedRoot,
     workspaceName: workspace.displayName || workspace.name || displayWorkspaceName(normalizedRoot),
     workspaceKind: isTempWorkspace ? 'temp' : 'filesystem',
-    canRemoveFromWorkspaces: isFilesystemWorkspace && !isTempWorkspace,
     isFixedTempWorkspace,
   };
 };
@@ -174,7 +173,6 @@ const buildVisibleRunWorkspaceDescriptors = (
     workspaceRootPath: descriptor.workspaceRootPath,
     workspaceName: descriptor.workspaceName,
     workspaceKind: descriptor.workspaceKind,
-    canRemoveFromWorkspaces: descriptor.canRemoveFromWorkspaces,
   }));
 };
 
@@ -205,7 +203,9 @@ export const buildRunHistoryTreeNodes = (params: {
     };
     state: {
       currentStatus: AgentStatus;
+      lastTurnFailed: boolean;
       conversation: Conversation;
+      pendingMessages: readonly UserMessage[];
     };
   }>;
 }): RunTreeWorkspaceNode[] => {
@@ -221,13 +221,7 @@ export const buildRunHistoryTreeNodes = (params: {
     }
   }
 
-  // application-full-mode-exit-732 (Solution Designer review, change 3): an application's own folder is listed only while
-  // its runs are shown ("Show application runs"); the reference stands in for the node's listing with the history group.
-  const applicationFolderWorkspaces = params.workspaceGroups
-    .map((group) => ({ group, app: applicationOfFolder(group.workspaceRootPath) }))
-    .filter(({ app }) => app)
-    .map(({ group, app }) => ({ workspaceId: `application-folder-${app!.id}`, workspaceRootPath: group.workspaceRootPath, name: 'workspace', displayName: 'workspace', kind: 'filesystem', isTemp: false }));
-  const workspaceDescriptors = buildVisibleRunWorkspaceDescriptors([...params.allWorkspaces, ...applicationFolderWorkspaces]);
+  const workspaceDescriptors = buildVisibleRunWorkspaceDescriptors(params.allWorkspaces);
 
   const persistedWorkspaces = params.workspaceGroups.map((workspace) => ({
     ...workspace,
@@ -239,11 +233,12 @@ export const buildRunHistoryTreeNodes = (params: {
         null,
       runs: agent.runs.map((run) => {
         const currentStatus = normalizeAgentRuntimeStatus(run.status);
-        const { lastKnownStatus } = toRunStatus(currentStatus);
+        const { lastKnownStatus } = runStatusOf(currentStatus);
         return {
           ...run,
           lastActivityAt: run.createdAt,
           currentStatus,
+          lastTurnFailed: run.lastTurnFailed === true,
           lastKnownStatus,
         };
       }),
@@ -252,9 +247,6 @@ export const buildRunHistoryTreeNodes = (params: {
 
   const localRuns: LocalRunSnapshot[] = [];
   for (const [runId, context] of params.agentContexts.entries()) {
-    // application-full-mode-exit-732 (design, DEC-013): a run an application started does not become a row when it is
-    // opened; the run list shows it only through the history, with "Show application runs" on.
-    if (applicationAgentRunById(runId)) continue;
     const workspaceRootPath =
       context.config.workspaceMetadata?.workspaceRootPath ||
       resolveWorkspaceRootPath(
@@ -268,7 +260,7 @@ export const buildRunHistoryTreeNodes = (params: {
     const agentName = context.config.agentDefinitionName || 'Agent';
     const conversation = context.state.conversation;
     const currentStatus = normalizeAgentRuntimeStatus(context.state.currentStatus);
-    const { isActive, lastKnownStatus } = toRunStatus(currentStatus);
+    const { isActive, lastKnownStatus } = runStatusOf(currentStatus);
     const agentAvatarUrl =
       context.config.agentAvatarUrl?.trim() ||
       agentAvatarByDefinitionId.get(context.config.agentDefinitionId) ||
@@ -280,12 +272,13 @@ export const buildRunHistoryTreeNodes = (params: {
       agentDefinitionId: context.config.agentDefinitionId,
       agentName,
       agentAvatarUrl,
-      summary: summarizeDraftRun(conversation, agentName),
+      summary: localRunSummary(context.state, agentName),
       lastActivityAt:
         conversation.updatedAt ||
         conversation.createdAt ||
         new Date().toISOString(),
       currentStatus,
+      lastTurnFailed: context.state.lastTurnFailed === true,
       lastKnownStatus,
       isActive,
       source: runId.startsWith(DRAFT_RUN_ID_PREFIX) ? 'draft' : 'local',

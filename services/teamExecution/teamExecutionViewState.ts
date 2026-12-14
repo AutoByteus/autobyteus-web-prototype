@@ -49,6 +49,8 @@ type MutationResult = Readonly<{ disposition: 'applied' | 'unchanged' }>
 export interface TeamExecutionViewState {
   getRootTeamRunId(): string;
   getTeamDefinitionName(): string;
+  /** run-section-baseline-refresh-775: the name the copied run section reads (2102e534b9: the run's name, else its definition's). */
+  getDisplayName(): string;
   getExecutionTree(): TeamRunExecutionTreeDto;
   /** Task executions whose Task is DONE or CANCELLED (closed copies are stopped and left out of listings). */
   getClosedTaskExecutions(): readonly TaskExecutionReference[];
@@ -465,6 +467,7 @@ export const createTeamExecutionViewState = (
   return {
     getRootTeamRunId: () => rootTeamRunId,
     getTeamDefinitionName: () => publication.value.tree.root_team.team_definition_name,
+    getDisplayName: () => publication.value.tree.root_team.team_definition_name,
     getExecutionTree: () => publication.value.tree,
     getClosedTaskExecutions: () => publication.value.closed,
     getConfigurationView: () => input.configuration,

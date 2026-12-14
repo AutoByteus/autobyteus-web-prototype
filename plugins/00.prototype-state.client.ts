@@ -197,6 +197,10 @@ const localActions: Record<string, Set<string>> = {
     // WEB-BASELINE-REFRESH-008 (39d0e99): adding a folder from the Workspaces header creates it
     // through the source's own action (workspace.createWorkspace, answered locally).
     'createWorkspace',
+    // run-section-baseline-refresh-775: the run section's reads and row actions run the source's own code; the synthetic
+    // run world answers them (prototype/run-section/runSectionWorld.mjs through utils/apolloClient.ts).
+    'loadWorkspaceCatalogForNavigation', 'refreshAgentOrgHistory', 'refreshAgentOrgHistoryItem', 'fetchWorkspaceHistory',
+    'deleteRun', 'archiveRun', 'deleteTeamRun', 'archiveTeamRun', 'deleteAgentOrgRun', 'archiveAgentOrgRun',
   ]),
   // Projects (0a32261): a new-workspace row creates its workspace through the
   // source's own action; utils/apolloClient.ts answers CreateWorkspace locally.
@@ -831,6 +835,12 @@ export default defineNuxtPlugin({
           // local fixtures (utils/apolloClient.ts), so launches and periodic
           // refreshes project exactly as in the source.
           if (store.$id === 'runHistory' && actionName === 'fetchTree' && context() === 'desktop' && !scenario().startsWith('workspace_')) {
+            return originalAction.apply(store, args)
+          }
+          // run-section-baseline-refresh-775: Stop on a run of the run section's world (`rs-*`) runs the stop's own code; its
+          // world records it (prototype/run-section/runSectionWorld.mjs), so the run's status and rows follow.
+          if (((store.$id === 'agentRun' && actionName === 'terminateRun') || (store.$id === 'agentTeamRun' && actionName === 'terminateTeamRun'))
+            && String(args[0] ?? '').startsWith('rs-')) {
             return originalAction.apply(store, args)
           }
           if (scenario() === 'loading' && (actionName === 'fetchAllWorkspaces' || actionName === 'fetchAllAgentDefinitions')) {

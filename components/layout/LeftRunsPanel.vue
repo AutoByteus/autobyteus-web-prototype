@@ -7,13 +7,13 @@
     tabindex="-1"
     class="left-runs-panel h-full bg-white outline-none"
   >
-    <WorkspaceAgentRunsTreePanel :run-shown="isWorkspacesActive" @run-selected="onRunSelected" />
+    <RunSectionPanel :run-shown="isWorkspacesActive" @run-selected="onRunSelected" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
-import WorkspaceAgentRunsTreePanel from '~/components/workspace/history/WorkspaceAgentRunsTreePanel.vue';
+import RunSectionPanel from '~/components/workspace/history/RunSectionPanel.vue';
 import { useShellPrimaryNavigation } from '~/composables/useShellPrimaryNavigation';
 import { resolveSelectionRoute, type RunSelectionRouteInput } from '~/services/workspace/workspaceNavigationService';
 

@@ -355,6 +355,12 @@ const messages = {
   "workspace.pathRefusal.notAbsoluteWindows": "请输入完整路径，以盘符开头，例如 C:\\。",
   "workspace.pathRefusal.missing": "此路径下没有文件夹。",
   "workspace.pathRefusal.notAFolder": "此路径是文件，不是文件夹。",
+  // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
+  "workspace.agentOrg.history.error": "错误",
+  "workspace.history.hierarchy.leaving": "正在离开",
+  "workspace.history.hierarchy.leaving_title": "已从团队移除，正在完成当前回合",
+  "workspace.history.delegatedRunTask.locate": "在项目中显示任务：{{title}}",
+  "workspace.history.delegatedRunTask.accessible": "任务：{{title}}",
 } satisfies TranslationCatalog;
 
 export default messages;
