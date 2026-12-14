@@ -1,5 +1,5 @@
 <template>
-  <main class="min-h-screen bg-white text-slate-900" data-testid="mobile-remote-access-shell">
+  <main class="mobile-remote-access-shell min-h-screen bg-white text-slate-900" data-testid="mobile-remote-access-shell">
     <MobilePairingBootstrap
       v-if="!demo && (!sessionStore.isPaired || hasRoutePairingParam)"
       @paired="onPaired"
@@ -27,6 +27,7 @@ import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import type { MobileFeatureId } from '~/utils/mobileFeatureGates';
 import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 import { closeAllLiveStreams } from '~/services/liveStreamLifecycle/closeAllLiveStreams';
+import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
 import { isIosDemo } from '~/prototype/ios-demo/iosDemo';
 
 // Keep the component name in the compiled chunk stable for existing page tests.
@@ -34,6 +35,8 @@ defineOptions({ name: 'MobileRemoteAccessShell' });
 
 const sessionStore = useMobileNodeSessionStore();
 const route = useRoute();
+// The page's scroll comes back when the keyboard closes (autobyteus-738 D-1).
+useMobileKeyboardScrollRestore();
 /** ios-demo-mode-279: the iOS app's demo has no node and no pairing; its screens open on the sample world. */
 const demo = isIosDemo();
 
@@ -80,3 +83,11 @@ onMounted(() => {
   getShellBridge()?.pageReady();
 });
 </script>
+
+<style scoped>
+/* The phone's composer text is 16 px: WebKit zooms a focused field under 16 px and keeps the zoom after the keyboard
+   closes (autobyteus-738 D-1). Set on the `/mobile` root only; the desktop composer keeps its 15 px default. */
+.mobile-remote-access-shell {
+  --composer-font-size: 1rem;
+}
+</style>

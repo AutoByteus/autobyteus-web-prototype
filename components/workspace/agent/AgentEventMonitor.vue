@@ -9,21 +9,22 @@
     <AgentConversationFeed
       class="min-h-0 flex-1"
       :conversation="conversation"
+      :pending-messages="historyContext?.state.pendingMessages ?? []"
       :run-id="effectiveRunId"
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"
+      :user-avatar-url="userAvatarUrl"
+      :peer-run-node="peerRunNode"
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
-      :browse-items="browse.presentation.value"
-      :browse-state="browse.state.value"
-      :can-load-earlier="browse.canLoadEarlier.value"
-      :newer-browse-content-released="browse.newerBrowseContentReleased.value"
-      :browse-has-newer-live-activity="browse.hasNewerLiveActivity.value"
+      :history-state="earlier.state.value"
+      :can-load-earlier="earlier.canLoadEarlier.value"
+      :earlier-pages-loaded="historyContext?.state.earlierPagesLoaded === true"
       :enable-event-monitor-file-actions="true"
       @file-path-action="handleFilePathAction"
-      @load-earlier="browse.loadEarlier"
-      @jump-to-latest="browse.jumpToLatest"
+      @load-earlier="earlier.loadEarlier"
+      @back-to-latest="earlier.backToLatest"
     />
 
     <!-- Why a file link did not open: on read-only conversations too (autobyteus-426 REQ-019). -->
@@ -37,15 +38,16 @@
         {{ filePreviewStatus }}
       </p>
     </div>
-    <!-- application-full-mode-exit-732 (DEC-013): a run an application started is read-only here; the application
-         gives it its work. -->
-    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplicationId" class="shrink-0" :application-id="owningApplicationId" />
+    <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
+    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplication" class="m-3 shrink-0" :application-id="owningApplication.applicationId" />
     <div v-else-if="!readOnly" class="shrink-0">
       <!-- agent-definition-reconnect-ui: the run's agent no longer exists → Reconnect; then "Reconnected". -->
       <AgentReconnectComposerNotice />
       <slot name="composerContext" />
       <!-- A mentioned unit that could not be involved in this run (REQ-008); hidden otherwise. -->
       <CollaboratorAddFailureNotice />
+      <!-- A message that did not reach the node (autobyteus-540): its draft is back below; hidden otherwise. -->
+      <MessageNotDeliveredNotice />
       <slot name="composer">
         <AgentUserInputForm :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="composerPlaceholder" />
       </slot>
@@ -55,7 +57,7 @@
 
 <script setup lang="ts">
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
-import { computed, onBeforeUnmount, provide, ref, toRef } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
@@ -63,18 +65,19 @@ import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
 import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
-import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs';
+import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
+import MessageNotDeliveredNotice from '~/components/agentInput/MessageNotDeliveredNotice.vue';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
-import type { AbsoluteFilePathAction } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
-import {
-  useEventMonitorActiveTraceBrowse,
-} from '~/services/eventMonitor/eventMonitorActiveTraceBrowse';
+import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
+import { useEarlierHistory } from '~/services/agentStreaming/earlierHistory';
+import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 import { FILE_ON_OTHER_NODE_MESSAGE_KEY, RUN_VIEW_FILES_KEY, remoteRunFileNode } from '~/composables/remoteRuns/remoteRunFile';
 import { useLocalization } from '~/composables/useLocalization';
+import { usePersonProfileStore } from '~/stores/personProfileStore';
 
 const props = defineProps<{
   conversation: Conversation;
@@ -85,20 +88,31 @@ const props = defineProps<{
   interAgentSenderNameById?: Record<string, string>;
   beforeSend?: () => void | Promise<void>;
   presentationRevision?: number;
-  hasEarlierActiveTraceEvents?: boolean;
+  /** The view whose earlier history scrolling up reads (autobyteus-688 C-4); none: no earlier history here. */
+  historyContext?: AgentContext | null;
   browseSubject: AgentRunReadSubject;
   /** `/` skill tags in the box; standalone agent runs only. */
   skillTagging?: SkillTaggingCapability | null;
   /** Composer placeholder when there are no skill tags (e.g. "Message code reviewer…"). */
   composerPlaceholder?: string | null;
+  /** The installed application that started this run: its notice replaces the box (autobyteus-732, G). */
+  owningApplication?: RunOwnerApplication | null;
 }>();
 
 const activityStore = useAgentActivityStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
-/** The application that started this run, if any (the node records it on the run; DEC-013). */
-const owningApplicationId = computed(() => applicationAgentRunById(effectiveRunId.value)?.applicationId ?? null);
+// The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
+// message this node's person wrote: in a run another node runs, the message that node marks as this node's owner's
+// (autobyteus-685 D2); every other message shows the default icon.
+const personProfileStore = usePersonProfileStore();
+void personProfileStore.ensureLoaded();
+/** The node that runs this run, as this node labels it, when another node runs it. */
+const peerRunNode = computed(() => remoteRunFileNode(effectiveRunId.value));
+const userAvatarUrl = computed(() => personProfileStore.avatarUrl);
 const compactionActivities = computed(() => activityStore.getCompactionActivities(effectiveRunId.value));
 const filePreviewStatus = ref('');
+// The monitor is reused across runs: a status line about one run's file does not stay on another (autobyteus-647 D-6).
+watch(effectiveRunId, () => { filePreviewStatus.value = ''; });
 const revealTool = useWorkspaceToolReveal();
 // Taken in setup: it reads the route through inject, which the lazily created opener cannot (autobyteus-427).
 const mobileNavigation = isMobileRemoteAccessRuntime() ? useMobileNavigation() : null;
@@ -106,11 +120,7 @@ const mobileNavigation = isMobileRemoteAccessRuntime() ? useMobileNavigation() :
 const phoneConversation = isMobileRemoteAccessRuntime();
 let isLive = true;
 onBeforeUnmount(() => { isLive = false; });
-const browse = useEventMonitorActiveTraceBrowse({
-  subject: toRef(props, 'browseSubject'),
-  hasEarlierAvailable: () => props.hasEarlierActiveTraceEvents === true,
-  presentationRevision: () => props.presentationRevision ?? 0,
-});
+const earlier = useEarlierHistory({ context: () => props.historyContext ?? null, subject: () => props.browseSubject });
 
 const { t } = useLocalization();
 // A path attachment of a message in a remote run is on that run's node: this status line says so and nothing is read
@@ -122,7 +132,7 @@ provide(RUN_VIEW_FILES_KEY, {
     return node !== null;
   },
 });
-const handleFilePathAction = async (action: AbsoluteFilePathAction): Promise<void> => {
+const handleFilePathAction = async (action: ConversationFileLink): Promise<void> => {
   // Keep the launcher effect boundary out of Markdown rendering and passive
   // message arrival. It is created only for explicit user activation.
   const originRunId = effectiveRunId.value;

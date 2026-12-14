@@ -87,6 +87,10 @@ const buildSegmentValues = (
       return [segment.mediaType, segment.urls.length, ...segment.urls, usageText];
     case 'error':
       return [segment.message, segment.details ?? null, usageText];
+    // A failed turn's card (autobyteus-83): what it says, and what the user did with it.
+    case 'turn_failure':
+      return [segment.message, segment.errorKind, segment.runtimeKind, segment.llmModelIdentifier, segment.pending, segment.continued,
+        segment.refusal?.outcome ?? null, segment.refusal?.reason ?? null, usageText];
   }
 };
 
@@ -113,6 +117,15 @@ export const buildRecentEventMonitorPresentationWitness = (
       visualOrdinal += 1;
       continue;
     }
+    if (item.kind === 'notice') {
+      tokens.push({
+        kind: item.segment.type,
+        identity: getSegmentIdentity(item.segment, visualOrdinal),
+        values: buildSegmentValues(item.segment, ''),
+      });
+      visualOrdinal += 1;
+      continue;
+    }
     if (item.message.type === 'user') {
       tokens.push({
         kind: 'user',
@@ -122,7 +135,7 @@ export const buildRecentEventMonitorPresentationWitness = (
       visualOrdinal += 1;
       continue;
     }
-    const usageText = getRecentEventMonitorMessageUsageText(item.message);
+    const usageText = item.showsUsage ? getRecentEventMonitorMessageUsageText(item.message) : '';
     const lastSegmentIndex = item.message.segments.length - 1;
     item.message.segments.forEach((segment, segmentIndex) => {
       tokens.push({

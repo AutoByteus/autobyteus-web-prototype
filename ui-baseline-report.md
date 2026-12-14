@@ -1,6 +1,106 @@
 # UI Baseline Report
 
-## Scoped refresh `phone-setup-baseline-refresh-792` (read this first)
+## Scoped refresh `phone-run-screen-baseline-refresh-836` (read this first)
+
+**The phone run screen at `/mobile` (header, conversation feed, failed-turn card and its Switch model form, message box, notices) and New run's Runtime and Model rows now reflect `origin/personal@b8485fcf1bd67ed3160addd48419ec5e629d9bc2`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin, apart from the shared components noted under "Reach beyond the phone".
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `phone-fold-composer-836` (autobyteus-836). Ticket: `tickets/in-progress/phone-run-screen-baseline-refresh-836/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/phone-fold-composer-836`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/phone-run-screen-baseline-refresh-836` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-run-screen-baseline-refresh-836`, dedicated to this ticket.
+- Accepted design base: `826771508d75a322acc9aa68b9f9826b71337909` (worktree `HEAD`).
+- Source: `autobyteus-web` at `b8485fcf1b`. Previous pins: the phone `f7b4d68711`, the failed-turn card `631ac539d6`.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile` (required again: the vendored presentation-contracts package changed), then `corepack pnpm dev --port 4836`, then open `http://127.0.0.1:4836/mobile` at 412x915 (pairs itself). The first load after a clean start can render blank while Vite prepares dependencies; reload.
+- Reset: reload (state is in memory); remove the localStorage keys below.
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Open a run from the list: **Daily Assistant** ("Summarize the 1.6 release notes…", the long conversation: tool cards, links, file chips, an error), **Research Assistant** ("Send the pilot invitation email (one time)", "Draft the changelog for 1.6": failed turns), **Release Team** (a team member).
+
+| What to see | How |
+| --- | --- |
+| Send: waiting in the tray → row, Running, an invented reply, Idle | type and send |
+| Stop → "Stopping…" → Idle | Stop while Running |
+| Message not sent / outcome unknown | `autobyteus.design.send.next` = `not_sent` or `unknown`, then send |
+| Stop fails (message at the top) | `autobyteus.design.stop.next` = `not_sent` or `refused`, then Stop |
+| Run not reachable; Team live updates not recovered | `autobyteus.design.stream` = `not_reachable`, or `recovery_exhausted` (team member) |
+| Earlier history: loading, then older turns and "jump to latest" | scroll to the top of the long conversation |
+| Earlier history fails, then Retry | `autobyteus.design.earlierHistory.next` = `error`, then scroll to the top |
+| Failed turn: Continue; Switch model and continue | the Research Assistant failed runs |
+
+Each `…next` seed is used once.
+
+### What changed
+
+The source rebuilt much of the run screen since the two pins: earlier history in the one conversation and the pending tray (autobyteus-688), message never lost silently (540), Stopping (533), platform notices and full messages (585, 83), delegation launch cards (778), tool-card statuses and summaries (590, 609, 654), avatars (669, 674), context files (101, 673), iPad layout and keyboard scroll (738, 019 series), Computers in the run menu (739), phone setting rows and the reused model controls in the failed-turn form (83, 820).
+
+`evidence/phone-run-screen-baseline-refresh-836/copied-files-audit.txt` lists every changed file against `b8485fcf1b` by git blob: 85 identical copies; the rest are these.
+
+Hand merges:
+- `components/workspace/agent/AgentEventMonitor.vue`: source, plus the design's reconnect notice and its application notice component.
+- `components/run-settings/RunSettingsCard.vue`: source, plus the design's `emptyModelLabel` (applications-page-774).
+- `components/mobile/MobileRemoteAccessShell.vue`: the source's 16 px composer font class and keyboard scroll restore. `MobilePairedShell.vue`: two split-layout CSS rules removed (the source now hides the back arrow itself).
+- `AgentWorkspaceSurface.vue`, `TeamWorkspaceSurface.vue`, `AgentTeamEventMonitor.vue`: the changed props passed through (desktop wiring).
+- `services/highlightService.ts`: only the source's added code grammars (bash, yaml, go and others; without them code blocks showed uncoloured).
+- `services/eventMonitor/recentEventMonitorWindow.ts`: source, plus one no-op export the unchanged data layer still calls.
+- Vendored `autobyteus-agent-presentation-contracts`: only the new `tool-summary-argument-keys` added (source and built files). The rest of the package keeps its pin, which other surfaces depend on.
+- Localization: 21 keys added per language; `mobileNodeDesktop.ts` copied (the view the run menu opens is now titled "Computers", as the menu says).
+
+Stand-in: `services/agentStreaming/earlierHistory.ts` (same exports as the source; invented older turns instead of a node read).
+
+### Reconciliation with accepted design changes
+
+- Kept (no source equivalent): the agent-definition reconnect notice on the composer and its error card; applications-page-774 `emptyModelLabel`, application notice and phone applications; the design's split layout and iOS demo shell edits.
+- Replaced by the product's own version (source wins): the failed-turn card and Switch model picker from switch-model-settings-820, notice rows and full-message toggle, follow-own-send on the phone (ios-demo-mode-279 DC-007), the old earlier-history browse control.
+
+### Simulation beneath the UI (no backend)
+
+- `prototype/mobile-runs/phoneRunSimulation.ts` (new, phone only, installed by `plugins/99.phone-run-screen.client.ts`): Send, Stop, not-delivered, stream notices.
+- `prototype/mobile-runs/earlierHistoryFixture.ts` (new): older turns.
+- `prototype/turn-failure/turnFailureSimulation.ts`: a message to an example member with a failed turn now runs and ends (before, it did nothing).
+- `plugins/00.prototype-state.client.ts`: the two new stream-state stores run their own actions.
+
+### Mock data origin
+
+All invented (names, messages, files, `/synthetic/…` paths, `example.com`). Nothing was copied from real content. Values, times and picture content are illustrative.
+
+### Inventory and results
+
+Method: the pinned source (an exact `git archive` export, served by `nuxt dev` against the observation mock node, with a disposable harness outside the repository) and the baseline side by side in headless Chrome, 412x915 unless noted, UTC, reduced motion. The two have different invented data, so the driver copies the baseline's run state (conversation, status, pending and notice fields, run settings; for the Switch form the invented readings) into the source's own stores, then compares every visible element of the run screen: tag, classes, position, size, text, font size, colours, disabled state (spinners excluded). Screenshots: `evidence/phone-run-screen-baseline-refresh-836/<case>-base.png` and `-src.png`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| PR-01 | Long conversation: messages, tool cards, links, file chips, code, media, notices (en, zh-CN, 390 width) | `rich-run*` | identical |
+| PR-02 | Tool card tap, Thinking, error details, file chip, ⋮ menu | `tool-card-tap`, `thinking-open`, `error-details`, `file-chip`, `run-menu` | identical |
+| PR-03 | Earlier history: loading, failed with Retry, jump to latest | `history-*`, `jump-to-latest` | identical |
+| PR-04 | Failed turn's card (en, zh-CN) | `failed-turn*` | identical |
+| PR-05 | Switch model form, Runtime and Model sheets (en, zh-CN, 390) | `failed-turn-switch*` | identical |
+| PR-06 | Message box: typed, Stop, typed while running, Stopping, pending, queued/held | `composer-*`, `pending-*` | identical |
+| PR-07 | Not sent, outcome unknown, not reachable (en, zh-CN) | `composer-not-sent*`, `composer-unknown`, `not-reachable` | identical |
+| PR-08 | Team member's run, recovery notice, not sent | `team-*` | identical but for the subtitle's "in <team>", which comes from each run list's own data |
+| PR-09 | iPad 1180x820: no back arrow | `ipad-run` | identical (run screen) |
+| PR-10 | New run's Runtime and Model rows | `new-run-rows` | identical |
+
+Also clicked through on the baseline (`sim-*.png`): Send and reply, Stop, both send failures, both Stop failures, earlier history load, jump and retry, Continue, Switch and continue, team member send. Regression looks: phone run list, New run, Files and Activity are unchanged from the design base (only the new shell class differs); desktop workspace runs, Agents, Agent Teams, Applications, Settings and Chat load without errors; the reconnect notice still shows (`kept-reconnect-notice-desktop.png`).
+
+### Reach beyond the phone
+
+Conversation, composer and failed-turn components are shared, so the desktop run views now show them at `b8485fcf1b` too. They were load-checked, not compared with the source; the rest of the desktop keeps its pins.
+
+### Known gaps
+
+- Voice input: the source never offers it on the phone, so there is nothing to show there.
+- Application-owned run notice: the source does not pass it to the phone run screen, so it no longer appears there.
+- The run list, the other phone views (including the body of the Computers view) and New run's other parts keep their pins and were not compared.
+- Desktop: a message sent in an existing agent run still gets no reply, as at the design base.
+
+## Scoped refresh `phone-setup-baseline-refresh-792`
 
 **Phone Setup (the Nodes page's Phone Setup tab, the Phones panel, in every state, for the desktop's own node, a Docker node on this computer and a node on another computer) and the Nodes page's local-network visibility and Allow prompt now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin.
 

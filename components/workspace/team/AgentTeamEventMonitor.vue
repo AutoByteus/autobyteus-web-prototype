@@ -9,7 +9,8 @@
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :before-send="beforeSend"
       :presentation-revision="focusedMember.state.eventMonitorPresentationRevision"
-      :has-earlier-active-trace-events="focusedMember.state.hasEarlierActiveTraceEvents"
+      :history-context="focusedMember"
+      :owning-application="applicationAgentRunById(focusedAgentRunId) ?? null"
       :browse-subject="focusedBrowseSubject"
       class="min-h-0 flex-1 overflow-hidden"
     >
@@ -33,6 +34,7 @@ import { computed } from 'vue';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useTeamMemberPresentation } from '~/composables/useTeamMemberPresentation';
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
+import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs';
 
 const teamContextsStore = useAgentTeamContextsStore();
 const { getInterAgentSenderNameById, getMemberAvatarUrl, getMemberDisplayName } = useTeamMemberPresentation();

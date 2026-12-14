@@ -31,6 +31,8 @@ const messages = {
   "workspace.runModelConfig.validation.pattern": "Value does not match the required format.",
   "workspace.runModelConfig.validation.schema_pattern": "The current model schema contains an invalid format rule.",
   "workspace.runModelConfig.thinkingAdvancedOnly": "Use the model settings below to control thinking.",
+  "workspace.team.recovery.exhausted":
+    "Live updates could not recover automatically. Select this Team member again to reload the complete conversation.",
   "workspace.components.workspace.team.TeamWorkspaceView.stream_recovery_required":
     "Live Team updates are out of sync. Wait for the Team to finish its current work, then select this Team member again to reload the complete conversation.",
   "workspace.components.workspace.history.WorkspaceAgentRunsTreePanel.stream_recovery_wait":
@@ -293,6 +295,11 @@ const messages = {
   "workspace.components.workspace.tools.BrowserPanel.forward": "Forward",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeChanged": "Agent runtime changed",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated": "Tools updated",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.applicationRestarted": "Application restarted",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.backgroundTasksFinished": "Background tasks finished",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.platformNotice": "Platform notice",
+  "workspace.components.conversation.UserMessage.peerOwner": "Owner of node {{name}}",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.newTask": "New task",
   "workspace.components.workspace.history.RunSectionPanel.stream_recovery_wait":
     "This Team is still working. Wait for it to finish, then select this Team member again.",
   "workspace.components.workspace.history.RunSectionPanel.stream_recovery_retry":
@@ -346,6 +353,7 @@ const messages = {
   "workspace.components.workspace.tools.ComputersPanel.checking": "Checking this run's computers…",
   "workspace.components.workspace.tools.ComputersPanel.no_computers": "This run has no computers.",
   "workspace.components.workspace.tools.ComputersPanel.cannot_list_computers": "Cannot get this run's computers.",
+  "workspace.components.conversation.DelegatedLaunchList.team": "Team launches · {count}",
   "workspace.components.workspace.tools.ComputersPanel.starting": "Starting…",
   "workspace.components.conversation.ToolCallIndicator.open_computer": "Open computer",
   "workspace.components.workspace.tools.ComputersPanel.cannot_reach_node": "Cannot reach the node.",
@@ -356,6 +364,11 @@ const messages = {
   "workspace.pathRefusal.notAbsoluteWindows": "Enter a full path, starting with a drive like C:\\.",
   "workspace.pathRefusal.missing": "No folder at this path.",
   "workspace.pathRefusal.notAFolder": "This path is a file, not a folder.",
+  "workspace.components.conversation.segments.MediaSegment.play_video": "Play video",
+  "workspace.components.conversation.segments.MediaSegment.loading_video": "Loading video…",
+  "workspace.components.conversation.segments.MediaSegment.play_audio": "Play audio",
+  "workspace.components.conversation.segments.MediaSegment.loading_audio": "Loading audio…",
+  "workspace.components.progress.ToolActivityItem.interrupted_note": "Tool execution interrupted.",
 } satisfies TranslationCatalog;
 
 export default messages;

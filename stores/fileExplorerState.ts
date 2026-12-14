@@ -9,9 +9,16 @@ export type { FileDataType } from '~/utils/fileExplorer/fileTypePolicy'
 export type FileOpenMode = 'edit' | 'preview'
 
 export type FilePreviewAccessIntent = {
-  source: 'event-monitor'
+  /**
+   * Who made it read-only: a conversation's file link, the node-file route itself (autobyteus-471), or a file attached
+   * to a message, opened by its node URL (autobyteus-101).
+   */
+  source: 'event-monitor' | 'node-file' | 'context-file'
   readOnly: true
 }
+
+/** A message's attached file, opened by its node URL: its text is read with the window's credential (autobyteus-101). */
+export const CONTEXT_FILE_ACCESS_INTENT: FilePreviewAccessIntent = { source: 'context-file', readOnly: true }
 
 export type FileRelativeResourceContext = {
   kind: 'workspace'
@@ -27,6 +34,11 @@ export interface OpenFileState {
   // Session-only editor state; committed refreshes never replace a draft.
   editorDraft?: { content: string }
   url: string | null
+  /**
+   * Bumped when an explicit open reads an already-open file again (autobyteus-450): a viewer of `url` loads it again,
+   * since the URL itself does not change. Text is read again into `content` instead.
+   */
+  contentRevision: number
   relativeResourceContext: FileRelativeResourceContext | null
   isLoading: boolean
   error: string | null

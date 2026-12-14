@@ -54,6 +54,15 @@ export const activeContextOf = (runId: string): any | null => {
 /** What the server says each example run's status is now. The product's own rebuild of a stopped run (it reads Offline) must not win. */
 const scriptedStatus = new Map<string, string>()
 
+/** A message into an example run: it runs as any message, from a standalone box or a Team member's. */
+export const answerExampleRun = async (runId: string, context: any, text: string) => {
+  addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
+  renderRun(runId, context, AgentStatus.Running)
+  await pause(1300)
+  addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
+  renderRun(runId, context, AgentStatus.Idle)
+}
+
 /** The stored conversation into the open view; the run's status follows its latest turn. */
 export const renderRun = (runId: string, context: any, status?: string) => {
   const entries = transcriptOf(runId)
@@ -255,11 +264,7 @@ export const installTurnFailureSimulation = (): void => {
     if (!text) return
     context.requirement = ''
     context.contextFilePaths = []
-    addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
-    renderRun(runId, context, AgentStatus.Running)
-    await pause(1300)
-    addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
-    renderRun(runId, context, AgentStatus.Idle)
+    await answerExampleRun(runId, context, text)
   }
 
   // An opened example run shows its stored conversation, including its failures (the projection carries messages only).

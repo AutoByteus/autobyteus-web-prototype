@@ -11,13 +11,15 @@
     >
       <div class="flex items-center justify-between px-3 py-2 select-none">
         <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-          <div v-if="isExecuting" class="animate-spin h-5 w-5 border-[2.5px] border-blue-500 border-t-transparent rounded-full flex-shrink-0"></div>
-          <Icon v-else-if="presentation.statusKey === 'success'" icon="heroicons:check-circle-solid" class="w-5 h-5 text-green-500 flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'error'" icon="heroicons:exclamation-circle-solid" class="w-5 h-5 text-red-500 flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'approved'" icon="heroicons:check-badge-solid" class="w-5 h-5 text-cyan-500 flex-shrink-0" />
-          <Icon v-else-if="isAwaiting" icon="heroicons:hand-raised-solid" class="w-5 h-5 text-amber-500 animate-pulse flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'denied'" icon="heroicons:x-circle-solid" class="w-5 h-5 text-gray-400 flex-shrink-0" />
-          <Icon v-else icon="heroicons:wrench-screwdriver-solid" class="w-5 h-5 text-gray-500 flex-shrink-0" />
+          <!-- Running shows as a spinner; every other status shows the Activity's icon and tone (one owner). -->
+          <div v-if="status.isRunning" class="animate-spin h-5 w-5 border-[2.5px] border-blue-500 border-t-transparent rounded-full flex-shrink-0"></div>
+          <Icon
+            v-else
+            :icon="status.icon"
+            class="w-5 h-5 flex-shrink-0"
+            :class="[TONE_ICON_CLASS[status.tone], isAwaiting ? 'animate-pulse' : '']"
+            :data-testid="presentation.statusKey === 'interrupted' ? 'tool-call-status-stopped' : undefined"
+          />
 
           <div class="min-w-0 flex flex-1 items-baseline gap-2 overflow-hidden">
             <span class="max-w-[12rem] truncate font-medium text-gray-700 text-sm">{{ presentation.toolName }}</span>
@@ -25,7 +27,7 @@
               v-if="contextSummary"
               data-test="tool-context-summary"
               class="min-w-0 flex-1 truncate text-xs text-gray-500"
-              :class="contextTextClasses"
+              :class="summaryTextClasses"
               :title="contextSummaryTitle"
             >
               · {{ contextSummary }}
@@ -51,6 +53,17 @@
             </button>
           </template>
 
+          <button
+            v-if="openComputerId"
+            data-testid="tool-card-open-computer"
+            class="px-2 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs font-medium transition-colors"
+            @click.stop="openComputerFromCard"
+            @keydown.enter.stop
+            @keydown.space.stop
+          >
+            {{ $t('workspace.components.conversation.ToolCallIndicator.open_computer') }}
+          </button>
+
           <Icon
             v-if="!isAwaiting"
             icon="heroicons:chevron-right"
@@ -61,16 +74,23 @@
       </div>
 
     </div>
+    <DelegatedLaunchList v-if="presentation.launches" :key="presentation.invocationId" :launches="presentation.launches" />
   </div>
 </template>
 
 <script setup lang="ts">
+import DelegatedLaunchList from './DelegatedLaunchList.vue';
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
+import { useComputerFocus } from '~/composables/useComputerFocus';
+import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
-import type { ToolCardPresentation } from '~/utils/toolCardPresentation';
+import type { ToolCardPresentation, ToolCardStatusPresentationKey } from '~/utils/toolCardPresentation';
+import { toolActivityStatusPresentation, type ToolActivityTone } from '~/utils/activity/toolActivityPresentation';
+import type { ToolInvocationStatus } from '~/types/segments';
 
 const props = defineProps<{
   presentation: ToolCardPresentation;
@@ -79,9 +99,44 @@ const props = defineProps<{
 const activeContextStore = useActiveContextStore();
 const { setActiveTab } = useRightSideTabs();
 const activityStore = useAgentActivityStore();
+const { openComputer } = useComputerFocus();
+// Taken in setup: the shell's reveal (it opens a hidden right panel) is injected.
+const revealTool = useWorkspaceToolReveal();
+/** Open computer (autobyteus-739): the phone has no Computers view (FU-739-05). */
+const openComputerId = computed(() => (props.presentation.action?.kind === 'open-computer' && !isMobileRemoteAccessRuntime()
+  ? props.presentation.action.computerId
+  : null));
+const openComputerFromCard = () => {
+  const computerId = openComputerId.value;
+  if (!computerId) return;
+  void openComputer(computerId, (tab) => (revealTool ? revealTool(tab) : setActiveTab(tab)));
+};
+
+/** The status a card key stands for; its icon and tone come from the Activity's presentation (one owner). */
+const CARD_STATUS: Record<ToolCardStatusPresentationKey, ToolInvocationStatus> = {
+  running: 'executing',
+  success: 'success',
+  error: 'error',
+  approved: 'approved',
+  'awaiting-approval': 'awaiting-approval',
+  denied: 'denied',
+  interrupted: 'interrupted',
+  default: 'parsed',
+};
+/** The card's colour for each tone. */
+const TONE_ICON_CLASS: Record<ToolActivityTone, string> = {
+  green: 'text-green-500',
+  red: 'text-red-500',
+  cyan: 'text-cyan-500',
+  slate: 'text-slate-500',
+  blue: 'text-blue-500',
+  amber: 'text-amber-500',
+  gray: 'text-gray-400',
+  neutral: 'text-gray-500',
+};
+const status = computed(() => toolActivityStatusPresentation(CARD_STATUS[props.presentation.statusKey]));
 
 const isProcessing = ref(false);
-const isExecuting = computed(() => props.presentation.statusKey === 'running');
 const isAwaiting = computed(() => props.presentation.statusKey === 'awaiting-approval');
 const isNavigable = computed(() => !isAwaiting.value);
 
@@ -99,6 +154,7 @@ const statusClasses = computed(() => {
       return 'bg-white border-amber-200';
     case 'denied':
       return 'bg-white border-gray-200 opacity-75';
+    case 'interrupted':
     default:
       return 'bg-white border-gray-200';
   }
@@ -106,7 +162,7 @@ const statusClasses = computed(() => {
 
 const contextSummary = computed(() => props.presentation.summary?.text ?? '');
 const contextSummaryTitle = computed(() => props.presentation.summary?.title ?? '');
-const contextTextClasses = computed(() => (
+const summaryTextClasses = computed(() => (
   props.presentation.summary?.kind === 'command' || props.presentation.summary?.kind === 'file'
     ? 'font-mono'
     : ''
