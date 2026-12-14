@@ -25,6 +25,21 @@ import 'prismjs/components/prism-php';
 // Other languages
 import 'prismjs/components/prism-json';
 
+// Message code blocks of these languages (autobyteus-642 SR-006: `markdownItPrism` hands a fence's name here); go and
+// java depend on clike
+import 'prismjs/components/prism-yaml';
+import 'prismjs/components/prism-toml';
+import 'prismjs/components/prism-bash';
+import 'prismjs/components/prism-go';
+import 'prismjs/components/prism-rust';
+import 'prismjs/components/prism-java';
+import 'prismjs/components/prism-ini';
+import 'prismjs/components/prism-docker';
+
+// Fence names these grammars do not register themselves (they do register yml, sh, shell and dockerfile).
+Prism.languages.rs = Prism.languages.rust;
+Prism.languages.zsh = Prism.languages.bash;
+
 /**
  * Service for code syntax highlighting using Prism.js
  */

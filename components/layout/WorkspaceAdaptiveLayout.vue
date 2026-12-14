@@ -45,8 +45,6 @@
 <script setup lang="ts">
 import { computed, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useAppLayoutStore } from '~/stores/appLayoutStore';
-import { useLeftPanel } from '~/composables/useLeftPanel';
 import { useResponsiveWorkspaceShellState } from '~/composables/layout/useResponsiveWorkspaceShell';
 import AgentWorkspaceView from '~/components/workspace/agent/AgentWorkspaceView.vue';
 import TeamWorkspaceView from '~/components/workspace/team/TeamWorkspaceView.vue';
@@ -58,13 +56,14 @@ import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore';
 import { useShellPrimaryNavigation } from '~/composables/useShellPrimaryNavigation';
+import { useRunsPanel } from '~/composables/useRunsPanel';
+import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
 import { isAgentOrgRunRoute } from '~/services/workspace/workspaceNavigationService';
 
 defineProps<{
   showFileContent: boolean
 }>();
 
-const appLayoutStore = useAppLayoutStore();
 const route = useRoute();
 const router = useRouter();
 const { resolvePrimaryRoute } = useShellPrimaryNavigation();
@@ -72,7 +71,7 @@ const selectionStore = useAgentSelectionStore();
 const runHistoryStore = useRunHistoryStore();
 const workspaceCenterViewStore = useWorkspaceCenterViewStore();
 
-const { setLeftPanelVisible } = useLeftPanel();
+const { setRunsPanelOpen, openRunsDrawer } = useRunsPanel();
 const responsiveWorkspaceShellState = useResponsiveWorkspaceShellState();
 
 const isAgentSelected = computed(() => selectionStore.selectedType === 'agent');
@@ -83,24 +82,18 @@ const showSelectedRunConfig = computed(() =>
 );
 const isCenterLoading = computed(() => runHistoryStore.openingRun);
 
+// runs-side-panel-775: the menu is always there, so this only opens Agents.
 const openLeftNavigation = (): void => {
-  if (responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'open-drawer') {
-    appLayoutStore.openMobileMenu();
-    return;
-  }
-
-  if (responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'redock-panel') {
-    setLeftPanelVisible(true);
-  }
-
   void router.push(resolvePrimaryRoute('agents'));
 };
 
+// runs-side-panel-775: opens the runs panel (over the content in a narrow window) and moves focus into it.
 const openRunHistory = (): void => {
-  if (responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'open-drawer') {
-    appLayoutStore.openMobileMenu();
-  } else if (responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'redock-panel') {
-    setLeftPanelVisible(true);
+  if (responsiveWorkspaceShellState.value.leftPanel.presentation === 'strip') {
+    rememberDrawerTrigger(document.activeElement);
+    openRunsDrawer();
+  } else {
+    setRunsPanelOpen(true);
   }
 
   void nextTick(() => {

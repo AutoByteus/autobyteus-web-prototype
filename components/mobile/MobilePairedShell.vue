@@ -287,9 +287,8 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-applications'],
 .mobile-split [data-testid='mobile-application-screen'],
 .mobile-split [data-testid='mobile-application-configure'] { left: 380px; }
-/* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead). */
+/* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead).
+   The run screen leaves out its own ← beside the list (the source's run components, autobyteus-279). */
 .mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-back'] { display: none; }
 .mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-title'] { padding-left: 12px; }
-.mobile-split [data-testid='mobile-run-back'] { display: none; }
-.mobile-split [data-testid='mobile-run-screen'] > header [data-testid='mobile-run-title'] { padding-left: 12px; }
 </style>

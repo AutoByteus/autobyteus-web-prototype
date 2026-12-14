@@ -1,23 +1,14 @@
-import { useMobileRunTreeStore } from '~/stores/mobileRunTreeStore'
-import { useRunHistoryStore } from '~/stores/runHistoryStore'
+import { useRunHistorySectionLoad as useSourceRunHistorySectionLoad } from '~/prototype/run-section/sourceRunHistorySectionLoad'
+import { useRunHistorySectionLoad as usePhoneRunHistorySectionLoad } from '~/prototype/run-section/phoneRunHistorySectionLoad'
+
+export { RUN_HISTORY_REFRESH_INTERVAL_MS } from '~/prototype/run-section/sourceRunHistorySectionLoad'
 
 /**
- * Stand-in for the desktop Runs view's history load and poll. The first read answers by the starting state the scenario
- * seeds (loading, error, empty, populated); a later read (Retry, Check) finds the run history again.
+ * run-section-baseline-refresh-775: the desktop run section loads its history with the source's own code
+ * (`prototype/run-section/sourceRunHistorySectionLoad.ts`, byte-identical to 2102e534b9), answered by the synthetic run
+ * world (`prototype/run-section/runSectionWorld.mjs`). The phone shell keeps its accepted stand-in (its pin).
  */
-export function useRunHistorySectionLoad(_options: { window: () => unknown; polling: () => boolean }) {
-  const world = useMobileRunTreeStore()
-  const history = useRunHistoryStore()
-  const apply = (): void => {
-    history.$patch({ loading: world.listState === 'loading', historyFamilyErrors: { workspace: world.listState === 'error' ? 'The runs could not be read.' : null, agentOrg: null } })
-  }
-  apply()
-  return {
-    /** The first read, already under way when the shell starts (the shell waits for it). */
-    initialLoad: Promise.resolve(),
-    load: async (): Promise<void> => {
-      if (world.listState === 'error') { world.listState = 'ready' }
-      apply()
-    },
-  }
-}
+export const useRunHistorySectionLoad = (options: { window: () => number | null; polling: () => boolean }) =>
+  (typeof window !== 'undefined' && window.location.pathname.startsWith('/mobile')
+    ? usePhoneRunHistorySectionLoad(options)
+    : useSourceRunHistorySectionLoad(options))

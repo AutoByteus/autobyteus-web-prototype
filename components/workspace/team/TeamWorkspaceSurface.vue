@@ -36,7 +36,8 @@
         :agent-name="memberName"
         :inter-agent-sender-name-by-id="senderNameByAgentRunId"
         :presentation-revision="target.context.state.eventMonitorPresentationRevision"
-        :has-earlier-active-trace-events="target.context.state.hasEarlierActiveTraceEvents"
+        :history-context="target.context"
+        :owning-application="applicationAgentRunById(target.context.state.runId) ?? null"
         :browse-subject="target.browse"
         :composer-placeholder="remoteView.composerPlaceholder(null)"
         class="h-full"
@@ -49,6 +50,7 @@
 import { computed, ref, watch } from 'vue'
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget'
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'
+import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
 import AgentStatusDisplay from '~/components/workspace/agent/AgentStatusDisplay.vue'
 import WorkspaceHeaderActions from '~/components/workspace/common/WorkspaceHeaderActions.vue'
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue'

@@ -3,21 +3,28 @@
     data-test="workspace-left-navigation-strip"
     role="navigation"
     :aria-label="$t('shell.workspaceSurfaces.navigationDrawerTitle')"
-    :data-strip-behavior="props.stripBehavior"
-    :data-strip-activation="props.stripActivation"
+    data-test-menu="icons"
     :class="stripClasses"
   >
-    <!-- On short windows the icons sit closer so Settings still fits (REQ-010). -->
-    <div class="flex flex-col space-y-2 [@media(max-height:540px)]:space-y-1">
+    <!-- runs-side-panel-775: the icon menu beside the open runs panel and in narrow windows (DEC-002, DEC-005). Every
+         icon opens its page at once; Runs opens and closes the runs panel. Only this list scrolls, and only when the
+         window is shorter than the whole menu (DEC-006). When the icons do not fit at their normal spacing they sit closer
+         first (REQ-010); only when they do not fit even then does the list scroll. -->
+    <div
+      ref="listRef"
+      data-test="left-menu-icons-list"
+      class="flex min-h-0 flex-1 flex-col items-center"
+      :class="[listCompact ? 'space-y-1' : 'space-y-2', listOverflows ? 'overflow-y-auto' : '']"
+    >
       <template v-for="item in primaryNavItems" :key="item.key">
       <button
         type="button"
-        class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
-        :class="isPrimaryNavActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
+        class="group relative rounded-md p-2 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        :class="isNavRowActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
         :data-nav-key="item.key"
         :title="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
         :aria-label="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
-        @click="handlePrimaryClick(item.key, $event)"
+        @click="handlePrimaryClick(item.key)"
       >
         <svg
           v-if="item.key === 'nodes'"
@@ -51,6 +58,30 @@
           {{ item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey) }}
         </div>
       </button>
+      <!-- runs-side-panel-775 (DEC-008): each kept Draft has a small entry right under Chat, as the shown application
+           has its tile under Applications; it reopens the draft. A Draft is reopened only from the menu. -->
+      <template v-if="item.key === 'chat'">
+        <button
+          v-for="draft in draftRows"
+          :key="draft.id"
+          type="button"
+          data-test="strip-chat-draft"
+          :data-draft-id="draft.id"
+          class="group relative flex items-center justify-center rounded-md p-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          :class="draft.selected ? 'bg-gray-100 text-gray-900' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'"
+          :aria-current="draft.selected ? 'page' : undefined"
+          :aria-label="draft.accessibleName"
+          :title="draft.tooltip"
+          @click="openChatDraft(draft.id)"
+        >
+          <Icon icon="heroicons:document-text" class="h-4 w-4" aria-hidden="true" />
+          <div class="pointer-events-none absolute left-full z-50 ml-2 max-w-[16rem] truncate whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:visible group-hover:opacity-100" aria-hidden="true">
+            {{ draft.preview || t('shell.components.AppLeftPanel.draft_empty') }}
+          </div>
+        </button>
+        <!-- runs-side-panel-775 (DEC-007): Runs right under Chat. -->
+        <RunsMenuButton variant="icon" :expanded="runsExpanded" @toggle="onRunsToggle" />
+      </template>
       <!-- application-header-and-links-749: the application on screen has its tile right under Applications. The tile
            opens AutoByteus's controls for it (the menu also names it), because
            there is no bar above the application any more. -->
@@ -66,7 +97,7 @@
             type="button"
             data-test="strip-shown-application"
             data-full-screen-return
-            class="group relative flex items-center justify-center rounded-md p-1.5 transition-colors"
+            class="group relative flex items-center justify-center rounded-md p-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             :class="stripMenuOpen ? 'bg-gray-200' : 'hover:bg-gray-100'"
             v-bind="aria"
             :title="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
@@ -79,44 +110,19 @@
       </ApplicationControlsMenu>
       </template>
 
-      <!-- The Workspaces tree's place in the strip, after the pages as in the panel. Lit while a run is
-           shown; opens the panel on that run and never navigates (REQ-001, REQ-002, REQ-008). -->
-      <div
-        class="mx-auto h-px w-6 bg-gray-100 [@media(max-height:540px)]:hidden"
-        aria-hidden="true"
-        data-test="workspace-left-strip-workspaces-divider"
-      ></div>
-      <button
-        type="button"
-        data-test="workspace-left-strip-workspaces"
-        data-nav-key="workspaces"
-        class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
-        :class="isWorkspacesActive ? 'bg-gray-100 text-gray-900' : ''"
-        :title="runSectionLabel"
-        :aria-label="runSectionLabel"
-        :aria-current="isWorkspacesActive ? 'location' : undefined"
-        @click="handleWorkspacesClick($event)"
-      >
-        <!-- projects-left-navigation: the strip entry is the run tree (one icon in both modes, so it is not mistaken for the Projects page entry above); its name says the mode. -->
-        <Icon icon="ph:tree-view" class="h-5 w-5" />
-
-        <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ runSectionLabel }}
-        </div>
-      </button>
     </div>
 
-    <div v-if="showSettingsNavigation" class="mt-auto flex flex-col items-center">
+    <div v-if="showSettingsNavigation" class="mt-2 flex flex-shrink-0 flex-col items-center">
       <!-- Waiting updates: an icon with a count badge, above Settings. -->
       <SidebarNotificationsEntry variant="strip" />
       <button
         type="button"
-        class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
+        class="group relative rounded-md p-2 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="isSettingsActive ? 'bg-gray-100 text-gray-900' : ''"
         data-nav-key="settings"
         :title="$t('shell.components.layout.LeftSidebarStrip.settings')"
         :aria-label="$t('shell.navigation.settings')"
-        @click="handleSettingsClick($event)"
+        @click="handleSettingsClick"
       >
         <Icon icon="heroicons:cog-6-tooth" class="h-5 w-5" />
 
@@ -130,25 +136,25 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue';
 import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
-import { useProjectsTreeStore } from '~/stores/projectsTreeStore';
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore';
-import { useApplicationStore } from '~/stores/applicationStore';
+import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
+import RunsMenuButton from '~/components/layout/RunsMenuButton.vue';
 import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
+import { useRunsPanel } from '~/composables/useRunsPanel';
+import { useRunStart } from '~/composables/runSettings/useRunStart';
+import { useChatDraftRows } from '~/composables/chat/useChatDraftRows';
 import { useShellPrimaryNavigation, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
-import type { StripBehavior, StripActivation } from '~/utils/layout/responsiveLayoutPolicy';
 
 const { t } = useLocalization();
-const projectsTree = useProjectsTreeStore();
 // application-full-mode-exit-732: the names of the running applications, for the Applications icon's dot and tooltip.
 const applicationRuns = useApplicationRunsStore();
-const applicationCatalog = useApplicationStore();
 const runningNames = computed(() => applicationRuns.runningIds
   .map((id) => applicationRuns.applicationOf(id)?.name)
   .filter(Boolean)
@@ -158,25 +164,30 @@ const shownApplication = computed(() => (applicationRuns.frontId ? applicationRu
 const stripMenuOpen = ref(false);
 // While the application stops, its tile goes (nothing can be done; the Stop dialog shows "Stopping…").
 const shownStopping = computed(() => Boolean(applicationRuns.frontId) && applicationRuns.statusOf(applicationRuns.frontId!) === 'stopping');
-const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
 const {
   primaryNavItems,
   resolvePrimaryRoute,
   isPrimaryNavActive,
-  isWorkspacesActive,
   ensurePrimaryNavigationReady,
 } = useShellPrimaryNavigation();
+
+const props = defineProps<{
+  /** Narrow window: Runs opens the runs panel over the content (DEC-005). */
+  narrow: boolean
+}>();
 
 const route = useRoute();
 const router = useRouter();
 const appLayoutStore = useAppLayoutStore();
+const runStart = useRunStart();
+const { rows: draftRows, rowSelected } = useChatDraftRows();
+const { runsPanelOpen, runsDrawerOpen, toggleRunsPanel, toggleRunsDrawer } = useRunsPanel();
 
-const props = withDefaults(defineProps<{
-  stripBehavior?: StripBehavior
-  stripActivation: StripActivation
-}>(), {
-  stripBehavior: 'consuming',
-});
+// While a Draft is open, its entry (not Chat) is the selected one (as in the menu with names).
+const isNavRowActive = (key: ShellPrimaryNavKey): boolean =>
+  isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value);
+
+const runsExpanded = computed(() => (props.narrow ? runsDrawerOpen.value : runsPanelOpen.value));
 
 const stripClasses = computed(() =>
   'relative flex h-full w-[50px] flex-none flex-col items-center border-r border-gray-200 bg-white py-4 text-gray-500',
@@ -185,27 +196,24 @@ const stripClasses = computed(() =>
 const isSettingsActive = computed(() => route.path.startsWith('/settings'));
 const showSettingsNavigation = computed(() => isFeatureAvailableInRuntime('desktopSettings'));
 
-const emit = defineEmits<{
-  (event: 'request-redock'): void
-}>();
-
-const activateStrip = (event?: MouseEvent): void => {
-  if (props.stripActivation === 'redock-panel') {
-    emit('request-redock');
-    return;
-  }
-
-  const trigger = event?.currentTarget instanceof HTMLElement
-    ? event.currentTarget
-    : document.activeElement;
-  rememberDrawerTrigger(trigger);
-
-  if (appLayoutStore.isMobileMenuOpen) {
-    appLayoutStore.closeMobileMenu();
-  } else {
-    appLayoutStore.openMobileMenu();
-  }
+// The icons sit closer when they do not fit at their normal 8 px spacing, and the list scrolls only when they do not fit
+// at 4 px either (DEC-006, REQ-010). Measured from the icons' own heights, so the spacing never decides itself. Without
+// a scroll the list does not clip, so the icons' name tips show beside the strip.
+const listRef = ref<HTMLElement | null>(null);
+const listCompact = ref(false);
+const listOverflows = ref(false);
+let resizeObserver: ResizeObserver | null = null;
+let mutationObserver: MutationObserver | null = null;
+const measure = (): void => {
+  const el = listRef.value;
+  if (!el) return;
+  const items = Array.from(el.children) as HTMLElement[];
+  const itemsHeight = items.reduce((sum, item) => sum + item.offsetHeight, 0);
+  const gaps = Math.max(items.length - 1, 0);
+  listCompact.value = itemsHeight + gaps * 8 > el.clientHeight + 1;
+  listOverflows.value = itemsHeight + gaps * 4 > el.clientHeight + 1;
 };
+
 const pushRoute = async (target: RouteLocationRaw): Promise<void> => {
   try {
     await router.push(target);
@@ -214,39 +222,70 @@ const pushRoute = async (target: RouteLocationRaw): Promise<void> => {
   }
 };
 
-// Shows the panel (docked, or the drawer when there is no room) and changes nothing else: no route,
-// run, draft or right-panel change. Docking unmounts the strip, so focus moves to the panel's
-// Workspaces section; the tree then moves it onto the open run's row.
-const handleWorkspacesClick = (event: MouseEvent): void => {
-  const docks = props.stripActivation === 'redock-panel';
-  activateStrip(event);
-  if (!docks) return;
+// runs-side-panel-775: the Runs button. Docked: opens or closes the panel beside the menu; opening moves focus into
+// it, closing (the menu then shows full names) moves focus to that menu's Runs button. Narrow: opens the panel over the
+// content; the drawer returns focus here when it closes.
+const onRunsToggle = (event: MouseEvent): void => {
+  if (props.narrow) {
+    if (!runsDrawerOpen.value) rememberDrawerTrigger(event.currentTarget);
+    toggleRunsDrawer();
+    return;
+  }
+  const opening = !runsPanelOpen.value;
+  toggleRunsPanel();
   void nextTick(() => {
-    document.querySelector<HTMLElement>('[data-test="app-left-panel-run-history"]')?.focus({ preventScroll: true });
+    const target = opening
+      ? document.querySelector<HTMLElement>('[data-test="app-left-panel-run-history"]')
+      : document.querySelector<HTMLElement>('[data-test="left-menu-runs"]');
+    target?.focus({ preventScroll: true });
   });
 };
 
-const handlePrimaryClick = async (key: ShellPrimaryNavKey, event: MouseEvent): Promise<void> => {
-  activateStrip(event);
-
-  if (props.stripActivation === 'open-drawer') {
+// Every page icon opens its page at once: the strip is the menu (REQ-001). Chat opens a fresh New chat, as in the menu
+// with names.
+const handlePrimaryClick = async (key: ShellPrimaryNavKey): Promise<void> => {
+  useAgentSelectionStore().beginSelectionIntent();
+  if (key === 'chat') {
+    try {
+      await runStart.newChat();
+    } catch (error) {
+      console.error('LeftSidebarStrip navigation error:', error);
+    }
     return;
   }
-
   await pushRoute(resolvePrimaryRoute(key));
 };
 
-const handleSettingsClick = async (event: MouseEvent): Promise<void> => {
-  activateStrip(event);
-
-  if (props.stripActivation === 'open-drawer') {
-    return;
+const openChatDraft = async (draftId: string): Promise<void> => {
+  useAgentSelectionStore().beginSelectionIntent();
+  try {
+    await runStart.openChatDraft(draftId);
+  } catch (error) {
+    console.error('LeftSidebarStrip navigation error:', error);
   }
+  appLayoutStore.closeMobileMenu();
+};
 
+const handleSettingsClick = async (): Promise<void> => {
+  useAgentSelectionStore().beginSelectionIntent();
   await pushRoute('/settings');
 };
 
 onMounted(() => {
   void ensurePrimaryNavigationReady().catch(() => undefined);
+  measure();
+  if (typeof ResizeObserver !== 'undefined' && listRef.value) {
+    resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(listRef.value);
+  }
+  if (typeof MutationObserver !== 'undefined' && listRef.value) {
+    // A Draft icon or the shown application's tile comes and goes.
+    mutationObserver = new MutationObserver(() => void nextTick(measure));
+    mutationObserver.observe(listRef.value, { childList: true });
+  }
+});
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  mutationObserver?.disconnect();
 });
 </script>

@@ -1,36 +1,47 @@
 <template>
+  <!-- A platform notice is its own conversation row (autobyteus-585): a small icon where an avatar would be, the label
+       as its speaker line, and a muted body. Light, not an alert card. -->
   <div
-    class="system-task-notification mb-4 text-gray-900 dark:text-slate-100"
+    class="system-task-notification conv-turn flex items-start gap-3 pr-8"
     data-testid="system-task-notification-segment"
     role="note"
-    :aria-label="label || $t('workspace.components.conversation.segments.SystemTaskNotificationSegment.system_task_notification')"
+    :aria-label="label"
   >
     <div
-      v-if="label"
-      class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400"
-      data-testid="system-task-notification-label"
+      class="conv-avatar flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 dark:text-slate-500"
+      aria-hidden="true"
     >
-      {{ label }}
+      <Icon icon="heroicons:information-circle" class="h-5 w-5" />
     </div>
-    <MarkdownRenderer
-      :content="body"
-      :enable-event-monitor-file-actions="enableEventMonitorFileActions"
-      @file-path-action="emit('file-path-action', $event)"
-    />
-    <!-- turn-failure-error-and-continue: the complete message the agent received (the hand-over first, then this notice's text),
-         exactly as sent, behind a toggle so the chat stays calm. -->
-    <details v-if="fullMessage" class="mt-1 text-xs" data-testid="turn-continue-full-message">
-      <summary class="cursor-pointer select-none font-medium text-gray-500 hover:text-gray-700 dark:text-slate-400">{{ $t('turnFailure.notice.showFullMessage') }}</summary>
-      <pre class="mt-1 whitespace-pre-wrap break-words rounded bg-gray-50 p-2 font-mono text-[0.75rem] leading-5 text-gray-700 dark:bg-gray-800 dark:text-gray-200" data-testid="turn-continue-full-message-text">{{ fullMessage }}</pre>
-    </details>
+    <!-- The phone's speaker line; hidden on the desktop, which shows the label above the body. -->
+    <span class="conv-speaker" aria-hidden="true">{{ label }}</span>
+    <div class="conv-body min-w-0 flex-1 pt-0.5">
+      <div
+        class="system-task-notification-label mb-1 text-xs font-medium text-slate-500 dark:text-slate-400"
+        data-testid="system-task-notification-label"
+        aria-hidden="true"
+      >
+        {{ label }}
+      </div>
+      <div class="system-task-notification-body" data-testid="system-task-notification-body">
+        <MarkdownRenderer
+          :content="body"
+          :enable-event-monitor-file-actions="enableEventMonitorFileActions"
+          @file-path-action="emit('file-path-action', $event)"
+        />
+      </div>
+      <FullMessageToggle :preface="segment.preface" :text="segment.content" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
-import type { AbsoluteFilePathAction } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
+import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
+import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import { useLocalization } from '~/composables/useLocalization';
 import {
   RESTART_REMINDER_NOTICE_HEADER,
@@ -47,8 +58,17 @@ const TOOL_LIST_UPDATE_NOTICE_HEADER = '[Platform notice — tools updated]';
 const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 /** The agent runtime switch marker: its sender (live notice and recorded marker). */
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
-/** turn-failure-error-and-continue: the continue notice stored when a failed turn is continued (server: FAILED_TURN_CONTINUE_SENDER_ID). */
-const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue';
+/** autobyteus-646: the usage-limit switch's notices (the continue message, no runtime usable). */
+const USAGE_LIMIT_NOTICE_SENDER_ID = 'system.usage_limit';
+/** autobyteus-83: the notice a run receives when the user continues a failed turn, shown as "Continued after an error". */
+const FAILED_TURN_CONTINUE_NOTICE_SENDER_ID = 'system.failed_turn_continue';
+/** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
+const BACKGROUND_TASK_NOTICE_SENDER_ID = 'system.background_task_notifier';
+/** A delegation's work packet: the delegated run's first message, from the agent that gave it (autobyteus-677 W-1). */
+const TASK_DELEGATION_NOTICE_SENDER_ID = 'system.task_delegation';
+const BACKGROUND_TASK_NOTICE_HEADER = '[Platform notice — background tasks finished]';
+/** A platform notice's first line names it for the agent; the row's label names it for the reader. */
+const PLATFORM_NOTICE_HEADER_LINE = /^\[Platform notice — [^\]]+\]$/;
 
 const props = withDefaults(defineProps<{
   segment: SystemTaskNotificationSegment;
@@ -56,7 +76,7 @@ const props = withDefaults(defineProps<{
 }>(), { enableEventMonitorFileActions: false });
 
 const emit = defineEmits<{
-  (event: 'file-path-action', action: AbsoluteFilePathAction): void;
+  (event: 'file-path-action', action: ConversationFileLink): void;
 }>();
 
 const { t, resolvedLocale } = useLocalization();
@@ -69,43 +89,57 @@ const isToolsUpdate = computed(() =>
   props.segment.senderId === TOOL_LIST_UPDATE_NOTICE_SENDER_ID
   || props.segment.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER));
 
-const isRuntimeChange = computed(() => props.segment.senderId === RUNTIME_HANDOVER_NOTICE_SENDER_ID);
+const isRuntimeChange = computed(() => props.segment.senderId === RUNTIME_HANDOVER_NOTICE_SENDER_ID
+  || props.segment.senderId === USAGE_LIMIT_NOTICE_SENDER_ID);
 
 const isRestartReminder = computed(() =>
   props.segment.senderId === RESTART_REMINDER_NOTICE_SENDER_ID
   || props.segment.content.startsWith(RESTART_REMINDER_NOTICE_HEADER));
 
-const isTurnContinue = computed(() => props.segment.senderId === FAILED_TURN_CONTINUE_SENDER_ID);
+const isBackgroundTasksFinished = computed(() =>
+  props.segment.senderId === BACKGROUND_TASK_NOTICE_SENDER_ID
+  || props.segment.content.startsWith(BACKGROUND_TASK_NOTICE_HEADER));
 
-/**
- * The one rule: a notice row whose record carries a `preface` (the platform text the agent received in front of it) offers the
- * complete message: preface, a blank line, the notice's own text. A row without a preface offers nothing.
- */
-const fullMessage = computed(() => {
-  const preface = (props.segment.preface ?? '').trim();
-  return preface ? `${preface}\n\n${props.segment.content.trim()}` : '';
-});
-
+/** Every notice is labelled: by its sender, then by its header, otherwise "Platform notice" (autobyteus-585). */
 const label = computed(() => {
-  if (isTurnContinue.value) return t('turnFailure.notice.label');
-  if (isRuntimeChange.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeChanged');
-  if (isSkillUpdate.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.skillUpdated');
-  if (isToolsUpdate.value) return t('workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated');
-  return '';
+  const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment';
+  if (props.segment.senderId === TASK_DELEGATION_NOTICE_SENDER_ID) return t(`${key}.newTask`);
+  if (props.segment.senderId === FAILED_TURN_CONTINUE_NOTICE_SENDER_ID) return t('turnFailure.notice.label');
+  if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
+  if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
+  if (isSkillUpdate.value) return t(`${key}.skillUpdated`);
+  if (isToolsUpdate.value) return t(`${key}.toolsUpdated`);
+  if (isBackgroundTasksFinished.value) return t(`${key}.backgroundTasksFinished`);
+  return t(`${key}.platformNotice`);
 });
 
+/** The notice without its bracketed `[Platform notice — …]` first line (and the blank line after it). */
+const withoutHeaderLine = (content: string): string => {
+  const lines = content.split('\n');
+  if (!PLATFORM_NOTICE_HEADER_LINE.test(lines[0]!.trim())) return content;
+  const rest = lines.slice(1);
+  if (rest.length > 0 && rest[0]!.trim() === '') rest.shift();
+  return rest.join('\n');
+};
+
 /**
- * A tool list notice shows only what changed: "Now available: a, b. No longer available: c." The restart reminder shows
- * its restart time in the viewer's time zone (autobyteus-526); the agent's text keeps UTC.
+ * The header line is not repeated (the label names the notice). A tool list notice shows only what changed: "Now
+ * available: a, b. No longer available: c." The restart reminder shows its restart time in the viewer's time zone
+ * (autobyteus-526); the agent's text keeps UTC.
  */
 const body = computed(() => {
-  if (isTurnContinue.value) return props.segment.content.trim();
-  if (isRestartReminder.value) return restartReminderInLocalTime(props.segment.content, resolvedLocale.value);
-  if (!isToolsUpdate.value) return props.segment.content;
-  let text = props.segment.content;
-  if (text.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)) text = text.slice(TOOL_LIST_UPDATE_NOTICE_HEADER.length);
-  text = text.trim();
-  if (text.startsWith(TOOL_LIST_UPDATE_NOTICE_LEAD)) text = text.slice(TOOL_LIST_UPDATE_NOTICE_LEAD.length).trim();
-  return text;
+  const text = withoutHeaderLine(props.segment.content);
+  if (isRestartReminder.value) return restartReminderInLocalTime(text, resolvedLocale.value);
+  if (!isToolsUpdate.value) return text;
+  const changes = text.trim();
+  return changes.startsWith(TOOL_LIST_UPDATE_NOTICE_LEAD) ? changes.slice(TOOL_LIST_UPDATE_NOTICE_LEAD.length).trim() : changes;
 });
 </script>
+
+<style scoped>
+/* The notice's text is muted against the agent's: the markdown body sets its own color, so it is set here. */
+.system-task-notification-body :deep(.markdown-body) { color: rgb(71 85 105); } /* slate-600 */
+@media (prefers-color-scheme: dark) {
+  .system-task-notification-body :deep(.markdown-body) { color: rgb(203 213 225); } /* slate-300 */
+}
+</style>

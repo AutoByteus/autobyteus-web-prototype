@@ -14,22 +14,26 @@ const persistentMemberContext = (teamContext: AgentTeamContext, memberAddress: s
   return entry?.agentContext ?? null;
 };
 
+/** A member's first message from the person: its rows', else its pending tray's (autobyteus-688 C-3). */
+const firstPersonText = (state: AgentContext['state']): string | null => {
+  const message = [...state.conversation.messages, ...state.pendingMessages].find(
+    (candidate) => candidate.type === 'user' && candidate.text?.trim().length > 0,
+  );
+  return message?.type === 'user' ? message.text.trim() : null;
+};
+
 export const summarizeTeamDraft = (teamContext: AgentTeamContext, draftSummaryPrefix: string): string => {
   const coordinatorContext = persistentMemberContext(
     teamContext,
     teamContext.view.getExecutionTree().root_team.coordinator_address,
   );
-  const firstCoordinatorUserMessage = coordinatorContext?.state.conversation.messages.find(
-    (message) => message.type === 'user' && message.text?.trim().length > 0,
-  );
-  if (firstCoordinatorUserMessage?.type === 'user') return firstCoordinatorUserMessage.text.trim();
+  const coordinatorText = coordinatorContext ? firstPersonText(coordinatorContext.state) : null;
+  if (coordinatorText) return coordinatorText;
   for (const memberContext of leafContexts(teamContext)) {
-    const message = memberContext.state.conversation.messages.find(
-      (candidate) => candidate.type === 'user' && candidate.text?.trim().length > 0,
-    );
-    if (message?.type === 'user') return message.text.trim();
+    const text = firstPersonText(memberContext.state);
+    if (text) return text;
   }
-  return `${draftSummaryPrefix}${teamContext.view.getTeamDefinitionName() || 'Team'}`.trim();
+  return `${draftSummaryPrefix}${teamContext.view.getDisplayName() || 'Team'}`.trim();
 };
 
 export const resolveTeamLastActivityAt = (teamContext: AgentTeamContext): string => {
@@ -80,6 +84,7 @@ const rootDisplayRow = (params: {
   summary: params.summary,
   lastActivityAt: params.lastActivityAt,
   currentStatus: null,
+  lastTurnFailed: false,
   isActive: params.isActive,
   deleteLifecycle: 'READY',
   children: params.children,
@@ -111,7 +116,8 @@ export const buildTeamNodes = (params: {
       ?? '';
     const rootTeam = rootDisplayRow({
       teamRunId: team.teamRunId,
-      displayName: team.teamDefinitionName || 'Team',
+      // A delegated team run is named after its slot, by the server (SR-091); else its definition's name.
+      displayName: team.displayName || team.teamDefinitionName || 'Team',
       teamDefinitionId: team.teamDefinitionId,
       coordinatorAddress: team.coordinatorAddress,
       summary: team.summary,
@@ -144,7 +150,7 @@ export const buildTeamNodes = (params: {
     const members = flattenTeamRows(children);
     const rootTeam = rootDisplayRow({
       teamRunId,
-      displayName: teamContext.view.getTeamDefinitionName(),
+      displayName: teamContext.view.getDisplayName(),
       teamDefinitionId: teamContext.view.getExecutionTree().root_team.team_definition_id,
       coordinatorAddress: teamContext.view.getExecutionTree().root_team.coordinator_address,
       summary,
