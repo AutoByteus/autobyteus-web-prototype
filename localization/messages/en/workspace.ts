@@ -369,6 +369,12 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.play_audio": "Play audio",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "Loading audio…",
   "workspace.components.progress.ToolActivityItem.interrupted_note": "Tool execution interrupted.",
+  // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
+  "workspace.agentOrg.history.error": "Error",
+  "workspace.history.hierarchy.leaving": "Leaving",
+  "workspace.history.hierarchy.leaving_title": "Removed from the team; finishing its current turn",
+  "workspace.history.delegatedRunTask.locate": "Show Task in Projects: {{title}}",
+  "workspace.history.delegatedRunTask.accessible": "Task: {{title}}",
 } satisfies TranslationCatalog;
 
 export default messages;

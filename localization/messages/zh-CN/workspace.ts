@@ -368,6 +368,12 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.play_audio": "播放音频",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "正在加载音频…",
   "workspace.components.progress.ToolActivityItem.interrupted_note": "工具执行已中断。",
+  // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
+  "workspace.agentOrg.history.error": "错误",
+  "workspace.history.hierarchy.leaving": "正在离开",
+  "workspace.history.hierarchy.leaving_title": "已从团队移除，正在完成当前回合",
+  "workspace.history.delegatedRunTask.locate": "在项目中显示任务：{{title}}",
+  "workspace.history.delegatedRunTask.accessible": "任务：{{title}}",
 } satisfies TranslationCatalog;
 
 export default messages;

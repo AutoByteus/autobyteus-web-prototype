@@ -1,8 +1,5 @@
 import { useWorkspaceStore } from '~/stores/workspace';
-import { useAgentContextsStore } from '~/stores/agentContextsStore';
-import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
-import { useRunHistoryRetiredRunsStore, withoutRetiredRuns } from '~/stores/runHistoryRetiredRuns';
-import type { AgentStatus } from '~/types/agent/AgentStatus';
+import { topLevelRunSources } from '~/stores/topLevelRunSources';
 import type { AgentOrgRunHistoryItem, RunHistoryWorkspaceGroup } from './runHistoryTypes';
 import type { RunNavigationEffect } from '~/services/agentStreaming/agentStreamMutationEffects';
 import {
@@ -10,9 +7,12 @@ import {
   type RunHistoryNavigationProjectionState,
 } from './runHistoryNavigationProjection';
 import {
+  applyRunActivityToProjection,
   applyRunNavigationEffectToProjection,
+  isLaterRunActivity,
   type RunNavigationTarget,
 } from './runHistoryNavigationPatches';
+import type { RunStatusRunRef } from '@autobyteus/collaboration-stream-contracts';
 
 export interface RunHistoryNavigationStoreState {
   workspaceGroups: RunHistoryWorkspaceGroup[];
@@ -28,11 +28,8 @@ export const refreshRunNavigationTopologyForStore = (
   _reason: string,
 ): void => {
   const workspaceStore = useWorkspaceStore();
-  const topLevel = withoutRetiredRuns({
-    workspaceGroups: store.workspaceGroups,
-    agentContexts: useAgentContextsStore().runs,
-    teamContexts: useAgentTeamContextsStore().allTeamRuns ?? [],
-  }, useRunHistoryRetiredRunsStore().retiredRunIds);
+  // The same top-level runs as the phone's run tree (CR-461-053): no retired run, no delegated run opened from its view.
+  const topLevel = topLevelRunSources(store.workspaceGroups);
   store.navigationProjection = buildRunHistoryNavigationProjection({
     ...topLevel,
     agentAvatarByDefinitionId: store.agentAvatarByDefinitionId,
@@ -54,14 +51,34 @@ export const applyRunNavigationEffectForStore = (
   effect: RunNavigationEffect,
 ): boolean => {
   const result = applyRunNavigationEffectToProjection(ensureProjection(store), target, effect);
+  if (result.rebuild) {
+    refreshRunNavigationTopologyForStore(store, 'run-outside-listed-folders');
+    return true;
+  }
   if (!result.changed) return false;
   store.navigationProjection = result.state;
   store.navigationPatchRevision += 1;
   return true;
 };
 
-export const standaloneNavigationTarget = (input: {
-  runId: string;
-  currentStatus: AgentStatus;
-  summary?: string;
-}): RunNavigationTarget => ({ kind: 'standalone', ...input });
+/**
+ * A listed run's last activity, as its node told it (autobyteus-688 C-8): an Agent run's or a Team's row in the list's
+ * projection, an Org's history item; each keeps the later time, by minute.
+ */
+export const applyRunActivityForStore = (store: RunHistoryNavigationStoreState, run: RunStatusRunRef, lastActivityAt: string): boolean => {
+  if (run.kind === 'agent_org') {
+    const index = store.agentOrgHistory.findIndex((item) => item.rootRunId === run.runId);
+    const item = index < 0 ? null : store.agentOrgHistory[index]!;
+    if (!item || !isLaterRunActivity(item.lastActivityAt, lastActivityAt)) return false;
+    const next = [...store.agentOrgHistory];
+    next[index] = { ...item, lastActivityAt };
+    store.agentOrgHistory = next;
+    return true;
+  }
+  if (!store.navigationProjection) return false;
+  const result = applyRunActivityToProjection(store.navigationProjection, { kind: run.kind, runId: run.runId }, lastActivityAt);
+  if (!result.changed) return false;
+  store.navigationProjection = result.state;
+  store.navigationPatchRevision += 1;
+  return true;
+};

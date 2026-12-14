@@ -19,6 +19,7 @@ import { applicationsSettingsRestAnswer } from '~/prototype/applications/applica
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
+import { startRunWork } from '~/prototype/run-section/runSectionWorld.mjs'
 import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 // extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
 import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
@@ -197,6 +198,10 @@ const localActions: Record<string, Set<string>> = {
     // WEB-BASELINE-REFRESH-008 (39d0e99): adding a folder from the Workspaces header creates it
     // through the source's own action (workspace.createWorkspace, answered locally).
     'createWorkspace',
+    // run-section-baseline-refresh-775: the run section's reads and row actions run the source's own code; the synthetic
+    // run world answers them (prototype/run-section/runSectionWorld.mjs through utils/apolloClient.ts).
+    'loadWorkspaceCatalogForNavigation', 'refreshAgentOrgHistory', 'refreshAgentOrgHistoryItem', 'fetchWorkspaceHistory',
+    'deleteRun', 'archiveRun', 'deleteTeamRun', 'archiveTeamRun', 'deleteAgentOrgRun', 'archiveAgentOrgRun',
   ]),
   // Projects (0a32261): a new-workspace row creates its workspace through the
   // source's own action; utils/apolloClient.ts answers CreateWorkspace locally.
@@ -795,7 +800,26 @@ export default defineNuxtPlugin({
       }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
-          if (name === 'sendUserInputAndSubscribe') after(() => { liveRunSession = true })
+          if (name === 'sendUserInputAndSubscribe') after(() => {
+            liveRunSession = true
+            // runs-side-panel-775: a message sent in a run of the run section's world starts a scripted turn there.
+            const runId = String((pinia._s.get('agentSelection') as any)?.selectedRunId ?? '')
+            if (runId.startsWith('rs-')) {
+              const WORK_MS = 20000
+              startRunWork(currentFixtureState(), runId, WORK_MS)
+              // The run's own conversation shows the turn: Running for a while, then a short scripted answer and Idle.
+              const context: any = (pinia._s.get('agentContexts') as any)?.getRun?.(runId)
+              if (context?.state) {
+                context.state.currentStatus = 'running'
+                window.setTimeout(() => {
+                  context.state.conversation.messages.push({ type: 'ai', timestamp: new Date(), isComplete: true,
+                    text: 'Done. I added it to the notes of this run.',
+                    segments: [{ type: 'text', content: 'Done. I added it to the notes of this run.' }] })
+                  context.state.currentStatus = 'idle'
+                }, WORK_MS)
+              }
+            }
+          })
         })
       }
       // run-settings-ui-unification (SR-003): a launched Org run is live client state too, so route
@@ -831,6 +855,12 @@ export default defineNuxtPlugin({
           // local fixtures (utils/apolloClient.ts), so launches and periodic
           // refreshes project exactly as in the source.
           if (store.$id === 'runHistory' && actionName === 'fetchTree' && context() === 'desktop' && !scenario().startsWith('workspace_')) {
+            return originalAction.apply(store, args)
+          }
+          // run-section-baseline-refresh-775: Stop on a run of the run section's world (`rs-*`) runs the stop's own code; its
+          // world records it (prototype/run-section/runSectionWorld.mjs), so the run's status and rows follow.
+          if (((store.$id === 'agentRun' && actionName === 'terminateRun') || (store.$id === 'agentTeamRun' && actionName === 'terminateTeamRun'))
+            && String(args[0] ?? '').startsWith('rs-')) {
             return originalAction.apply(store, args)
           }
           if (scenario() === 'loading' && (actionName === 'fetchAllWorkspaces' || actionName === 'fetchAllAgentDefinitions')) {

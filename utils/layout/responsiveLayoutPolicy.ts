@@ -29,12 +29,17 @@ export const WORKSPACE_CENTER_MIN_WIDTH_PX = 480
 export const USER_RESIZE_CENTER_MIN_WIDTH_PX = 200
 export const WORKSPACE_MD_BREAKPOINT_PX = 768
 export const WORKSPACE_SHORT_HEIGHT_MAX_PX = 480
+// runs-side-panel-775: the menu with full names has its own width; the icon menu is the strip.
+export const LEFT_MENU_NAMES_WIDTH_PX = 224
 
 export interface ResponsiveWorkspaceShellInput {
   viewportWidth: number | null | undefined
   viewportHeight: number | null | undefined
   leftPanelPreference: PanelPreference
   leftPanelPreferredWidth: number | null | undefined
+  // runs-side-panel-775: the whole left side when docked (menu + runs panel), without the width handle. Replaces the
+  // clamped left panel width when given.
+  leftColumnsWidth?: number | null
   rightPanelPreference: PanelPreference
   // Retained raw preference; the resolver bounds it for each prospective dock.
   rightPanelPreferredWidth: number | null | undefined
@@ -332,12 +337,14 @@ export const resolveResponsiveWorkspaceShellState = (
   const leftPreference = sanitizePanelPreference(input.leftPanelPreference)
   const rightPreference = sanitizePanelPreference(input.rightPanelPreference)
   const resizeIntent = sanitizeResizeIntent(input.rightPanelResizeIntent)
-  const leftPreferredWidth = clampWidth(
-    input.leftPanelPreferredWidth,
-    LEFT_PANEL_MIN_WIDTH_PX,
-    LEFT_PANEL_MAX_WIDTH_PX,
-    LEFT_PANEL_DEFAULT_WIDTH_PX,
-  )
+  const leftPreferredWidth = typeof input.leftColumnsWidth === 'number' && input.leftColumnsWidth > 0
+    ? input.leftColumnsWidth
+    : clampWidth(
+        input.leftPanelPreferredWidth,
+        LEFT_PANEL_MIN_WIDTH_PX,
+        LEFT_PANEL_MAX_WIDTH_PX,
+        LEFT_PANEL_DEFAULT_WIDTH_PX,
+      )
   const rightPreferredWidth = clampWidth(
     input.rightPanelPreferredWidth,
     RIGHT_PANEL_MIN_WIDTH_PX,

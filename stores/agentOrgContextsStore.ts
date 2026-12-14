@@ -414,5 +414,17 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
 
   const contextFor = (id: string): AgentOrgExecutionContext | null => contexts.value[id] ?? null
   const errorFor = (id: string): string | null => errors.value[id] ?? null
-  return { readRunConfig, saveRunConfig, contexts, errors, operations, reconcileRetainedHistory, openForInspection, releaseContext, select, contextFor, errorFor, activeTargetFor, stopAndInspect }
+  // run-section-baseline-refresh-775: a row of the Org's tree, as the copied run section (2102e534b9) opens it: an Org's own
+  // agent is selected in the Org; a run it delegated selects its agent there too (this view shows it).
+  const selectedRows = ref<Record<string, Readonly<{ key: string; target: { runKind: string; agentRunId: string } }> | null>>({})
+  const selectTreeRow = (id: string, row: { key: string; openTarget: { runKind: string; agentRunId: string } | null }): boolean => {
+    const target = row.openTarget
+    if (!target || !contexts.value[id]) return false
+    select(id, { kind: 'agent_execution', agentRunId: target.agentRunId })
+    selectedRows.value = { ...selectedRows.value, [id]: target.runKind === 'agent_org' ? null : Object.freeze({ key: row.key, target }) }
+    return true
+  }
+  const selectedRow = (id: string) => selectedRows.value[id] ?? null
+  const selectedRowKey = (id: string): string | null => selectedRow(id)?.key ?? null
+  return { readRunConfig, saveRunConfig, contexts, errors, operations, reconcileRetainedHistory, openForInspection, releaseContext, select, selectTreeRow, selectedRow, selectedRowKey, contextFor, errorFor, activeTargetFor, stopAndInspect }
 })
