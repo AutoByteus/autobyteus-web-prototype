@@ -1,0 +1,905 @@
+188 run screens, 0 failed checks
+pass  412-standard  Project Task Manager — Dispatch the approved desktop app Tasks
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 404, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  Software Engineering Team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Code Searcher
+        box 121px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 211, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Agent Package Creator
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Software Engineering Team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Marketing Team — Plan the 1.6 launch campaign across email, social and the website
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  campaign_lead
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  copywriter
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  designer
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Market Researcher — Compare competitor pricing pages for the desktop app
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Support Team — Triage the open desktop support threads
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-standard  triage_lead
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-standard  answer_writer
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-standard  Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 121px, with Context Files row
+        no control folds: 14 controls tapped, 1 hidden behind others, 3 opened a view or sheet (closed again)
+        last message clears the button: last content ends at 821, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Release Team — Ship the 1.6 release notes
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 713, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  release_manager
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 822, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  content_writer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Research Assistant — Send the pilot invitation email (one time)
+        box 121px, with Context Files row
+        no control folds: 5 controls tapped
+        last message clears the button: last content ends at 822, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  Research Assistant — Draft the changelog for 1.6
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 553, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  Research Assistant — Reconcile the invoice export
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 638, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  Research Assistant — Rename the export helpers
+        box 121px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 822, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  Product Launch Org — Prepare the 1.6 launch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  launch_lead
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  content_writer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  release_manager
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Daily Assistant — Plan the week: school pickups, dentist, budget review
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Codex — Fix the failing probe test on the base branch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Daily Assistant — hello
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Software Engineering Team — Review the invoice export migration
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Project Task Manager — Which Tasks are blocked this week?
+        box 121px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 237, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Daily Assistant — Compare two flights to Berlin for the March trip
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Codex — Rename the export helpers and update the imports
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Software Engineering Team — Simplify the NFS Guide and remove redundant steps
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 289, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 202, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Daily Assistant — Summarize the lease renewal and list what to ask the landlord
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Project Task Manager — Dispatch the approved desktop app Tasks
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 532, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   Software Engineering Team
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution_designer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation_engineer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code_reviewer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Code Searcher
+        box 133px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 247, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Agent Package Creator
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Software Engineering Team
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution_designer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation_engineer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code_reviewer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Marketing Team — Plan the 1.6 launch campaign across email, social and the website
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   campaign_lead
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   copywriter
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   designer
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Market Researcher — Compare competitor pricing pages for the desktop app
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Support Team — Triage the open desktop support threads
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-largest   triage_lead
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-largest   answer_writer
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  412-largest   Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 133px, with Context Files row
+        no control folds: 14 controls tapped, 1 hidden behind others, 3 opened a view or sheet (closed again)
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Release Team — Ship the 1.6 release notes
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   release_manager
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   content_writer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Research Assistant — Send the pilot invitation email (one time)
+        box 133px, with Context Files row
+        no control folds: 5 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   Research Assistant — Draft the changelog for 1.6
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 712, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   Research Assistant — Reconcile the invoice export
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   Research Assistant — Rename the export helpers
+        box 133px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   Product Launch Org — Prepare the 1.6 launch
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   launch_lead
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   content_writer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   release_manager
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Daily Assistant — Plan the week: school pickups, dentist, budget review
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Codex — Fix the failing probe test on the base branch
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Daily Assistant — hello
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 278, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Software Engineering Team — Review the invoice export migration
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution_designer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation_engineer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code_reviewer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Project Task Manager — Which Tasks are blocked this week?
+        box 133px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 278, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Daily Assistant — Compare two flights to Berlin for the March trip
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Codex — Rename the export helpers and update the imports
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Software Engineering Team — Simplify the NFS Guide and remove redundant steps
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution_designer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 372, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation_engineer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code_reviewer
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 274, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Daily Assistant — Summarize the lease renewal and list what to ask the landlord
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Project Task Manager — Dispatch the approved desktop app Tasks
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 429, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  Software Engineering Team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Code Searcher
+        box 121px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 211, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Agent Package Creator
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Software Engineering Team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Marketing Team — Plan the 1.6 launch campaign across email, social and the website
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  campaign_lead
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  copywriter
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  designer
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Market Researcher — Compare competitor pricing pages for the desktop app
+        box 76px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Support Team — Triage the open desktop support threads
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-standard  triage_lead
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-standard  answer_writer
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-standard  Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 121px, with Context Files row
+        no control folds: 14 controls tapped, 1 hidden behind others, 3 opened a view or sheet (closed again)
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Release Team — Ship the 1.6 release notes
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  release_manager
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 687, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  content_writer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Research Assistant — Send the pilot invitation email (one time)
+        box 121px, with Context Files row
+        no control folds: 5 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  Research Assistant — Draft the changelog for 1.6
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 601, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  Research Assistant — Reconcile the invoice export
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 682, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  Research Assistant — Rename the export helpers
+        box 121px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 687, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  Product Launch Org — Prepare the 1.6 launch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  launch_lead
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  content_writer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  release_manager
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Daily Assistant — Plan the week: school pickups, dentist, budget review
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Codex — Fix the failing probe test on the base branch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Daily Assistant — hello
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 237, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Software Engineering Team — Review the invoice export migration
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Project Task Manager — Which Tasks are blocked this week?
+        box 121px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 237, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Daily Assistant — Compare two flights to Berlin for the March trip
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Codex — Rename the export helpers and update the imports
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Software Engineering Team — Simplify the NFS Guide and remove redundant steps
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution_designer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 314, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation_engineer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code_reviewer
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 226, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Daily Assistant — Summarize the lease renewal and list what to ask the landlord
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 262, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Project Task Manager — Dispatch the approved desktop app Tasks
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 564, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   Software Engineering Team
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution_designer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation_engineer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code_reviewer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Code Searcher
+        box 148px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 278, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Agent Package Creator
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Software Engineering Team
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution_designer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation_engineer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code_reviewer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Marketing Team — Plan the 1.6 launch campaign across email, social and the website
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   campaign_lead
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   copywriter
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   designer
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Market Researcher — Compare competitor pricing pages for the desktop app
+        box 78px, text only (run on another node)
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Support Team — Triage the open desktop support threads
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-largest   triage_lead
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-largest   answer_writer
+        not reachable: no button: the run's node is not reachable (the row says so, or a member's grey offline dot): no run screen, no box
+pass  360-largest   Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 148px, with Context Files row
+        no control folds: 14 controls tapped, 1 hidden behind others, 3 opened a view or sheet (closed again)
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Release Team — Ship the 1.6 release notes
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   release_manager
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   content_writer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Research Assistant — Send the pilot invitation email (one time)
+        box 148px, with Context Files row
+        no control folds: 5 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   Research Assistant — Draft the changelog for 1.6
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   Research Assistant — Reconcile the invoice export
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   Research Assistant — Rename the export helpers
+        box 148px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   Product Launch Org — Prepare the 1.6 launch
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   launch_lead
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   content_writer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   release_manager
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Daily Assistant — Plan the week: school pickups, dentist, budget review
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Codex — Fix the failing probe test on the base branch
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Daily Assistant — hello
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 310, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Software Engineering Team — Review the invoice export migration
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution_designer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation_engineer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code_reviewer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Project Task Manager — Which Tasks are blocked this week?
+        box 148px, with Context Files row
+        no control folds: 0 controls tapped
+        last message clears the button: last content ends at 310, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Daily Assistant — Compare two flights to Berlin for the March trip
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Codex — Rename the export helpers and update the imports
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Software Engineering Team — Simplify the NFS Guide and remove redundant steps
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution_designer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 404, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation_engineer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code_reviewer
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 305, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Daily Assistant — Summarize the lease renewal and list what to ask the landlord
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 341, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true

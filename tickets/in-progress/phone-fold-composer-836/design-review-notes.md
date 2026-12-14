@@ -49,6 +49,15 @@ Round 1 screens are in `review-round-1/`. Round 2 evidence (the sweep, the Andro
 - folded at the bottom, the last message ends above the button;
 - after sending, fold, Stop: it shows "stopping", then goes.
 
+**Result (final run, 2026-12-14): 188 run screens (47 runs × 4 setups), 0 failed checks.**
+- 176 run screens with a box passed every check.
+- 12 are the Support Team and its two members on office-mac, which is not reachable. They don't open, as today, so there is no button.
+- Stop while folded was checked on 148. On the other 28 (the failed-card runs), the reference does not start working on a sent message, so the sweep notes "n/a".
+
+Folded screens at the two extremes are in `round-2-sweep/folded-screens/` (412 Standard, 360 Largest). The console output is in `sweep-console.log`.
+
+The sweep only picks plain text with nothing tappable within a fingertip (12 px) of the tap point. Chrome moves a tap on the tiny gap between two links onto the nearest link, as on a real phone, so such a tap opens the link and does not fold. That is correct.
+
 The sweep cannot show an on-screen keyboard. **Bugs 2 and 3 were walked in Android Chrome with its real keyboard** (`round-2-sweep/emulator-walk.mjs`; logs `round-2-sweep/emulator/walk-campaign_lead.log` and `walk-daily_assistant.log`; a phone screenshot per step in `round-2-sweep/emulator/`): an Android 15 emulator, phone size 1080×2400 at 420 dpi (411×914 CSS px), Chrome 124, Gboard. Every tap is a real touch (`adb shell input tap`), and Back is the real Back key. The page is only read through Chrome DevTools. Walked on campaign_lead (the founder's run: short conversation, docker, no Context Files) and on Daily Assistant (long conversation, Context Files row):
 
 | Step | campaign_lead | Daily Assistant |
