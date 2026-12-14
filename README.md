@@ -57,6 +57,8 @@ The promoted default product entries are:
 
 - Phone conversation readability and Settings (`phone-conversation-readability-506`, autobyteus-506 and 458): <http://127.0.0.1:3210/mobile> → a run: the full-width conversation with the speaker line, ⋮ → Settings (runtime and model; Stop run for a running run) and Text size (four steps). Spec: `tickets/done/phone-conversation-readability-506/ui-ux-spec.md`.
 
+- Folding the phone's message box (`phone-fold-composer-836`, autobyteus-836): <http://127.0.0.1:3210/mobile> → a run → tap the conversation: the box folds into the keyboard button at the bottom right (blue dot while a draft waits; red Stop beside it while the run works); tap the button to bring the box back. Phones only (shorter screen side under 600 px). The phone pages resize for the on-screen keyboard (`interactive-widget=resizes-content`). Also the Switch model rows (labels never break inside a word). Spec: `tickets/done/phone-fold-composer-836/ui-ux-spec.md`.
+
 - Applications on the phone (`applications-on-phone-781`, autobyteus-781): <http://127.0.0.1:3210/mobile> → the run list header's Applications button (squares) → the installed applications → one open full screen (⋮ → Configure, Reload page). Starting states: local-storage key `autobyteus.prototype.phoneApps` (values in `prototype/phone-applications/phoneApplicationsWorld.ts` and the spec). Spec: `tickets/done/applications-on-phone-781/ui-ux-spec.md`.
 - Refused applications (`refused-app-look-816`, autobyteus-816): set local-storage `autobyteus.prototype.refusedApps` = `all`, then <http://127.0.0.1:3210/applications> (greyed cards in every state beside the working ones) and `/mobile` → Applications (refused rows). Spec: `tickets/done/refused-app-look-816/ui-ux-spec.md`.
 
