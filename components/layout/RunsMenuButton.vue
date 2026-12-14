@@ -1,8 +1,8 @@
 <template>
   <!-- runs-side-panel-775: the Runs button, right under Chat in both menus (DEC-007). It opens and closes the runs
        panel beside the menu (docked), or the runs panel over the content in a narrow window (DEC-005). While the panel
-       is closed, a dot on its icon says a run is running (green) or, with none running, that one failed (red)
-       (DEC-003). Lit while a run is shown (REQ-006). -->
+       is closed, a dot on its icon says a run is running (the rows' own Running dot: blue, pulsing) or, with none
+       running, that one failed (the rows' Error red) (DEC-003). Green is Idle in the rows, so it is not used here. Lit while a run is shown (REQ-006). -->
   <button
     type="button"
     data-test="left-menu-runs"
@@ -21,7 +21,7 @@
         :data-signal="signal"
         class="absolute h-2 w-2 rounded-full ring-2"
         :class="[
-          signal === 'running' ? 'bg-emerald-500' : 'bg-red-500',
+          signal === 'running' ? 'bg-blue-500 motion-safe:animate-pulse' : 'bg-red-500',
           variant === 'names' ? '-right-1 -top-1' : '-right-0.5 -top-0.5',
           lit ? 'ring-gray-100' : 'ring-white',
         ]"

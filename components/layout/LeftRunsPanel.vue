@@ -45,3 +45,11 @@ const onRunSelected = async (selection: RunSelectionRouteInput): Promise<void> =
   }
 };
 </script>
+
+<style scoped>
+/* runs-side-panel-775 (design change): at the top of its own panel, the run section's header has no top rule; the rule
+   separated it from the menu above it, which is now beside it. */
+.left-runs-panel :deep(.workspace-history-panel > :first-child) {
+  border-top-width: 0;
+}
+</style>

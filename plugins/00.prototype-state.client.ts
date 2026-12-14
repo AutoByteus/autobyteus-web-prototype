@@ -804,7 +804,21 @@ export default defineNuxtPlugin({
             liveRunSession = true
             // runs-side-panel-775: a message sent in a run of the run section's world starts a scripted turn there.
             const runId = String((pinia._s.get('agentSelection') as any)?.selectedRunId ?? '')
-            if (runId.startsWith('rs-')) startRunWork(currentFixtureState(), runId)
+            if (runId.startsWith('rs-')) {
+              const WORK_MS = 20000
+              startRunWork(currentFixtureState(), runId, WORK_MS)
+              // The run's own conversation shows the turn: Running for a while, then a short scripted answer and Idle.
+              const context: any = (pinia._s.get('agentContexts') as any)?.getRun?.(runId)
+              if (context?.state) {
+                context.state.currentStatus = 'running'
+                window.setTimeout(() => {
+                  context.state.conversation.messages.push({ type: 'ai', timestamp: new Date(), isComplete: true,
+                    text: 'Done. I added it to the notes of this run.',
+                    segments: [{ type: 'text', content: 'Done. I added it to the notes of this run.' }] })
+                  context.state.currentStatus = 'idle'
+                }, WORK_MS)
+              }
+            }
           })
         })
       }
