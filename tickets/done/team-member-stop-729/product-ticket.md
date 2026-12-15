@@ -4,9 +4,9 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Awaiting User Review` (round 1; review by the Solution Designer for logic and consistency, which approves in the founder's name)
+- Status: `Completed` (round 1 approved in the founder's name by the Solution Designer, 2026-12-15; spec `ui-ux-spec.md`, final references `visual-references/` VIS-001..VIS-020, VIS-101..VIS-113)
 - Related requirements revision: `requirements-doc.md` SR-003, `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
-- Related IDs: REQ-002, REQ-006, REQ-007, REQ-011, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
+- Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
 - Critical journey / decisions:
   1. "This agent" view: "Stop <member>" stops that member only; a stopped member is changed and saved alone while the Team runs; a running member's fields are locked with a note.
@@ -25,12 +25,14 @@
 - Accepted design base: `origin/personal@315a48e2bfd9992729b600fec055766f11fcd094`
 - Baseline: run settings `run-settings-baseline-refresh-820` (source `631ac539d6`), phone run screen `phone-run-screen-baseline-refresh-836` (source `b8485fcf1b`). No refresh needed: between those pins and `f16a53a1cc` the in-scope files differ only by accepted design changes, source refactors without a visible change, and application-owned read-only runs (out of scope).
 - Runtime isolation: dev server port 3729, owned by this ticket (log `/tmp/tms729/dev.log`)
-- Integration target and result: `personal`, pending approval
-- Cleanup result: pending
-- Ticket folder: `tickets/in-progress/team-member-stop-729/`
+- Integration target and result: `personal`, see the integration record that follows this commit on `personal`
+- Cleanup result: see the integration record
+- Ticket folder: `tickets/done/team-member-stop-729/`
 
 ## Outcome And Handoff
 
-- Review URL: http://192.168.2.158:3729/workspace and /mobile (LAN); on the tailnet http://100.127.30.107:3729/…; local http://127.0.0.1:3729/…
-- Review notes: `design-review-notes.md`; evidence `review-round-1/` (desktop d01..d16 at 1440×900, phone p01..p13 at 412×915).
-- Next expected action: the Solution Designer's review of round 1.
+- Review URL (closed at finalization): http://192.168.2.158:3729/workspace and /mobile (LAN; tailnet http://100.127.30.107:3729/…). To run it again, see `ui-ux-spec.md` → Linked UI Reference Evidence.
+- Round 1 (cb0eeb0b): approved in the founder's name by the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), 2026-12-15. He accepted decisions 1–3 (thinking level in a setting, phone Save returns to the run screen, DC-08 and DC-09 as fixes). He recorded F-2 and F-3 as follow-ups FU-729-06 and FU-729-07, and asked that the panel title stay unchanged and that the spec say so.
+- Final check (2026-12-15, headless Chrome through `/workspace` 1440×900 and `/mobile` 412×915, EN and zh-CN): UXJ-001..UXJ-006 clicked through; final references captured from the approved build.
+- Final artifacts: `ui-ux-spec.md`, `visual-references/`, `design-review-notes.md`, `review-round-1/`.
+- Next expected action: none in this team; Design Completed sent to the Solution Designer.
