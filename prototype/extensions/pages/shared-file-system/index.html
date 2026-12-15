@@ -64,7 +64,7 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .disk{font-size:12px;line-height:16px;padding:4px 10px;border-radius:9999px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-weight:400}
 .disk:hover{background:#f9fafb;border-color:#d1d5db}
 .disk b{font-weight:500;color:#111827}
-.notes{display:flex;flex-direction:column;gap:2px}
+.notes{display:flex;flex-direction:column;gap:4px;max-width:640px}
 @media (max-width: 560px){.share{flex-direction:column;gap:8px}.share .acts{min-height:0}}
 </style>
 </head>
@@ -120,7 +120,7 @@ ZH = {
   'Waiting for the password in the macOS window…': '正在等待你在 macOS 窗口中输入密码…',
   'The password window was closed. Nothing was changed.': '密码窗口已关闭。没有做任何更改。',
   'If two computers save the same file at the same moment, the last save wins.': '如果两台电脑在同一时刻保存同一个文件，以最后保存的为准。',
-  'Over the internet, work with many small files is slower than at home.': '通过互联网时，处理大量小文件会比在家里慢。',
+  'Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.': '在同一个家庭或办公室网络中效果最好。通过互联网时，在这里保存大量小文件或使用 git 可能需要几分钟；大文件没有问题。',
   'Enter the folder to share.': '请输入要共享的文件夹。', 'Enter the full path, starting with /.': '请输入以 / 开头的完整路径。',
   'Enter a name.': '请输入名称。', 'Use lowercase letters, digits, - and _ (up to 40).': '请使用小写字母、数字、- 和 _（最多 40 个）。',
   '/ is the whole system disk. Choose a folder of your own.': '/ 是整个系统磁盘。请选择你自己的文件夹。',
@@ -165,7 +165,7 @@ const root = document.getElementById('root');
 root.innerHTML = '<div id="others"></div><hr class="divider"><div id="mine"></div><hr class="divider"><div id="notes" class="notes"></div>';
 const othersEl = document.getElementById('others');
 const mineEl = document.getElementById('mine');
-document.getElementById('notes').innerHTML = '<p class="hint">If two computers save the same file at the same moment, the last save wins.</p><p class="hint">Over the internet, work with many small files is slower than at home.</p>';
+document.getElementById('notes').innerHTML = '<p class="hint">If two computers save the same file at the same moment, the last save wins.</p><p class="hint">Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.</p>';
 
 let s = null; let lastJson = '';
 let ui = { form: false, folder: '', name: '', nameTouched: false, folderError: '', nameError: '', folderInfo: '', busy: '', confirmStop: false, confirmDisconnect: null, copied: null, copiedCmd: false };
