@@ -59,6 +59,10 @@ export interface RunMemberNode {
   delegated?: RunMemberDelegatedFacts
   /** This row's own locks; when set they replace its section's. */
   locked?: RunSettingFlags
+  /** team-member-stop-729: a live Team's member, its own state (the avatar's dot): working, idle, stopped or stopping. */
+  liveStatus?: 'running' | 'idle' | 'offline' | 'stopping'
+  /** team-member-stop-729 (REQ-014): the row shows the setting it will have after Save, which differs from its saved one. */
+  preview?: boolean
   children: readonly RunMemberNode[]
 }
 

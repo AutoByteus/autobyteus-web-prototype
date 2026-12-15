@@ -56,7 +56,7 @@
               :locked-models-state="lockedModelsState"
               :catalog="catalog"
               :suggested="suggested"
-              :drill-in="nested || !!catalog"
+              :drill-in="nested || drillIn || !!catalog"
               @select="emit('change', { field: 'model', choice: $event })"
             />
             <span
@@ -220,8 +220,11 @@ const props = withDefaults(defineProps<{
   /** Members offer a per-field Reset. */
   resettable?: boolean
   nested?: boolean
+  /** team-member-stop-729: a runtime's models open in place (run Settings, a side panel the side flyout falls out of). */
+  drillIn?: boolean
   testSuffix?: string
 }>(), {
+  drillIn: false,
   fields: () => ALL_RUN_SETTING_FIELDS,
   locked: () => ({}),
   emptyModelLabel: '',

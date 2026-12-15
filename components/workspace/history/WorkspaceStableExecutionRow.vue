@@ -58,7 +58,7 @@
     <div class="flex min-w-0 flex-1 items-center justify-between py-1 pr-2">
       <div class="flex min-w-0 flex-1 items-center">
         <span class="member-status inline-flex flex-shrink-0 items-center">
-          <StatusDot class="mr-1.5" :status="displayedRunStatus(row.row.currentStatus, row.row.lastTurnFailed)" :background-tasks-running="backgroundTasksRunning" />
+          <StatusDot class="mr-1.5" :status="displayedRunStatus(status, row.row.lastTurnFailed)" :background-tasks-running="backgroundTasksRunning" />
         </span>
         <!-- Its definition's picture (autobyteus-669 W-5), by the server tree's definition; else its initials. -->
         <DefinitionAvatar
@@ -120,6 +120,7 @@ import type { WorkspaceHistoryAvatarBindings } from '~/components/workspace/hist
 import type { RunHistoryStableExecutionRow } from '~/stores/runHistoryTypes';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useRunStatusStore } from '~/stores/runStatusStore';
+import { teamOfAgentRun } from '~/prototype/team-member-stop/teamStopWorld';
 import { agentActivityLabel } from '~/utils/agentActivityPresentation';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
@@ -154,7 +155,9 @@ const displayName = computed(() =>
 // A stable row is a configured member of the root Team; Teams are flat, so it is an Agent.
 const roleLabel = computed(() => t('workspace.history.hierarchy.role.agent'));
 
-const status = computed(() => props.row.row.currentStatus ?? AgentStatus.Offline);
+// team-member-stop-729 (design): a designed Team's member shows its status from the design world (its member stop).
+const status = computed(() => ((props.row.agentRunId ? useRunStatusStore().statusOf(props.row.agentRunId) : null)
+  && teamOfAgentRun(props.row.agentRunId) ? useRunStatusStore().statusOf(props.row.agentRunId!) as AgentStatus : null) ?? props.row.row.currentStatus ?? AgentStatus.Offline);
 
 /** The member's running background tasks, as its node answers them (autobyteus-448). */
 const runStatus = useRunStatusStore();

@@ -253,7 +253,7 @@
 
             <div class="ml-2 flex flex-shrink-0 items-center gap-1">
               <button
-                v-if="team.isActive"
+                v-if="teamIsActive(team)"
                 type="button"
                 class="inline-flex h-5 w-5 items-center justify-center rounded text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:text-gray-400 disabled:hover:text-gray-400 disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
                 :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.terminate_team')"
@@ -264,7 +264,7 @@
                 <Icon icon="heroicons:stop-20-solid" class="h-3.5 w-3.5" />
               </button>
               <button
-                v-if="!team.isActive && team.deleteLifecycle === 'READY'"
+                v-if="!teamIsActive(team) && team.deleteLifecycle === 'READY'"
                 type="button"
                 class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-amber-50 hover:text-amber-600 md:opacity-0 md:group-hover/team-row:opacity-100 md:group-focus-within/team-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
                 :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.archive_team_history')"
@@ -274,7 +274,7 @@
                 <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
               </button>
               <button
-                v-if="!team.isActive && team.deleteLifecycle === 'READY' && !applicationOwnerOfRun(team.teamRunId)"
+                v-if="!teamIsActive(team) && team.deleteLifecycle === 'READY' && !applicationOwnerOfRun(team.teamRunId)"
                 type="button"
                 class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover/team-row:opacity-100 md:group-focus-within/team-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
                 :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.delete_team_history_permanently')"
@@ -322,6 +322,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import StatusDot from '~/components/workspace/common/StatusDot.vue';
 import TeamAggregateStatusDot from '~/components/workspace/history/TeamAggregateStatusDot.vue';
+import { teamById } from '~/prototype/team-member-stop/teamStopWorld';
+/** team-member-stop-729 (design): a designed Team is live as the design world holds it (a Team stop in Settings ends it). */
+const teamIsActive = (team: { teamRunId: string; isActive: boolean }): boolean => teamById(team.teamRunId)?.live ?? team.isActive;
 import { agentRunBackgroundTasks, teamDefinitionGroupBackgroundTasks, teamDefinitionGroupStatus, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
 import { useHeldRunStates } from '~/composables/useHeldRunStates';
 import WorkspaceTeamExecutionTree from '~/components/workspace/history/WorkspaceTeamExecutionTree.vue';

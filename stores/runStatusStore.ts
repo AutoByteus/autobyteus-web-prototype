@@ -17,6 +17,22 @@ import { runStatusSnapshot } from '~/prototype/run-section/runSectionWorld.mjs'
 import { operationFixtureBeforeRunSection } from '~/prototype/source-observation/fixtures.mjs'
 import { currentFixtureState } from '~/utils/apolloClient'
 import { runningCopyIds } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
+import { teamById, teamOfAgentRun, memberOf } from '~/prototype/team-member-stop/teamStopWorld'
+
+/** team-member-stop-729 (design): a designed Team's own status; null for other runs. */
+const worldTeamStatus = (teamRunId: string): RunAgentStatus | null => {
+  const team = teamById(teamRunId)
+  if (!team) return null
+  if (!team.live) return 'offline' as RunAgentStatus
+  return (team.members.some((entry) => entry.status === 'running') ? 'running' : 'idle') as RunAgentStatus
+}
+
+/** team-member-stop-729 (design): a designed Team member's status as the design world holds it; null for other agents. */
+const worldMemberStatus = (agentRunId: string): string | null => {
+  const team = teamOfAgentRun(agentRunId)
+  const entry = team ? memberOf(team, agentRunId) : null
+  return entry ? entry.status : null
+}
 
 const runKeyOf = (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): string => `${ref.kind}:${ref.runId}`
 
@@ -47,7 +63,8 @@ export const useRunStatusStore = defineStore('runStatus', {
   }),
   getters: {
     /** An agent's own status; `null` while its run's answer has not come. */
-    statusOf: (state) => (agentRunId: string): RunAgentStatus | null => state.statuses[agentRunId] ?? null,
+    // team-member-stop-729 (design): the designed Teams' members read their status from the design world.
+    statusOf: (state) => (agentRunId: string): RunAgentStatus | null => (worldMemberStatus(agentRunId) as RunAgentStatus | null) ?? state.statuses[agentRunId] ?? null,
     /** An agent's open failure (autobyteus-83); false while its run's answer has not come. */
     lastTurnFailedOf: (state) => (agentRunId: string): boolean => state.turnFailed[agentRunId] ?? false,
     /** An agent's running background tasks (autobyteus-448); 0 while its run's answer has not come. */
@@ -71,15 +88,21 @@ export const useRunStatusStore = defineStore('runStatus', {
       return state.turnFailed[id] ?? false
     },
     /** Whether the agent runs: any status but offline (not known yet counts as not running). */
-    isLive: (state) => (agentRunId: string): boolean => (state.statuses[agentRunId] ?? 'offline') !== 'offline',
+    isLive: (state) => (agentRunId: string): boolean => (worldMemberStatus(agentRunId) ?? state.statuses[agentRunId] ?? 'offline') !== 'offline',
     treeRevisionOf: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): number => state.treeRevision[runKeyOf(ref)] ?? 0,
     /** A peer run's Retry waits for its node's answer. */
     isChecking: (state) => (runId: string): boolean => Boolean(state.checking[runId]),
     /** A run's own state; `null` while its answer has not come. */
-    runStateOf: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): RunState | null => state.runStates[runKeyOf(ref)] ?? null,
+    runStateOf: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): RunState | null => {
+      const base = state.runStates[runKeyOf(ref)] ?? null
+      const world = ref.kind === 'agent_team' ? worldTeamStatus(ref.runId) : null
+      // team-member-stop-729 (design): a designed Team's own status (live: idle unless a member works; stopped: offline).
+      return world ? { answer: 'answered', node: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, ...(base ?? {}), status: world } as RunState : base
+    },
     /** A run runs when any of its own agents does (a Team counts as one unit), by its own answers. */
-    isRunLive: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): boolean =>
-      (state.runAgents[runKeyOf(ref)] ?? []).some((agentRunId) => (state.statuses[agentRunId] ?? 'offline') !== 'offline'),
+    isRunLive: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): boolean => (ref.kind === 'agent_team' && worldTeamStatus(ref.runId))
+      ? worldTeamStatus(ref.runId) !== 'offline'
+      : (state.runAgents[runKeyOf(ref)] ?? []).some((agentRunId) => (state.statuses[agentRunId] ?? 'offline') !== 'offline'),
   },
   actions: {
     /** Follows these runs until the returned release is called. */

@@ -26,12 +26,19 @@
         </span>
         <span
           v-else
-          class="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
+          class="relative inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
           aria-hidden="true"
-        >{{ initialsFor(node.name) }}</span>
+        >{{ initialsFor(node.name) }}<!-- team-member-stop-729: a live Team's member shows its own state, as in the run list. -->
+          <span
+            v-if="node.liveStatus"
+            class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white"
+            :class="liveDotClass"
+            :data-test="`run-member-status-${node.liveStatus}`"
+          /></span>
         <span class="min-w-0 flex-1">
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate text-sm font-medium text-gray-900">{{ node.name }}</span>
+            <span v-if="node.liveStatus" class="sr-only">{{ liveStatusLabel }}</span>
             <span v-if="node.isCoordinator" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600">{{ $t('runSettings.members.coordinator') }}</span>
             <span v-if="node.badge" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600" data-test="run-member-badge">{{ t(BADGE_KEY[node.badge]) }}</span>
             <!-- autobyteus-32: the node that runs this copy, when it is not this one. -->
@@ -46,7 +53,10 @@
               <span v-if="customized" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedLabel') }}</span>
               <span v-else-if="childCustomizedCount" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedCount', { count: childCustomizedCount }) }}</span>
               <span v-if="customized || childCustomizedCount" class="flex-shrink-0 text-gray-300" aria-hidden="true">·</span>
-              <span class="truncate text-gray-600">{{ summary }}</span>
+              <!-- team-member-stop-729 (REQ-014): while the Team's setting is edited, a member whose setting changes with Save
+                   shows its new setting in blue. -->
+              <span v-if="node.preview" class="truncate text-gray-600" data-preview="true"><span class="font-medium text-blue-700">{{ previewHead }}</span>{{ previewTail ? ` · ${previewTail}` : '' }}</span>
+              <span v-else class="truncate text-gray-600">{{ summary }}</span>
             </template>
           </span>
           <!-- autobyteus-32: why the Model Router chose this launch, and where the decision is recorded. -->
@@ -248,11 +258,22 @@ const stopVisible = computed(() => Boolean(props.node.delegated?.stop && (props.
 const STOP_LABEL_KEY = { idle: 'runSettings.delegated.stop', stopping: 'runSettings.delegated.stopping' } as const
 const stopLabel = computed(() => t(STOP_LABEL_KEY[props.node.delegated?.stopping ? 'stopping' : 'idle'], { name: props.node.name }))
 const customized = computed(() => isRunMemberCustomized(props.node))
+/** team-member-stop-729: the run list's dot colours (working blue, idle green, stopped grey; stopping grey, pulsing). */
+const liveDotClass = computed(() => ({ running: 'bg-blue-500', idle: 'bg-green-500', offline: 'bg-gray-400', stopping: 'bg-gray-400 animate-pulse motion-reduce:animate-none' })[props.node.liveStatus ?? 'offline'])
+const liveStatusLabel = computed(() => t(`runSettings.memberStatus.${props.node.liveStatus ?? 'offline'}`))
 const childCustomizedCount = computed(() => countCustomizedMembers(props.node.children))
 /**
  * What this member runs with, in one line: workspace (teams), model · runtime, other settings on, approval;
  * a copy then says where its launch came from.
  */
+/** team-member-stop-729 (REQ-014): the part a Team change sets (model · runtime and its settings) and the rest of the line. */
+const previewHead = computed(() => {
+  const values = props.node.values
+  return [values.llmModelIdentifier ? `${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}` : '',
+    ...setModelOptionLabels(presentation.modelOptions(values))].filter(Boolean).join(' · ')
+})
+const previewTail = computed(() => [props.node.fields.includes('approval') ? presentation.approvalLabel(props.node.values) : '', sourceLabel.value]
+  .filter(Boolean).join(' · '))
 const summary = computed(() => {
   const values = props.node.values
   const parts: string[] = []

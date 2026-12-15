@@ -60,6 +60,7 @@ import { useTargetConversation } from '~/composables/workspace/useTargetConversa
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { useLocalization } from '~/composables/useLocalization';
 import { mobileRunSubjectLine } from '~/utils/mobile/mobileRunSubjectLine';
+import { worldStatusOf } from '~/prototype/team-member-stop/teamStopWorld';
 
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): void }>();
@@ -74,7 +75,8 @@ const unreachable = remoteView.unreachable;
 /** The run's own stream lost its node and could not reconnect (autobyteus-738 D-2): the bar says so, the body stays. */
 const reachability = useAgentRunStreamReachabilityStore();
 const subjectLine = computed(() => mobileRunSubjectLine({
-  status: displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
+  // team-member-stop-729 (design): a designed Team member's status comes from the design world.
+  status: worldStatusOf(props.target.context.state.runId) ?? displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
   backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
   unreachable: unreachable.value || reachability.isNotReachable(props.target.context.state.runId), parentName: props.parentName, t,
 }));

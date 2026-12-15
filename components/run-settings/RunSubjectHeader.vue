@@ -10,7 +10,8 @@
       <template v-else>{{ initialsFor(name) }}</template>
     </span>
     <div class="min-w-0">
-    <div class="flex min-w-0 items-center gap-2">
+    <!-- team-member-stop-729: the name row keeps the stop icon's height, so stopping does not move the switch below. -->
+    <div class="flex min-h-[1.75rem] min-w-0 items-center gap-2">
       <h2 class="truncate text-[0.9375rem] font-semibold leading-5 text-gray-900" data-test="run-subject-name">{{ name }}</h2>
       <span
         class="inline-flex flex-shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[0.6875rem] font-medium"
@@ -18,8 +19,8 @@
         data-test="run-subject-status"
         :data-status="status"
       >
-        <span class="h-1.5 w-1.5 rounded-full" :class="status === 'error' ? 'bg-red-500' : status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'" aria-hidden="true"></span>
-        {{ status === 'error' ? $t('runSettings.status.error') : status === 'active' ? $t('runSettings.status.active') : $t('runSettings.status.stopped') }}
+        <span class="h-1.5 w-1.5 rounded-full" :class="status === 'error' ? 'bg-red-500' : status === 'active' ? 'bg-emerald-500' : status === 'stopping' ? 'bg-gray-400 animate-pulse motion-reduce:animate-none' : 'bg-gray-400'" aria-hidden="true"></span>
+        {{ status === 'error' ? $t('runSettings.status.error') : status === 'active' ? $t('runSettings.status.active') : status === 'stopping' ? $t('runSettings.status.stopping') : $t('runSettings.status.stopped') }}
       </span>
       <slot />
     </div>
@@ -39,6 +40,7 @@ defineProps<{
   kind: 'agent' | 'team' | 'org'
   name: string
   /** `error`: the run's shown status is Error (a live agent in error, or a stopped run whose latest turn failed, autobyteus-83). */
-  status: 'active' | 'stopped' | 'error'
+  /** team-member-stop-729: `stopping` while its stop is pending ("Stopping…"). */
+  status: 'active' | 'stopped' | 'error' | 'stopping'
 }>()
 </script>

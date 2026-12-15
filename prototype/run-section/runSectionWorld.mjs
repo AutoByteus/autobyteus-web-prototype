@@ -45,7 +45,9 @@ const AGENT_RUNS = [
 /** The Team run this world adds: running, its researcher working with one background task. */
 const TEAM_RUNS = [
   { teamRunId: 'rs-team-pricing', root: PROTOTYPE_ROOT, summary: 'Review the pricing page copy', live: true,
-    members: [['/researcher', 'rs-team-pricing-researcher', 'agent-researcher', 'Research Assistant'], ['/writer', 'rs-team-pricing-writer', 'agent-writer', 'Documentation Writer']] },
+    members: [['/researcher', 'rs-team-pricing-researcher', 'agent-researcher', 'Research Assistant'], ['/writer', 'rs-team-pricing-writer', 'agent-writer', 'Documentation Writer'],
+      // team-member-stop-729 (design): a third member, stopped by its member stop while the Team runs.
+      ['/reviewer', 'rs-team-pricing-reviewer', 'agent-researcher', 'Research Assistant']] },
 ]
 
 /** Live statuses on `/ws/run-status` (every other agent is offline). */
@@ -117,7 +119,13 @@ const remappedRootTeam = (item, baseRootTeam) => {
     const own = item.members.find(([address]) => address === member.address)
     if (own && member.agent_run_id) ids[member.agent_run_id] = own[1]
   }
-  return JSON.parse(JSON.stringify(baseRootTeam), (key, value) => (typeof value === 'string' && ids[value] ? ids[value] : value))
+  const tree = JSON.parse(JSON.stringify(baseRootTeam), (key, value) => (typeof value === 'string' && ids[value] ? ids[value] : value))
+  // team-member-stop-729 (design): members the base tree lacks join as copies of its last member, with their own address and run ID.
+  const template = tree.members?.[tree.members.length - 1]
+  for (const [address, agentRunId, agentDefinitionId] of item.members) {
+    if (template && !tree.members.some((entry) => entry.address === address)) tree.members.push({ ...template, address, agent_run_id: agentRunId, agent_definition_id: agentDefinitionId })
+  }
+  return tree
 }
 
 const teamHistoryRun = (world, item, baseRootTeam) => ({
