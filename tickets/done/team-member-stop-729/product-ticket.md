@@ -25,8 +25,8 @@
 - Accepted design base: `origin/personal@315a48e2bfd9992729b600fec055766f11fcd094`
 - Baseline: run settings `run-settings-baseline-refresh-820` (source `631ac539d6`), phone run screen `phone-run-screen-baseline-refresh-836` (source `b8485fcf1b`). No refresh needed: between those pins and `f16a53a1cc` the in-scope files differ only by accepted design changes, source refactors without a visible change, and application-owned read-only runs (out of scope).
 - Runtime isolation: dev server port 3729, owned by this ticket (log `/tmp/tms729/dev.log`)
-- Integration target and result: `personal`, see the integration record that follows this commit on `personal`
-- Cleanup result: see the integration record
+- Integration target and result: `personal`, Completed. Design commit 9328e7a5 was pushed to `origin/personal` as a fast-forward from 315a48e2 (`origin/personal` had not advanced), and the canonical checkout was fast-forwarded to it. The served build that was checked is this revision except for the ticket record. This integration record follows as the next commit on `personal`.
+- Cleanup result: Completed. The dev server (pid 63221, port 3729) was stopped. The worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729` (with its ignored `node_modules`) and the local branch `design/team-member-stop-729` were removed; the branch was never pushed.
 - Ticket folder: `tickets/done/team-member-stop-729/`
 
 ## Outcome And Handoff
