@@ -5,7 +5,7 @@
 - Status: `Approved`
 - Request / ticket: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Related requirements revision ID: `requirements-doc.md` SR-003 (`/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`)
-- Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
+- Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016; AC-008..AC-014, AC-016..AC-020, AC-022..AC-024; DEC-006, DEC-008, DEC-010
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL (round 1, closed at finalization): http://192.168.2.158:3729/workspace and /mobile
 - Explicit user-confirmation reference: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`) approved round 1 (design commit `cb0eeb0b`) in the founder's name on 2026-12-15, under the founder's rule that the Solution Designer approves UI design. He checked it against REQ-002, 006, 007, 009, 010, 011, 012, 013 and 014, and accepted design decisions 1–3 (thinking level in a setting, phone Save returns, DC-08 and DC-09).
@@ -59,17 +59,18 @@
 
 | Behavior / Requirement / AC ID | UI/UX Obligation | Covered Journey / Surface / State |
 | --- | --- | --- |
-| REQ-002 | In "This agent", the stop stops only that member: "Stop <member>", one tap, no confirmation | UXJ-001; UIS-001, UIS-004; VIS-001..003, 101..103 |
-| REQ-006 | A running member's fields are locked, with the note "Stop <member> to change its settings." | UXJ-001; VIS-001, 101 |
-| REQ-007 | A stopped member is changed and saved alone while the Team runs | UXJ-002; VIS-003, 004 |
-| REQ-009 | A member changed in the same edit keeps its own setting; the lead names it ("except …") | UXJ-003; VIS-010 |
-| REQ-010 | A Team change applies to every member, also while the Team runs; only the working members stop | UXJ-003; VIS-008, 011 |
-| REQ-011 | The confirmation shows only when something is lost, names the members, offers [Cancel] [Change all members] | UXJ-003; UIS-003, UIS-005; VIS-009, 010, 107 |
-| REQ-012 | A member that starts after the confirmation opened refuses the save; the confirmation returns with the names | UXJ-004; VIS-108 |
-| REQ-013 | In "Team settings", "Stop <Team>" stops the whole Team; shown whenever the Team runs, also with every member stopped | UXJ-005; VIS-012, 013, 109..111 |
-| REQ-014 | The note gives the member count; the members list previews each member's result | UXJ-003; VIS-007, 008, 105, 106 |
-| AC-008..AC-022 | As the rows above, each state with a VIS reference | see Final Visual Reference Inventory |
-| DEC-005..DEC-010 | Same patterns as 820 and 778 Settings; phone has the same switch; Team copy included | UXJ-006; VIS-014, 015 |
+| REQ-002; AC-008, AC-009, AC-010 | Member stop: "Stop <member>", one tap, no confirmation | UXJ-001; UIS-001, UIS-004; VIS-001..003, 005, 101..104 |
+| REQ-006; AC-011, AC-012 | A running member is locked with the note; a stopped member is saved alone while the Team runs; the started-again lock | UXJ-001 step 2, UXJ-002; VIS-001, 003, 004, 006, 101, 103 |
+| REQ-007; AC-013, AC-014 | "Stop <Team>" in the Team view whenever the Team runs, also with every member stopped; no Team stop in "This agent" | UXJ-005; VIS-012, 013, 109..111 |
+| REQ-009; AC-016, AC-017 | A Team change reaches every member, for a Team the user started and a Team copy | UXJ-003, UXJ-006; VIS-008, 011, 015 |
+| REQ-010; AC-018 | Only the working members stop; the Team stays running | UXJ-003 step 7; VIS-011 |
+| REQ-011; AC-016, AC-017, AC-018 | The confirmation, rules (a), (b), (c) | UXJ-003 steps 5–8, UXJ-004; UIS-003, UIS-005; VIS-009, 010, 016, 107, 108, 113 |
+| REQ-012; AC-019 | A single member can still be changed afterwards | UXJ-002; VIS-004, 019, 020 |
+| REQ-013; AC-010, AC-020 | The phone switch | UIS-004, UIS-005; VIS-101..113 |
+| REQ-014; AC-022 | The note with the member count; the blue preview | UXJ-003 steps 3–4; VIS-007, 008, 105, 106, 112 |
+| REQ-015 (new, DC-08); AC-023 | The model menu in Settings opens a runtime's models in place | VIS-017, 018 |
+| REQ-016 (new, DC-09); AC-024 | Member Reset returns the member to the Team's setting | UXJ-002 step 4, TR-013; VIS-019, 020 |
+| DEC-006, DEC-008, DEC-010 | Orgs out (DEC-006); confirm only when something is lost (DEC-008); note, preview and conditional confirmation (DEC-010). The Team copy is part of REQ-002 and REQ-009. | UXJ-003; UIS-003, UIS-005 |
 
 ## Visual Language
 
