@@ -162,6 +162,14 @@
 7. "Change all members": the button shows a spinner and both buttons are disabled. The working members show "Stopping…", then stop. Every member gets its result, and the Team stays Running. The bar says "Saved. Every member uses the new settings from its next message."
 8. Cancel or Escape closes the confirmation and keeps the edit.
 
+**Several Teams in one Save (desktop only)**
+- An agent run with several Team copies, or a Team run with Team copies, can change the Team settings of more than one Team with one Save. Each such Team is confirmed in turn, in row order, and each confirmation comes before that Team's own save. Rule (a) applies per Team: a Team with nothing to lose saves without a confirmation.
+- Cancel or Escape stops the remaining saves and keeps their edits. Teams already saved stay saved.
+- If a member started working, only that Team's confirmation shows again, under rule (c).
+- **Title:** only when one Save confirms more than one Team, the title names the Team and its place in the sequence: "Change all members of {{team}}? ({{index}} of {{total}})". The count tells apart two copies of the same Team, which have the same name and member names. With a single Team the approved title "Change all members?" stays.
+- Everything else in the dialog stays as approved: lead, lists, notice, buttons, focus. The layout is VIS-009 / VIS-016 with the longer title, which wraps onto a second line when needed (18 px semibold, no truncation).
+- **Phone:** not affected. Phone Settings saves one run, so one Team, at a time; its sheet keeps "Change all members?".
+
 **UXJ-004 A member starts after the confirmation opened**
 - **Rule (c):** on "Change all members", the node refuses because a member it did not list is working. Nothing is saved. The confirmation shows again with the amber notice "<names> started working. Nothing was saved." and the updated working list. The person can confirm again or cancel (VIS-108).
 
@@ -240,6 +248,7 @@
 | memberStarted | {{name}} started again (a message arrived). Stop it to save your changes. | {{name}} 已重新开始（收到了一条消息）。停止它后才能保存更改。 |
 | setting thinking part | Thinking: {{level}} | 思考：{{level}} |
 | confirm.title | Change all members? | 更改所有成员？ |
+| confirm.titleOfTeam (one Save confirms more than one Team; desktop) | Change all members of {{team}}? ({{index}} of {{total}}) | 更改 {{team}} 的所有成员？（第 {{index}} 个，共 {{total}} 个） |
 | confirm.lead | Every member will use {{setting}}. | 每个成员都将使用 {{setting}}。 |
 | confirm.leadExcept | Every member will use {{setting}}, except {{names}}. | 除 {{names}} 外，每个成员都将使用 {{setting}}。 |
 | confirm.overridden | Will lose their own setting | 将失去自己的设置 |
@@ -328,6 +337,8 @@ All images are in `visual-references/`. Desktop is 1440×900; phone is 412×915 
 | VIS-111 | Team running, every member stopped | Phone | VIS-111-phone-team-running-all-members-stopped.png | "Running" with "Stop <Team>", grey dots | same |
 | VIS-112 | zh-CN preview | Phone | VIS-112-phone-team-change-preview-zh.png | Chinese switch, status, note | Product row labels (Runtime, Model, Thinking, Effort) stay as the product has them |
 | VIS-113 | zh-CN sheet | Phone | VIS-113-phone-confirmation-zh.png | Chinese sheet texts | Thinking level word |
+
+No separate visual reference for "Several Teams in one Save": it is the dialog of VIS-009 (EN) and VIS-016 (zh-CN), with only the title text replaced, and the UI reference has no multi-Team Save path.
 
 Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
 
