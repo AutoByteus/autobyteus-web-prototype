@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 6)
+- Status: `Completed` (approved 2026-12-16 at `bbbe7dc9` by the Solution Designer on the founder's delegation)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -89,3 +89,10 @@
 - The founder handed UI approval to the Solution Designer. Seven fixes: cursor paging without totals (`modelRoutingRequests(limit, before, kind, outcome)` → `{requests, nextBefore}`; "Show more" while `nextBefore` ≠ null; "No requests yet" with no filter, "Nothing matches" with one); the answer time is `endedAt − openedAt`; one rule for the few words (TURN_FAILED, NOT_ACTIVE, REQUEST_ERROR with a detail → its first sentence; no "not available: " / "error: "); `decisions.inactiveNote` removed (D-13); a null `taskKey` shows the Task title, truncated; the goal line; housekeeping (SR-011 references, TR-006, notes order).
 - Done in the reference: the cursor query and page (no "{shown} of {total}"); a stale page dropped when the filters change during a load (two quick filter changes had mixed two pages); `failureShort` one rule; the inactive note and four keys removed; empty texts "No requests yet."; rq_s05, an answered delegation of a Task with no Project.
 - Checked in the browser: four pages to the end, then no "Show more"; usage limits + cancelled shows only cancelled rows; `on_empty` "No requests yet."; `blocked` with no note; `off` keeps its note; the null-key row on desktop (opened) and on a zh-CN phone.
+
+### Approval and integration (2026-12-16)
+
+- Approval (the Solution Designer, on the founder's delegation): "Approved: model-routing-telemetry-314 at commit `bbbe7dc9`. I approved it on the founder's delegation, 2026-12-16, and checked the seven SR-011 fixes in the spec and the screenshots." Asked: integrate with a merge, not a squash, so `bbbe7dc9` stays the reference the engineering design cites; then close the ticket and remove the worktree and branch.
+- `origin/personal` had advanced to `e96a787f` (voice-input-providers-853, team-member-stop-729): merged into the ticket branch (merge commit `f3be14fa`, clean); run Settings rechecked (no "View decision", no task kind).
+- Final visual references VIS-001..007, 010..016, 018..027 captured at the merged revision; spec status `Approved`, Final Consistency Check recorded; ticket moved to `tickets/done/`.
+- Integration: the ticket branch fast-forwarded onto `personal` (`bbbe7dc9` kept in history); the canonical checkout fast-forwarded; runtime (dev server on 4314, tailnet share 8453) stopped and removed; worktree and branch removed.

@@ -2,19 +2,19 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review` (round 8 + SR-009: no task kind, no "View decision", the answer time once, full failure words on phone; the failed turn's card shows the router's progress live — the founder 2026-12-16, D-21..D-23; contracts SR-008 … SR-011; round 8 and the card accepted by the Solution Designer (c615ecc0); the SR-011 review fixes: cursor paging without totals, one rule for the few words, no inactive note, the Task title when there is no Task key)
+- Status: `Approved` (2026-12-16, by the Solution Designer on the founder's delegation, at `bbbe7dc9`; rounds 1–8, SR-009 card, SR-010 and SR-011 review fixes)
 - Request / ticket: Product ticket `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314). Requested by the Solution Designer (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`) on 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Related requirements revision: SR-011 of the engineering ticket (data contracts B, C and F; `design-spec.md` § Interface Boundary Mapping and DS-004; earlier SR-003, SR-006 … SR-010) (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5, 6 and the last section "Wording: short and scannable"; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`); ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-telemetry-314`, branch `design/model-routing-telemetry-314`.
-- Review URL: `http://127.0.0.1:4314/settings?section=model-routing` (shared on the tailnet as `https://normys-macbook-pro.tail0347f8.ts.net:8453/settings?section=model-routing`) (the product's normal entry; starting states are seeded from local storage, see the runbook; no preview-only control exists).
-- Explicit user-confirmation reference: pending (the founder's approval will be recorded here in his words).
+- Review URL (during review): `http://127.0.0.1:4314/settings?section=model-routing` (the product's normal entry; starting states are seeded from local storage, see the runbook; no preview-only control exists). The tailnet share used during review is turned off.
+- Explicit user-confirmation reference: the founder handed UI approval to the Solution Designer (2026-12-16), who wrote: "Approved: model-routing-telemetry-314 at commit `bbbe7dc9`. I approved it on the founder's delegation, 2026-12-16, and checked the seven SR-011 fixes in the spec and the screenshots."
 
 ## Repository And Baseline Provenance
 
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, `autobyteus-web` — Settings → Model Routing.
 - Pinned source revision: `d3474a7b99` (`origin/personal`, base of the engineering branch `codex/model-router-outcome-feedback`).
 - Accepted baseline: `model-routing-baseline-refresh-314` (UI Baseline Bootstrapper, accepted and integrated into `personal` at `a0e25b9d`). The page as shipped at `d3474a7b99` is the starting point; the earlier design spec (`tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`) is superseded where the shipped page differs.
-- UI reference revision: recorded in `product-ticket.md` after integration.
+- UI reference revision: approved `bbbe7dc9`; integrated into `personal` by a merge (no squash) together with `origin/personal` `e96a787f`; the final revision is recorded in `product-ticket.md`.
 
 ## Problem And Design Rationale
 
@@ -298,34 +298,34 @@ The chevron rotates 90° (150 ms); the switching spinner and the card's choosing
 
 ## Final Visual Reference Inventory
 
-To be captured after approval (`visual-references/`, 1440×900 and 390×844):
+Captured after approval at the integrated revision (the approved `bbbe7dc9` merged with `personal` `e96a787f`), in `visual-references/` (normative):
 
-| Visual ID | State | Viewport |
-| --- | --- | --- |
-| VIS-001 | Decisions, populated, strip with last failed request | 1440×900 |
-| VIS-002 | Decisions, usage limit failed, open (rq_u01) | 1440×900 |
-| VIS-003 | Decisions, usage limit answered, open | 1440×900 |
-| VIS-004 | Decisions, team delegation answered, open | 1440×900 |
-| VIS-005 | Decisions, delegation failed, open | 1440×900 |
-| VIS-006 | Decisions, filtered: Usage limits · Failed | 1440×900 |
-| VIS-007 | Decisions, zh-CN, open row | 1440×900 |
-| VIS-010 | Decisions, on, nothing recorded | 1440×900 |
-| VIS-011 | Decisions, off, never used | 1440×900 |
-| VIS-012 | Decisions, off, history kept | 1440×900 |
-| VIS-013 | Blocked router: live problem wins over last failure | 1440×900 |
-| VIS-014 | Router not set | 1440×900 |
-| VIS-015 | Decisions, phone, open row | 390×844 |
-| VIS-016 | Decisions, phone, zh-CN, open row | 390×844 |
-| VIS-018 | Configuration, switching the router | 1440×900 |
-| VIS-019 | Runtimes, words and legend | 1440×900 |
-| VIS-020 | Decisions after a router change (cancelled entry, strip cleared) | 1440×900 |
-| VIS-021 | Card, router choosing | 1440×900 |
-| VIS-022 | Card, router answered, Switch model open (router's pick) | 1440×900 |
-| VIS-027 | Card, Team member (release_manager in Release Team), phone, answered | 390×844 |
-| VIS-023 | Card, router failed (words and detail) | 1440×900 |
-| VIS-024 | Card, no router state | 1440×900 |
-| VIS-025 | Card, phone, zh-CN, answered | 390×844 |
-| VIS-026 | Card, phone, zh-CN, failed, Switch model open | 390×844 |
+| Visual ID | State | Viewport | File |
+| --- | --- | --- | --- |
+| VIS-001 | Decisions, populated, strip with last failed request | 1440×900 | `visual-references/VIS-001-decisions-strip-1440-en.png` |
+| VIS-002 | Decisions, usage limit failed, open (rq_u01, via See) | 1440×900 | `visual-references/VIS-002-usage-limit-failed-open-1440-en.png` |
+| VIS-003 | Decisions, usage limit answered, open (filters Usage limits · Answered) | 1440×900 | `visual-references/VIS-003-usage-limit-answered-open-1440-en.png` |
+| VIS-004 | Decisions, team delegation answered, open (autobyteus-32, "answered in 46 s") | 1440×900 | `visual-references/VIS-004-team-delegation-answered-open-1440-en.png` |
+| VIS-005 | Decisions, delegation failed, open (autobyteus-31) | 1440×900 | `visual-references/VIS-005-delegation-failed-open-1440-en.png` |
+| VIS-006 | Decisions, filtered: Usage limits · Failed | 1440×900 | `visual-references/VIS-006-filtered-usage-limits-failed-1440-en.png` |
+| VIS-007 | Decisions, zh-CN, open row | 1440×900 | `visual-references/VIS-007-decisions-open-1440-zh.png` |
+| VIS-010 | Decisions, on, nothing recorded ("No requests yet.") | 1440×900 | `visual-references/VIS-010-on-nothing-recorded-1440-en.png` |
+| VIS-011 | Decisions, off, never used | 1440×900 | `visual-references/VIS-011-off-never-used-1440-en.png` |
+| VIS-012 | Decisions, off, history kept | 1440×900 | `visual-references/VIS-012-off-history-kept-1440-en.png` |
+| VIS-013 | Blocked router: live problem wins over last failure; no note above the list | 1440×900 | `visual-references/VIS-013-blocked-live-problem-1440-en.png` |
+| VIS-014 | Router not set | 1440×900 | `visual-references/VIS-014-router-not-set-1440-en.png` |
+| VIS-015 | Decisions, phone, open row | 390×844 | `visual-references/VIS-015-phone-open-row-390-en.png` |
+| VIS-016 | Decisions, phone, zh-CN, open failed row (via See) | 390×844 | `visual-references/VIS-016-phone-open-row-390-zh.png` |
+| VIS-018 | Configuration, switching the router | 1440×900 | `visual-references/VIS-018-configuration-switching-1440-en.png` |
+| VIS-019 | Runtimes, words and legend | 1440×900 | `visual-references/VIS-019-runtimes-words-legend-1440-en.png` |
+| VIS-020 | Decisions after a router change (cancelled entry, strip cleared) | 1440×900 | `visual-references/VIS-020-after-router-change-1440-en.png` |
+| VIS-021 | Card, router choosing | 1440×900 | `visual-references/VIS-021-card-router-choosing-1440-en.png` |
+| VIS-022 | Card, router answered, Switch model open (router's pick) | 1440×900 | `visual-references/VIS-022-card-router-answered-form-1440-en.png` |
+| VIS-023 | Card, router failed (words and detail) | 1440×900 | `visual-references/VIS-023-card-router-failed-1440-en.png` |
+| VIS-024 | Card, no router state | 1440×900 | `visual-references/VIS-024-card-no-router-state-1440-en.png` |
+| VIS-025 | Card, phone, zh-CN, answered | 390×844 | `visual-references/VIS-025-card-phone-answered-390-zh.png` |
+| VIS-026 | Card, phone, zh-CN, failed, Switch model open | 390×844 | `visual-references/VIS-026-card-phone-failed-form-390-zh.png` |
+| VIS-027 | Card, Team member (release_manager in Release Team), phone, answered | 390×844 | `visual-references/VIS-027-card-team-member-phone-390-en.png` |
 
 ## Linked UI Reference Evidence
 
@@ -362,4 +362,7 @@ Remaining notes:
 
 ## Final Consistency Check
 
-To be completed after approval.
+- Spec, reference and screenshots agree at the integrated revision: three tabs; the strip (one rule for the few words, live problem first); Decisions request-only rows with the outcome icon, who with "(n)" from `agents.length`, why (limit, Task key, or truncated Task title), answer / failure / cancel and the short time; opened rows with the Task title, proposals with reasons, "Router conversation ↗" and "answered in …" once; cursor paging with "Show more" and no totals; empty states "No requests yet." / "Nothing matches."; no inactive note; switching line; usage words and legend; the card's four router states, neutral except "Router failed", and the form preselecting `proposal`.
+- Texts: en and zh-CN key parity checked (`modelRoutingSettings.ts`, `turnFailure.ts`); removed keys absent from both locales and from the reference.
+- Data: only SR-011 contract fields (request records without joins, status `lastFailedRequest`, Contract F); no credentials or payloads; runtime-given text shown as given.
+- The merge with `personal` `e96a787f` (voice-input-providers-853, team-member-stop-729) was clean; run Settings still have no "View decision" or task kind.
