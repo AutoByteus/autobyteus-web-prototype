@@ -340,8 +340,6 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
     lines.push({ label: t('settings.modelRouting.detail.router'), items: [launchItem(entry.routerLaunch, {
       extras: [
         entry.durationMs !== null ? t('settings.modelRouting.detail.took', { duration: durationText(entry.durationMs, t) }) : '',
-        entry.refusedAnswers === 1 ? t('settings.modelRouting.detail.refusedOne')
-          : entry.refusedAnswers > 1 ? t('settings.modelRouting.detail.refusedMany', { count: entry.refusedAnswers }) : '',
       ].filter(Boolean),
     })] })
   }

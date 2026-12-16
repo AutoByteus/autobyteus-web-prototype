@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 1)
+- Status: `Awaiting User Review` (round 2)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -28,5 +28,12 @@
 - Built on the accepted baseline (`model-routing-baseline-refresh-314`, `a0e25b9d`). Spec draft: `ui-ux-spec.md` (this folder).
 - Parts: (1) strip "The Model Router's last request failed: … · time · See request" (live problems win; cleared by a router change); (2) Decisions as one list of requests and not-routed delegations, kind + outcome filters, open rows (Asked / Proposed / Failed or Cancelled / Instead / Started / Then / Router, Open run, Open router conversation); (3) Overview "Model Router" (requests, answered %, failed, median, why it failed, proposals at usage limits with switches, by router model); (4) Configuration "Switching the router to …" line; (5) Runtimes "not reported" / "unknown" with a legend.
 - Designer checks in the browser (Chrome for Testing, 1440×900 and 390×844, en and zh-CN): Decisions rows and open rows of each outcome; filters; See request from another tab (opens and focuses the request); Overview desktop and phone (phone "By router model" changed from a table to two-line rows after the zh headers wrapped one character per line); router switch journey; Runtimes legend; empty states `fresh`, `on_empty`, `not_set` (the `fresh` seed first showed invented requests: fixed so empty seeds have none), `off` with history, `blocked` (live problem wins).
-- Phone link over Tailscale not offered: Tailscale is stopped on this computer (not started by the designer).
+- Phone link (the founder asked, 2026-12-16): Tailscale Serve entry `https://normys-macbook-pro.tail0347f8.ts.net:8453/` → `http://127.0.0.1:4314` (added by this ticket; the 11 other entries 443, 8443–8452 unchanged). The dev server runs on 127.0.0.1 with `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=normys-macbook-pro.tail0347f8.ts.net`. Turn off at ticket end: `tailscale serve --https=8453 off`.
 - Data the contract lacks and design rules: listed in `ui-ux-spec.md` § Open Decisions And Risks.
+
+### Round 2 (2026-12-16) — Overview removed
+
+- Scope change from the Solution Designer, the founder's words on the round 1 Overview: "I think let's remove this functionality." (D-18). The brief's § 3 is withdrawn; the record no longer has `refusedAnswers`.
+- Done: the Overview tab removed (period switch, delegated-agents counts, per-source bar, Model Router section; `ModelRoutingOverview.vue` and `ModelRoutingSegmented.vue` deleted, their texts removed); the page has Configuration, Decisions, Runtimes; an old `&tab=overview` link opens the default tab; the open row's Router line shows the router's model and the time it took only; the mock records have no `refusedAnswers`.
+- Checked in the browser: desktop en (three tabs, strip, filters, a team delegation open), `&tab=overview` link, phone zh-CN open row.
+- Noted for the Solution Designer: `ui-brief.md` § 2 still lists "1 answer refused before this one" (line 61).

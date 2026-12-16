@@ -86,7 +86,7 @@
           {{ t(`settings.modelRouting.tabs.${tab}`) }}
         </button>
       </div>
-      <!-- The one control of a tab sits in the tab row, at the right. -->
+      <!-- The Decisions filters sit in the tab row, at the right. -->
       <div class="pb-1.5 max-sm:w-full sm:ml-auto" data-testid="model-routing-tab-control">
         <!-- model-routing-telemetry-314 (design): Decisions filters by kind and by outcome (two bordered selects). -->
         <div v-if="activeTab === 'decisions' && hasDecisions" class="grid grid-cols-2 gap-2 sm:flex sm:items-center" data-testid="model-routing-filters">
@@ -97,14 +97,12 @@
             <option v-for="option in outcomeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </div>
-        <ModelRoutingSegmented v-else-if="activeTab === 'overview'" v-model="period" :options="periodOptions" :label="t('settings.modelRouting.overview.period')" testid="model-routing-period" />
       </div>
     </div>
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
       <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :switching="switching" @choose-launch="setLaunch" @open-agent="openAgent" />
       <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:kind="kindFilter" v-model:outcome="outcomeFilter" :status="status" :focus="focus" :focus-request="focusRequest" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
-      <ModelRoutingOverview v-else-if="activeTab === 'overview'" :period="period" :status="status" @show-setup="select('setup')" />
       <AgentRuntimesNowSection v-else />
     </div>
   </div>
@@ -123,13 +121,12 @@ import type { DecisionLocator, ModelRouterLaunch, ModelRoutingStatus } from '~/t
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
-import ModelRoutingSegmented from './ModelRoutingSegmented.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
-import ModelRoutingOverview from './ModelRoutingOverview.vue'
 import { useModelRoutingNames } from './modelRoutingNames'
 
-const TABS = ['setup', 'decisions', 'overview', 'runtimes'] as const
+// model-routing-telemetry-314 (design, D-18): the Overview tab is removed.
+const TABS = ['setup', 'decisions', 'runtimes'] as const
 type Tab = typeof TABS[number]
 
 const { t } = useLocalization()
@@ -217,7 +214,7 @@ const load = (): void => { status.value = null; void readStatus() }
 onMounted(load)
 watch(() => node.bindingRevision, load)
 
-// The controls of Decisions and Overview live in the tab row.
+// The Decisions filters live in the tab row.
 const hasDecisions = ref(false)
 // model-routing-telemetry-314 (design): Decisions' filters (kind, outcome) and the request "See request" opens.
 const kindFilter = ref('')
@@ -236,8 +233,6 @@ const seeRequest = (requestId: string): void => {
   select('decisions')
   void Promise.resolve().then(() => { focusRequest.value = requestId })
 }
-const period = ref('30d')
-const periodOptions = computed(() => (['7d', '30d', 'all'] as const).map((value) => ({ value, label: t(`settings.modelRouting.overview.period.${value}`) })))
 
 const queryTab = (): Tab | null => {
   const value = String(route.query.tab ?? '')

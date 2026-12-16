@@ -104,7 +104,6 @@ export type DecisionEntry = Readonly<{
   outcome: RouterRequestOutcome | 'not_routed'
   routerLaunch: Launch | null
   durationMs: number | null
-  refusedAnswers: number
   failure: Readonly<{ code: RouterFailureCode; message: string }> | null
   cancelReason: CancelReason | null
   routerTurnId: string | null
@@ -133,7 +132,6 @@ export type RouterStatistics = Readonly<{
   failed: number
   cancelled: number
   medianAnswerMs: number | null
-  refusedAnswers: number
   failuresByCode: readonly Readonly<{ code: RouterFailureCode; count: number }>[]
   proposals: Readonly<{ total: number; taken: number; changed: number; auto: number; none: number }>
   switches: Readonly<{ switched: number; failed: number }>

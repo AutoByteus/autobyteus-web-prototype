@@ -128,7 +128,6 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
       choices: failed ? [] : routed.map((record) => ({ agent: agentOf(record.agentAddress), runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier,
         llmConfig: {}, taskKind: record.taskKind, reason: record.choiceReason })),
       failure: failed ? { code: codeOfOldFailure(failed.routerFailure), message: failed.routerFailure.replace(/^no /, 'No ') } : null,
-      refusedAnswers: n % 5 === 0 ? 1 : 0,
       routerTurnId: `turn_${requestId}`, // asked: routerTurnId
       cancelReason: null, // asked: cancelReason
     })
@@ -140,7 +139,7 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
     requests.push({
       requestId: start.id, openedAt: iso(closedAt - start.took), endedAt: iso(closedAt), kind: 'start', routerLaunch: routerAt(start.ago),
       agents: [{ agent: start.agent, agentDefinitionId: start.agent }], subject: { taskId: start.taskLink?.taskId ?? null, copyAddress },
-      outcome: start.outcome, choices: [], failure: start.failure ?? null, refusedAnswers: 0,
+      outcome: start.outcome, choices: [], failure: start.failure ?? null,
       routerTurnId: start.routerTurn ? `turn_${start.id}` : null, cancelReason: start.cancelReason ?? null,
     })
     decisions.push({
@@ -160,7 +159,7 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
         requestId: item.id, openedAt: iso(closedAt - item.took), endedAt: iso(closedAt), kind: 'usage_limit', routerLaunch: routerAt(item.ago),
         agents: [{ agent: item.agent, agentDefinitionId: item.agent }], subject: { agentRunId, turnId: `turn_${item.id}` },
         outcome: item.outcome, choices: item.choice ? [{ agent: item.agent, ...item.choice }] : [], failure: item.failure ?? null,
-        refusedAnswers: item.refused ?? 0, routerTurnId: item.routerTurn ? `turn_${item.id}` : null, cancelReason: item.cancelReason ?? null,
+        routerTurnId: item.routerTurn ? `turn_${item.id}` : null, cancelReason: item.cancelReason ?? null,
       })
       const proposal = item.choice
         ? { proposedBy: 'model_router', launch: { runtimeKind: item.choice.runtimeKind, llmModelIdentifier: item.choice.llmModelIdentifier, llmConfig: item.choice.llmConfig } }
@@ -184,7 +183,7 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
 export const cancelledByRouterChange = (launch, now) => ({
   requestId: `rq_open_${now}`, openedAt: iso(now - 18_000), endedAt: iso(now), kind: 'usage_limit', routerLaunch: { runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier },
   agents: [{ agent: 'researcher', agentDefinitionId: 'researcher' }], subject: { agentRunId: 'run-researcher-open', turnId: 'turn_open' },
-  outcome: 'cancelled', choices: [], failure: null, refusedAnswers: 0, routerTurnId: 'turn_open', cancelReason: 'router_changed',
+  outcome: 'cancelled', choices: [], failure: null, routerTurnId: 'turn_open', cancelReason: 'router_changed',
 })
 
 // ------------------------------------------------------------------------------------------------- the page's list
@@ -207,7 +206,7 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     entries.push({
       id: request.requestId, at: request.endedAt, kind: request.kind, outcome: request.outcome,
       routerLaunch: request.routerLaunch, durationMs: Date.parse(request.endedAt) - Date.parse(request.openedAt),
-      refusedAnswers: request.refusedAnswers, failure: request.failure, cancelReason: request.cancelReason, routerTurnId: request.routerTurnId,
+      failure: request.failure, cancelReason: request.cancelReason, routerTurnId: request.routerTurnId,
       copy: request.kind === 'start' ? { address: request.subject.copyAddress, isTeam: first?.copyKind === 'agent_team' } : null,
       task: request.kind === 'start' && first ? { key: first.taskKey, title: first.taskTitle, link: first.taskKey && first.projectId && first.taskId ? `/projects/${first.projectId}/tasks/${first.taskId}` : null } : null,
       openRun: request.kind === 'usage_limit' ? { runId: request.subject.agentRunId, title: null }
@@ -239,7 +238,7 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     seen.add(key)
     const list = decisions.filter((item) => delegationKey(item) === key)
     entries.push({
-      id: `d_${key.replace(/[^a-zA-Z0-9]+/g, "-")}`, at: record.recordedAt, kind: 'start', outcome: 'not_routed', routerLaunch: null, durationMs: null, refusedAnswers: 0,
+      id: `d_${key.replace(/[^a-zA-Z0-9]+/g, "-")}`, at: record.recordedAt, kind: 'start', outcome: 'not_routed', routerLaunch: null, durationMs: null,
       failure: null, cancelReason: null, routerTurnId: null,
       copy: { address: record.copyAddress, isTeam: record.copyKind === 'agent_team' },
       task: { key: record.taskKey, title: record.taskTitle, link: record.taskKey && record.projectId && record.taskId ? `/projects/${record.projectId}/tasks/${record.taskId}` : null },
@@ -286,7 +285,6 @@ export const routerStatisticsOf = (records, since) => {
     failed: failed.length,
     cancelled: inPeriod.filter((request) => request.outcome === 'cancelled').length,
     medianAnswerMs: median(answered.map((request) => Date.parse(request.endedAt) - Date.parse(request.openedAt))),
-    refusedAnswers: inPeriod.reduce((sum, request) => sum + request.refusedAnswers, 0),
     failuresByCode: FAILURE_CODES.map((code) => ({ code, count: failed.filter((request) => request.failure?.code === code).length })).filter((item) => item.count),
     proposals: {
       total: usageAnswered.length,
