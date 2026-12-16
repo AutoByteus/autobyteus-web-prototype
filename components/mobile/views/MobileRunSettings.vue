@@ -73,7 +73,8 @@
             <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="memberDotClass(row.status)" aria-hidden="true" />
             <span class="min-w-0 flex-1">
               <span class="block truncate text-[0.9375rem] font-medium leading-5 text-slate-900">{{ row.entry.name }}<span class="sr-only"> · {{ t(`runSettings.memberStatus.${row.status}`) }}</span></span>
-              <span class="block truncate text-sm leading-5" :class="row.preview ? 'font-medium text-blue-700' : 'text-slate-500'" :data-preview="row.preview ? 'true' : undefined">
+              <!-- UIR-01: the whole setting stays readable (it wraps; thinking and options are never cut off). -->
+              <span class="block break-words text-sm leading-5" :class="row.preview ? 'font-medium text-blue-700' : 'text-slate-500'" :data-preview="row.preview ? 'true' : undefined">
                 <template v-if="row.ownSetting && !row.preview">{{ t('runSettings.members.customizedLabel') }} · </template>{{ teamLive.summaryText(row.values) }}
               </span>
             </span>

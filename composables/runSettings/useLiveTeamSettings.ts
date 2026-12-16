@@ -12,7 +12,7 @@
 import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
-import { setModelOptionLabels } from '~/utils/runSettings/modelOptions'
+import { liveSettingText } from '~/utils/runSettings/liveSettingText'
 import {
   memberOf, planTeamChange, raceLater, sameSelection, saveMember, saveTeam, stopFailureOf, stopMember, stopTeam, teamById,
   type TeamSelection, type WorldMember,
@@ -37,17 +37,9 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
   // Another member or run starts at its own settings, with nothing pending.
   watch([teamId, focusedAgentRunId], () => { view.value = 'agent'; clearDrafts(); saved.value = null; confirm.open = false })
 
-  /** A member's line in the members list, as the desktop's member summary words it (model · runtime · set options). */
-  const summaryText = (selection: TeamSelection): string => [presentation.modelLabel(selection as never) || selection.llmModelIdentifier,
-    presentation.runtimeLabel(selection.runtimeKind), ...setModelOptionLabels(presentation.modelOptions(selection as never))].filter(Boolean).join(' · ')
-  /** A setting in the confirmation: thinking too when on, so two settings that differ only there read differently. */
-  const settingText = (selection: TeamSelection): string => [presentation.modelLabel(selection as never) || selection.llmModelIdentifier,
-    presentation.runtimeLabel(selection.runtimeKind), thinkingText(selection),
-    ...setModelOptionLabels(presentation.modelOptions(selection as never))].filter(Boolean).join(' · ')
-  function thinkingText(selection: TeamSelection): string {
-    const menu = presentation.thinkingMenu(selection as never)
-    return menu.mode !== 'hidden' && menu.active ? t('runSettings.liveTeam.thinking', { level: menu.summary }) : ''
-  }
+  /** One setting text everywhere (UIR-01): member lines, preview, lead and lists. */
+  const settingText = (selection: TeamSelection): string => liveSettingText(presentation, t, selection)
+  const summaryText = settingText
 
   const teamChoice = computed<TeamSelection | null>(() => teamDraft.value ?? team.value?.choice ?? null)
   const plan = computed(() => (team.value && teamChoice.value ? planTeamChange(team.value, teamChoice.value, memberDrafts) : null))
@@ -72,10 +64,11 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
       run: () => { saved.value = null; void stopMember(current.id, entry.agentRunId) }, testId: 'live-member-stop' }
   })
   /** The header's status: the member's own in "This agent", the Team's in "Team settings". */
-  const headerStatus = computed<'active' | 'stopped' | 'stopping'>(() => {
+  // UIR-03: a member reads Running only while it works, Idle while it waits (as on the phone); the Team keeps "Running".
+  const headerStatus = computed<'active' | 'stopped' | 'stopping' | 'running' | 'idle'>(() => {
     if (view.value === 'team') return team.value?.stopping ? 'stopping' : team.value?.live ? 'active' : 'stopped'
     const entry = member.value
-    return entry?.stopping ? 'stopping' : entry && entry.status !== 'offline' ? 'active' : 'stopped'
+    return entry?.stopping ? 'stopping' : entry?.status === 'running' ? 'running' : entry?.status === 'idle' ? 'idle' : 'stopped'
   })
   const stopFailure = computed(() => {
     const current = team.value
@@ -137,7 +130,9 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     : memberDirty.value && Boolean(member.value && memberEditable(member.value))))
   const saveText = computed(() => {
     if (saved.value && !dirty.value) return saved.value === 'team' ? t('runSettings.liveTeam.savedTeam') : t('runSettings.liveTeam.savedMember', { name: member.value?.name ?? '' })
-    return view.value === 'team' ? t('runSettings.liveTeam.unsavedTeam') : t('runSettings.liveTeam.unsavedMember', { name: member.value?.name ?? '' })
+    if (view.value === 'team') return t('runSettings.liveTeam.unsavedTeam')
+    // UIR-05: while Save is off because the member started again, the bar says only that the edit is unsaved.
+    return memberStartedUnderEdit.value ? t('runSettings.liveTeam.unsavedOnly') : t('runSettings.liveTeam.unsavedMember', { name: member.value?.name ?? '' })
   })
   const saveError = computed(() => (view.value === 'agent' && memberStartedUnderEdit.value
     ? t('runSettings.liveTeam.memberStarted', { name: member.value?.name ?? '' }) : null))

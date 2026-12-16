@@ -168,7 +168,8 @@ const nodeOf = (input: { key: string; name: string; agentRunId: string; coordina
   values: valuesOf(input.values), parentValues: teamValues.value, fields: MEMBER_RUN_SETTING_FIELDS,
   customized: { model: input.ownSetting }, customizedOptionKeys: [], modelRequired: false, launchNotes: [],
   // A Team copy's member says where its launch comes from, as today: the Team's ("Team default") or its own.
-  sourceKey: live.team.value?.kind === 'copy' ? (input.ownSetting ? 'settings' : 'team_default') : undefined,
+  // UIR-04: one presentation for both kinds of Team: no source label; only an own setting reads "Customized".
+  sourceKey: undefined,
   locked: locksFor(input.editable), liveStatus: input.status, preview: input.preview, children: [],
 })
 const subjectNode = computed(() => {

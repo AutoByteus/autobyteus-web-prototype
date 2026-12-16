@@ -92,6 +92,7 @@ const runSettingsMessages = {
   'runSettings.liveTeam.appliesToAll': '此处的更改将应用于每个成员（共 {{count}} 个成员）。',
   'runSettings.liveTeam.unsavedMember': '有未保存的更改 · {{name}} 将从下一条消息起使用',
   'runSettings.liveTeam.unsavedTeam': '有未保存的更改 · 每个成员将从下一条消息起使用',
+  'runSettings.liveTeam.unsavedOnly': '有未保存的更改',
   'runSettings.liveTeam.savedMember': '已保存。{{name}} 将从下一条消息起使用新设置。',
   'runSettings.liveTeam.savedTeam': '已保存。每个成员将从下一条消息起使用新设置。',
   'runSettings.liveTeam.memberStarted': '{{name}} 已重新开始（收到了一条消息）。停止它后才能保存更改。',
