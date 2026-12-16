@@ -1,6 +1,103 @@
 # UI Baseline Report
 
-## Scoped refresh `phone-run-screen-baseline-refresh-836` (read this first)
+## Scoped refresh `model-routing-baseline-refresh-314` (read this first)
+
+**Settings → Model Routing (`/settings?section=model-routing`) now reflects `autobyteus-web` at `d3474a7b99bde735390e9bb724b02dda81df9201`, in English and zh-CN, at 1440 and 390 px width.** That is the header with the Model Routing switch, the status strip, the Auto-approve row, the router's time limit, and the four tabs: Configuration (the router's launch with the app's standard Runtime/Model menu and model settings, Talk to the router), Decisions, Overview and Runtimes, in their states (on, off, never used, router not set, blocked, signed out, model no longer offered, runtime missing, runtimes unreadable, read and save errors, a peer node's window). The source version wins over the earlier design-only page wherever they differ. Every other screen keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `model-routing-telemetry-314` (autobyteus-314). Ticket: `tickets/in-progress/model-routing-baseline-refresh-314/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/model-routing-telemetry-314`.
+- Two things to know before accepting (details under Known gaps): at 390 px, with the router's model menu open, some rows of the bottom sheet are drawn up to 1 px apart (cause not found; every measured position and the menu code are identical); and Talk to the router was compared by where it goes, not by the view it opens.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/model-routing-baseline-refresh-314` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-baseline-refresh-314`, dedicated to this ticket.
+- Accepted design base: `e068727ad3954ee88df4646f23f31d74098ec106` (worktree `HEAD`).
+- Source: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-web` at `d3474a7b99bde735390e9bb724b02dda81df9201` (read only; the checkout was clean at this commit). Previous pin of this page: `d74f75a51a` (`WEB-BASELINE-REFRESH-013`), then changed by the design ticket `delegated-runtime-model-routing`. The diff between the two pins touched the files listed in the request; all are accounted for below.
+- Run (both verified in this worktree; the page loads in English and zh-CN with no page errors):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4314
+  ```
+  Review URL: `http://127.0.0.1:4314/settings?section=model-routing`. Reset: reload (state is in memory) and remove the local-storage keys below.
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Browser console, then reload: `localStorage.setItem('autobyteus.prototype.modelRouting', '<seed>')`. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`. A peer node's window: `localStorage['autobyteus.prototype.context']='electron_external'`. The earlier `routing_*` scenario names still work for five of them. The Runtimes tab's own states keep their `routing_*` scenarios (`autobyteus.prototype.scenario`).
+
+| Seed | What it shows |
+| --- | --- |
+| `populated` (default) | On, router Claude Agent SDK / Prototype Sonnet, a month of decisions (opens on Decisions) |
+| `off`, `fresh` | Switched off with history kept; never used (nothing recorded) |
+| `on_empty` | On, nothing recorded yet |
+| `not_set` | On, the router has no runtime or model: switch disabled, "not configured" note |
+| `blocked`, `signed_out`, `model_missing`, `runtime_missing`, `unreadable` | The status strip's five problems |
+| `status_error`, `decisions_error`, `stats_error` | The first read of that part fails |
+| `save_fails` | Every change is refused with a message |
+| `peer` | A peer node's window: what other nodes delegated to it |
+| `fast_off`, `fast_on` | The router's model is a Codex model with the Fast mode model setting, off / on |
+
+Clicks that change state: the switch, Auto-approve, the time limit, the router's model menu and model settings, Check again, the Overview period and kind rows, Decisions filter, Show more.
+
+### What changed
+
+- Copied byte-identical from `d3474a7b99` (18 files; `evidence/model-routing-baseline-refresh-314/copied-files-audit.txt` lists each by git blob): the nine Model Routing components, `modelRoutingPresentation.ts`, `availableAgentRuntimesPresentation.ts`, the new `modelRouterLaunchControls.ts` and `modelRoutingNames.ts`, `types/modelRouting.ts`, the new `graphql/queries/modelRoutingQueries.ts` and `graphql/mutations/modelRoutingMutations.ts`, and both `modelRoutingSettings.ts` message files (whole files; 10 keys of the earlier page are gone, and nothing outside the page read them).
+- Written by hand: `prototype/model-routing/modelRoutingWorld.mjs` (new; the node's answers, below); `utils/apolloClient.ts` (about 30 lines: routes the three reads and five switches to that module; the design's local Apollo stand-in); `prototype/source-observation/node-settings-fixtures.mjs` (one word: `availableRuntimesReport` is exported, so the status can follow the runtimes report).
+- Documentation: `ui-reference-runbook.md` (new section; the earlier Model Routing section is superseded for the page), `prototype-scenarios.md`, `mock-boundaries.md`.
+- Checked and left as they are: `pages/settings.vue` (its Model Routing entry already equals the source's; the other differences are the design's layout lines), the vendored `autobyteus-agent-presentation-contracts` (the page imports only the runtime-name function and its table is identical; the package differs in other files: input-state, message, switch-model and remote-status DTOs), `utils/ownNodeWindow.ts` (the part the page uses is identical), `ChatModelOptionControl.vue` and `utils/runSettings/modelOptions.ts` (they differ from the source only in how the selected icon name is computed; same icons for the known settings, and the Fast mode on/off pairs differ from the source only by rendering noise), and every message key the page reads outside its own catalog (`runSettings.delegated.*`, `chat.modelOption.*`, `settings.components.settings.NodeManager.currentNodeUnknown`: identical text on both sides in both languages).
+
+### Reconciliation with accepted design changes
+
+- Replaced by the product's own version (source wins): the switch that sat inside Configuration (with its explanation and a peer-node note) is now the header switch, disabled until the router has a runtime and model, with a "not configured" note; the router's runtime and model as two plain selects with their blocked marks is now the app's standard Runtime/Model menu plus the model's thinking and other settings; the status line's "choose a runtime and model" text is gone; the page description is the source's. New message keys in the source, now shown: the Auto-approve row, the router's time limit, the Decisions sources "Agent history" and "Node fallback", the "not configured" note and the signed-out problem sentence; the blocked-router sentence has new wording. Decisions, Overview and Runtimes are the source's components in full.
+- Kept (no source equivalent or another surface): the router's conversation (`/chat?id=run-model-router`), the routed rows in run Settings and their "View decision" links, and the Project Task Manager example. They read the earlier design's state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change. The page no longer reads that state, so switching Model Routing off on the page does not change those rows (the product would).
+
+### Simulation beneath the UI (no backend)
+
+- `prototype/model-routing/modelRoutingWorld.mjs` answers `modelRoutingStatus`, `modelRoutingDecisions` (by Task, paged, Model Router / Not routed filter), `modelRoutingStatistics` (7 days, 30 days, all) and the five switches (`setModelRoutingEnabled`, `setModelRoutingAutoApprove`, `setModelRoutingTimeLimit`, `setModelRouterLaunch`, `openModelRouterAgent`), with returned fixture data only. Settings live in the page's memory. The status follows the invented runtimes report only far enough that choosing another model in the menu changes it to active or to a problem; there is no validation and no other server rule. A seeded failure carries the text the page shows.
+- One module answers both sides of the comparison: the design (through `utils/apolloClient.ts`) and, in the disposable harness, the observation node under the pinned source.
+- Not simulated: persistence, the router agent, recording at delegation time.
+
+### Mock data origin
+
+Runtimes, models, limits, balances, times, agents and reasons are invented (`modelRoutingWorld.mjs`, `modelRoutingData.ts`, `node-settings-fixtures.mjs`); "now" is fixed so the times repeat. **One thing to decide:** the Task keys and titles in Decisions (`autobyteus-28` to `autobyteus-34`, such as "Image context files don't reach the model on the first turn") come from the design repository's shared "AutoByteus" project-board fixtures (`prototype/task-keys/taskKeysFixture.ts`), which predate this ticket and read like this product's own backlog. I reused them unchanged, because Decisions links each Task key to that board. I did not check who wrote them. If they should be invented instead, that is a change to the shared board fixtures, outside this ticket.
+
+### Inventory and results
+
+Method: the pinned source (an exact `git archive` export, installed with `pnpm install --filter autobyteus... --frozen-lockfile --ignore-scripts`, served by `nuxt dev` against the observation node, with a disposable harness outside the repository) and the design copy side by side in headless Chrome, UTC, reduced motion, with the same invented data. Per case the driver compared every element of the Model Routing panel (tag, classes, box, own text, colours, font, aria state, test id). **112 comparisons: all identical.** It then compared the screenshots pixel by pixel (111 pairs): 78 identical, 31 differ by at most 100 pixels and 16/255 (rendering noise), and two differ more (see Known gaps). Because the page components are byte-identical copies, this mostly tests what surrounds them: the answers, the shared model controls, the catalogs and the styles. Per-case results: `evidence/model-routing-baseline-refresh-314/comparison-results.md`; screenshot pairs (design and source, palette-reduced): `evidence/model-routing-baseline-refresh-314/screenshots/`; raw logs: `raw/`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| MR-01 | Header and switch: on, off, never used, disabled until configured; click to switch off and on | `d14`, `s-off-*`, `s-fresh-*`, `s-not_set-switch-click-disabled`, `s-off-switch-on`, `s-fresh-switch-on`, `s-fresh-switch-off-then` | identical |
+| MR-02 | "Not configured" note and Go to Configuration | `s-not_set-*` | identical |
+| MR-03 | Status strip: blocked until (limit named), signed out, model no longer offered, runtime not on the node, runtimes unreadable; Go to Configuration | `s-blocked-*`, `s-signed_out-*`, `s-model_missing-*`, `s-runtime_missing-*`, `s-unreadable-*` | identical |
+| MR-04 | Auto-approve on / off; refused save | `d15`, `s-save_fails-auto`, `z-save_fails` | identical |
+| MR-05 | Router's time limit | `d16` | identical |
+| MR-06 | Configuration: router's launch, the Runtime/Model menu open, Thinking, Fast mode off / on and toggled, no launch yet, blocked router | `d02`, `d18`, `s-*-setup`, `s-fast_*`, `n-fast_on-setup`, `z-fast_on-setup` | identical (390 px menu: see Known gaps) |
+| MR-07 | Talk to the router | `d17b` (probe) | same route on both sides; opened view not compared |
+| MR-08 | Decisions: Task groups, delegations, launch rows, skipped layers, router failure, teams opened, Model Router / Not routed filter, Show more, the deep link from run Settings, off and inactive notes, empty (on / off), read error | `d03`–`d08`, `s-*-decisions`, `s-on_empty-*`, `s-fresh-*`, `s-decisions_error-dec`, `z-decisions*` | identical |
+| MR-09 | Overview: 30 days, 7 days, all time, kind rows opened, empty states, read error | `d09`–`d12`, `s-*-overview`, `s-stats_error-ovr`, `z-overview` | identical |
+| MR-10 | Runtimes: rows with limits, models, blocked marks, AutoByteus providers; empty; unknown; first read fails then Check again; Check again fails (notice) | `d13`, `r-*`, `z-runtimes`, `n-runtimes` | identical |
+| MR-11 | Tabs: default tab by state, tab URLs, keyboard arrows | `d03`, `d19`, `s-*-default` | identical |
+| MR-12 | A peer node's window ("Remote node" line) on Configuration, Decisions, Runtimes (en, zh-CN) | `s-peer-*`, `z-peer-*` | identical |
+| MR-13 | 390 px width: Decisions (also opened), Configuration, Overview (kind rows), Runtimes, off / not set / blocked / never used | `n-*`, `z-narrow-*` | identical (DOM); two pixel notes below |
+| MR-14 | zh-CN: every tab, the five problems, opened Decisions, never used, on empty, refused save | `z-*` | identical |
+
+Illustrative (domain values, not UI copy): every runtime, model, limit name ("5 hours", "weekly"), balance, time, Task, agent and reason.
+
+### Known gaps
+
+- **390 px, router's model menu open:** `n-model-menu-844` differs from the source in 1,671 pixels (an 85 px band: the divider, "Runtimes" and two of the rows are drawn about 1 px apart). The DOM comparison is identical; I measured all 28 elements of the sheet unrounded (position, line height, font, transform): identical; the menu is the byte-identical `ChatModelMenu.vue`; the desktop menu is pixel-clean. The outer app shell around Settings differs (the design's own Settings layout against the source's default layout); an in-page test that gave the design's wrapper the source's `isolation: isolate` did not change it. The cause is not found. It is a fixed half-pixel-high sheet, so I judge it not visible to a person, but it is a known difference.
+- `z-narrow-setup`: 21 pixels at the rounded corners of the "和路由器对话" button (at most 55/255); looks identical.
+- **Talk to the router:** both sides go to `/chat?id=run-model-router`. The design opens the earlier design's invented router conversation; the pinned source's observation node has no such run, so its view is empty. The chat view is outside this refresh and was not compared. "Open run" links on Decisions were likewise checked for the link, not for the view they open.
+- Not compared (keep their pins): the app shell and left Settings navigation around the page, the other Settings sections (Settings → Agent Runtimes still has its earlier text, for example "VNC Viewer" where the source says "Computers tab"), the router's conversation, run Settings rows and the failed-turn card.
+- The page's switches do not feed the run Settings rows or the router conversation (see Reconciliation).
+- Task keys and titles in Decisions: see Mock data origin.
+- No tests or check scripts were added; the comparison harness and driver are disposable and live outside the repository (`~/.cache/ui-baseline/model-routing-314/`).
+
+## Scoped refresh `phone-run-screen-baseline-refresh-836`
 
 **The phone run screen at `/mobile` (header, conversation feed, failed-turn card and its Switch model form, message box, notices) and New run's Runtime and Model rows now reflect `origin/personal@b8485fcf1bd67ed3160addd48419ec5e629d9bc2`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin, apart from the shared components noted under "Reach beyond the phone".
 

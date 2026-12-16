@@ -274,7 +274,7 @@ const RUNTIME_ID = 'runtimeKind'
 // What can run on this node now (every runtime, limit, model, balance and time below is invented; the node reads each
 // runtime live in the product, and "Reading spends no tokens").
 const model = (id, name, contextTokens, blocked) => ({ id, name, ...(contextTokens ? { contextTokens } : {}), ...(blocked ? { blocked } : {}) })
-const availableRuntimesReport = (scenario) => {
+export const availableRuntimesReport = (scenario) => {
   if (scenario === 'routing_empty') return { checkedAt: new Date().toISOString(), agentRuntimes: [] }
   const autobyteus = { runtime: 'autobyteus', name: 'AutoByteus', providers: scenario === 'routing_unknown' ? [] : [
     { provider: 'OpenAI', balance: '$12.40', models: [model('gpt-prototype-large', 'GPT Prototype Large', 128000), model('gpt-prototype-mini', 'GPT Prototype Mini', 128000)] },

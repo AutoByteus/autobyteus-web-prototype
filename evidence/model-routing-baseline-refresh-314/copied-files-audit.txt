@@ -1,0 +1,24 @@
+# Files of the Model Routing page against autobyteus-web at d3474a7b99 (git blob compare)
+# IDENTICAL = byte-identical copy of the source file; HAND = written or merged by hand (see ui-baseline-report.md)
+IDENTICAL components/settings/model-routing/AgentRuntimesNowSection.vue
+IDENTICAL components/settings/model-routing/AvailableAgentRuntimeRow.vue
+IDENTICAL components/settings/model-routing/AvailableModelList.vue
+IDENTICAL components/settings/model-routing/ModelRoutingDecisions.vue
+IDENTICAL components/settings/model-routing/ModelRoutingManager.vue
+IDENTICAL components/settings/model-routing/ModelRoutingOverview.vue
+IDENTICAL components/settings/model-routing/ModelRoutingSegmented.vue
+IDENTICAL components/settings/model-routing/ModelRoutingSetup.vue
+IDENTICAL components/settings/model-routing/ModelRoutingStatusStrip.vue
+IDENTICAL components/settings/model-routing/availableAgentRuntimesPresentation.ts
+IDENTICAL components/settings/model-routing/modelRouterLaunchControls.ts
+IDENTICAL components/settings/model-routing/modelRoutingNames.ts
+IDENTICAL components/settings/model-routing/modelRoutingPresentation.ts
+IDENTICAL types/modelRouting.ts
+IDENTICAL graphql/queries/modelRoutingQueries.ts
+IDENTICAL graphql/mutations/modelRoutingMutations.ts
+IDENTICAL localization/messages/en/modelRoutingSettings.ts
+IDENTICAL localization/messages/zh-CN/modelRoutingSettings.ts
+HAND prototype/model-routing/modelRoutingWorld.mjs (new: the node's answers, invented data)
+HAND utils/apolloClient.ts (the design's local Apollo stand-in: routes the 3 reads and 5 switches to modelRoutingWorld.mjs)
+HAND prototype/source-observation/node-settings-fixtures.mjs (one word: availableRuntimesReport is now exported)
+# Not changed on purpose: pages/settings.vue (its Model Routing entry is already the source's; the remaining differences are the design's own layout lines)

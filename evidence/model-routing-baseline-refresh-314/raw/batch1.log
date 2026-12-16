@@ -1,0 +1,174 @@
+SAME d03-decisions-default-tab-seeds-decisions (281 elements)
+SAME d04-decisions-expanded (504 elements)
+SAME d05-filter-router (281 elements)
+SAME d06-filter-not-routed (273 elements)
+SAME d07-show-more (470 elements)
+SAME d08-focus-view-decision (313 elements)
+SAME d09-overview-30d (190 elements)
+SAME d10-overview-7d (166 elements)
+SAME d11-overview-all (191 elements)
+SAME d12-overview-kind-open (220 elements)
+SAME d13-runtimes-populated (233 elements)
+SAME d14-switch-off-click (282 elements)
+SAME d15-auto-approve-on (281 elements)
+SAME d16-time-limit-5 (68 elements)
+DIFF d17-talk-to-router (0 elements)
+   missing panel base=true src=true
+SAME d18-model-menu-open (96 elements)
+SAME d19-tab-keyboard (233 elements)
+SAME s-off-setup (68 elements)
+SAME s-off-decisions (282 elements)
+SAME s-off-overview (190 elements)
+SAME s-off-default (68 elements)
+SAME s-fresh-setup (33 elements)
+SAME s-fresh-decisions (26 elements)
+SAME s-fresh-overview (30 elements)
+SAME s-fresh-default (33 elements)
+SAME s-not_set-setup (36 elements)
+SAME s-not_set-decisions (30 elements)
+SAME s-not_set-overview (34 elements)
+SAME s-not_set-default (36 elements)
+SAME s-on_empty-setup (68 elements)
+SAME s-on_empty-decisions (60 elements)
+SAME s-on_empty-overview (64 elements)
+SAME s-on_empty-default (60 elements)
+SAME s-blocked-setup (71 elements)
+SAME s-blocked-decisions (286 elements)
+SAME s-blocked-overview (194 elements)
+SAME s-blocked-default (286 elements)
+SAME s-signed_out-setup (71 elements)
+SAME s-signed_out-decisions (286 elements)
+SAME s-signed_out-overview (194 elements)
+SAME s-signed_out-default (286 elements)
+SAME s-model_missing-setup (71 elements)
+SAME s-model_missing-decisions (286 elements)
+SAME s-model_missing-overview (194 elements)
+SAME s-model_missing-default (286 elements)
+SAME s-runtime_missing-setup (71 elements)
+SAME s-runtime_missing-decisions (286 elements)
+SAME s-runtime_missing-overview (194 elements)
+SAME s-runtime_missing-default (286 elements)
+SAME s-unreadable-setup (71 elements)
+SAME s-unreadable-decisions (286 elements)
+SAME s-unreadable-overview (194 elements)
+SAME s-unreadable-default (286 elements)
+SAME s-not_set-switch-click-disabled (36 elements) errors [["click [data-testid=\"model-routing-switch\"]: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('[dat"],["click [data-testid=\"model-routing-switch\"]: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('[dat"]]
+SAME s-not_set-go-to-setup (36 elements)
+SAME s-off-switch-on (68 elements)
+SAME s-fresh-switch-on (36 elements)
+SAME s-blocked-go-to-setup (71 elements)
+SAME s-status_error (28 elements)
+SAME s-decisions_error-dec (61 elements)
+SAME s-stats_error-ovr (62 elements)
+SAME s-save_fails-auto (282 elements)
+DIFF s-peer-decisions (103 elements)
+   #0
+  base div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦680¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦652¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #1
+  base header¦¦288¦40¦960¦306¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  header¦¦288¦40¦960¦278¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #48
+  base p¦mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm¦288¦326¦960¦20¦¦¦¦¦¦model-routing-status¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦14px¦400¦¦¦
+  src  div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦342¦960¦39¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #49
+  base span¦ml-auto font-medium text-gray-700¦1090¦326¦158¦20¦Prototype Remote Node¦¦¦¦¦model-routing-node¦rgb(77, 77, 77)¦rgba(0, 0, 0, 0)¦14px¦500¦¦¦
+  src  div¦flex gap-7 overflow-x-auto¦288¦344¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+   #50
+  base div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦370¦960¦39¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦288¦344¦93¦36¦Configuration¦¦¦false¦¦model-routing-tab-setup¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #51
+  base div¦flex gap-7 overflow-x-auto¦288¦372¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-blue-600 text-blue-700¦409¦344¦66¦36¦Decisions¦¦¦true¦¦model-routing-tab-decisions¦rgb(29, 78, 216)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #52
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦288¦372¦93¦36¦Configuration¦¦¦false¦¦model-routing-tab-setup¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦502¦344¦63¦36¦Overview¦¦¦false¦¦model-routing-tab-overview¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #53
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-blue-600 text-blue-700¦409¦372¦66¦36¦Decisions¦¦¦true¦¦model-routing-tab-decisions¦rgb(29, 78, 216)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦593¦344¦64¦36¦Runtimes¦¦¦false¦¦model-routing-tab-runtimes¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+DIFF s-peer-setup (70 elements)
+   #0
+  base div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦601¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦573¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #1
+  base header¦¦288¦40¦960¦306¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  header¦¦288¦40¦960¦278¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #48
+  base p¦mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm¦288¦326¦960¦20¦¦¦¦¦¦model-routing-status¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦14px¦400¦¦¦
+  src  div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦342¦960¦37¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #49
+  base span¦ml-auto font-medium text-gray-700¦1090¦326¦158¦20¦Prototype Remote Node¦¦¦¦¦model-routing-node¦rgb(77, 77, 77)¦rgba(0, 0, 0, 0)¦14px¦500¦¦¦
+  src  div¦flex gap-7 overflow-x-auto¦288¦342¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+   #50
+  base div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦370¦960¦37¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-blue-600 text-blue-700¦288¦342¦93¦36¦Configuration¦¦¦true¦¦model-routing-tab-setup¦rgb(29, 78, 216)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #51
+  base div¦flex gap-7 overflow-x-auto¦288¦370¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦409¦342¦66¦36¦Decisions¦¦¦false¦¦model-routing-tab-decisions¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #52
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-blue-600 text-blue-700¦288¦370¦93¦36¦Configuration¦¦¦true¦¦model-routing-tab-setup¦rgb(29, 78, 216)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦502¦342¦63¦36¦Overview¦¦¦false¦¦model-routing-tab-overview¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #53
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦409¦370¦66¦36¦Decisions¦¦¦false¦¦model-routing-tab-decisions¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦593¦342¦64¦36¦Runtimes¦¦¦false¦¦model-routing-tab-runtimes¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+DIFF s-peer-runtimes (235 elements)
+   #0
+  base div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦1407¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  div¦flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8¦256¦16¦1024¦1379¦¦¦¦¦¦settings-model-routing-panel¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #1
+  base header¦¦288¦40¦960¦306¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  header¦¦288¦40¦960¦278¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #48
+  base p¦mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm¦288¦326¦960¦20¦¦¦¦¦¦model-routing-status¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦14px¦400¦¦¦
+  src  div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦342¦960¦37¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+   #49
+  base span¦ml-auto font-medium text-gray-700¦1090¦326¦158¦20¦Prototype Remote Node¦¦¦¦¦model-routing-node¦rgb(77, 77, 77)¦rgba(0, 0, 0, 0)¦14px¦500¦¦¦
+  src  div¦flex gap-7 overflow-x-auto¦288¦342¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+   #50
+  base div¦flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100¦288¦370¦960¦37¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦288¦342¦93¦36¦Configuration¦¦¦false¦¦model-routing-tab-setup¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #51
+  base div¦flex gap-7 overflow-x-auto¦288¦370¦369¦36¦¦¦¦¦¦¦rgb(0, 0, 0)¦rgba(0, 0, 0, 0)¦16px¦400¦¦Model Routing sections¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦409¦342¦66¦36¦Decisions¦¦¦false¦¦model-routing-tab-decisions¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #52
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦288¦370¦93¦36¦Configuration¦¦¦false¦¦model-routing-tab-setup¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦502¦342¦63¦36¦Overview¦¦¦false¦¦model-routing-tab-overview¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+   #53
+  base button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-transparent text-slate-600 hover:text-slate-900¦409¦370¦66¦36¦Decisions¦¦¦false¦¦model-routing-tab-decisions¦rgb(71, 85, 105)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+  src  button¦whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 border-blue-600 text-blue-700¦593¦342¦64¦36¦Runtimes¦¦¦true¦¦model-routing-tab-runtimes¦rgb(29, 78, 216)¦rgba(0, 0, 0, 0)¦14px¦600¦¦¦
+SAME s-fresh-switch-off-then (281 elements)
+SAME r-routing_empty (69 elements)
+SAME r-routing_unknown (98 elements)
+SAME r-routing_load_failed (65 elements)
+SAME r-routing_check_fails (233 elements)
+SAME r-load-failed-retry (65 elements) errors [["text Retry: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByText('Re"],["text Retry: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByText('Re"]]
+SAME r-check-again (233 elements)
+SAME r-check-fails-click (234 elements)
+SAME n-decisions (281 elements)
+SAME n-setup (68 elements)
+SAME n-overview (190 elements)
+SAME n-runtimes (233 elements)
+SAME n-off-default (68 elements)
+SAME n-not_set-default (36 elements)
+SAME n-blocked-default (286 elements)
+SAME n-fresh-default (33 elements)
+SAME n-decisions-expanded (504 elements)
+SAME n-overview-kind-open (198 elements)
+SAME n-model-menu (97 elements)
+SAME z-decisions (281 elements)
+SAME z-setup (68 elements)
+SAME z-overview (190 elements)
+SAME z-runtimes (233 elements)
+SAME z-off-default (68 elements)
+SAME z-not_set-default (36 elements)
+SAME z-blocked-default (286 elements)
+SAME z-signed_out-default (286 elements)
+SAME z-model_missing-default (286 elements)
+SAME z-runtime_missing-default (286 elements)
+SAME z-unreadable-default (286 elements)
+SAME z-fresh-default (33 elements)
+SAME z-on_empty-default (60 elements)
+SAME z-decisions-expanded (504 elements)
+SAME z-save_fails (282 elements)
+SAME z-narrow-decisions (281 elements)
+SAME z-narrow-setup (71 elements)

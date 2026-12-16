@@ -10,7 +10,7 @@
  * source without an Apollo client, schema, or network boundary. Mutations and
  * subscriptions stay inert.
  */
-import { NODE_SETTINGS_MUTATIONS } from '~/prototype/source-observation/node-settings-fixtures.mjs'
+import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
 import { GITHUB_MUTATIONS } from '~/prototype/source-observation/github-integration-fixtures.mjs'
 import { EMBEDDING_MUTATIONS } from '~/prototype/source-observation/embedding-fixtures.mjs'
 import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SKILL_SOURCE_MUTATIONS } from '~/prototype/source-observation/fixtures.mjs'
@@ -25,6 +25,8 @@ import { isMemoryOperation, memoryOperation, withMemoryWorld } from '~/prototype
 import { agentIdOfSemanticWorkspace, isSemanticMemoryOperation, semanticFileText, semanticMemoryOperation, semanticSearch } from '~/prototype/memory-semantic/semanticMemoryFixture'
 import { seedDelegatedCopyTasks, withDelegatedCopyTasks, withRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { withModelRouting } from '~/prototype/model-routing/modelRoutingFixture'
+// model-routing-baseline-refresh-314 (source d3474a7b99): the node's answers to Settings → Model Routing (status, Decisions, Overview, switches).
+import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, modelRoutingAnswer, seedNameOf } from '~/prototype/model-routing/modelRoutingWorld.mjs'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
 import { demoFileText, demoModelNames, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 import { remoteStopResult } from '~/prototype/remote-runs/remoteRunsFixture'
@@ -65,7 +67,7 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
  */
 const PRIVATE_NETWORK_MUTATIONS = ['InstallExtension', 'UpdateExtension', 'RemoveExtension', 'SetExtensionEnabled', 'SetNodeVisibility',
   'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode']
-const REJECTING_OPERATIONS = new Set(['GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS])
+const REJECTING_OPERATIONS = new Set([...MODEL_ROUTING_QUERIES, ...MODEL_ROUTING_MUTATIONS, 'GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS])
 const settle = (name: string | null | undefined, request: OperationRequest, result: { data: any, errors?: any[] }) => {
   if (!name || !REJECTING_OPERATIONS.has(name) || !result.errors?.length || request.errorPolicy === 'all') return result
   throw Object.assign(new Error(result.errors.map((error: any) => error.message).join('\n')), { graphQLErrors: result.errors })
@@ -79,6 +81,18 @@ const queryOperationNameOf = (document: any): string | null => {
 const localScenario = (): string => {
   try { return localStorage.getItem('autobyteus.prototype.scenario') || 'populated' } catch { return 'populated' }
 }
+
+// model-routing-baseline-refresh-314: the page's settings live in this page's memory (a reload resets them); the seed is hidden.
+let modelRoutingStore: ReturnType<typeof createRoutingStore> | null = null
+const modelRoutingStoreNow = () => {
+  const read = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
+  const peer = read('autobyteus.prototype.context') === 'electron_external'
+  const seed = read('autobyteus.prototype.modelRouting') || (peer ? 'peer' : seedNameOf(null, localScenario()))
+  if (!modelRoutingStore || modelRoutingStore.seedName !== seed) modelRoutingStore = createRoutingStore(seedNameOf(seed, localScenario()))
+  return modelRoutingStore
+}
+const answerModelRouting = (name: string, variables: Record<string, unknown>) =>
+  modelRoutingAnswer(name, variables, modelRoutingStoreNow(), () => availableRuntimesReport(localScenario()))
 
 // One browser context's fixture state, mirroring the observation node's
 // in-memory state: a created TeamRun is listed as active in later history
@@ -142,6 +156,12 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const name = queryOperationNameOf(request.query)
   if (!name) return { data: {} }
   await nextTask()
+  // model-routing-baseline-refresh-314: Settings → Model Routing's reads (the node's answer after a short wait, like a network read).
+  if (MODEL_ROUTING_QUERIES.has(name)) {
+    await new Promise<void>(done => setTimeout(done, 80))
+    const answer: any = answerModelRouting(name, request.variables || {})
+    return settle(name, request, answer?.__projectError ? { data: null, errors: [answer.__projectError] } : { data: structuredClone(answer) })
+  }
   // Mirror the observation node's deterministic failure/latency scenarios.
   const scenario = localScenario()
   if (scenario === 'loading') await new Promise(done => setTimeout(done, 1500))
@@ -227,7 +247,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
+const LOCAL_MUTATIONS = new Set([...MODEL_ROUTING_MUTATIONS, ...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
   // run-section-baseline-refresh-775: the run section's row actions (stop, archive, delete), answered by its world.
   'ArchiveStoredRun', 'DeleteStoredRun', 'ArchiveStoredTeamRun', 'DeleteStoredTeamRun', 'ArchiveStoredAgentOrgRun', 'DeleteStoredAgentOrgRun', 'TerminateAgentRun', 'TerminateAgentTeamRun'])
 
@@ -244,6 +264,10 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.
   await new Promise<void>(done => setTimeout(done, 40))
   const state = fixtureState()
+  if (MODEL_ROUTING_MUTATIONS.has(name)) {
+    const answer: any = answerModelRouting(name, request.variables || {})
+    return settle(name, request, answer?.__projectError ? { data: null, errors: [answer.__projectError] } : { data: structuredClone(answer) })
+  }
   if (name === 'CreateAgentOrgRun') return { data: recordOrgLaunch(request.variables || {}) }
   // run-section-baseline-refresh-775: the run section's world records the stop too (its status and rows follow it).
   if (name === 'TerminateAgentOrgRun') { operationFixture(name, request.variables || {}, state); return { data: recordOrgTermination(request.variables || {}) } }

@@ -55,7 +55,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { getApolloClient } from '~/utils/apolloClient'
-import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AvailableAgentRuntimes } from '~/graphql/queries/availableAgentRuntimesQueries'
@@ -77,7 +76,6 @@ const announcement = ref('')
 let latest = 0
 let disposed = false
 
-const ownNode = computed(() => isOwnNodeWindow(node))
 const nodeName = computed(() => nodeStore.getEntryById(node.entryId)?.name
   || t('settings.components.settings.NodeManager.currentNodeUnknown'))
 

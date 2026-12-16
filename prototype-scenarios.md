@@ -153,6 +153,7 @@ Selected with `autobyteus.prototype.scenario` (and `autobyteus.prototype.context
 | Scenario | What it seeds |
 | --- | --- |
 | `routing_empty`, `routing_load_failed`, `routing_check_fails`, `routing_unknown` | Settings → Model Routing: no runtime; the first read fails (Check again then works); Check again fails after a good read; limits and models unknown and no API provider |
+| `routing_off`, `routing_fresh`, `routing_on_empty`, `routing_not_set`, `routing_blocked` | Settings → Model Routing (source `d3474a7b99`): the earlier names for the seeds `off`, `fresh`, `on_empty`, `not_set`, `blocked` of the hidden key `autobyteus.prototype.modelRouting` (all seventeen seeds are in the runbook, `model-routing-baseline-refresh-314`) |
 | `runtimes_remote_desktop` | Agent Runtimes of a remote node whose server can open a browser on its own desktop (Codex signed out; Sign in finishes) |
 | `settings_save_fails` | Saving a server setting fails (the switches in Server Settings → Basics show their error) |
 | `nodes_user`, `nodes_states` | unchanged names; now answered by `prototype/nodes/network-world.mjs` (see below); each node also reports its server version (`nodes_states` has a row in each state) |

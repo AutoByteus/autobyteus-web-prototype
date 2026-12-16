@@ -406,20 +406,20 @@ corepack pnpm dev --port 4930
   `utils/apolloClient.ts`. Nothing is read from a real node, run or journal. State is in memory: reload resets it.
 - Spec: `tickets/in-progress/work-journal-search/ui-ux-spec.md` (once approved).
 
-## delegated-runtime-model-routing (Settings → Model Routing, the router conversation, routed choices in run Settings; source pin `d74f75a`)
+## model-routing-baseline-refresh-314 (Settings → Model Routing as shipped; source pin `d3474a7b99`)
 
 ```bash
 corepack pnpm install --ignore-workspace --frozen-lockfile
-corepack pnpm dev --port 4840
+corepack pnpm dev --port 4314
 ```
 
-- Entry: `/settings?section=model-routing` (tabs Configuration, Decisions, Overview, Runtimes; `&tab=setup|decisions|overview|runtimes` and `&decision=` select one). Spec: `tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`.
-- Starting states (browser console, then reload; remove the key to reset): `localStorage.setItem('autobyteus.prototype.scenario', '<name>')` with `populated` (default: on, active, history),
-  `routing_fresh` (off, nothing recorded), `routing_off` (off, history kept), `routing_on_empty`, `routing_not_set`, `routing_blocked`. Window context `autobyteus.prototype.context` = `electron_external`
-  shows a peer node's page. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
-- The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and
-  its Settings (gear) lists the copies with their routed choices.
-- State is in memory: a reload resets it. Data is invented in `prototype/model-routing/modelRoutingData.ts`; the page's state is `modelRoutingState.ts`; the router's conversation `modelRoutingFixture.ts`.
+- Entry: `http://127.0.0.1:4314/settings?section=model-routing`. Four tabs: Configuration, Decisions, Overview, Runtimes (`&tab=setup|decisions|overview|runtimes`). With no `tab`, the page opens on Decisions while Model Routing is on and the router is set, and on Configuration otherwise. A decision is opened by `&tab=decisions&decisionRun=<run>&decisionCopy=<copy address>&decisionAgent=<agent address>` (the run Settings "View decision" link).
+- On the page: the Model Routing switch in the header (disabled until the router has a runtime and model), the status strip (what is wrong when it is on but cannot answer), the Auto-approve row, the time limit for the router, and under Configuration the router's launch (the app's standard Runtime/Model menu and model settings) and Talk to the router.
+- Starting states (a hidden seed, no control in the UI; browser console, then reload; remove the key to reset): `localStorage.setItem('autobyteus.prototype.modelRouting', '<seed>')` with `populated` (default: on, router Claude Agent SDK / Prototype Sonnet, a month of decisions), `off` (switched off, history kept), `fresh` (never used), `on_empty` (on, nothing recorded), `not_set` (on, the router has no runtime or model), `blocked` (the router's model is blocked by a used-up limit), `signed_out`, `model_missing`, `runtime_missing`, `unreadable` (this node's runtimes could not be read), `status_error`, `decisions_error`, `stats_error` (the first read of that part fails), `save_fails` (every change is refused with a message), `peer` (a peer node's window: what other nodes delegated to it), and `fast_off` / `fast_on` (the router's model is a Codex model with the Fast mode model setting, off / on). The earlier names (`autobyteus.prototype.scenario` = `routing_off`, `routing_fresh`, `routing_on_empty`, `routing_not_set`, `routing_blocked`) still select the matching seed. Window context `autobyteus.prototype.context` = `electron_external` shows a peer node's page. The Runtimes tab's own states are the `routing_*` scenarios listed under `WEB-BASELINE-REFRESH-013` below.
+- Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
+- The page's answers come from `prototype/model-routing/modelRoutingWorld.mjs` (status, Decisions pages and filter, Overview periods, the five switches and Talk to the router), through `utils/apolloClient.ts`. Everything in it is invented; state is in memory, so a reload resets it. Its decisions are built from `prototype/model-routing/modelRoutingData.ts`.
+- The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and its Settings (gear) lists the copies with their routed choices. Those two use the earlier design's own state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change; the Model Routing page no longer reads it.
+- The earlier design's spec of the page (`tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`, pin `d74f75a`) is superseded for the page wherever it differs from the source at `d3474a7b99`; see `ui-baseline-report.md`.
 
 ## WEB-BASELINE-REFRESH-013 (source pin `d74f75a`)
 
