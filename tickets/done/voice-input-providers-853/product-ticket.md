@@ -14,18 +14,18 @@
 ## Design & Repository Context
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
-- Design ticket worktree: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853` (recreated for revision 3)
-- Design ticket branch: `design/voice-input-providers-853` (reopened for revision 3 on `d4cbe723`)
+- Design ticket worktree: removed at closure
+- Design ticket branch: `design/voice-input-providers-853`, merged into `personal`, deleted at closure
 - Source: `AutoByteus/autobyteus-workspace` `autobyteus-web`; page from `AutoByteus/autobyteus-extensions` `voice-input`
 - Pinned source revision: `253308e508` (touched UI files unchanged since `b54f904a43`)
 - Accepted baseline revision: `a0e25b9d`; revision 3 is based on `d4cbe723` (`origin/personal`, revision 2)
 - Baseline report: `ui-baseline-report.md` (repository root); no refresh needed for this surface
 - Design revision for this ticket: revision 1 `eaeb08f82fd6441e47a536b890cd4d0e9535e441`; revision 2 `4a890602`; revision 3 `e5445b76`
-- Opens from the default branch after integration: revision 2 `Completed`; revision 3 pending
-- Integration target and result: `origin/personal`; revision 2 `Completed` (`d4cbe723`), revision 3 pending
-- Runtime isolation record: this worktree's checks on `127.0.0.1:3854` (stopped after checking); scratch `/tmp/voice853r3/`; the review share `127.0.0.1:3853` from the detached checkout `autobyteus-web-design-worktrees/voice-input-review` (Serve entry 8450)
-- Cleanup result or blocker: pending
-- Ticket folder: `tickets/in-progress/voice-input-providers-853/`
+- Opens from the default branch after integration: `Completed` (revision 3 cold start at `52545f69`: own node, download to ready, docker window in zh-CN; no page errors)
+- Integration target and result: `origin/personal`; `Completed` (revision 3 approval at `52545f69`, then this closing commit)
+- Runtime isolation record: this worktree's check server `127.0.0.1:3854` stopped. The review share the user asked for stays on: `127.0.0.1:3853` from the detached checkout `autobyteus-web-design-worktrees/voice-input-review` (Serve entry 8450)
+- Cleanup result or blocker: `Completed` for the ticket; the review share and its checkout stay until the user is done
+- Ticket folder: `tickets/done/voice-input-providers-853/`
 
 ## Delivery
 
