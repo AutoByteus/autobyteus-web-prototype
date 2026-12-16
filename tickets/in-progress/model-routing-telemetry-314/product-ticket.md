@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 5)
+- Status: `Awaiting User Review` (round 6)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -56,3 +56,10 @@
 - Done: header, Auto-approve and time-limit texts shortened (the time-limit hint removed); strip one line "⚠ Router failed: {few words} · {time} See" (truncates; whole text in the title); live problem lines short ("Router blocked until …"); Decisions rows one line, key fact first, short time at the right, no kind badge, Task key hidden on phone; opened rows a few unlabelled lines and a footer "Router ■ model · Open run · Router conversation"; failure few words per code, a runtime's first sentence for TURN_FAILED, the rest of the detail only when opened; notes, empty states, legend, switching line shortened; zh-CN equivalents with full-width brackets.
 - Checked in the browser: en desktop list, failed rows (TURN_FAILED, NOT_TAKEN, TIME_LIMIT, START_FAILED) and cancelled rows opened; zh-CN phone list and failed rows; zh-CN Configuration; the switch journey; blocked (live problem wins, inactive note); router not set.
 - Solution Designer review of round 5 (2026-12-16), fixed: the closed row shows the target in every row that has one ("{from} limit → ■ {target}", delegations "→ ■ {models}"), the router failure after it; the opened row's gray line holds only the rest of the detail; the icon follows the final result (✓ on a model, ⚠ not / switch failed, ⊖ cancelled with nothing started; no bare dot; not-routed rows say "not routed · {source}"); "Not switched" → "no choice made" (card open / turn closed is not in the contract: asked); NOT_TAKEN → "request not delivered", fixture rq_s01 changed to NO_ANSWER; space before "(writer's most used)" fixed; "→" used the same way everywhere; task kind kept last, removable. zh-CN keeps a runtime's own text in English (accepted).
+
+### Round 6 (2026-12-16) — only the router's work
+
+- The founder, via the Solution Designer: "Why do I care about switch line? … I just want to see okay, what has been requested? What is answered? What model is being proposed? That's it." Brief § 2 updated.
+- Done: Decisions lists router requests only (not-routed rows removed from the mock query and the outcome filter); closed row "who · why · → ■ models | router failed: … | cancelled: …" with the time; icon by the request's outcome; opened row the proposals with settings and reason, or the failure detail when there is one, and "Router conversation"; "Open run", switch/card/"used …" words and their texts removed; rows with nothing to show do not open. Round 5 items 3 and 4 settled by this (no contract field for card state).
+- Checked in the browser: en desktop all / answered (team rows opened) / failed (NO_ANSWER and TIME_LIMIT opened); zh-CN phone.
+

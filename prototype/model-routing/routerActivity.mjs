@@ -225,26 +225,7 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     })
   }
 
-  // Delegations the router was not asked about (defaults covered them): shown with their source, no outcome.
-  const seen = new Set(decisions.filter((record) => record.requestId).map(delegationKey))
-  for (const record of decisions) {
-    if (record.requestId || record.fromNode) continue
-    const key = delegationKey(record)
-    if (seen.has(key)) continue
-    seen.add(key)
-    const list = decisions.filter((item) => delegationKey(item) === key)
-    entries.push({
-      id: `d_${key.replace(/[^a-zA-Z0-9]+/g, "-")}`, at: record.recordedAt, kind: 'start', outcome: 'not_routed', routerLaunch: null, durationMs: null,
-      outcomeReason: null, routerRunId: null,
-      copy: { address: record.copyAddress, isTeam: record.copyKind === 'agent_team' },
-      task: { key: record.taskKey, title: record.taskTitle, link: record.taskKey && record.projectId && record.taskId ? `/projects/${record.projectId}/tasks/${record.taskId}` : null },
-      openRun: record.delegatingRunId ? { runId: record.delegatingRunId, title: record.delegatingAgentName } : null,
-      agents: list.map((item) => ({ name: agentOf(item.agentAddress), asked: false, need: { kind: 'no_default', skipped: item.skipped }, choice: null,
-        started: { runtimeKind: item.runtimeKind, llmModelIdentifier: item.llmModelIdentifier, source: item.source } })),
-      usageFrom: null, proposal: null, followed: null,
-    })
-  }
-
+  // Only router requests (the founder, 2026-12-16): delegations the router was not asked about are not in the request log.
   entries.sort((left, right) => right.at.localeCompare(left.at))
   return entries.filter((entry) => (!kind || entry.kind === kind) && (!outcome || entry.outcome === outcome))
 }

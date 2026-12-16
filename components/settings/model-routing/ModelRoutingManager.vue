@@ -221,7 +221,7 @@ const focusRequest = ref<string | null>(null)
 const kindOptions = computed(() => (['', 'start', 'usage_limit'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.kindFilter.${value || 'all'}`) })))
 const outcomeOptions = computed(() => [
   { value: '', label: t('settings.modelRouting.decisions.outcomeFilter.all') },
-  ...(['answered', 'failed', 'cancelled', 'not_routed'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.outcome.${value}`) })),
+  ...(['answered', 'failed', 'cancelled'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.outcome.${value}`) })),
 ])
 /** "See request": Decisions, filters cleared, that row opened and in view. */
 const seeRequest = (requestId: string): void => {
