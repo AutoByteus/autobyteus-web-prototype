@@ -46,13 +46,14 @@ const PROJECTS = { name: 'projects', folder: '/mnt/bigdisk/projects', disk: 'big
  * Starting states (`autobyteus.prototype.sharedFs`):
  *   '' — Shared File System installed nowhere (Office Mac shares "photos" and is off);
  *   installed — installed on this computer's node and on linux-box; nothing shared yet; no computer set up;
+ *   first_time — as installed, and no node shares anything (Office Mac has no share): the empty list;
  *   sharing — linux-box shares "projects" (set up); this computer not set up, not connected;
  *   connected — this computer set up and connected to "projects";
  *   unreachable — connected, and linux-box cannot be reached (it is back after about 20 seconds);
  *   nearly_full — connected; bigdisk has 96 GB left;
  *   two_connected — connected to "projects" and to Office Mac's "photos" (Office Mac on).
  */
-export const SEEDS = ['', 'installed', 'sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected']
+export const SEEDS = ['', 'installed', 'first_time', 'sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected']
 
 const now = () => Date.now()
 const fresh = (seed) => {
@@ -65,6 +66,7 @@ const fresh = (seed) => {
     freeOverride: {},
   }
   if (seed !== '') { s.installed.home = true; s.installed.linux = true }
+  if (seed === 'first_time') { s.shares = {}; s.installed.office = false }
   if (['sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected'].includes(seed)) { s.setup.linux = true; s.shares.linux = { ...PROJECTS } }
   if (['connected', 'unreachable', 'nearly_full', 'two_connected'].includes(seed)) {
     s.setup.home = true

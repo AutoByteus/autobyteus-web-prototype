@@ -112,6 +112,8 @@ ZH = {
   'Loading…': '正在加载…', 'Shares on your nodes': '你的节点上的共享', 'Connect': '连接', 'Connecting…': '正在连接…', 'Disconnect': '断开连接',
   'Copy path': '复制路径', 'Copied': '已复制', 'Copy': '复制', 'Connected': '已连接', 'Not reachable': '无法访问', 'Cancel': '取消', 'Try again': '重试',
   'None of your nodes shares a folder yet.': '你的节点还没有共享任何文件夹。',
+  'To share one, open Shared File System on the computer with the disk (Settings → Extensions) and choose Share a folder. If that computer isn’t one of your nodes yet, add it under Nodes first.': '要共享一个文件夹，请在有这块磁盘的电脑上打开共享文件系统（设置 → 扩展），然后选择“共享一个文件夹”。如果那台电脑还不是你的节点，请先在“节点”中添加它。',
+  'Keep this Mac awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.': '请让这台 Mac 保持唤醒并打开 AutoByteus：它睡眠或 AutoByteus 关闭时，你的其他电脑无法访问这个文件夹。',
   'Shared from this computer': '从这台电脑共享', 'Share a folder…': '共享一个文件夹…', 'Folder': '文件夹', 'Name': '名称', 'Share': '共享', 'Sharing…': '正在共享…',
   'Free space': '可用空间', 'Path on your computers': '在你的电脑上的路径', 'Connected nodes': '已连接的节点', 'No node yet': '还没有节点',
   'Stop sharing': '停止共享', 'Stopping…': '正在停止…',
@@ -128,6 +130,7 @@ ZH = {
 };
 ZH_PATTERNS = [
   [/^Sharing (.+)$/, '正在共享 $1'],
+  [/^Keep (.+) on with AutoByteus running: while it is off, your other computers can’t reach this folder\.$/, '请让 $1 保持开机并运行 AutoByteus：它关机时，你的其他电脑无法访问这个文件夹。'],
   [/^(.+) free of (.+) on (.+)$/, '$3 上可用 $1（共 $2）'],
   [/^(.+) · (.+) free$/, '$1 · 可用 $2'],
   [/^(.+) · not reachable$/, '$1 · 无法访问'],
@@ -223,7 +226,7 @@ function renderOthers() {
     return `<li class="share-item" data-testid="sfs-share-${esc(o.id)}"><div class="share"><div class="main"><span><span class="name">${esc(o.name)}</span>${pill}</span>${lines}</div><div class="acts">${acts}</div></div>${extra}</li>`;
   });
   const hintSetup = !s.setUp && !s.pending && s.others.some((o) => o.reachable && !o.connection) ? '<p class="hint" style="margin-top:8px">The first Share or Connect on this computer asks for the administrator password once.</p>' : '';
-  othersEl.innerHTML = `<h3>Shares on your nodes</h3>${rows.length ? `<ul class="shares" data-testid="sfs-shares">${rows.join('')}</ul>` : '<p class="muted" style="margin-top:4px">None of your nodes shares a folder yet.</p>'}${hintSetup}`;
+  othersEl.innerHTML = `<h3>Shares on your nodes</h3>${rows.length ? `<ul class="shares" data-testid="sfs-shares">${rows.join('')}</ul>` : '<div data-testid="sfs-none" style="margin-top:4px"><p class="muted">None of your nodes shares a folder yet.</p><p class="hint" style="margin-top:4px;max-width:640px">To share one, open Shared File System on the computer with the disk (Settings → Extensions) and choose Share a folder. If that computer isn’t one of your nodes yet, add it under Nodes first.</p></div>'}${hintSetup}`;
 }
 
 // ---------------------------------------------------------------- Shared from this computer
@@ -238,6 +241,7 @@ function renderMine() {
       <dt>Free space</dt><dd>${size(m.free)} free of ${size(m.size)} on ${esc(m.disk)}</dd>
       <dt>Path on your computers</dt><dd class="mono">${esc(m.path)}</dd>
       <dt>Connected nodes</dt><dd>${m.connected.length ? esc(m.connected.join(', ')) : '<span class="muted">No node yet</span>'}</dd></dl>
+      <p class="muted" style="margin-top:12px;max-width:640px" data-testid="sfs-keep-awake">${s.os === 'mac' ? 'Keep this Mac awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.' : `Keep ${esc(s.node)} on with AutoByteus running: while it is off, your other computers can’t reach this folder.`}</p>
       ${confirm}
       ${ui.confirmStop ? '' : `<div style="margin-top:12px">${stopping ? '<span class="row muted"><span class="spin"></span>Stopping…</span>' : '<button class="link" data-act="askStop" data-testid="sfs-stop">Stop sharing</button>'}</div>`}</div>`;
     return;
