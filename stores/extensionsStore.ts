@@ -144,14 +144,9 @@ export const useExtensionsStore = defineStore('extensions', {
     schedulePoll(): void {
       if (pollTimer) clearTimeout(pollTimer);
       pollTimer = null;
-      if (!this.pageOpen) return;
-      // voice-input-providers-853 (design): the card follows what an extension's settings change, also after they are closed
-      // again (a model still loading counts as ready), and an extension that is on and getting ready: the list is also read
-      // every 4 s once any settings were opened, or while such an extension waits.
-      const follows = Object.keys(this.openPages).length > 0
-        || (this.list?.extensions ?? []).some((item) => item.state === 'installed' && item.enabled && !item.ready);
-      if (this.isBusy) pollTimer = setTimeout(() => { void this.refresh(); }, EXTENSIONS_POLL_INTERVAL_MS);
-      else if (follows) pollTimer = setTimeout(() => { void this.refresh(); }, 4000);
+      // voice-input-providers-853 (design): the card follows what an extension's settings change, so the list is read
+      // every 4 s whenever the page is open (every second while something installs, updates or starts).
+      if (this.pageOpen) pollTimer = setTimeout(() => { void this.refresh(); }, this.isBusy ? EXTENSIONS_POLL_INTERVAL_MS : 4000);
     },
 
     async install(id: string): Promise<void> {
@@ -200,7 +195,6 @@ export const useExtensionsStore = defineStore('extensions', {
 
     togglePage(id: string): void {
       this.openPages[id] = !this.openPages[id];
-      this.schedulePoll();
     },
 
     async showLog(id: string): Promise<void> {

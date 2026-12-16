@@ -4,8 +4,8 @@
 //
 // The state of every node is kept in localStorage, so a second window (another node, in its own tab) sees what this
 // computer shares: its address and key. Starting states: `localStorage['autobyteus.prototype.voice']` =
-// '' (this computer, ready) · fresh · downloading · download_failed · sharing · port_in_use · openai · unreachable ·
-// key_refused · no_build. Changing the value starts over.
+// '' (this computer, ready) · fresh · downloading · download_failed · sharing · port_in_use · server_stopped · openai ·
+// unreachable · key_refused · no_build. Changing the value starts over.
 
 const STATE_KEY = 'autobyteus.prototype.voiceWorld.sr004'
 const SEED_KEY = 'autobyteus.prototype.voice'
@@ -15,6 +15,8 @@ const MODEL_ID = 'whisper-small-mlx'
 
 // Invented values: the design world's home computer, a server of the owner's own, and keys that open nothing.
 const THIS_ADDRESSES = ['100.88.10.10', '192.168.2.10']
+const LINUX_BOX_ADDRESSES = ['100.88.30.30', '192.168.2.50']
+const addressesOf = (nodeId) => (nodeId.startsWith('srv_l1nux') ? LINUX_BOX_ADDRESSES : THIS_ADDRESSES)
 const PORTS = [50817, 52344, 49731, 53126]
 const KEYS = [
   'q3JtNf8dWm2LxC7vRb0KpZ1sYhEa4Uo9TgXiQ6cVnMk',
@@ -30,16 +32,18 @@ const RESTART_MS = 3500
 
 export const VOICE_MESSAGES = {
   choose: 'Choose where recordings are transcribed.',
-  here: 'Recordings are transcribed on this computer.',
+  enterServer: 'Enter the address of a transcription server.',
+  stopped: 'The transcription server stopped: RuntimeError: out of memory.',
+  here: 'Recordings are transcribed on this node.',
   goTo: (host) => `Recordings go to ${host}.`,
-  preparing: 'Getting ready: downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes.',
+  preparing: 'Downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes.',
   loading: 'Getting ready: the speech model is loading.',
-  checking: (host) => `Getting ready: checking ${host}…`,
+  checking: (host) => `Checking ${host}…`,
   unreachable: (host) => `The transcription server at ${host} cannot be reached.`,
   refused: 'The transcription server refused the key.',
   downloadFailed: 'The download did not finish: the connection was lost.',
   portInUse: (port) => `The transcription server could not start: port ${port} is in use by another program.`,
-  publicHttp: 'Plain http is only for this computer and private networks: use https.',
+  publicHttp: 'Plain http is only for private network addresses: use https.',
 }
 
 const now = () => Date.now()
@@ -65,6 +69,7 @@ const hostOfUrl = (url) => { try { return new URL(url).host } catch { return url
 /** One moment of the contract's status table: readiness, the reason's code with its fields, and the English message. */
 const moment = (state, ready, code, message, fields = {}) => ({ ready, state, reason: { code, ...fields }, message })
 const downloadFailed = () => moment('notReady', false, 'prepare-failed', VOICE_MESSAGES.downloadFailed)
+const serverStopped = () => moment('notReady', false, 'server-stopped', VOICE_MESSAGES.stopped)
 const portInUse = (port) => moment('notReady', false, 'port-in-use', VOICE_MESSAGES.portInUse(port), { port })
 
 /** This computer's node (the embedded node) in each starting state; every other node starts with nothing set up. */
@@ -80,6 +85,8 @@ const initialNode = (seed, isThisComputer) => {
     case 'download_failed': return { ...node, provider: thisComputer, failure: downloadFailed() }
     case 'sharing': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, ports: 1, keys: 1 }
     case 'port_in_use': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: portInUse(PORTS[0]), ports: 1, keys: 1 }
+    // It ended again within 10 minutes of being restarted once by itself (contract C-4).
+    case 'server_stopped': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: serverStopped(), ports: 1, keys: 1 }
     case 'openai': return { ...node, prepared, provider: { kind: 'endpoint', url: 'https://api.openai.com', apiKey: OPENAI_KEY, model: 'gpt-4o-mini-transcribe' } }
     case 'unreachable': return { ...node, prepared, provider: { kind: 'endpoint', url: 'http://192.168.2.25:8000', apiKey: null, model: 'Systran/faster-whisper-small' } }
     case 'key_refused': return { ...node, prepared, provider: { kind: 'endpoint', url: 'https://api.openai.com', apiKey: 'sk-example-replaced-key', model: 'gpt-4o-mini-transcribe' } }
@@ -119,7 +126,7 @@ export const voiceNode = (nodeId, facts) => {
     for (const [otherId, other] of Object.entries(latest.nodes)) {
       const sharing = other.provider?.kind === 'this-computer' ? other.provider.sharing : null
       if (otherId === nodeId || !sharing || other.failure) continue
-      const hosts = [...THIS_ADDRESSES, 'host.docker.internal'].map((address) => `${address}:${sharing.port}`)
+      const hosts = [...addressesOf(otherId), ...(addressesOf(otherId) === THIS_ADDRESSES ? ['host.docker.internal'] : [])].map((address) => `${address}:${sharing.port}`)
       if (hosts.includes(host)) return provider.apiKey === sharing.apiKey ? good : refused
     }
     return unreachable(host)
@@ -150,7 +157,11 @@ export const voiceNode = (nodeId, facts) => {
   const status = () => {
     settle()
     const provider = state.provider
-    if (!provider) return moment('notReady', false, 'none-chosen', VOICE_MESSAGES.choose)
+    if (!provider) {
+      return available
+        ? moment('notReady', false, 'none-chosen', VOICE_MESSAGES.choose)
+        : moment('notReady', false, 'enter-server', VOICE_MESSAGES.enterServer)
+    }
     if (state.failure) return state.failure
     if (state.job?.phase === 'preparing') return moment('gettingReady', false, 'preparing', VOICE_MESSAGES.preparing)
     if (provider.kind === 'this-computer') {
@@ -176,7 +187,7 @@ export const voiceNode = (nodeId, facts) => {
         ? {
             kind: 'this-computer',
             sharing: provider.sharing
-              ? { port: restarting ? 0 : provider.sharing.port, addresses: restarting ? [] : THIS_ADDRESSES.map((address) => `http://${address}:${provider.sharing.port}`) }
+              ? { port: restarting ? 0 : provider.sharing.port, addresses: restarting ? [] : addressesOf(nodeId).map((address) => `http://${address}:${provider.sharing.port}`) }
               : null,
           }
         : { kind: 'endpoint', url: provider.url, hasApiKey: Boolean(provider.apiKey), model: provider.model },
@@ -212,7 +223,7 @@ export const voiceNode = (nodeId, facts) => {
       }
       case 'setProvider': {
         if (input?.kind === 'this-computer') {
-          if (!available) return { error: 'This computer has no build of the transcription server.' }
+          if (!available) return { error: 'This node has no build of the transcription server.' }
           // Already in use: what other computers use (port and key) stays. Only a failed preparation or start is tried
           // again; while it starts or listens, nothing happens.
           if (state.provider?.kind === 'this-computer' && !state.failure) return { output: view() }
@@ -237,7 +248,7 @@ export const voiceNode = (nodeId, facts) => {
         return { output: view() }
       }
       case 'setSharing': {
-        if (state.provider?.kind !== 'this-computer') return { error: 'Only this computer’s server can be shared.' }
+        if (state.provider?.kind !== 'this-computer') return { error: 'Only this node’s server can be shared.' }
         state.provider.sharing = input?.on
           ? { port: PORTS[state.ports++ % PORTS.length], apiKey: KEYS[state.keys++ % KEYS.length] }
           : null
@@ -266,8 +277,8 @@ export const voiceNode = (nodeId, facts) => {
     status,
     /** The node's lifecycle of the extension (its record is the extension manager's; kept so a reload keeps it). */
     setInstalled(installed) { state.installed = installed; save() },
-    /** Turned on again: this computer's server starts and loads its model. */
-    started() { if (state.provider?.kind === 'this-computer' && !state.failure && !state.job) { state.job = { phase: 'loading', until: now() + LOADING_MS }; save() } },
+    /** Turned on again: this computer's server starts anew, also after a failure. */
+    started() { if (state.provider?.kind === 'this-computer') { startThisComputer(); save() } },
     /** Remove deletes the settings, the key and what was downloaded. */
     removed() { Object.assign(state, initialNode('', false), { installed: false }); save() },
   }

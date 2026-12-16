@@ -127,6 +127,8 @@ const fixtureState = (): Record<string, any> => {
   }
   localFixtureState.scenario = scenario
   localFixtureState.hostContext = (() => { try { return localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { return 'desktop' } })()
+  // voice-input-providers-853 (design): the node entry a second window was opened on (plugins/0.node-window.client.ts).
+  localFixtureState.windowEntry = (() => { try { return localStorage.getItem('autobyteus.prototype.windowEntry') || '' } catch { return '' } })()
   // extensions-nodes-baseline-refresh-516: the Phone Setup starting state (the simulated network's phone facts; a reload applies a change).
   localFixtureState.phonePairing = (() => { try { return localStorage.getItem('autobyteus.prototype.phonePairing') || '' } catch { return '' } })()
   // extensions-nodes-baseline-refresh-736: the starting states of the extensions, the private network and pairing

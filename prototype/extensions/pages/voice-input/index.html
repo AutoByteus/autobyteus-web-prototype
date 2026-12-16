@@ -170,7 +170,7 @@ legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:6
                     <p id="key-text" data-i18n="newKeyText">The current key stops working. Every other computer must enter the new one.</p>
                     <div class="row"><button type="button" class="primary" id="key-yes" data-i18n="makeKey">Make new key</button><button type="button" class="secondary" id="key-no" data-i18n="cancel">Cancel</button></div>
                   </div>
-                  <p class="hint" data-i18n="otherHelp">To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here.</p>
+                  <p class="hint" data-i18n="otherHelp">To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here while Voice Input is on.</p>
                 </div>
                 <p class="error" id="share-error" role="alert" hidden></p>
               </div>
@@ -211,7 +211,7 @@ legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:6
               <input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" data-i18n-placeholder="optional" aria-describedby="model-hint">
               <p class="hint" id="model-hint" data-i18n="modelHint">A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.</p>
             </div>
-            <p class="warn" id="shared-warning" data-i18n="sharedWarning">Other computers will no longer be able to transcribe on this computer.</p>
+            <p class="warn" id="shared-warning" data-i18n="sharedWarning">Other computers will no longer be able to transcribe on this computer. Allowing them again makes a new address and key.</p>
             <div class="row" id="server-actions">
               <button type="button" class="primary" id="server-save"></button>
               <button type="button" class="secondary" id="server-cancel" data-i18n="cancel">Cancel</button>
@@ -251,7 +251,8 @@ function call(name, input) {
 const TEXT = {
   en: {
     loading: 'Loading…', off: 'Voice Input is off. Turn it on to change its settings.',
-    ready: 'Ready', gettingReady: 'Getting ready', notReady: 'Not ready', downloading: 'Downloading',
+    ready: 'Ready', gettingReady: 'Getting ready', notReadyYet: 'Not ready yet', notReady: 'Not ready', downloading: 'Downloading',
+    readyHere: 'Recordings are transcribed on this computer.',
     tryAgain: 'Try again', checkAgain: 'Check again',
     portHint: 'If another program keeps the port, turn “Allow other computers” off and on. Other computers then need the new address and key.',
     where: 'Where recordings are transcribed', thisComputer: 'This computer', aServer: 'A transcription server', inUse: 'In use',
@@ -269,19 +270,20 @@ const TEXT = {
     key: 'Key', show: 'Show', hide: 'Hide', copy: 'Copy', copied: 'Copied', pressCopy: 'Press {keys} to copy',
     copyAddress: 'Copy {address}', showKey: 'Show the key', hideKey: 'Hide the key', copyKey: 'Copy the key',
     newKey: 'New key', newKeyTitle: 'Make a new key?', newKeyText: 'The current key stops working. Every other computer must enter the new one.', makeKey: 'Make new key',
-    otherHelp: 'To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here.',
+    otherHelp: 'To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here while Voice Input is on.',
     address: 'Server address', addressHint: 'Your recordings are sent to this address.', badAddress: 'Enter an address that starts with https:// or http://.',
     keyPlaceholder: 'Only if the server needs one', newKeyPlaceholder: 'Enter the key', change: 'Change', remove: 'Remove', keep: 'Keep the saved key',
     removed: 'The saved key is removed when you save.', undo: 'Undo', otherKey: 'The saved key belongs to {host}, so it is not sent to the new address.',
     modelLabel: 'Model', optional: 'Optional', modelHint: 'A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.',
-    sharedWarning: 'Other computers will no longer be able to transcribe on this computer.',
+    sharedWarning: 'Other computers will no longer be able to transcribe on this computer. Allowing them again makes a new address and key.',
     useServer: 'Use this server', save: 'Save', saving: 'Saving…', saved: 'Saved',
     language: 'Language', auto: 'Auto (English or Chinese)', english: 'English', chinese: 'Chinese',
     languageHint: 'Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.',
   },
   'zh-CN': {
     loading: '正在加载…', off: '语音输入已关闭。请先开启，再更改设置。',
-    ready: '就绪', gettingReady: '准备中', notReady: '未就绪', downloading: '正在下载',
+    ready: '就绪', gettingReady: '准备中', notReadyYet: '尚未就绪', notReady: '未就绪', downloading: '正在下载',
+    readyHere: '录音在这台电脑上转写。',
     tryAgain: '重试', checkAgain: '重新检查',
     portHint: '如果端口一直被其他程序占用，请先关闭再开启“允许其他电脑”。之后其他电脑需要使用新的地址和密钥。',
     where: '在哪里转写录音', thisComputer: '这台电脑', aServer: '转写服务器', inUse: '使用中',
@@ -299,24 +301,48 @@ const TEXT = {
     key: '密钥', show: '显示', hide: '隐藏', copy: '复制', copied: '已复制', pressCopy: '按 {keys} 复制',
     copyAddress: '复制 {address}', showKey: '显示密钥', hideKey: '隐藏密钥', copyKey: '复制密钥',
     newKey: '新密钥', newKeyTitle: '生成新密钥？', newKeyText: '当前密钥将失效。其他每台电脑都必须输入新密钥。', makeKey: '生成新密钥',
-    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用这台电脑。知道地址和密钥的人都可以在这里转写。',
+    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用这台电脑。知道地址和密钥的人，在语音输入开启时都可以在这里转写。',
     address: '服务器地址', addressHint: '你的录音会发送到这个地址。', badAddress: '请输入以 https:// 或 http:// 开头的地址。',
     keyPlaceholder: '仅当服务器需要时填写', newKeyPlaceholder: '输入密钥', change: '更改', remove: '移除', keep: '保留已保存的密钥',
     removed: '保存时将移除已保存的密钥。', undo: '撤销', otherKey: '已保存的密钥属于 {host}，因此不会发送到新地址。',
     modelLabel: '模型', optional: '选填', modelHint: '服务通常需要填写模型，例如 OpenAI 的 gpt-4o-mini-transcribe。',
-    sharedWarning: '其他电脑将无法再在这台电脑上转写。',
+    sharedWarning: '其他电脑将无法再在这台电脑上转写。以后重新允许时，会生成新的地址和密钥。',
     useServer: '使用此服务器', save: '保存', saving: '正在保存…', saved: '已保存',
     language: '语言', auto: '自动（英文或中文）', english: '英文', chinese: '中文',
     languageHint: '自动会在每段录音中识别英文和中文。如果自动经常识别错误，请选择一种语言。',
   },
 };
+// In another node's window, "this computer" would be read as the computer the owner sits at. The app then sends the
+// node's name (`{ locale, nodeName }`), and these sentences say it instead.
+const NODE_TEXT = {
+  en: {
+    thisComputer: '{node}', readyHere: 'Recordings are transcribed on {node}.',
+    hereNew: 'Voice Input downloads the AutoByteus Transcription Server to {node}: about 1.8 GB, once.',
+    hereNone: 'Not available: there is no build for {node}. It needs macOS, Linux x86-64 or Windows x64.',
+    download: 'Download and use {node}', useHere: 'Use {node}', allow: 'Allow other computers to use {node}',
+    offText: 'They can no longer transcribe on {node}. Turning this on again makes a new address and key.',
+    noAddress: '{node} has no network address right now.',
+    otherHelp: 'To use {node}, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe on {node} while Voice Input is on.',
+    sharedWarning: 'Other computers will no longer be able to transcribe on {node}. Allowing them again makes a new address and key.',
+  },
+  'zh-CN': {
+    thisComputer: '{node}', readyHere: '录音在 {node} 上转写。',
+    hereNew: '语音输入会把 AutoByteus 转写服务器下载到 {node}：约 1.8 GB，仅需一次。',
+    hereNone: '不可用：没有适用于 {node} 的版本。需要 macOS、Linux x86-64 或 Windows x64。',
+    download: '下载并使用 {node}', useHere: '使用 {node}', allow: '允许其他电脑使用 {node}',
+    offText: '它们将无法再在 {node} 上转写。重新开启后会生成新的地址和密钥。',
+    noAddress: '{node} 目前没有网络地址。',
+    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用 {node}。知道地址和密钥的人，在语音输入开启时都可以在 {node} 上转写。',
+    sharedWarning: '其他电脑将无法再在 {node} 上转写。以后重新允许时，会生成新的地址和密钥。',
+  },
+};
 // Voice Input's status, for a Chinese app: by `status.reason.code` and its fields, not by its English message. A code
-// this page does not know, and the reason inside a failed preparation or start, are shown as they were sent.
+// this page does not know is shown as sent.
 const STATUS_ZH = {
   'none-chosen': '请选择在哪里转写录音。',
+  'enter-server': '请输入转写服务器的地址。',
   'preparing': '正在下载转写服务器和语音模型，约 1.8 GB。仅需一次，需要几分钟。',
   'loading': '正在加载语音模型。',
-  'ready-here': '录音在这台电脑上转写。',
   'port-in-use': '转写服务器无法启动：端口 {port} 被其他程序占用。',
   'checking': '正在检查 {host}…',
   'ready-server': '录音将发送到 {host}。',
@@ -324,24 +350,34 @@ const STATUS_ZH = {
   'key-refused': '转写服务器拒绝了密钥。',
   'server-answered': '转写服务器返回了 HTTP {httpStatus}。',
 };
-// What carries no code: Voice Input's refusals, and the one download failure the page words itself (a lost connection).
-// Anything else (a server's own message) is shown as it was sent.
+// A failure that ends in Voice Input's own words: "<what happened>: <detail>". The page says what happened, by the code,
+// and shows the detail as sent. The one detail it words itself is a lost connection.
+const FAILED_ZH = { 'prepare-failed': '下载未完成：', 'start-failed': '转写服务器无法启动：', 'server-stopped': '转写服务器已停止：' };
+const DETAIL_ZH = { 'the connection was lost.': '连接已断开。' };
+// What carries no code: Voice Input's refusals. Anything else (a server's own message) is shown as it was sent.
 const SENT_ZH = {
-  'The download did not finish: the connection was lost.': '下载未完成：连接已断开。',
-  'Plain http is only for this computer and private networks: use https.': '明文 http 只能用于本机和私有网络地址：请使用 https。',
-  'This computer has no build of the transcription server.': '没有适用于这台电脑的转写服务器版本。',
+  'Plain http is only for private network addresses: use https.': '明文 http 只能用于私有网络地址：请使用 https。',
+  'This node has no build of the transcription server.': '这个节点没有可用的转写服务器版本。',
 };
 const MODEL_NAMES = { 'whisper-small-mlx': 'whisper-small', 'faster-whisper-small': 'whisper-small' };
 
 const DOTS = '••••••••';
 let LOCALE = 'en';
-const t = (key, values) => (TEXT[LOCALE] || TEXT.en)[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+let NODE = null;            // another node's name; null on the desktop's own node
+const t = (key, values) => ((NODE && NODE_TEXT[LOCALE][key]) || TEXT[LOCALE][key]).replace(/\{(\w+)\}/g, (_, name) => (name === 'node' ? NODE : values[name]));
 const serverText = (message) => (LOCALE === 'zh-CN' && Object.hasOwn(SENT_ZH, message)
   ? { text: SENT_ZH[message], lang: 'zh-CN' }
   : { text: message, lang: 'en' });
-const statusText = ({ reason, message }) => (LOCALE === 'zh-CN' && Object.hasOwn(STATUS_ZH, reason.code)
-  ? { text: STATUS_ZH[reason.code].replace(/\{(\w+)\}/g, (_, name) => reason[name]), lang: 'zh-CN' }
-  : serverText(message));
+const statusText = ({ reason, message }) => {
+  // The one sentence that names the place: the page words it, so it can say which computer.
+  if (reason.code === 'ready-here') return { text: t('readyHere'), lang: LOCALE };
+  if (LOCALE === 'zh-CN' && Object.hasOwn(STATUS_ZH, reason.code)) return { text: STATUS_ZH[reason.code].replace(/\{(\w+)\}/g, (_, name) => reason[name]), lang: 'zh-CN' };
+  if (LOCALE === 'zh-CN' && Object.hasOwn(FAILED_ZH, reason.code) && message.includes(': ')) {
+    const detail = message.slice(message.indexOf(': ') + 2);
+    return { text: FAILED_ZH[reason.code] + (DETAIL_ZH[detail] || detail), lang: 'zh-CN' };
+  }
+  return serverText(message);
+};
 const say = (element, message) => { const s = serverText(message); element.textContent = s.text; element.lang = s.lang; };
 
 // ---------------------------------------------------------------- what the page knows
@@ -402,9 +438,10 @@ function renderStatus() {
   const { status, provider } = view;
   const kind = status.state === 'ready' ? 'ready' : status.state === 'gettingReady' ? 'busy' : 'bad';
   $('status').className = 'status ' + kind;
-  text($('status-word'), t(status.state));
+  // The word agrees with the card's pill: while it cannot take a recording, it is "Not ready", yet or not.
+  text($('status-word'), t(status.state === 'gettingReady' && !status.ready ? 'notReadyYet' : status.state));
   const shown = statusText(status);
-  // The status word already says "Getting ready", so the sentence after it does not say it again.
+  // The loading message begins with "Getting ready", which the status word already says.
   text($('status-message'), shown.text.replace(/^Getting ready: (.)/, (_, first) => first.toUpperCase()));
   $('status-message').lang = shown.lang;
   show($('status-bar'), status.state === 'gettingReady' && !status.ready && Boolean(provider) && provider.kind === 'this-computer');
@@ -677,7 +714,7 @@ function translatePage() {
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
   const message = event.data || {};
-  if (typeof message.locale === 'string') { LOCALE = TEXT[message.locale] ? message.locale : 'en'; translatePage(); return; }
+  if (typeof message.locale === 'string') { LOCALE = TEXT[message.locale] ? message.locale : 'en'; NODE = typeof message.nodeName === 'string' && message.nodeName ? message.nodeName : null; translatePage(); return; }
   const waiting = pending[message.id]; if (!waiting) return; delete pending[message.id];
   message.ok ? waiting.resolve(message.output) : waiting.reject(new Error(message.error || 'The extension did not answer.'));
 });

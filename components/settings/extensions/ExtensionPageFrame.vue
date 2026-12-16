@@ -23,6 +23,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { connectExtensionPage } from '~/services/extensions/extensionPageBridge';
 import { useExtensionsStore } from '~/stores/extensionsStore';
+import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 
@@ -35,6 +36,7 @@ const props = defineProps<{ extensionId: string; title: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const windowNode = useWindowNodeContextStore();
+const nodeStore = useNodeStore();
 const frame = ref<HTMLIFrameElement | null>(null);
 const height = ref(120);
 const sized = ref(false);
@@ -51,6 +53,10 @@ const bridge = connectExtensionPage({
     else window.open(url, '_blank', 'noopener');
   },
 });
-const onLoad = () => bridge.pageLoaded(String(resolvedLocale.value ?? 'en'));
+// voice-input-providers-853 (design): another node's name; this computer's own node sends none.
+const onLoad = () => bridge.pageLoaded(
+  String(resolvedLocale.value ?? 'en'),
+  windowNode.isEmbeddedWindow ? undefined : nodeStore.getEntryById(windowNode.entryId)?.name ?? t('extensions.page.thisNode'),
+);
 onBeforeUnmount(() => bridge.dispose());
 </script>
