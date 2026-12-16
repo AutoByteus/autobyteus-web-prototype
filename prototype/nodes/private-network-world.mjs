@@ -50,9 +50,9 @@ const CATALOG = [
   {
     // voice-input-providers-853 (design): Voice Input 2.0.0, offered on every node, with the design's description.
     id: VOICE, name: 'Voice Input', version: VOICE_VERSION, offeredOn: 'every-node', provides: null,
-    description: 'Dictate instead of typing. Speech becomes text on the node itself, or on a transcription server you choose. Transcribing on the node downloads about 1.8 GB once.',
+    description: 'Dictate instead of typing, with built-in transcription (about 1.8 GB, downloaded once) or another server.',
     platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
-    translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。语音在节点上，或在你选择的转写服务器上转成文字。在节点上转写需要一次性下载约 1.8 GB。' } },
+    translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。可使用内置转写（需一次性下载约 1.8 GB）或其他服务器。' } },
   },
   {
     id: COMPUTER_ENGINE, name: 'Computer Engine', version: '1.0.0', contractVersion: 3, offeredOn: 'every-node', provides: 'computer-engine',
@@ -650,8 +650,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
       rec.installed = { ...rec.installed, enabled }
       log(nodeId, id, enabled ? 'turned on' : 'turned off')
       if (enabled) {
-        // voice-input-providers-853 (design): only this computer's server has something to load when turned on.
-        const loads = id !== VOICE || voiceOf(nodeId).state.provider?.kind === 'this-computer'
+        // voice-input-providers-853 (design): only the built-in server has something to load when turned on.
+        const loads = id !== VOICE || voiceOf(nodeId).state.provider?.kind === 'built-in'
         if (id === VOICE) voiceOf(nodeId).started()
         rec.startingUntil = loads ? later(id === VOICE ? WARMING_MS : 1500) : 0
         log(nodeId, id, 'start: starting')

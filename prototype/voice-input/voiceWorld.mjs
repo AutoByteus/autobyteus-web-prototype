@@ -1,13 +1,13 @@
 // voice-input-providers-853 (design): what each node's Voice Input 2.0.0 answers, scripted. No server, download or
 // network: only the results the settings page and the card show. The data shapes are the validated contract's (C-4 and
-// C-5 as of SR-004): `status` is `{ready, state, reason: {code, …}, message}`.
+// C-5 as of SR-006): `status` is `{ready, state, reason: {code, …}, message}`.
 //
 // The state of every node is kept in localStorage, so a second window (another node, in its own tab) sees what this
 // computer shares: its address and key. Starting states: `localStorage['autobyteus.prototype.voice']` =
-// '' (this computer, ready) · fresh · downloading · download_failed · sharing · port_in_use · server_stopped · openai ·
+// '' (built-in, ready) · fresh · downloading · download_failed · sharing · port_in_use · server_stopped · openai ·
 // unreachable · key_refused · no_build. Changing the value starts over.
 
-const STATE_KEY = 'autobyteus.prototype.voiceWorld.sr004'
+const STATE_KEY = 'autobyteus.prototype.voiceWorld.sr006'
 const SEED_KEY = 'autobyteus.prototype.voice'
 export const VOICE_VERSION = '2.0.0'
 export const RUNTIME_VERSION = '0.4.0'
@@ -31,7 +31,7 @@ const CHECK_MS = 1400
 const RESTART_MS = 3500
 
 export const VOICE_MESSAGES = {
-  choose: 'Choose where recordings are transcribed.',
+  choose: 'Choose a transcription provider.',
   enterServer: 'Enter the address of a transcription server.',
   stopped: 'The transcription server stopped: RuntimeError: out of memory.',
   here: 'Recordings are transcribed on this node.',
@@ -77,20 +77,20 @@ const initialNode = (seed, isThisComputer) => {
   const node = { installed: null, language: 'auto', provider: null, prepared: null, job: null, failure: null, check: null, keys: 0, ports: 0 }
   if (!isThisComputer) return node
   const prepared = { runtimeVersion: RUNTIME_VERSION, modelId: MODEL_ID }
-  const thisComputer = { kind: 'this-computer', sharing: null }
+  const builtIn = { kind: 'built-in', sharing: null }
   switch (seed) {
     case 'fresh':
     case 'no_build': return node
-    case 'downloading': return { ...node, provider: thisComputer, job: { phase: 'preparing', until: now() + 3_600_000 } }
-    case 'download_failed': return { ...node, provider: thisComputer, failure: downloadFailed() }
-    case 'sharing': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, ports: 1, keys: 1 }
-    case 'port_in_use': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: portInUse(PORTS[0]), ports: 1, keys: 1 }
+    case 'downloading': return { ...node, provider: builtIn, job: { phase: 'preparing', until: now() + 3_600_000 } }
+    case 'download_failed': return { ...node, provider: builtIn, failure: downloadFailed() }
+    case 'sharing': return { ...node, prepared, provider: { kind: 'built-in', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, ports: 1, keys: 1 }
+    case 'port_in_use': return { ...node, prepared, provider: { kind: 'built-in', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: portInUse(PORTS[0]), ports: 1, keys: 1 }
     // It ended again within 10 minutes of being restarted once by itself (contract C-4).
-    case 'server_stopped': return { ...node, prepared, provider: { kind: 'this-computer', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: serverStopped(), ports: 1, keys: 1 }
+    case 'server_stopped': return { ...node, prepared, provider: { kind: 'built-in', sharing: { port: PORTS[0], apiKey: KEYS[0] } }, failure: serverStopped(), ports: 1, keys: 1 }
     case 'openai': return { ...node, prepared, provider: { kind: 'endpoint', url: 'https://api.openai.com', apiKey: OPENAI_KEY, model: 'gpt-4o-mini-transcribe' } }
     case 'unreachable': return { ...node, prepared, provider: { kind: 'endpoint', url: 'http://192.168.2.25:8000', apiKey: null, model: 'Systran/faster-whisper-small' } }
     case 'key_refused': return { ...node, prepared, provider: { kind: 'endpoint', url: 'https://api.openai.com', apiKey: 'sk-example-replaced-key', model: 'gpt-4o-mini-transcribe' } }
-    default: return { ...node, prepared, provider: thisComputer }
+    default: return { ...node, prepared, provider: builtIn }
   }
 }
 
@@ -124,7 +124,7 @@ export const voiceNode = (nodeId, facts) => {
     // Another node of this simulated network sharing its server: its addresses and the port it shares.
     const latest = readAll()
     for (const [otherId, other] of Object.entries(latest.nodes)) {
-      const sharing = other.provider?.kind === 'this-computer' ? other.provider.sharing : null
+      const sharing = other.provider?.kind === 'built-in' ? other.provider.sharing : null
       if (otherId === nodeId || !sharing || other.failure) continue
       const hosts = [...addressesOf(otherId), ...(addressesOf(otherId) === THIS_ADDRESSES ? ['host.docker.internal'] : [])].map((address) => `${address}:${sharing.port}`)
       if (hosts.includes(host)) return provider.apiKey === sharing.apiKey ? good : refused
@@ -164,7 +164,7 @@ export const voiceNode = (nodeId, facts) => {
     }
     if (state.failure) return state.failure
     if (state.job?.phase === 'preparing') return moment('gettingReady', false, 'preparing', VOICE_MESSAGES.preparing)
-    if (provider.kind === 'this-computer') {
+    if (provider.kind === 'built-in') {
       return state.job
         ? moment('gettingReady', true, 'loading', VOICE_MESSAGES.loading)
         : moment('ready', true, 'ready-here', VOICE_MESSAGES.here)
@@ -183,15 +183,15 @@ export const voiceNode = (nodeId, facts) => {
     const restarting = state.job?.phase === 'restarting'
     return {
       language: state.language,
-      provider: !provider ? null : provider.kind === 'this-computer'
+      provider: !provider ? null : provider.kind === 'built-in'
         ? {
-            kind: 'this-computer',
+            kind: 'built-in',
             sharing: provider.sharing
               ? { port: restarting ? 0 : provider.sharing.port, addresses: restarting ? [] : addressesOf(nodeId).map((address) => `http://${address}:${provider.sharing.port}`) }
               : null,
           }
         : { kind: 'endpoint', url: provider.url, hasApiKey: Boolean(provider.apiKey), model: provider.model },
-      thisComputer: { available, prepared: state.prepared },
+      builtIn: { available, prepared: state.prepared },
       status: current,
     }
   }
@@ -201,7 +201,7 @@ export const voiceNode = (nodeId, facts) => {
   const privateHost = (hostname) => hostname === 'localhost' || hostname === 'host.docker.internal' || /\.(local|ts\.net)$/.test(hostname)
     || /^(127\.|10\.|192\.168\.|169\.254\.)/.test(hostname) || /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
     || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(hostname)
-  const startThisComputer = () => {
+  const startBuiltIn = () => {
     state.failure = null
     state.check = null
     state.job = state.prepared ? { phase: 'loading', until: now() + LOADING_MS } : { phase: 'preparing', until: now() + PREPARE_MS }
@@ -222,13 +222,13 @@ export const voiceNode = (nodeId, facts) => {
         return { output: view() }
       }
       case 'setProvider': {
-        if (input?.kind === 'this-computer') {
+        if (input?.kind === 'built-in') {
           if (!available) return { error: 'This node has no build of the transcription server.' }
           // Already in use: what other computers use (port and key) stays. Only a failed preparation or start is tried
           // again; while it starts or listens, nothing happens.
-          if (state.provider?.kind === 'this-computer' && !state.failure) return { output: view() }
-          state.provider = { kind: 'this-computer', sharing: state.provider?.kind === 'this-computer' ? state.provider.sharing : null }
-          startThisComputer()
+          if (state.provider?.kind === 'built-in' && !state.failure) return { output: view() }
+          state.provider = { kind: 'built-in', sharing: state.provider?.kind === 'built-in' ? state.provider.sharing : null }
+          startBuiltIn()
           save()
           return { output: view() }
         }
@@ -248,7 +248,7 @@ export const voiceNode = (nodeId, facts) => {
         return { output: view() }
       }
       case 'setSharing': {
-        if (state.provider?.kind !== 'this-computer') return { error: 'Only this node’s server can be shared.' }
+        if (state.provider?.kind !== 'built-in') return { error: 'Only this node’s server can be shared.' }
         state.provider.sharing = input?.on
           ? { port: PORTS[state.ports++ % PORTS.length], apiKey: KEYS[state.keys++ % KEYS.length] }
           : null
@@ -277,8 +277,8 @@ export const voiceNode = (nodeId, facts) => {
     status,
     /** The node's lifecycle of the extension (its record is the extension manager's; kept so a reload keeps it). */
     setInstalled(installed) { state.installed = installed; save() },
-    /** Turned on again: this computer's server starts anew, also after a failure. */
-    started() { if (state.provider?.kind === 'this-computer') { startThisComputer(); save() } },
+    /** Turned on again: the built-in server starts anew, also after a failure. */
+    started() { if (state.provider?.kind === 'built-in') { startBuiltIn(); save() } },
     /** Remove deletes the settings, the key and what was downloaded. */
     removed() { Object.assign(state, initialNode('', false), { installed: false }); save() },
   }

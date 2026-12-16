@@ -9,7 +9,6 @@
 html,body{margin:0;background:transparent}
 body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;padding:2px;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-h4{margin:0 0 6px;font-size:14px;line-height:20px;font-weight:600;color:#111827}
 p{margin:0}
 .page{display:flex;flex-direction:column;gap:20px;max-width:640px}
 .stack{display:flex;flex-direction:column;gap:14px}
@@ -59,28 +58,11 @@ button:disabled{cursor:default;opacity:.6}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 @media (prefers-reduced-motion: reduce){.status.busy .mark{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}.bar i{animation:none;width:100%;opacity:.35}}
 
-/* the two places recordings can be transcribed, each with its own settings inside */
-fieldset{border:0;margin:0;padding:0;min-width:0}
-legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:600}
-.choices{border:1px solid #e5e7eb;border-radius:10px}
-.option+.option{border-top:1px solid #e5e7eb}
-.choice{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;cursor:pointer}
-.choice input{width:16px;height:16px;margin:2px 0 0;padding:0;flex-shrink:0;accent-color:#2563eb}
-.choice input:disabled{cursor:default}
-.choice .name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:500}
-.choice .text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.option.unavailable .choice{cursor:default}
-.option.unavailable .name{color:#9ca3af}
-.tag{font-size:11px;line-height:16px;font-weight:500;color:#047857;background:#ecfdf5;border-radius:999px;padding:0 8px}
-.details{padding:2px 14px 16px 40px}
-@media (max-width:420px){.details{padding-left:14px}}
+/* the provider, then only its own settings; both selects are the same size */
+.field select{width:240px;max-width:100%;align-self:flex-start}
 
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:20px;row-gap:2px;margin:0;font-size:13px;line-height:20px}
-.facts dt{color:#6b7280}
-.facts dd{margin:0}
-@media (max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:6px}.facts dd:last-child{margin-bottom:0}}
-
-.sharing{border-top:1px solid #f3f4f6;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+#about{margin-top:-8px}
+.sharing{display:flex;flex-direction:column;gap:10px}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .switch{position:relative;width:44px;height:24px;border:0;border-radius:999px;padding:0;background:#cbd5e1}
 .switch[aria-checked="true"]{background:#2563eb}
@@ -114,112 +96,89 @@ legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:6
       </div>
     </div>
 
-    <fieldset>
-      <legend data-i18n="where">Where recordings are transcribed</legend>
-      <div class="choices">
-        <div class="option" id="option-here">
-          <label class="choice">
-            <input type="radio" name="where" id="where-here" value="this-computer" aria-describedby="here-sub">
-            <span class="text">
-              <span class="name"><span data-i18n="thisComputer">This computer</span><span class="tag" id="here-tag" data-i18n="inUse" hidden>In use</span></span>
-              <span class="hint" id="here-sub"></span>
-            </span>
-          </label>
-          <div class="details stack" id="here-details" hidden>
-            <div id="here-switch" class="stack">
-              <p class="warn" id="here-forget" data-i18n="forgets">The server’s address and key are not kept.</p>
-              <div class="row"><button type="button" class="primary" id="use-here"></button></div>
-              <p class="error" id="here-error" role="alert" hidden></p>
-            </div>
-            <div id="here-current" class="stack">
-              <div>
-                <h4 data-i18n="downloaded">Downloaded</h4>
-                <dl class="facts">
-                  <dt data-i18n="server">Transcription server</dt><dd id="fact-runtime"></dd>
-                  <dt data-i18n="model">Speech model</dt><dd id="fact-model"></dd>
-                </dl>
-              </div>
-              <div class="sharing">
-                <div class="switch-row">
-                  <span class="label" id="share-label" data-i18n="allow">Allow other computers to use this computer</span>
-                  <button type="button" role="switch" class="switch" id="share-switch" aria-checked="false" aria-labelledby="share-label"><span></span></button>
-                </div>
-                <div class="confirm" id="off-confirm" role="alertdialog" aria-labelledby="off-title" aria-describedby="off-text" hidden>
-                  <strong id="off-title" data-i18n="offTitle">Stop allowing other computers?</strong>
-                  <p id="off-text" data-i18n="offText">They can no longer transcribe here. Turning this on again makes a new address and key.</p>
-                  <div class="row"><button type="button" class="danger" id="off-yes" data-i18n="turnOff">Turn off</button><button type="button" class="secondary" id="off-no" data-i18n="cancel">Cancel</button></div>
-                </div>
-                <div id="share-on" class="stack">
-                  <p class="hint" id="restarting" data-i18n="restarting">Restarting the server…</p>
-                  <div class="field" id="address-field">
-                    <span class="label" data-i18n="addresses">Addresses</span>
-                    <ul class="addresses" id="addresses"></ul>
-                    <p class="hint" id="no-address" data-i18n="noAddress">This computer has no network address right now.</p>
-                  </div>
-                  <div class="field">
-                    <span class="label" data-i18n="key">Key</span>
-                    <div class="links">
-                      <span class="mono secret" id="share-key">••••••••</span>
-                      <button type="button" class="link" id="share-show">Show</button>
-                      <button type="button" class="link" id="share-copy">Copy</button>
-                      <button type="button" class="link" id="share-new" data-i18n="newKey">New key</button>
-                    </div>
-                  </div>
-                  <div class="confirm" id="key-confirm" role="alertdialog" aria-labelledby="key-title" aria-describedby="key-text" hidden>
-                    <strong id="key-title" data-i18n="newKeyTitle">Make a new key?</strong>
-                    <p id="key-text" data-i18n="newKeyText">The current key stops working. Every other computer must enter the new one.</p>
-                    <div class="row"><button type="button" class="primary" id="key-yes" data-i18n="makeKey">Make new key</button><button type="button" class="secondary" id="key-no" data-i18n="cancel">Cancel</button></div>
-                  </div>
-                  <p class="hint" data-i18n="otherHelp">To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here while Voice Input is on.</p>
-                </div>
-                <p class="error" id="share-error" role="alert" hidden></p>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="stack">
+      <div class="field">
+        <label class="label" for="provider" data-i18n="provider">Transcription provider</label>
+        <select id="provider" aria-describedby="no-build">
+          <option id="provider-none" value="" data-i18n="choose" disabled>Choose…</option>
+          <option id="provider-built-in" value="built-in">Built-in</option>
+          <option value="endpoint" data-i18n="otherServer">Other server</option>
+        </select>
+        <p class="hint" id="no-build" data-i18n="noBuild">Built-in needs macOS, Linux x86-64 or Windows x64.</p>
+      </div>
 
-        <div class="option" id="option-server">
-          <label class="choice">
-            <input type="radio" name="where" id="where-server" value="endpoint" aria-describedby="server-sub">
-            <span class="text">
-              <span class="name"><span data-i18n="aServer">A transcription server</span><span class="tag" id="server-tag" data-i18n="inUse" hidden>In use</span></span>
-              <span class="hint" id="server-sub" data-i18n="aServerSub">Another computer’s, your own, or a service such as OpenAI or Groq.</span>
-            </span>
-          </label>
-          <div class="details stack" id="server-details" hidden>
-            <div class="field">
-              <label class="label" for="url" data-i18n="address">Server address</label>
-              <input id="url" type="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://api.openai.com" aria-describedby="url-hint url-error">
-              <p class="error" id="url-error" role="alert" hidden></p>
-              <p class="hint" id="url-hint" data-i18n="addressHint">Your recordings are sent to this address.</p>
-            </div>
-            <div class="field">
-              <label class="label" for="key" id="key-label" data-i18n="key">Key</label>
-              <div class="links" id="key-saved">
-                <span class="mono secret" id="server-key">••••••••</span>
-                <button type="button" class="link" id="server-show">Show</button>
-                <button type="button" class="link" id="server-change" data-i18n="change">Change</button>
-                <button type="button" class="link" id="server-remove" data-i18n="remove">Remove</button>
-              </div>
-              <input id="key" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off">
-              <p class="hint" id="key-other" role="status"></p>
-              <button type="button" class="link" id="server-keep" data-i18n="keep">Keep the saved key</button>
-              <div class="links" id="key-removed"><span class="hint" data-i18n="removed">The saved key is removed when you save.</span><button type="button" class="link" id="server-undo" data-i18n="undo">Undo</button></div>
-            </div>
-            <div class="field">
-              <label class="label" for="model" data-i18n="modelLabel">Model</label>
-              <input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" data-i18n-placeholder="optional" aria-describedby="model-hint">
-              <p class="hint" id="model-hint" data-i18n="modelHint">A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.</p>
-            </div>
-            <p class="warn" id="shared-warning" data-i18n="sharedWarning">Other computers will no longer be able to transcribe on this computer. Allowing them again makes a new address and key.</p>
-            <div class="row" id="server-actions">
-              <button type="button" class="primary" id="server-save"></button>
-              <button type="button" class="secondary" id="server-cancel" data-i18n="cancel">Cancel</button>
-            </div>
+      <div class="stack" id="built-in" hidden>
+        <p class="hint" id="about"></p>
+        <p class="warn" id="forgets" data-i18n="forgets">The server’s address and key are not kept.</p>
+        <div class="row" id="built-in-actions"><button type="button" class="primary" id="use-built-in"></button></div>
+        <p class="error" id="built-in-error" role="alert" hidden></p>
+        <div class="sharing" id="sharing">
+          <div class="switch-row">
+            <span class="label" id="share-label" data-i18n="share">Let other computers use it</span>
+            <button type="button" role="switch" class="switch" id="share-switch" aria-checked="false" aria-labelledby="share-label"><span></span></button>
           </div>
+          <div class="confirm" id="off-confirm" role="alertdialog" aria-labelledby="off-title" aria-describedby="off-text" hidden>
+            <strong id="off-title" data-i18n="offTitle">Stop allowing other computers?</strong>
+            <p id="off-text" data-i18n="offText">They can no longer transcribe here. Turning this on again makes a new address and key.</p>
+            <div class="row"><button type="button" class="danger" id="off-yes" data-i18n="turnOff">Turn off</button><button type="button" class="secondary" id="off-no" data-i18n="cancel">Cancel</button></div>
+          </div>
+          <div id="share-on" class="stack">
+            <p class="hint" id="restarting" data-i18n="restarting">Restarting the server…</p>
+            <div class="field" id="address-field">
+              <span class="label" data-i18n="addresses">Addresses</span>
+              <ul class="addresses" id="addresses"></ul>
+              <p class="hint" id="no-address" data-i18n="noAddress">No network address right now.</p>
+            </div>
+            <div class="field">
+              <span class="label" data-i18n="key">Key</span>
+              <div class="links">
+                <span class="mono secret" id="share-key">••••••••</span>
+                <button type="button" class="link" id="share-show">Show</button>
+                <button type="button" class="link" id="share-copy">Copy</button>
+                <button type="button" class="link" id="share-new" data-i18n="newKey">New key</button>
+              </div>
+            </div>
+            <div class="confirm" id="key-confirm" role="alertdialog" aria-labelledby="key-title" aria-describedby="key-text" hidden>
+              <strong id="key-title" data-i18n="newKeyTitle">Make a new key?</strong>
+              <p id="key-text" data-i18n="newKeyText">The current key stops working. Every other computer must enter the new one.</p>
+              <div class="row"><button type="button" class="primary" id="key-yes" data-i18n="makeKey">Make new key</button><button type="button" class="secondary" id="key-no" data-i18n="cancel">Cancel</button></div>
+            </div>
+            <p class="hint" data-i18n="otherHelp">Other computers choose “Other server” and enter an address and the key. Anyone with both can use it while Voice Input is on.</p>
+          </div>
+          <p class="error" id="share-error" role="alert" hidden></p>
         </div>
       </div>
-    </fieldset>
+
+      <div class="stack" id="server" hidden>
+        <div class="field">
+          <label class="label" for="url" data-i18n="address">Server address</label>
+          <input id="url" type="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://api.openai.com" aria-describedby="url-error">
+          <p class="error" id="url-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label class="label" for="key" id="key-label">Key</label>
+          <div class="links" id="key-saved">
+            <span class="mono secret" id="server-key">••••••••</span>
+            <button type="button" class="link" id="server-show">Show</button>
+            <button type="button" class="link" id="server-change" data-i18n="change">Change</button>
+            <button type="button" class="link" id="server-remove" data-i18n="remove">Remove</button>
+          </div>
+          <input id="key" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+          <p class="hint" id="key-other" role="status"></p>
+          <button type="button" class="link" id="server-keep" data-i18n="keep">Keep the saved key</button>
+          <div class="links" id="key-removed"><span class="hint" data-i18n="removed">The saved key is removed when you save.</span><button type="button" class="link" id="server-undo" data-i18n="undo">Undo</button></div>
+        </div>
+        <div class="field">
+          <label class="label" for="model" data-i18n="modelLabel">Model (if needed)</label>
+          <input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="e.g. gpt-4o-mini-transcribe" data-i18n-placeholder="modelPlaceholder">
+        </div>
+        <p class="warn" id="shared-warning" data-i18n="sharedWarning">Other computers will lose access. Sharing again makes a new address and key.</p>
+        <div class="row" id="server-actions">
+          <button type="button" class="primary" id="server-save" data-i18n="save">Save</button>
+          <button type="button" class="secondary" id="server-cancel" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
 
     <div class="language">
       <label class="label" for="lang" data-i18n="language">Language</label>
@@ -231,7 +190,6 @@ legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:6
         </select>
         <span id="saved" class="hint" aria-live="polite"></span>
       </div>
-      <p class="hint" data-i18n="languageHint">Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.</p>
     </div>
   </div>
 </div>
@@ -250,99 +208,66 @@ function call(name, input) {
 // ---------------------------------------------------------------- the page's texts
 const TEXT = {
   en: {
-    loading: 'Loading…', off: 'Voice Input is off. Turn it on to change its settings.',
+    loading: 'Loading…', off: 'Turn Voice Input on to change its settings.',
     ready: 'Ready', gettingReady: 'Getting ready', notReadyYet: 'Not ready yet', notReady: 'Not ready', downloading: 'Downloading',
-    readyHere: 'Recordings are transcribed on this computer.',
     tryAgain: 'Try again', checkAgain: 'Check again',
-    portHint: 'If another program keeps the port, turn “Allow other computers” off and on. Other computers then need the new address and key.',
-    where: 'Where recordings are transcribed', thisComputer: 'This computer', aServer: 'A transcription server', inUse: 'In use',
-    hereNew: 'Voice Input downloads the AutoByteus Transcription Server here: about 1.8 GB, once.',
-    hereUsed: 'Uses the AutoByteus Transcription Server.',
-    hereKept: 'Already downloaded. Kept until you remove Voice Input.',
-    hereNone: 'Not available: there is no build for this computer. It needs macOS, Linux x86-64 or Windows x64.',
-    aServerSub: 'Another computer’s, your own, or a service such as OpenAI or Groq.',
-    download: 'Download and use this computer', useHere: 'Use this computer', forgets: 'The server’s address and key are not kept.',
-    downloaded: 'Downloaded', server: 'Transcription server', model: 'Speech model', bothLanguages: '{model} (English and Chinese)',
-    allow: 'Allow other computers to use this computer',
+    portHint: 'If the port stays taken, turn “Let other computers use it” off and on. Other computers then need the new address and key.',
+    provider: 'Transcription provider', choose: 'Choose…', builtIn: 'Built-in', builtInNone: 'Built-in (not available)', otherServer: 'Other server',
+    noBuild: 'Built-in needs macOS, Linux x86-64 or Windows x64.',
+    aboutNew: 'AutoByteus Transcription Server. Downloads about 1.8 GB once.',
+    downloaded: 'Downloaded: AutoByteus Transcription Server {version}, {model} model.',
+    download: 'Download', useBuiltIn: 'Use built-in', forgets: 'The server’s address and key are not kept.',
+    share: 'Let other computers use it',
     offTitle: 'Stop allowing other computers?', offText: 'They can no longer transcribe here. Turning this on again makes a new address and key.',
     turnOff: 'Turn off', cancel: 'Cancel', addresses: 'Addresses', restarting: 'Restarting the server…',
-    noAddress: 'This computer has no network address right now.',
+    noAddress: 'No network address right now.',
     key: 'Key', show: 'Show', hide: 'Hide', copy: 'Copy', copied: 'Copied', pressCopy: 'Press {keys} to copy',
     copyAddress: 'Copy {address}', showKey: 'Show the key', hideKey: 'Hide the key', copyKey: 'Copy the key',
     newKey: 'New key', newKeyTitle: 'Make a new key?', newKeyText: 'The current key stops working. Every other computer must enter the new one.', makeKey: 'Make new key',
-    otherHelp: 'To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here while Voice Input is on.',
-    address: 'Server address', addressHint: 'Your recordings are sent to this address.', badAddress: 'Enter an address that starts with https:// or http://.',
-    keyPlaceholder: 'Only if the server needs one', newKeyPlaceholder: 'Enter the key', change: 'Change', remove: 'Remove', keep: 'Keep the saved key',
+    otherHelp: 'Other computers choose “Other server” and enter an address and the key. Anyone with both can use it while Voice Input is on.',
+    address: 'Server address', badAddress: 'Enter an address that starts with https:// or http://.',
+    keyIfNeeded: 'Key (if needed)', newKeyPlaceholder: 'Enter the key', change: 'Change', remove: 'Remove', keep: 'Keep the saved key',
     removed: 'The saved key is removed when you save.', undo: 'Undo', otherKey: 'The saved key belongs to {host}, so it is not sent to the new address.',
-    modelLabel: 'Model', optional: 'Optional', modelHint: 'A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.',
-    sharedWarning: 'Other computers will no longer be able to transcribe on this computer. Allowing them again makes a new address and key.',
-    useServer: 'Use this server', save: 'Save', saving: 'Saving…', saved: 'Saved',
+    modelLabel: 'Model (if needed)', modelPlaceholder: 'e.g. gpt-4o-mini-transcribe',
+    sharedWarning: 'Other computers will lose access. Sharing again makes a new address and key.',
+    save: 'Save', saving: 'Saving…', saved: 'Saved',
     language: 'Language', auto: 'Auto (English or Chinese)', english: 'English', chinese: 'Chinese',
-    languageHint: 'Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.',
   },
   'zh-CN': {
-    loading: '正在加载…', off: '语音输入已关闭。请先开启，再更改设置。',
+    loading: '正在加载…', off: '请先开启语音输入，再更改设置。',
     ready: '就绪', gettingReady: '准备中', notReadyYet: '尚未就绪', notReady: '未就绪', downloading: '正在下载',
-    readyHere: '录音在这台电脑上转写。',
     tryAgain: '重试', checkAgain: '重新检查',
-    portHint: '如果端口一直被其他程序占用，请先关闭再开启“允许其他电脑”。之后其他电脑需要使用新的地址和密钥。',
-    where: '在哪里转写录音', thisComputer: '这台电脑', aServer: '转写服务器', inUse: '使用中',
-    hereNew: '语音输入会在这里下载 AutoByteus 转写服务器：约 1.8 GB，仅需一次。',
-    hereUsed: '使用 AutoByteus 转写服务器。',
-    hereKept: '已下载。移除语音输入前会一直保留。',
-    hereNone: '不可用：没有适用于这台电脑的版本。需要 macOS、Linux x86-64 或 Windows x64。',
-    aServerSub: '其他电脑的、你自己的，或 OpenAI、Groq 等服务。',
-    download: '下载并使用这台电脑', useHere: '使用这台电脑', forgets: '服务器的地址和密钥不会保留。',
-    downloaded: '已下载', server: '转写服务器', model: '语音模型', bothLanguages: '{model}（英文和中文）',
-    allow: '允许其他电脑使用这台电脑',
+    portHint: '如果端口一直被占用，请先关闭再开启“允许其他电脑使用”。之后其他电脑需要使用新的地址和密钥。',
+    provider: '转写提供商', choose: '请选择…', builtIn: '内置', builtInNone: '内置（不可用）', otherServer: '其他服务器',
+    noBuild: '内置需要 macOS、Linux x86-64 或 Windows x64。',
+    aboutNew: 'AutoByteus 转写服务器。需一次性下载约 1.8 GB。',
+    downloaded: '已下载：AutoByteus 转写服务器 {version}，{model} 模型。',
+    download: '下载', useBuiltIn: '使用内置', forgets: '服务器的地址和密钥不会保留。',
+    share: '允许其他电脑使用',
     offTitle: '停止允许其他电脑使用？', offText: '它们将无法再在这里转写。重新开启后会生成新的地址和密钥。',
     turnOff: '关闭', cancel: '取消', addresses: '地址', restarting: '正在重启服务器…',
-    noAddress: '这台电脑目前没有网络地址。',
+    noAddress: '目前没有网络地址。',
     key: '密钥', show: '显示', hide: '隐藏', copy: '复制', copied: '已复制', pressCopy: '按 {keys} 复制',
     copyAddress: '复制 {address}', showKey: '显示密钥', hideKey: '隐藏密钥', copyKey: '复制密钥',
     newKey: '新密钥', newKeyTitle: '生成新密钥？', newKeyText: '当前密钥将失效。其他每台电脑都必须输入新密钥。', makeKey: '生成新密钥',
-    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用这台电脑。知道地址和密钥的人，在语音输入开启时都可以在这里转写。',
-    address: '服务器地址', addressHint: '你的录音会发送到这个地址。', badAddress: '请输入以 https:// 或 http:// 开头的地址。',
-    keyPlaceholder: '仅当服务器需要时填写', newKeyPlaceholder: '输入密钥', change: '更改', remove: '移除', keep: '保留已保存的密钥',
+    otherHelp: '其他电脑选择“其他服务器”，输入一个地址和密钥。知道地址和密钥的人，在语音输入开启时都可以使用。',
+    address: '服务器地址', badAddress: '请输入以 https:// 或 http:// 开头的地址。',
+    keyIfNeeded: '密钥（需要时填写）', newKeyPlaceholder: '输入密钥', change: '更改', remove: '移除', keep: '保留已保存的密钥',
     removed: '保存时将移除已保存的密钥。', undo: '撤销', otherKey: '已保存的密钥属于 {host}，因此不会发送到新地址。',
-    modelLabel: '模型', optional: '选填', modelHint: '服务通常需要填写模型，例如 OpenAI 的 gpt-4o-mini-transcribe。',
-    sharedWarning: '其他电脑将无法再在这台电脑上转写。以后重新允许时，会生成新的地址和密钥。',
-    useServer: '使用此服务器', save: '保存', saving: '正在保存…', saved: '已保存',
+    modelLabel: '模型（需要时填写）', modelPlaceholder: '例如 gpt-4o-mini-transcribe',
+    sharedWarning: '其他电脑将无法再使用。以后重新允许时，会生成新的地址和密钥。',
+    save: '保存', saving: '正在保存…', saved: '已保存',
     language: '语言', auto: '自动（英文或中文）', english: '英文', chinese: '中文',
-    languageHint: '自动会在每段录音中识别英文和中文。如果自动经常识别错误，请选择一种语言。',
-  },
-};
-// In another node's window, "this computer" would be read as the computer the owner sits at. The app then sends the
-// node's name (`{ locale, nodeName }`), and these sentences say it instead.
-const NODE_TEXT = {
-  en: {
-    thisComputer: '{node}', readyHere: 'Recordings are transcribed on {node}.',
-    hereNew: 'Voice Input downloads the AutoByteus Transcription Server to {node}: about 1.8 GB, once.',
-    hereNone: 'Not available: there is no build for {node}. It needs macOS, Linux x86-64 or Windows x64.',
-    download: 'Download and use {node}', useHere: 'Use {node}', allow: 'Allow other computers to use {node}',
-    offText: 'They can no longer transcribe on {node}. Turning this on again makes a new address and key.',
-    noAddress: '{node} has no network address right now.',
-    otherHelp: 'To use {node}, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe on {node} while Voice Input is on.',
-    sharedWarning: 'Other computers will no longer be able to transcribe on {node}. Allowing them again makes a new address and key.',
-  },
-  'zh-CN': {
-    thisComputer: '{node}', readyHere: '录音在 {node} 上转写。',
-    hereNew: '语音输入会把 AutoByteus 转写服务器下载到 {node}：约 1.8 GB，仅需一次。',
-    hereNone: '不可用：没有适用于 {node} 的版本。需要 macOS、Linux x86-64 或 Windows x64。',
-    download: '下载并使用 {node}', useHere: '使用 {node}', allow: '允许其他电脑使用 {node}',
-    offText: '它们将无法再在 {node} 上转写。重新开启后会生成新的地址和密钥。',
-    noAddress: '{node} 目前没有网络地址。',
-    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用 {node}。知道地址和密钥的人，在语音输入开启时都可以在 {node} 上转写。',
-    sharedWarning: '其他电脑将无法再在 {node} 上转写。以后重新允许时，会生成新的地址和密钥。',
   },
 };
 // Voice Input's status, for a Chinese app: by `status.reason.code` and its fields, not by its English message. A code
 // this page does not know is shown as sent.
 const STATUS_ZH = {
-  'none-chosen': '请选择在哪里转写录音。',
+  'none-chosen': '请选择转写提供商。',
   'enter-server': '请输入转写服务器的地址。',
   'preparing': '正在下载转写服务器和语音模型，约 1.8 GB。仅需一次，需要几分钟。',
   'loading': '正在加载语音模型。',
+  'ready-here': '录音在此节点上转写。',
   'port-in-use': '转写服务器无法启动：端口 {port} 被其他程序占用。',
   'checking': '正在检查 {host}…',
   'ready-server': '录音将发送到 {host}。',
@@ -363,14 +288,11 @@ const MODEL_NAMES = { 'whisper-small-mlx': 'whisper-small', 'faster-whisper-smal
 
 const DOTS = '••••••••';
 let LOCALE = 'en';
-let NODE = null;            // another node's name; null on the desktop's own node
-const t = (key, values) => ((NODE && NODE_TEXT[LOCALE][key]) || TEXT[LOCALE][key]).replace(/\{(\w+)\}/g, (_, name) => (name === 'node' ? NODE : values[name]));
+const t = (key, values) => TEXT[LOCALE][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
 const serverText = (message) => (LOCALE === 'zh-CN' && Object.hasOwn(SENT_ZH, message)
   ? { text: SENT_ZH[message], lang: 'zh-CN' }
   : { text: message, lang: 'en' });
 const statusText = ({ reason, message }) => {
-  // The one sentence that names the place: the page words it, so it can say which computer.
-  if (reason.code === 'ready-here') return { text: t('readyHere'), lang: LOCALE };
   if (LOCALE === 'zh-CN' && Object.hasOwn(STATUS_ZH, reason.code)) return { text: STATUS_ZH[reason.code].replace(/\{(\w+)\}/g, (_, name) => reason[name]), lang: 'zh-CN' };
   if (LOCALE === 'zh-CN' && Object.hasOwn(FAILED_ZH, reason.code) && message.includes(': ')) {
     const detail = message.slice(message.indexOf(': ') + 2);
@@ -383,7 +305,7 @@ const say = (element, message) => { const s = serverText(message); element.textC
 // ---------------------------------------------------------------- what the page knows
 const $ = (id) => document.getElementById(id);
 let view = null;            // the last getSettings answer
-let choice = null;          // which option is open; choosing one saves nothing
+let choice = null;          // the provider shown in the select; choosing one saves nothing
 let busy = null;            // the action in flight
 let actions = 0;            // a poll started before an action is ignored
 let confirming = null;      // 'off' | 'newKey'
@@ -392,10 +314,10 @@ let formDirty = false;
 let serverShown = null;     // the saved key, only after Show
 let shareShown = null;
 let shareCopy = 'copy';     // 'copy' | 'copied' | 'press'
-const errors = { here: null, server: null, url: false, share: null, retry: null };
+const errors = { builtIn: null, server: null, url: false, share: null, retry: null };
 
 const savedServer = () => (view && view.provider && view.provider.kind === 'endpoint' ? view.provider : null);
-const sharedNow = () => (view && view.provider && view.provider.kind === 'this-computer' ? view.provider.sharing : null);
+const sharedNow = () => (view && view.provider && view.provider.kind === 'built-in' ? view.provider.sharing : null);
 const parsed = (url) => { try { return new URL(url.trim()); } catch { return null; } };
 const otherAddressForKey = () => {
   const saved = savedServer(); const next = parsed($('url').value);
@@ -420,7 +342,7 @@ function take(next) {
   view = next;
   const kind = next.provider ? next.provider.kind : null;
   if (!before || (before.provider ? before.provider.kind : null) !== kind) {
-    choice = kind || (next.thisComputer.available ? null : 'endpoint');
+    choice = kind || (next.builtIn.available ? null : 'endpoint');
     confirming = null;
   }
   const serverChanged = !before || JSON.stringify(before.provider) !== JSON.stringify(next.provider);
@@ -444,47 +366,42 @@ function renderStatus() {
   // The loading message begins with "Getting ready", which the status word already says.
   text($('status-message'), shown.text.replace(/^Getting ready: (.)/, (_, first) => first.toUpperCase()));
   $('status-message').lang = shown.lang;
-  show($('status-bar'), status.state === 'gettingReady' && !status.ready && Boolean(provider) && provider.kind === 'this-computer');
+  show($('status-bar'), status.state === 'gettingReady' && !status.ready && Boolean(provider) && provider.kind === 'built-in');
   show($('status-hint'), Boolean(sharedNow()) && status.reason.code === 'port-in-use');
   show($('retry'), status.state === 'notReady' && Boolean(provider));
-  if (provider) text($('retry'), t(provider.kind === 'this-computer' ? 'tryAgain' : 'checkAgain'));
+  if (provider) text($('retry'), t(provider.kind === 'built-in' ? 'tryAgain' : 'checkAgain'));
   $('retry').disabled = busy !== null;
   show($('status-error'), Boolean(errors.retry));
   if (errors.retry) say($('status-error'), errors.retry);
 }
 
-function renderChoices() {
-  const { provider, thisComputer } = view;
-  const current = provider ? provider.kind : null;
-  $('where-here').checked = choice === 'this-computer';
-  $('where-server').checked = choice === 'endpoint';
-  $('where-here').disabled = !thisComputer.available;
-  $('option-here').classList.toggle('unavailable', !thisComputer.available);
-  show($('here-tag'), current === 'this-computer' && choice !== 'this-computer');
-  show($('server-tag'), current === 'endpoint' && choice !== 'endpoint');
-  // While another choice is open, a downloaded server says it stays: the moment the owner weighs switching.
-  const inUseAndOpen = current === 'this-computer' && choice === 'this-computer';
-  text($('here-sub'), t(!thisComputer.available ? 'hereNone' : inUseAndOpen ? 'hereUsed' : thisComputer.prepared ? 'hereKept' : current === 'this-computer' ? 'hereUsed' : 'hereNew'));
+function renderChoice() {
+  const { provider, builtIn } = view;
+  $('provider-none').hidden = Boolean(provider) || !builtIn.available;
+  const option = $('provider-built-in');
+  option.disabled = !builtIn.available;
+  text(option, t(builtIn.available ? 'builtIn' : 'builtInNone'));
+  $('provider').value = choice || '';
+  show($('no-build'), !builtIn.available);
 }
 
-function renderHere() {
-  const { provider, thisComputer } = view;
+function renderBuiltIn() {
+  const { provider, builtIn } = view;
   const current = provider ? provider.kind : null;
-  const switching = current !== 'this-computer';
-  const inUse = !switching && Boolean(thisComputer.prepared);
-  show($('here-details'), choice === 'this-computer' && (switching || inUse));
-  show($('here-switch'), switching);
-  show($('here-current'), inUse);
-  show($('here-forget'), current === 'endpoint');
-  text($('use-here'), t(busy === 'here' ? 'saving' : thisComputer.prepared ? 'useHere' : 'download'));
-  $('use-here').disabled = busy !== null;
-  show($('here-error'), Boolean(errors.here));
-  if (errors.here) say($('here-error'), errors.here);
+  const switching = current !== 'built-in';
+  const inUse = !switching && Boolean(builtIn.prepared);
+  // While it downloads, or after a failed download, the status line says everything.
+  show($('built-in'), choice === 'built-in' && (switching || inUse));
+  show($('forgets'), current === 'endpoint');
+  show($('built-in-actions'), switching);
+  text($('use-built-in'), t(busy === 'builtIn' ? 'saving' : builtIn.prepared ? 'useBuiltIn' : 'download'));
+  $('use-built-in').disabled = busy !== null;
+  show($('built-in-error'), Boolean(errors.builtIn));
+  if (errors.builtIn) say($('built-in-error'), errors.builtIn);
+  const { runtimeVersion, modelId } = builtIn.prepared || {};
+  text($('about'), builtIn.prepared ? t('downloaded', { version: runtimeVersion, model: MODEL_NAMES[modelId] || modelId }) : t('aboutNew'));
+  show($('sharing'), inUse);
   if (!inUse) return;
-
-  const { runtimeVersion, modelId } = thisComputer.prepared;
-  text($('fact-runtime'), runtimeVersion);
-  text($('fact-model'), t('bothLanguages', { model: MODEL_NAMES[modelId] || modelId }));
 
   const sharing = provider.sharing;
   $('share-switch').setAttribute('aria-checked', String(Boolean(sharing)));
@@ -529,7 +446,7 @@ function renderServer() {
   const saved = savedServer();
   const hasKey = Boolean(saved && saved.hasApiKey);
   const other = otherAddressForKey();
-  show($('server-details'), choice === 'endpoint');
+  show($('server'), choice === 'endpoint');
   const enter = !hasKey || other || keyMode === 'enter';
   show($('key-saved'), hasKey && !other && keyMode === 'saved');
   show($('key'), enter);
@@ -537,7 +454,8 @@ function renderServer() {
   show($('server-keep'), hasKey && !other && keyMode === 'enter');
   show($('key-other'), other);
   if (other) text($('key-other'), t('otherKey', { host: parsed(saved.url).host }));
-  $('key').placeholder = t(hasKey ? 'newKeyPlaceholder' : 'keyPlaceholder');
+  text($('key-label'), t(hasKey ? 'key' : 'keyIfNeeded'));
+  $('key').placeholder = hasKey ? t('newKeyPlaceholder') : '';
   text($('server-key'), serverShown || DOTS);
   text($('server-show'), t(serverShown ? 'hide' : 'show'));
   $('server-show').setAttribute('aria-label', t(serverShown ? 'hideKey' : 'showKey'));
@@ -549,7 +467,7 @@ function renderServer() {
   show($('shared-warning'), Boolean(sharedNow()));
   const dirty = isDirty();
   show($('server-actions'), dirty || busy === 'server');
-  text($('server-save'), t(busy === 'server' ? 'saving' : saved ? 'save' : 'useServer'));
+  text($('server-save'), t(busy === 'server' ? 'saving' : 'save'));
   $('server-save').disabled = busy !== null;
   show($('server-cancel'), Boolean(saved));
 }
@@ -557,7 +475,7 @@ function renderServer() {
 function render() {
   if (!view) return;
   show($('note'), false); show($('main'), true);
-  renderStatus(); renderChoices(); renderHere(); renderServer();
+  renderStatus(); renderChoice(); renderBuiltIn(); renderServer();
   if (busy !== 'language') { $('lang').value = view.language; $('lang').disabled = false; }
 }
 
@@ -576,8 +494,8 @@ async function act(name, action, input, onError) {
   try {
     const next = await call(action, input);
     busy = null; take(next);
-    // A button that has done its job can disappear; the keyboard stays on the choice it belonged to.
-    if (from && from.tagName === 'BUTTON' && from.offsetParent === null) $(choice === 'endpoint' ? 'where-server' : 'where-here').focus();
+    // A button that has done its job can disappear; the keyboard goes to the provider it belonged to.
+    if (from && from.tagName === 'BUTTON' && from.offsetParent === null) $('provider').focus();
     schedule(1000);
     return true;
   } catch (error) {
@@ -602,20 +520,18 @@ async function saveServer() {
   const ok = await act('server', 'setProvider', input, (message) => { errors.server = message; formDirty = true; });
   if (ok) {
     resetForm(); render();
-    if (document.activeElement === document.body || document.activeElement === $('server-save')) $('where-server').focus();
+    if (document.activeElement === document.body || document.activeElement === $('server-save')) $('provider').focus();
   } else $('url').focus();
 }
 
-for (const [id, value] of [['where-here', 'this-computer'], ['where-server', 'endpoint']]) {
-  $(id).addEventListener('change', () => { choice = value; confirming = null; errors.here = null; render(); });
-}
-$('use-here').addEventListener('click', () => {
-  errors.here = null;
-  void act('here', 'setProvider', { kind: 'this-computer' }, (message) => { errors.here = message; });
+$('provider').addEventListener('change', () => { choice = $('provider').value; confirming = null; errors.builtIn = null; render(); });
+$('use-built-in').addEventListener('click', () => {
+  errors.builtIn = null;
+  void act('builtIn', 'setProvider', { kind: 'built-in' }, (message) => { errors.builtIn = message; });
 });
 $('retry').addEventListener('click', () => {
   const provider = view.provider;
-  const input = provider.kind === 'this-computer' ? { kind: 'this-computer' } : { kind: 'endpoint', url: provider.url, model: provider.model };
+  const input = provider.kind === 'built-in' ? { kind: 'built-in' } : { kind: 'endpoint', url: provider.url, model: provider.model };
   errors.retry = null;
   void act('retry', 'setProvider', input, (message) => { errors.retry = message; });
 });
@@ -666,7 +582,7 @@ for (const id of ['url', 'key', 'model']) {
   $(id).addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); void saveServer(); } });
 }
 $('server-save').addEventListener('click', () => void saveServer());
-$('server-cancel').addEventListener('click', () => { resetForm(); render(); $('where-server').focus(); });
+$('server-cancel').addEventListener('click', () => { resetForm(); render(); $('provider').focus(); });
 
 addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !confirming) return;
@@ -714,7 +630,7 @@ function translatePage() {
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
   const message = event.data || {};
-  if (typeof message.locale === 'string') { LOCALE = TEXT[message.locale] ? message.locale : 'en'; NODE = typeof message.nodeName === 'string' && message.nodeName ? message.nodeName : null; translatePage(); return; }
+  if (typeof message.locale === 'string') { LOCALE = TEXT[message.locale] ? message.locale : 'en'; translatePage(); return; }
   const waiting = pending[message.id]; if (!waiting) return; delete pending[message.id];
   message.ok ? waiting.resolve(message.output) : waiting.reject(new Error(message.error || 'The extension did not answer.'));
 });

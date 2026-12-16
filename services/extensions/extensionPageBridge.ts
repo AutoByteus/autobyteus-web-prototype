@@ -5,8 +5,6 @@
  * sets the frame's height, clamped to 48–2000 px; the app's language is sent once, as `{ locale }`, when the page loads.
  * `{ openUrl }` (no id, no reply; autobyteus-661) opens an `https:` link in the owner's browser, at most one per
  * extension every 3 seconds; the link is never logged.
- * voice-input-providers-853 (design): in another node's window the language message also carries that node's name, so a
- * page never calls another machine "this computer".
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
@@ -26,7 +24,7 @@ export const isOpenableExtensionPageUrl = (url: unknown): url is string => {
 
 export type ExtensionPageBridge = Readonly<{
   /** Call when the frame's document has loaded. */
-  pageLoaded(locale: string, nodeName?: string): void
+  pageLoaded(locale: string): void
   dispose(): void
 }>
 
@@ -77,7 +75,7 @@ export const connectExtensionPage = (input: Readonly<{
   }
   window.addEventListener('message', onMessage)
   return Object.freeze({
-    pageLoaded: (locale: string, nodeName?: string) => input.frame()?.contentWindow?.postMessage({ locale, ...(nodeName ? { nodeName } : {}) }, '*'),
+    pageLoaded: (locale: string) => input.frame()?.contentWindow?.postMessage({ locale }, '*'),
     dispose: () => window.removeEventListener('message', onMessage),
   })
 }
