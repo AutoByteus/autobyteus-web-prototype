@@ -20,12 +20,12 @@
 - Pinned source revision: `253308e508` (touched UI files unchanged since `b54f904a43`)
 - Accepted baseline revision: `a0e25b9d` (`origin/personal`)
 - Baseline report: `ui-baseline-report.md` (repository root); no refresh needed for this surface
-- Design revision for this ticket: the commit that adds this record (hash below after integration)
-- Opens from the default branch after integration: pending
-- Integration target and result: `origin/personal`, pending
-- Runtime isolation record: dev server `127.0.0.1:3853` from this worktree (PID in `/tmp/voice853/dev.pid`); scratch `/tmp/voice853/`
-- Cleanup result or blocker: pending
-- Ticket folder: `tickets/in-progress/voice-input-providers-853/`
+- Design revision for this ticket: `eaeb08f82fd6441e47a536b890cd4d0e9535e441`
+- Opens from the default branch after integration: `Completed` — cold start of the same revision (Vite cache cleared), Settings → Extensions → Voice Input's settings render, no page errors. The older dev server on `127.0.0.1:3729` from the canonical checkout (not this ticket's) renders blank from a dependency cache older than this ticket; left running
+- Integration target and result: `origin/personal`, `Completed` — fast-forward `a0e25b9d` → `eaeb08f8`; canonical checkout fast-forwarded
+- Runtime isolation record: dev server `127.0.0.1:3853` from this worktree, stopped; scratch `/tmp/voice853/`, removed
+- Cleanup result or blocker: `Completed` — server stopped, ticket worktree, branch and scratch removed (after this record)
+- Ticket folder: `tickets/done/voice-input-providers-853/`
 
 ## Delivery
 
