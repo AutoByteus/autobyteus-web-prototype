@@ -1,16 +1,13 @@
 /**
  * model-routing-telemetry-314 (design): every Model Router request and what followed, for Settings → Model Routing.
  *
- * Shapes follow autobyteus-314 design-spec SR-003 § Data Contract B: one `RouterRequestRecord` per request, joined by
- * `requestId` to the existing records (`SwitchProposalRecord`, `SwitchRecord`, `RoutingDecisionRecord`). The page's list
- * and statistics are computed here from those records, as the node would answer them. There is no backend.
+ * Shapes follow autobyteus-314 design-spec SR-006 § Data Contract B and C: one `RouterRequestRecord` per request
+ * (`outcome`, `outcomeReason {code, message}`, `routerRunId`), joined by `requestId` to the existing records
+ * (`SwitchProposalRecord`, `SwitchRecord`, `RoutingDecisionRecord`), and the status's `lastFailedRequest`. The page's list
+ * is computed here from those records, as the node would answer it. There is no backend.
  *
- * Everything is invented and illustrative: agents, models, messages, reasons, times and counts.
- *
- * Design-requested facts not (yet) in SR-003, marked `// asked:` below and listed in the UI/UX spec:
- * - `routerTurnId` on the request record (Open router conversation at the request's turn);
- * - `cancelReason` on a cancelled request (turn_closed | routing_off | router_changed);
- * - `requestId` in the LAST_REQUEST_FAILED status params (the strip's "See request").
+ * Everything is invented and illustrative: agents, models, messages, reasons, times and counts. Messages imitate the
+ * node's existing reason texts (lower case, cut to 300 characters).
  */
 
 const MINUTE = 60_000
@@ -24,6 +21,7 @@ const ROUTER_CHANGED_AGO = 9 * DAY
 const routerAt = (ago) => (ago >= ROUTER_CHANGED_AGO ? OPUS : SONNET)
 
 const CODEX = (model = 'gpt-prototype-codex') => ({ runtimeKind: 'codex_app_server', llmModelIdentifier: model })
+export const ROUTER_RUN = 'run-model-router'
 const CLAUDE = (model) => ({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: model })
 const GROK = { runtimeKind: 'grok_build', llmModelIdentifier: 'grok-prototype' }
 const AGY = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'prototype-agy' }
@@ -34,10 +32,10 @@ const AGY = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'prototype-agy
  */
 const USAGE_LIMITS = [
   { id: 'rq_u01', ago: 9 * MINUTE, took: 4_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'failed',
-    failure: { code: 'TURN_FAILED', message: 'The model is overloaded. Try again in a moment.' }, routerTurn: true,
+    reason: { code: 'TURN_FAILED', message: "the Model Router's turn failed (The model is overloaded. Try again in a moment.)" }, routerTurn: true,
     proposal: { proposedBy: 'agent_history', launch: { ...CODEX(), llmConfig: {} } },
     switch: { chosenBy: 'person', accepted: true, outcome: 'switched', to: CODEX() } },
-  { id: 'rq_u02', ago: 2 * HOUR + 14 * MINUTE, took: 38_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'answered', refused: 1, routerTurn: true,
+  { id: 'rq_u02', ago: 2 * HOUR + 14 * MINUTE, took: 38_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'answered', routerTurn: true,
     choice: { ...CODEX(), llmConfig: { reasoning_effort: 'high' }, taskKind: 'writing', reason: 'Opus is used up this week; Codex has most of its limits left.' },
     switch: { chosenBy: 'model_router', accepted: null, outcome: 'switched', to: CODEX() } },
   { id: 'rq_u03', ago: 1 * DAY + 3 * HOUR, took: 52_000, agent: 'researcher', from: CLAUDE('prototype-opus'), outcome: 'answered', routerTurn: true,
@@ -46,18 +44,18 @@ const USAGE_LIMITS = [
   { id: 'rq_u04', ago: 2 * DAY + 5 * HOUR, took: 1 * MINUTE + 12_000, agent: 'code_reviewer', from: CODEX('gpt-prototype-codex-mini'), outcome: 'answered', routerTurn: true,
     choice: { ...CLAUDE('prototype-sonnet'), llmConfig: { thinking: 'high' }, taskKind: 'code review', reason: 'Sonnet reviews code well and has 12% of its weekly limit left.' },
     switch: { chosenBy: 'person', accepted: true, outcome: 'switch_failed', to: CLAUDE('prototype-sonnet') } },
-  { id: 'rq_u05', ago: 3 * DAY + 2 * HOUR, took: 21_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'cancelled', cancelReason: 'turn_closed', routerTurn: true },
+  { id: 'rq_u05', ago: 3 * DAY + 2 * HOUR, took: 21_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'cancelled', reason: { code: 'NO_LONGER_NEEDED', message: 'the failed turn is no longer open' }, routerTurn: true },
   { id: 'rq_u06', ago: 4 * DAY + 6 * HOUR, took: 10 * MINUTE, agent: 'researcher', from: CLAUDE('prototype-opus'), outcome: 'failed', routerTurn: true,
-    failure: { code: 'TIME_LIMIT', message: 'No answer within 10 minutes.' },
+    reason: { code: 'TIME_LIMIT', message: 'no valid answer by the 10-minute deadline' },
     proposal: { proposedBy: 'node_fallback', launch: { ...CLAUDE('prototype-sonnet'), llmConfig: {} } }, switch: null },
   { id: 'rq_u07', ago: 6 * DAY + 1 * HOUR, took: 29_000, agent: 'answer_writer', from: CODEX('gpt-prototype-codex-mini'), outcome: 'answered', routerTurn: true,
     choice: { ...CLAUDE('prototype-haiku'), llmConfig: {}, taskKind: 'writing', reason: 'Haiku is enough for short answers and is not limited.' },
     switch: { chosenBy: 'model_router', accepted: null, outcome: 'switched', to: CLAUDE('prototype-haiku') } },
   { id: 'rq_u08', ago: 11 * DAY + 4 * HOUR, took: 10 * MINUTE, agent: 'writer', from: CLAUDE('prototype-sonnet'), outcome: 'failed', routerTurn: false,
-    failure: { code: 'BUSY', message: 'Another request held the router until the time limit.' },
+    reason: { code: 'BUSY', message: 'the Model Router was busy' },
     proposal: { proposedBy: 'agent_history', launch: { ...CODEX(), llmConfig: {} } },
     switch: { chosenBy: 'person', accepted: true, outcome: 'switched', to: CODEX() } },
-  { id: 'rq_u09', ago: 13 * DAY + 2 * HOUR, took: 1 * MINUTE + 41_000, agent: 'reviewer', from: CODEX('gpt-prototype-codex-mini'), outcome: 'answered', refused: 2, routerTurn: true,
+  { id: 'rq_u09', ago: 13 * DAY + 2 * HOUR, took: 1 * MINUTE + 41_000, agent: 'reviewer', from: CODEX('gpt-prototype-codex-mini'), outcome: 'answered', routerTurn: true,
     choice: { ...CLAUDE('prototype-sonnet'), llmConfig: { thinking: 'medium' }, taskKind: 'code review', reason: 'Codex Mini is blocked for 5 hours; Sonnet is usable.' },
     switch: { chosenBy: 'person', accepted: true, outcome: 'switched', to: CLAUDE('prototype-sonnet') } },
   { id: 'rq_u10', ago: 21 * DAY + 7 * HOUR, took: 2 * MINUTE + 5_000, agent: 'writer', from: CLAUDE('prototype-opus'), outcome: 'answered', routerTurn: true,
@@ -69,17 +67,17 @@ const USAGE_LIMITS = [
 const EXTRA_STARTS = [
   { id: 'rq_s01', ago: 46 * MINUTE, took: 1_000, agent: 'release_checker', taskKey: 'autobyteus-31', taskTitle: 'Check the 1.6 release build on Windows',
     taskLink: { projectId: 'project-desktop-app', taskId: 'dct-release-check' }, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' },
-    outcome: 'failed', routerTurn: true, failure: { code: 'NOT_TAKEN', message: 'The router ended its turn without proposing a launch.' },
+    outcome: 'failed', routerTurn: true, reason: { code: 'NOT_TAKEN', message: 'the Model Router agent did not take the request (it answered without a launch)' },
     started: { source: 'agent_history', ...CLAUDE('prototype-haiku') } },
   { id: 'rq_s02', ago: 5 * DAY + 3 * HOUR, took: 14_000, agent: 'translator', taskKey: null, taskTitle: 'Translate the onboarding emails into German',
-    taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'cancelled', cancelReason: 'routing_off', routerTurn: true,
+    taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'cancelled', reason: { code: 'TURNED_OFF', message: 'Model Routing was turned off' }, routerTurn: true,
     started: { source: 'inherited', ...CODEX() } },
   { id: 'rq_s03', ago: ROUTER_CHANGED_AGO, took: 33_000, agent: 'data_analyst', taskKey: null, taskTitle: 'Summarize last week\'s support tickets by topic',
-    taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'cancelled', cancelReason: 'router_changed', routerTurn: true,
+    taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'cancelled', reason: { code: 'ROUTER_CHANGED', message: 'the Model Router was replaced' }, routerTurn: true,
     started: { source: 'node_fallback', ...CLAUDE('prototype-sonnet') } },
   { id: 'rq_s04', ago: 16 * DAY, took: 0, agent: 'qa_engineer', taskKey: null, taskTitle: 'Test the new import dialog',
     taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'failed', routerTurn: false,
-    failure: { code: 'START_FAILED', message: 'The router\'s runtime did not start: Claude Agent SDK exited before it was ready.' },
+    reason: { code: 'START_FAILED', message: 'the Model Router agent could not start (Claude Agent SDK exited before it was ready)' },
     started: { source: 'node_fallback', ...CODEX() } },
 ]
 
@@ -127,9 +125,8 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
       outcome: failed ? 'failed' : 'answered',
       choices: failed ? [] : routed.map((record) => ({ agent: agentOf(record.agentAddress), runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier,
         llmConfig: {}, taskKind: record.taskKind, reason: record.choiceReason })),
-      failure: failed ? { code: codeOfOldFailure(failed.routerFailure), message: failed.routerFailure.replace(/^no /, 'No ') } : null,
-      routerTurnId: `turn_${requestId}`, // asked: routerTurnId
-      cancelReason: null, // asked: cancelReason
+      outcomeReason: failed ? { code: codeOfOldFailure(failed.routerFailure), message: failed.routerFailure } : null,
+      routerRunId: ROUTER_RUN,
     })
   }
 
@@ -139,15 +136,14 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
     requests.push({
       requestId: start.id, openedAt: iso(closedAt - start.took), endedAt: iso(closedAt), kind: 'start', routerLaunch: routerAt(start.ago),
       agents: [{ agent: start.agent, agentDefinitionId: start.agent }], subject: { taskId: start.taskLink?.taskId ?? null, copyAddress },
-      outcome: start.outcome, choices: [], failure: start.failure ?? null,
-      routerTurnId: start.routerTurn ? `turn_${start.id}` : null, cancelReason: start.cancelReason ?? null,
+      outcome: start.outcome, choices: [], outcomeReason: start.reason ?? null, routerRunId: start.routerTurn ? ROUTER_RUN : null,
     })
     decisions.push({
       recordedAt: iso(closedAt), taskId: start.taskLink?.taskId ?? null, taskKey: start.taskKey, projectId: start.taskLink?.projectId ?? null,
       taskTitle: start.taskTitle, delegatingRunId: start.delegator.runId, delegatingAgentName: start.delegator.name, fromNode: null,
       copyAddress, copyKind: 'agent', agentAddress: copyAddress, runtimeKind: start.started.runtimeKind, llmModelIdentifier: start.started.llmModelIdentifier,
       source: start.started.source, taskKind: null, choiceReason: null,
-      routerFailure: start.failure?.message ?? null, skipped: [], requestId: start.id,
+      routerFailure: start.outcome === 'failed' ? start.reason.message : null, skipped: [], requestId: start.id,
     })
   }
 
@@ -158,19 +154,19 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
       requests.push({
         requestId: item.id, openedAt: iso(closedAt - item.took), endedAt: iso(closedAt), kind: 'usage_limit', routerLaunch: routerAt(item.ago),
         agents: [{ agent: item.agent, agentDefinitionId: item.agent }], subject: { agentRunId, turnId: `turn_${item.id}` },
-        outcome: item.outcome, choices: item.choice ? [{ agent: item.agent, ...item.choice }] : [], failure: item.failure ?? null,
-        routerTurnId: item.routerTurn ? `turn_${item.id}` : null, cancelReason: item.cancelReason ?? null,
+        outcome: item.outcome, choices: item.choice ? [{ agent: item.agent, ...item.choice }] : [], outcomeReason: item.reason ?? null,
+        routerRunId: item.routerTurn ? ROUTER_RUN : null,
       })
       const proposal = item.choice
         ? { proposedBy: 'model_router', launch: { runtimeKind: item.choice.runtimeKind, llmModelIdentifier: item.choice.llmModelIdentifier, llmConfig: item.choice.llmConfig } }
         : item.proposal ?? null
       if (proposal) {
         proposals.push({ at: iso(closedAt), agentRunId, turnId: `turn_${item.id}`, agentDefinitionId: item.agent, from: item.from, need: { kind: 'usage_limit' },
-          proposal: proposal.launch, proposedBy: proposal.proposedBy, reason: item.choice?.reason ?? null, routerFailure: item.failure?.message ?? null, requestId: item.id })
+          proposal: proposal.launch, proposedBy: proposal.proposedBy, reason: item.choice?.reason ?? null, routerFailure: item.outcome === 'failed' ? item.reason.message : null, requestId: item.id })
       }
       if (item.switch) {
         switches.push({ at: iso(closedAt + 2 * MINUTE), agentRunId, agentDefinitionId: item.agent, from: item.from, to: item.switch.to,
-          chosenBy: item.switch.chosenBy, reason: item.choice?.reason ?? null, routerFailure: item.failure?.message ?? null,
+          chosenBy: item.switch.chosenBy, reason: item.choice?.reason ?? null, routerFailure: item.outcome === 'failed' ? item.reason.message : null,
           outcome: item.switch.outcome, proposedBy: proposal?.proposedBy ?? null, accepted: item.switch.accepted, requestId: item.id })
       }
     }
@@ -179,11 +175,11 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
   return { requests, proposals, switches, decisions }
 }
 
-/** A request opened now (for the router change while it is open): settles `cancelled` with `router_changed`. */
+/** A request opened now (for the router change while it is open): settles `cancelled` with `ROUTER_CHANGED` (D-9). */
 export const cancelledByRouterChange = (launch, now) => ({
   requestId: `rq_open_${now}`, openedAt: iso(now - 18_000), endedAt: iso(now), kind: 'usage_limit', routerLaunch: { runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier },
   agents: [{ agent: 'researcher', agentDefinitionId: 'researcher' }], subject: { agentRunId: 'run-researcher-open', turnId: 'turn_open' },
-  outcome: 'cancelled', choices: [], failure: null, routerTurnId: 'turn_open', cancelReason: 'router_changed',
+  outcome: 'cancelled', choices: [], outcomeReason: { code: 'ROUTER_CHANGED', message: 'the Model Router was replaced' }, routerRunId: ROUTER_RUN,
 })
 
 // ------------------------------------------------------------------------------------------------- the page's list
@@ -206,7 +202,7 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     entries.push({
       id: request.requestId, at: request.endedAt, kind: request.kind, outcome: request.outcome,
       routerLaunch: request.routerLaunch, durationMs: Date.parse(request.endedAt) - Date.parse(request.openedAt),
-      failure: request.failure, cancelReason: request.cancelReason, routerTurnId: request.routerTurnId,
+      outcomeReason: request.outcomeReason, routerRunId: request.routerRunId,
       copy: request.kind === 'start' ? { address: request.subject.copyAddress, isTeam: first?.copyKind === 'agent_team' } : null,
       task: request.kind === 'start' && first ? { key: first.taskKey, title: first.taskTitle, link: first.taskKey && first.projectId && first.taskId ? `/projects/${first.projectId}/tasks/${first.taskId}` : null } : null,
       openRun: request.kind === 'usage_limit' ? { runId: request.subject.agentRunId, title: null }
@@ -239,7 +235,7 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     const list = decisions.filter((item) => delegationKey(item) === key)
     entries.push({
       id: `d_${key.replace(/[^a-zA-Z0-9]+/g, "-")}`, at: record.recordedAt, kind: 'start', outcome: 'not_routed', routerLaunch: null, durationMs: null,
-      failure: null, cancelReason: null, routerTurnId: null,
+      outcomeReason: null, routerRunId: null,
       copy: { address: record.copyAddress, isTeam: record.copyKind === 'agent_team' },
       task: { key: record.taskKey, title: record.taskTitle, link: record.taskKey && record.projectId && record.taskId ? `/projects/${record.projectId}/tasks/${record.taskId}` : null },
       openRun: record.delegatingRunId ? { runId: record.delegatingRunId, title: record.delegatingAgentName } : null,
@@ -253,67 +249,16 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
   return entries.filter((entry) => (!kind || entry.kind === kind) && (!outcome || entry.outcome === outcome))
 }
 
-// --------------------------------------------------------------------------------------------- the router's numbers
-const median = (values) => {
-  if (!values.length) return null
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2)
-}
-const FAILURE_CODES = ['NOT_ACTIVE', 'START_FAILED', 'BUSY', 'TIME_LIMIT', 'TURN_FAILED', 'NOT_TAKEN', 'STOPPED']
-
-/** Overview → Model Router, for the requests (and their switch records) since `since` (null = all time). */
-export const routerStatisticsOf = (records, since) => {
-  const inPeriod = records.requests.filter((request) => since === null || Date.parse(request.endedAt) >= since)
-  const ids = new Set(inPeriod.map((request) => request.requestId))
-  const answered = inPeriod.filter((request) => request.outcome === 'answered')
-  const failed = inPeriod.filter((request) => request.outcome === 'failed')
-  const usageAnswered = answered.filter((request) => request.kind === 'usage_limit')
-  const switches = records.switches.filter((item) => ids.has(item.requestId))
-  const routerSwitches = switches.filter((item) => usageAnswered.some((request) => request.requestId === item.requestId))
-  const modelKey = (launch) => `${launch.runtimeKind}\u0000${launch.llmModelIdentifier}`
-  const models = new Map()
-  for (const request of inPeriod) {
-    const key = modelKey(request.routerLaunch)
-    models.set(key, [...(models.get(key) ?? []), request])
-  }
-  return {
-    requests: inPeriod.length,
-    delegations: inPeriod.filter((request) => request.kind === 'start').length,
-    usageLimits: inPeriod.filter((request) => request.kind === 'usage_limit').length,
-    answered: answered.length,
-    failed: failed.length,
-    cancelled: inPeriod.filter((request) => request.outcome === 'cancelled').length,
-    medianAnswerMs: median(answered.map((request) => Date.parse(request.endedAt) - Date.parse(request.openedAt))),
-    failuresByCode: FAILURE_CODES.map((code) => ({ code, count: failed.filter((request) => request.failure?.code === code).length })).filter((item) => item.count),
-    proposals: {
-      total: usageAnswered.length,
-      taken: routerSwitches.filter((item) => item.chosenBy === 'person' && item.accepted).length,
-      changed: routerSwitches.filter((item) => item.chosenBy === 'person' && item.accepted === false).length,
-      auto: routerSwitches.filter((item) => item.chosenBy === 'model_router').length,
-      none: usageAnswered.length - routerSwitches.length,
-    },
-    /** The switches that followed the router's usage-limit proposals (switch records joined by requestId). */
-    switches: { switched: routerSwitches.filter((item) => item.outcome === 'switched').length, failed: routerSwitches.filter((item) => item.outcome === 'switch_failed').length },
-    byRouterModel: models.size > 1 ? [...models.values()].map((list) => ({
-      ...list[0].routerLaunch,
-      requests: list.length,
-      answered: list.filter((request) => request.outcome === 'answered').length,
-      medianAnswerMs: median(list.filter((request) => request.outcome === 'answered').map((request) => Date.parse(request.endedAt) - Date.parse(request.openedAt))),
-      lastAt: list.map((request) => request.endedAt).sort().at(-1),
-    })).sort((left, right) => right.lastAt.localeCompare(left.lastAt)) : [],
-    /** Usage-limit proposals by task kind (added to "By task kind"). */
-    usageChoices: usageAnswered.flatMap((request) => request.choices),
-  }
-}
-
-/** The status line's fact (contract C): the newest record of the current launch failed and none answered after it. */
+/**
+ * The status's `lastFailedRequest` (contract C, D-16): the newest request of any launch, ignoring cancelled ones and
+ * `NOT_ACTIVE` failures, when it failed and was made to the current router launch. After a router change the earlier
+ * router's failures do not show; the first request on the new router decides.
+ */
 export const lastFailedOf = (records, launch) => {
   if (!launch) return null
-  const current = records.requests.filter((request) => request.routerLaunch.runtimeKind === launch.runtimeKind
-    && request.routerLaunch.llmModelIdentifier === launch.llmModelIdentifier && request.outcome !== 'cancelled')
-  const newest = current[0]
-  return newest?.outcome === 'failed'
-    ? { code: newest.failure.code, message: newest.failure.message, at: newest.endedAt, requestId: newest.requestId } // asked: requestId
+  const newest = records.requests.find((request) => request.outcome !== 'cancelled' && request.outcomeReason?.code !== 'NOT_ACTIVE')
+  const current = newest && newest.routerLaunch.runtimeKind === launch.runtimeKind && newest.routerLaunch.llmModelIdentifier === launch.llmModelIdentifier
+  return current && newest.outcome === 'failed'
+    ? { requestId: newest.requestId, code: newest.outcomeReason.code, message: newest.outcomeReason.message, at: newest.endedAt }
     : null
 }

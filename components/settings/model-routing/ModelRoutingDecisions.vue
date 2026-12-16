@@ -95,11 +95,11 @@
                 </dd>
               </template>
             </dl>
-            <p v-if="entry.openRun || entry.routerTurnId" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <p v-if="entry.openRun || entry.routerRunId" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <button v-if="entry.openRun" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" :title="entry.openRunTitle" data-testid="model-routing-entry-open-run" @click="openRun(entry.openRun.runId)">
                 {{ t('settings.modelRouting.decisions.openRun') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <button v-if="entry.routerTurnId && status?.agentRunId !== undefined" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-entry-open-router" @click="openRouter()">
+              <button v-if="entry.routerRunId" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-entry-open-router" @click="openRun(entry.routerRunId)">
                 {{ t('settings.modelRouting.decisions.openRouterConversation') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </p>
@@ -125,7 +125,7 @@ import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigation
 import type { DecisionEntry, DecisionEntryPage, DecisionLocator, Launch, ModelRoutingStatus, RoutingDecisionRecord } from '~/types/modelRouting'
 import TaskKey from '~/components/projects/TaskKey.vue'
 import {
-  agentName, decisionTime, durationText, failureCarriesMessage, failureWords, kindLabel, runtimeColor, SOURCE_KEY, thinkingText,
+  agentName, decisionTime, durationText, failureWords, kindLabel, runtimeColor, SOURCE_KEY, thinkingText,
 } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
@@ -219,8 +219,6 @@ watch(() => node.bindingRevision, () => { void reload() })
 
 const clearFilters = (): void => { emit('update:kind', ''); emit('update:outcome', '') }
 const openRun = (runId: string): void => { void router.push(buildAgentRunChatRoute(runId)) }
-/** The router's conversation (one run per node); at the request's turn once the record carries `routerTurnId` (asked). */
-const openRouter = (): void => { void router.push(buildAgentRunChatRoute(props.status?.agentRunId ?? 'run-model-router')) }
 
 // ------------------------------------------------------------------------------------------------ presentation
 type Item = Readonly<{
@@ -258,7 +256,8 @@ const insteadText = (entry: DecisionEntry): string => {
   const started = entry.agents.find((agent) => agent.asked)?.started
   return started ? t(`settings.modelRouting.instead.${started.source}`) : ''
 }
-const cancelText = (entry: DecisionEntry): string => t(`settings.modelRouting.cancel.${entry.cancelReason ?? 'none'}`)
+/** A cancelled request's code in words (TURNED_OFF, ROUTER_CHANGED, NO_LONGER_NEEDED). */
+const cancelText = (entry: DecisionEntry): string => t(`settings.modelRouting.cancel.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`)
 
 type EntryView = DecisionEntry & Readonly<{
   who: string; teamCount: number; time: string; openRunTitle?: string
@@ -268,8 +267,8 @@ type EntryView = DecisionEntry & Readonly<{
 
 const summaryOf = (entry: DecisionEntry): EntryView['summary'] => {
   const squaresOf = (launches: readonly Launch[]) => [...new Set(launches.map((launch) => launch.runtimeKind))]
-  if (entry.outcome === 'failed' && entry.failure) {
-    return { launches: [], squares: [], lead: failureWords(entry.failure, t), leadClass: 'text-amber-800', after: entry.kind === 'usage_limit' ? `${insteadText(entry)} · ${followedText(entry)}` : insteadText(entry) }
+  if (entry.outcome === 'failed' && entry.outcomeReason) {
+    return { launches: [], squares: [], lead: failureWords(entry.outcomeReason, t), leadClass: 'text-amber-800', after: entry.kind === 'usage_limit' ? `${insteadText(entry)} · ${followedText(entry)}` : insteadText(entry) }
   }
   if (entry.outcome === 'cancelled') return { launches: [], squares: [], lead: cancelText(entry), leadClass: 'text-gray-500', after: '' }
   if (entry.outcome === 'answered' && entry.kind === 'usage_limit') {
@@ -296,7 +295,7 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
   const asked = entry.agents.filter((agent) => agent.asked)
   if (entry.outcome !== 'not_routed') {
     lines.push({ label: t('settings.modelRouting.detail.asked'), items: entry.kind === 'usage_limit'
-      ? [{ text: entry.usageFrom ? t('settings.modelRouting.ask.usageLimit', { model: modelText(entry.usageFrom) }) : '' }]
+      ? [{ text: entry.usageFrom ? t('settings.modelRouting.ask.usageLimit', { model: modelText(entry.usageFrom) }) : t('settings.modelRouting.ask.usageLimitOnly') }]
       : asked.map((agent) => ({
         agent: many ? agent.name.replace(/_/g, ' ') : undefined,
         text: t('settings.modelRouting.ask.noDefault'),
@@ -311,10 +310,9 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
       note: agent.choice!.reason ?? undefined,
     })) })
   }
-  if (entry.outcome === 'failed' && entry.failure) {
+  if (entry.outcome === 'failed' && entry.outcomeReason) {
     lines.push({ label: t('settings.modelRouting.detail.failed'), items: [{
-      text: failureWords(entry.failure, t), class: 'text-amber-800',
-      note: failureCarriesMessage(entry.failure.code) ? undefined : entry.failure.message,
+      text: failureWords(entry.outcomeReason, t), class: 'text-amber-800', note: entry.outcomeReason.message,
     }] })
     const started = entry.kind === 'start' ? asked.map((agent) => agent.started).find(Boolean) : null
     const offered = entry.kind === 'usage_limit' ? entry.proposal?.launch : null
@@ -322,7 +320,7 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
     // The "Instead" line: the words, then the launch that was used.
     lines.push({ label: t('settings.modelRouting.detail.instead'), items: [launch ? launchItem(launch, { prefix: `${insteadText(entry)}:` }) : { text: insteadText(entry) }] })
   }
-  if (entry.outcome === 'cancelled') lines.push({ label: t('settings.modelRouting.decisions.outcome.cancelled'), items: [{ text: t(`settings.modelRouting.cancelReason.${entry.cancelReason ?? 'none'}`), class: 'text-gray-600' }] })
+  if (entry.outcome === 'cancelled') lines.push({ label: t('settings.modelRouting.decisions.outcome.cancelled'), items: [{ text: t(`settings.modelRouting.cancelReason.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`), class: 'text-gray-600' }] })
   // Agents launched without the router (defaults), in a delegation that also asked it, or one it was not asked about.
   const unasked = entry.kind === 'start' ? entry.agents.filter((agent) => !agent.asked && agent.started) : []
   if (unasked.length) {

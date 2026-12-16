@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 2)
+- Status: `Awaiting User Review` (round 3)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -37,3 +37,9 @@
 - Done: the Overview tab removed (period switch, delegated-agents counts, per-source bar, Model Router section; `ModelRoutingOverview.vue` and `ModelRoutingSegmented.vue` deleted, their texts removed); the page has Configuration, Decisions, Runtimes; an old `&tab=overview` link opens the default tab; the open row's Router line shows the router's model and the time it took only; the mock records have no `refusedAnswers`.
 - Checked in the browser: desktop en (three tabs, strip, filters, a team delegation open), `&tab=overview` link, phone zh-CN open row.
 - Noted for the Solution Designer: `ui-brief.md` § 2 still lists "1 answer refused before this one" (line 61).
+
+### Round 3 (2026-12-16) — contract SR-006
+
+- The Solution Designer answered the five contract points (SR-006 § B, C): status `lastFailedRequest {requestId, code, message, at}` with `active: true`; the newest non-cancelled, non-NOT_ACTIVE request of any launch counts, shown when failed and made to the current launch; `routerRunId` instead of a turn id; `outcomeReason {code, message}` for failed and cancelled (TURNED_OFF, ROUTER_CHANGED, NO_LONGER_NEEDED); new failure codes NO_ANSWER, REQUEST_ERROR.
+- Done: the reference reads those fields; the strip says the failure in the page's words (the node's message is its English reason text and repeats the code), the opened row shows the words and the message under them; cancelled rows use the three codes; "Open router conversation" opens the request's router run; "Asked" says "A usage limit" when no joined record names the model; unused short failure texts removed.
+- Checked in the browser: strip (en desktop, zh phone after See request), a failed usage limit opened, two cancelled requests opened (filter Cancelled), the router switch journey (strip cleared, cancelled request first).

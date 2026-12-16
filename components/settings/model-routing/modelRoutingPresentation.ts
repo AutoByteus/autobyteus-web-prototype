@@ -81,13 +81,8 @@ export const durationText = (ms: number, t: T): string => {
   return s ? t('settings.modelRouting.duration.minutesSeconds', { m, s }) : t('settings.modelRouting.duration.minutes', { m })
 }
 
-/** A failure code in words; NOT_ACTIVE and TURN_FAILED end with the record's message (cut to 300 characters by the node). */
-export const failureWords = (failure: Readonly<{ code: string; message: string }>, t: T): string => {
-  const reason = failure.message.replace(/[.!?]\s*$/, '')
-  return t(`settings.modelRouting.failure.${failure.code}`, { reason })
-}
-/** Whether the words above already carry the message (otherwise the expanded row shows it on its own line). */
-export const failureCarriesMessage = (code: string): boolean => code === 'NOT_ACTIVE' || code === 'TURN_FAILED'
+/** A failed request's code in words (the record's message, the node's own English text, is shown beside it when opened). */
+export const failureWords = (reason: Readonly<{ code: string }>, t: T): string => t(`settings.modelRouting.failure.${reason.code}`)
 
 /** "Thinking: High" from a launch's settings (Claude `thinking`, Codex `reasoning_effort`); '' without one. */
 export const thinkingText = (config: Readonly<Record<string, unknown>> | null | undefined, t: T): string => {

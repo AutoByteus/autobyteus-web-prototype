@@ -6,11 +6,11 @@
       <span class="text-amber-800">{{ detail }}</span>
       <button v-if="setupLink" type="button" class="font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-status-setup" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
     </template>
-    <!-- model-routing-telemetry-314 (design): the router's last request failed (contract C, LAST_REQUEST_FAILED). -->
+    <!-- model-routing-telemetry-314 (design): the router's last request failed (contract C, `lastFailedRequest`). -->
     <template v-else-if="lastFailed">
       <span class="inline-block h-2 w-2 flex-shrink-0 translate-y-[7px] self-start rounded-full bg-amber-500" aria-hidden="true"></span>
       <span class="min-w-0 flex-1 text-amber-800" data-testid="model-routing-status-last-failed">
-        {{ t('settings.modelRouting.problem.lastRequestFailed', { message: lastFailed.message }) }}
+        {{ t('settings.modelRouting.problem.lastRequestFailed', { reason: lastFailed.reason }) }}
         <span class="whitespace-nowrap text-gray-500">· {{ lastFailed.time }}</span>
         <button v-if="lastFailed.requestId" type="button" class="ml-2 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-status-see-request" @click="emit('see-request', lastFailed.requestId)">{{ t('settings.modelRouting.status.seeRequest') }}</button>
       </span>
@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ModelRoutingStatus } from '~/types/modelRouting'
-import { decisionTime, routerProblem } from './modelRoutingPresentation'
+import { decisionTime, failureWords, routerProblem } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
 const props = defineProps<{ status: ModelRoutingStatus | null; nodeName: string; ownNode: boolean; setupLink: boolean }>()
@@ -34,15 +34,16 @@ const locale = computed(() => String(resolvedLocale.value || 'en'))
 const names = useModelRoutingNames(() => (props.status?.routerLaunch ? [props.status.routerLaunch.runtimeKind] : []))
 const detail = computed(() => routerProblem(props.status, t, locale.value, names.modelLabel))
 
-/** The last failed request: its message (ending with a full stop), its time, and the request to open. */
+/** The last failed request: its code in words (the node's message is in the opened request), its time, and the request to open. */
 const lastFailed = computed(() => {
   const status = props.status
-  if (!status?.enabled || status.reasonCode !== 'LAST_REQUEST_FAILED') return null
-  const message = String(status.reasonParams.message ?? '').trim()
+  const failed = status?.enabled && status.active ? status.lastFailedRequest : null
+  if (!failed) return null
   return {
-    message: /[.!?。！？]$/.test(message) ? message : `${message}.`,
-    time: status.reasonParams.at ? decisionTime(status.reasonParams.at, locale.value, t) : '',
-    requestId: status.reasonParams.requestId ?? null,
+    // Mid-sentence after the colon: lower-case the words' first letter (no effect on Chinese).
+    reason: failureWords(failed, t).replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLowerCase()),
+    time: decisionTime(failed.at, locale.value, t),
+    requestId: failed.requestId,
   }
 })
 </script>

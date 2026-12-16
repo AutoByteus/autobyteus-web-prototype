@@ -2,9 +2,9 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review` (round 2: Overview tab removed)
+- Status: `Awaiting User Review` (round 3: Overview tab removed; contract SR-006)
 - Request / ticket: Product ticket `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314). Requested by the Solution Designer (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`) on 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
-- Related requirements revision: SR-003 of the engineering ticket (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
+- Related requirements revision: SR-006 of the engineering ticket (data contract B and C; earlier SR-003) (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`); ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-telemetry-314`, branch `design/model-routing-telemetry-314`.
 - Review URL: `http://127.0.0.1:4314/settings?section=model-routing` (the product's normal entry; starting states are seeded from local storage, see the runbook; no preview-only control exists).
 - Explicit user-confirmation reference: pending (the founder's approval will be recorded here in his words).
@@ -20,7 +20,7 @@
 
 - **User problem.** The Model Router now answers two kinds of requests: choosing a launch for a delegated agent (a *delegation*), and proposing where a run continues when its runtime reaches its *usage limit*. Today the page shows only delegations and says nothing when the router fails a request. When the founder switches the router to another model nothing shows that the change is being applied. Runtime usage words differ ("not reported" vs. "unknown").
 - **Key UX decisions.**
-  1. **The status strip says the router's last request failed**, with the router's own message (cut to 300 characters by the server), the time, and "See request", which opens that request in Decisions. A live problem (not set, blocked, signed out, unreadable …) takes the strip's place; the last failure shows only when the router is otherwise fine. A router change clears it (D-9).
+  1. **The status strip says the router's last request failed**, in the page's words for its failure code ("…: the router's turn failed."), the time, and "See request", which opens that request in Decisions, where the node's own message is shown. The message is the node's English reason text and often repeats the code ("the Model Router's turn failed (…)"), so the strip does not quote it. A live problem (not set, blocked, signed out, unreadable …) takes the strip's place; the last failure shows only when the router is otherwise fine. After a router change the earlier router's failures do not show (D-9, D-16).
   2. **Decisions is one chronological list of entries.** Each router request is one entry (a delegation or a usage limit); a delegation that did not need the router (agent/team default, history, inherited) stays in the list as "Not routed", because "View decision" from run Settings opens it and the page showed it before. Two selects in the tab row filter by kind and outcome. Each row is one line of who/what/when plus a two-line summary of what happened; it opens in place to show Asked / Proposed / Failed or Cancelled / Instead / Started / Then / Router, with Open run and Open router conversation.
   3. **No Overview tab** (the founder, D-18). The page has three tabs: Configuration, Decisions, Runtimes. Decisions is the one place to see what the router did; there are no period statistics, no per-source bar and no router statistics.
   4. **Switching the router is visible.** While a new router launch is being applied, a line with a spinner under the router row says "Switching the router to {model}…" and the launch menu is disabled.
@@ -32,19 +32,19 @@
 - **Actor:** the node owner. The Model Router, delegating runs and runs at a usage limit cause the changes under the interface.
 - **Goal:** see whether the router works, find a failed request and what happened instead and after, switch it with visible feedback, read runtime usage words without guessing.
 - **In scope:** UIS-001, 002, 004, 005; UXJ-001, 002, 004, 005, 006. Removed: the Overview tab (UIS-003, UXJ-003). Desktop (≥640 px) and phone width (390 px), en and zh-CN.
-- **Non-goals:** the Overview tab and any statistics (D-18); a refused-answers count (not in the record); production code; facts outside the SR-003 contract (the missing ones are listed under Open Decisions); the paired phone shell `/mobile` (it has no Settings page; the phone view is `/settings` at phone width).
+- **Non-goals:** the Overview tab and any statistics (D-18); a refused-answers count (not in the record); production code; facts outside the SR-006 contract; the paired phone shell `/mobile` (it has no Settings page; the phone view is `/settings` at phone width).
 
 ## Related Requirements And Acceptance Criteria
 
 | Brief part / contract item | UI/UX obligation | Covered by |
 | --- | --- | --- |
-| Part 1, status `LAST_REQUEST_FAILED` {code, message, at} | Strip line with message, time, "See request"; live codes take precedence | UIS-001, UXJ-001, TR-001 |
-| Part 2, `RouterRequestRecord` + `SwitchProposalRecord` + `SwitchRecord` + `RoutingDecisionRecord` by `requestId` | One list; kind and outcome; what followed (switch, card, instead) | UIS-002, UXJ-002 |
+| Part 1, status `lastFailedRequest` {requestId, code, message, at} (with `active: true`) | Strip line with the failure words, time, "See request"; a live `reasonCode` takes precedence | UIS-001, UXJ-001, TR-001 |
+| Part 2, `RouterRequestRecord` (`outcome`, `outcomeReason`, `routerRunId`) + `SwitchProposalRecord` + `SwitchRecord` + `RoutingDecisionRecord` by `requestId` | One list; kind and outcome; what followed (switch, card, instead) | UIS-002, UXJ-002 |
 | Part 3, Overview (withdrawn, D-18) | Remove the Overview tab: no period switch, no delegated-agents counts, no per-source bar, no router statistics | Page frame: three tabs |
 | Part 4, D-9 router change | "Switching the router…" state; open requests cancelled ("the router was changed"); strip clears | UIS-004, UXJ-004 |
 | Part 5, D-11 words | "not reported" / "unknown: <reason>"; legend | UIS-005, UXJ-005 |
 | Empty states | No requests yet; Model Routing off (never used / history kept); router not set | State Behavior |
-| "No credentials or raw error payloads; 300 characters" | Only `failure.message` is shown, as given; code words are the page's own | Content |
+| "No credentials or raw error payloads; 300 characters" | Only `outcomeReason.message` of a failed request is shown, as given, in the opened row; code words are the page's own | Content |
 
 ## Visual Language
 
@@ -82,7 +82,7 @@ The UI reference location is traceability only.
 
 ## Journey Details
 
-**UXJ-001 — Last request failed.** The strip under the header rows: amber dot, "The Model Router's last request failed: {message}." then "· {time}" in gray, then the link "See request". "See request" selects Decisions, clears both filters, scrolls to the request, opens it and moves keyboard focus to it; the row is marked `rounded-xl bg-blue-50/60 ring-1 ring-blue-200` (the baseline's "View decision" mark) while the page is open. Precedence: any live status reason (OFF, ROUTER_NOT_SET, MODEL_BLOCKED, SIGNED_OUT, MODEL_NOT_OFFERED, RUNTIME_UNAVAILABLE, REPORT_UNREADABLE) replaces this line. Counted only from requests after the last router change.
+**UXJ-001 — Last request failed.** The strip under the header rows: amber dot, "The Model Router's last request failed: {failure words}." (the words' first letter lower-cased mid-sentence in English) then "· {time}" in gray, then the link "See request". "See request" selects Decisions, clears both filters, scrolls to the request, opens it and moves keyboard focus to it; the row is marked `rounded-xl bg-blue-50/60 ring-1 ring-blue-200` (the baseline's "View decision" mark) while the page is open. Precedence: any live status reason (OFF, ROUTER_NOT_SET, MODEL_BLOCKED, SIGNED_OUT, MODEL_NOT_OFFERED, RUNTIME_UNAVAILABLE, REPORT_UNREADABLE) replaces this line. Which request counts (contract C): the newest request of any router launch, ignoring cancelled ones and `NOT_ACTIVE` failures; shown only when it failed and was made to the current router launch.
 
 **UXJ-002 — Decisions.** Newest first, 12 per page, "Showing X of Y" and "Show more". Collapsed row: outcome icon; who (agent or team, "N agents" for a team) + kind badge + Task key and title for a delegation; time and a chevron at the right. Summary (up to two lines):
 - delegation answered: runtime squares + the chosen runtimes (team) or the model and runtime (single agent) · task kind;
@@ -91,7 +91,7 @@ The UI reference location is traceability only.
 - cancelled: "Cancelled: {reason}";
 - not routed: the launch and its source ("Agent default", "Agent history" …).
 
-Open row (click or Enter): a two-column list (labels 5.5 rem; stacked on phone): **Asked** ("No usable default" / "Usage limit on {model}"); **Proposed** (one line per agent: agent, square, model, runtime, thinking level, task kind and reason); **Failed** (failure words with the router's message) or **Cancelled** (the reason); **Instead** (what started instead, with the launch); **Started** (team members that did not need the router, with their source); **Then** (usage limit: what followed); **Router** ("{router model} · took {duration}"). Then "Open run ↗" (the delegating run, or the run at the limit) and "Open router conversation ↗" (the router's run, at the request's turn).
+Open row (click or Enter): a two-column list (labels 5.5 rem; stacked on phone): **Asked** ("No usable default" / "Usage limit on {model}", or "A usage limit" when no proposal or switch names the model); **Proposed** (one line per agent: agent, square, model, runtime, thinking level, task kind and reason); **Failed** (the failure words, and under them in gray the node's message as given, ≤300 characters) or **Cancelled** (the cancel words; the message is not shown, it repeats them); **Instead** (what started instead, with the launch); **Started** (team members that did not need the router, with their source); **Then** (usage limit: what followed); **Router** ("{router model} · took {duration}"). Then "Open run ↗" (the delegating run, or the run at the limit) and "Open router conversation ↗" (the router run that carried the request, `routerRunId`; it opens that conversation, not a turn; absent when the request never reached a run).
 
 Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcomes · Answered · Failed · Cancelled · Not routed). No match: "No decisions match these filters." with "Clear filters".
 
@@ -114,12 +114,12 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 
 | ID | From | Action / trigger | Immediate feedback | Result | Data |
 | --- | --- | --- | --- | --- | --- |
-| TR-001 | Any tab, last failed | "See request" | Tab changes | Decisions, filters cleared, the request open and in view | status `reasonParams.requestId` (asked) |
+| TR-001 | Any tab, last failed | "See request" | Tab changes | Decisions, filters cleared, the request open and in view | status `lastFailedRequest.requestId` |
 | TR-002 | Decisions | Choose a kind / outcome | List reloads in place | Filtered, page 1 | `modelRoutingRequests(limit, offset, kind, outcome)` |
 | TR-003 | Decisions | Click a row / Enter | Chevron rotates | Row open (stays open while the page is open) | — |
 | TR-004 | Decisions | Show more | Next 12 appended | — | offset |
 | TR-005 | Open row | Open run ↗ | Navigates | The delegating run / the run at the limit | `subject` |
-| TR-006 | Open row | Open router conversation ↗ | Navigates | The router's run at the request's turn | `routerTurnId` (asked) |
+| TR-006 | Open row | Open router conversation ↗ | Navigates | The router run that carried the request (its conversation) | `routerRunId` |
 | TR-008 | Configuration | Choose another router model / setting | Menu disabled; switching line | New launch shown; strip cleared; open request cancelled | `setModelRouterLaunch` |
 | TR-009 | Server | A router request fails | — | Strip line appears (if no live problem); entry at the top of Decisions | status, records |
 
@@ -127,7 +127,7 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 
 | Surface / State | Trigger (seed) | Presentation And Copy | Actions | Visual ID |
 | --- | --- | --- | --- | --- |
-| Strip, last request failed | `populated` | "The Model Router's last request failed: {message}. · {time} See request" | See request | VIS-001 |
+| Strip, last request failed | `populated` | "The Model Router's last request failed: the router's turn failed. · {time} See request" | See request | VIS-001 |
 | Strip, live problem wins | `blocked`, `not_set`, `signed_out` … | The existing problem line; no last-failure line | Go to Configuration | VIS-013 |
 | Decisions, populated | `populated` | Rows as above | filters, open, links | VIS-001..007 |
 | Decisions, filtered, no match | a filter with no entry | "No decisions match these filters." + "Clear filters" | Clear filters | (text only) |
@@ -138,11 +138,11 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | Router not set | `not_set` | Strip: "Choose the Model Router's runtime and model first. Go to Configuration"; the switch stays off (baseline); Decisions empty as above | Go to Configuration | VIS-014 |
 | Configuration, switching | change the router model | "Switching the router to {model}…" | — | VIS-018 |
 | Runtimes, words | `populated` (Grok, Antigravity) | "remaining not reported" / "unknown: …"; legend | Check again | VIS-019 |
-| Long message | 300-character failure message | Wraps in the strip and in the open row; the collapsed summary clamps to two lines | — | — |
+| Long message | 300-character failure message | Wraps in the open row (gray, under the failure words); the collapsed summary shows the words only and clamps to two lines | — | — |
 
 ## Content, Labels, Validation, And Feedback
 
-- **Voice:** short and factual; the router is "the Model Router" in the strip and "the router" elsewhere; no codes are shown, only words. Only `failure.message` (the router's own words, ≤300 characters, server-cut) is shown verbatim; never a payload, stack or credential.
+- **Voice:** short and factual; the router is "the Model Router" in the strip and "the router" elsewhere; no codes are shown, only words. Only `outcomeReason.message` of a failed request (the node's reason text, ≤300 characters, server-cut, English) is shown verbatim, in the opened row; never a payload, stack or credential.
 - **Times:** the page's existing format ("Today, 10:31 AM", "Dec 11, 07:40 AM"; zh "今天 10:31").
 - **All new and changed texts** (`localization/messages/{en,zh-CN}/modelRoutingSettings.ts`; keys relative to `settings.modelRouting.`):
 
@@ -152,7 +152,7 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | `decisions.emptyOn` | Nothing recorded yet. | 还没有记录。 |
 | `decisions.emptyOnHint` | When an agent is delegated or reaches a usage limit, each launch and each router request appear here. | 智能体被委派或达到用量上限后，每次启动和每个路由器请求都会显示在这里。 |
 | `decisions.emptyOffHint` | Turn Model Routing on in Configuration. Delegated launches and router requests are then recorded here. | 请在“配置”中开启模型路由。之后委派的启动和路由器请求都会记录在这里。 |
-| `problem.lastRequestFailed` | The Model Router's last request failed: {{message}} | 模型路由器的上一个请求失败：{{message}} |
+| `problem.lastRequestFailed` | The Model Router's last request failed: {{reason}}. | 模型路由器的上一个请求失败：{{reason}}。 |
 | `status.seeRequest` | See request | 查看请求 |
 | `decisions.filterKind` | Filter by kind | 按类型筛选 |
 | `decisions.kindFilter.all` | All kinds | 全部类型 |
@@ -166,28 +166,21 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | `decisions.outcome.not_routed` | Not routed | 未经路由 |
 | `decisions.badge.start` | Delegation | 委派 |
 | `decisions.badge.usage_limit` | Usage limit | 用量上限 |
-| `failure.NOT_ACTIVE` | The router could not be used: {{reason}} | 路由器无法使用：{{reason}} |
+| `failure.NOT_ACTIVE` | The router could not be used | 路由器无法使用 |
 | `failure.START_FAILED` | The router could not start | 路由器无法启动 |
 | `failure.BUSY` | The router was busy with another request | 路由器正忙于另一个请求 |
 | `failure.TIME_LIMIT` | No answer within the time limit | 未在时限内回答 |
-| `failure.TURN_FAILED` | The router's turn failed: {{reason}} | 路由器的轮次失败：{{reason}} |
+| `failure.NO_ANSWER` | The router's turn ended without an answer | 路由器的轮次结束时没有给出回答 |
+| `failure.TURN_FAILED` | The router's turn failed | 路由器的轮次失败 |
 | `failure.NOT_TAKEN` | The router did not take the request | 路由器未接受该请求 |
 | `failure.STOPPED` | The router stopped | 路由器已停止 |
-| `failureShort.NOT_ACTIVE` | Could not be used | 无法使用 |
-| `failureShort.START_FAILED` | Could not start | 无法启动 |
-| `failureShort.BUSY` | Busy | 正忙 |
-| `failureShort.TIME_LIMIT` | No answer in time | 未及时回答 |
-| `failureShort.TURN_FAILED` | Turn failed | 轮次失败 |
-| `failureShort.NOT_TAKEN` | Request not taken | 未接受请求 |
-| `failureShort.STOPPED` | Router stopped | 路由器已停止 |
-| `cancel.turn_closed` | Cancelled: the failed turn was closed | 已取消：失败的轮次已关闭 |
-| `cancel.routing_off` | Cancelled: Model Routing was turned off | 已取消：模型路由已关闭 |
-| `cancel.router_changed` | Cancelled: the router was changed | 已取消：路由器已更换 |
-| `cancel.none` | Cancelled: the need ended | 已取消：需求已结束 |
-| `cancelReason.turn_closed` | The failed turn was closed | 失败的轮次已关闭 |
-| `cancelReason.routing_off` | Model Routing was turned off | 模型路由已关闭 |
-| `cancelReason.router_changed` | The router was changed | 路由器已更换 |
-| `cancelReason.none` | The need ended before an answer | 在回答之前需求已结束 |
+| `failure.REQUEST_ERROR` | Asking the router failed | 向路由器发出请求时出错 |
+| `cancel.TURNED_OFF` | Cancelled: Model Routing was turned off | 已取消：模型路由已关闭 |
+| `cancel.ROUTER_CHANGED` | Cancelled: the router was changed | 已取消：路由器已更换 |
+| `cancel.NO_LONGER_NEEDED` | Cancelled: the failed turn was closed | 已取消：失败的轮次已关闭 |
+| `cancelReason.TURNED_OFF` | Model Routing was turned off | 模型路由已关闭 |
+| `cancelReason.ROUTER_CHANGED` | The router was changed | 路由器已更换 |
+| `cancelReason.NO_LONGER_NEEDED` | The failed turn was closed before an answer | 失败的轮次在回答之前已关闭 |
 | `followed.taken` | You took it · switched | 你采纳了 · 已切换 |
 | `followed.takenFailed` | You took it · switch failed | 你采纳了 · 切换失败 |
 | `followed.changed` | You chose {{model}} instead · switched | 你改选了 {{model}} · 已切换 |
@@ -207,6 +200,7 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | `detail.asked` / `proposed` / `failed` / `instead` / `then` / `started` / `router` | Asked / Proposed / Failed / Instead / Then / Started / Router | 请求 / 建议 / 失败 / 改用 / 之后 / 启动 / 路由器 |
 | `ask.usageLimit` | Usage limit on {{model}} | {{model}} 达到用量上限 |
 | `ask.noDefault` | No usable default | 没有可用的默认设置 |
+| `ask.usageLimitOnly` | A usage limit | 达到用量上限 |
 | `detail.took` | took {{duration}} | 用时 {{duration}} |
 | `duration.seconds` / `minutes` / `minutesSeconds` | {{s}} s / {{m}} min / {{m}} min {{s}} s | {{s}} 秒 / {{m}} 分钟 / {{m}} 分 {{s}} 秒 |
 | `decisions.openRouterConversation` | Open router conversation | 打开路由器对话 |
@@ -224,7 +218,7 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | --- | --- | --- |
 | Desktop | ≥ 640 px | Filters at the right of the tab row; open-row labels beside values (5.5 rem) |
 | Phone | < 640 px (checked at 390 px) | The Settings menu stacks above the page (baseline); the strip wraps with "See request" on its own line; filters as a two-column grid under the tabs; rows: time under the title; summary clamps to two lines; open-row labels above values |
-| zh-CN | locale | Same layout; all page texts translated; agent names, Task titles, model ids and the router's messages stay as given |
+| zh-CN | locale | Same layout; all page texts translated; agent names, Task titles, model ids and the node's failure messages stay as given |
 
 ## Accessibility And Keyboard Behavior
 
@@ -242,8 +236,8 @@ The chevron rotates 90° (150 ms); the switching spinner turns (`animate-spin`).
 
 | Data | UI dependency | UI reference behaviour | Production |
 | --- | --- | --- | --- |
-| `modelRoutingStatus` with `LAST_REQUEST_FAILED` {code, message, at} | Strip | `prototype/model-routing/modelRoutingWorld.mjs` `statusOf` | As contracted, plus `requestId` (asked) and `active: true` with this code |
-| `RouterRequestRecord` + joins (no `refusedAnswers`) | Decisions | `prototype/model-routing/routerActivity.mjs` (invented; usage limits rq_u01..u10, extra starts rq_s01..s04, starts derived from the baseline decisions) | As contracted (SR-003); `routerTurnId` and `cancelReason` asked |
+| `modelRoutingStatus.lastFailedRequest` {requestId, code, message, at} \| null | Strip | `prototype/model-routing/modelRoutingWorld.mjs` `statusOf`, `routerActivity.mjs` `lastFailedOf` | SR-006 § C: set only while no live-read reason applies; `active: true`; `reasonCode` keeps its meaning |
+| `RouterRequestRecord` + joins (no `refusedAnswers`) | Decisions | `prototype/model-routing/routerActivity.mjs` (invented; usage limits rq_u01..u10, extra starts rq_s01..s04, starts derived from the baseline decisions) | SR-006 § B: `outcomeReason {code, message}` (failed: NOT_ACTIVE, START_FAILED, BUSY, TIME_LIMIT, NO_ANSWER, TURN_FAILED, NOT_TAKEN, STOPPED, REQUEST_ERROR; cancelled: TURNED_OFF, ROUTER_CHANGED, NO_LONGER_NEEDED), `routerRunId` |
 | Decisions page | Decisions | query `ModelRoutingRequests(limit, offset, kind, outcome)` → {entries, total, totalAll} | The engineering query may differ; the UI needs paging, the two filters and the total |
 | Router change | Configuration | 2.6 s delay in `utils/apolloClient.ts`; the open request cancelled | `setModelRouterLaunch`; D-9 |
 | Usage words | Runtimes | `prototype/source-observation/node-settings-fixtures.mjs` (Grok "remaining not reported") | D-11 |
@@ -280,7 +274,7 @@ To be captured after approval (`visual-references/`, 1440×900 and 390×844):
 
 ## Implementation Fidelity Boundary
 
-- **Must preserve:** the strip rule (live problem first, last failure only since the last router change) and its "See request"; Decisions as one chronological list with the outcome icon, kind badge, two-line summary and the open-row labels in this order; the two filters; three tabs and no Overview; the switching line; the two usage words and the legend; every text above.
+- **Must preserve:** the strip rule (live problem first; the last failure per contract C, in words) and its "See request"; Decisions as one chronological list with the outcome icon, kind badge, two-line summary and the open-row labels in this order; the two filters; three tabs and no Overview; the switching line; the two usage words and the legend; every text above.
 - **Do not prescribe production architecture:** the mock records, the query shape, the delay, native selects (the product's own select may replace them).
 - **Fixture content allowed to vary:** agents, Tasks, models, runtimes, messages, times, counts.
 
@@ -290,18 +284,17 @@ The Overview tab and every statistic (D-18); a refused-answers count; a Decision
 
 ## Open Decisions And Risks
 
-Data the contract lacks or rules the design needs (sent to the Solution Designer):
+Resolved with the Solution Designer (SR-006, 2026-12-16): `lastFailedRequest` with `requestId` (See request); `active: true` with it; the rule of which request counts; `routerRunId` instead of a turn id (the link opens the conversation, not a turn); `outcomeReason` codes for cancelled requests.
 
-1. **`requestId` in the `LAST_REQUEST_FAILED` params**, for "See request". Without it the link is removed (the strip still shows the message and time).
-2. **`routerTurnId` on `RouterRequestRecord`**, to open the router's conversation at that request. Without it "Open router conversation" opens the router's run at its end.
-3. **`cancelReason` (turn_closed | routing_off | router_changed)** on a cancelled request. Without it every cancelled entry reads "Cancelled: the need ended".
-4. **Status rule:** "requests since the last router change", not "requests of the current router launch" (switching back to an earlier model must not bring an old failure back).
-5. **`LAST_REQUEST_FAILED` comes with `active: true`**, so the "router not active" note does not show with it.
-6. Usage-limit reset times are not in the contract; "Asked" shows only the model at its limit.
-7. Decisions keeps not-routed delegations (superset of the brief's list) — needed by "View decision" in run Settings.
-8. Open run for a delegation opens the delegating run, as today; for a usage limit, the run that reached it.
-9. Part 5: the web had no "exhausted until" mark at `d3474a7b99`; the change is the wording and the legend.
-10. `/mobile` has no Settings page; the phone design is `/settings` at phone width.
+Remaining notes:
+
+1. Switching back to an earlier router: contract C counts the newest non-cancelled request of any launch, so if no request was made in between, an earlier failure of that same launch shows again. Accepted as the contract's rule.
+2. A usage-limit request carries no "from" launch; "Asked" names the model only when a proposal or switch record is joined, otherwise "A usage limit".
+3. Usage-limit reset times are not in the contract; "Asked" shows only the model at its limit.
+4. Decisions keeps not-routed delegations (superset of the brief's list), needed by "View decision" in run Settings.
+5. Open run for a delegation opens the delegating run, as today; for a usage limit, the run that reached it.
+6. Part 5: the web had no "exhausted until" mark at `d3474a7b99`; the change is the wording and the legend.
+7. `/mobile` has no Settings page; the phone design is `/settings` at phone width.
 
 ## Final Consistency Check
 

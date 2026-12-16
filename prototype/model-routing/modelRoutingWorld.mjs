@@ -25,7 +25,7 @@
  */
 import { ANCHOR_MS, incomingDelegations, scenarioFor } from './modelRoutingData.ts'
 // model-routing-telemetry-314 (design): every router request and what followed.
-import { cancelledByRouterChange, decisionEntriesOf, lastFailedOf, routerRecordsOf, routerStatisticsOf } from './routerActivity.mjs'
+import { cancelledByRouterChange, decisionEntriesOf, lastFailedOf, routerRecordsOf } from './routerActivity.mjs'
 
 export const ROUTER_RUN_ID = 'run-model-router'
 const MINUTE = 60_000
@@ -162,19 +162,16 @@ const groupOf = (records) => {
     models: [...models.values()].sort(byCountThenName((item) => `${item.runtimeKind}/${item.llmModelIdentifier}`)),
   }
 }
-const statisticsOf = (records, period, routerRecords) => {
+const statisticsOf = (records, period) => {
   const days = PERIOD_DAYS[period]
   const since = days === null ? null : recordAnchor() - days * 86_400_000
   const inPeriod = records.filter((record) => since === null || Date.parse(record.recordedAt) >= since)
   const sources = { model_router: 0, agent_default: 0, team_default: 0, agent_history: 0, node_fallback: 0, inherited: 0 }
   for (const record of inPeriod) sources[record.source] += 1
   const kinds = new Map()
-  // model-routing-telemetry-314: "By task kind" counts the router's usage-limit proposals too.
-  const router = routerStatisticsOf(routerRecords, since)
-  const usageKinds = router.usageChoices.map((choice) => ({ runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier, taskKind: choice.taskKind }))
-  for (const record of [...inPeriod.filter((item) => item.source === 'model_router' && item.taskKind), ...usageKinds.filter((item) => item.taskKind)]) {
+  for (const record of inPeriod.filter((item) => item.source === 'model_router' && item.taskKind)) {
     const key = record.taskKind.trim().toLowerCase()
-    kinds.set(key, { label: record.taskKind.trim().charAt(0).toUpperCase() + record.taskKind.trim().slice(1), records: [...(kinds.get(key)?.records ?? []), record] })
+    kinds.set(key, { label: record.taskKind.trim(), records: [...(kinds.get(key)?.records ?? []), record] })
   }
   return {
     period: days ?? 'all',
@@ -183,7 +180,6 @@ const statisticsOf = (records, period, routerRecords) => {
     taskKinds: [...kinds.values()].map(({ label, records: list }) => ({ taskKind: label, ...groupOf(list) })).sort(byCountThenName((item) => item.taskKind)),
     notRouted: groupOf(inPeriod.filter((record) => record.source !== 'model_router')),
     routerFailures: inPeriod.filter((record) => record.routerFailure !== null).length,
-    router: { ...router, usageChoices: undefined },
   }
 }
 
@@ -212,26 +208,19 @@ const inactiveReason = (launch, store, report) => {
   return null
 }
 
-/** Only the requests settled after the router's last launch change count for the status line (D-9). */
-const sinceLaunchChange = (store) => ({ ...store.routerRecords,
-  requests: store.routerRecords.requests.filter((request) => !store.launchChangedAt || Date.parse(request.endedAt) > store.launchChangedAt) })
-
 export const statusOf = (store, report) => {
   const base = { timeLimitMinutes: store.timeLimitMinutes, routerLaunch: store.launch ? { ...store.launch } : null, agentRunId: store.agentRunId }
   if (!store.switchOn) {
-    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'OFF', reasonParams: {}, reasonText: 'Model Routing is off' }
+    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'OFF', reasonParams: {}, reasonText: 'Model Routing is off', lastFailedRequest: null }
   }
   if (!store.launch) {
-    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'ROUTER_NOT_SET', reasonParams: {}, reasonText: 'the router has no runtime/model' }
+    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'ROUTER_NOT_SET', reasonParams: {}, reasonText: 'the router has no runtime/model', lastFailedRequest: null }
   }
   const inactive = inactiveReason(store.launch, store, report)
-  // model-routing-telemetry-314 (contract C): the router is set and usable, but its last request (since the last launch
-  // change) failed. Live-read problems take precedence. The router stays active: the next request may be answered.
-  const lastFailed = inactive ? null : lastFailedOf(sinceLaunchChange(store), store.launch)
-  if (lastFailed) {
-    return { enabled: true, autoApprove: store.autoApprove, ...base, active: true, reasonCode: 'LAST_REQUEST_FAILED', reasonParams: lastFailed, reasonText: lastFailed.message }
-  }
-  return { enabled: true, autoApprove: store.autoApprove, ...base, active: !inactive, reasonCode: inactive?.code ?? null, reasonParams: inactive?.params ?? {}, reasonText: inactive?.text ?? null }
+  // model-routing-telemetry-314 (contract C): `lastFailedRequest` only while no live-read reason applies; `active`,
+  // `reasonCode` and `reasonParams` keep their one meaning (can the router be asked now, and why not).
+  const lastFailedRequest = inactive ? null : lastFailedOf(store.routerRecords, store.launch)
+  return { enabled: true, autoApprove: store.autoApprove, ...base, active: !inactive, reasonCode: inactive?.code ?? null, reasonParams: inactive?.params ?? {}, reasonText: inactive?.text ?? null, lastFailedRequest }
 }
 
 // -------------------------------------------------------------------------------------------------- the world
@@ -242,7 +231,7 @@ export const createRoutingStore = (seedName) => {
     seedName, switchOn: seed.switchOn, launch: seed.launch ? { ...seed.launch } : null, autoApprove: false, timeLimitMinutes: 10,
     signedOut: new Set(seed.signedOut ?? []), unreadable: Boolean(seed.unreadable), saveFails: seed.saveFails ?? null,
     failFirst: seed.failFirst ?? null, agentRunId: null, records: recordsOf(seed),
-    routerRecords: null, launchChangedAt: null, openRequest: !seed.peer && seed.history === 'populated',
+    routerRecords: null, openRequest: !seed.peer && seed.history === 'populated',
   }
 }
 
@@ -287,7 +276,7 @@ export const modelRoutingAnswer = (name, variables, store, readReport) => {
       return { modelRoutingDecisions: taskGroups(store.records, { before: variables.before ?? null, limit: variables.limit, source }) }
     }
     case 'ModelRoutingStatistics': {
-      return { modelRoutingStatistics: statisticsOf(store.records, variables.period, store.routerRecords) }
+      return { modelRoutingStatistics: statisticsOf(store.records, variables.period) }
     }
     default: break
   }
@@ -300,14 +289,13 @@ export const modelRoutingAnswer = (name, variables, store, readReport) => {
       return { setModelRoutingTimeLimit: statusOf(store, readReport()) }
     }
     case 'SetModelRouterLaunch': {
-      // model-routing-telemetry-314 (D-9): a router change cancels the open request, and the status starts afresh.
+      // model-routing-telemetry-314 (D-9): a router change cancels the open request (ROUTER_CHANGED).
       const changed = !store.launch || store.launch.runtimeKind !== variables.runtimeKind || store.launch.llmModelIdentifier !== variables.llmModelIdentifier
       const now = Math.max(Date.now(), recordAnchor() + 60_000)
       if (changed && store.launch && store.openRequest) {
         store.routerRecords.requests.unshift(cancelledByRouterChange(store.launch, now))
         store.openRequest = false
       }
-      if (changed) store.launchChangedAt = now
     }
       store.launch = { runtimeKind: variables.runtimeKind, llmModelIdentifier: variables.llmModelIdentifier, llmConfig: variables.llmConfig ?? null }
       return { setModelRouterLaunch: statusOf(store, readReport()) }

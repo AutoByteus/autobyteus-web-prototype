@@ -4,8 +4,6 @@
  */
 export type ModelRoutingReasonCode =
   | 'OFF' | 'ROUTER_NOT_SET' | 'RUNTIME_UNAVAILABLE' | 'SIGNED_OUT' | 'MODEL_NOT_OFFERED' | 'MODEL_BLOCKED' | 'REPORT_UNREADABLE'
-  /** model-routing-telemetry-314 (contract C): params `code`, `message`, `at`, and (asked) `requestId`. */
-  | 'LAST_REQUEST_FAILED'
 
 /** The Model Router's launch configuration: runtime, model and model settings, like any agent's (autobyteus-313). */
 export type ModelRouterLaunch = Readonly<{
@@ -26,6 +24,8 @@ export type ModelRoutingStatus = Readonly<{
   reasonParams: Readonly<Record<string, string | null>>
   reasonText: string | null
   agentRunId: string | null
+  /** model-routing-telemetry-314 (contract C): the router's last request failed; set only while no live-read reason applies. */
+  lastFailedRequest?: Readonly<{ requestId: string; code: RouterFailureCode; message: string; at: string }> | null
 }>
 
 export type DecisionLaunchSource = 'agent_default' | 'team_default' | 'model_router' | 'agent_history' | 'node_fallback' | 'inherited'
@@ -82,17 +82,15 @@ export type RoutingStatistics = Readonly<{
   taskKinds: readonly (RoutingStatisticsGroup & Readonly<{ taskKind: string }>)[]
   notRouted: RoutingStatisticsGroup
   routerFailures: number
-  /** model-routing-telemetry-314 (design): the router's own numbers for the period. */
-  router?: RouterStatistics
 }>
 
 /** Where "View decision" points: the delegating run, the copy and the agent (design D9). */
 export type DecisionLocator = Readonly<{ runId: string; copy: string; agent: string }>
 
 // ------------------------------------------------------------------------- model-routing-telemetry-314 (design)
-export type RouterFailureCode = 'NOT_ACTIVE' | 'START_FAILED' | 'BUSY' | 'TIME_LIMIT' | 'TURN_FAILED' | 'NOT_TAKEN' | 'STOPPED'
+export type RouterFailureCode = 'NOT_ACTIVE' | 'START_FAILED' | 'BUSY' | 'TIME_LIMIT' | 'NO_ANSWER' | 'TURN_FAILED' | 'NOT_TAKEN' | 'STOPPED' | 'REQUEST_ERROR'
 export type RouterRequestOutcome = 'answered' | 'failed' | 'cancelled'
-export type CancelReason = 'turn_closed' | 'routing_off' | 'router_changed'
+export type CancelCode = 'TURNED_OFF' | 'ROUTER_CHANGED' | 'NO_LONGER_NEEDED'
 export type Launch = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>
 export type LaunchWithSettings = Launch & Readonly<{ llmConfig?: Readonly<Record<string, unknown>> | null }>
 
@@ -104,9 +102,10 @@ export type DecisionEntry = Readonly<{
   outcome: RouterRequestOutcome | 'not_routed'
   routerLaunch: Launch | null
   durationMs: number | null
-  failure: Readonly<{ code: RouterFailureCode; message: string }> | null
-  cancelReason: CancelReason | null
-  routerTurnId: string | null
+  /** Null iff answered (or not routed); `message` is the node's reason text, cut to 300 characters. */
+  outcomeReason: Readonly<{ code: RouterFailureCode | CancelCode; message: string }> | null
+  /** The router run that carried the request; null when it never reached a run. */
+  routerRunId: string | null
   copy: Readonly<{ address: string; isTeam: boolean }> | null
   task: Readonly<{ key: string | null; title: string; link: string | null }> | null
   openRun: Readonly<{ runId: string; title: string | null }> | null
@@ -123,17 +122,3 @@ export type DecisionEntry = Readonly<{
 }>
 
 export type DecisionEntryPage = Readonly<{ entries: readonly DecisionEntry[]; total: number; totalAll: number }>
-
-export type RouterStatistics = Readonly<{
-  requests: number
-  delegations: number
-  usageLimits: number
-  answered: number
-  failed: number
-  cancelled: number
-  medianAnswerMs: number | null
-  failuresByCode: readonly Readonly<{ code: RouterFailureCode; count: number }>[]
-  proposals: Readonly<{ total: number; taken: number; changed: number; auto: number; none: number }>
-  switches: Readonly<{ switched: number; failed: number }>
-  byRouterModel: readonly (Launch & Readonly<{ requests: number; answered: number; medianAnswerMs: number | null }>)[]
-}>
