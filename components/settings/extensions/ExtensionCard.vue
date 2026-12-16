@@ -234,6 +234,10 @@ const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
 const shownMessage = computed(() => {
+  // voice-input-providers-853 (design): Voice Input's open settings show its status, with progress and what to do, so the
+  // card does not say it a second time; when it is off the card says nothing about where recordings go. A failed update
+  // is not that status and stays.
+  if (props.item.id === 'voice-input' && (open.value || !props.item.enabled) && !props.item.message?.startsWith('Update to ')) return '';
   const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
   return store.justInstalled[props.item.id] && props.item.starting ? `${t('extensions.card.installedAndOn')} ${message}`.trim() : message;
 });

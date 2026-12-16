@@ -7,65 +7,237 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:transparent}
-body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;-webkit-font-smoothing:antialiased}
-h3{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#111827}
+body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;padding:2px;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+h4{margin:0 0 6px;font-size:14px;line-height:20px;font-weight:600;color:#111827}
 p{margin:0}
-.stack{display:flex;flex-direction:column;gap:20px}
-.field{display:flex;flex-direction:column;gap:6px}
+.page{display:flex;flex-direction:column;gap:20px;max-width:640px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.field>.link{align-self:flex-start}
 .label{font-size:14px;font-weight:500;color:#374151}
 .hint{font-size:12px;line-height:16px;color:#6b7280}
-.muted{color:#6b7280}
-select,input,textarea{font:inherit;font-size:14px;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px}
-select{padding-right:32px}
-textarea{resize:none;width:100%}
+.error{font-size:13px;line-height:18px;color:#b91c1c}
+.ok{font-size:12px;color:#047857}
+.warn{font-size:13px;line-height:18px;color:#92400e}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:18px}
-select:focus,input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+select,input{font:inherit;font-size:14px;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:7px 12px;width:100%;min-width:0}
+input::placeholder{color:#9ca3af}
+input[aria-invalid="true"]{border-color:#dc2626}
+select{padding-right:32px}
+select:focus,input:focus,button:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
 select:disabled{background:#f9fafb;color:#6b7280}
-button{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 16px;cursor:pointer;border:1px solid transparent;transition:background-color .15s}
-button:disabled{cursor:not-allowed;opacity:.6}
+button{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:7px 14px;cursor:pointer;border:1px solid transparent;transition:background-color .15s;flex-shrink:0}
+button:disabled{cursor:default;opacity:.6}
 .primary{background:#2563eb;color:#fff}
 .primary:hover:not(:disabled){background:#1d4ed8}
 .secondary{background:#fff;color:#374151;border-color:#d1d5db}
 .secondary:hover:not(:disabled){background:#f9fafb}
-.link{background:none;border:0;padding:0;color:#1d4ed8;font-size:14px;font-weight:500}
-.link:hover{color:#1e40af;text-decoration:underline}
+.danger{background:#dc2626;color:#fff}
+.danger:hover:not(:disabled){background:#b91c1c}
+.link{background:none;border:0;border-radius:3px;padding:2px 0;color:#1d4ed8;font-size:13px;line-height:18px}
+.link:hover:not(:disabled){color:#1e40af;text-decoration:underline}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.error{font-size:14px;color:#b91c1c}
-.ok{font-size:12px;color:#047857}
-.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #bfdbfe;border-top-color:#1d4ed8;animation:spin 1s linear infinite;vertical-align:-2px}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){.spin{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}}
-.divider{height:1px;background:#e5e7eb;border:0;margin:0}
+.links{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:4px}
 
-.facts{display:grid;grid-template-columns:max-content 1fr;column-gap:24px;row-gap:4px;margin:8px 0 0;font-size:14px}
+/* status: one line when ready, a box while something runs or needs the owner */
+.status{display:flex;align-items:flex-start;gap:10px}
+.status .mark{flex-shrink:0;margin-top:6px;width:8px;height:8px;border-radius:50%}
+.status .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.status.ready .mark{background:#22c55e}
+.status.ready p{color:#374151}
+.status.busy,.status.bad{border:1px solid;border-radius:8px;padding:10px 12px}
+.status.busy{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.status.bad{background:#fffbeb;border-color:#fde68a;color:#78350f}
+.status.bad .mark{background:#f59e0b}
+.status.busy .mark{width:14px;height:14px;margin-top:3px;border:2px solid #bfdbfe;border-top-color:#1d4ed8;animation:spin 1s linear infinite}
+.status .hint{color:inherit;opacity:.85}
+.status .retry{align-self:flex-start;margin-top:2px;padding:5px 12px;font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:999px;background:#dbeafe;overflow:hidden}
+.bar i{display:block;height:100%;width:33%;border-radius:999px;background:#2563eb;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion: reduce){.status.busy .mark{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}.bar i{animation:none;width:100%;opacity:.35}}
+
+/* the two places recordings can be transcribed, each with its own settings inside */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:600}
+.choices{border:1px solid #e5e7eb;border-radius:10px}
+.option+.option{border-top:1px solid #e5e7eb}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;cursor:pointer}
+.choice input{width:16px;height:16px;margin:2px 0 0;padding:0;flex-shrink:0;accent-color:#2563eb}
+.choice input:disabled{cursor:default}
+.choice .name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:500}
+.choice .text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.option.unavailable .choice{cursor:default}
+.option.unavailable .name{color:#9ca3af}
+.tag{font-size:11px;line-height:16px;font-weight:500;color:#047857;background:#ecfdf5;border-radius:999px;padding:0 8px}
+.details{padding:2px 14px 16px 40px}
+@media (max-width:420px){.details{padding-left:14px}}
+
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:20px;row-gap:2px;margin:0;font-size:13px;line-height:20px}
 .facts dt{color:#6b7280}
-.facts dd{margin:0;color:#111827}
-.lang{display:flex;align-items:center;gap:12px}
-.lang select{width:240px}
+.facts dd{margin:0}
+@media (max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:6px}.facts dd:last-child{margin-bottom:0}}
+
+.sharing{border-top:1px solid #f3f4f6;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:44px;height:24px;border:0;border-radius:999px;padding:0;background:#cbd5e1}
+.switch[aria-checked="true"]{background:#2563eb}
+.switch span{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.2);transition:transform .15s}
+.switch[aria-checked="true"] span{transform:translateX(20px)}
+.addresses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.addresses li{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+.secret{min-width:0;word-break:break-all;color:#111827}
+.confirm{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;color:#78350f}
+.confirm strong{font-size:14px}
+.confirm p{font-size:13px;line-height:18px}
+.confirm button{padding:5px 12px;font-size:13px}
+
+.language{display:flex;flex-direction:column;gap:6px;border-top:1px solid #e5e7eb;padding-top:20px}
+.language .row select{width:240px;max-width:100%}
 </style>
 </head>
 <body>
-<div class="stack">
-  <div class="field">
-    <label class="label" for="lang">Language</label>
-    <div class="lang">
-      <select id="lang" disabled>
-        <option value="auto">Auto (English or Chinese)</option>
-        <option value="en">English</option>
-        <option value="zh">Chinese</option>
-      </select>
-      <span id="saved" class="hint" aria-live="polite"></span>
+<div class="page">
+  <p id="note" class="hint" data-i18n="loading">Loading…</p>
+
+  <div id="main" class="page" hidden>
+    <div id="status" class="status" role="status" aria-live="polite">
+      <span class="mark" aria-hidden="true"></span>
+      <div class="body">
+        <p><strong id="status-word"></strong> · <span id="status-message"></span></p>
+        <div id="status-bar" class="bar" role="progressbar" data-i18n-aria="downloading"><i></i></div>
+        <p id="status-hint" class="hint" data-i18n="portHint"></p>
+        <p id="status-error" class="error" role="alert" hidden></p>
+        <button type="button" id="retry" class="secondary retry"></button>
+      </div>
     </div>
-    <p class="hint">Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.</p>
-  </div>
-  <div>
-    <h3>Installed</h3>
-    <dl class="facts" id="facts"><dt>Voice runtime</dt><dd>…</dd></dl>
+
+    <fieldset>
+      <legend data-i18n="where">Where recordings are transcribed</legend>
+      <div class="choices">
+        <div class="option" id="option-here">
+          <label class="choice">
+            <input type="radio" name="where" id="where-here" value="this-computer" aria-describedby="here-sub">
+            <span class="text">
+              <span class="name"><span data-i18n="thisComputer">This computer</span><span class="tag" id="here-tag" data-i18n="inUse" hidden>In use</span></span>
+              <span class="hint" id="here-sub"></span>
+            </span>
+          </label>
+          <div class="details stack" id="here-details" hidden>
+            <div id="here-switch" class="stack">
+              <p class="warn" id="here-forget" data-i18n="forgets">The server’s address and key are not kept.</p>
+              <div class="row"><button type="button" class="primary" id="use-here"></button></div>
+              <p class="error" id="here-error" role="alert" hidden></p>
+            </div>
+            <div id="here-current" class="stack">
+              <div>
+                <h4 data-i18n="downloaded">Downloaded</h4>
+                <dl class="facts">
+                  <dt data-i18n="server">Transcription server</dt><dd id="fact-runtime"></dd>
+                  <dt data-i18n="model">Speech model</dt><dd id="fact-model"></dd>
+                </dl>
+              </div>
+              <div class="sharing">
+                <div class="switch-row">
+                  <span class="label" id="share-label" data-i18n="allow">Allow other computers to use this computer</span>
+                  <button type="button" role="switch" class="switch" id="share-switch" aria-checked="false" aria-labelledby="share-label"><span></span></button>
+                </div>
+                <div class="confirm" id="off-confirm" role="alertdialog" aria-labelledby="off-title" aria-describedby="off-text" hidden>
+                  <strong id="off-title" data-i18n="offTitle">Stop allowing other computers?</strong>
+                  <p id="off-text" data-i18n="offText">They can no longer transcribe here. Turning this on again makes a new address and key.</p>
+                  <div class="row"><button type="button" class="danger" id="off-yes" data-i18n="turnOff">Turn off</button><button type="button" class="secondary" id="off-no" data-i18n="cancel">Cancel</button></div>
+                </div>
+                <div id="share-on" class="stack">
+                  <p class="hint" id="restarting" data-i18n="restarting">Restarting the server…</p>
+                  <div class="field" id="address-field">
+                    <span class="label" data-i18n="addresses">Addresses</span>
+                    <ul class="addresses" id="addresses"></ul>
+                    <p class="hint" id="no-address" data-i18n="noAddress">This computer has no network address right now.</p>
+                  </div>
+                  <div class="field">
+                    <span class="label" data-i18n="key">Key</span>
+                    <div class="links">
+                      <span class="mono secret" id="share-key">••••••••</span>
+                      <button type="button" class="link" id="share-show">Show</button>
+                      <button type="button" class="link" id="share-copy">Copy</button>
+                      <button type="button" class="link" id="share-new" data-i18n="newKey">New key</button>
+                    </div>
+                  </div>
+                  <div class="confirm" id="key-confirm" role="alertdialog" aria-labelledby="key-title" aria-describedby="key-text" hidden>
+                    <strong id="key-title" data-i18n="newKeyTitle">Make a new key?</strong>
+                    <p id="key-text" data-i18n="newKeyText">The current key stops working. Every other computer must enter the new one.</p>
+                    <div class="row"><button type="button" class="primary" id="key-yes" data-i18n="makeKey">Make new key</button><button type="button" class="secondary" id="key-no" data-i18n="cancel">Cancel</button></div>
+                  </div>
+                  <p class="hint" data-i18n="otherHelp">To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here.</p>
+                </div>
+                <p class="error" id="share-error" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="option" id="option-server">
+          <label class="choice">
+            <input type="radio" name="where" id="where-server" value="endpoint" aria-describedby="server-sub">
+            <span class="text">
+              <span class="name"><span data-i18n="aServer">A transcription server</span><span class="tag" id="server-tag" data-i18n="inUse" hidden>In use</span></span>
+              <span class="hint" id="server-sub" data-i18n="aServerSub">Another computer’s, your own, or a service such as OpenAI or Groq.</span>
+            </span>
+          </label>
+          <div class="details stack" id="server-details" hidden>
+            <div class="field">
+              <label class="label" for="url" data-i18n="address">Server address</label>
+              <input id="url" type="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://api.openai.com" aria-describedby="url-hint url-error">
+              <p class="error" id="url-error" role="alert" hidden></p>
+              <p class="hint" id="url-hint" data-i18n="addressHint">Your recordings are sent to this address.</p>
+            </div>
+            <div class="field">
+              <label class="label" for="key" id="key-label" data-i18n="key">Key</label>
+              <div class="links" id="key-saved">
+                <span class="mono secret" id="server-key">••••••••</span>
+                <button type="button" class="link" id="server-show">Show</button>
+                <button type="button" class="link" id="server-change" data-i18n="change">Change</button>
+                <button type="button" class="link" id="server-remove" data-i18n="remove">Remove</button>
+              </div>
+              <input id="key" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+              <p class="hint" id="key-other" role="status"></p>
+              <button type="button" class="link" id="server-keep" data-i18n="keep">Keep the saved key</button>
+              <div class="links" id="key-removed"><span class="hint" data-i18n="removed">The saved key is removed when you save.</span><button type="button" class="link" id="server-undo" data-i18n="undo">Undo</button></div>
+            </div>
+            <div class="field">
+              <label class="label" for="model" data-i18n="modelLabel">Model</label>
+              <input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" data-i18n-placeholder="optional" aria-describedby="model-hint">
+              <p class="hint" id="model-hint" data-i18n="modelHint">A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.</p>
+            </div>
+            <p class="warn" id="shared-warning" data-i18n="sharedWarning">Other computers will no longer be able to transcribe on this computer.</p>
+            <div class="row" id="server-actions">
+              <button type="button" class="primary" id="server-save"></button>
+              <button type="button" class="secondary" id="server-cancel" data-i18n="cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="language">
+      <label class="label" for="lang" data-i18n="language">Language</label>
+      <div class="row">
+        <select id="lang">
+          <option value="auto" data-i18n="auto">Auto (English or Chinese)</option>
+          <option value="en" data-i18n="english">English</option>
+          <option value="zh" data-i18n="chinese">Chinese</option>
+        </select>
+        <span id="saved" class="hint" aria-live="polite"></span>
+      </div>
+      <p class="hint" data-i18n="languageHint">Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.</p>
+    </div>
   </div>
 </div>
 <script>
 // Voice Input's page (AutoByteus extension contract §5): it talks to Voice Input's own actions only through the
-// message bridge; AutoByteus sends the app's language once when the page loads.
+// message bridge (data contract C-5); it has no network. AutoByteus sends the app's language once when the page loads.
 
 let seq = 0; const pending = {};
 function call(name, input) {
@@ -74,59 +246,446 @@ function call(name, input) {
     parent.postMessage({ id, call: name, input: input ?? null }, '*');
   });
 }
+
+// ---------------------------------------------------------------- the page's texts
+const TEXT = {
+  en: {
+    loading: 'Loading…', off: 'Voice Input is off. Turn it on to change its settings.',
+    ready: 'Ready', gettingReady: 'Getting ready', notReady: 'Not ready', downloading: 'Downloading',
+    tryAgain: 'Try again', checkAgain: 'Check again',
+    portHint: 'If another program keeps the port, turn “Allow other computers” off and on. Other computers then need the new address and key.',
+    where: 'Where recordings are transcribed', thisComputer: 'This computer', aServer: 'A transcription server', inUse: 'In use',
+    hereNew: 'Voice Input downloads the AutoByteus Transcription Server here: about 1.8 GB, once.',
+    hereUsed: 'Uses the AutoByteus Transcription Server.',
+    hereKept: 'Already downloaded. Kept until you remove Voice Input.',
+    hereNone: 'Not available: there is no build for this computer. It needs macOS, Linux x86-64 or Windows x64.',
+    aServerSub: 'Another computer’s, your own, or a service such as OpenAI or Groq.',
+    download: 'Download and use this computer', useHere: 'Use this computer', forgets: 'The server’s address and key are not kept.',
+    downloaded: 'Downloaded', server: 'Transcription server', model: 'Speech model', bothLanguages: '{model} (English and Chinese)',
+    allow: 'Allow other computers to use this computer',
+    offTitle: 'Stop allowing other computers?', offText: 'They can no longer transcribe here. Turning this on again makes a new address and key.',
+    turnOff: 'Turn off', cancel: 'Cancel', addresses: 'Addresses', restarting: 'Restarting the server…',
+    noAddress: 'This computer has no network address right now.',
+    key: 'Key', show: 'Show', hide: 'Hide', copy: 'Copy', copied: 'Copied', pressCopy: 'Press {keys} to copy',
+    copyAddress: 'Copy {address}', showKey: 'Show the key', hideKey: 'Hide the key', copyKey: 'Copy the key',
+    newKey: 'New key', newKeyTitle: 'Make a new key?', newKeyText: 'The current key stops working. Every other computer must enter the new one.', makeKey: 'Make new key',
+    otherHelp: 'To use this computer, another computer enters one of these addresses and the key under “A transcription server”. Anyone who has both can transcribe here.',
+    address: 'Server address', addressHint: 'Your recordings are sent to this address.', badAddress: 'Enter an address that starts with https:// or http://.',
+    keyPlaceholder: 'Only if the server needs one', newKeyPlaceholder: 'Enter the key', change: 'Change', remove: 'Remove', keep: 'Keep the saved key',
+    removed: 'The saved key is removed when you save.', undo: 'Undo', otherKey: 'The saved key belongs to {host}, so it is not sent to the new address.',
+    modelLabel: 'Model', optional: 'Optional', modelHint: 'A service usually needs one, for example gpt-4o-mini-transcribe at OpenAI.',
+    sharedWarning: 'Other computers will no longer be able to transcribe on this computer.',
+    useServer: 'Use this server', save: 'Save', saving: 'Saving…', saved: 'Saved',
+    language: 'Language', auto: 'Auto (English or Chinese)', english: 'English', chinese: 'Chinese',
+    languageHint: 'Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.',
+  },
+  'zh-CN': {
+    loading: '正在加载…', off: '语音输入已关闭。请先开启，再更改设置。',
+    ready: '就绪', gettingReady: '准备中', notReady: '未就绪', downloading: '正在下载',
+    tryAgain: '重试', checkAgain: '重新检查',
+    portHint: '如果端口一直被其他程序占用，请先关闭再开启“允许其他电脑”。之后其他电脑需要使用新的地址和密钥。',
+    where: '在哪里转写录音', thisComputer: '这台电脑', aServer: '转写服务器', inUse: '使用中',
+    hereNew: '语音输入会在这里下载 AutoByteus 转写服务器：约 1.8 GB，仅需一次。',
+    hereUsed: '使用 AutoByteus 转写服务器。',
+    hereKept: '已下载。移除语音输入前会一直保留。',
+    hereNone: '不可用：没有适用于这台电脑的版本。需要 macOS、Linux x86-64 或 Windows x64。',
+    aServerSub: '其他电脑的、你自己的，或 OpenAI、Groq 等服务。',
+    download: '下载并使用这台电脑', useHere: '使用这台电脑', forgets: '服务器的地址和密钥不会保留。',
+    downloaded: '已下载', server: '转写服务器', model: '语音模型', bothLanguages: '{model}（英文和中文）',
+    allow: '允许其他电脑使用这台电脑',
+    offTitle: '停止允许其他电脑使用？', offText: '它们将无法再在这里转写。重新开启后会生成新的地址和密钥。',
+    turnOff: '关闭', cancel: '取消', addresses: '地址', restarting: '正在重启服务器…',
+    noAddress: '这台电脑目前没有网络地址。',
+    key: '密钥', show: '显示', hide: '隐藏', copy: '复制', copied: '已复制', pressCopy: '按 {keys} 复制',
+    copyAddress: '复制 {address}', showKey: '显示密钥', hideKey: '隐藏密钥', copyKey: '复制密钥',
+    newKey: '新密钥', newKeyTitle: '生成新密钥？', newKeyText: '当前密钥将失效。其他每台电脑都必须输入新密钥。', makeKey: '生成新密钥',
+    otherHelp: '其他电脑在“转写服务器”中输入其中一个地址和密钥，即可使用这台电脑。知道地址和密钥的人都可以在这里转写。',
+    address: '服务器地址', addressHint: '你的录音会发送到这个地址。', badAddress: '请输入以 https:// 或 http:// 开头的地址。',
+    keyPlaceholder: '仅当服务器需要时填写', newKeyPlaceholder: '输入密钥', change: '更改', remove: '移除', keep: '保留已保存的密钥',
+    removed: '保存时将移除已保存的密钥。', undo: '撤销', otherKey: '已保存的密钥属于 {host}，因此不会发送到新地址。',
+    modelLabel: '模型', optional: '选填', modelHint: '服务通常需要填写模型，例如 OpenAI 的 gpt-4o-mini-transcribe。',
+    sharedWarning: '其他电脑将无法再在这台电脑上转写。',
+    useServer: '使用此服务器', save: '保存', saving: '正在保存…', saved: '已保存',
+    language: '语言', auto: '自动（英文或中文）', english: '英文', chinese: '中文',
+    languageHint: '自动会在每段录音中识别英文和中文。如果自动经常识别错误，请选择一种语言。',
+  },
+};
+// Voice Input's status, for a Chinese app: by `status.reason.code` and its fields, not by its English message. A code
+// this page does not know, and the reason inside a failed preparation or start, are shown as they were sent.
+const STATUS_ZH = {
+  'none-chosen': '请选择在哪里转写录音。',
+  'preparing': '正在下载转写服务器和语音模型，约 1.8 GB。仅需一次，需要几分钟。',
+  'loading': '正在加载语音模型。',
+  'ready-here': '录音在这台电脑上转写。',
+  'port-in-use': '转写服务器无法启动：端口 {port} 被其他程序占用。',
+  'checking': '正在检查 {host}…',
+  'ready-server': '录音将发送到 {host}。',
+  'unreachable': '无法连接到 {host} 的转写服务器。',
+  'key-refused': '转写服务器拒绝了密钥。',
+  'server-answered': '转写服务器返回了 HTTP {httpStatus}。',
+};
+// What carries no code: Voice Input's refusals, and the one download failure the page words itself (a lost connection).
+// Anything else (a server's own message) is shown as it was sent.
+const SENT_ZH = {
+  'The download did not finish: the connection was lost.': '下载未完成：连接已断开。',
+  'Plain http is only for this computer and private networks: use https.': '明文 http 只能用于本机和私有网络地址：请使用 https。',
+  'This computer has no build of the transcription server.': '没有适用于这台电脑的转写服务器版本。',
+};
+const MODEL_NAMES = { 'whisper-small-mlx': 'whisper-small', 'faster-whisper-small': 'whisper-small' };
+
+const DOTS = '••••••••';
+let LOCALE = 'en';
+const t = (key, values) => (TEXT[LOCALE] || TEXT.en)[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+const serverText = (message) => (LOCALE === 'zh-CN' && Object.hasOwn(SENT_ZH, message)
+  ? { text: SENT_ZH[message], lang: 'zh-CN' }
+  : { text: message, lang: 'en' });
+const statusText = ({ reason, message }) => (LOCALE === 'zh-CN' && Object.hasOwn(STATUS_ZH, reason.code)
+  ? { text: STATUS_ZH[reason.code].replace(/\{(\w+)\}/g, (_, name) => reason[name]), lang: 'zh-CN' }
+  : serverText(message));
+const say = (element, message) => { const s = serverText(message); element.textContent = s.text; element.lang = s.lang; };
+
+// ---------------------------------------------------------------- what the page knows
+const $ = (id) => document.getElementById(id);
+let view = null;            // the last getSettings answer
+let choice = null;          // which option is open; choosing one saves nothing
+let busy = null;            // the action in flight
+let actions = 0;            // a poll started before an action is ignored
+let confirming = null;      // 'off' | 'newKey'
+let keyMode = 'saved';      // the saved key: 'saved' | 'enter' | 'removed'
+let formDirty = false;
+let serverShown = null;     // the saved key, only after Show
+let shareShown = null;
+let shareCopy = 'copy';     // 'copy' | 'copied' | 'press'
+const errors = { here: null, server: null, url: false, share: null, retry: null };
+
+const savedServer = () => (view && view.provider && view.provider.kind === 'endpoint' ? view.provider : null);
+const sharedNow = () => (view && view.provider && view.provider.kind === 'this-computer' ? view.provider.sharing : null);
+const parsed = (url) => { try { return new URL(url.trim()); } catch { return null; } };
+const otherAddressForKey = () => {
+  const saved = savedServer(); const next = parsed($('url').value);
+  return Boolean(saved && saved.hasApiKey && next && next.host && next.origin !== parsed(saved.url).origin);
+};
+const isDirty = () => {
+  const saved = savedServer();
+  if (!saved) return $('url').value.trim() !== '';
+  return $('url').value.trim() !== saved.url || $('model').value.trim() !== (saved.model || '')
+    || keyMode === 'removed' || $('key').value !== '';
+};
+const resetForm = () => {
+  const saved = savedServer();
+  $('url').value = saved ? saved.url : '';
+  $('model').value = saved && saved.model ? saved.model : '';
+  $('key').value = ''; keyMode = 'saved'; formDirty = false;
+  errors.server = null; errors.url = false;
+};
+
+function take(next) {
+  const before = view;
+  view = next;
+  const kind = next.provider ? next.provider.kind : null;
+  if (!before || (before.provider ? before.provider.kind : null) !== kind) {
+    choice = kind || (next.thisComputer.available ? null : 'endpoint');
+    confirming = null;
+  }
+  const serverChanged = !before || JSON.stringify(before.provider) !== JSON.stringify(next.provider);
+  if (serverChanged) { serverShown = null; if (!formDirty) resetForm(); }
+  const share = sharedNow();
+  if (!share) { shareShown = null; shareCopy = 'copy'; }
+  render();
+}
+
+// ---------------------------------------------------------------- drawing
+const show = (element, visible) => { element.hidden = !visible; };
+const text = (element, value) => { if (element.textContent !== value) element.textContent = value; };
+
+function renderStatus() {
+  const { status, provider } = view;
+  const kind = status.state === 'ready' ? 'ready' : status.state === 'gettingReady' ? 'busy' : 'bad';
+  $('status').className = 'status ' + kind;
+  text($('status-word'), t(status.state));
+  const shown = statusText(status);
+  // The status word already says "Getting ready", so the sentence after it does not say it again.
+  text($('status-message'), shown.text.replace(/^Getting ready: (.)/, (_, first) => first.toUpperCase()));
+  $('status-message').lang = shown.lang;
+  show($('status-bar'), status.state === 'gettingReady' && !status.ready && Boolean(provider) && provider.kind === 'this-computer');
+  show($('status-hint'), Boolean(sharedNow()) && status.reason.code === 'port-in-use');
+  show($('retry'), status.state === 'notReady' && Boolean(provider));
+  if (provider) text($('retry'), t(provider.kind === 'this-computer' ? 'tryAgain' : 'checkAgain'));
+  $('retry').disabled = busy !== null;
+  show($('status-error'), Boolean(errors.retry));
+  if (errors.retry) say($('status-error'), errors.retry);
+}
+
+function renderChoices() {
+  const { provider, thisComputer } = view;
+  const current = provider ? provider.kind : null;
+  $('where-here').checked = choice === 'this-computer';
+  $('where-server').checked = choice === 'endpoint';
+  $('where-here').disabled = !thisComputer.available;
+  $('option-here').classList.toggle('unavailable', !thisComputer.available);
+  show($('here-tag'), current === 'this-computer' && choice !== 'this-computer');
+  show($('server-tag'), current === 'endpoint' && choice !== 'endpoint');
+  // While another choice is open, a downloaded server says it stays: the moment the owner weighs switching.
+  const inUseAndOpen = current === 'this-computer' && choice === 'this-computer';
+  text($('here-sub'), t(!thisComputer.available ? 'hereNone' : inUseAndOpen ? 'hereUsed' : thisComputer.prepared ? 'hereKept' : current === 'this-computer' ? 'hereUsed' : 'hereNew'));
+}
+
+function renderHere() {
+  const { provider, thisComputer } = view;
+  const current = provider ? provider.kind : null;
+  const switching = current !== 'this-computer';
+  const inUse = !switching && Boolean(thisComputer.prepared);
+  show($('here-details'), choice === 'this-computer' && (switching || inUse));
+  show($('here-switch'), switching);
+  show($('here-current'), inUse);
+  show($('here-forget'), current === 'endpoint');
+  text($('use-here'), t(busy === 'here' ? 'saving' : thisComputer.prepared ? 'useHere' : 'download'));
+  $('use-here').disabled = busy !== null;
+  show($('here-error'), Boolean(errors.here));
+  if (errors.here) say($('here-error'), errors.here);
+  if (!inUse) return;
+
+  const { runtimeVersion, modelId } = thisComputer.prepared;
+  text($('fact-runtime'), runtimeVersion);
+  text($('fact-model'), t('bothLanguages', { model: MODEL_NAMES[modelId] || modelId }));
+
+  const sharing = provider.sharing;
+  $('share-switch').setAttribute('aria-checked', String(Boolean(sharing)));
+  $('share-switch').disabled = busy !== null;
+  show($('off-confirm'), confirming === 'off' && Boolean(sharing));
+  show($('share-on'), Boolean(sharing));
+  show($('share-error'), Boolean(errors.share));
+  if (errors.share) say($('share-error'), errors.share);
+  if (!sharing) return;
+
+  const starting = sharing.port === 0;
+  show($('restarting'), starting);
+  show($('address-field'), !starting);
+  renderAddresses(sharing.addresses);
+  show($('no-address'), sharing.addresses.length === 0);
+  text($('share-key'), shareShown || DOTS);
+  text($('share-show'), t(shareShown ? 'hide' : 'show'));
+  $('share-show').setAttribute('aria-label', t(shareShown ? 'hideKey' : 'showKey'));
+  text($('share-copy'), shareCopy === 'press' ? t('pressCopy', { keys: copyKeys() }) : t(shareCopy));
+  $('share-copy').setAttribute('aria-label', t('copyKey'));
+  $('share-new').disabled = busy !== null;
+  show($('key-confirm'), confirming === 'newKey');
+}
+
+let drawnAddresses = '';
+function renderAddresses(addresses) {
+  const signature = LOCALE + addresses.join(' ');
+  if (signature === drawnAddresses) return;
+  drawnAddresses = signature;
+  $('addresses').replaceChildren(...addresses.map((address) => {
+    const item = document.createElement('li');
+    const value = document.createElement('span'); value.className = 'mono'; value.textContent = address;
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'link'; copy.textContent = t('copy');
+    copy.setAttribute('aria-label', t('copyAddress', { address }));
+    copy.addEventListener('click', () => copyText(address, value, (state) => { copy.textContent = state === 'press' ? t('pressCopy', { keys: copyKeys() }) : t(state); }));
+    item.append(value, copy);
+    return item;
+  }));
+}
+
+function renderServer() {
+  const saved = savedServer();
+  const hasKey = Boolean(saved && saved.hasApiKey);
+  const other = otherAddressForKey();
+  show($('server-details'), choice === 'endpoint');
+  const enter = !hasKey || other || keyMode === 'enter';
+  show($('key-saved'), hasKey && !other && keyMode === 'saved');
+  show($('key'), enter);
+  show($('key-removed'), hasKey && !other && keyMode === 'removed');
+  show($('server-keep'), hasKey && !other && keyMode === 'enter');
+  show($('key-other'), other);
+  if (other) text($('key-other'), t('otherKey', { host: parsed(saved.url).host }));
+  $('key').placeholder = t(hasKey ? 'newKeyPlaceholder' : 'keyPlaceholder');
+  text($('server-key'), serverShown || DOTS);
+  text($('server-show'), t(serverShown ? 'hide' : 'show'));
+  $('server-show').setAttribute('aria-label', t(serverShown ? 'hideKey' : 'showKey'));
+
+  show($('url-error'), errors.url || Boolean(errors.server));
+  if (errors.url) { text($('url-error'), t('badAddress')); $('url-error').lang = LOCALE; }
+  else if (errors.server) say($('url-error'), errors.server);
+  $('url').setAttribute('aria-invalid', String(errors.url || Boolean(errors.server)));
+  show($('shared-warning'), Boolean(sharedNow()));
+  const dirty = isDirty();
+  show($('server-actions'), dirty || busy === 'server');
+  text($('server-save'), t(busy === 'server' ? 'saving' : saved ? 'save' : 'useServer'));
+  $('server-save').disabled = busy !== null;
+  show($('server-cancel'), Boolean(saved));
+}
+
+function render() {
+  if (!view) return;
+  show($('note'), false); show($('main'), true);
+  renderStatus(); renderChoices(); renderHere(); renderServer();
+  if (busy !== 'language') { $('lang').value = view.language; $('lang').disabled = false; }
+}
+
+// ---------------------------------------------------------------- the owner's actions
+const copyKeys = () => (/Mac/.test(navigator.platform) ? '⌘C' : 'Ctrl+C');
+async function copyText(value, element, done) {
+  try { await navigator.clipboard.writeText(value); done('copied'); }
+  catch { getSelection().selectAllChildren(element); done('press'); }
+  setTimeout(() => done('copy'), 2000);
+}
+
+async function act(name, action, input, onError) {
+  if (busy) return false;
+  const from = document.activeElement;
+  busy = name; actions += 1; render();
+  try {
+    const next = await call(action, input);
+    busy = null; take(next);
+    // A button that has done its job can disappear; the keyboard stays on the choice it belonged to.
+    if (from && from.tagName === 'BUTTON' && from.offsetParent === null) $(choice === 'endpoint' ? 'where-server' : 'where-here').focus();
+    schedule(1000);
+    return true;
+  } catch (error) {
+    busy = null; onError(error.message); render();
+    return false;
+  }
+}
+
+async function saveServer() {
+  if (busy || !isDirty()) return;
+  const url = $('url').value.trim();
+  errors.server = null; errors.url = !/^https?:\/\/[^\s/]+/i.test(url);
+  if (errors.url) { render(); $('url').focus(); return; }
+  const saved = savedServer();
+  const input = { kind: 'endpoint', url, model: $('model').value.trim() || null };
+  const typed = $('key').value;
+  if (keyMode === 'removed') input.apiKey = null;
+  else if (typed) input.apiKey = typed;
+  // A saved key stays only for the address it was entered for.
+  else if (!saved || otherAddressForKey()) input.apiKey = null;
+  formDirty = false;
+  const ok = await act('server', 'setProvider', input, (message) => { errors.server = message; formDirty = true; });
+  if (ok) {
+    resetForm(); render();
+    if (document.activeElement === document.body || document.activeElement === $('server-save')) $('where-server').focus();
+  } else $('url').focus();
+}
+
+for (const [id, value] of [['where-here', 'this-computer'], ['where-server', 'endpoint']]) {
+  $(id).addEventListener('change', () => { choice = value; confirming = null; errors.here = null; render(); });
+}
+$('use-here').addEventListener('click', () => {
+  errors.here = null;
+  void act('here', 'setProvider', { kind: 'this-computer' }, (message) => { errors.here = message; });
+});
+$('retry').addEventListener('click', () => {
+  const provider = view.provider;
+  const input = provider.kind === 'this-computer' ? { kind: 'this-computer' } : { kind: 'endpoint', url: provider.url, model: provider.model };
+  errors.retry = null;
+  void act('retry', 'setProvider', input, (message) => { errors.retry = message; });
+});
+
+$('share-switch').addEventListener('click', () => {
+  errors.share = null;
+  if (sharedNow()) { confirming = 'off'; render(); $('off-no').focus(); return; }
+  void act('share', 'setSharing', { on: true }, (message) => { errors.share = message; });
+});
+$('off-no').addEventListener('click', () => { confirming = null; render(); $('share-switch').focus(); });
+$('off-yes').addEventListener('click', async () => {
+  confirming = null;
+  await act('share', 'setSharing', { on: false }, (message) => { errors.share = message; });
+  $('share-switch').focus();
+});
+$('share-new').addEventListener('click', () => { confirming = 'newKey'; errors.share = null; render(); $('key-no').focus(); });
+$('key-no').addEventListener('click', () => { confirming = null; render(); $('share-new').focus(); });
+$('key-yes').addEventListener('click', async () => {
+  confirming = null; shareShown = null;
+  await act('share', 'newApiKey', null, (message) => { errors.share = message; });
+  $('share-new').focus();
+});
+$('share-show').addEventListener('click', async () => {
+  if (shareShown) { shareShown = null; render(); return; }
+  try { shareShown = (await call('revealApiKey')).apiKey; errors.share = null; } catch (error) { errors.share = error.message; }
+  render();
+});
+$('share-copy').addEventListener('click', async () => {
+  let apiKey;
+  try { apiKey = (await call('revealApiKey')).apiKey; } catch (error) { errors.share = error.message; render(); return; }
+  try { await navigator.clipboard.writeText(apiKey); shareCopy = 'copied'; }
+  catch { shareShown = apiKey; render(); getSelection().selectAllChildren($('share-key')); shareCopy = 'press'; }
+  render();
+  setTimeout(() => { shareCopy = 'copy'; render(); }, 2000);
+});
+
+$('server-show').addEventListener('click', async () => {
+  if (serverShown) { serverShown = null; render(); return; }
+  try { serverShown = (await call('revealApiKey')).apiKey; } catch (error) { errors.server = error.message; }
+  render();
+});
+$('server-change').addEventListener('click', () => { keyMode = 'enter'; serverShown = null; render(); $('key').focus(); });
+$('server-keep').addEventListener('click', () => { keyMode = 'saved'; $('key').value = ''; formDirty = isDirty(); render(); $('server-change').focus(); });
+$('server-remove').addEventListener('click', () => { keyMode = 'removed'; serverShown = null; $('key').value = ''; formDirty = true; render(); $('server-undo').focus(); });
+$('server-undo').addEventListener('click', () => { keyMode = 'saved'; formDirty = isDirty(); render(); $('server-remove').focus(); });
+for (const id of ['url', 'key', 'model']) {
+  $(id).addEventListener('input', () => { formDirty = isDirty(); errors.server = null; errors.url = false; render(); });
+  $(id).addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); void saveServer(); } });
+}
+$('server-save').addEventListener('click', () => void saveServer());
+$('server-cancel').addEventListener('click', () => { resetForm(); render(); $('where-server').focus(); });
+
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !confirming) return;
+  const back = confirming === 'off' ? $('share-switch') : $('share-new');
+  confirming = null; render(); back.focus();
+});
+
+$('lang').addEventListener('change', async () => {
+  const value = $('lang').value; const saved = $('saved');
+  busy = 'language'; actions += 1; $('lang').disabled = true; saved.className = 'hint'; saved.textContent = t('saving');
+  try { view = await call('setLanguage', { language: value }); saved.className = 'ok'; saved.textContent = t('saved'); }
+  catch (error) { saved.className = 'error'; say(saved, error.message); }
+  finally { busy = null; $('lang').disabled = false; render(); setTimeout(() => { if (saved.textContent === t('saved')) saved.textContent = ''; }, 2000); }
+});
+
+// ---------------------------------------------------------------- reading, again while something is running
+let timer = null;
+async function read() {
+  clearTimeout(timer);
+  const started = actions;
+  if (!busy) {
+    try {
+      const next = await call('getSettings');
+      if (started === actions && !busy) take(next);
+    } catch (error) {
+      if (started === actions && !busy) {
+        view = null; show($('main'), false); show($('note'), true);
+        if (/turned off on this node/.test(error.message)) { $('note').dataset.i18n = 'off'; text($('note'), t('off')); }
+        else { delete $('note').dataset.i18n; say($('note'), error.message); }
+      }
+    }
+  }
+  schedule(view && view.status.state === 'gettingReady' ? 1000 : 4000);
+}
+function schedule(delay) { clearTimeout(timer); timer = setTimeout(read, delay); }
+
+function translatePage() {
+  document.documentElement.lang = LOCALE;
+  document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((e) => { e.placeholder = t(e.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
+  render();
+}
+
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
-  const m = event.data || {}; const p = pending[m.id]; if (!p) return; delete pending[m.id];
-  m.ok ? p.resolve(m.output) : p.reject(new Error(m.error || 'The extension did not answer.'));
+  const message = event.data || {};
+  if (typeof message.locale === 'string') { LOCALE = TEXT[message.locale] ? message.locale : 'en'; translatePage(); return; }
+  const waiting = pending[message.id]; if (!waiting) return; delete pending[message.id];
+  message.ok ? waiting.resolve(message.output) : waiting.reject(new Error(message.error || 'The extension did not answer.'));
 });
 // The page tells its frame how tall it is (contract §5): no id, no reply.
 const tellHeight = () => parent.postMessage({ resize: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } }, '*');
 new ResizeObserver(tellHeight).observe(document.documentElement);
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// The app's language, sent once by AutoByteus when the page loads (contract §5): the page shows its own texts in it.
-let LOCALE = 'en'; let ZH = {}; let ZH_PATTERNS = [];
-const tr = (text) => {
-  const key = text.trim(); if (!key) return null;
-  if (ZH[key]) return text.replace(key, ZH[key]);
-  for (const [re, to] of ZH_PATTERNS) if (re.test(key)) return text.replace(key, key.replace(re, to));
-  return null;
-};
-function localize(el) {
-  if (LOCALE !== 'zh-CN') return;
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
-  for (const n of nodes) { const v = tr(n.nodeValue); if (v !== null) n.nodeValue = v; }
-  el.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach((e) => { for (const a of ['aria-label', 'alt', 'title']) { const v = e.getAttribute(a) && tr(e.getAttribute(a)); if (v) e.setAttribute(a, v); } });
-}
-new MutationObserver(() => localize(document.body)).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-addEventListener('message', (event) => {
-  if (event.source !== parent || !event.data || typeof event.data.locale !== 'string') return;
-  LOCALE = event.data.locale; document.documentElement.lang = LOCALE; localize(document.body);
-});
-
-ZH = { 'Language': '语言', 'Auto (English or Chinese)': '自动（英文或中文）', 'English': '英文', 'Chinese': '中文',
-  'Auto recognizes English and Chinese in each recording. Choose one language if Auto often guesses wrong.': '自动会在每段录音中识别英文和中文。如果自动经常识别错误，请选择一种语言。',
-  'Installed': '已安装', 'Voice runtime': '语音运行时', 'Speech model': '语音模型', 'Folder': '文件夹',
-  'Saving…': '正在保存…', 'Saved': '已保存', 'Copy': '复制', 'Copied': '已复制', 'Press ⌘C to copy': '按 ⌘C 复制', 'Copy the folder path': '复制文件夹路径' };
-const lang = document.getElementById('lang'); const saved = document.getElementById('saved'); const facts = document.getElementById('facts');
-call('getSettings').then((s) => {
-  lang.value = s.language; lang.disabled = false;
-  // The folder with Copy (no Open folder: the contract has no folder action; DEC-015).
-  facts.innerHTML = [['Voice runtime', esc(s.runtimeVersion)], ['Speech model', esc(s.model)],
-    ['Folder', '<span class="mono" id="folder">' + esc(s.folder) + '</span> <button class="link" id="copyfolder" aria-label="Copy the folder path">Copy</button>']]
-    .map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('');
-  document.getElementById('copyfolder').addEventListener('click', async (e) => {
-    const b = e.currentTarget;
-    try { await navigator.clipboard.writeText(s.folder); b.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(document.getElementById('folder')); b.textContent = 'Press ⌘C to copy'; }
-    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
-  });
-}).catch((e) => { saved.className = 'error'; saved.textContent = e.message; });
-lang.addEventListener('change', async () => {
-  lang.disabled = true; saved.className = 'hint'; saved.textContent = 'Saving…';
-  try { await call('setLanguage', { language: lang.value }); saved.className = 'ok'; saved.textContent = 'Saved'; }
-  catch (e) { saved.className = 'error'; saved.textContent = e.message; }
-  finally { lang.disabled = false; setTimeout(() => { if (saved.textContent === 'Saved') saved.textContent = ''; }, 2000); }
-});
+translatePage();
+void read();
 </script>
 </body>
 </html>

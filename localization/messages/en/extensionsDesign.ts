@@ -9,7 +9,7 @@ const extensionsDesignMessages: TranslationCatalog = {
   "nodes.dockerGuide.simulate": "Design reference only: show what access-code prints",
   "nodes.dockerGuide.printedHead": "Access code for {{name}} (works once, expires in 30 minutes; treat it like a password):",
   "nodes.dockerGuide.printedTail": "Paste it in AutoByteus: Manage Nodes → Add node → Access code.",
-  "voiceInput.status.slow": "Starting the speech model. The first use can take up to 30 seconds.",
+  "voiceInput.status.slow": "Still transcribing. The first recording after a pause can take up to 30 seconds.",
 };
 
 export default extensionsDesignMessages;

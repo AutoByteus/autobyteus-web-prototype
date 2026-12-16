@@ -46,7 +46,7 @@
         >{{ phase === 'recording' ? t('extensions.voice.stopTest') : phase === 'starting' ? t('extensions.voice.starting') : t('extensions.voice.startTest') }}</button>
       </div>
 
-      <p v-if="!usable" class="text-xs text-amber-700" data-testid="voice-test-off">{{ t('extensions.voice.turnOnToTest') }}</p>
+      <p v-if="!usable" class="text-xs text-amber-700" data-testid="voice-test-off">{{ t(turnedOn ? 'extensions.voice.notReadyToTest' : 'extensions.voice.turnOnToTest') }}</p>
 
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs font-medium text-gray-600">
@@ -95,7 +95,7 @@ import { useVoiceInputStore } from '~/stores/voiceInputStore';
  * stays with AutoByteus): this computer's microphone choice, shared by every microphone button, and the Test, which
  * records here and transcribes with this computer's Voice Input like any dictation (V8).
  */
-const props = defineProps<{ usable: boolean }>();
+const props = defineProps<{ usable: boolean; turnedOn: boolean }>();
 const { t } = useLocalization();
 const voice = useVoiceInputStore();
 const systemDefaultName = ref<string | null>(null);
