@@ -26,7 +26,7 @@ export const ModelRoutingStatisticsQuery = gql`
  * and of the delegations the router was not asked about, newest first; kind and outcome filter before paging.
  */
 export const ModelRoutingRequestsQuery = gql`
-  query ModelRoutingRequests($limit: Int!, $offset: Int, $kind: String, $outcome: String) {
-    modelRoutingRequests(limit: $limit, offset: $offset, kind: $kind, outcome: $outcome)
+  query ModelRoutingRequests($limit: Int!, $before: String, $kind: String, $outcome: String) {
+    modelRoutingRequests(limit: $limit, before: $before, kind: $kind, outcome: $outcome)
   }
 `

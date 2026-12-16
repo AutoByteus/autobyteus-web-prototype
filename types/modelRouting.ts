@@ -118,4 +118,5 @@ export type DecisionEntry = Readonly<{
   choices: readonly (LaunchWithSettings & Readonly<{ agent: string; reason: string | null }>)[]
 }>
 
-export type DecisionEntryPage = Readonly<{ entries: readonly DecisionEntry[]; total: number; totalAll: number }>
+/** SR-011: `nextBefore` is an opaque cursor for the next page; null at the end. No totals. */
+export type DecisionEntryPage = Readonly<{ requests: readonly DecisionEntry[]; nextBefore: string | null }>

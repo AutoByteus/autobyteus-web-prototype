@@ -54,6 +54,11 @@ const USAGE_LIMITS = [
 
 /** Delegation-start requests the decision fixtures do not imply (the failure and cancel cases). */
 const EXTRA_STARTS = [
+  // A Task with no Project: `taskKey` is null, the closed row shows the Task title (SR-011 review item 5).
+  { id: 'rq_s05', ago: 3 * HOUR + 12 * MINUTE, took: 52_000, agent: 'translator', taskKey: null, taskTitle: 'Translate the 1.6 release notes into Japanese and Korean for the pilot customers',
+    taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'answered', routerTurn: true,
+    choice: { ...CLAUDE('prototype-sonnet'), llmConfig: { thinking: 'low' }, reason: 'Sonnet translates well and has most of its limit left.' },
+    started: { source: 'model_router', ...CLAUDE('prototype-sonnet') } },
   { id: 'rq_s01', ago: 46 * MINUTE, took: 1_000, agent: 'release_checker', taskKey: 'autobyteus-31', taskTitle: 'Check the 1.6 release build on Windows',
     taskLink: { projectId: 'project-desktop-app', taskId: 'dct-release-check' }, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' },
     outcome: 'failed', routerTurn: true, reason: { code: 'NO_ANSWER', detail: null },
@@ -123,14 +128,14 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
     requests.push({
       requestId: start.id, openedAt: iso(closedAt - start.took), endedAt: iso(closedAt), kind: 'start', routerLaunch: routerAt(start.ago),
       agents: [{ agent: start.agent, agentDefinitionId: start.agent }], subject: { kind: 'start', taskKey: start.taskKey, taskTitle: start.taskTitle, target: start.agent },
-      outcome: start.outcome, choices: [], outcomeReason: start.reason ?? null, routerRunId: start.routerTurn ? ROUTER_RUN : null,
+      outcome: start.outcome, choices: start.choice ? [{ ...start.choice, agent: start.agent }] : [], outcomeReason: start.reason ?? null, routerRunId: start.routerTurn ? ROUTER_RUN : null,
     })
     decisions.push({
       recordedAt: iso(closedAt), taskId: start.taskLink?.taskId ?? null, taskKey: start.taskKey, projectId: start.taskLink?.projectId ?? null,
       taskTitle: start.taskTitle, delegatingRunId: start.delegator.runId, delegatingAgentName: start.delegator.name, fromNode: null,
       copyAddress, copyKind: 'agent', agentAddress: copyAddress, runtimeKind: start.started.runtimeKind, llmModelIdentifier: start.started.llmModelIdentifier,
-      source: start.started.source, taskKind: null, choiceReason: null,
-      routerFailure: start.outcome === 'failed' ? (start.reason.detail ?? start.reason.code) : null, skipped: [], requestId: start.id,
+      source: start.started.source, taskKind: null,
+      routerFailure: start.outcome === 'failed' ? (start.reason.detail ?? start.reason.code) : null, choiceReason: start.choice?.reason ?? null, skipped: [], requestId: start.id,
     })
   }
 

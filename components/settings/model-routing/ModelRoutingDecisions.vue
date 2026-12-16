@@ -4,13 +4,12 @@
     limits): who asked and why, the router's answer, failure or cancel. Only the router's work; a row opens in place.
   -->
   <section class="" data-testid="model-routing-decisions" :aria-label="t('settings.modelRouting.decisions.title')">
-    <p v-if="loaded && status && !status.enabled && totalAll" class="mb-4 mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
-    <p v-else-if="status?.enabled && !status.active" class="mb-4 mt-4 text-sm text-amber-800" data-testid="model-routing-decisions-inactive-note">{{ t('settings.modelRouting.decisions.inactiveNote') }}</p>
+    <p v-if="loaded && status && !status.enabled && hasAny" class="mb-4 mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
 
     <p v-if="loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="model-routing-decisions-error">{{ loadError }}</p>
 
     <!-- Empty -->
-    <div v-if="loaded && !totalAll" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-empty">
+    <div v-if="loaded && !entries.length && !filtered" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-empty">
       <p class="text-sm font-medium text-gray-700">{{ status?.enabled ? t('settings.modelRouting.decisions.emptyOn') : t('settings.modelRouting.decisions.emptyOff') }}</p>
       <p class="mx-auto mt-1 max-w-xl text-sm text-gray-500">{{ status?.enabled ? t('settings.modelRouting.decisions.emptyOnHint') : t('settings.modelRouting.decisions.emptyOffHint') }}</p>
       <button v-if="!status?.enabled" type="button" class="mt-3 text-sm font-medium text-blue-700 hover:text-blue-800" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
@@ -50,7 +49,7 @@
               <span class="sr-only">{{ t(`settings.modelRouting.decisions.outcome.${entry.outcome}`) }}</span>
             </span>
             <span class="min-w-0 break-words leading-5" data-testid="model-routing-entry-summary">
-              <template v-for="(part, index) in entry.line" :key="index"><span><span v-if="index && part.lead !== '→ '" class="text-gray-300"> · </span><template v-else-if="index">{{ ' ' }}</template><span :class="part.class">{{ part.lead }}<span v-if="part.squares?.length" class="mr-1 inline-flex gap-0.5 align-[-1px]" aria-hidden="true"><span v-for="runtime in part.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>{{ part.text }}</span></span></template>
+              <template v-for="(part, index) in entry.line" :key="index"><span><span v-if="index && part.lead !== '→ '" class="text-gray-300"> · </span><template v-else-if="index">{{ ' ' }}</template><span :class="part.class" :title="part.title">{{ part.lead }}<span v-if="part.squares?.length" class="mr-1 inline-flex gap-0.5 align-[-1px]" aria-hidden="true"><span v-for="runtime in part.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>{{ part.text }}</span></span></template>
             </span>
             <span class="whitespace-nowrap text-gray-400" :title="entry.fullTime">{{ entry.time }}</span>
             <Icon v-if="entry.opens" icon="heroicons:chevron-right-20-solid" class="mt-0.5 h-4 w-4 text-gray-400 transition-transform" :class="isOpen(entry.id) ? 'rotate-90' : ''" aria-hidden="true" />
@@ -78,9 +77,8 @@
           </div>
         </li>
       </ul>
-      <div class="mt-4 flex items-center justify-between gap-3 text-sm text-gray-500">
-        <p>{{ t('settings.modelRouting.decisions.shownEntries', { shown: entries.length, total }) }}</p>
-        <button v-if="entries.length < total" type="button" :disabled="loading" class="inline-flex min-h-9 items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decisions-more" @click="loadPage()">{{ t('settings.modelRouting.decisions.showMore') }}</button>
+      <div v-if="nextBefore" class="mt-4 flex items-center justify-end gap-3 text-sm text-gray-500">
+        <button type="button" :disabled="loading" class="inline-flex min-h-9 items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decisions-more" @click="loadPage()">{{ t('settings.modelRouting.decisions.showMore') }}</button>
       </div>
     </template>
   </section>
@@ -117,9 +115,11 @@ const PAGE = 12
 const FOCUS_PAGES = 12
 
 const entries = shallowRef<readonly DecisionEntry[]>([])
-const total = ref(0)
-/** Every row, whatever the filters (the empty and "off with history" states). */
-const totalAll = ref(0)
+/** SR-011: the next page's cursor; null at the end ("Show more" hidden). No totals. */
+const nextBefore = ref<string | null>(null)
+const filtered = computed(() => Boolean(props.kind || props.outcome))
+/** Anything recorded at all: an unfiltered first page with a row (a filter is only offered when there is). */
+const hasAny = ref(false)
 const loaded = ref(false)
 const loading = ref(false)
 const loadError = ref('')
@@ -128,20 +128,24 @@ const names = useModelRoutingNames(() => [...new Set(entries.value.flatMap((entr
   entry.usageFrom?.runtimeKind ?? '', ...entry.choices.map((choice) => choice.runtimeKind),
 ].filter(Boolean)))])
 
+/** Each reload starts a new generation; a page that answers for an older one is dropped (filters changed meanwhile). */
+let generation = 0
 const loadPage = async (): Promise<number> => {
+  const mine = generation
   loading.value = true
   loadError.value = ''
   try {
     const { data } = await getApolloClient().query({
       query: ModelRoutingRequestsQuery,
-      variables: { limit: PAGE, offset: entries.value.length, kind: props.kind || null, outcome: props.outcome || null },
+      variables: { limit: PAGE, before: entries.value.length ? nextBefore.value : null, kind: props.kind || null, outcome: props.outcome || null },
       fetchPolicy: 'network-only', context: { queryDeduplication: false },
     })
     const page = data.modelRoutingRequests as DecisionEntryPage
-    entries.value = [...entries.value, ...page.entries]
-    total.value = page.total
-    totalAll.value = page.totalAll
-    return page.entries.length
+    if (mine !== generation) return 0
+    entries.value = [...entries.value, ...page.requests]
+    nextBefore.value = page.nextBefore
+    if (!filtered.value) hasAny.value = entries.value.length > 0
+    return page.requests.length
   } catch (cause) {
     loadError.value = cause instanceof Error ? cause.message : String(cause)
     return 0
@@ -158,7 +162,7 @@ const toggle = (id: string): void => { const next = new Set(opened.value); next.
 const focusedId = computed(() => (props.focusRequest && entries.value.some((entry) => entry.id === props.focusRequest) ? props.focusRequest : null))
 const reveal = async (): Promise<void> => {
   if (!props.focusRequest) return
-  for (let page = 1; page < FOCUS_PAGES && !focusedId.value && entries.value.length < total.value; page += 1) {
+  for (let page = 1; page < FOCUS_PAGES && !focusedId.value && nextBefore.value; page += 1) {
     if (!await loadPage()) break
   }
   if (!focusedId.value) return
@@ -171,12 +175,16 @@ const reveal = async (): Promise<void> => {
 
 const reload = async (): Promise<void> => {
   if (!await node.waitForBoundBackendReady()) return
+  generation += 1
+  const mine = generation
   entries.value = []
+  nextBefore.value = null
   loaded.value = false
   await loadPage()
+  if (mine !== generation) return
   await reveal()
   loaded.value = true
-  emit('loaded', totalAll.value > 0)
+  emit('loaded', hasAny.value)
 }
 onMounted(() => { void reload() })
 watch(() => [props.kind, props.outcome], () => { void reload() })
@@ -190,7 +198,7 @@ const openRun = (runId: string): void => { void router.push(buildAgentRunChatRou
 // The founder (2026-12-16): "what has been requested? What is answered? What model is being proposed? That's it."
 // One row per router request, read from the request record alone (SR-008): who asked and why, then the answer
 // (→ model), the failure or the cancel, and the time. Nothing that happened after the answer is shown.
-type Part = Readonly<{ text: string; lead?: string; class?: string; squares?: readonly string[] }>
+type Part = Readonly<{ text: string; lead?: string; class?: string; squares?: readonly string[]; title?: string }>
 type Line = Readonly<{ lead?: string; launch?: Launch; tail?: string; class?: string; note?: string }>
 
 const model = (launch: Launch): string => names.modelLabel(launch.runtimeKind, launch.llmModelIdentifier)
@@ -201,7 +209,8 @@ const lineOf = (entry: DecisionEntry): Part[] => {
   const who: Part = { text: entry.agentCount > 1 ? `${person(entry.who)} (${entry.agentCount})` : person(entry.who), class: 'font-medium text-gray-900' }
   const why: Part[] = entry.kind === 'usage_limit'
     ? (entry.usageFrom ? [{ text: t('settings.modelRouting.row.limit', { model: model(entry.usageFrom) }), class: 'text-gray-600' }] : [])
-    : (entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400' }] : [])
+    : entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400' }]
+      : entry.task?.title ? [{ text: entry.task.title, title: entry.task.title, class: 'inline-block max-w-[11rem] truncate align-bottom text-gray-400 sm:max-w-[20rem]' }] : []
   if (entry.outcome === 'failed') return [who, ...why, { text: t('settings.modelRouting.row.routerFailedInline', { reason: failureShort(entry.outcomeReason!, t) }), class: 'text-amber-800' }]
   if (entry.outcome === 'cancelled') return [who, ...why, { text: t(`settings.modelRouting.cancelInline.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`), class: 'text-gray-500' }]
   return [who, ...why, { lead: '→ ', text: [...new Set(entry.choices.map(model))].join(', '), squares: [...new Set(entry.choices.map((choice) => choice.runtimeKind))], class: 'text-gray-800' }]

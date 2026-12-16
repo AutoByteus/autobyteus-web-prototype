@@ -91,9 +91,8 @@ const firstSentence = (text: string): string => withoutStop(text.trim().split(/(
 export const failureShort = (reason: Readonly<{ code: string; detail?: string | null }>, t: T): string => {
   const detail = reason.detail?.trim() ?? ''
   // Mid-line after a colon: lower-case a runtime sentence's first letter ("The model …" → "the model …"; no effect on Chinese).
-  if (reason.code === 'TURN_FAILED' && detail) return firstSentence(detail).replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLowerCase())
-  if (reason.code === 'NOT_ACTIVE' && detail) return t('settings.modelRouting.short.notAvailableBecause', { reason: firstSentence(detail) })
-  if (reason.code === 'REQUEST_ERROR' && detail) return t('settings.modelRouting.short.errorBecause', { reason: firstSentence(detail) })
+  // SR-011 review: one rule — TURN_FAILED, NOT_ACTIVE or REQUEST_ERROR with a detail say the detail's first sentence.
+  if (['TURN_FAILED', 'NOT_ACTIVE', 'REQUEST_ERROR'].includes(reason.code) && detail) return firstSentence(detail).replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLowerCase())
   return t(`settings.modelRouting.short.${reason.code}`)
 }
 /** What the short words above leave out (under them in an opened row only): the rest of a runtime's text, a TIME_LIMIT step; '' otherwise. */

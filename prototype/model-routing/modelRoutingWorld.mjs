@@ -266,10 +266,12 @@ export const modelRoutingAnswer = (name, variables, store, readReport) => {
   switch (name) {
     case 'ModelRoutingStatus': return { modelRoutingStatus: statusOf(store, readReport()) }
     case 'ModelRoutingRequests': {
-      const all = decisionEntriesOf(store.routerRecords)
+      // SR-011: a cursor page, no totals. `before` is the previous page's opaque `nextBefore`; null at the end.
       const entries = decisionEntriesOf(store.routerRecords, { kind: variables.kind ?? '', outcome: variables.outcome ?? '' })
-      const offset = Number(variables.offset ?? 0)
-      return { modelRoutingRequests: { entries: entries.slice(offset, offset + variables.limit), total: entries.length, totalAll: all.length } }
+      const after = variables.before ? entries.findIndex((entry) => entry.id === atob(variables.before)) + 1 : 0
+      const requests = entries.slice(after, after + variables.limit)
+      const nextBefore = after + variables.limit < entries.length && requests.length ? btoa(requests[requests.length - 1].id) : null
+      return { modelRoutingRequests: { requests, nextBefore } }
     }
     case 'ModelRoutingDecisions': {
       const source = variables.source ? SOURCE_FILTERS[variables.source] ?? null : null
