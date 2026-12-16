@@ -67,7 +67,7 @@ const USAGE_LIMITS = [
 const EXTRA_STARTS = [
   { id: 'rq_s01', ago: 46 * MINUTE, took: 1_000, agent: 'release_checker', taskKey: 'autobyteus-31', taskTitle: 'Check the 1.6 release build on Windows',
     taskLink: { projectId: 'project-desktop-app', taskId: 'dct-release-check' }, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' },
-    outcome: 'failed', routerTurn: true, reason: { code: 'NOT_TAKEN', detail: 'The answer named no runtime or model.' },
+    outcome: 'failed', routerTurn: true, reason: { code: 'NO_ANSWER', detail: null },
     started: { source: 'agent_history', ...CLAUDE('prototype-haiku') } },
   { id: 'rq_s02', ago: 5 * DAY + 3 * HOUR, took: 14_000, agent: 'translator', taskKey: null, taskTitle: 'Translate the onboarding emails into German',
     taskLink: null, delegator: { runId: 'run-ptm-0001', name: 'Project Task Manager' }, outcome: 'cancelled', reason: { code: 'TURNED_OFF', detail: null }, routerTurn: true,

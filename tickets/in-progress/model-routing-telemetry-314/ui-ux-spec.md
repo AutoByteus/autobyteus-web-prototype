@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review` (round 5: all text short and scannable; contract SR-007 unchanged)
+- Status: `Awaiting User Review` (round 5 with the Solution Designer's review fixes: result first, icon by final result; contract SR-007 unchanged)
 - Request / ticket: Product ticket `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314). Requested by the Solution Designer (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`) on 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Related requirements revision: SR-007 of the engineering ticket (data contract B and C; earlier SR-003, SR-006) (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5, and the last section "Wording: short and scannable"; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`); ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-telemetry-314`, branch `design/model-routing-telemetry-314`.
@@ -22,7 +22,7 @@
 - **Wording rule (round 5, the founder 2026-12-16: "Are you imagining people were reading the complete text? Of course not.").** People scan. Every text on the page is short with the key fact first; a closed row is one line; detail appears only when a row is opened, as a few short lines without labels. This replaces the D-3' sentence in the strip; the data contract is unchanged.
 - **Key UX decisions.**
   1. **The status strip says the router failed, in one line**: "⚠ Router failed: {few words} · {time} See". The few words are the short words for the code ("timed out", "busy", "couldn't start" …), or for TURN_FAILED the first sentence of the runtime's own text ("the model is overloaded"), or "not available: {reason}". The line truncates; its title carries the whole text. "See" opens that request in Decisions, where the rest of the detail is. A live problem (not set, blocked, signed out, unreadable …) takes the strip's place in the same short form ("Router blocked until {time} · {model} ({limit})"); the last failure shows only when the router is otherwise fine. After a router change the earlier router's failures do not show (D-9, D-16).
-  2. **Decisions is one chronological list, one line per entry.** Each router request is one entry (a delegation or a usage limit); a delegation that did not need the router stays as "Not routed" ("View decision" from run Settings opens it). Two selects in the tab row filter by kind and outcome. A closed row reads like "writer · prototype-opus limit → ■ gpt-prototype-codex · you took it" or "release checker · autobyteus-31 · router failed: didn't take it · used agent history", with a short time ("10:31", "Yesterday", "Dec 13") at the right. The outcome icon carries answered / failed / cancelled / not routed; there is no kind badge (the words "limit" and the Task key tell the kind). An opened row shows a few short lines ("prototype-opus hit its limit" · "Router failed: the model is overloaded (4 s)" · "Offered ■ gpt-prototype-codex (writer's most used)" · "You took it · switched"), then "Router ■ model · Open run ↗ · Router conversation ↗".
+  2. **Decisions is one chronological list, one line per entry.** Each router request is one entry (a delegation or a usage limit); a delegation that did not need the router stays as "Not routed" ("View decision" from run Settings opens it). Two selects in the tab row filter by kind and outcome. A closed row puts the result first: "writer · prototype-opus limit → ■ gpt-prototype-codex · router failed: the model is overloaded · you took it", "release checker · autobyteus-31 → ■ prototype-haiku · router failed: no answer · used agent history", with a short time ("10:31", "Yesterday", "Dec 13") at the right. The icon follows the final result: ✓ the agent(s) ended up on a model; ⚠ they did not, or the switch failed; ⊖ the request was cancelled and nothing started (the row says why in words). The router's failure is secondary and in words (amber). There is no kind badge (the words "limit" and the Task key tell the kind). An opened row shows a few short lines ("prototype-opus hit its limit" · "Router failed: the model is overloaded (4 s)" · "Offered ■ gpt-prototype-codex (writer's most used)" · "You took it · switched"), then "Router ■ model · Open run ↗ · Router conversation ↗".
   3. **No Overview tab** (the founder, D-18). The page has three tabs: Configuration, Decisions, Runtimes. Decisions is the one place to see what the router did; there are no period statistics, no per-source bar and no router statistics.
   4. **Switching the router is visible.** While a new router launch is being applied, a line with a spinner under the router row says "Switching to {model}…" and the launch menu is disabled.
   5. **Runtimes uses two words consistently**: "not reported" (the provider never gives this) and "unknown" (it could not be read just now), with a one-line legend under the list when either appears ("Not reported: the provider doesn't say. Unknown: couldn't read it just now."). The web never showed "exhausted until"; nothing to remove.
@@ -51,7 +51,7 @@
 
 Unchanged — follows the accepted baseline (`model-routing-baseline-refresh-314`), except that the tab row has three tabs (Configuration · Decisions · Runtimes) and the Overview tab, its period control and its content are removed: Settings shell, `max-w-5xl` column, header with the switch at the top right, Auto-approve and time-limit rows, the tab row with the Decisions filters at the right, Tailwind slate/gray, `blue-600/700` selection, runtime colours Codex `#2a78d6`, Claude `#eb6834`, Antigravity `#1baf7a`, Grok `#e87ba4`, AutoByteus `#eda100`. New elements use only these tokens:
 
-- **Outcome icons** (Decisions rows and the strip, heroicons solid, with a screen-reader word): answered `check-circle` `text-green-600`; failed `exclamation-triangle` `text-amber-500`; cancelled `minus-circle` `text-gray-400`; not routed a 6 px `bg-slate-300` dot.
+- **Result icons** (Decisions rows, heroicons solid, with a screen-reader word): on a model `check-circle` `text-green-600` ("On a model"); not on a model or switch failed `exclamation-triangle` `text-amber-500` ("Not on a model, or the switch failed"; the strip uses the same triangle); cancelled with nothing started `minus-circle` `text-gray-400` ("Cancelled"). No bare dot. Rule: usage limit ✓ only when the switch happened, ⊖ when the request was cancelled, else ⚠; delegation ✓ when every agent started on a model (whatever the router did), else ⊖ if cancelled, else ⚠.
 - **Closed row**: one line (`line-clamp-1` ≥640 px, `line-clamp-2` on phone) of parts joined by a `text-gray-300` " · ": who `font-medium text-gray-900`; Task key `text-gray-400` (desktop only); the key fact `text-gray-800` with runtime squares (10 px, `rounded-[3px]`) before the model; router failure `text-amber-800`; what followed / source / cancel words `text-gray-500`–`600`; "switch failed" `text-amber-800`. Time `text-gray-400` at the right.
 - **Opened row**: `text-sm`, `space-y-1`, indented under the who; lines `text-gray-800`, the failure line `text-amber-800`, notes (the router's reason, the rest of a failure detail, a skipped default `text-amber-700`) `text-gray-500` under their line; runtime name `text-gray-400` after the model; the footer `text-gray-500` with blue links.
 - **Strip**: one line, `truncate`; amber triangle; words `text-amber-800`; "· time" `text-gray-500`; "See" `font-medium text-blue-700`.
@@ -84,24 +84,21 @@ The UI reference location is traceability only.
 
 ## Journey Details
 
-**UXJ-001 — Last request failed.** The strip under the header rows, one line: amber triangle, "Router failed: {few words}", "· {time}" in gray (short time; the full time is its title), then the link "See". The few words (`failureShort`): TURN_FAILED with a detail → the detail's first sentence, first letter lower-cased in English ("the model is overloaded"); NOT_ACTIVE with a detail → "not available: {first sentence}"; REQUEST_ERROR with a detail → "error: {first sentence}"; otherwise the short words for the code (TIME_LIMIT "timed out", BUSY "busy", NO_ANSWER "no answer", TURN_FAILED "failed", START_FAILED "couldn't start", NOT_TAKEN "didn't take it", STOPPED "stopped", NOT_ACTIVE "not available", REQUEST_ERROR "request error"). The line truncates with "…" when it does not fit; its title holds the whole text and the full detail. "See" selects Decisions, clears both filters, scrolls to the request, opens it and moves keyboard focus to it; the row is marked `rounded-xl bg-blue-50/60 ring-1 ring-blue-200` while the page is open. Precedence: any live status reason (OFF, ROUTER_NOT_SET, MODEL_BLOCKED, SIGNED_OUT, MODEL_NOT_OFFERED, RUNTIME_UNAVAILABLE, REPORT_UNREADABLE) replaces this line. Which request counts (contract C): the newest request of any router launch, ignoring cancelled ones and `NOT_ACTIVE` failures; shown only when it failed and was made to the current router launch.
+**UXJ-001 — Last request failed.** The strip under the header rows, one line: amber triangle, "Router failed: {few words}", "· {time}" in gray (short time; the full time is its title), then the link "See". The few words (`failureShort`): TURN_FAILED with a detail → the detail's first sentence, first letter lower-cased in English ("the model is overloaded"); NOT_ACTIVE with a detail → "not available: {first sentence}"; REQUEST_ERROR with a detail → "error: {first sentence}"; otherwise the short words for the code (TIME_LIMIT "timed out", BUSY "busy", NO_ANSWER "no answer", TURN_FAILED "failed", START_FAILED "couldn't start", NOT_TAKEN "request not delivered" (the router's run did not accept the request message; not a refused answer), STOPPED "stopped", NOT_ACTIVE "not available", REQUEST_ERROR "request error"). The line truncates with "…" when it does not fit; its title holds the whole text and the full detail. "See" selects Decisions, clears both filters, scrolls to the request, opens it and moves keyboard focus to it; the row is marked `rounded-xl bg-blue-50/60 ring-1 ring-blue-200` while the page is open. Precedence: any live status reason (OFF, ROUTER_NOT_SET, MODEL_BLOCKED, SIGNED_OUT, MODEL_NOT_OFFERED, RUNTIME_UNAVAILABLE, REPORT_UNREADABLE) replaces this line. Which request counts (contract C): the newest request of any router launch, ignoring cancelled ones and `NOT_ACTIVE` failures; shown only when it failed and was made to the current router launch.
 
-**UXJ-002 — Decisions.** Newest first, 12 per page, "{shown} of {total}" and "Show more". Closed row, one line, key fact first: outcome icon · who (agent, or team with its agent count "(3)") · then
+**UXJ-002 — Decisions.** Newest first, 12 per page, "{shown} of {total}" and "Show more". Closed row, one line, the result first: result icon · who (agent, or team with its agent count "(3)") · then
 
-- usage limit answered: "{from} limit → ■ {picked}" · what followed ("you took it", "auto-switched", "you chose {model}", "nothing to switch to", "not switched"; + "switch failed" in amber);
-- usage limit failed: "{from} limit" · "router failed: {few words}" · what followed;
+- usage limit: "{from} limit → ■ {target}" — the target is where the run switched (or tried to), else the router's pick, else the card's offer — then, if the router failed, "router failed: {few words}" (amber), then what followed: "you took it", "auto-switched", "you chose it" (the target is then your choice), "nothing to switch to", "no choice made", + "switch failed" (amber);
 - usage limit cancelled: "{from} limit" · "routing turned off" / "router changed" / "no longer needed";
-- delegation answered: Task key · "→ ■■ {models}";
-- delegation failed: Task key · "router failed: {few words}" · "used {source}" (agent history, node's most used, delegating run's model, agent default, team default);
-- delegation cancelled: Task key · the cancel words;
-- not routed: Task key · "■ {model}" · its source.
+- delegation: Task key "→ ■■ {models}" (what each agent started on; "→" always, no "·" before it), then: failed "router failed: {few words}" · "used {source}"; cancelled the cancel words; not routed "not routed · {source}" (a team: "not routed");
+- the router's task kind is not in the closed row.
 
 The time at the right: "10:31" today, "Yesterday", "Dec 13" before; the full time is its title. On phone the Task key is left out of the closed line (it is in the opened row).
 
 Opened row (click or Enter), short lines without labels:
 
-- delegation: the Task key and title (gray); then "Picked ■ {model} {runtime} · {thinking} · {kind} ({duration})" with the router's reason under it (a team: "Picked for {n} agents ({duration})" and one line per agent "{agent}: ■ {model} …"); or "Router failed: {few words} ({duration})" with the rest of the detail under it, then "Started on ■ {model} {runtime} ({source})"; or "{cancel words} ({duration})" and "Started on …"; agents that did not need the router "{agent}: ■ {model} ({source})"; a skipped default "Default {model} skipped: {detail}" in amber;
-- usage limit: "{from} hit its limit"; then "Picked ■ …" with the reason, or "Router failed: {few words} ({duration})" with the rest of the detail, then "Offered ■ {model} ({agent}'s most used | the node's most used)" or "Offered nothing", or "{cancel words} ({duration})"; then what followed ("You took it · switched", "Auto-switched", "You chose {model} · switched", "… · switch failed", "Nothing to switch to", "Not switched").
+- delegation: the Task key and title (gray); then "Picked ■ {model} {runtime} · {thinking} · {task kind} ({duration})" (task kind last, kept until the founder decides; it can be dropped without other change) with the router's reason under it (a team: "Picked for {n} agents ({duration})" and one line per agent "{agent}: ■ {model} …"); or "Router failed: {few words} ({duration})" with the rest of the detail under it, then "Started on ■ {model} {runtime} ({source})"; or "{cancel words} ({duration})" and "Started on …"; agents that did not need the router "{agent}: ■ {model} ({source})"; a skipped default "Default {model} skipped: {detail}" in amber;
+- usage limit: "{from} hit its limit"; then "Picked ■ …" with the reason, or "Router failed: {few words} ({duration})" with the rest of the detail, then "Offered ■ {model} ({agent}'s most used | the node's most used)" or "Offered nothing", or "{cancel words} ({duration})"; then what followed ("You took it · switched", "Auto-switched", "You chose {model} · switched", "… · switch failed", "Nothing to switch to", "No choice made").
 - footer: "Router ■ {router model}" · "Open run ↗" (the delegating run, or the run at the limit) · "Router conversation ↗" (the router run that carried the request, `routerRunId`; absent when the request never reached a run).
 
 The rest of a failure detail: for TURN_FAILED / NOT_ACTIVE / REQUEST_ERROR whatever follows the first sentence (none when the detail is one sentence); for TIME_LIMIT the step ("Ran out while it was answering."); for START_FAILED and NOT_TAKEN the detail as given ("Claude Agent SDK exited before it was ready.").
@@ -226,7 +223,7 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | `short.NO_ANSWER` | no answer | 没有回答 |
 | `short.TURN_FAILED` | failed | 出错 |
 | `short.START_FAILED` | couldn't start | 无法启动 |
-| `short.NOT_TAKEN` | didn't take it | 未接受请求 |
+| `short.NOT_TAKEN` | request not delivered | 请求未送达 |
 | `short.STOPPED` | stopped | 已停止 |
 | `short.NOT_ACTIVE` | not available | 不可用 |
 | `short.REQUEST_ERROR` | request error | 请求出错 |
@@ -257,18 +254,23 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | `row.source.node_fallback` | node's most used | 节点最常用 |
 | `row.source.inherited` | delegating run's model | 委派方运行的模型 |
 | `followed.short.taken` | you took it | 你已采用 |
-| `followed.short.changed` | you chose {{model}} | 你改选 {{model}} |
+| `followed.short.changed` | you chose it | 你改选了它 |
 | `followed.short.auto` | auto-switched | 已自动切换 |
 | `followed.short.noFallback` | nothing to switch to | 无可切换模型 |
-| `followed.short.none` | not switched | 未切换 |
+| `followed.short.none` | no choice made | 尚未选择 |
 | `followed.long.taken` | You took it | 你采用了 |
 | `followed.long.changed` | You chose {{model}} | 你改选了 {{model}} |
 | `followed.long.auto` | Auto-switched | 已自动切换 |
 | `followed.long.noFallback` | Nothing to switch to | 没有可切换的模型 |
-| `followed.long.none` | Not switched | 未切换 |
+| `followed.long.none` | No choice made | 尚未选择 |
 | `followed.switched` | switched | 已切换 |
 | `followed.switchFailed` | switch failed | 切换失败 |
 | `row.paren` | ({{text}}) | （{{text}}） |
+| `row.notRouted` | not routed | 未经路由 |
+| `row.notRoutedFrom` | not routed · {{source}} | 未经路由 · {{source}} |
+| `result.ok` | On a model | 已用上模型 |
+| `result.attention` | Not on a model, or the switch failed | 未用上模型或切换失败 |
+| `result.cancelled` | Cancelled | 已取消 |
 
 ## Responsive And Platform Behavior
 
@@ -332,7 +334,7 @@ To be captured after approval (`visual-references/`, 1440×900 and 390×844):
 
 ## Implementation Fidelity Boundary
 
-- **Must preserve:** the wording rule (short, key fact first; detail only in an opened row); the strip rule (live problem first; the last failure per contract C, one line "Router failed: {few words} · time See"); Decisions as one chronological list of one-line rows (outcome icon, who, key fact, what followed, short time) and the short opened lines in this order; the two filters; three tabs and no Overview; the switching line; the two usage words and the legend; every text above.
+- **Must preserve:** the wording rule (short, key fact first; detail only in an opened row); the result first in a closed row and the icon by final result; the strip rule (live problem first; the last failure per contract C, one line "Router failed: {few words} · time See"); Decisions as one chronological list of one-line rows (outcome icon, who, key fact, what followed, short time) and the short opened lines in this order; the two filters; three tabs and no Overview; the switching line; the two usage words and the legend; every text above.
 - **Do not prescribe production architecture:** the mock records, the query shape, the delay, native selects (the product's own select may replace them).
 - **Fixture content allowed to vary:** agents, Tasks, models, runtimes, messages, times, counts.
 
@@ -345,6 +347,8 @@ The Overview tab and every statistic (D-18); a refused-answers count; a Decision
 Resolved with the Solution Designer (SR-006 and SR-007, 2026-12-16): `lastFailedRequest {requestId, code, detail, at}` with `active: true`; which request counts (contract C); `routerRunId` instead of a turn id (the link opens the conversation, not a turn); `outcomeReason {code, detail}` with cancel codes; the strip says the code in words plus the detail (D-3', replaced in round 5 by the short line); usage-limit `subject.from` (Asked names the model, a cancelled request too); switching A → B → A shows A's last failure again until its next request (accepted: it is still the last request that router got).
 
 Remaining notes:
+
+0. **Data the contract lacks (asked of the Solution Designer):** for a usage-limit request with no switch record, whether the card is still open or its turn was closed. With it the row says "waiting for you" / "you closed it"; without it, "no choice made" (shown now).
 
 1. Usage-limit reset times are not in the contract; "Asked" shows only the model at its limit.
 2. Decisions keeps not-routed delegations (superset of the brief's list), needed by "View decision" in run Settings.
