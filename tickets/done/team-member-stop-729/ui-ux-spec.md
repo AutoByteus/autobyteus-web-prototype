@@ -2,14 +2,14 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review` (round 2; round 1 was approved, see below)
+- Status: `Approved` (round 2 approved 2026-12-16)
 - Request / ticket: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Related requirements revision ID: `requirements-doc.md` SR-003 (`/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`)
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016; AC-008..AC-014, AC-016..AC-020, AC-022..AC-024; DEC-006, DEC-008, DEC-010
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL (round 1, closed at finalization): http://192.168.2.158:3729/workspace and /mobile
 - Explicit user-confirmation reference: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`) approved round 1 (design commit `cb0eeb0b`) in the founder's name on 2026-12-15, under the founder's rule that the Solution Designer approves UI design. He checked it against REQ-002, 006, 007, 009, 010, 011, 012, 013 and 014, and accepted design decisions 1–3 (thinking level in a setting, phone Save returns, DC-08 and DC-09).
-- Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them and goes back to him for review.
+- Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them. The Solution Designer approved round 2 (commit `184c5aab`) on 2026-12-16, with the founder's direction: all five hold, the blue "Running" for a working member and the note on Fast are accepted.
 - Final check date: 2026-12-15; round 2 rechecked 2026-12-16 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
 
 ## Repository And Baseline Provenance

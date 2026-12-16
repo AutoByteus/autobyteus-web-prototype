@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Awaiting User Review` (round 2, 2026-12-16: the Solution Designer's UI review for the founder, `ui-review-sd-round-2.md` UIR-01..UIR-05; round 1 was approved and integrated 2026-12-15)
+- Status: `Completed` (round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, final references VIS-001..VIS-023, VIS-101..VIS-113)
 - Related requirements revision: `requirements-doc.md` SR-003, `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
@@ -27,7 +27,7 @@
 - Runtime isolation: dev server port 3729, owned by this ticket (log `/tmp/tms729/dev.log`)
 - Integration target and result: `personal`, Completed. Design commit 9328e7a5 was pushed to `origin/personal` as a fast-forward from 315a48e2 (`origin/personal` had not advanced), and the canonical checkout was fast-forwarded to it. The served build that was checked is this revision except for the ticket record. This integration record follows as the next commit on `personal`.
 - Cleanup result: Completed. The dev server (pid 63221, port 3729) was stopped. The worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729` (with its ignored `node_modules`) and the local branch `design/team-member-stop-729` were removed; the branch was never pushed.
-- Ticket folder: `tickets/in-progress/team-member-stop-729/` (reopened for round 2)
+- Ticket folder: `tickets/done/team-member-stop-729/`
 
 ## Outcome And Handoff
 
@@ -36,4 +36,6 @@
 - Final check (2026-12-15, headless Chrome through `/workspace` 1440×900 and `/mobile` 412×915, EN and zh-CN): UXJ-001..UXJ-006 clicked through; final references captured from the approved build.
 - Final artifacts: `ui-ux-spec.md`, `visual-references/`, `design-review-notes.md`, `review-round-1/`.
 - Round 2 (reopened 2026-12-16): worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729`, branch `design/team-member-stop-729` from `personal@02336c30`; dev server port 3730 (127.0.0.1). Changes DC-10..DC-13 and the Reset references (VIS-021..VIS-023 new; all references recaptured).
-- Next expected action: the Solution Designer's review of round 2.
+- Round 2 approved by the Solution Designer with the founder's direction, 2026-12-16 (UIR-01..UIR-05 hold; blue member "Running" and the Fast note accepted).
+- Round 2 integration: `184c5aab` fast-forward on `personal` from `02336c30`; this closing commit follows it. Cleanup: the round-2 worktree, branch `design/team-member-stop-729` and its dev server (port 3730) are removed after this commit. The founder's Tailscale share (8449 → canonical checkout on 3729) is left on at his request.
+- Next expected action: none in this team; final commit and paths sent to the Solution Designer.
