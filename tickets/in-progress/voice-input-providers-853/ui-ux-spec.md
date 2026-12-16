@@ -2,13 +2,13 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review` (revision 2: the Solution Designer's review for consistency and logical flow)
+- Status: `Approved` (revision 2: the Solution Designer's review for consistency and logical flow)
 - Request / ticket: `voice-input-providers-853` (engineering package `voice-input-transcription-853`, task autobyteus-853)
-- Related requirements revision ID: SR-004, with the architecture review's C-4 additions (engineering package commit `9a7d48004d`)
+- Related requirements revision ID: SR-004; design revision SR-005 (engineering package commit `83149eed88`, which adopts this revision's messages and the `nodeName` field in C-4, C-5 and C-6)
 - IDs: UC-001, UC-003, UC-004, UC-005, UC-009, UC-012, UC-013, UC-014; REQ-002, REQ-004, REQ-005, REQ-011, REQ-012, REQ-018, REQ-019; AC-002, AC-005, AC-006, AC-007, AC-010, AC-011, AC-018
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:3853/settings?section=extensions`; on the user's tailnet devices `https://normys-macbook-pro.tail0347f8.ts.net:8450/settings?section=extensions`
-- Explicit user-confirmation reference: revision 1 approved by the Solution Designer (run `solution_designer_e7ba4b3261bd4ae495334644d4fb1eb3`), 2026-12-16, under the founder's standing word. Revision 2: pending.
+- Explicit user-confirmation reference: revision 1 approved by the Solution Designer (run `solution_designer_e7ba4b3261bd4ae495334644d4fb1eb3`), 2026-12-16, under the founder's standing word. Revision 2 approved by the same run, 2026-12-16: "Consistent. Revision 2 (design/voice-input-providers-853 at 4a890602) resolves F1 to F5 and adds server-stopped and enter-server as agreed, so it is approved."
 - Final check date: 2026-12-16
 
 ## Repository And Baseline Provenance
@@ -16,8 +16,8 @@
 - Source repository: `AutoByteus/autobyteus-workspace` (`autobyteus-web`); Voice Input's page: `AutoByteus/autobyteus-extensions` (`voice-input/ui/index.html`, 1.0.0 at `88c44e8`)
 - Selected surface: Settings → Extensions, Voice Input's card
 - Pinned source revision: `origin/personal` `253308e508` (the touched UI files are unchanged since `b54f904a43`, compared)
-- UI reference: branch `design/voice-input-providers-853`, on top of `02336c30` (`personal`, revision 1)
-- Ticket folder: `tickets/in-progress/voice-input-providers-853/`
+- UI reference: revision 2 commit `4a890602`, merged with `personal` `a2ce51a1` (run settings only, no shared files); on `personal`
+- Ticket folder: `tickets/done/voice-input-providers-853/`
 - Baseline report: `ui-baseline-report.md` (repository root) plus the accepted design tickets on `personal`
 
 ## Problem And Design Rationale
@@ -319,49 +319,49 @@ A node that does not offer Voice Input (older AutoByteus) keeps today's note (`e
 
 ## Final Visual Reference Inventory
 
-Revision 2 awaits approval, so these are review images in `review-captures/`; they become `visual-references/` when it is approved. Revision 1's approved images are in `personal` at `02336c30`.
+Approved images of revision 2. Revision 1's images are in `personal` at `02336c30`.
 
 | Visual ID | State | Journey / surface | Width, language | Image path |
 | --- | --- | --- | --- | --- |
-| VIS-001 | Ready on this computer (own node: card, page, microphone panel) | UXJ-001 · UIS-001, 002, 006 | 1440, en | `review-captures/VIS-001-ready-this-computer-1440-en.png` |
-| VIS-002 | Nothing chosen | UXJ-001 · UIS-001 | 1440, en | `review-captures/VIS-002-nothing-chosen-1440-en.png` |
-| VIS-003 | This computer opened, before download | TR-001 · UIS-002 | 1440, en | `review-captures/VIS-003-download-offer-1440-en.png` |
-| VIS-004 | Downloading | UXJ-001 · State "Downloading" | 1440, en | `review-captures/VIS-004-downloading-1440-en.png` |
-| VIS-005 | Sharing just turned on: restarting, model loading | TR-003 | 1440, en | `review-captures/VIS-005-model-loading-restarting-1440-en.png` |
-| VIS-006 | Download failed | UXJ-004 | 1440, en | `review-captures/VIS-006-download-failed-1440-en.png` |
-| VIS-007 | Sharing on, key hidden | UXJ-002 · UIS-003 | 1440, en | `review-captures/VIS-007-sharing-on-1440-en.png` |
-| VIS-008 | Key shown | TR-006 | 1440, en | `review-captures/VIS-008-key-shown-1440-en.png` |
-| VIS-009 | Turn-off confirmation | TR-004 | 1440, en | `review-captures/VIS-009-turn-off-confirm-1440-en.png` |
-| VIS-010 | New-key confirmation | TR-005 | 1440, en | `review-captures/VIS-010-new-key-confirm-1440-en.png` |
-| VIS-011 | Port in use | UXJ-004 | 1440, en | `review-captures/VIS-011-port-in-use-1440-en.png` |
-| VIS-012 | Switching from this computer to a server | UXJ-005 | 1440, en | `review-captures/VIS-012-switching-to-server-1440-en.png` |
-| VIS-013 | Public http refused | TR-008 | 1440, en | `review-captures/VIS-013-public-http-refused-1440-en.png` |
-| VIS-014 | Server ready, saved key | UIS-004 | 1440, en | `review-captures/VIS-014-server-ready-1440-en.png` |
-| VIS-015 | Unreachable | UXJ-004 | 1440, en | `review-captures/VIS-015-unreachable-1440-en.png` |
-| VIS-016 | Key refused | UXJ-004 | 1440, en | `review-captures/VIS-016-key-refused-1440-en.png` |
-| VIS-017 | Checking a server | TR-012 | 1440, en | `review-captures/VIS-017-checking-1440-en.png` |
-| VIS-018 | Another address: the saved key is not sent | TR-010 | 1440, en | `review-captures/VIS-018-key-kept-for-its-own-address-1440-en.png` |
-| VIS-019 | Docker node's window: choose; no microphone panel | UXJ-003 | 1440, en | `review-captures/VIS-019-docker-node-choose-1440-en.png` |
-| VIS-019 | Docker node's window: choose; no microphone panel | UXJ-003 | 1440, zh-CN | `review-captures/VIS-019-docker-node-choose-1440-zh.png` |
-| VIS-020 | Docker node's window: ready | UXJ-003 | 1440, en | `review-captures/VIS-020-docker-node-ready-1440-en.png` |
-| VIS-020 | Docker node's window: ready | UXJ-003 | 1440, zh-CN | `review-captures/VIS-020-docker-node-ready-1440-zh.png` |
-| VIS-021 | Card with settings closed | UIS-006 | 1440, en | `review-captures/VIS-021-card-settings-closed-1440-en.png` |
-| VIS-022 | Off | State "Off" | 1440, en | `review-captures/VIS-022-off-1440-en.png` |
-| VIS-023 | Remove dialog | UIS-008 | 1440, en | `review-captures/VIS-023-remove-dialog-1440-en.png` |
-| VIS-024 | Another node's note | UIS-007 | 1440, en | `review-captures/VIS-024-docker-node-voice-note-1440-en.png` |
-| VIS-024 | Another node's note | UIS-007 | 1440, zh-CN | `review-captures/VIS-024-docker-node-voice-note-1440-zh.png` |
-| VIS-025 | Sharing on | UIS-003 | 1440, zh-CN | `review-captures/VIS-025-sharing-on-1440-zh.png` |
-| VIS-026 | Server ready, narrow | Responsive | 390, zh-CN | `review-captures/VIS-026-server-ready-390-zh.png` |
-| VIS-027 | Sharing on, narrow | Responsive | 390, en | `review-captures/VIS-027-sharing-on-390-en.png` |
-| VIS-028 | Server ready, narrow | Responsive | 390, en | `review-captures/VIS-028-server-ready-390-en.png` |
-| VIS-029 | Port in use | UXJ-004 | 1440, zh-CN | `review-captures/VIS-029-port-in-use-1440-zh.png` |
-| VIS-030 | Remove dialog | UIS-008 | 1440, zh-CN | `review-captures/VIS-030-remove-dialog-1440-zh.png` |
-| VIS-031 | Server stopped | TR-015 | 1440, en | `review-captures/VIS-031-server-stopped-1440-en.png` |
-| VIS-031 | Server stopped | TR-015 | 1440, zh-CN | `review-captures/VIS-031-server-stopped-1440-zh.png` |
-| VIS-032 | linux-box's window: before download | UXJ-001 · UIS-002 | 1440, en | `review-captures/VIS-032-other-node-download-offer-1440-en.png` |
-| VIS-032 | linux-box's window: before download | UXJ-001 · UIS-002 | 1440, zh-CN | `review-captures/VIS-032-other-node-download-offer-1440-zh.png` |
-| VIS-033 | linux-box's window: sharing on | UXJ-002 · UIS-003 | 1440, en | `review-captures/VIS-033-other-node-sharing-1440-en.png` |
-| VIS-033 | linux-box's window: sharing on | UXJ-002 · UIS-003 | 1440, zh-CN | `review-captures/VIS-033-other-node-sharing-1440-zh.png` |
+| VIS-001 | Ready on this computer (own node: card, page, microphone panel) | UXJ-001 · UIS-001, 002, 006 | 1440, en | `visual-references/VIS-001-ready-this-computer-1440-en.png` |
+| VIS-002 | Nothing chosen | UXJ-001 · UIS-001 | 1440, en | `visual-references/VIS-002-nothing-chosen-1440-en.png` |
+| VIS-003 | This computer opened, before download | TR-001 · UIS-002 | 1440, en | `visual-references/VIS-003-download-offer-1440-en.png` |
+| VIS-004 | Downloading | UXJ-001 · State "Downloading" | 1440, en | `visual-references/VIS-004-downloading-1440-en.png` |
+| VIS-005 | Sharing just turned on: restarting, model loading | TR-003 | 1440, en | `visual-references/VIS-005-model-loading-restarting-1440-en.png` |
+| VIS-006 | Download failed | UXJ-004 | 1440, en | `visual-references/VIS-006-download-failed-1440-en.png` |
+| VIS-007 | Sharing on, key hidden | UXJ-002 · UIS-003 | 1440, en | `visual-references/VIS-007-sharing-on-1440-en.png` |
+| VIS-008 | Key shown | TR-006 | 1440, en | `visual-references/VIS-008-key-shown-1440-en.png` |
+| VIS-009 | Turn-off confirmation | TR-004 | 1440, en | `visual-references/VIS-009-turn-off-confirm-1440-en.png` |
+| VIS-010 | New-key confirmation | TR-005 | 1440, en | `visual-references/VIS-010-new-key-confirm-1440-en.png` |
+| VIS-011 | Port in use | UXJ-004 | 1440, en | `visual-references/VIS-011-port-in-use-1440-en.png` |
+| VIS-012 | Switching from this computer to a server | UXJ-005 | 1440, en | `visual-references/VIS-012-switching-to-server-1440-en.png` |
+| VIS-013 | Public http refused | TR-008 | 1440, en | `visual-references/VIS-013-public-http-refused-1440-en.png` |
+| VIS-014 | Server ready, saved key | UIS-004 | 1440, en | `visual-references/VIS-014-server-ready-1440-en.png` |
+| VIS-015 | Unreachable | UXJ-004 | 1440, en | `visual-references/VIS-015-unreachable-1440-en.png` |
+| VIS-016 | Key refused | UXJ-004 | 1440, en | `visual-references/VIS-016-key-refused-1440-en.png` |
+| VIS-017 | Checking a server | TR-012 | 1440, en | `visual-references/VIS-017-checking-1440-en.png` |
+| VIS-018 | Another address: the saved key is not sent | TR-010 | 1440, en | `visual-references/VIS-018-key-kept-for-its-own-address-1440-en.png` |
+| VIS-019 | Docker node's window: choose; no microphone panel | UXJ-003 | 1440, en | `visual-references/VIS-019-docker-node-choose-1440-en.png` |
+| VIS-019 | Docker node's window: choose; no microphone panel | UXJ-003 | 1440, zh-CN | `visual-references/VIS-019-docker-node-choose-1440-zh.png` |
+| VIS-020 | Docker node's window: ready | UXJ-003 | 1440, en | `visual-references/VIS-020-docker-node-ready-1440-en.png` |
+| VIS-020 | Docker node's window: ready | UXJ-003 | 1440, zh-CN | `visual-references/VIS-020-docker-node-ready-1440-zh.png` |
+| VIS-021 | Card with settings closed | UIS-006 | 1440, en | `visual-references/VIS-021-card-settings-closed-1440-en.png` |
+| VIS-022 | Off | State "Off" | 1440, en | `visual-references/VIS-022-off-1440-en.png` |
+| VIS-023 | Remove dialog | UIS-008 | 1440, en | `visual-references/VIS-023-remove-dialog-1440-en.png` |
+| VIS-024 | Another node's note | UIS-007 | 1440, en | `visual-references/VIS-024-docker-node-voice-note-1440-en.png` |
+| VIS-024 | Another node's note | UIS-007 | 1440, zh-CN | `visual-references/VIS-024-docker-node-voice-note-1440-zh.png` |
+| VIS-025 | Sharing on | UIS-003 | 1440, zh-CN | `visual-references/VIS-025-sharing-on-1440-zh.png` |
+| VIS-026 | Server ready, narrow | Responsive | 390, zh-CN | `visual-references/VIS-026-server-ready-390-zh.png` |
+| VIS-027 | Sharing on, narrow | Responsive | 390, en | `visual-references/VIS-027-sharing-on-390-en.png` |
+| VIS-028 | Server ready, narrow | Responsive | 390, en | `visual-references/VIS-028-server-ready-390-en.png` |
+| VIS-029 | Port in use | UXJ-004 | 1440, zh-CN | `visual-references/VIS-029-port-in-use-1440-zh.png` |
+| VIS-030 | Remove dialog | UIS-008 | 1440, zh-CN | `visual-references/VIS-030-remove-dialog-1440-zh.png` |
+| VIS-031 | Server stopped | TR-015 | 1440, en | `visual-references/VIS-031-server-stopped-1440-en.png` |
+| VIS-031 | Server stopped | TR-015 | 1440, zh-CN | `visual-references/VIS-031-server-stopped-1440-zh.png` |
+| VIS-032 | linux-box's window: before download | UXJ-001 · UIS-002 | 1440, en | `visual-references/VIS-032-other-node-download-offer-1440-en.png` |
+| VIS-032 | linux-box's window: before download | UXJ-001 · UIS-002 | 1440, zh-CN | `visual-references/VIS-032-other-node-download-offer-1440-zh.png` |
+| VIS-033 | linux-box's window: sharing on | UXJ-002 · UIS-003 | 1440, en | `visual-references/VIS-033-other-node-sharing-1440-en.png` |
+| VIS-033 | linux-box's window: sharing on | UXJ-002 · UIS-003 | 1440, zh-CN | `visual-references/VIS-033-other-node-sharing-1440-zh.png` |
 
 Illustrative: node names, addresses, ports, keys, microphone names, version numbers, timings, error lines. A spinner and the download bar are caught mid-motion. A blue ring on a choice is the focus the page keeps there.
 
@@ -395,7 +395,7 @@ Illustrative: node names, addresses, ports, keys, microphone names, version numb
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `No` (revision 2 awaits the Solution Designer's check)
+- User confirmation is recorded: `Yes`
 - Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
