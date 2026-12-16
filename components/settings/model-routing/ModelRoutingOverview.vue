@@ -3,7 +3,7 @@
     <p v-if="loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="model-routing-overview-error">{{ loadError }}</p>
 
     <!-- Empty -->
-    <div v-if="statistics && !statistics.totalAgents" class="mt-10 text-center" data-testid="model-routing-overview-empty">
+    <div v-if="statistics && !statistics.totalAgents && !statistics.router?.requests" class="mt-10 text-center" data-testid="model-routing-overview-empty">
       <p class="text-sm font-medium text-gray-700">{{ anyRecords ? t('settings.modelRouting.overview.emptyPeriod') : t('settings.modelRouting.overview.empty') }}</p>
       <p class="mx-auto mt-1 max-w-xl text-sm text-gray-500">{{ anyRecords ? t('settings.modelRouting.overview.emptyPeriodHint') : (status?.enabled ? t('settings.modelRouting.overview.emptyOnHint') : t('settings.modelRouting.overview.emptyOffHint')) }}</p>
       <button v-if="!status?.enabled && !anyRecords" type="button" class="mt-3 text-sm font-medium text-blue-700 hover:text-blue-800" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
@@ -22,6 +22,85 @@
           </li>
         </ul>
         <p v-if="statistics.routerFailures" class="mt-2 text-sm text-amber-800">{{ t('settings.modelRouting.overview.failures', { count: statistics.routerFailures }) }}</p>
+      </div>
+
+      <!-- model-routing-telemetry-314 (design): the router's own numbers for the period -->
+      <div v-if="router" class="mt-10" data-testid="model-routing-overview-router">
+        <h3 class="text-base font-semibold text-gray-900">{{ t('settings.modelRouting.overview.router.title') }}</h3>
+        <p v-if="!router.requests" class="mt-2 text-sm text-gray-500" data-testid="model-routing-overview-router-empty">{{ t('settings.modelRouting.overview.router.empty') }}</p>
+        <template v-else>
+          <div class="mt-3 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4" data-testid="model-routing-overview-router-tiles">
+            <div v-for="tile in tiles" :key="tile.key" :data-tile="tile.key">
+              <p class="text-2xl font-semibold tabular-nums text-gray-900">{{ tile.value }}</p>
+              <p class="text-sm text-gray-600">{{ tile.label }}</p>
+              <p v-if="tile.detail" class="text-xs text-gray-400">{{ tile.detail }}</p>
+            </div>
+          </div>
+
+          <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+            <section v-if="router.failuresByCode.length" data-testid="model-routing-overview-why-failed">
+              <h4 class="text-sm font-medium text-gray-900">{{ t('settings.modelRouting.overview.router.whyFailed') }}</h4>
+              <ul class="mt-2 space-y-2">
+                <li v-for="item in router.failuresByCode" :key="item.code" class="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-x-3 text-sm" :data-code="item.code">
+                  <span class="truncate text-gray-700" :title="t(`settings.modelRouting.failureShort.${item.code}`)">{{ t(`settings.modelRouting.failureShort.${item.code}`) }}</span>
+                  <span class="flex min-w-0 items-center gap-2">
+                    <span class="h-2 min-w-[3px] rounded bg-amber-400" :style="{ width: `${Math.round((item.count / maxFailure) * 70)}%` }" aria-hidden="true"></span>
+                    <span class="font-medium tabular-nums text-gray-900">{{ item.count }}</span>
+                  </span>
+                </li>
+              </ul>
+            </section>
+
+            <section v-if="router.proposals.total" data-testid="model-routing-overview-proposals">
+              <h4 class="text-sm font-medium text-gray-900">{{ t('settings.modelRouting.overview.router.proposals') }} <span class="ml-1 font-normal tabular-nums text-gray-400">{{ router.proposals.total }}</span></h4>
+              <div class="mt-3 flex h-2.5 w-full gap-0.5" role="img" :aria-label="proposalSummary">
+                <span v-for="part in proposalParts" :key="part.key" class="h-full min-w-[3px] first:rounded-l last:rounded-r" :style="{ flexGrow: part.count, backgroundColor: part.color }" :title="`${part.label} · ${part.count}`"></span>
+              </div>
+              <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-600">
+                <li v-for="part in proposalParts" :key="part.key" class="inline-flex items-center gap-1.5">
+                  <span class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: part.color }" aria-hidden="true"></span>{{ part.label }} <span class="font-medium tabular-nums text-gray-900">{{ part.count }}</span>
+                </li>
+              </ul>
+              <p class="mt-2 text-sm text-gray-600" data-testid="model-routing-overview-switches">{{ t('settings.modelRouting.overview.router.switchesLabel') }} {{ t('settings.modelRouting.overview.router.switched', { count: router.switches.switched }) }}<template v-if="router.switches.failed"> · <span class="text-amber-800">{{ t('settings.modelRouting.overview.router.switchFailed', { count: router.switches.failed }) }}</span></template></p>
+            </section>
+          </div>
+
+          <section v-if="router.byRouterModel.length" class="mt-8" data-testid="model-routing-overview-router-models">
+            <h4 class="text-sm font-medium text-gray-900">{{ t('settings.modelRouting.overview.router.byModel') }}</h4>
+            <table class="mt-2 w-full text-sm max-sm:hidden">
+              <thead>
+                <tr class="text-left text-xs text-gray-400">
+                  <th class="py-1 pr-3 font-normal"><span class="sr-only">{{ t('settings.modelRouting.setup.router.model') }}</span></th>
+                  <th class="whitespace-nowrap py-1 pl-3 text-right font-normal">{{ t('settings.modelRouting.overview.router.col.requests') }}</th>
+                  <th class="whitespace-nowrap py-1 pl-3 text-right font-normal">{{ t('settings.modelRouting.overview.router.col.answered') }}</th>
+                  <th class="whitespace-nowrap py-1 pl-3 text-right font-normal">{{ t('settings.modelRouting.overview.router.col.median') }}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr v-for="model in router.byRouterModel" :key="`${model.runtimeKind}/${model.llmModelIdentifier}`">
+                  <td class="py-2">
+                    <span class="flex min-w-0 items-center gap-2">
+                      <span class="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-[3px]" :style="{ backgroundColor: runtimeColor(model.runtimeKind) }" aria-hidden="true"></span>
+                      <span class="min-w-0 break-words"><span class="font-medium text-gray-900">{{ names.modelLabel(model.runtimeKind, model.llmModelIdentifier) }}</span> <span class="text-gray-400">{{ names.runtimeName(model.runtimeKind) }}</span></span>
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap py-2 pl-3 text-right tabular-nums text-gray-900">{{ model.requests }}</td>
+                  <td class="whitespace-nowrap py-2 pl-3 text-right tabular-nums text-gray-900">{{ percent(model.answered, model.requests) }}</td>
+                  <td class="whitespace-nowrap py-2 pl-3 text-right tabular-nums text-gray-900">{{ model.medianAnswerMs === null ? '—' : durationText(model.medianAnswerMs, t) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="mt-2 divide-y divide-slate-100 text-sm sm:hidden">
+              <li v-for="model in router.byRouterModel" :key="`${model.runtimeKind}/${model.llmModelIdentifier}`" class="py-2">
+                <span class="flex min-w-0 items-center gap-2">
+                  <span class="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-[3px]" :style="{ backgroundColor: runtimeColor(model.runtimeKind) }" aria-hidden="true"></span>
+                  <span class="min-w-0 break-words"><span class="font-medium text-gray-900">{{ names.modelLabel(model.runtimeKind, model.llmModelIdentifier) }}</span> <span class="text-gray-400">{{ names.runtimeName(model.runtimeKind) }}</span></span>
+                </span>
+                <span class="mt-0.5 block pl-[1.125rem] tabular-nums text-gray-600">{{ t('settings.modelRouting.overview.router.modelLine', { requests: model.requests, answered: percent(model.answered, model.requests), median: model.medianAnswerMs === null ? '—' : durationText(model.medianAnswerMs, t) }) }}</span>
+              </li>
+            </ul>
+          </section>
+        </template>
       </div>
 
       <!-- By task kind -->
@@ -73,7 +152,7 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingStatisticsQuery } from '~/graphql/queries/modelRoutingQueries'
 import type { DecisionLaunchSource, ModelRoutingStatus, RoutingStatistics, RoutingStatisticsGroup } from '~/types/modelRouting'
-import { kindLabel, runtimeColor, SOURCE_COLORS, SOURCE_KEY } from './modelRoutingPresentation'
+import { durationText, kindLabel, runtimeColor, SOURCE_COLORS, SOURCE_KEY } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
 const props = defineProps<{ status: ModelRoutingStatus | null; period: string }>()
@@ -138,5 +217,28 @@ const maxKindTotal = computed(() => Math.max(1, ...kinds.value.map((kind) => kin
 const runtimeSummary = (kind: KindRow): string => kind.runtimes.map((runtime) => `${names.runtimeName(runtime.runtime)} ${runtime.count}`).join(', ')
 const usedRuntimes = computed(() => [...new Set(kinds.value.flatMap((kind) => kind.runtimes.map((runtime) => runtime.runtime)))])
 /** The app's names for the runtimes and models in these statistics (autobyteus-313 REQ-004). */
-const names = useModelRoutingNames(() => usedRuntimes.value)
+const names = useModelRoutingNames(() => [...usedRuntimes.value, ...(statistics.value?.router?.byRouterModel ?? []).map((model) => model.runtimeKind)])
+
+// model-routing-telemetry-314 (design): Overview → Model Router.
+const router = computed(() => statistics.value?.router ?? null)
+const tiles = computed(() => {
+  const value = router.value
+  if (!value) return []
+  return [
+    { key: 'requests', value: String(value.requests), label: t('settings.modelRouting.overview.router.requests'),
+      detail: t('settings.modelRouting.overview.router.requestsDetail', { start: value.delegations, usage: value.usageLimits }) },
+    { key: 'answered', value: percent(value.answered, value.requests), label: t('settings.modelRouting.overview.router.answered'),
+      detail: t('settings.modelRouting.overview.router.answeredDetail', { answered: value.answered, total: value.requests }) },
+    { key: 'failed', value: String(value.failed), label: t('settings.modelRouting.overview.router.failed'),
+      detail: value.cancelled ? t('settings.modelRouting.overview.router.failedDetail', { count: value.cancelled }) : '' },
+    { key: 'median', value: value.medianAnswerMs === null ? '—' : durationText(value.medianAnswerMs, t), label: t('settings.modelRouting.overview.router.median'), detail: '' },
+  ]
+})
+const maxFailure = computed(() => Math.max(1, ...(router.value?.failuresByCode ?? []).map((item) => item.count)))
+/** Usage-limit proposals: what the person or auto-approve did with them (switch records joined by requestId). */
+const PROPOSAL_COLORS = { taken: '#1e293b', auto: '#64748b', changed: '#94a3b8', none: '#e2e8f0' } as const
+const proposalParts = computed(() => (['taken', 'auto', 'changed', 'none'] as const)
+  .map((key) => ({ key, count: router.value?.proposals[key] ?? 0, label: t(`settings.modelRouting.overview.router.${key}`), color: PROPOSAL_COLORS[key] }))
+  .filter((part) => part.count > 0))
+const proposalSummary = computed(() => proposalParts.value.map((part) => `${part.label} ${part.count}`).join(', '))
 </script>

@@ -39,6 +39,10 @@
         @update="controls.selectModelConfig(applyModelOption(controls.llmConfig.value, option.key, $event))"
       />
     </div>
+    <!-- model-routing-telemetry-314 (design, D-9): the router's launch is changing (open requests are cancelled, the run switches). -->
+    <p v-if="switching" class="mt-2 flex items-center gap-2 text-sm text-gray-600" role="status" data-testid="model-routing-router-switching">
+      <span class="h-3 w-3 flex-shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ switching }}
+    </p>
 
     <div class="mt-6">
       <button
@@ -63,7 +67,7 @@ import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting
 import { applyModelOption, buildModelOptions } from '~/utils/runSettings/modelOptions'
 import { useModelRouterLaunchControls } from './modelRouterLaunchControls'
 
-const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean }>()
+const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean; switching?: string }>()
 const emit = defineEmits<{
   (event: 'choose-launch', launch: ModelRouterLaunch): void
   (event: 'open-agent'): void

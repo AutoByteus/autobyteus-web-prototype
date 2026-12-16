@@ -20,3 +20,13 @@ export const ModelRoutingStatisticsQuery = gql`
     modelRoutingStatistics(period: $period)
   }
 `
+
+/**
+ * model-routing-telemetry-314 (design): Decisions, one list of every router request (delegation starts and usage limits)
+ * and of the delegations the router was not asked about, newest first; kind and outcome filter before paging.
+ */
+export const ModelRoutingRequestsQuery = gql`
+  query ModelRoutingRequests($limit: Int!, $offset: Int, $kind: String, $outcome: String) {
+    modelRoutingRequests(limit: $limit, offset: $offset, kind: $kind, outcome: $outcome)
+  }
+`

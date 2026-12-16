@@ -61,7 +61,7 @@
           <option v-for="minute in 30" :key="minute" :value="minute">{{ minute }}</option>
         </select>
       </div>
-      <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" />
+      <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" @see-request="seeRequest" />
       <p v-if="error" class="mt-2 text-sm text-red-600" role="alert" data-testid="model-routing-error">{{ error }}</p>
     </header>
 
@@ -87,15 +87,23 @@
         </button>
       </div>
       <!-- The one control of a tab sits in the tab row, at the right. -->
-      <div class="ml-auto pb-1.5" data-testid="model-routing-tab-control">
-        <ModelRoutingSegmented v-if="activeTab === 'decisions' && hasDecisions" v-model="sourceFilter" :options="sourceOptions" :label="t('settings.modelRouting.decisions.filterSource')" testid="model-routing-filter" />
+      <div class="pb-1.5 max-sm:w-full sm:ml-auto" data-testid="model-routing-tab-control">
+        <!-- model-routing-telemetry-314 (design): Decisions filters by kind and by outcome (two bordered selects). -->
+        <div v-if="activeTab === 'decisions' && hasDecisions" class="grid grid-cols-2 gap-2 sm:flex sm:items-center" data-testid="model-routing-filters">
+          <select v-model="kindFilter" :aria-label="t('settings.modelRouting.decisions.filterKind')" class="min-w-0 rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500" data-testid="model-routing-filter-kind">
+            <option v-for="option in kindOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+          <select v-model="outcomeFilter" :aria-label="t('settings.modelRouting.decisions.filterOutcome')" class="min-w-0 rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500" data-testid="model-routing-filter-outcome">
+            <option v-for="option in outcomeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+        </div>
         <ModelRoutingSegmented v-else-if="activeTab === 'overview'" v-model="period" :options="periodOptions" :label="t('settings.modelRouting.overview.period')" testid="model-routing-period" />
       </div>
     </div>
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
-      <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" @choose-launch="setLaunch" @open-agent="openAgent" />
-      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:source="sourceFilter" :status="status" :focus="focus" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
+      <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :switching="switching" @choose-launch="setLaunch" @open-agent="openAgent" />
+      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:kind="kindFilter" v-model:outcome="outcomeFilter" :status="status" :focus="focus" :focus-request="focusRequest" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
       <ModelRoutingOverview v-else-if="activeTab === 'overview'" :period="period" :status="status" @show-setup="select('setup')" />
       <AgentRuntimesNowSection v-else />
     </div>
@@ -119,6 +127,7 @@ import ModelRoutingSegmented from './ModelRoutingSegmented.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
 import ModelRoutingOverview from './ModelRoutingOverview.vue'
+import { useModelRoutingNames } from './modelRoutingNames'
 
 const TABS = ['setup', 'decisions', 'overview', 'runtimes'] as const
 type Tab = typeof TABS[number]
@@ -171,8 +180,24 @@ const setTimeLimit = async (event: Event): Promise<void> => {
     (await getApolloClient().mutate({ mutation: SetModelRoutingTimeLimit, variables: { minutes } })).data.setModelRoutingTimeLimit)
   select.value = String(status.value?.timeLimitMinutes)
 }
-const setLaunch = (launch: ModelRouterLaunch): Promise<void> => mutate(async () =>
-  (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
+/**
+ * model-routing-telemetry-314 (design, D-9): while a launch change applies (open requests settle, the run stops, the switch
+ * commits), Configuration says what is happening: the new model by name, or "Applying the router's settings…".
+ */
+const switching = ref('')
+const launchNames = useModelRoutingNames(() => [])
+const setLaunch = async (launch: ModelRouterLaunch): Promise<void> => {
+  const current = status.value?.routerLaunch
+  const modelChanged = !current || current.runtimeKind !== launch.runtimeKind || current.llmModelIdentifier !== launch.llmModelIdentifier
+  switching.value = modelChanged
+    ? t('settings.modelRouting.setup.router.switching', { model: launchNames.modelWithRuntimeText(launch.runtimeKind, launch.llmModelIdentifier) })
+    : t('settings.modelRouting.setup.router.applying')
+  try {
+    await mutate(async () => (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
+  } finally {
+    switching.value = ''
+  }
+}
 
 /** "Talk to the router" opens the router's run by its ID, whether internal agents are shown or not. */
 const openAgent = async (): Promise<void> => {
@@ -194,13 +219,24 @@ watch(() => node.bindingRevision, load)
 
 // The controls of Decisions and Overview live in the tab row.
 const hasDecisions = ref(false)
-const sourceFilter = ref('')
-const period = ref('30d')
-const sourceOptions = computed(() => [
-  { value: '', label: t('settings.modelRouting.decisions.allSources') },
-  { value: 'router', label: t('settings.modelRouting.source.router') },
-  { value: 'not_router', label: t('settings.modelRouting.decisions.filterNotRouted') },
+// model-routing-telemetry-314 (design): Decisions' filters (kind, outcome) and the request "See request" opens.
+const kindFilter = ref('')
+const outcomeFilter = ref('')
+const focusRequest = ref<string | null>(null)
+const kindOptions = computed(() => (['', 'start', 'usage_limit'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.kindFilter.${value || 'all'}`) })))
+const outcomeOptions = computed(() => [
+  { value: '', label: t('settings.modelRouting.decisions.outcomeFilter.all') },
+  ...(['answered', 'failed', 'cancelled', 'not_routed'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.outcome.${value}`) })),
 ])
+/** "See request": Decisions, filters cleared, that row opened and in view. */
+const seeRequest = (requestId: string): void => {
+  kindFilter.value = ''
+  outcomeFilter.value = ''
+  focusRequest.value = null
+  select('decisions')
+  void Promise.resolve().then(() => { focusRequest.value = requestId })
+}
+const period = ref('30d')
 const periodOptions = computed(() => (['7d', '30d', 'all'] as const).map((value) => ({ value, label: t(`settings.modelRouting.overview.period.${value}`) })))
 
 const queryTab = (): Tab | null => {

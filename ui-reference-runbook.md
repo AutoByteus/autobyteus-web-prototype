@@ -421,6 +421,19 @@ corepack pnpm dev --port 4314
 - The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and its Settings (gear) lists the copies with their routed choices. Those two use the earlier design's own state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change; the Model Routing page no longer reads it.
 - The earlier design's spec of the page (`tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`, pin `d74f75a`) is superseded for the page wherever it differs from the source at `d3474a7b99`; see `ui-baseline-report.md`.
 
+## model-routing-telemetry-314 (router requests, Router statistics, switching the router, usage words)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4314
+```
+
+- Entry: `http://127.0.0.1:4314/settings?section=model-routing` (`&tab=decisions|overview|setup|runtimes`). Seeds as in `model-routing-baseline-refresh-314` above (`autobyteus.prototype.modelRouting`); `populated` (default) has the router's last request failed (strip with "See request"), `off` keeps the history, `fresh` / `on_empty` / `not_set` have no requests, `blocked` shows a live problem instead of the last failure. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
+- Switching the router: Configuration → the router's model menu → Codex App Server → GPT-5.6 Sol. The answer is delayed 2.6 s (`utils/apolloClient.ts`) so the "Switching the router to …" line can be seen; afterwards the strip is cleared and Decisions starts with "Cancelled: the router was changed".
+- The requests and what followed are invented in `prototype/model-routing/routerActivity.mjs` (usage limits rq_u01..u10, delegation starts rq_s01..s04, other starts derived from the baseline decisions) and answered by `modelRoutingWorld.mjs` (`ModelRoutingRequests`, statistics `router`, status `LAST_REQUEST_FAILED`). Facts marked `// asked:` there are not in the SR-003 contract yet. State is in memory: reload resets it.
+- Runtimes words: Grok reads "remaining not reported" (`prototype/source-observation/node-settings-fixtures.mjs`); the legend shows under the list.
+- Spec: `tickets/in-progress/model-routing-telemetry-314/ui-ux-spec.md`.
+
 ## WEB-BASELINE-REFRESH-013 (source pin `d74f75a`)
 
 ```bash

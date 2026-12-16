@@ -1,0 +1,32 @@
+# Product Ticket — model-routing-telemetry-314
+
+## Identity And Scope
+
+- Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
+- Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
+- Mode: `Product Experience Design` (evolves Settings → Model Routing).
+- Status: `Awaiting User Review` (round 1)
+- Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
+- Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
+- In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
+- Non-goals: production code; backend fields outside the contract.
+- Finding (2026-12-16): the paired phone shell (`/mobile`) has no Settings/Model Routing page; the phone view is `/settings?section=model-routing` at phone width.
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`)
+- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-telemetry-314`, `design/model-routing-telemetry-314`
+- Accepted design base: `a0e25b9d` (`personal` after `model-routing-baseline-refresh-314` integrated)
+- Source: `autobyteus-web` at `d3474a7b99` (via `model-routing-baseline-refresh-314`)
+- Runtime isolation: dev server port 4314 (this ticket), scratch `/tmp/mr314`.
+- Integration: `Pending`. Cleanup: `Pending`.
+
+## Rounds
+
+### Round 1 (2026-12-16) — proposal for the founder's review
+
+- Built on the accepted baseline (`model-routing-baseline-refresh-314`, `a0e25b9d`). Spec draft: `ui-ux-spec.md` (this folder).
+- Parts: (1) strip "The Model Router's last request failed: … · time · See request" (live problems win; cleared by a router change); (2) Decisions as one list of requests and not-routed delegations, kind + outcome filters, open rows (Asked / Proposed / Failed or Cancelled / Instead / Started / Then / Router, Open run, Open router conversation); (3) Overview "Model Router" (requests, answered %, failed, median, why it failed, proposals at usage limits with switches, by router model); (4) Configuration "Switching the router to …" line; (5) Runtimes "not reported" / "unknown" with a legend.
+- Designer checks in the browser (Chrome for Testing, 1440×900 and 390×844, en and zh-CN): Decisions rows and open rows of each outcome; filters; See request from another tab (opens and focuses the request); Overview desktop and phone (phone "By router model" changed from a table to two-line rows after the zh headers wrapped one character per line); router switch journey; Runtimes legend; empty states `fresh`, `on_empty`, `not_set` (the `fresh` seed first showed invented requests: fixed so empty seeds have none), `off` with history, `blocked` (live problem wins).
+- Phone link over Tailscale not offered: Tailscale is stopped on this computer (not started by the designer).
+- Data the contract lacks and design rules: listed in `ui-ux-spec.md` § Open Decisions And Risks.

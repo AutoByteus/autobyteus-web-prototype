@@ -70,3 +70,29 @@ export const kindLabel = (kind: string | null, t: T): string => kind ? kind.char
 
 /** An address's last segment ("/set/code_reviewer" → "code_reviewer"), as the delegation result names agents. */
 export const agentName = (address: string): string => address.split('/').filter(Boolean).at(-1) ?? address
+
+// ------------------------------------------------------------------------- model-routing-telemetry-314 (design)
+/** "4 s", "38 s", "1 min 12 s", "10 min" (seconds rounded; under a second reads "1 s"). */
+export const durationText = (ms: number, t: T): string => {
+  const total = Math.max(1, Math.round(ms / 1000))
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  if (!m) return t('settings.modelRouting.duration.seconds', { s })
+  return s ? t('settings.modelRouting.duration.minutesSeconds', { m, s }) : t('settings.modelRouting.duration.minutes', { m })
+}
+
+/** A failure code in words; NOT_ACTIVE and TURN_FAILED end with the record's message (cut to 300 characters by the node). */
+export const failureWords = (failure: Readonly<{ code: string; message: string }>, t: T): string => {
+  const reason = failure.message.replace(/[.!?]\s*$/, '')
+  return t(`settings.modelRouting.failure.${failure.code}`, { reason })
+}
+/** Whether the words above already carry the message (otherwise the expanded row shows it on its own line). */
+export const failureCarriesMessage = (code: string): boolean => code === 'NOT_ACTIVE' || code === 'TURN_FAILED'
+
+/** "Thinking: High" from a launch's settings (Claude `thinking`, Codex `reasoning_effort`); '' without one. */
+export const thinkingText = (config: Readonly<Record<string, unknown>> | null | undefined, t: T): string => {
+  const level = config?.thinking ?? config?.reasoning_effort
+  if (typeof level !== 'string' || !level) return ''
+  const known = ['low', 'medium', 'high', 'xhigh', 'max'].includes(level)
+  return t('settings.modelRouting.detail.thinking', { level: known ? t(`settings.modelRouting.detail.level.${level}`) : level })
+}

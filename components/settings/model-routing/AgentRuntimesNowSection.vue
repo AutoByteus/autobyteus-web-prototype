@@ -45,6 +45,8 @@
         <ul class="divide-y divide-slate-100" :aria-label="t('settings.modelRouting.runtimesNow.listLabel')" data-testid="agent-runtimes-now-list">
           <AvailableAgentRuntimeRow v-for="entry in report.agentRuntimes" :key="entry.runtime" :entry="entry" />
         </ul>
+        <!-- model-routing-telemetry-314 (design, D-11): the two words, each with one meaning, when either is on the list. -->
+        <p v-if="hasUnknownWords" class="border-t border-slate-100 pt-3 text-xs text-gray-500" data-testid="agent-runtimes-now-legend">{{ t('settings.modelRouting.runtimesNow.legend') }}</p>
       </div>
     </template>
 
@@ -68,6 +70,11 @@ const node = useWindowNodeContextStore()
 const nodeStore = useNodeStore()
 
 const report = shallowRef<AvailableAgentRuntimesReport | null>(null)
+/** Whether "not reported" or "unknown: …" appears anywhere on the list (limits, a remaining percentage, models). */
+const hasUnknownWords = computed(() => {
+  const text = JSON.stringify(report.value?.agentRuntimes ?? [])
+  return /"not reported"|"unknown: |"remainingPercent":null/.test(text)
+})
 /** `loading`: the first read for this node; `error`: it failed; `ready`: rows shown (a later failed read keeps them). */
 const status = ref<'loading' | 'error' | 'ready'>('loading')
 const reading = ref(false)

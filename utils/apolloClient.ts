@@ -265,6 +265,9 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   await new Promise<void>(done => setTimeout(done, 40))
   const state = fixtureState()
   if (MODEL_ROUTING_MUTATIONS.has(name)) {
+    // model-routing-telemetry-314 (design, D-9): changing the router's launch takes a moment (open requests settle, the
+    // run stops, the switch commits); the page shows "Switching the router to …" meanwhile.
+    if (name === 'SetModelRouterLaunch') await new Promise<void>(done => setTimeout(done, 2600))
     const answer: any = answerModelRouting(name, request.variables || {})
     return settle(name, request, answer?.__projectError ? { data: null, errors: [answer.__projectError] } : { data: structuredClone(answer) })
   }

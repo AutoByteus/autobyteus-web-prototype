@@ -290,13 +290,16 @@ export const availableRuntimesReport = (scenario) => {
   return { checkedAt: new Date().toISOString(), agentRuntimes: [
     { runtime: 'codex_app_server', name: 'Codex',
       limits: [{ name: '5 hours', remainingPercent: 88, resetsAt: '2026-10-27T01:10:00.000Z' }, { name: 'Weekly', remainingPercent: 41, resetsAt: '2026-10-30T20:57:00.000Z' }],
-      models: [model('gpt-prototype-codex', 'GPT Prototype Codex', 400000), model('gpt-prototype-codex-mini', 'GPT Prototype Codex Mini', 200000, { until: '2026-10-27T03:00:00.000Z', by: '5 hours' })] },
+      // model-routing-telemetry-314 (design): the model menu's GPT-5.6 Sol is offered too, so the router can be switched to it.
+      models: [model('gpt-prototype-codex', 'GPT Prototype Codex', 400000), model('gpt-5.6-sol', 'GPT-5.6 Sol', 400000), model('gpt-prototype-codex-mini', 'GPT Prototype Codex Mini', 200000, { until: '2026-10-27T03:00:00.000Z', by: '5 hours' })] },
     { runtime: 'claude_agent_sdk', name: 'Claude',
       limits: [{ name: 'Claude and GPT models · weekly', remainingPercent: 12, resetsAt: '2026-10-29T08:00:00.000Z' }, { name: 'Opus · weekly', remainingPercent: 0, resetsAt: '2026-10-28T08:00:00.000Z' }],
       limitsNote: 'Opus is limited separately from the other models.',
       models: [model('prototype-sonnet', 'Prototype Sonnet', 1000000), model('prototype-opus', 'Prototype Opus', 200000, { until: '2026-10-28T08:00:00.000Z', by: 'Opus · weekly' }), model('prototype-haiku', 'Prototype Haiku', 200000)] },
     { runtime: 'antigravity_cli', name: 'Antigravity', signIn: 'not checked', limits: 'not reported', models: [model('prototype-agy', 'Prototype AGY')] },
-    { runtime: 'grok_build', name: 'Grok', limits: [{ name: 'Daily', remainingPercent: null, resetsAt: null }], models: [] },
+    // model-routing-telemetry-314 (design): Grok on a free plan reports no percentage (D-11 "not reported"), and offers a model.
+    { runtime: 'grok_build', name: 'Grok', limits: [{ name: 'Billing period', remainingPercent: null, resetsAt: '2027-01-01T00:00:00.000Z' }],
+      limitsNote: 'Grok gives its usage percentage on paid plans only.', models: [model('grok-prototype', 'Grok Prototype', 256000)] },
     autobyteus,
   ] }
 }
