@@ -1,0 +1,35 @@
+// voice-input-providers-853 (design): Nodes → Open on a node opens that node's own window in a tab of its own, so one
+// journey can be walked across two windows (this computer allows other computers; the Docker node uses it). The tab is
+// the desktop's external window, bound to that node's entry: only its starting-state keys differ, answered for that tab
+// alone by its name. Both tabs share the simulated nodes (localStorage).
+const PREFIX = 'autobyteus-node-window:'
+const ENTRIES = ['remote-docker', 'remote-linux-box']
+
+export default defineNuxtPlugin({
+  name: 'node-window',
+  enforce: 'pre',
+  setup(nuxtApp) {
+    const entryId = window.name.startsWith(PREFIX) ? window.name.slice(PREFIX.length) : null
+    if (entryId) {
+      const original = Storage.prototype.getItem
+      Storage.prototype.getItem = function getItem(this: Storage, key: string) {
+        if (this === window.localStorage) {
+          if (key === 'autobyteus.prototype.context') return 'electron_external'
+          if (key === 'autobyteus.prototype.windowEntry') return entryId
+          if (key === 'autobyteus.prototype.scenario') return 'nodes_user'
+        }
+        return original.call(this, key)
+      }
+    }
+    nuxtApp.hook('app:mounted', () => {
+      const api = window.electronAPI
+      if (!api?.openNodeWindow) return
+      const todays = api.openNodeWindow.bind(api)
+      api.openNodeWindow = async (target: string) => {
+        if (!ENTRIES.includes(target)) return todays(target)
+        window.open('/agents', `${PREFIX}${target}`)
+        return { windowId: 2, created: true }
+      }
+    })
+  },
+})

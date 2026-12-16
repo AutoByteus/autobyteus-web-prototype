@@ -34,6 +34,8 @@ const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
 const fail = (message, code, extensions = {}) => ({ errors: [{ message, extensions: { code, ...extensions } }] })
 const nodeIdOf = (tail) => `srv_${(tail + 'Pn7Wq8Mv5Tn2Bc7Hy4Lp9Gs6Jd1Fa0XeKu').slice(0, 36)}`
 
+import { VOICE_VERSION, voiceNode } from '../voice-input/voiceWorld.mjs'
+
 // ---- The catalog (the extensions' own names, descriptions and platforms)
 const VOICE = 'voice-input'
 const TAILSCALE = 'private-network-tailscale'
@@ -46,10 +48,11 @@ const PROVIDERS = [TAILSCALE, OWN_VPN]
 const COMPUTER_ENGINE = 'computer-engine'
 const CATALOG = [
   {
-    id: VOICE, name: 'Voice Input', version: '1.0.0', offeredOn: 'desktop-node', provides: null,
-    description: 'Dictate instead of typing. Speech becomes text on this computer. Uses the microphone; downloads about 2 GB on install.',
-    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'win32-x64'],
-    translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。语音在这台电脑上转成文字。使用麦克风；安装时下载约 2 GB。' } },
+    // voice-input-providers-853 (design): Voice Input 2.0.0, offered on every node, with the design's description.
+    id: VOICE, name: 'Voice Input', version: VOICE_VERSION, offeredOn: 'every-node', provides: null,
+    description: 'Dictate instead of typing, with built-in transcription (about 1.8 GB, downloaded once) or another server.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
+    translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。可使用内置转写（需一次性下载约 1.8 GB）或其他服务器。' } },
   },
   {
     id: COMPUTER_ENGINE, name: 'Computer Engine', version: '1.0.0', contractVersion: 3, offeredOn: 'every-node', provides: 'computer-engine',
@@ -101,10 +104,8 @@ const ENGINE_TEXT = {
   windowsDescriptionZh: '在这台电脑上你的 AutoByteus 内的一个小型 Linux 虚拟机中为你和你的智能体运行计算机。在第一次启动时随你的 AutoByteus 一起设置。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。',
 }
 const VOICE_TEXT = {
-  ready: 'Ready.',
-  warming: 'Getting ready: the speech model is loading (about 30 seconds).',
-  preparing: 'Preparing the speech model (downloads about 2 GB once; this can take a few minutes)',
-  keeping: 'Keeping your voice runtime, speech model and language',
+  // voice-input-providers-853 (design): the 1.0.0 carry-over at Update (contract C-7).
+  keeping: 'Keeping your speech model and language',
 }
 const NET_TEXT = {
   starting: 'Starting the network program…',
@@ -159,18 +160,18 @@ const AUTH_KEY_MS = 1600
 const APPROVAL_MS = 10_000
 const BACK_ONLINE_MS = 12_000
 const RESTART_MS = 8000
-const WARMING_MS = 5000
+const WARMING_MS = 4500
 
 const LOG_DAY = '2026-11-21T18:4'
 const seededLog = (id, seed) => id === VOICE ? [
-  '2026-11-20T08:14:02.120Z install: voice-input 1.0.0 from https://downloads.example.com/extensions/voice-input-1.0.0.tar.gz',
+  '2026-11-20T08:14:02.120Z install: voice-input 2.0.0 from https://downloads.example.com/extensions/voice-input-2.0.0.tar.gz',
   '2026-11-20T08:14:02.480Z package verified: its SHA-256 matches the signed list of extensions',
-  '2026-11-20T08:14:03.010Z install: voice-input 1.0.0 installed',
+  '2026-11-20T08:14:03.010Z install: voice-input 2.0.0 installed',
   '2026-11-20T08:14:03.020Z start: starting',
   '2026-11-20T08:14:03.400Z start: started',
   '2026-11-22T09:02:41.300Z transcribe: 4.8 s of audio, language en, 1.9 s',
   '2026-11-22T09:05:10.800Z transcribe: 2.1 s of audio, no speech',
-  ...(seed === 'voice_failed' ? ['2026-11-22T09:33:02.000Z install failed: The speech model download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'] : []),
+  ...(seed === 'voice_failed' ? ['2026-11-22T09:33:02.000Z install failed: The download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'] : []),
 ] : [
   `${LOG_DAY}0:11.000Z install: private-network-tailscale 1.1.0 from https://downloads.example.com/extensions/private-network-tailscale-1.1.0.tar.gz`,
   `${LOG_DAY}0:11.900Z package verified: its SHA-256 matches the signed list of extensions`,
@@ -191,6 +192,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
   // `switch_two`: as `switch`, with two VPNs connected (the switch dialog asks which one); `switch_no_vpn`: with none.
   const switchSeed = ['switch', 'switch_two', 'switch_no_vpn'].includes(vpnSeed)
   const seed = String(options.extensions || (switchSeed ? 'network_joined' : ''))
+  // voice-input-providers-853 (design): Voice Input's starting state (prototype/voice-input/voiceWorld.mjs).
+  const voiceSeed = (() => { try { return globalThis.localStorage?.getItem('autobyteus.prototype.voice') || '' } catch { return '' } })()
   const catalogSeed = String(options.catalog || '')
   const pairingSeed = String(options.pairing || '')
   const localSeed = String(options.localDiscovery || '').split(',').map((s) => s.trim()).filter(Boolean)
@@ -222,8 +225,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (entry.id === COMPUTER_ENGINE && engineSeed === 'windows') return { ...entry, platforms: [...entry.platforms, 'win32-x64'] }
     if (entry.id === COMPUTER_ENGINE && hostOs === 'linux') return { ...entry, platforms: [...entry.platforms, 'linux-x64'] }
     if (entry.id !== VOICE) return entry
-    if (seed === 'voice_update') return { ...entry, version: '1.1.0' }
-    if (seed === 'voice_update_newer_contract' || seed === 'voice_newer_contract') return { ...entry, version: '2.0.0', contractVersion: 4 }
+    if (seed === 'voice_update') return { ...entry, version: '2.1.0' }
+    if (seed === 'voice_update_newer_contract' || seed === 'voice_newer_contract') return { ...entry, version: '3.0.0', contractVersion: 4 }
     return entry
   })
   /** One extension on one node: installed (version, on), a running Install or Update, a failure, the start running. */
@@ -236,15 +239,21 @@ export const attachPrivateNetwork = (world, options = {}) => {
   }
   const extensionsOf = {}
   const logs = {}
+  /** voice-input-providers-853 (design): a node's Voice Input (its settings, server and status; prototype/voice-input/). A
+   *  node in Docker on this Mac runs Linux on ARM, where the transcription server has no build. */
+  const voiceOf = (nodeId) => voiceNode(nodeId, {
+    isThisComputer: nodeId === embedded,
+    platform: runsInContainer(nodeId) || (nodeId === embedded && (seed === 'voice_not_available' || voiceSeed === 'no_build')) ? 'linux-arm64' : platformOf(nodeId),
+  })
   const ensureNode = (nodeId) => {
     if (extensionsOf[nodeId]) return extensionsOf[nodeId]
     const isEmbedded = nodeId === embedded
-    let voice = isEmbedded ? record({ version: '1.0.0', enabled: true }) : record()
+    let voice = isEmbedded || voiceOf(nodeId).state.installed ? record({ version: VOICE_VERSION, enabled: true }) : record()
     if (isEmbedded && ['fresh', 'voice_newer_contract', 'voice_not_available'].includes(seed)) voice = record()
     if (isEmbedded && options.legacyScenario === 'extension_missing') voice = record()
     if (isEmbedded && (seed === 'voice_failed' || options.legacyScenario === 'extension_error')) {
       voice = record()
-      voice.failure = 'The speech model download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'
+      voice.failure = 'The download stopped before it finished: its checksum did not match. Nothing was changed; install again to retry.'
     }
     let network = record()
     if (tailscaleOn(nodeId)) network = record({ version: '1.1.0', enabled: seed !== 'network_off' })
@@ -459,20 +468,18 @@ export const attachPrivateNetwork = (world, options = {}) => {
       default: return actionFailed(`${TAILSCALE} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
     }
   }
-  const voiceLanguage = {}
   const voiceAction = (nodeId, action, input) => {
-    switch (action) {
-      case 'getSettings': return { status: 200, json: { output: { language: voiceLanguage[nodeId] ?? 'auto', runtimeVersion: '0.3.0', model: 'whisper-small (English and Chinese)', folder: '/Users/alex/.autobyteus/extensions/voice-input' } } }
-      case 'setLanguage': {
-        const language = input?.language
-        if (!['auto', 'en', 'zh'].includes(language)) return actionFailed('The language must be auto, en or zh.')
-        voiceLanguage[nodeId] = language
-        log(nodeId, VOICE, `settings: language ${language}`)
-        return { status: 200, json: { output: { language } }, delayMs: 300 }
-      }
-      case 'transcribe': return { status: 200, json: { output: { text: 'This is a synthetic transcription.', noSpeech: false, detectedLanguage: 'en' } }, delayMs: 900 }
-      default: return actionFailed(`${VOICE} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
+    const voice = voiceOf(nodeId)
+    if (action === 'transcribe') {
+      const current = voice.status()
+      if (!current.ready) return actionFailed(current.message)
+      return { status: 200, json: { output: { text: 'This is a synthetic transcription.', noSpeech: false, detectedLanguage: 'en' } }, delayMs: 900 }
     }
+    const answer = voice.action(action, input)
+    if (answer.error === null) return actionFailed(`${VOICE} has no action ${action}.`, 'UNKNOWN_ACTION', 404)
+    if (answer.error) return actionFailed(answer.error)
+    if (action !== 'getSettings' && action !== 'revealApiKey') log(nodeId, VOICE, `settings: ${action}`)
+    return { status: 200, json: { output: answer.output }, delayMs: action === 'getSettings' ? 60 : 350 }
   }
 
   // own-vpn-736 (design): Your VPN's actions (the Nodes page's Private network card and its own page call them).
@@ -537,10 +544,12 @@ export const attachPrivateNetwork = (world, options = {}) => {
         // autobyteus-736: one network provider is on per node; a second one installs turned off (it waits for a switch).
         const roleTaken = PROVIDERS.includes(id) && PROVIDERS.some((other) => other !== id && all[other].installed?.enabled)
         rec.installed = { version: entry.version, enabled: !roleTaken }
+        if (id === VOICE) voiceOf(nodeId).setInstalled(true)
         if (roleTaken) { log(nodeId, id, `install: ${id} ${entry.version} installed (turned off: another network provider is on)`); rec.op = null; continue }
         log(nodeId, id, `install: ${id} ${entry.version} installed`)
         log(nodeId, id, 'start: starting')
-        rec.startingUntil = later(id === VOICE ? WARMING_MS : id === OWN_VPN ? 1000 : 2500)
+        // voice-input-providers-853 (design): a fresh Voice Input has no provider yet, so nothing starts.
+        rec.startingUntil = id === VOICE ? 0 : later(id === OWN_VPN ? 1000 : 2500)
         if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
         if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(true)
       } else {
@@ -577,7 +586,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     const starting = Date.now() < rec.startingUntil
     if (!starting && rec.startingUntil) { rec.startingUntil = 0; log(nodeId, entry.id, 'start: started') }
     let status
-    if (entry.id === VOICE) status = { ready: true, message: starting ? VOICE_TEXT.warming : VOICE_TEXT.ready }
+    // voice-input-providers-853 (design): the card shows Voice Input's own status, on or off.
+    if (entry.id === VOICE) status = voiceOf(nodeId).status()
     // The node asks the engine's status on or off: its machine runs only while an agent has a computer.
     else if (entry.id === COMPUTER_ENGINE) status = { ready: true, message: engineSeed === 'running' && rec.installed.enabled ? ENGINE_TEXT.running : ENGINE_TEXT.stopped }
     else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
@@ -604,7 +614,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (catalogStatus() !== 'verified') return extensionError('The list of extensions could not be verified or reached; nothing can be installed or updated now.', 'EXTENSION_CATALOG_NOT_VERIFIED')
       const voice = id === VOICE
       const steps = voice
-        ? [[`Downloading ${entry.name} ${entry.version}`, null, 1200], [kind === 'update' ? VOICE_TEXT.keeping : VOICE_TEXT.preparing, null, kind === 'update' ? 2000 : 6000]]
+        // voice-input-providers-853 (design, REQ-001): Install fetches only the small extension; no model.
+        ? [[`Downloading ${entry.name} ${entry.version}`, null, 1400], ...(kind === 'update' ? [[VOICE_TEXT.keeping, null, 1600]] : [])]
         : id === OWN_VPN ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
         // computers-baseline-refresh-808: the engine downloads its four pinned files, then sets up its machine (scripted, seconds).
         // shared-folders-808 (design, REQ-026): an Update replaces the programs in place and keeps the machine and its computers.
@@ -629,7 +640,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       Object.assign(rec, record())
       logs[nodeId][id] = []
       if (id === TAILSCALE) { membership[nodeId] = null; delete membership[nodeId]; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
-      if (id === VOICE) delete voiceLanguage[nodeId]
+      if (id === VOICE) voiceOf(nodeId).removed()
       if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(false)
       if (id === OWN_VPN) { vpnStateOf(nodeId).chosen = null; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
     } else {
@@ -638,7 +649,13 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (taken) return extensionError(`${providerNameOf(taken)} already provides this node’s private network. Switch providers instead.`, 'EXTENSION_ROLE_TAKEN')
       rec.installed = { ...rec.installed, enabled }
       log(nodeId, id, enabled ? 'turned on' : 'turned off')
-      if (enabled) { rec.startingUntil = later(id === VOICE ? WARMING_MS : 1500); log(nodeId, id, 'start: starting') } else rec.startingUntil = 0
+      if (enabled) {
+        // voice-input-providers-853 (design): only the built-in server has something to load when turned on.
+        const loads = id !== VOICE || voiceOf(nodeId).state.provider?.kind === 'built-in'
+        if (id === VOICE) voiceOf(nodeId).started()
+        rec.startingUntil = loads ? later(id === VOICE ? WARMING_MS : 1500) : 0
+        log(nodeId, id, 'start: starting')
+      } else rec.startingUntil = 0
     }
     return { data: { [{ install: 'installExtension', update: 'updateExtension', remove: 'removeExtension', switch: 'setExtensionEnabled' }[kind]]: itemOf(nodeId, entry) } }
   }

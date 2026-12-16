@@ -110,7 +110,9 @@ export const scenarioCatalog = Object.freeze({
 
 /** The node this window is bound to: the embedded node, or Docker 8001 in the external window of the Nodes scenarios. */
 // extensions-nodes-baseline-refresh-516: a window opened on "Office Mac" (another computer) in the `remote_*` phone states.
-export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && phoneStateOf(state.phonePairing).startsWith('remote_') ? NODE_IDS.OFFICE
+// voice-input-providers-853 (design): the window opened on linux-box is bound to linux-box.
+export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
+  : state.hostContext === 'electron_external' && phoneStateOf(state.phonePairing).startsWith('remote_') ? NODE_IDS.OFFICE
   : state.hostContext === 'electron_external' && String(state.scenario).startsWith('nodes_') ? NODE_IDS.D1 : NODE_IDS.E
 /** The simulated network of nodes (prototype/nodes/network-world.mjs), one per caller and scenario, reset with the scenario. */
 export const networkWorldOf = (state) => {

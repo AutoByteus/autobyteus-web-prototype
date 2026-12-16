@@ -15,12 +15,12 @@
       <h2 class="truncate text-[0.9375rem] font-semibold leading-5 text-gray-900" data-test="run-subject-name">{{ name }}</h2>
       <span
         class="inline-flex flex-shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[0.6875rem] font-medium"
-        :class="status === 'error' ? 'bg-red-50 text-red-700' : status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'"
+        :class="BADGE_CLASS[status]"
         data-test="run-subject-status"
         :data-status="status"
       >
-        <span class="h-1.5 w-1.5 rounded-full" :class="status === 'error' ? 'bg-red-500' : status === 'active' ? 'bg-emerald-500' : status === 'stopping' ? 'bg-gray-400 animate-pulse motion-reduce:animate-none' : 'bg-gray-400'" aria-hidden="true"></span>
-        {{ status === 'error' ? $t('runSettings.status.error') : status === 'active' ? $t('runSettings.status.active') : status === 'stopping' ? $t('runSettings.status.stopping') : $t('runSettings.status.stopped') }}
+        <span class="h-1.5 w-1.5 rounded-full" :class="DOT_CLASS[status]" aria-hidden="true"></span>
+        {{ $t(LABEL_KEY[status]) }}
       </span>
       <slot />
     </div>
@@ -41,6 +41,24 @@ defineProps<{
   name: string
   /** `error`: the run's shown status is Error (a live agent in error, or a stopped run whose latest turn failed, autobyteus-83). */
   /** team-member-stop-729: `stopping` while its stop is pending ("Stopping…"). */
-  status: 'active' | 'stopped' | 'error' | 'stopping'
+  status: Status
 }>()
+
+/**
+ * team-member-stop-729 (UIR-03): a running Team's member shows what it does, in the members' dot colours: `running`
+ * (working, blue) and `idle` (waiting, green). `active` stays the product's emerald "Running" of a live run or Team.
+ */
+type Status = 'active' | 'stopped' | 'error' | 'stopping' | 'running' | 'idle'
+const BADGE_CLASS: Readonly<Record<Status, string>> = {
+  error: 'bg-red-50 text-red-700', active: 'bg-emerald-50 text-emerald-700', running: 'bg-blue-50 text-blue-700',
+  idle: 'bg-green-50 text-green-700', stopping: 'bg-gray-100 text-gray-600', stopped: 'bg-gray-100 text-gray-600',
+}
+const DOT_CLASS: Readonly<Record<Status, string>> = {
+  error: 'bg-red-500', active: 'bg-emerald-500', running: 'bg-blue-500', idle: 'bg-green-500',
+  stopping: 'bg-gray-400 animate-pulse motion-reduce:animate-none', stopped: 'bg-gray-400',
+}
+const LABEL_KEY: Readonly<Record<Status, string>> = {
+  error: 'runSettings.status.error', active: 'runSettings.status.active', running: 'runSettings.memberStatus.running',
+  idle: 'runSettings.memberStatus.idle', stopping: 'runSettings.status.stopping', stopped: 'runSettings.status.stopped',
+}
 </script>

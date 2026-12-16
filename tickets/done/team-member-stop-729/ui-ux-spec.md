@@ -2,14 +2,15 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`
+- Status: `Approved` (round 2 approved 2026-12-16)
 - Request / ticket: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Related requirements revision ID: `requirements-doc.md` SR-003 (`/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`)
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016; AC-008..AC-014, AC-016..AC-020, AC-022..AC-024; DEC-006, DEC-008, DEC-010
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL (round 1, closed at finalization): http://192.168.2.158:3729/workspace and /mobile
 - Explicit user-confirmation reference: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`) approved round 1 (design commit `cb0eeb0b`) in the founder's name on 2026-12-15, under the founder's rule that the Solution Designer approves UI design. He checked it against REQ-002, 006, 007, 009, 010, 011, 012, 013 and 014, and accepted design decisions 1–3 (thinking level in a setting, phone Save returns, DC-08 and DC-09).
-- Final check date: 2026-12-15 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
+- Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them. The Solution Designer approved round 2 (commit `184c5aab`) on 2026-12-16, with the founder's direction: all five hold, the blue "Running" for a working member and the note on Fast are accepted.
+- Final check date: 2026-12-15; round 2 rechecked 2026-12-16 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
 
 ## Repository And Baseline Provenance
 
@@ -59,7 +60,7 @@
 
 | Behavior / Requirement / AC ID | UI/UX Obligation | Covered Journey / Surface / State |
 | --- | --- | --- |
-| REQ-002; AC-008, AC-009, AC-010 | Member stop: "Stop <member>", one tap, no confirmation | UXJ-001; UIS-001, UIS-004; VIS-001..003, 005, 101..104 |
+| REQ-002; AC-008, AC-009, AC-010 | Member stop: "Stop <member>", one tap, no confirmation | UXJ-001; UIS-001, UIS-004; VIS-001..003, 005, 021, 101..104 |
 | REQ-006; AC-011, AC-012 | A running member is locked with the note; a stopped member is saved alone while the Team runs; the started-again lock | UXJ-001 step 2, UXJ-002; VIS-001, 003, 004, 006, 101, 103 |
 | REQ-007; AC-013, AC-014 | "Stop <Team>" in the Team view whenever the Team runs, also with every member stopped; no Team stop in "This agent" | UXJ-005; VIS-012, 013, 109..111 |
 | REQ-009; AC-016, AC-017 | A Team change reaches every member, for a Team the user started and a Team copy | UXJ-003, UXJ-006; VIS-008, 011, 015 |
@@ -69,7 +70,7 @@
 | REQ-013; AC-010, AC-020 | The phone switch | UIS-004, UIS-005; VIS-101..113 |
 | REQ-014; AC-022 | The note with the member count; the blue preview | UXJ-003 steps 3–4; VIS-007, 008, 105, 106, 112 |
 | REQ-015 (new, DC-08); AC-023 | The model menu in Settings opens a runtime's models in place | VIS-017, 018 |
-| REQ-016 (new, DC-09); AC-024 | Member Reset returns the member to the Team's setting | UXJ-002 step 4, TR-013; VIS-019, 020 |
+| REQ-016 (new, DC-09); AC-024 | Member Reset returns the member to the Team's setting | UXJ-002 step 4, TR-013; VIS-019, 020, 022, 023 |
 | DEC-006, DEC-008, DEC-010 | Orgs out (DEC-006); confirm only when something is lost (DEC-008); note, preview and conditional confirmation (DEC-010). The Team copy is part of REQ-002 and REQ-009. | UXJ-003; UIS-003, UIS-005 |
 
 ## Visual Language
@@ -91,10 +92,10 @@
 - **Typography:** product fonts.
   - Desktop dialog: title 18 px semibold gray-900. Lead 14 px gray-600. Section headings 12 px medium gray-500. Names 14 px medium. Setting 12 px gray-500.
   - Phone: subject name 16 px semibold; subtitle 12 px slate-500. Section heading 12 px uppercase, tracking-wide, slate-500. Member name 15 px medium; line 14 px. Sheet lead 15 px slate-600.
-  - Long names and settings truncate on one line.
+  - Long names truncate on one line. On the desktop, member lines truncate as the product's member summary does. On the phone, a member's setting line wraps (`break-words`) so the thinking level and options are never cut off.
 - **Colours:**
   - Stop: red-500, hover red-600 on red-50.
-  - Status badge: Running emerald-50/700; Stopped and Stopping… gray-100/600. The Stopping… dot is gray-400 and pulses.
+  - Status badge: Team running: emerald-50/700 "Running" (the product's live badge). Member working: blue-50/700 "Running" with a blue-500 dot. Member idle: green-50/700 "Idle" with a green-500 dot. Stopped and Stopping…: gray-100/600; the Stopping… dot is gray-400 and pulses. The member colours are the members' dot colours, so the badge, the tree and the members list agree (DC-11).
   - Member dots: running blue-500, idle green-500, stopped gray-400, stopping gray-400 pulsing.
   - Preview: blue-700 medium.
   - Failed stop: red-600 (desktop line), or red-50 box with red-200 border and red-700 text (phone).
@@ -135,7 +136,7 @@
 
 **UXJ-001 Stop a member**
 1. Open the member's Settings (desktop: the gear; phone: ⋮ → Settings). The view is "This agent".
-2. The member is running or idle, so its fields are locked. The lock line says "Stop <member> to change its settings." The red stop's tooltip and accessible name are "Stop <member>".
+2. The member is working (badge "Running") or waiting (badge "Idle"), so its fields are locked. The lock line says "Stop <member> to change its settings." The red stop's tooltip and accessible name are "Stop <member>".
 3. Tap the stop. The badge or subtitle shows "Stopping…"; the stop is disabled and pulses.
 4. The member is stopped: badge "Stopped", grey dot, the stop is gone, the fields open, and the lock line goes away. The Team stays Running and its other members keep their state.
 5. Failure: if the node refuses, a red line says "Couldn't stop <member>: <reason>." The stop is offered again (VIS-005, VIS-104).
@@ -143,13 +144,16 @@
 **UXJ-002 Save a stopped member alone**
 1. Change a field. The Save bar shows "Unsaved changes · <member> uses them from its next message" with [Cancel] [Save].
 2. Save. The bar says "Saved. <member> uses the new settings from its next message." The phone returns to the run screen (decision 2).
-3. If the member starts working before Save (a message arrives), an amber line says "<member> started again (a message arrived). Stop it to save your changes." The fields lock again, keeping the edit, and Save is disabled. Stopping it again re-enables Save (VIS-006).
-4. When the member's own setting differs from the Team's, the model row offers **Reset**. It returns the member to the Team's setting (DC-09; VIS-019, VIS-020).
+3. If the member starts working before Save (a message arrives), an amber line says "<member> started again (a message arrived). Stop it to save your changes." The fields lock again, keeping the edit, and Save is disabled. While Save is off, the Save bar says only "Unsaved changes" (DC-13). Stopping it again re-enables Save and the bar's full text (VIS-006).
+4. When the member's own setting differs from the Team's and the member is stopped, the model row offers **Reset**. Reset sets the member's fields to the Team's setting (DC-09):
+   - On a saved own setting (writer, "Customized"), Reset gives an unsaved edit: the Save bar shows "Unsaved changes · writer uses them from its next message", and Save stores it (VIS-022, VIS-023).
+   - On an unsaved edit, Reset returns the fields to the saved values. When those are the Team's, nothing is left to save and no Save bar shows (VIS-019, VIS-020).
+   - A running or idle member's card is locked and shows no Reset.
 
 **UXJ-003 Change every member**
 1. Switch to "Team settings". The header shows the Team, its status and "Stop <Team>".
 2. The card's runtime, model and thinking are editable while the Team runs. Workspace and Tool approval stay locked.
-3. Under the card: "Changes here apply to every member (N members)." Then the Members list, each with its status dot. A member with its own setting reads "Customized · …".
+3. Under the card: "Changes here apply to every member (N members)." Then the Members list, each with its status dot and its setting in the one setting text (see Content). A member with its own setting reads "Customized · …"; a member that follows the Team has no label. This holds for a Team the user started and for a Team copy (DC-12).
 4. Change the Team's model. Each member whose setting would change shows its result in blue-700. A member changed in the same edit keeps its own setting.
 5. Save. **Rule (a): the confirmation shows only when at least one member would lose its own setting, or at least one working member's setting would change.** Otherwise the change saves at once.
 6. Confirmation contents:
@@ -177,7 +181,7 @@
 - In "Team settings", "Stop <Team>" shows whenever the Team runs, also when every member is stopped (VIS-111). One tap shows "Stopping…", then "Stopped": every member dot is grey and the stop is gone. The run tree's dots and the run row's stop follow (VIS-012, VIS-013). A failure shows "Couldn't stop <Team>: <reason>."
 
 **UXJ-006 Team copy**
-- The same as UXJ-001..005. In the member view the details read "In <copy name>", with the Coordinator chip where it applies. Member lines keep their source ("Team default") (VIS-014, VIS-015).
+- The same as UXJ-001..005. In the member view the details read "In <copy name>", with the Coordinator chip where it applies. Member lines and the member card show no source label; only an own setting reads "Customized", as in a Team the user started (DC-12; VIS-014, VIS-015).
 
 ## Screen And Surface Specification
 
@@ -205,18 +209,19 @@
 | TR-010 | Confirmation | Change all members while an unlisted member started | Confirmation again with amber notice | UIS-003/005, new lists | Nothing saved | Change all members, Cancel |
 | TR-011 | UIS-002/004 Team running | Tap "Stop <Team>" | "Stopping…" | Team stopped; dots grey; stop gone | Team stop | Edit and Save (no confirmation for working members) |
 | TR-012 | Team stopping | Node refuses | Red line "Couldn't stop <Team> …" | Team running | none | Stop again |
-| TR-013 | UIS-001 member with own setting | Reset | Row returns to the Team's setting | Edited (Save bar) | none | Save, Cancel |
+| TR-013 | UIS-001 stopped member with own setting | Reset | The fields show the Team's setting | Saved own setting: edited, Save bar "Unsaved changes · <member> uses them from its next message" (VIS-023). Unsaved edit: back to the saved values; when those are the Team's, no change and no Save bar (VIS-020) | none | Save, Cancel (saved case) |
 
 ## State Behavior
 
 | Surface / State | Trigger | Required Presentation And Copy | Available Actions | Recovery Or Exit | Visual ID |
 | --- | --- | --- | --- | --- | --- |
-| Member running / idle | Default | Badge "Running"; locked rows; "Stop <member> to change its settings." | Stop, switch | — | VIS-001, 101 |
+| Member running | Default | Badge "Running" (blue); locked rows; "Stop <member> to change its settings." | Stop, switch | — | VIS-001, 101 |
+| Member idle | Default | Badge "Idle" (green); locked rows; the same lock line; not listed as working in the confirmation | Stop, switch | — | VIS-021, 101 |
 | Member stopping | TR-001 | Badge "Stopping…" (pulsing dot); stop disabled | — | TR-002 | VIS-002, 102 |
 | Member stopped (Team running) | Stop done | Badge "Stopped"; no stop; rows open | Edit, switch | — | VIS-003, 103 |
 | Member saved | TR-003 | Green bar text "Saved. <member> uses the new settings from its next message." | Edit again | — | VIS-004 |
 | Stop failed | TR-002 / TR-012 | Red line (desktop) or red box (phone) "Couldn't stop <name>: <reason>." | Stop again | Next stop clears it | VIS-005, 104 |
-| Started again | TR-004 | Amber "<member> started again (a message arrived). Stop it to save your changes." | Stop, Cancel | Stop → Save on | VIS-006 |
+| Started again | TR-004 | Amber "<member> started again (a message arrived). Stop it to save your changes."; Save bar "Unsaved changes", Save off | Stop, Cancel | Stop → Save on | VIS-006 |
 | Team view | Switch | Team header and stop; Team card; "(N members)" note; Members | Edit, stop | — | VIS-007, 105 |
 | Team edit preview | TR-005 | Changing member lines in blue-700 | Save, Cancel | Cancel restores | VIS-008, 106, 112 |
 | Confirmation | TR-007 | See UXJ-003 step 6 | Cancel, Change all members | Escape | VIS-009, 010, 016, 107, 113 |
@@ -225,7 +230,7 @@
 | Team stopping / stopped | TR-011 | "Stopping…" then "Stopped"; dots grey; no stop | Edit | — | VIS-012, 013, 109, 110 |
 | Team running, every member stopped | Members stopped one by one | Team "Running"; "Stop <Team>" shown; grey dots | Stop Team, edit | — | VIS-111 |
 | Model menu in Settings | Open Model | Runtimes list; a runtime opens its models in place with ‹ back | Pick | Escape | VIS-017, 018 |
-| Long names | Any | Truncate on one line with ellipsis | — | — | (illustrative) |
+| Long names | Any | Names truncate on one line; phone setting lines wrap | — | — | (illustrative) |
 
 ## Content, Labels, Validation, And Feedback
 
@@ -242,6 +247,7 @@
 | memberLocked | Stop {{name}} to change its settings. | 停止 {{name}} 后才能更改其设置。 |
 | appliesToAll | Changes here apply to every member ({{count}} members). | 此处的更改将应用于每个成员（共 {{count}} 个成员）。 |
 | unsavedMember | Unsaved changes · {{name}} uses them from its next message | 有未保存的更改 · {{name}} 将从下一条消息起使用 |
+| unsavedOnly (Save off: the edited member started again) | Unsaved changes | 有未保存的更改 |
 | unsavedTeam | Unsaved changes · every member uses them from its next message | 有未保存的更改 · 每个成员将从下一条消息起使用 |
 | savedMember | Saved. {{name}} uses the new settings from its next message. | 已保存。{{name}} 将从下一条消息起使用新设置。 |
 | savedTeam | Saved. Every member uses the new settings from its next message. | 已保存。每个成员将从下一条消息起使用新设置。 |
@@ -257,7 +263,7 @@
 | confirm.cancel | Cancel | 取消 |
 | confirm.confirm | Change all members | 更改所有成员 |
 
-- **Setting text:** `<model> · <runtime>`, then `Thinking: <level>` when thinking is on, then the set model options. Names are joined with ", ". `{{reason}}` is the node's message (illustrative in the reference: "the node did not answer in time").
+- **Setting text (one everywhere, DC-10):** `<model> · <runtime>`, then `Thinking: <level>` when thinking is on, then the model options that are set (e.g. `Fast`; an option that is off is not named). The same text is used in the member lines (current and blue preview, desktop and phone), the lead and "Will lose their own setting". Desktop member lines then add the grey `· <approval>` (e.g. `· Ask first`). So a Team change that only changes thinking or options still changes the preview. Names are joined with ", ". `{{reason}}` is the node's message (illustrative in the reference: "the node did not answer in time").
 
 ### Form And Input Validation
 
@@ -309,21 +315,24 @@ All images are in `visual-references/`. Desktop is 1440×900; phone is 412×915 
 | VIS-003 | UXJ-001 member stopped | Desktop | VIS-003-desktop-member-stopped.png | No stop, open rows, header height kept | same |
 | VIS-004 | UXJ-002 member saved | Desktop | VIS-004-desktop-member-saved.png | Saved text, Reset on own setting | same |
 | VIS-005 | TR-002 failed stop | Desktop | VIS-005-desktop-stop-failed.png | Red line wording and place | Reason text |
-| VIS-006 | TR-004 started again | Desktop | VIS-006-desktop-member-started-again.png | Amber line, locked rows with edit | same |
-| VIS-007 | UXJ-003 Team view | Desktop | VIS-007-desktop-team-view.png | Team stop, open model, note with count, member dots, Customized | same |
+| VIS-006 | TR-004 started again | Desktop | VIS-006-desktop-member-started-again.png | Amber line, locked rows with edit, Save bar "Unsaved changes" with Save off | same |
+| VIS-007 | UXJ-003 Team view | Desktop | VIS-007-desktop-team-view.png | Team stop, open model, note with count, member dots, Customized, the one setting text (writer "· Thinking: High") | same |
 | VIS-008 | TR-005 preview | Desktop | VIS-008-desktop-team-change-preview.png | Blue head, grey tail, Save bar text | same |
 | VIS-009 | UIS-003 confirmation | Desktop | VIS-009-desktop-confirmation.png | Title, lead, both lists, button order and colours | same |
 | VIS-010 | Rule (b) | Desktop | VIS-010-desktop-confirmation-except.png | "…, except reviewer." | same |
 | VIS-011 | TR-009 saved | Desktop | VIS-011-desktop-team-change-saved.png | Working member stopped, Team Running, saved text | same |
 | VIS-012 | TR-011 Team stopping | Desktop | VIS-012-desktop-team-stopping.png | "Stopping…", disabled stop | same |
 | VIS-013 | Team stopped | Desktop | VIS-013-desktop-team-stopped.png | No stop, grey dots, tree follows | same |
-| VIS-014 | UXJ-006 copy member | Desktop | VIS-014-desktop-copy-member.png | "In <copy>", Coordinator, Team default | same |
-| VIS-015 | UXJ-006 copy Team view | Desktop | VIS-015-desktop-copy-team-view.png | Count, sources | same |
+| VIS-014 | UXJ-006 copy member | Desktop | VIS-014-desktop-copy-member.png | "In <copy>", Coordinator, no source line | same |
+| VIS-015 | UXJ-006 copy Team view | Desktop | VIS-015-desktop-copy-team-view.png | Count; no source labels, writer "Customized" with its setting text | same |
 | VIS-016 | zh-CN confirmation | Desktop | VIS-016-desktop-confirmation-zh.png | Chinese texts | Untranslated thinking level words (FU-729-07) |
 | VIS-017 | DC-08 model menu, runtimes | Desktop | VIS-017-desktop-model-menu-runtimes.png | Menu below the row, runtimes list | Runtime names |
 | VIS-018 | DC-08 runtime opened in place | Desktop | VIS-018-desktop-model-menu-drill-in.png | ‹ <runtime> header, models in the same menu | Model names |
-| VIS-019 | DC-09 own setting with Reset | Desktop | VIS-019-desktop-member-own-setting-reset.png | Reset link on the model row | same |
-| VIS-020 | DC-09 after Reset | Desktop | VIS-020-desktop-member-after-reset.png | Team's setting restored | same |
+| VIS-019 | DC-09 unsaved edit with Reset | Desktop | VIS-019-desktop-member-own-setting-reset.png | Reset link on the model row | same |
+| VIS-020 | DC-09 after Reset of an unsaved edit | Desktop | VIS-020-desktop-member-after-reset.png | Saved values back, no Save bar | same |
+| VIS-021 | UXJ-001 idle member | Desktop | VIS-021-desktop-member-idle.png | Badge "Idle" (green), locked rows, lock line, stop | same |
+| VIS-022 | UXJ-002 step 4, saved own setting, member stopped | Desktop | VIS-022-desktop-member-own-setting-saved-reset.png | Reset on the model row of a saved own setting | same |
+| VIS-023 | TR-013 after Reset of a saved own setting | Desktop | VIS-023-desktop-member-after-reset-save-bar.png | Team's setting in the fields; Save bar "Unsaved changes · writer uses them from its next message", [Cancel] [Save] | same |
 | VIS-101 | UIS-004 member running | Phone | VIS-101-phone-member-running.png | Switch, subject row, stop, lock line | Names, models |
 | VIS-102 | Member stopping | Phone | VIS-102-phone-member-stopping.png | "Stopping… · in <Team>", disabled stop | same |
 | VIS-103 | Member stopped | Phone | VIS-103-phone-member-stopped.png | No stop, row height kept, open rows | same |
@@ -363,7 +372,11 @@ Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
   - DC-06: the refused-save, started-again and failed-stop notices.
   - DC-07: the phone switch, Team subject row and members list.
   - DC-08: in Settings, the model menu opens a runtime's models in place (‹ back), not as a side flyout. The flyout could open under the left runs panel (VIS-017, VIS-018). Covers F-4.
-  - DC-09: "Reset" on a member's own setting in Settings returns it to the Team's setting. Today the member card shows a Reset that does nothing (VIS-019, VIS-020). Covers F-1.
+  - DC-09: "Reset" on a member's own setting in Settings returns it to the Team's setting. Today the member card shows a Reset that does nothing (VIS-019, VIS-020, VIS-022, VIS-023). Covers F-1.
+  - DC-10 (UIR-01): one setting text wherever a setting is shown (member lines, preview, lead, lists), with thinking and set options; phone member lines wrap (VIS-007, 008, 105, 106).
+  - DC-11 (UIR-03): the member header badge says "Running" (blue) only while the member works and "Idle" (green) while it waits; the Team badge stays the emerald "Running" (VIS-001, VIS-021).
+  - DC-12 (UIR-04): one source presentation for both kinds of Team: no source label for a member that follows the Team, "Customized" for an own setting; the Team copy's "Team default" line and labels are gone (VIS-014, VIS-015).
+  - DC-13 (UIR-05): while Save is off because the edited member started again, the Save bar says only "Unsaved changes" (VIS-006).
 - **Reference-only mechanisms:**
   - The design world, the seeds, the scripted timings.
   - The run status store's world override and the phone run bar's world status.

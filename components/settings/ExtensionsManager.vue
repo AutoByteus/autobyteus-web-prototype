@@ -48,7 +48,13 @@
             <EngineUpdateSteps v-if="item.id === 'computer-engine' && updateStepsSeed && item.state === 'installed'" />
           </template>
           <template #after-page>
-            <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
+            <!-- voice-input-providers-853 (design, REQ-019): the microphone belongs to the computer you work at, so it shows on
+                 its own node's card only. -->
+            <VoiceMicrophonePanel
+              v-if="item.id === 'voice-input' && windowNode.isEmbeddedWindow"
+              :turned-on="item.state === 'installed' && item.enabled === true"
+              :usable="item.state === 'installed' && item.enabled === true && item.ready === true"
+            />
           </template>
         </ExtensionCard>
 
@@ -64,7 +70,7 @@
 
         <p v-if="!windowNode.isEmbeddedWindow" class="flex items-start gap-2 text-sm leading-6 text-gray-500" data-testid="extensions-voice-note">
           <svg class="mt-1 h-4 w-4 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" stroke-linecap="round" /></svg>
-          {{ t('extensions.page.voiceElsewhere') }}
+          {{ store.itemOf('voice-input') ? t('extensions.page.voiceOnThisNode', { node: nodeName }) : t('extensions.page.voiceElsewhere') }}
         </p>
       </template>
     </template>

@@ -144,7 +144,9 @@ export const useExtensionsStore = defineStore('extensions', {
     schedulePoll(): void {
       if (pollTimer) clearTimeout(pollTimer);
       pollTimer = null;
-      if (this.pageOpen && this.isBusy) pollTimer = setTimeout(() => { void this.refresh(); }, EXTENSIONS_POLL_INTERVAL_MS);
+      // voice-input-providers-853 (design): the card follows what an extension's settings change, so the list is read
+      // every 4 s whenever the page is open (every second while something installs, updates or starts).
+      if (this.pageOpen) pollTimer = setTimeout(() => { void this.refresh(); }, this.isBusy ? EXTENSIONS_POLL_INTERVAL_MS : 4000);
     },
 
     async install(id: string): Promise<void> {

@@ -192,6 +192,7 @@ import { computed, inject } from 'vue'
 import { MISSING_MEMBER_ADDRESSES } from '~/composables/agentReconnect/useAgentReconnect'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { liveSettingText } from '~/utils/runSettings/liveSettingText'
 import { initialsFor } from '~/components/chat/chatComposerMenus'
 import { setModelOptionLabels } from '~/utils/runSettings/modelOptions'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
@@ -258,19 +259,19 @@ const childCustomizedCount = computed(() => countCustomizedMembers(props.node.ch
  * a copy then says where its launch came from.
  */
 /** team-member-stop-729 (REQ-014): the part a Team change sets (model · runtime and its settings) and the rest of the line. */
-const previewHead = computed(() => {
-  const values = props.node.values
-  return [values.llmModelIdentifier ? `${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}` : '',
-    ...setModelOptionLabels(presentation.modelOptions(values))].filter(Boolean).join(' · ')
-})
+const previewHead = computed(() => liveSettingText(presentation, t, props.node.values))
 const previewTail = computed(() => [props.node.fields.includes('approval') ? presentation.approvalLabel(props.node.values) : '', sourceLabel.value]
   .filter(Boolean).join(' · '))
 const summary = computed(() => {
   const values = props.node.values
   const parts: string[] = []
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
-  if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
-  parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
+  // team-member-stop-729 (UIR-01): a running Team's member line uses the one setting text (thinking included).
+  if (props.node.liveStatus) parts.push(liveSettingText(presentation, t, values))
+  else {
+    if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
+    parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
+  }
   // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
   if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)
