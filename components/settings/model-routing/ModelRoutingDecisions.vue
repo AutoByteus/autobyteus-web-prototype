@@ -4,8 +4,8 @@
     limits) with its outcome and what followed, and of the delegations the router was not asked about. A row opens in place.
   -->
   <section class="" data-testid="model-routing-decisions" :aria-label="t('settings.modelRouting.decisions.title')">
-    <p v-if="loaded && status && !status.enabled && totalAll" class="mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
-    <p v-else-if="status?.enabled && !status.active" class="mt-4 text-sm text-amber-800" data-testid="model-routing-decisions-inactive-note">{{ t('settings.modelRouting.decisions.inactiveNote') }}</p>
+    <p v-if="loaded && status && !status.enabled && totalAll" class="mb-4 mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
+    <p v-else-if="status?.enabled && !status.active" class="mb-4 mt-4 text-sm text-amber-800" data-testid="model-routing-decisions-inactive-note">{{ t('settings.modelRouting.decisions.inactiveNote') }}</p>
 
     <p v-if="loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="model-routing-decisions-error">{{ loadError }}</p>
 
@@ -33,69 +33,43 @@
           :data-kind="entry.kind"
           :data-outcome="entry.outcome"
         >
-          <!-- Collapsed: outcome, who, kind, Task, time; then the result in one line -->
+          <!-- Closed: one line to scan; who, the key fact, what followed; the time at the right -->
           <button
             type="button"
-            class="decision-row grid w-full grid-cols-[1.25rem_minmax(0,1fr)_1rem] items-start gap-x-3 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+            class="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto_1rem] items-start gap-x-3 py-2.5 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
             :aria-expanded="isOpen(entry.id)"
             :aria-controls="`request-detail-${entry.id}`"
             data-testid="model-routing-entry-toggle"
             @click="toggle(entry.id)"
           >
             <span class="flex h-5 items-center justify-center" :title="t(`settings.modelRouting.decisions.outcome.${entry.outcome}`)">
-              <Icon v-if="entry.outcome === 'answered'" icon="heroicons:check-circle-20-solid" class="h-[18px] w-[18px] text-green-600" aria-hidden="true" />
+              <Icon v-if="entry.outcome === 'answered'" icon="heroicons:check-circle-20-solid" class="h-4 w-4 text-green-600" aria-hidden="true" />
               <Icon v-else-if="entry.outcome === 'failed'" icon="heroicons:exclamation-triangle-20-solid" class="h-[18px] w-[18px] text-amber-500" aria-hidden="true" />
-              <Icon v-else-if="entry.outcome === 'cancelled'" icon="heroicons:minus-circle-20-solid" class="h-[18px] w-[18px] text-gray-400" aria-hidden="true" />
+              <Icon v-else-if="entry.outcome === 'cancelled'" icon="heroicons:minus-circle-20-solid" class="h-4 w-4 text-gray-400" aria-hidden="true" />
               <span v-else class="h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true"></span>
               <span class="sr-only">{{ t(`settings.modelRouting.decisions.outcome.${entry.outcome}`) }}</span>
             </span>
-
-            <span class="min-w-0">
-              <span class="flex min-w-0 items-baseline gap-x-2">
-                <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="text-sm font-medium text-gray-900">{{ entry.who }}</span>
-                  <span v-if="entry.teamCount" class="text-sm text-gray-400">{{ t(entry.teamCount === 1 ? 'settings.modelRouting.decisions.agentCountOne' : 'settings.modelRouting.decisions.agentCount', { count: entry.teamCount }) }}</span>
-                  <span class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-px text-xs font-medium text-slate-600" data-testid="model-routing-entry-kind">{{ t(`settings.modelRouting.decisions.badge.${entry.kind}`) }}</span>
-                  <span v-if="entry.task" class="min-w-0 basis-full truncate text-sm text-gray-500 sm:basis-auto sm:flex-1" :title="entry.task.title"><span v-if="entry.task.key" class="mr-1.5 text-gray-400"><TaskKey :task-key="entry.task.key" /></span>{{ entry.task.title }}</span>
-                </span>
-                <span class="flex-shrink-0 whitespace-nowrap text-sm text-gray-400">{{ entry.time }}</span>
-              </span>
-              <span class="mt-0.5 flex min-w-0 items-start gap-x-2 text-sm" data-testid="model-routing-entry-summary">
-                <template v-if="entry.summary.launches.length">
-                  <span class="inline-flex h-5 flex-shrink-0 items-center gap-1" aria-hidden="true"><span v-for="runtime in entry.summary.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>
-                </template>
-                <span class="line-clamp-2 min-w-0">
-                  <span v-if="entry.summary.lead" :class="entry.summary.leadClass">{{ entry.summary.lead }}</span>
-                  <span v-if="entry.summary.lead && entry.summary.after" class="text-gray-400"> · </span>
-                  <span v-if="entry.summary.after" class="text-gray-500">{{ entry.summary.after }}</span>
-                </span>
-              </span>
+            <span class="line-clamp-2 min-w-0 break-words leading-5 sm:line-clamp-1" data-testid="model-routing-entry-summary">
+              <template v-for="(part, index) in entry.line" :key="index"><span :class="part.wide ? 'hidden sm:inline' : ''"><span v-if="index" class="text-gray-300"> · </span><span :class="part.class">{{ part.lead }}<span v-if="part.squares?.length" class="mr-1 inline-flex gap-0.5 align-[-1px]" aria-hidden="true"><span v-for="runtime in part.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>{{ part.text }}</span></span></template>
             </span>
-
+            <span class="whitespace-nowrap text-gray-400" :title="entry.fullTime">{{ entry.time }}</span>
             <Icon icon="heroicons:chevron-right-20-solid" class="mt-0.5 h-4 w-4 text-gray-400 transition-transform" :class="isOpen(entry.id) ? 'rotate-90' : ''" aria-hidden="true" />
           </button>
 
-          <!-- Expanded: what was asked, the answer or the failure, what followed, the router, links -->
-          <div v-if="isOpen(entry.id)" :id="`request-detail-${entry.id}`" class="pb-4 pl-8 pr-7" data-testid="model-routing-entry-detail">
-            <dl class="decision-detail grid gap-x-4 gap-y-2.5 text-sm">
-              <template v-for="line in entry.detail" :key="line.label">
-                <dt class="text-gray-500">{{ line.label }}</dt>
-                <dd class="min-w-0 space-y-1.5">
-                  <div v-for="(item, index) in line.items" :key="index" class="min-w-0">
-                    <p class="min-w-0 break-words" :class="item.class ?? 'text-gray-800'">
-                      <span v-if="item.agent" class="mr-2 font-medium text-gray-900">{{ item.agent }}</span>
-                      <span v-if="item.prefix" class="mr-2">{{ item.prefix }}</span>
-                      <span v-if="item.model" class="whitespace-nowrap"><span class="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] align-[-1px]" :style="{ backgroundColor: runtimeColor(item.runtime!) }" aria-hidden="true"></span><span class="font-medium">{{ item.model }}</span></span>
-                      <span v-if="item.runtimeName" class="ml-1 text-gray-400">{{ item.runtimeName }}</span>
-                      <span v-if="item.text">{{ item.text }}</span>
-                      <span v-if="item.extras?.length" class="ml-1 text-gray-500"><span class="mr-1 text-gray-400">·</span>{{ item.extras.join(' · ') }}</span>
-                    </p>
-                    <p v-if="item.note" class="mt-0.5 break-words" :class="item.noteClass ?? 'text-gray-500'">{{ item.note }}</p>
-                  </div>
-                </dd>
-              </template>
-            </dl>
-            <p v-if="entry.openRun || entry.routerRunId" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <!-- Open: a few short lines, no labels; then the router and the links -->
+          <div v-if="isOpen(entry.id)" :id="`request-detail-${entry.id}`" class="space-y-1 pb-3 pl-8 pr-7 text-sm" data-testid="model-routing-entry-detail">
+            <p v-if="entry.task" class="text-gray-500"><span v-if="entry.task.key" class="mr-1.5 text-gray-400"><TaskKey :task-key="entry.task.key" /></span>{{ entry.task.title }}</p>
+            <div v-for="(line, index) in entry.detail" :key="index" :class="line.indent ? 'pl-4' : ''">
+              <p class="break-words" :class="line.class ?? 'text-gray-800'">
+                <span v-if="line.lead">{{ line.lead }}</span>
+                <span v-if="line.launch" class="whitespace-nowrap"><span class="mx-1 inline-block h-2.5 w-2.5 rounded-[3px] align-[-1px]" :style="{ backgroundColor: runtimeColor(line.launch.runtimeKind) }" aria-hidden="true"></span><span class="font-medium">{{ names.modelLabel(line.launch.runtimeKind, line.launch.llmModelIdentifier) }}</span></span>
+                <span v-if="line.launch" class="ml-1 text-gray-400">{{ names.runtimeName(line.launch.runtimeKind) }}</span>
+                <span v-if="line.tail" class="ml-1 text-gray-500">{{ line.tail }}</span>
+              </p>
+              <p v-if="line.note" class="break-words text-gray-500" :class="line.noteClass">{{ line.note }}</p>
+            </div>
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 text-gray-500">
+              <span v-if="entry.routerLaunch" class="whitespace-nowrap">{{ t('settings.modelRouting.row.router') }}<span class="mx-1 inline-block h-2.5 w-2.5 rounded-[3px] align-[-1px]" :style="{ backgroundColor: runtimeColor(entry.routerLaunch.runtimeKind) }" aria-hidden="true"></span>{{ names.modelLabel(entry.routerLaunch.runtimeKind, entry.routerLaunch.llmModelIdentifier) }}</span>
               <button v-if="entry.openRun" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" :title="entry.openRunTitle" data-testid="model-routing-entry-open-run" @click="openRun(entry.openRun.runId)">
                 {{ t('settings.modelRouting.decisions.openRun') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -122,10 +96,10 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingRequestsQuery } from '~/graphql/queries/modelRoutingQueries'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
-import type { DecisionEntry, DecisionEntryPage, DecisionLocator, Launch, ModelRoutingStatus, RoutingDecisionRecord } from '~/types/modelRouting'
+import type { DecisionEntry, DecisionEntryPage, DecisionLaunchSource, DecisionLocator, Launch, ModelRoutingStatus, RoutingDecisionRecord } from '~/types/modelRouting'
 import TaskKey from '~/components/projects/TaskKey.vue'
 import {
-  agentName, decisionTime, durationText, failureDetail, failureWords, kindLabel, runtimeColor, SOURCE_KEY, thinkingText,
+  agentName, compactTime, decisionTime, durationText, failureExtra, failureShort, kindLabel, runtimeColor, thinkingText,
 } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
@@ -221,151 +195,135 @@ const clearFilters = (): void => { emit('update:kind', ''); emit('update:outcome
 const openRun = (runId: string): void => { void router.push(buildAgentRunChatRoute(runId)) }
 
 // ------------------------------------------------------------------------------------------------ presentation
-type Item = Readonly<{
-  agent?: string; prefix?: string; runtime?: string; model?: string; runtimeName?: string; text?: string; extras?: readonly string[]
-  class?: string; note?: string; noteClass?: string
-}>
-type DetailLine = Readonly<{ label: string; items: readonly Item[] }>
+// The founder (2026-12-16): people scan. A closed row is one line, the key fact first; an opened row is a few short
+// lines without labels.
+type Part = Readonly<{ text: string; lead?: string; class?: string; squares?: readonly string[]; wide?: boolean }>
+type Line = Readonly<{ lead?: string; launch?: Launch; tail?: string; class?: string; note?: string; noteClass?: string; indent?: boolean }>
 
-const launchItem = (launch: Launch, rest: Omit<Item, 'runtime' | 'model' | 'runtimeName'> = {}): Item => ({
-  runtime: launch.runtimeKind, model: names.modelLabel(launch.runtimeKind, launch.llmModelIdentifier), runtimeName: names.runtimeName(launch.runtimeKind), ...rest,
+const model = (launch: Launch): string => names.modelLabel(launch.runtimeKind, launch.llmModelIdentifier)
+const person = (name: string): string => name.replace(/_/g, ' ')
+const paren = (text: string): string => t('settings.modelRouting.row.paren', { text })
+/** "timed out (2 min)"; no space before a full-width bracket ("超时（2 分钟）"). */
+const join = (text: string, after: string): string => (!after ? text : after.startsWith('（') ? text + after : `${text} ${after}`)
+const took = (entry: DecisionEntry): string => (entry.durationMs !== null ? paren(durationText(entry.durationMs, t)) : '')
+const skippedText = (layer: RoutingDecisionRecord['skipped'][number]): string => t('settings.modelRouting.row.skipped', {
+  model: layer.runtimeKind && layer.llmModelIdentifier ? names.modelLabel(layer.runtimeKind, layer.llmModelIdentifier) : (layer.llmModelIdentifier ?? names.runtimeName(layer.runtimeKind ?? '')),
+  detail: layer.detail.replace(/[.。]\s*$/, ''),
 })
-const modelText = (launch: Launch): string => names.modelWithRuntimeText(launch.runtimeKind, launch.llmModelIdentifier)
-const skippedText = (layer: RoutingDecisionRecord['skipped'][number]): string => t('runSettings.delegated.fallback', {
-  layer: t(`runSettings.delegated.layer.${layer.layer}`),
-  model: layer.runtimeKind && layer.llmModelIdentifier ? names.modelWithRuntimeText(layer.runtimeKind, layer.llmModelIdentifier)
-    : layer.runtimeKind ? names.runtimeName(layer.runtimeKind) : (layer.llmModelIdentifier ?? '—'),
-  detail: layer.detail,
-})
+const routerFailed = (entry: DecisionEntry, inline = false): string => t(`settings.modelRouting.row.${inline ? 'routerFailedInline' : 'routerFailed'}`, { reason: failureShort(entry.outcomeReason!, t) })
+const cancelled = (entry: DecisionEntry, inline = false): string => t(`settings.modelRouting.${inline ? 'cancelInline' : 'cancel'}.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`)
 
-/** What followed a usage-limit request (the switch record joined by requestId). */
-const followedText = (entry: DecisionEntry): string => {
-  const followed = entry.followed
-  if (!followed) return t('settings.modelRouting.followed.none')
-  if (followed.outcome === 'no_fallback') return t('settings.modelRouting.followed.noFallback')
-  const failed = followed.outcome === 'switch_failed'
-  if (followed.chosenBy && followed.chosenBy !== 'person') return t(failed ? 'settings.modelRouting.followed.autoFailed' : 'settings.modelRouting.followed.auto')
-  if (followed.accepted === false && followed.to) {
-    return t(failed ? 'settings.modelRouting.followed.changedFailed' : 'settings.modelRouting.followed.changed', { model: modelText(followed.to) })
-  }
-  return t(failed ? 'settings.modelRouting.followed.takenFailed' : 'settings.modelRouting.followed.taken')
+/** What followed a usage-limit request (its switch record): short for the closed row, a little longer when opened. */
+const followed = (entry: DecisionEntry, form: 'short' | 'long'): Part[] => {
+  const record = entry.followed
+  if (!record) return [{ text: t(`settings.modelRouting.followed.${form}.none`), class: 'text-gray-500' }]
+  if (record.outcome === 'no_fallback') return [{ text: t(`settings.modelRouting.followed.${form}.noFallback`), class: 'text-gray-500' }]
+  const how = record.chosenBy && record.chosenBy !== 'person' ? 'auto' : record.accepted === false ? 'changed' : 'taken'
+  const parts: Part[] = [{ text: t(`settings.modelRouting.followed.${form}.${how}`, { model: record.to ? model(record.to) : '' }), class: 'text-gray-600' }]
+  if (record.outcome === 'switch_failed') parts.push({ text: t('settings.modelRouting.followed.switchFailed'), class: 'text-amber-800' })
+  else if (form === 'long' && how !== 'auto') parts.push({ text: t('settings.modelRouting.followed.switched'), class: 'text-gray-600' })
+  return parts
 }
-/** What was used when the router failed: the card's pick (usage limit) or how the agent started (delegation). */
-const insteadText = (entry: DecisionEntry): string => {
-  if (entry.kind === 'usage_limit') return t(`settings.modelRouting.card.${entry.proposal?.proposedBy && entry.proposal.proposedBy !== 'model_router' ? entry.proposal.proposedBy : 'none'}`)
-  const started = entry.agents.find((agent) => agent.asked)?.started
-  return started ? t(`settings.modelRouting.instead.${started.source}`) : ''
-}
-/** A cancelled request's code in words (TURNED_OFF, ROUTER_CHANGED, NO_LONGER_NEEDED). */
-const cancelText = (entry: DecisionEntry): string => t(`settings.modelRouting.cancel.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`)
+const sourceWords = (source: DecisionLaunchSource): string => t(`settings.modelRouting.row.source.${source}`)
 
-type EntryView = DecisionEntry & Readonly<{
-  who: string; teamCount: number; time: string; openRunTitle?: string
-  summary: Readonly<{ launches: readonly Launch[]; squares: readonly string[]; lead: string; leadClass: string; after: string }>
-  detail: readonly DetailLine[]
-}>
-
-const summaryOf = (entry: DecisionEntry): EntryView['summary'] => {
-  const squaresOf = (launches: readonly Launch[]) => [...new Set(launches.map((launch) => launch.runtimeKind))]
-  if (entry.outcome === 'failed' && entry.outcomeReason) {
-    return { launches: [], squares: [], lead: failureWords(entry.outcomeReason, t), leadClass: 'text-amber-800', after: entry.kind === 'usage_limit' ? `${insteadText(entry)} · ${followedText(entry)}` : insteadText(entry) }
+const lineOf = (entry: DecisionEntry): Part[] => {
+  const who: Part = { text: entry.copy?.isTeam ? `${person(agentName(entry.copy.address))} (${entry.agents.length})` : person(entry.copy ? agentName(entry.copy.address) : entry.agents[0]?.name ?? ''), class: 'font-medium text-gray-900' }
+  if (entry.kind === 'usage_limit') {
+    const limit = entry.usageFrom ? t('settings.modelRouting.row.limit', { model: model(entry.usageFrom) }) : ''
+    if (entry.outcome === 'answered') {
+      const choice = entry.agents[0]?.choice
+      const picked: Part = choice ? { lead: `${limit} → `, text: model(choice), squares: [choice.runtimeKind], class: 'text-gray-800' } : { text: limit, class: 'text-gray-800' }
+      return [who, picked, ...followed(entry, 'short')]
+    }
+    if (entry.outcome === 'failed') return [who, { text: limit, class: 'text-gray-800' }, { text: routerFailed(entry, true), class: 'text-amber-800' }, ...followed(entry, 'short')]
+    return [who, { text: limit, class: 'text-gray-800' }, { text: cancelled(entry, true), class: 'text-gray-500' }]
   }
-  if (entry.outcome === 'cancelled') return { launches: [], squares: [], lead: cancelText(entry), leadClass: 'text-gray-500', after: '' }
-  if (entry.outcome === 'answered' && entry.kind === 'usage_limit') {
-    const choice = entry.agents[0]?.choice
-    const launches = choice ? [choice] : []
-    const from = entry.usageFrom ? names.modelLabel(entry.usageFrom.runtimeKind, entry.usageFrom.llmModelIdentifier) : ''
-    return { launches, squares: squaresOf(launches), lead: choice ? `${from} → ${modelText(choice)}` : '', leadClass: 'text-gray-800', after: followedText(entry) }
-  }
-  // A delegation: the launches it got (the router's choices, or the defaults when it was not routed).
+  // The Task key only where there is room (it is in the opened row too).
+  const key: Part[] = entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400', wide: true }] : []
   const launches = entry.agents.map((agent) => agent.choice ?? agent.started).filter((launch): launch is NonNullable<typeof launch> => Boolean(launch))
-  if (entry.copy?.isTeam) {
-    return { launches, squares: squaresOf(launches), lead: [...new Set(launches.map((launch) => names.runtimeName(launch.runtimeKind)))].join(', '), leadClass: 'text-gray-600', after: '' }
+  const squares = [...new Set(launches.map((launch) => launch.runtimeKind))]
+  const got: Part = entry.copy?.isTeam
+    ? { text: [...new Set(launches.map((launch) => model(launch)))].join(', '), squares, class: 'text-gray-800' }
+    : { text: launches[0] ? model(launches[0]) : '', squares: launches[0] ? [launches[0].runtimeKind] : [], class: 'text-gray-800' }
+  if (entry.outcome === 'answered') return [who, ...key, { ...got, lead: '→ ' }]
+  if (entry.outcome === 'failed') {
+    const started = entry.agents.find((agent) => agent.asked)?.started
+    return [who, ...key, { text: routerFailed(entry, true), class: 'text-amber-800' }, ...(started ? [{ text: t('settings.modelRouting.row.usedInstead', { how: sourceWords(started.source) }), class: 'text-gray-500' }] : [])]
   }
-  const only = entry.agents[0]
-  const launch = only?.choice ?? only?.started
-  const kind = only?.choice?.taskKind ? kindLabel(only.choice.taskKind, t) : ''
-  const source = entry.outcome === 'not_routed' && only?.started ? t(SOURCE_KEY[only.started.source]) : ''
-  return { launches, squares: squaresOf(launches), lead: launch ? modelText(launch) : '', leadClass: 'text-gray-800', after: kind || source }
+  if (entry.outcome === 'cancelled') return [who, ...key, { text: cancelled(entry, true), class: 'text-gray-500' }]
+  const only = !entry.copy?.isTeam ? entry.agents[0]?.started : null
+  return [who, ...key, got, ...(only ? [{ text: sourceWords(only.source), class: 'text-gray-500' }] : [])]
 }
 
-const detailOf = (entry: DecisionEntry): DetailLine[] => {
-  const lines: DetailLine[] = []
+const choiceTail = (choice: NonNullable<DecisionEntry['agents'][number]['choice']>): string =>
+  [thinkingText(choice.llmConfig, t), choice.taskKind ? kindLabel(choice.taskKind, t) : ''].filter(Boolean).map((part) => `· ${part}`).join(' ')
+
+const detailOf = (entry: DecisionEntry): Line[] => {
+  const lines: Line[] = []
   const many = entry.agents.length > 1
+  const failure = entry.outcome === 'failed' && entry.outcomeReason
+  const extra = failure ? failureExtra(entry.outcomeReason!, t) : ''
+  const outcomeLine = (): Line => (entry.outcome === 'failed'
+    ? { lead: join(routerFailed(entry), took(entry)), class: 'text-amber-800', note: extra || undefined }
+    : { lead: join(cancelled(entry), took(entry)), class: 'text-gray-600' })
+
+  if (entry.kind === 'usage_limit') {
+    if (entry.usageFrom) lines.push({ lead: t('settings.modelRouting.row.hitLimit', { model: model(entry.usageFrom) }) })
+    const choice = entry.agents[0]?.choice
+    if (entry.outcome === 'answered' && choice) {
+      lines.push({ lead: t('settings.modelRouting.row.picked'), launch: choice, tail: join(choiceTail(choice), took(entry)).trim(), note: choice.reason ?? undefined })
+    } else if (entry.outcome !== 'answered') lines.push(outcomeLine())
+    if (entry.outcome === 'failed') {
+      const offered = entry.proposal?.proposedBy && entry.proposal.proposedBy !== 'model_router' ? entry.proposal : null
+      lines.push(offered?.launch
+        ? { lead: t('settings.modelRouting.row.offered'), launch: offered.launch, tail: paren(t(`settings.modelRouting.row.offeredBy.${offered.proposedBy}`, { agent: person(entry.agents[0]?.name ?? '') })) }
+        : { lead: t('settings.modelRouting.row.offeredNothing'), class: 'text-gray-600' })
+    }
+    if (entry.outcome !== 'cancelled') {
+      const parts = followed(entry, 'long')
+      lines.push({ lead: parts.map((part) => part.text).join(' · '), class: entry.followed?.outcome === 'switch_failed' ? 'text-amber-800' : 'text-gray-800' })
+    }
+    return lines
+  }
+
+  // A delegation.
   const asked = entry.agents.filter((agent) => agent.asked)
-  if (entry.outcome !== 'not_routed') {
-    lines.push({ label: t('settings.modelRouting.detail.asked'), items: entry.kind === 'usage_limit'
-      ? [{ text: entry.usageFrom ? t('settings.modelRouting.ask.usageLimit', { model: modelText(entry.usageFrom) }) : '' }]
-      : asked.map((agent) => ({
-        agent: many ? agent.name.replace(/_/g, ' ') : undefined,
-        text: t('settings.modelRouting.ask.noDefault'),
-        note: agent.need.kind === 'no_default' && agent.need.skipped.length ? agent.need.skipped.map(skippedText).join(' ') : undefined,
-        noteClass: 'text-amber-700',
-      })) })
-  }
+  const skipped = (agent: DecisionEntry['agents'][number]): string | undefined =>
+    agent.need.kind === 'no_default' && agent.need.skipped.length ? agent.need.skipped.map(skippedText).join(' ') : undefined
   if (entry.outcome === 'answered') {
-    lines.push({ label: t('settings.modelRouting.detail.proposed'), items: entry.agents.filter((agent) => agent.choice).map((agent) => launchItem(agent.choice!, {
-      agent: many ? agent.name.replace(/_/g, ' ') : undefined,
-      extras: [thinkingText(agent.choice!.llmConfig, t), agent.choice!.taskKind ? kindLabel(agent.choice!.taskKind, t) : ''].filter(Boolean),
-      note: agent.choice!.reason ?? undefined,
-    })) })
+    if (many) {
+      lines.push({ lead: t('settings.modelRouting.row.pickedFor', { count: asked.length }), tail: took(entry) })
+      for (const agent of asked) {
+        if (agent.choice) lines.push({ lead: `${person(agent.name)}:`, launch: agent.choice, tail: choiceTail(agent.choice), note: agent.choice.reason ?? undefined, indent: true })
+        if (skipped(agent)) lines.push({ note: skipped(agent), noteClass: 'text-amber-700', indent: true })
+      }
+    } else {
+      const choice = asked[0]?.choice
+      if (choice) lines.push({ lead: t('settings.modelRouting.row.picked'), launch: choice, tail: join(choiceTail(choice), took(entry)).trim(), note: choice.reason ?? undefined })
+      if (asked[0] && skipped(asked[0])) lines.push({ note: skipped(asked[0]), noteClass: 'text-amber-700' })
+    }
+  } else if (entry.outcome !== 'not_routed') {
+    lines.push(outcomeLine())
+    for (const agent of asked) {
+      if (agent.started) lines.push({ lead: many ? `${person(agent.name)}:` : t('settings.modelRouting.row.startedOn'), launch: agent.started, tail: paren(sourceWords(agent.started.source)), indent: many })
+    }
   }
-  if (entry.outcome === 'failed' && entry.outcomeReason) {
-    lines.push({ label: t('settings.modelRouting.detail.failed'), items: [{
-      text: failureWords(entry.outcomeReason, t), class: 'text-amber-800', note: failureDetail(entry.outcomeReason, t) || undefined,
-    }] })
-    const started = entry.kind === 'start' ? asked.map((agent) => agent.started).find(Boolean) : null
-    const offered = entry.kind === 'usage_limit' ? entry.proposal?.launch : null
-    const launch = started ?? offered
-    // The "Instead" line: the words, then the launch that was used.
-    lines.push({ label: t('settings.modelRouting.detail.instead'), items: [launch ? launchItem(launch, { prefix: `${insteadText(entry)}:` }) : { text: insteadText(entry) }] })
-  }
-  if (entry.outcome === 'cancelled') lines.push({ label: t('settings.modelRouting.decisions.outcome.cancelled'), items: [{ text: t(`settings.modelRouting.cancelReason.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`), class: 'text-gray-600' }] })
-  // Agents launched without the router (defaults), in a delegation that also asked it, or one it was not asked about.
-  const unasked = entry.kind === 'start' ? entry.agents.filter((agent) => !agent.asked && agent.started) : []
-  if (unasked.length) {
-    lines.push({ label: t('settings.modelRouting.detail.started'), items: unasked.map((agent) => launchItem(agent.started!, {
-      agent: many ? agent.name.replace(/_/g, ' ') : undefined,
-      extras: [t(SOURCE_KEY[agent.started!.source])],
-      note: agent.need.kind === 'no_default' && agent.need.skipped.length ? agent.need.skipped.map(skippedText).join(' ') : undefined,
-      noteClass: 'text-amber-700',
-    })) })
-  }
-  if (entry.kind === 'usage_limit' && entry.outcome !== 'cancelled') {
-    lines.push({ label: t('settings.modelRouting.detail.then'), items: [{ text: followedText(entry), class: entry.followed?.outcome === 'switch_failed' ? 'text-amber-800' : 'text-gray-800' }] })
-  }
-  if (entry.routerLaunch) {
-    lines.push({ label: t('settings.modelRouting.detail.router'), items: [launchItem(entry.routerLaunch, {
-      extras: [
-        entry.durationMs !== null ? t('settings.modelRouting.detail.took', { duration: durationText(entry.durationMs, t) }) : '',
-      ].filter(Boolean),
-    })] })
+  // Agents that did not need the router (defaults), or every agent of a delegation it was not asked about.
+  for (const agent of entry.agents.filter((item) => !item.asked && item.started)) {
+    lines.push({ lead: many || entry.outcome !== 'not_routed' ? `${person(agent.name)}:` : t('settings.modelRouting.row.startedOn'), launch: agent.started!, tail: paren(sourceWords(agent.started!.source)), note: skipped(agent), noteClass: 'text-amber-700' })
   }
   return lines
 }
 
-const views = computed<readonly EntryView[]>(() => entries.value.map((entry) => {
-  const isTeam = Boolean(entry.copy?.isTeam)
-  return {
-    ...entry,
-    who: (entry.copy ? agentName(entry.copy.address) : entry.agents[0]?.name ?? '').replace(/_/g, ' '),
-    teamCount: isTeam ? entry.agents.length : 0,
-    time: decisionTime(entry.at, locale.value, t),
-    openRunTitle: entry.openRun?.title
-      ? t('settings.modelRouting.decisions.openRunTitle', { delegator: entry.openRun.title })
-      : t('settings.modelRouting.decisions.openRunUsageTitle', { agent: (entry.agents[0]?.name ?? '').replace(/_/g, ' ') }),
-    summary: summaryOf(entry),
-    detail: detailOf(entry),
-  }
-}))
+type EntryView = DecisionEntry & Readonly<{ time: string; fullTime: string; openRunTitle?: string; line: readonly Part[]; detail: readonly Line[] }>
+const views = computed<readonly EntryView[]>(() => entries.value.map((entry) => ({
+  ...entry,
+  time: compactTime(entry.at, locale.value, t),
+  fullTime: decisionTime(entry.at, locale.value, t),
+  openRunTitle: entry.openRun?.title
+    ? t('settings.modelRouting.decisions.openRunTitle', { delegator: entry.openRun.title })
+    : t('settings.modelRouting.decisions.openRunUsageTitle', { agent: person(entry.agents[0]?.name ?? '') }),
+  line: lineOf(entry),
+  detail: detailOf(entry),
+})))
 </script>
-
-<style scoped>
-/* Labels beside their values on wide panels; above them on a phone. */
-.decision-detail { grid-template-columns: minmax(0, 1fr); }
-.decision-detail dt { margin-bottom: -0.375rem; }
-@media (min-width: 640px) {
-  .decision-detail { grid-template-columns: 5.5rem minmax(0, 1fr); }
-  .decision-detail dt { margin-bottom: 0; }
-}
-</style>

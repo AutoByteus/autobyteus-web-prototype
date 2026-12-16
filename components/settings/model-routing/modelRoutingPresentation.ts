@@ -81,8 +81,37 @@ export const durationText = (ms: number, t: T): string => {
   return s ? t('settings.modelRouting.duration.minutesSeconds', { m, s }) : t('settings.modelRouting.duration.minutes', { m })
 }
 
-/** A failed request's code in words. */
-export const failureWords = (reason: Readonly<{ code: string }>, t: T): string => t(`settings.modelRouting.failure.${reason.code}`)
+const withoutStop = (text: string): string => text.trim().replace(/[.。!！]\s*$/, '')
+/** A runtime's or the node's own text cut to its first sentence, for one-line places. */
+const firstSentence = (text: string): string => withoutStop(text.trim().split(/(?<=[.!?])\s+|(?<=[。！？])/u)[0] ?? text)
+/**
+ * The few words after "Router failed:" (strip, closed row, opened row): the first sentence of a runtime's own text for
+ * TURN_FAILED, the reason for NOT_ACTIVE and REQUEST_ERROR, else short words for the code ("timed out", "busy" …).
+ */
+export const failureShort = (reason: Readonly<{ code: string; detail?: string | null }>, t: T): string => {
+  const detail = reason.detail?.trim() ?? ''
+  // Mid-line after a colon: lower-case a runtime sentence's first letter ("The model …" → "the model …"; no effect on Chinese).
+  if (reason.code === 'TURN_FAILED' && detail) return firstSentence(detail).replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLowerCase())
+  if (reason.code === 'NOT_ACTIVE' && detail) return t('settings.modelRouting.short.notAvailableBecause', { reason: firstSentence(detail) })
+  if (reason.code === 'REQUEST_ERROR' && detail) return t('settings.modelRouting.short.errorBecause', { reason: firstSentence(detail) })
+  return t(`settings.modelRouting.short.${reason.code}`)
+}
+/** What the short words above leave out (under them in an opened row only): the rest of a runtime's text, a TIME_LIMIT step; '' otherwise. */
+export const failureExtra = (reason: Readonly<{ code: string; detail?: string | null }>, t: T): string => {
+  const detail = reason.detail?.trim() ?? ''
+  if (!['TURN_FAILED', 'NOT_ACTIVE', 'REQUEST_ERROR'].includes(reason.code)) return failureDetail(reason, t)
+  const rest = detail.slice(detail.indexOf(firstSentence(detail)) + firstSentence(detail).length).replace(/^[.!?。！？]\s*/u, '').trim()
+  return rest ? failureDetail({ code: reason.code, detail: rest }, t) : ''
+}
+
+/** A compact time for scanning: "10:31" today, "Yesterday", "Dec 13" (the full time is the title). */
+export const compactTime = (iso: string, locale: string, t: T, now: number = Date.now()): string => {
+  const ms = Date.parse(iso)
+  const dayOf = (value: number) => new Date(value).toDateString()
+  if (dayOf(ms) === dayOf(now)) return clock(ms, locale)
+  if (dayOf(ms) === dayOf(now - 86_400_000)) return t('settings.modelRouting.time.yesterdayShort')
+  return new Intl.DateTimeFormat(locale || 'en', { month: 'short', day: 'numeric' }).format(new Date(ms))
+}
 const TIME_LIMIT_STEPS: Readonly<Record<string, string>> = { starting: 'starting', waiting: 'waiting', answering: 'answering', 'before asking': 'beforeAsking' }
 /**
  * What this occurrence adds to its code (contract B `detail`), as a sentence: a TIME_LIMIT step in the page's words, any

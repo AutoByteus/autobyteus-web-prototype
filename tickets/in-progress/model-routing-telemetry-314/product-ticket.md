@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 4)
+- Status: `Awaiting User Review` (round 5)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -49,3 +49,10 @@
 - The Solution Designer: `outcomeReason {code, detail}` (detail only what the occurrence knows; null when the code says everything; TIME_LIMIT detail is the step); `lastFailedRequest {requestId, code, detail, at}`; D-3' is "…failed: <failure words>." followed by the detail, kept visible in the strip (the founder's case was a provider's own text); A → B → A accepted as recorded; usage-limit `subject.from` added.
 - Done: the strip shows the words plus the detail (spaces fixed; no space after "。" in Chinese); the opened row shows the detail under the words; TIME_LIMIT steps in words (en, zh-CN); "Asked" always names the model at the limit; "A usage limit" fallback removed.
 - Checked in the browser: strip en desktop and zh-CN phone; failed rows (TURN_FAILED, TIME_LIMIT "answering", START_FAILED) and cancelled rows opened.
+
+### Round 5 (2026-12-16) — short, scannable wording
+
+- The Solution Designer, for the founder: "Can you please simplify the text a little bit? Are you imagining people were reading the complete text? Of course not." He could not follow an opened row (Asked / Failed / Instead / Then / Router). Rewrite every text short, key fact first; detail only when a row is opened; same in zh-CN; replaces the D-3' sentence; contract unchanged. Direction: `ui-brief.md`, "Wording: short and scannable".
+- Done: header, Auto-approve and time-limit texts shortened (the time-limit hint removed); strip one line "⚠ Router failed: {few words} · {time} See" (truncates; whole text in the title); live problem lines short ("Router blocked until …"); Decisions rows one line, key fact first, short time at the right, no kind badge, Task key hidden on phone; opened rows a few unlabelled lines and a footer "Router ■ model · Open run · Router conversation"; failure few words per code, a runtime's first sentence for TURN_FAILED, the rest of the detail only when opened; notes, empty states, legend, switching line shortened; zh-CN equivalents with full-width brackets.
+- Checked in the browser: en desktop list, failed rows (TURN_FAILED, NOT_TAKEN, TIME_LIMIT, START_FAILED) and cancelled rows opened; zh-CN phone list and failed rows; zh-CN Configuration; the switch journey; blocked (live problem wins, inactive note); router not set.
+

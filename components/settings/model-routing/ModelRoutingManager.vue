@@ -47,12 +47,10 @@
       <div v-if="status?.routerLaunch" class="mt-3 flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3">
         <div>
           <label for="model-routing-time-limit" class="block text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.timeLimit.label') }}</label>
-          <p id="model-routing-time-hint" class="mt-0.5 text-sm text-gray-500">{{ t('settings.modelRouting.timeLimit.hint') }}</p>
         </div>
         <select
           id="model-routing-time-limit"
           data-testid="model-routing-time-limit"
-          aria-describedby="model-routing-time-hint"
           class="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           :value="status.timeLimitMinutes"
           :disabled="saving"
