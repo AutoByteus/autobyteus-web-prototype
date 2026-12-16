@@ -198,7 +198,7 @@ const person = (name: string): string => name.replace(/_/g, ' ')
 
 /** The closed row: who asked and why, then the answer, the failure or the cancel. */
 const lineOf = (entry: DecisionEntry): Part[] => {
-  const who: Part = { text: entry.isTeam && entry.agentCount > 1 ? `${person(entry.who)} (${entry.agentCount})` : person(entry.who), class: 'font-medium text-gray-900' }
+  const who: Part = { text: entry.agentCount > 1 ? `${person(entry.who)} (${entry.agentCount})` : person(entry.who), class: 'font-medium text-gray-900' }
   const why: Part[] = entry.kind === 'usage_limit'
     ? (entry.usageFrom ? [{ text: t('settings.modelRouting.row.limit', { model: model(entry.usageFrom) }), class: 'text-gray-600' }] : [])
     : (entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400' }] : [])
@@ -214,7 +214,7 @@ const detailOf = (entry: DecisionEntry): Line[] => {
     return extra ? [{ lead: extra, class: 'text-gray-600' }] : []
   }
   if (entry.outcome !== 'answered') return []
-  const many = entry.choices.length > 1 || entry.isTeam
+  const many = entry.choices.length > 1 || entry.agentCount > 1
   return entry.choices.map((choice) => ({
     lead: many ? `${person(choice.agent)}:` : t('settings.modelRouting.row.picked'),
     launch: choice,

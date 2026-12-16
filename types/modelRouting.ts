@@ -93,8 +93,8 @@ export type LaunchWithSettings = Launch & Readonly<{ llmConfig?: Readonly<Record
 
 /**
  * One row of Decisions: one router request (contract B, SR-008), read on its own (no joins). `who` is the delegated
- * agent or team (`subject.target`) or the agent at its limit; `task` the delegation's Task (`subject.taskTitle`, and the
- * Task key, asked of the Solution Designer); `usageFrom` the usage-limit `subject.from`.
+ * agent or team (`subject.target`) or the agent at its limit; `task` the delegation's Task (`subject.taskTitle` and
+ * `subject.taskKey`, SR-010); `usageFrom` the usage-limit `subject.from`.
  */
 export type DecisionEntry = Readonly<{
   id: string
@@ -110,9 +110,8 @@ export type DecisionEntry = Readonly<{
   /** The router run that carried the request; null when it never reached a run. */
   routerRunId: string | null
   who: string
-  /** How many agents the request asked about (`agents`); a team shows the count. */
+  /** How many agents the request asked about (`agents.length`); shown as "(n)" when above 1 (SR-010). */
   agentCount: number
-  isTeam: boolean
   task: Readonly<{ key: string | null; title: string }> | null
   usageFrom: Launch | null
   /** The accepted answer; empty unless answered. */

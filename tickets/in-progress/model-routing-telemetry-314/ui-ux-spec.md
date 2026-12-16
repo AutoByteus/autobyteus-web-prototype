@@ -2,9 +2,9 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review` (round 8 + SR-009: no task kind, no "View decision", the answer time once, full failure words on phone; the failed turn's card shows the router's progress live — the founder 2026-12-16, D-21..D-23; contracts SR-008, SR-009)
+- Status: `Awaiting User Review` (round 8 + SR-009: no task kind, no "View decision", the answer time once, full failure words on phone; the failed turn's card shows the router's progress live — the founder 2026-12-16, D-21..D-23; contracts SR-008, SR-009, SR-010; round 8 accepted by the Solution Designer, the card revised per its review)
 - Request / ticket: Product ticket `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314). Requested by the Solution Designer (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`) on 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
-- Related requirements revision: SR-009 of the engineering ticket (data contracts B, C and F; earlier SR-003, SR-006, SR-007, SR-008) (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5, 6 and the last section "Wording: short and scannable"; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
+- Related requirements revision: SR-010 of the engineering ticket (data contracts B, C and F; earlier SR-003, SR-006, SR-007, SR-008, SR-009) (`requirements-doc.md` D-1' … D-12; `design-spec.md` § Data Contract) at `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/`; brief `ui-brief.md` (parts 1, 2, 4, 5, 6 and the last section "Wording: short and scannable"; part 3 "Overview" withdrawn by the founder on 2026-12-16, D-18: "I think let's remove this functionality.").
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`); ticket worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-telemetry-314`, branch `design/model-routing-telemetry-314`.
 - Review URL: `http://127.0.0.1:4314/settings?section=model-routing` (shared on the tailnet as `https://normys-macbook-pro.tail0347f8.ts.net:8453/settings?section=model-routing`) (the product's normal entry; starting states are seeded from local storage, see the runbook; no preview-only control exists).
 - Explicit user-confirmation reference: pending (the founder's approval will be recorded here in his words).
@@ -21,7 +21,7 @@
 - **User problem.** The Model Router now answers two kinds of requests: choosing a launch for a delegated agent (a *delegation*), and proposing where a run continues when its runtime reaches its *usage limit*. Today the page shows only delegations and says nothing when the router fails a request. When the founder switches the router to another model nothing shows that the change is being applied. Runtime usage words differ ("not reported" vs. "unknown").
 - **Only the router's work (round 6, the founder 2026-12-16: "Why do I care about switch line? … I just want to see okay, what has been requested? What is answered? What model is being proposed? That's it.").** Decisions has one row per router request and nothing that happened after the answer: no switch, no "you took it", no card offer, no "used agent history", no "not routed" rows, no "Open run".
 - **Round 8 (SR-008, the founder 2026-12-16).** Task kind is gone everywhere (D-21). Run Settings lose "View decision" (D-22): a delegated run's card keeps "Model Router" and the reason, with no tag and no link. An answered row says once how long the router took ("answered in 46 s", beside "Router conversation"). On a phone the closed row wraps, so the full failure words always show.
-- **The failed turn's card (SR-009, brief part 6, the founder 2026-12-16, D-23).** When a turn fails on a usage limit while routing is on, the card shows the router's progress by itself, through events, in one short line under the guidance: "Router is choosing a model…", then "Router suggests ■ {model}" with its one-sentence reason, or "Router failed: {few words}" (the same words as Decisions) with the detail and the usual model Switch model preselects. With no router state the card is as before. Continue and Switch model never wait.
+- **The failed turn's card (SR-009, brief part 6, the founder 2026-12-16, D-23).** When a turn fails on a usage limit while routing is on, the card shows the router's progress by itself, through events, in one short line under the guidance: "Router is choosing a model…", then "Router suggests ■ {model}" with its one-sentence reason, or "Router failed: {few words}" (the same words as Decisions) with the detail. The line is neutral text, not the card's error red: a suggestion is the good news on this card; only "Router failed" takes the warning colour. With no router state the card is as before. Continue and Switch model never wait.
 - **Wording rule (round 5, the founder 2026-12-16: "Are you imagining people were reading the complete text? Of course not.").** People scan. Every text on the page is short with the key fact first; a closed row is one line; detail appears only when a row is opened, as a few short lines without labels. This replaces the D-3' sentence in the strip; the data contract is unchanged.
 - **Key UX decisions.**
   1. **The status strip says the router failed, in one line**: "⚠ Router failed: {few words} · {time} See". The few words are the short words for the code ("timed out", "busy", "couldn't start" …), or for TURN_FAILED the first sentence of the runtime's own text ("the model is overloaded"), or "not available: {reason}". The line truncates; its title carries the whole text. "See" opens that request in Decisions, where the rest of the detail is. A live problem (not set, blocked, signed out, unreadable …) takes the strip's place in the same short form ("Router blocked until {time} · {model} ({limit})"); the last failure shows only when the router is otherwise fine. After a router change the earlier router's failures do not show (D-9, D-16).
@@ -43,7 +43,7 @@
 | Brief part / contract item | UI/UX obligation | Covered by |
 | --- | --- | --- |
 | Part 1, status `lastFailedRequest` {requestId, code, detail, at} (with `active: true`) | One strip line "Router failed: {few words} · time See"; a live `reasonCode` takes precedence | UIS-001, UXJ-001, TR-001 |
-| Part 2, `RouterRequestRecord` only (`kind`, `outcome`, `outcomeReason {code, detail}`, `routerRunId`, `durationMs`, `subject` — usage limit `{kind: "usage_limit", from}`, start `{kind: "start", taskId \| null, taskTitle, target}` —, `choices` = the proposals with their reasons, no `taskKind`); no joins | One list of router requests; kind and outcome; who asked and why; the answer, failure or cancel (nothing after the answer); the answer time once | UIS-002, UXJ-002 |
+| Part 2, `RouterRequestRecord` only (`kind`, `outcome`, `outcomeReason {code, detail}`, `routerRunId`, `durationMs`, `agents`, `subject` — usage limit `{kind: "usage_limit", from}`, start `{kind: "start", taskKey \| null, taskTitle, target}` (SR-010) —, `choices` = the proposals with their reasons, no `taskKind`); no joins; the count "(n)" is `agents.length` when above 1 | One list of router requests; kind and outcome; who asked and why; the answer, failure or cancel (nothing after the answer); the answer time once | UIS-002, UXJ-002 |
 | Part 6, Contract F: the failed turn's switch-proposal state (`status`, `askUntil`, `proposal`, `proposedBy`, `reason`, `routerFailure {code, detail}`, `revision`), event `SWITCH_PROPOSAL_UPDATED`, read `switchProposal(root, agentRunId, turnId)` | One router line on an open usage-limit card; Switch model preselects `proposal`; read once, then events, highest revision wins | UIS-006, UXJ-007 |
 | D-21, D-22 | No task kind anywhere; run Settings without "View decision" | Run Settings card |
 | Part 3, Overview (withdrawn, D-18) | Remove the Overview tab: no period switch, no delegated-agents counts, no per-source bar, no router statistics | Page frame: three tabs |
@@ -59,7 +59,7 @@ Unchanged — follows the accepted baseline (`model-routing-baseline-refresh-314
 - **Outcome icons** (Decisions rows, heroicons solid, with a screen-reader word): answered `check-circle` `text-green-600`; failed `exclamation-triangle` `text-amber-500` (the strip uses the same triangle); cancelled `minus-circle` `text-gray-400` (neutral, not a failure).
 - **Closed row**: no clamp: one line on desktop in practice, wrapping on a phone so the full failure words show (round 8) of parts joined by a `text-gray-300` " · " (no "·" before "→"): who `font-medium text-gray-900`; why: the limit `text-gray-600` or the Task key `text-gray-400`; the answer `text-gray-800` with runtime squares (10 px, `rounded-[3px]`) before the models; "router failed: …" `text-amber-800`; "cancelled: …" `text-gray-500`. Time `text-gray-400` at the right. A row with nothing to open (no proposal, no detail, no router conversation) has no chevron and does not open.
 - **Opened row**: `text-sm`, `space-y-1`, indented under the who: the Task title `text-gray-500` (delegations); each proposal `text-gray-800` ("Picked" for one agent, "{agent}:" for several) with the model `font-medium`, runtime `text-gray-400`, settings `text-gray-500`, the reason `text-gray-500` under it; on failure the detail `text-gray-600`; then a footer: "Router conversation ↗" `font-medium text-blue-700` and, for an answered request, after a gap, "answered in {duration}" `text-gray-500`.
-- **Card router line** (the failed turn's card, inside its red family): `mt-2 text-sm`, a 16 px icon then the headline `text-red-900`; a second and third line `text-xs text-red-700`, indented under the headline. Icons: choosing `arrow-path` spinning (`motion-reduce` still), answered `sparkles` `text-red-700`, failed `exclamation-triangle` `text-amber-600` (the page's failure triangle). The model with its runtime square (10 px) and `font-medium`.
+- **Card router line** (inside the failed turn's red card, but neutral): `mt-2 text-sm`, a 16 px icon then the headline `text-gray-800`; a second line `text-xs text-gray-600`, indented under the headline. Icons: choosing `arrow-path` spinning (`motion-reduce` still) `text-gray-500`, answered `sparkles` `text-gray-500`, failed `exclamation-triangle` `text-amber-500` with the headline `font-medium text-amber-800` (the Decisions failure colours). The model with its runtime square (10 px) and `font-medium`.
 - **Strip**: one line, `truncate`; amber triangle; words `text-amber-800`; "· time" `text-gray-500`; "See" `font-medium text-blue-700`.
 - **Filters**: two native selects `rounded-md border border-gray-300 text-sm`, at the right of the tab row; on phone a two-column grid under the tabs, full width.
 - **Switching line**: `text-sm text-gray-600`, a 14 px `animate-spin` ring before the text, under the router launch row.
@@ -120,8 +120,8 @@ Filters: kind (All kinds · Delegations · Usage limits) and outcome (All outcom
 | State | Data | Line | Switch model preselects |
 | --- | --- | --- | --- |
 | Choosing | `asking`, `proposal` = history pick | ⟳ "Router is choosing a model…" (no time left: the person never waits) | the usual model (history) |
-| Answered | `ready`, `proposedBy: model_router` | ✦ "Router suggests ■ {model}"; under it, the router's one-sentence `reason` | the router's pick |
-| Failed | `ready`, `routerFailure {code, detail}`, `proposal` = usual | ⚠ "Router failed: {few words}" (`failureShort`, the Decisions words); under it the rest of the detail on one line (`failureExtra`, truncated, full text as title), then "Switch model preselects the usual ■ {model}" (absent when `proposal` is null) | the usual model |
+| Answered | `ready`, `proposedBy: model_router` | ✦ "Router suggests ■ {model}" on the first line; the router's one-sentence `reason` on its own line under it | the router's pick |
+| Failed | `ready`, `routerFailure {code, detail}`, `proposal` = usual | ⚠ "Router failed: {few words}" (`failureShort`, the Decisions words); under it the rest of the detail on one line (`failureExtra`, truncated, full text as title), when there is one. Two lines at most; the form shows the usual model with "Suggested" | the usual model |
 | No router state | revision 0 (routing off, auto-approve on, server restarted) | no line: the card as before | the usual model, when usable |
 
 Continue and Switch model work in every state. The card reads the state once when it appears (a reload, another run and back, or a second screen show the current state at once), then follows `SWITCH_PROPOSAL_UPDATED`; it keeps the highest `revision`, so a late revision-0 read never replaces an event's state. An open Switch model form follows a later proposal ("Suggested" moves and the selection with it) until the person picks a model themselves; after that only the "Suggested" tag moves. The line shows on the open card only (the latest failed turn, not continued); older cards and other errors have none. Team and Org members' cards are the same card; Applications' own pickers are unchanged.
@@ -138,7 +138,7 @@ Continue and Switch model work in every state. The card reads the state once whe
 | UIS-002 | Decisions | `…&tab=decisions` (an old `&tab=overview` link opens the default tab) | Every router request | Filters in the tab row; one-line rows; Show more | VIS-001..007, 010..012, 014, 015 |
 | UIS-004 | Configuration — switching | `…&tab=setup` | Router change feedback | Line under the router launch | VIS-018 |
 | UIS-005 | Runtimes — words and legend | `…&tab=runtimes` | Usage words | Legend under the list | VIS-019 |
-| UIS-006 | The failed turn's card — router line | a run's conversation (`/workspace`, `/mobile`, Team/Org members) | The router's progress | One line under the guidance (+ one or two short lines) | VIS-021..026 |
+| UIS-006 | The failed turn's card — router line | a run's conversation (`/workspace`, `/mobile`, Team/Org members) | The router's progress | One line under the guidance (+ one short line) | VIS-021..026 |
 
 ## Interaction And State Transitions
 
@@ -172,7 +172,7 @@ Continue and Switch model work in every state. The card reads the state once whe
 | Long detail | 300-character detail | Strip: its first sentence, truncated to the line, the whole text in the title; closed row: the same few words, wrapping; opened row: the rest of the detail, wrapped; card: the rest on one truncated line, the whole as title | — | — |
 | Card, choosing | `turnFailureRouter=asking` (or live, first seconds) | "Router is choosing a model…" | Continue, Switch model | VIS-021 |
 | Card, answered | `answered` (or live, after ~7 s) | "Router suggests ■ mock/gpt-prototype" / "AutoByteus is usable and reports no limit." | Continue, Switch model (router's pick) | VIS-022, 025 |
-| Card, failed | `failed` (or live on "Rename the export helpers", ~9 s) | "Router failed: the model is overloaded" / "Try again in a moment." / "Switch model preselects the usual ■ claude-sonnet-4.5" | Continue, Switch model (usual) | VIS-023, 026 |
+| Card, failed | `failed` (or live on "Rename the export helpers", ~9 s) | "Router failed: the model is overloaded" / "Try again in a moment." | Continue, Switch model (usual) | VIS-023, 026 |
 | Card, no router state | `none` (or live on "Reconcile the invoice export") | The card as before | Continue, Switch model | VIS-024 |
 
 ## Content, Labels, Validation, And Feedback
@@ -265,9 +265,8 @@ The failed turn's card (`localization/messages/{en,zh-CN}/turnFailure.ts`):
 | `turnFailure.router.asking` | Router is choosing a model… | 路由器正在选择模型… |
 | `turnFailure.router.suggests` | Router suggests | 路由器建议 |
 | `turnFailure.router.failed` | Router failed: {{reason}} | 路由器失败：{{reason}} |
-| `turnFailure.router.usual` | Switch model preselects the usual | 切换模型已预选常用的 |
 
-The two last keys are followed by the runtime square and the model name (`font-medium`).
+`turnFailure.router.suggests` is followed by the runtime square and the model name (`font-medium`).
 
 The product picker's own router note (`turnFailure.picker.routerReason`, `routerProposed`, `routerNoAnswer`, `asking`) is replaced by the card line; "Suggested" stays on the preselected model. Removed (round 8): `runSettings.delegated.viewDecision`.
 
@@ -327,7 +326,8 @@ To be captured after approval (`visual-references/`, 1440×900 and 390×844):
 | VIS-020 | Decisions after a router change (cancelled entry, strip cleared) | 1440×900 |
 | VIS-021 | Card, router choosing | 1440×900 |
 | VIS-022 | Card, router answered, Switch model open (router's pick) | 1440×900 |
-| VIS-023 | Card, router failed (detail, usual model) | 1440×900 |
+| VIS-027 | Card, Team member (release_manager in Release Team), phone, answered | 390×844 |
+| VIS-023 | Card, router failed (words and detail) | 1440×900 |
 | VIS-024 | Card, no router state | 1440×900 |
 | VIS-025 | Card, phone, zh-CN, answered | 390×844 |
 | VIS-026 | Card, phone, zh-CN, failed, Switch model open | 390×844 |
@@ -359,7 +359,7 @@ Remaining notes:
 3. "Open run" is removed (round 6); the router conversation is the one link.
 4. Card state (open / closed) is no longer needed: nothing after the answer is shown (round 6 withdraws the round 5 question).
 5. Task kind is removed (D-21).
-8. Contract questions (SR-008): the closed row's Task key ("autobyteus-31") needs `subject.taskKey` (the contract has `taskId` and `taskTitle`); the team's agent count "(3)" needs to know the target is a team (`targetIsTeam`, or the count of agents asked from `choices`). Without them the row shows the Task title and no count.
+8. Answered by the Solution Designer (SR-010): the start subject carries `taskKey` (null for a Task with no Project) instead of `taskId`; the count "(n)" is `agents.length` when above 1 (every outcome); no team flag.
 9. The card line (SR-009) uses only Contract F; the model name is the catalog's label (an id where the catalog has no name). The router's `reason` is shown as given, not translated.
 6. Part 5: the web had no "exhausted until" mark at `d3474a7b99`; the change is the wording and the legend.
 7. `/mobile` has no Settings page; the phone design is `/settings` at phone width.

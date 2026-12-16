@@ -42,7 +42,6 @@ const turnFailureMessages = {
   'turnFailure.router.asking': 'Router is choosing a model…',
   'turnFailure.router.suggests': 'Router suggests',
   'turnFailure.router.failed': 'Router failed: {{reason}}',
-  'turnFailure.router.usual': 'Switch model preselects the usual',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
 } as const satisfies TranslationCatalog;

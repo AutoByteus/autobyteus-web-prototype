@@ -108,7 +108,7 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
     requests.push({
       requestId, openedAt: iso(closedAt - took), endedAt: iso(closedAt), kind: 'start', routerLaunch: routerAt(ago),
       agents: asked.map((record) => ({ agent: agentOf(record.agentAddress), agentDefinitionId: agentOf(record.agentAddress) })),
-      subject: { kind: 'start', taskId: list[0].taskId, taskKey: list[0].taskKey, taskTitle: list[0].taskTitle, target: agentOf(list[0].copyAddress), targetIsTeam: list[0].copyKind === 'agent_team' },
+      subject: { kind: 'start', taskKey: list[0].taskKey, taskTitle: list[0].taskTitle, target: agentOf(list[0].copyAddress) },
       outcome: failed ? 'failed' : 'answered',
       choices: failed ? [] : routed.map((record) => ({ agent: agentOf(record.agentAddress), runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier,
         llmConfig: {}, reason: record.choiceReason })),
@@ -122,7 +122,7 @@ export const routerRecordsOf = (decisionRecords, anchor, { withUsageLimits = tru
     const copyAddress = `/${start.agent}`
     requests.push({
       requestId: start.id, openedAt: iso(closedAt - start.took), endedAt: iso(closedAt), kind: 'start', routerLaunch: routerAt(start.ago),
-      agents: [{ agent: start.agent, agentDefinitionId: start.agent }], subject: { kind: 'start', taskId: start.taskLink?.taskId ?? null, taskKey: start.taskKey, taskTitle: start.taskTitle, target: start.agent, targetIsTeam: false },
+      agents: [{ agent: start.agent, agentDefinitionId: start.agent }], subject: { kind: 'start', taskKey: start.taskKey, taskTitle: start.taskTitle, target: start.agent },
       outcome: start.outcome, choices: [], outcomeReason: start.reason ?? null, routerRunId: start.routerTurn ? ROUTER_RUN : null,
     })
     decisions.push({
@@ -159,8 +159,8 @@ export const cancelledByRouterChange = (launch, now) => ({
 // ------------------------------------------------------------------------------------------------- the page's list
 /**
  * One row of Decisions per router request, read from the request record alone (SR-008: no joins). Newest first;
- * `kind` and `outcome` filter before paging. `subject.taskKey` and `subject.targetIsTeam` are asked of the Solution
- * Designer (the contract has `taskId`, `taskTitle`, `target`).
+ * `kind` and `outcome` filter before paging. Start subject (SR-010): `{kind: "start", taskKey | null, taskTitle, target}`;
+ * the count "(n)" is `agents.length` when above 1.
  */
 export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => records.requests
   .map((request) => ({
@@ -169,7 +169,6 @@ export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => 
     outcomeReason: request.outcomeReason, routerRunId: request.routerRunId,
     who: request.kind === 'start' ? request.subject.target : request.agents[0]?.agent ?? '',
     agentCount: request.agents.length,
-    isTeam: request.kind === 'start' && Boolean(request.subject.targetIsTeam),
     task: request.kind === 'start' ? { key: request.subject.taskKey ?? null, title: request.subject.taskTitle } : null,
     usageFrom: request.kind === 'usage_limit' ? request.subject.from : null,
     choices: request.choices,
