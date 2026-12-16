@@ -421,7 +421,7 @@ corepack pnpm dev --port 4314
 - The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and its Settings (gear) lists the copies with their routed choices. Those two use the earlier design's own state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change; the Model Routing page no longer reads it.
 - The earlier design's spec of the page (`tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`, pin `d74f75a`) is superseded for the page wherever it differs from the source at `d3474a7b99`; see `ui-baseline-report.md`.
 
-## model-routing-telemetry-314 (router requests, switching the router, usage words; no Overview tab)
+## model-routing-telemetry-314 (router requests, switching the router, usage words; no Overview tab; the failed turn's router line)
 
 ```bash
 corepack pnpm install --ignore-workspace --frozen-lockfile
@@ -432,6 +432,8 @@ corepack pnpm dev --port 4314
 - Switching the router: Configuration → the router's model menu → Codex App Server → GPT-5.6 Sol. The answer is delayed 2.6 s (`utils/apolloClient.ts`) so the "Switching to …" line can be seen; afterwards the strip is cleared and Decisions starts with a cancelled row "… · cancelled: router changed".
 - The requests and what followed are invented in `prototype/model-routing/routerActivity.mjs` (usage limits rq_u01..u10, delegation starts rq_s01..s04, other starts derived from the baseline decisions) and answered by `modelRoutingWorld.mjs` (`ModelRoutingRequests`, status `lastFailedRequest`), in the shape of the SR-007 contract (`outcomeReason {code, detail}`, `routerRunId`, usage-limit `subject.from`). State is in memory: reload resets it.
 - Runtimes words: Grok reads "remaining not reported" (`prototype/source-observation/node-settings-fixtures.mjs`); the legend shows under the list.
+- Round 8: no task kind; run Settings without "View decision"; an opened answered row ends "Router conversation ↗ · answered in 46 s"; the records are read without joins (SR-008 shape).
+- The failed turn's card (SR-009): `http://127.0.0.1:4314/workspace` → prototype-workspace → Research Assistant. "Send the pilot invitation email (one time)": "Router is choosing a model…" for about 7 s after the card first shows, then "Router suggests ■ mock/gpt-prototype" with its reason; Switch model preselects it (open the form early: it follows the answer until you pick). "Rename the export helpers": the router fails after about 9 s ("Router failed: the model is overloaded", the detail, the usual model). "Reconcile the invoice export": no router state (no line). Phone: `/mobile`, the same runs; Release Team → release_manager the same. Freeze every usage-limit card in one state: `localStorage['autobyteus.prototype.turnFailureRouter'] = 'asking' | 'answered' | 'failed' | 'none'` and reload (remove the key for the live run). The simulation is `prototype/turn-failure/switchProposalSimulation.ts` (Contract F: read once, events, highest revision) behind `services/runContinuation/switchProposalReading.ts`; a reload starts it again.
 - Spec: `tickets/in-progress/model-routing-telemetry-314/ui-ux-spec.md`.
 
 ## WEB-BASELINE-REFRESH-013 (source pin `d74f75a`)

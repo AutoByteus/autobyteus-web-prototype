@@ -49,7 +49,7 @@
               <Icon v-else icon="heroicons:minus-circle-20-solid" class="h-4 w-4 text-gray-400" aria-hidden="true" />
               <span class="sr-only">{{ t(`settings.modelRouting.decisions.outcome.${entry.outcome}`) }}</span>
             </span>
-            <span class="line-clamp-2 min-w-0 break-words leading-5 sm:line-clamp-1" data-testid="model-routing-entry-summary">
+            <span class="min-w-0 break-words leading-5" data-testid="model-routing-entry-summary">
               <template v-for="(part, index) in entry.line" :key="index"><span><span v-if="index && part.lead !== '→ '" class="text-gray-300"> · </span><template v-else-if="index">{{ ' ' }}</template><span :class="part.class">{{ part.lead }}<span v-if="part.squares?.length" class="mr-1 inline-flex gap-0.5 align-[-1px]" aria-hidden="true"><span v-for="runtime in part.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>{{ part.text }}</span></span></template>
             </span>
             <span class="whitespace-nowrap text-gray-400" :title="entry.fullTime">{{ entry.time }}</span>
@@ -69,10 +69,11 @@
               </p>
               <p v-if="line.note" class="break-words text-gray-500">{{ line.note }}</p>
             </div>
-            <p v-if="entry.routerRunId" class="pt-1">
-              <button type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-entry-open-router" @click="openRun(entry.routerRunId)">
+            <p v-if="entry.routerRunId || entry.answeredIn" class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+              <button v-if="entry.routerRunId" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-entry-open-router" @click="openRun(entry.routerRunId)">
                 {{ t('settings.modelRouting.decisions.openRouterConversation') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+              <span v-if="entry.answeredIn" class="text-gray-500" data-testid="model-routing-entry-answered-in">{{ entry.answeredIn }}</span>
             </p>
           </div>
         </li>
@@ -93,13 +94,13 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingRequestsQuery } from '~/graphql/queries/modelRoutingQueries'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
-import type { DecisionEntry, DecisionEntryPage, DecisionLocator, Launch, ModelRoutingStatus } from '~/types/modelRouting'
+import type { DecisionEntry, DecisionEntryPage, Launch, ModelRoutingStatus } from '~/types/modelRouting'
 import {
-  agentName, compactTime, decisionTime, durationText, failureExtra, failureShort, kindLabel, runtimeColor, thinkingText,
+  compactTime, decisionTime, durationText, failureExtra, failureShort, runtimeColor, thinkingText,
 } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
-const props = defineProps<{ status: ModelRoutingStatus | null; focus: DecisionLocator | null; focusRequest?: string | null; kind: string; outcome: string }>()
+const props = defineProps<{ status: ModelRoutingStatus | null; focusRequest?: string | null; kind: string; outcome: string }>()
 const emit = defineEmits<{
   (event: 'show-setup'): void
   (event: 'update:kind', value: string): void
@@ -112,7 +113,7 @@ const node = useWindowNodeContextStore()
 const locale = computed(() => String(resolvedLocale.value || 'en'))
 
 const PAGE = 12
-/** "See request" and "View decision" read at most this many pages to find their row. */
+/** "See" reads at most this many pages to find its row. */
 const FOCUS_PAGES = 12
 
 const entries = shallowRef<readonly DecisionEntry[]>([])
@@ -124,8 +125,7 @@ const loading = ref(false)
 const loadError = ref('')
 
 const names = useModelRoutingNames(() => [...new Set(entries.value.flatMap((entry) => [
-  entry.routerLaunch?.runtimeKind ?? '', entry.usageFrom?.runtimeKind ?? '', entry.followed?.to?.runtimeKind ?? '', entry.proposal?.launch?.runtimeKind ?? '',
-  ...entry.agents.flatMap((agent) => [agent.choice?.runtimeKind ?? '', agent.started?.runtimeKind ?? '']),
+  entry.usageFrom?.runtimeKind ?? '', ...entry.choices.map((choice) => choice.runtimeKind),
 ].filter(Boolean)))])
 
 const loadPage = async (): Promise<number> => {
@@ -154,14 +154,10 @@ const opened = ref(new Set<string>())
 const isOpen = (id: string): boolean => opened.value.has(id)
 const toggle = (id: string): void => { const next = new Set(opened.value); next.has(id) ? next.delete(id) : next.add(id); opened.value = next }
 
-/** The row "See request" (a request ID) or "View decision" (a delegating run, copy and agent) points at. */
-const focusedId = computed(() => {
-  if (props.focusRequest) return entries.value.some((entry) => entry.id === props.focusRequest) ? props.focusRequest : null
-  if (!props.focus) return null
-  return entries.value.find((entry) => entry.kind === 'start' && entry.openRun?.runId === props.focus!.runId && entry.copy?.address === props.focus!.copy)?.id ?? null
-})
+/** The row "See" in the strip points at (a request ID). */
+const focusedId = computed(() => (props.focusRequest && entries.value.some((entry) => entry.id === props.focusRequest) ? props.focusRequest : null))
 const reveal = async (): Promise<void> => {
-  if (!props.focusRequest && !props.focus) return
+  if (!props.focusRequest) return
   for (let page = 1; page < FOCUS_PAGES && !focusedId.value && entries.value.length < total.value; page += 1) {
     if (!await loadPage()) break
   }
@@ -192,54 +188,42 @@ const openRun = (runId: string): void => { void router.push(buildAgentRunChatRou
 
 // ------------------------------------------------------------------------------------------------ presentation
 // The founder (2026-12-16): "what has been requested? What is answered? What model is being proposed? That's it."
-// One row per router request: who asked and why, then the answer (→ model), the failure or the cancel, and the time.
-// Nothing that happened after the answer is shown.
+// One row per router request, read from the request record alone (SR-008): who asked and why, then the answer
+// (→ model), the failure or the cancel, and the time. Nothing that happened after the answer is shown.
 type Part = Readonly<{ text: string; lead?: string; class?: string; squares?: readonly string[] }>
 type Line = Readonly<{ lead?: string; launch?: Launch; tail?: string; class?: string; note?: string }>
 
 const model = (launch: Launch): string => names.modelLabel(launch.runtimeKind, launch.llmModelIdentifier)
 const person = (name: string): string => name.replace(/_/g, ' ')
-const paren = (text: string): string => t('settings.modelRouting.row.paren', { text })
-/** "Writing (38 s)"; no space before a full-width bracket ("…（38 秒）"). */
-const join = (text: string, after: string): string => (!after ? text : !text ? after : after.startsWith('（') ? text + after : `${text} ${after}`)
-const took = (entry: DecisionEntry): string => (entry.durationMs !== null ? paren(durationText(entry.durationMs, t)) : '')
-const proposals = (entry: DecisionEntry) => entry.agents.filter((agent) => agent.asked && agent.choice)
-
-/** Thinking level, then the router's task kind (the founder may drop task kind: SHOW_TASK_KIND). */
-const SHOW_TASK_KIND = true
-const settingsOf = (choice: NonNullable<DecisionEntry['agents'][number]['choice']>): string =>
-  [thinkingText(choice.llmConfig, t), SHOW_TASK_KIND && choice.taskKind ? kindLabel(choice.taskKind, t) : ''].filter(Boolean).map((part) => `· ${part}`).join(' ')
 
 /** The closed row: who asked and why, then the answer, the failure or the cancel. */
 const lineOf = (entry: DecisionEntry): Part[] => {
-  const who: Part = { text: entry.copy?.isTeam ? `${person(agentName(entry.copy.address))} (${entry.agents.length})` : person(entry.copy ? agentName(entry.copy.address) : entry.agents[0]?.name ?? ''), class: 'font-medium text-gray-900' }
+  const who: Part = { text: entry.isTeam && entry.agentCount > 1 ? `${person(entry.who)} (${entry.agentCount})` : person(entry.who), class: 'font-medium text-gray-900' }
   const why: Part[] = entry.kind === 'usage_limit'
     ? (entry.usageFrom ? [{ text: t('settings.modelRouting.row.limit', { model: model(entry.usageFrom) }), class: 'text-gray-600' }] : [])
     : (entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400' }] : [])
   if (entry.outcome === 'failed') return [who, ...why, { text: t('settings.modelRouting.row.routerFailedInline', { reason: failureShort(entry.outcomeReason!, t) }), class: 'text-amber-800' }]
   if (entry.outcome === 'cancelled') return [who, ...why, { text: t(`settings.modelRouting.cancelInline.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`), class: 'text-gray-500' }]
-  const launches = proposals(entry).map((agent) => agent.choice!)
-  return [who, ...why, { lead: '→ ', text: [...new Set(launches.map(model))].join(', '), squares: [...new Set(launches.map((launch) => launch.runtimeKind))], class: 'text-gray-800' }]
+  return [who, ...why, { lead: '→ ', text: [...new Set(entry.choices.map(model))].join(', '), squares: [...new Set(entry.choices.map((choice) => choice.runtimeKind))], class: 'text-gray-800' }]
 }
 
-/** The opened row: each proposal with its settings and the router's reason; on failure the detail, when the record has one. */
+/** The opened row: each proposal (agent, model, runtime, settings) with the router's reason; on failure the detail, when the record has one. */
 const detailOf = (entry: DecisionEntry): Line[] => {
   if (entry.outcome === 'failed') {
     const extra = failureExtra(entry.outcomeReason!, t)
     return extra ? [{ lead: extra, class: 'text-gray-600' }] : []
   }
   if (entry.outcome !== 'answered') return []
-  const list = proposals(entry)
-  const many = list.length > 1 || Boolean(entry.copy?.isTeam)
-  return list.map((agent, index) => ({
-    lead: many ? `${person(agent.name)}:` : t('settings.modelRouting.row.picked'),
-    launch: agent.choice!,
-    tail: join(settingsOf(agent.choice!), index === 0 ? took(entry) : ''),
-    note: agent.choice!.reason ?? undefined,
+  const many = entry.choices.length > 1 || entry.isTeam
+  return entry.choices.map((choice) => ({
+    lead: many ? `${person(choice.agent)}:` : t('settings.modelRouting.row.picked'),
+    launch: choice,
+    tail: thinkingText(choice.llmConfig, t) ? `· ${thinkingText(choice.llmConfig, t)}` : '',
+    note: choice.reason ?? undefined,
   }))
 }
 
-type EntryView = DecisionEntry & Readonly<{ time: string; fullTime: string; line: readonly Part[]; detail: readonly Line[]; opens: boolean }>
+type EntryView = DecisionEntry & Readonly<{ time: string; fullTime: string; line: readonly Part[]; detail: readonly Line[]; answeredIn: string; opens: boolean }>
 const views = computed<readonly EntryView[]>(() => entries.value.map((entry) => {
   const detail = detailOf(entry)
   return {
@@ -248,7 +232,9 @@ const views = computed<readonly EntryView[]>(() => entries.value.map((entry) => 
     fullTime: decisionTime(entry.at, locale.value, t),
     line: lineOf(entry),
     detail,
-    opens: detail.length > 0 || Boolean(entry.routerRunId),
+    // The request's own time, once (not beside one agent's proposal).
+    answeredIn: entry.outcome === 'answered' && entry.durationMs !== null ? t('settings.modelRouting.row.answeredIn', { duration: durationText(entry.durationMs, t) }) : '',
+    opens: detail.length > 0 || Boolean(entry.routerRunId) || Boolean(entry.task?.title),
   }
 }))
 </script>

@@ -63,3 +63,16 @@
 - Done: Decisions lists router requests only (not-routed rows removed from the mock query and the outcome filter); closed row "who · why · → ■ models | router failed: … | cancelled: …" with the time; icon by the request's outcome; opened row the proposals with settings and reason, or the failure detail when there is one, and "Router conversation"; "Open run", switch/card/"used …" words and their texts removed; rows with nothing to show do not open. Round 5 items 3 and 4 settled by this (no contract field for card state).
 - Checked in the browser: en desktop all / answered (team rows opened) / failed (NO_ANSWER and TIME_LIMIT opened); zh-CN phone.
 
+
+### Round 8 (2026-12-16) — SR-008: no task kind, no "View decision", answer time, phone wrapping
+
+- The Solution Designer (SR-008): task kind removed everywhere (D-21); "View decision" removed from run Settings (D-22); the answer time once per request; on a phone the full failure words must show; the page reads only `RouterRequestRecord` (`choices` hold the proposals and reasons) plus status `lastFailedRequest`; the Task title stays gray at the top of an opened delegation row. Contract: usage-limit `subject` `{kind: "usage_limit", from}`; start `subject` `{kind: "start", taskId|null, taskTitle, target}`.
+- Done: task kind out of the rows, types, mock and texts; run Settings keep "Model Router" and the reason without tag or link (`RunSubjectCard.vue`, `RunMemberRow.vue`, `useRunMemberFacts.ts`; `runSettings.delegated.viewDecision` removed); the opened row's footer "Router conversation ↗ · answered in 46 s"; closed rows wrap (no clamp); the mock maps request records only (no joins); spec line on the data read corrected.
+- Asked: the closed row's Task key needs `subject.taskKey`; the team "(n)" needs `targetIsTeam` (or the count of `choices`).
+- Checked in the browser: en desktop answered team row opened (per-agent proposals, "answered in 46 s"); zh-CN phone failed row wraps with the full words.
+
+### SR-009 (2026-12-16) — the failed turn's card shows the router's progress
+
+- The Solution Designer (brief § 6, Contract F, D-23): on a usage-limit card, live through events, "Router is choosing a model…" → "Router suggests ■ model" + reason, or "Router failed: <short words>" + detail + the usual model preselected; no line without router state; Continue and Switch model never wait; Switch model preselects `proposal`; reload or second screen shows the current state at once; Team/Org members the same.
+- Done: `TurnFailureRouterLine.vue` under the card's guidance; the card reads once and follows `SWITCH_PROPOSAL_UPDATED`, keeping the highest revision; the Switch model form preselects `proposal` and follows a later proposal until the person picks; the simulation `prototype/turn-failure/switchProposalSimulation.ts` (seed `autobyteus.prototype.turnFailureRouter`); en and zh-CN texts.
+- Checked in the browser: desktop en live (choosing → answered after 7 s; choosing → failed after 9 s; no line on the Codex-only run); the open form moving from claude-sonnet-4.5 to the router's pick; zh-CN desktop failed; phone zh-CN choosing, answered, failed with the form open. Not captured: the Team member's card on the phone (same component and scenario; the automated click on the member row did not land).

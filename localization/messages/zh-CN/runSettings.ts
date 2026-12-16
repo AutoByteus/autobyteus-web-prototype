@@ -78,7 +78,6 @@ const runSettingsMessages = {
   'runSettings.orgLaunch.preparing': '正在复制该运行的设置…',
   'runSettings.delegated.source.delegator': '由 {chooser} 选择',
   'runSettings.delegated.source.model_router': '模型路由器',
-  'runSettings.delegated.viewDecision': '查看决策',
   // team-member-stop-729: the member stop, the Team stop and the Team-level change of a live Team (design).
   'runSettings.status.stopping': '正在停止…',
   'runSettings.memberStatus.running': '运行中',

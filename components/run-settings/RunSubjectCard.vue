@@ -3,13 +3,6 @@
   <div class="rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm" :data-test="testId" :data-source="node.sourceKey">
     <p v-if="node.routing?.reason" class="py-1 text-xs text-gray-500" data-test="run-member-routing-reason">
       {{ node.routing.reason }}
-      <button
-        v-if="node.routing.decision"
-        type="button"
-        class="ml-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
-        data-test="run-member-view-decision"
-        @click="openDecision"
-      >{{ $t('runSettings.delegated.viewDecision') }}</button>
     </p>
     <p
       v-for="(note, index) in noteTexts"
@@ -72,7 +65,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ (event: 'change', change: RunMemberSettingChange): void; (event: 'reset', reset: RunMemberSettingReset): void }>()
 
-const { noteTexts, sourceLabel, openDecision } = useRunMemberFacts(() => props.node)
+const { noteTexts, sourceLabel } = useRunMemberFacts(() => props.node)
 const flags = computed(() => props.node.locked ?? props.locked)
-const sourceLine = computed(() => [sourceLabel.value, props.node.routing?.taskKind].filter(Boolean).join(' · '))
+const sourceLine = computed(() => sourceLabel.value)
 </script>

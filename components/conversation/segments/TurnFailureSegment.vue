@@ -20,6 +20,7 @@
         <p v-if="resetText" class="mt-0.5 text-sm" data-testid="turn-failure-reset">{{ resetText }}</p>
         <p v-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
+        <TurnFailureRouterLine v-if="open && isUsageLimit" :state="proposal" />
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
           <TurnFailureButton
@@ -55,6 +56,7 @@
           v-if="open && pickerOpen"
           :agent-definition-id="agentDefinitionId"
           :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
+          :proposal="proposal?.proposal ?? null"
           :submitting="segment.pending === 'switch'"
           @submit="onSwitch"
           @cancel="pickerOpen = false"
@@ -70,11 +72,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
+import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
+import { followSwitchProposals, readSwitchProposalOf, type SwitchProposalState } from '~/services/runContinuation/switchProposalReading';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
 import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
@@ -148,4 +152,22 @@ const pickerOpen = ref(false);
 const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
 const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
+
+/**
+ * model-routing-telemetry-314 (SR-009, Contract F): the router's progress on an open usage-limit card. The card reads the
+ * state once when it appears (a reload or a second screen shows the current state at once), then follows the run's
+ * `SWITCH_PROPOSAL_UPDATED` events; it keeps the highest revision, so a late revision-0 read never replaces an event's state.
+ */
+const proposal = ref<SwitchProposalState | null>(null);
+const keep = (state: SwitchProposalState) => {
+  if (!proposal.value || state.revision > proposal.value.revision) proposal.value = state;
+};
+let stopFollowing: (() => void) | null = null;
+watch(open, (value) => {
+  stopFollowing?.(); stopFollowing = null;
+  if (!value || !isUsageLimit.value) return;
+  stopFollowing = followSwitchProposals(props.runId, props.segment.turnId, keep);
+  void readSwitchProposalOf(props.runId, props.segment.turnId).then(keep);
+}, { immediate: true });
+onBeforeUnmount(() => stopFollowing?.());
 </script>

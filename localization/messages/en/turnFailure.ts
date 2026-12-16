@@ -38,6 +38,11 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': 'Models by runtime',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
+  // model-routing-telemetry-314 (SR-009): the router's progress on the card, one short line.
+  'turnFailure.router.asking': 'Router is choosing a model…',
+  'turnFailure.router.suggests': 'Router suggests',
+  'turnFailure.router.failed': 'Router failed: {{reason}}',
+  'turnFailure.router.usual': 'Switch model preselects the usual',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
 } as const satisfies TranslationCatalog;

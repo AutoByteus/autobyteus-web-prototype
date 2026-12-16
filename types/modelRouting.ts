@@ -84,9 +84,6 @@ export type RoutingStatistics = Readonly<{
   routerFailures: number
 }>
 
-/** Where "View decision" points: the delegating run, the copy and the agent (design D9). */
-export type DecisionLocator = Readonly<{ runId: string; copy: string; agent: string }>
-
 // ------------------------------------------------------------------------- model-routing-telemetry-314 (design)
 export type RouterFailureCode = 'NOT_ACTIVE' | 'START_FAILED' | 'BUSY' | 'TIME_LIMIT' | 'NO_ANSWER' | 'TURN_FAILED' | 'NOT_TAKEN' | 'STOPPED' | 'REQUEST_ERROR'
 export type RouterRequestOutcome = 'answered' | 'failed' | 'cancelled'
@@ -94,31 +91,32 @@ export type CancelCode = 'TURNED_OFF' | 'ROUTER_CHANGED' | 'NO_LONGER_NEEDED'
 export type Launch = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>
 export type LaunchWithSettings = Launch & Readonly<{ llmConfig?: Readonly<Record<string, unknown>> | null }>
 
-/** One row of Decisions: a router request with its joins, or a delegation the router was not asked about. */
+/**
+ * One row of Decisions: one router request (contract B, SR-008), read on its own (no joins). `who` is the delegated
+ * agent or team (`subject.target`) or the agent at its limit; `task` the delegation's Task (`subject.taskTitle`, and the
+ * Task key, asked of the Solution Designer); `usageFrom` the usage-limit `subject.from`.
+ */
 export type DecisionEntry = Readonly<{
   id: string
+  /** `endedAt`. */
   at: string
   kind: 'start' | 'usage_limit'
-  outcome: RouterRequestOutcome | 'not_routed'
+  outcome: RouterRequestOutcome
   routerLaunch: Launch | null
+  /** `endedAt − openedAt`. */
   durationMs: number | null
-  /** Null iff answered (or not routed). `detail`: only what this occurrence knows beyond the code (≤300 characters), or null. */
+  /** Null iff answered. `detail`: only what this occurrence knows beyond the code (≤300 characters), or null. */
   outcomeReason: Readonly<{ code: RouterFailureCode | CancelCode; detail: string | null }> | null
   /** The router run that carried the request; null when it never reached a run. */
   routerRunId: string | null
-  copy: Readonly<{ address: string; isTeam: boolean }> | null
-  task: Readonly<{ key: string | null; title: string; link: string | null }> | null
-  openRun: Readonly<{ runId: string; title: string | null }> | null
-  agents: readonly Readonly<{
-    name: string
-    asked: boolean
-    need: Readonly<{ kind: 'usage_limit'; from: Launch | null } | { kind: 'no_default'; skipped: RoutingDecisionRecord['skipped'] }>
-    choice: (LaunchWithSettings & Readonly<{ taskKind: string | null; reason: string | null }>) | null
-    started: (Launch & Readonly<{ source: DecisionLaunchSource }>) | null
-  }>[]
+  who: string
+  /** How many agents the request asked about (`agents`); a team shows the count. */
+  agentCount: number
+  isTeam: boolean
+  task: Readonly<{ key: string | null; title: string }> | null
   usageFrom: Launch | null
-  proposal: Readonly<{ proposedBy: 'model_router' | 'agent_history' | 'node_fallback' | null; launch: LaunchWithSettings | null }> | null
-  followed: Readonly<{ chosenBy: 'model_router' | 'agent_history' | 'node_fallback' | 'person' | null; accepted: boolean | null; outcome: 'switched' | 'no_fallback' | 'switch_failed'; to: Launch | null }> | null
+  /** The accepted answer; empty unless answered. */
+  choices: readonly (LaunchWithSettings & Readonly<{ agent: string; reason: string | null }>)[]
 }>
 
 export type DecisionEntryPage = Readonly<{ entries: readonly DecisionEntry[]; total: number; totalAll: number }>

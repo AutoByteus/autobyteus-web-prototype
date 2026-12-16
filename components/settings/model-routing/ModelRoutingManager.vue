@@ -100,7 +100,7 @@
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
       <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :switching="switching" @choose-launch="setLaunch" @open-agent="openAgent" />
-      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:kind="kindFilter" v-model:outcome="outcomeFilter" :status="status" :focus="focus" :focus-request="focusRequest" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
+      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:kind="kindFilter" v-model:outcome="outcomeFilter" :status="status" :focus-request="focusRequest" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
       <AgentRuntimesNowSection v-else />
     </div>
   </div>
@@ -115,7 +115,7 @@ import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingStatusQuery } from '~/graphql/queries/modelRoutingQueries'
 import { OpenModelRouterAgent, SetModelRouterLaunch, SetModelRoutingAutoApprove, SetModelRoutingEnabled, SetModelRoutingTimeLimit } from '~/graphql/mutations/modelRoutingMutations'
-import type { DecisionLocator, ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
+import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
@@ -236,12 +236,6 @@ const queryTab = (): Tab | null => {
   const value = String(route.query.tab ?? '')
   return (TABS as readonly string[]).includes(value) ? value as Tab : null
 }
-/** "View decision" from a run's Settings: the delegating run, the copy and the agent. */
-const focus = computed<DecisionLocator | null>(() => {
-  const { decisionRun, decisionCopy, decisionAgent } = route.query
-  return typeof decisionRun === 'string' && typeof decisionCopy === 'string' && typeof decisionAgent === 'string'
-    ? { runId: decisionRun, copy: decisionCopy, agent: decisionAgent } : null
-})
 const activeTab = ref<Tab>(queryTab() ?? 'setup')
 // Once the status is known: Decisions while Model Routing is on and set, else Configuration (unless the URL names a tab).
 watch(status, (value, previous) => {
@@ -251,7 +245,7 @@ watch(() => route.query.tab, () => { const next = queryTab(); if (next) activeTa
 
 const select = (tab: Tab): void => {
   activeTab.value = tab
-  void router.replace({ query: { ...route.query, section: 'model-routing', tab, decisionRun: undefined, decisionCopy: undefined, decisionAgent: undefined } })
+  void router.replace({ query: { ...route.query, section: 'model-routing', tab } })
 }
 const move = (delta: number): void => {
   const next = TABS[(TABS.indexOf(activeTab.value) + delta + TABS.length) % TABS.length]

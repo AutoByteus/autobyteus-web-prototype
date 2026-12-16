@@ -32,6 +32,11 @@ const turnFailureMessages = {
   'turnFailure.picker.submitting': '正在切换…',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
+  // model-routing-telemetry-314 (SR-009): the router's progress on the card, one short line.
+  'turnFailure.router.asking': '路由器正在选择模型…',
+  'turnFailure.router.suggests': '路由器建议',
+  'turnFailure.router.failed': '路由器失败：{{reason}}',
+  'turnFailure.router.usual': '切换模型已预选常用的',
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',
 } as const satisfies TranslationCatalog;

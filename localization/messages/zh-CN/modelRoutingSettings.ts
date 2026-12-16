@@ -152,7 +152,7 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.row.limit": "{{model}} 达到上限",
   "settings.modelRouting.row.routerFailedInline": "路由器失败：{{reason}}",
   "settings.modelRouting.row.picked": "选择了",
-  "settings.modelRouting.row.paren": "（{{text}}）",
+  "settings.modelRouting.row.answeredIn": "用时 {{duration}}",
 } satisfies TranslationCatalog;
 
 export default modelRoutingSettingsMessages;

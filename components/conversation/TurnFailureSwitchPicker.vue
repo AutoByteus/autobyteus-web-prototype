@@ -27,8 +27,8 @@
           :allowed="options"
           :suggested="suggestedOption"
           :disabled="submitting"
-          @update:runtime-kind="runtimeKind = $event"
-          @update:llm-model-identifier="model = $event"
+          @update:runtime-kind="runtimeKind = $event; touched = true"
+          @update:llm-model-identifier="model = $event; touched = true"
           @update:llm-config="llmConfig = $event"
         />
         <RunSettingsCard
@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import RunSettingsCard from '~/components/run-settings/RunSettingsCard.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
@@ -73,7 +73,6 @@ import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog';
 import type { RunMemberSettingChange } from '~/types/runSettings/RunSettings';
 import { useLocalization } from '~/composables/useLocalization';
-import { readFallbackSuggestion } from '~/services/runContinuation/fallbackSuggestionReading';
 import { nodeReadingCatalog, switchableModels, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 import { readNodeRuntimes } from '~/services/runContinuation/nodeRuntimeReading';
 
@@ -84,6 +83,11 @@ const props = defineProps<{
   failed: FailedLaunch;
   /** A switch was sent and is waiting for the node's answer. */
   submitting: boolean;
+  /**
+   * model-routing-telemetry-314 (Contract F): the card's current proposal (the router's pick, or the agent's usual model while
+   * the router works, when it failed, or with no router state). Preselected when the node lists it as usable now.
+   */
+  proposal: FailedLaunch | null;
 }>();
 const emit = defineEmits<{ (event: 'submit', launch: ContinueTurnSwitchTo): void; (event: 'cancel'): void }>();
 const { t } = useLocalization();
@@ -108,25 +112,37 @@ const reveal = async () => {
   rootEl.value?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
 };
 
-// What can run now is read when the form opens (a reading is cheap and spends no tokens); the suggestion is read beside it.
-// The suggestion is preselected only when it is one of the models the reading lists (never the failed or a blocked one).
-onMounted(async () => {
-  void reveal();
-  const [report, suggestion] = await Promise.all([
-    readNodeRuntimes({ force: true }),
-    readFallbackSuggestion(props.agentDefinitionId, props.failed),
-  ]);
-  options.value = report ? switchableModels(report, props.failed) : [];
-  suggestedOption.value = suggestion ? options.value.find((option) => same(option, suggestion)) ?? null : null;
+// What can run now is read when the form opens (a reading is cheap and spends no tokens). The card's proposal is
+// preselected only when it is one of the models the reading lists (never the failed or a blocked one).
+const preselect = () => {
+  const proposal = props.proposal;
+  suggestedOption.value = proposal ? options.value.find((option) => same(option, proposal)) ?? null : null;
   runtimeKind.value = suggestedOption.value?.runtimeKind ?? '';
   model.value = suggestedOption.value?.llmModelIdentifier ?? '';
+  llmConfig.value = null;
+};
+/** The person changed the selection: a later proposal (the router answering while the form is open) only moves the tag. */
+const touched = ref(false);
+onMounted(async () => {
+  void reveal();
+  const report = await readNodeRuntimes({ force: true });
+  options.value = report ? switchableModels(report, props.failed) : [];
+  preselect();
   loading.value = false;
   void reveal();
+});
+watch(() => props.proposal, () => {
+  if (loading.value) return;
+  if (touched.value) {
+    const proposal = props.proposal;
+    suggestedOption.value = proposal ? options.value.find((option) => same(option, proposal)) ?? null : null;
+  } else preselect();
 });
 
 const change = (event: RunMemberSettingChange) => {
   if (event.field === 'thinking') llmConfig.value = event.llmConfig;
   if (event.field !== 'model' || (selected.value && same(selected.value, event.choice))) return;
+  touched.value = true;
   runtimeKind.value = event.choice.runtimeKind;
   model.value = event.choice.llmModelIdentifier;
   llmConfig.value = null;
