@@ -81,8 +81,19 @@ export const durationText = (ms: number, t: T): string => {
   return s ? t('settings.modelRouting.duration.minutesSeconds', { m, s }) : t('settings.modelRouting.duration.minutes', { m })
 }
 
-/** A failed request's code in words (the record's message, the node's own English text, is shown beside it when opened). */
+/** A failed request's code in words. */
 export const failureWords = (reason: Readonly<{ code: string }>, t: T): string => t(`settings.modelRouting.failure.${reason.code}`)
+const TIME_LIMIT_STEPS: Readonly<Record<string, string>> = { starting: 'starting', waiting: 'waiting', answering: 'answering', 'before asking': 'beforeAsking' }
+/**
+ * What this occurrence adds to its code (contract B `detail`), as a sentence: a TIME_LIMIT step in the page's words, any
+ * other detail as given (a runtime's or the node's own text, ending with a full stop); '' when there is none.
+ */
+export const failureDetail = (reason: Readonly<{ code: string; detail?: string | null }>, t: T): string => {
+  const detail = reason.detail?.trim()
+  if (!detail) return ''
+  if (reason.code === 'TIME_LIMIT' && TIME_LIMIT_STEPS[detail]) return t(`settings.modelRouting.timeLimitStep.${TIME_LIMIT_STEPS[detail]}`)
+  return /[.!?。！？)]$/.test(detail) ? detail : `${detail}.`
+}
 
 /** "Thinking: High" from a launch's settings (Claude `thinking`, Codex `reasoning_effort`); '' without one. */
 export const thinkingText = (config: Readonly<Record<string, unknown>> | null | undefined, t: T): string => {

@@ -25,7 +25,7 @@ export type ModelRoutingStatus = Readonly<{
   reasonText: string | null
   agentRunId: string | null
   /** model-routing-telemetry-314 (contract C): the router's last request failed; set only while no live-read reason applies. */
-  lastFailedRequest?: Readonly<{ requestId: string; code: RouterFailureCode; message: string; at: string }> | null
+  lastFailedRequest?: Readonly<{ requestId: string; code: RouterFailureCode; detail: string | null; at: string }> | null
 }>
 
 export type DecisionLaunchSource = 'agent_default' | 'team_default' | 'model_router' | 'agent_history' | 'node_fallback' | 'inherited'
@@ -102,8 +102,8 @@ export type DecisionEntry = Readonly<{
   outcome: RouterRequestOutcome | 'not_routed'
   routerLaunch: Launch | null
   durationMs: number | null
-  /** Null iff answered (or not routed); `message` is the node's reason text, cut to 300 characters. */
-  outcomeReason: Readonly<{ code: RouterFailureCode | CancelCode; message: string }> | null
+  /** Null iff answered (or not routed). `detail`: only what this occurrence knows beyond the code (≤300 characters), or null. */
+  outcomeReason: Readonly<{ code: RouterFailureCode | CancelCode; detail: string | null }> | null
   /** The router run that carried the request; null when it never reached a run. */
   routerRunId: string | null
   copy: Readonly<{ address: string; isTeam: boolean }> | null

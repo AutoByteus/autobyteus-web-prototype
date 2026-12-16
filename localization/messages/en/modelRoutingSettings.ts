@@ -176,7 +176,10 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.cancelReason.TURNED_OFF": "Model Routing was turned off",
   "settings.modelRouting.cancelReason.ROUTER_CHANGED": "The router was changed",
   "settings.modelRouting.cancelReason.NO_LONGER_NEEDED": "The failed turn was closed before an answer",
-  "settings.modelRouting.ask.usageLimitOnly": "A usage limit",
+  "settings.modelRouting.timeLimitStep.starting": "The time ran out while the router was starting.",
+  "settings.modelRouting.timeLimitStep.waiting": "The time ran out while waiting for the router.",
+  "settings.modelRouting.timeLimitStep.answering": "The time ran out while the router was answering.",
+  "settings.modelRouting.timeLimitStep.beforeAsking": "Too little time was left to ask the router.",
 } satisfies TranslationCatalog;
 
 export default modelRoutingSettingsMessages;

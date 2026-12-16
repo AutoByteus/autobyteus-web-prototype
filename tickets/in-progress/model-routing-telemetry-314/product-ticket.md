@@ -5,7 +5,7 @@
 - Ticket / request ID: `model-routing-telemetry-314` (package `model-router-outcome-feedback`, Project Task autobyteus-314, Model Router leftovers).
 - Title: Model Routing page: last failed request, every router request in Decisions, Router statistics, switching the router, usage words.
 - Mode: `Product Experience Design` (evolves Settings → Model Routing).
-- Status: `Awaiting User Review` (round 3)
+- Status: `Awaiting User Review` (round 4)
 - Requester: Solution Designer of autobyteus-314 (run `solution_designer_ab383b2a28394f6ba52dde1f7083f5bd`), 2026-12-16. The founder's words: "please delegate to product team to work on the ui as well. you will propose desired ui".
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/tickets/in-progress/model-router-outcome-feedback/` `ui-brief.md`, `design-spec.md` (SR-003 § Data Contract), `requirements-doc.md` (D-1' … D-12), `evidence/ui/founder-model-routing-page-before-beta4.png`.
 - In scope: (1) status strip with the last failed request; (2) Decisions: one list of every router request; (3) Overview: Router statistics; (4) Configuration: switching the router; (5) Runtimes: "not reported" / "unknown", no "exhausted until". Empty states: no requests, Model Routing off, router not set. Desktop and phone width, en and zh-CN.
@@ -43,3 +43,9 @@
 - The Solution Designer answered the five contract points (SR-006 § B, C): status `lastFailedRequest {requestId, code, message, at}` with `active: true`; the newest non-cancelled, non-NOT_ACTIVE request of any launch counts, shown when failed and made to the current launch; `routerRunId` instead of a turn id; `outcomeReason {code, message}` for failed and cancelled (TURNED_OFF, ROUTER_CHANGED, NO_LONGER_NEEDED); new failure codes NO_ANSWER, REQUEST_ERROR.
 - Done: the reference reads those fields; the strip says the failure in the page's words (the node's message is its English reason text and repeats the code), the opened row shows the words and the message under them; cancelled rows use the three codes; "Open router conversation" opens the request's router run; "Asked" says "A usage limit" when no joined record names the model; unused short failure texts removed.
 - Checked in the browser: strip (en desktop, zh phone after See request), a failed usage limit opened, two cancelled requests opened (filter Cancelled), the router switch journey (strip cleared, cancelled request first).
+
+### Round 4 (2026-12-16) — contract SR-007
+
+- The Solution Designer: `outcomeReason {code, detail}` (detail only what the occurrence knows; null when the code says everything; TIME_LIMIT detail is the step); `lastFailedRequest {requestId, code, detail, at}`; D-3' is "…failed: <failure words>." followed by the detail, kept visible in the strip (the founder's case was a provider's own text); A → B → A accepted as recorded; usage-limit `subject.from` added.
+- Done: the strip shows the words plus the detail (spaces fixed; no space after "。" in Chinese); the opened row shows the detail under the words; TIME_LIMIT steps in words (en, zh-CN); "Asked" always names the model at the limit; "A usage limit" fallback removed.
+- Checked in the browser: strip en desktop and zh-CN phone; failed rows (TURN_FAILED, TIME_LIMIT "answering", START_FAILED) and cancelled rows opened.

@@ -176,7 +176,10 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.cancelReason.TURNED_OFF": "模型路由已关闭",
   "settings.modelRouting.cancelReason.ROUTER_CHANGED": "路由器已更换",
   "settings.modelRouting.cancelReason.NO_LONGER_NEEDED": "失败的轮次在回答之前已关闭",
-  "settings.modelRouting.ask.usageLimitOnly": "达到用量上限",
+  "settings.modelRouting.timeLimitStep.starting": "路由器启动时超时。",
+  "settings.modelRouting.timeLimitStep.waiting": "等待路由器时超时。",
+  "settings.modelRouting.timeLimitStep.answering": "路由器回答时超时。",
+  "settings.modelRouting.timeLimitStep.beforeAsking": "剩余时间太少，未能询问路由器。",
 } satisfies TranslationCatalog;
 
 export default modelRoutingSettingsMessages;

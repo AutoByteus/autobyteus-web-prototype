@@ -125,7 +125,7 @@ import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigation
 import type { DecisionEntry, DecisionEntryPage, DecisionLocator, Launch, ModelRoutingStatus, RoutingDecisionRecord } from '~/types/modelRouting'
 import TaskKey from '~/components/projects/TaskKey.vue'
 import {
-  agentName, decisionTime, durationText, failureWords, kindLabel, runtimeColor, SOURCE_KEY, thinkingText,
+  agentName, decisionTime, durationText, failureDetail, failureWords, kindLabel, runtimeColor, SOURCE_KEY, thinkingText,
 } from './modelRoutingPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
@@ -295,7 +295,7 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
   const asked = entry.agents.filter((agent) => agent.asked)
   if (entry.outcome !== 'not_routed') {
     lines.push({ label: t('settings.modelRouting.detail.asked'), items: entry.kind === 'usage_limit'
-      ? [{ text: entry.usageFrom ? t('settings.modelRouting.ask.usageLimit', { model: modelText(entry.usageFrom) }) : t('settings.modelRouting.ask.usageLimitOnly') }]
+      ? [{ text: entry.usageFrom ? t('settings.modelRouting.ask.usageLimit', { model: modelText(entry.usageFrom) }) : '' }]
       : asked.map((agent) => ({
         agent: many ? agent.name.replace(/_/g, ' ') : undefined,
         text: t('settings.modelRouting.ask.noDefault'),
@@ -312,7 +312,7 @@ const detailOf = (entry: DecisionEntry): DetailLine[] => {
   }
   if (entry.outcome === 'failed' && entry.outcomeReason) {
     lines.push({ label: t('settings.modelRouting.detail.failed'), items: [{
-      text: failureWords(entry.outcomeReason, t), class: 'text-amber-800', note: entry.outcomeReason.message,
+      text: failureWords(entry.outcomeReason, t), class: 'text-amber-800', note: failureDetail(entry.outcomeReason, t) || undefined,
     }] })
     const started = entry.kind === 'start' ? asked.map((agent) => agent.started).find(Boolean) : null
     const offered = entry.kind === 'usage_limit' ? entry.proposal?.launch : null
