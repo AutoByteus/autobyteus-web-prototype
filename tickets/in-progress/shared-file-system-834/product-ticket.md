@@ -34,9 +34,9 @@
 3. Not reachable (`unreachable`): the card turns "Not ready" with "projects on linux-box can't be reached. Agents working in it get errors until it is back."; the row says the same and "it reconnects by itself"; back to Connected by itself.
 4. Stop: Stop sharing (confirm names the connected nodes; files stay in the folder) · Disconnect (confirm; files stay on linux-box) · Remove (the dialog says it stops sharing and disconnects first; the files and the one-time setup stay).
 5. Plain notes at the page's foot: "If two computers save the same file at the same moment, the last save wins." "Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine." (strengthened 2026-12-15 after the relay probe: about 100 ms round trip made small-file and git work 300–700× slower) Nearly full: an amber line on the storage page and on each connected row below 5% free.
+6. Not available: a node in Docker ("This node runs in Docker; Shared File System works for AutoByteus running directly on a computer."); Windows (no build, offered for macOS and Linux).
 7. Keep it on (G1): while sharing, under the facts: Mac "Keep this Mac awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder."; Linux "Keep linux-box on with AutoByteus running: while it is off, your other computers can’t reach this folder." No link to the Mac's sleep setting: the page opens web links only, so there is no product path to System Settings.
 8. Nothing shared yet (G2, `first_time`): "None of your nodes shares a folder yet." + "To share one, open Shared File System on the computer with the disk (Settings → Extensions) and choose Share a folder. If that computer isn’t one of your nodes yet, add it under Nodes first."
-6. Not available: a node in Docker ("This node runs in Docker; Shared File System works for AutoByteus running directly on a computer."); Windows (no build, offered for macOS and Linux).
 
 ## Design decisions (proposed; for the Solution Designer's consistency check)
 
