@@ -93,6 +93,7 @@ const runSettingsMessages = {
   'runSettings.liveTeam.appliesToAll': 'Changes here apply to every member ({{count}} members).',
   'runSettings.liveTeam.unsavedMember': 'Unsaved changes · {{name}} uses them from its next message',
   'runSettings.liveTeam.unsavedTeam': 'Unsaved changes · every member uses them from its next message',
+  'runSettings.liveTeam.unsavedOnly': 'Unsaved changes',
   'runSettings.liveTeam.savedMember': 'Saved. {{name}} uses the new settings from its next message.',
   'runSettings.liveTeam.savedTeam': 'Saved. Every member uses the new settings from its next message.',
   'runSettings.liveTeam.memberStarted': '{{name}} started again (a message arrived). Stop it to save your changes.',

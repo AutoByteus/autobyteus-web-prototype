@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Completed` (round 1 approved in the founder's name by the Solution Designer, 2026-12-15; spec `ui-ux-spec.md`, final references `visual-references/` VIS-001..VIS-020, VIS-101..VIS-113)
+- Status: `Completed` (round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, final references VIS-001..VIS-023, VIS-101..VIS-113)
 - Related requirements revision: `requirements-doc.md` SR-003, `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
@@ -35,4 +35,7 @@
 - Round 1 (cb0eeb0b): approved in the founder's name by the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), 2026-12-15. He accepted decisions 1–3 (thinking level in a setting, phone Save returns to the run screen, DC-08 and DC-09 as fixes). He recorded F-2 and F-3 as follow-ups FU-729-06 and FU-729-07, and asked that the panel title stay unchanged and that the spec say so.
 - Final check (2026-12-15, headless Chrome through `/workspace` 1440×900 and `/mobile` 412×915, EN and zh-CN): UXJ-001..UXJ-006 clicked through; final references captured from the approved build.
 - Final artifacts: `ui-ux-spec.md`, `visual-references/`, `design-review-notes.md`, `review-round-1/`.
-- Next expected action: none in this team; Design Completed sent to the Solution Designer.
+- Round 2 (reopened 2026-12-16): worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729`, branch `design/team-member-stop-729` from `personal@02336c30`; dev server port 3730 (127.0.0.1). Changes DC-10..DC-13 and the Reset references (VIS-021..VIS-023 new; all references recaptured).
+- Round 2 approved by the Solution Designer with the founder's direction, 2026-12-16 (UIR-01..UIR-05 hold; blue member "Running" and the Fast note accepted).
+- Round 2 integration: `184c5aab` fast-forward on `personal` from `02336c30`; this closing commit follows it. Cleanup: the round-2 worktree, branch `design/team-member-stop-729` and its dev server (port 3730) are removed after this commit. The founder's Tailscale share (8449 → canonical checkout on 3729) is left on at his request.
+- Next expected action: none in this team; final commit and paths sent to the Solution Designer.
