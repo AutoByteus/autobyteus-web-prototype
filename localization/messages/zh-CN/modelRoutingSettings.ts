@@ -14,7 +14,7 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.runtimesNow.checkedAt": "检查于 {{time}}",
   "settings.modelRouting.runtimesNow.loadError": "无法读取此节点上的智能体运行时。请使用“重新检查”重试。",
   "settings.modelRouting.runtimesNow.checkFailed": "重新检查失败，显示的是上一次的结果。",
-  "settings.modelRouting.runtimesNow.empty": "此节点上没有可用的智能体运行时。请在“智能体运行时”中安装并登录一个运行时，或在“API 密钥”中添加 API 密钥。",
+  "settings.modelRouting.runtimesNow.empty": "此节点上没有可用的智能体运行时。请在“智能体运行时”中安装并登录一个运行时，或在密钥库中添加 API 密钥。",
   "settings.modelRouting.runtimesNow.listLabel": "此节点上可用的智能体运行时",
   "settings.modelRouting.runtimesNow.announce.checked": "已检查智能体运行时。",
   "settings.modelRouting.runtimesNow.signInNotChecked": "无法检查登录状态",

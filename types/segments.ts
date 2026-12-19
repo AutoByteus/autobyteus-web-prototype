@@ -113,6 +113,14 @@ export interface ErrorSegment {
 export type TurnFailureRefusalOutcome =
   | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
 
+/** `label`: null when not known. `vault`: the other node's vault; null is this node's own. */
+export interface TurnFailureKeyProblem {
+  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'NOT_IN_RANGE' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
+  keyring: string;
+  label: string | null;
+  vault: { name: string; address: string } | null;
+}
+
 /**
  * A turn that ended with an error and without an answer (autobyteus-83): one card per failed turn, at the turn, with what to
  * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
@@ -125,6 +133,8 @@ export interface TurnFailureSegment {
   message: string;
   /** `usage_limit` when the runtime says it is a usage limit; the card's title and guidance follow it. */
   errorKind: 'usage_limit' | null;
+  /** vault-settings-779 (design): the turn failed because of a key (C11); null for every other failure. */
+  keyProblem?: TurnFailureKeyProblem | null;
   /** The launch the turn failed on: the card's runtime name, and where it looks up the reset time. */
   runtimeKind: string;
   llmModelIdentifier: string;

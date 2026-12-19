@@ -243,6 +243,20 @@ Set the key in the browser console, then reload; remove it to reset.
 
 Every run, copy, model and message is invented.
 
+## Starting states of vault-settings-779 (Settings → Vault, Agent Runtimes' Sign-in or API key, runs that fail because of a key)
+
+Set the key in the browser console, then reload. What you change on the page is kept in `autobyteus.prototype.vaultWorld`, one world for every window of this browser; setting another starting state begins a new world. Reset: `localStorage.clear()`, reload.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.vault`, this Mac's window | (none) or `after_update` (each key saved before is labelled "Default" and in use) · `none` (no key yet) · `several` · `no_key_in_use` · `sharing` (with three access keys) · `sharing_this_computer_only` (no private network) · `test_keys` (the test keys' group) · `unreadable` · `save_fails` · `runtimes_api_key` (Claude on an API key, others on sign-in) |
+| `autobyteus.prototype.vault`, the Docker node's window | `connected_use` · `connected_manage` · `connected_some` (chosen providers only) · `own_choice` · `own_choice_removed` · `unreachable` · `unreachable_recovers` (after 8 seconds) · `unreachable_after_restart` · `refused` · `sharing_off` · `network_refused` |
+| The Docker node's window | Nodes → Open on the Docker node (with `autobyteus.prototype.context` = `electron_internal` and `autobyteus.prototype.scenario` = `nodes_user`), or directly: `autobyteus.prototype.context` = `electron_external`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.windowEntry` = `remote-docker` |
+| `autobyteus.prototype.keyFailure` | Which failure is the last one, with its buttons, in Workspace → Research Assistant → "Compare the two supplier offers": `NO_KEY_IN_USE` (default) · `VAULT_NOT_REACHABLE` · `ACCESS_KEY_REFUSED` · `SHARING_OFF` · `NOT_IN_RANGE` · `KEY_REMOVED` · `KEY_REJECTED_BY_PROVIDER` |
+
+Connecting: the address `http://host.docker.internal:29695` with an access key created on the Mac's window connects; a plain `http://` address of another computer, `nowhere.example.com` and any other access key are refused, each with its reason.
+Every node name, address, label, key, model and message is invented; any typed value is accepted as a key and is never kept.
+
 ## Starting states of vault-settings-baseline-refresh-779 (source `84956db129`: Agent Runtimes, API Keys, Basics)
 
 Set the key in the browser console, then reload; remove it to reset.
@@ -250,7 +264,7 @@ Set the key in the browser console, then reload; remove it to reset.
 | Key | Values |
 | --- | --- |
 | `autobyteus.prototype.scenario` (Agent Runtimes, and Basics' Update checks) | `runtimes_node` (the node installs its runtimes itself: previous versions, a skipped version, a missing runtime it installs) · `runtimes_node_mixed` (agents running, went back from a version, an install failed, DeepSeek Harness without an API key) · `runtimes_node_fails` (Update and Use previous version fail) · `runtimes_node_off` (automatic runtime updates off). Add context `electron_external` for a node on another computer. The earlier `runtimes_*` names still apply. |
-| `autobyteus.prototype.providerKeys` (API Keys) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
+| `autobyteus.prototype.providerKeys` (the providers and models of Vault, API Keys before vault-settings-779) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
 | `autobyteus.prototype.managedComputers` = `windows` with context `electron_internal` | The Windows app's own window: Agent Runtimes' sign-in finishes in Your AutoByteus's browser. Add `autobyteus.prototype.computers` = `node_desktop` so Open its screen shows its tile. |
 
 Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, every version and time is invented.

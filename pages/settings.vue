@@ -40,11 +40,12 @@
             </li>
             <li class="w-full">
               <button
-                @click="activeSection = 'api-keys'"
+                @click="activeSection = 'vault'"
+                data-testid="settings-nav-vault"
                 class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
-                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'api-keys' }"
+                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'vault' }"
               >
-                <span class="text-left">{{ $t('settings.page.sections.apiKeys') }}</span>
+                <span class="text-left">{{ $t('settings.page.sections.vault') }}</span>
               </button>
             </li>
             <li class="w-full">
@@ -238,7 +239,7 @@
     >
       <div class="h-full w-full flex flex-col">
         <ProfileSettings v-if="activeSection === 'profile'" />
-        <ProviderAPIKeyManager v-if="activeSection === 'api-keys'" />
+        <VaultManager v-if="activeSection === 'vault'" />
         <AgentRuntimesManager v-if="activeSection === 'agent-runtimes'" />
         <ModelRoutingManager v-if="activeSection === 'model-routing'" />
         <TokenUsageStatistics v-if="activeSection === 'token-usage'" />
@@ -271,13 +272,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { useServerStore } from '~/stores/serverStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import ProfileSettings from '~/components/settings/profile/ProfileSettings.vue';
-import ProviderAPIKeyManager from '~/components/settings/ProviderAPIKeyManager.vue';
+import VaultManager from '~/components/settings/vault/VaultManager.vue';
 import AgentRuntimesManager from '~/components/settings/agent-runtimes/AgentRuntimesManager.vue';
 import ModelRoutingManager from '~/components/settings/model-routing/ModelRoutingManager.vue';
 import TokenUsageStatistics from '~/components/settings/TokenUsageStatistics.vue';
@@ -300,7 +301,7 @@ definePageMeta({
 
 type SettingsSection =
   | 'profile'
-  | 'api-keys'
+  | 'vault'
   | 'agent-runtimes'
   | 'model-routing'
   | 'token-usage'
@@ -318,7 +319,7 @@ const route = useRoute();
 const router = useRouter();
 const serverStore = useServerStore();
 const windowNodeContextStore = useWindowNodeContextStore();
-const activeSection = ref<SettingsSection>('api-keys');
+const activeSection = ref<SettingsSection>('vault');
 const serverSettingsMode = ref<ServerSettingsMode>('quick');
 const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow);
 const {
@@ -337,7 +338,7 @@ const {
 } = useSettingsNavigationResize();
 const validSections = new Set<SettingsSection>([
   'profile',
-  'api-keys',
+  'vault',
   'agent-runtimes',
   'model-routing',
   'token-usage',
@@ -356,7 +357,8 @@ const normalizeSection = (section: string | undefined): SettingsSection | null =
     return null;
   }
 
-  const normalized = section === 'about' ? 'updates' : section;
+  // vault-settings-779 (design): an old link to API Keys opens the Vault page.
+  const normalized = section === 'about' ? 'updates' : section === 'api-keys' ? 'vault' : section;
   return validSections.has(normalized as SettingsSection) ? normalized as SettingsSection : null;
 };
 
@@ -375,6 +377,12 @@ const goBackToWorkspace = async (): Promise<void> => {
     console.error('settings page back navigation error:', error);
   }
 };
+
+// vault-settings-779 (design): a link from one section to another changes the section while Settings is open.
+watch(() => route.query.section, (section) => {
+  const normalized = normalizeSection(section as string | undefined);
+  if (normalized) activeSection.value = normalized;
+});
 
 onMounted(() => {
   // Check for section query parameter

@@ -11,7 +11,7 @@ const settingsMessages = {
   'settings.page.empty.title': '设置',
   'settings.page.empty.description': '选择一个分类以配置设置。',
   'settings.page.sections.profile': '个人资料',
-  'settings.page.sections.apiKeys': 'API 密钥',
+  'settings.page.sections.vault': '密钥库',
   'settings.page.sections.agentRuntimes': '智能体运行时',
   'settings.page.sections.modelRouting': '模型路由',
   'settings.page.sections.tokenUsage': 'Token 统计',

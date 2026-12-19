@@ -56,25 +56,43 @@
       <!-- account -->
       <div class="agent-runtime-cell text-sm" :data-testid="`runtime-${id}-account`">
         <span class="agent-runtime-label text-xs text-gray-400">{{ t('settings.agentRuntimes.columns.account') }}</span>
-        <div class="min-w-0">
+        <div class="min-w-0" :class="keyUse?.choice && runtime.installed ? 'account-choice' : ''">
           <span v-if="!runtime.installed || runtime.account.state === 'NOT_APPLICABLE'" class="agent-runtime-line text-gray-400" :data-testid="`runtime-${id}-signin`"><span aria-hidden="true">–</span><span class="sr-only">{{ t('settings.agentRuntimes.signIn.notApplicable') }}</span></span>
-          <span v-else-if="runtime.account.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
-            <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
-          </span>
-          <span v-else-if="runtime.account.state === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ usesApiKey ? t('settings.agentRuntimes.signIn.apiKeySet') : t('settings.agentRuntimes.signIn.signedIn') }}</span>
-          <template v-else-if="runtime.account.state === 'SIGNED_OUT'">
-            <span class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ usesApiKey ? t('settings.agentRuntimes.signIn.apiKeyNotSet') : t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
-            <p v-if="canSignInHere(nodeAccess) && runtime.signInRoute === 'COMMAND_LINE'" class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-signin-hint`">{{ ownNode ? t('settings.agentRuntimes.signIn.hint') : t('settings.agentRuntimes.signIn.hintOnNode') }}</p>
-            <p v-else-if="usesApiKey" class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-signin-hint`">{{ ownNode ? t('settings.agentRuntimes.signIn.apiKeyHint') : t('settings.agentRuntimes.signIn.apiKeyHintOnNode') }}</p>
+          <template v-else>
+            <div v-if="keyUse?.choice" class="mb-1 inline-flex gap-0.5 rounded-lg border border-gray-200 bg-gray-100 p-0.5" role="group" :aria-label="t('settings.agentRuntimes.account.choice', { name })">
+              <button
+                v-for="option in (['sign-in', 'api-key'] as const)" :key="option" type="button" :aria-pressed="keyUse.auth === option" :disabled="signingIn"
+                class="min-h-7 whitespace-nowrap rounded-md px-2.5 py-0.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed"
+                :class="keyUse.auth === option ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'" :data-testid="`runtime-${id}-auth-${option}`" @click="chooseAuth(option)"
+              >{{ t(`settings.agentRuntimes.account.${option}`) }}</button>
+            </div>
+            <div v-if="keyUse?.auth === 'api-key'" :data-testid="`runtime-${id}-signin`">
+              <template v-if="keyUse.label">
+                <p class="flex items-center gap-1.5 text-gray-700" :class="keyUse.choice ? 'min-h-7' : 'min-h-9'"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span><span class="min-w-0 break-words">{{ t('settings.agentRuntimes.account.keyInUse', { provider: keyUse.provider, label: keyUse.label }) }}</span></p>
+                <p v-if="keyUse.choice" class="text-gray-500" :data-testid="`runtime-${id}-billed`">{{ t('settings.agentRuntimes.account.billed') }}</p>
+              </template>
+              <template v-else>
+                <p class="flex items-start gap-1.5 text-amber-700" :class="keyUse.choice ? 'pt-1' : 'pt-2'"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
+                <NuxtLink :to="`/settings?section=vault&provider=${keyUse.keyring}`" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
+              </template>
+            </div>
+            <span v-else-if="runtime.account.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
+              <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
+            </span>
+            <span v-else-if="runtime.account.state === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}</span>
+            <template v-else-if="runtime.account.state === 'SIGNED_OUT'">
+              <span class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+              <p v-if="canSignInHere(nodeAccess) && runtime.signInRoute === 'COMMAND_LINE'" class="text-gray-500" :data-testid="`runtime-${id}-signin-hint`">{{ ownNode ? t('settings.agentRuntimes.signIn.hint') : t('settings.agentRuntimes.signIn.hintOnNode') }}</p>
+            </template>
+            <span v-else class="agent-runtime-line text-gray-500" :data-testid="`runtime-${id}-signin`">{{ t('settings.agentRuntimes.signIn.unknown') }}</span>
           </template>
-          <span v-else class="agent-runtime-line text-gray-500" :data-testid="`runtime-${id}-signin`">{{ t('settings.agentRuntimes.signIn.unknown') }}</span>
         </div>
       </div>
 
       <!-- actions: Sign in where its browser can open; Update and Use previous version where this window may change versions -->
       <div class="agent-runtime-actions" :data-testid="`runtime-${id}-actions`">
         <button
-          v-if="canSignInHere(nodeAccess) && (signingIn || offersSignIn(runtime))"
+          v-if="keyUse?.auth !== 'api-key' && canSignInHere(nodeAccess) && (signingIn || offersSignIn(runtime))"
           type="button"
           :class="[secondaryButton, signingIn ? 'cursor-wait' : '']"
           :disabled="signingIn || changing"
@@ -118,7 +136,7 @@
       </div>
 
       <!-- the runtime's own sign-in, finished in the browser -->
-      <div v-if="canSignInHere(nodeAccess) && (signingIn || signInDidNotFinish)" class="agent-runtime-outcome" :data-testid="`runtime-${id}-signin-outcome`">
+      <div v-if="keyUse?.auth !== 'api-key' && canSignInHere(nodeAccess) && (signingIn || signInDidNotFinish)" class="agent-runtime-outcome" :data-testid="`runtime-${id}-signin-outcome`">
         <div v-if="signingIn" class="flex flex-wrap items-center gap-x-3 text-sm text-gray-600" role="status">
           <span :data-testid="`runtime-${id}-signin-waiting`">{{ openScreen ? t('settings.agentRuntimes.signIn.waitingYourAutoByteus', { name }) : ownNode ? t('settings.agentRuntimes.signIn.waiting', { name }) : t('settings.agentRuntimes.signIn.waitingOnNode', { name }) }}</span>
           <button v-if="openScreen" type="button" class="rounded-md px-2 py-1 font-medium text-blue-700 hover:bg-blue-50" @click="openScreen">{{ t('settings.agentRuntimes.signIn.openScreen') }}</button>
@@ -151,6 +169,7 @@
 import { computed } from 'vue'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useOpenNodeDesktop } from '~/composables/useOpenNodeDesktop'
+import { useVault } from '~/composables/settings/useVault'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
@@ -180,8 +199,23 @@ const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))
 /** On a remote node the copy says where sign-in happens: on that node. */
 const openScreen = useWindowNodeContextStore().isWindowsOwnWindow ? useOpenNodeDesktop() : null
 const ownNode = computed(() => props.nodeAccess === 'own')
-/** The runtime's "sign-in" is a provider key in the AutoByteus vault (DeepSeek Harness). */
-const usesApiKey = computed(() => props.runtime.signInRoute === 'API_KEY_SETTING')
+/**
+ * vault-settings-779 (design): Claude, Codex, Grok and Antigravity use their own sign-in or the key in use of their provider;
+ * DeepSeek Harness always uses a key. With a key, the row says which one, or why there is none.
+ */
+const KEYRING: Record<string, string> = { claude_agent_sdk: 'ANTHROPIC', codex_app_server: 'OPENAI', grok_build: 'GROK', antigravity_cli: 'GEMINI_AI_STUDIO', deepseek_harness: 'DEEPSEEK' }
+const vault = useVault()
+const keyUse = computed(() => {
+  const keyring = KEYRING[id.value]
+  if (!keyring) return null
+  const choice = keyring !== 'DEEPSEEK'
+  const ring = vault.view(keyring)
+  const provider = vault.keyringName(keyring)
+  const reason = ring.unknown ? t(`settings.vault.state.${vault.problem.value ?? 'UNREACHABLE'}`, { node: vault.vaultName.value })
+    : ring.notIncluded ? t('settings.vault.notIncluded', { provider }) : t('settings.agentRuntimes.account.noKey', { provider })
+  return { choice, keyring, provider, reason, auth: choice ? vault.node.value.auth[id.value] ?? 'sign-in' : 'api-key', label: vault.keyInUse(keyring)?.label ?? null }
+})
+const chooseAuth = (auth: 'sign-in' | 'api-key') => { if (keyUse.value?.auth !== auth) void vault.setAuth(id.value, auth) }
 const updating = computed(() => isUpdating(props.runtime))
 const goingBack = computed(() => isGoingBack(props.runtime))
 const installing = computed(() => isInstalling(props.runtime))
@@ -243,6 +277,7 @@ const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;
   }
   .agent-runtime-line { min-height: 2.25rem; }
+  .account-choice .agent-runtime-line { min-height: 1.75rem; }
   .agent-runtime-actions { align-items: flex-end; justify-self: end; }
   .agent-runtime-outcome { grid-column: 3 / span 3; }
 }

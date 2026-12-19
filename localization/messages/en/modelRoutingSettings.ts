@@ -14,7 +14,7 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.runtimesNow.checkedAt": "Checked {{time}}",
   "settings.modelRouting.runtimesNow.loadError": "Couldn't read the agent runtimes on this node. Use Check again to retry.",
   "settings.modelRouting.runtimesNow.checkFailed": "Couldn't check again. Showing the last answer.",
-  "settings.modelRouting.runtimesNow.empty": "No agent runtime is available on this node. Install and sign in to one under Agent Runtimes, or add an API key under API Keys.",
+  "settings.modelRouting.runtimesNow.empty": "No agent runtime is available on this node. Install and sign in to one under Agent Runtimes, or add an API key in the Vault.",
   "settings.modelRouting.runtimesNow.listLabel": "Agent runtimes available on this node",
   "settings.modelRouting.runtimesNow.announce.checked": "Agent runtimes checked.",
   "settings.modelRouting.runtimesNow.signInNotChecked": "Sign-in could not be checked",

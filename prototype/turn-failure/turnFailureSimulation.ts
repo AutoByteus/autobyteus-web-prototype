@@ -38,7 +38,7 @@ const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
-    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
+    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, keyProblem: entry.keyProblem ?? null, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
       // The source card's state (autobyteus-83): a Continue in flight, the last answer that changed nothing, this failure's continue taken.
       pending: failureState.pending[entry.turnId] ?? null,
       refusal: failureState.refusal[entry.turnId] ? { outcome: failureState.refusal[entry.turnId]!.outcome, reason: failureState.refusal[entry.turnId]!.reason } : null,

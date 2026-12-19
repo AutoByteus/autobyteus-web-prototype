@@ -294,3 +294,12 @@ The pinned source runs for comparison against `prototype/source-observation/mock
 | A node that installs its agent runtimes itself (install, update, return to the previous version, skipped versions) | Row states, busy texts, results | Scripted passes in `prototype/source-observation/node-settings-fixtures.mjs` | Downloads, installs, real versions |
 | Provider keys, setups, model lists and custom providers (API Keys) | Every form, badge, busy text, message and list of the page | `prototype/provider-keys/providerKeysWorld.mjs` answers the page's GraphQL; `providerKeysPage.ts` gives the page its own provider state while it is open, so the model pickers elsewhere keep the accepted catalog. Only "a key is saved" is kept, never the typed value | A vault, key checks, calls to a provider, server rules. Keys saved here do not change model pickers or Agent Runtimes' "API key not set" |
 | Basics: media models, web search, streaming interval | Choose, save, saved and refused | In-memory settings in `fixtures.mjs` (web search keeps "a key is saved" only) | Persistence |
+
+## Vault (vault-settings-779)
+
+| Production capability | Visible experience preserved | Local implementation | Intentionally absent |
+| --- | --- | --- | --- |
+| A node's vault: labelled keys, the key in use, Qwen's address, Gemini's mode, the web-search service, other secrets | Every form, menu, message and refusal of the page | `prototype/vault/vaultWorld.ts` (both nodes' vaults, kept in localStorage without any value), read through `composables/settings/useVault.ts` | The encrypted file, any key value |
+| Sharing between nodes: addresses, access keys, connection, its refusals, copying keys | All states on both nodes' windows, live between two tabs of this browser | The same world; the other window follows through the browser's storage event | Network, hashing, the use log |
+| Sign-in or API key per agent runtime | The choice, the key in use, its reasons | `auth` in the same world; the rest of the row from the baseline's fixtures | Starting a runtime with a key |
+| A run that fails because of a key | The card of each of the seven problems | `prototype/turn-failure/turnFailureFixture.ts` (`run-tf-key-0001`) | Real provider calls |

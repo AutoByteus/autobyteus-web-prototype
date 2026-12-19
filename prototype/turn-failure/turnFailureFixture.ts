@@ -12,6 +12,7 @@
 import { reactive } from 'vue'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
+import type { TurnFailureKeyProblem } from '~/types/segments'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 
@@ -27,13 +28,15 @@ export const OTHER_RUN_ID = 'run-tf-other-0001'
 export const EMPTY_RUN_ID = 'run-tf-empty-0001'
 /** Continued once and failed again: an older card without buttons, then the latest card with them. */
 export const AGAIN_RUN_ID = 'run-tf-again-0001'
+/** vault-settings-779: turns that failed because of a key, one card per problem; the last one is open. */
+export const KEY_RUN_ID = 'run-tf-key-0001'
 /**
  * The phone lists the same four runs under its own ids (`mx-tf-…`, prototype/source-observation/mobile-world.mjs). They need ids of
  * their own: the phone world answers every read for an id it lists, so a shared id would take the desktop's reads over.
  */
 export const PHONE_RUN_PREFIX = 'mx-tf-'
 export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.replace('run-tf-', PHONE_RUN_PREFIX)
-export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID]
+export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID, KEY_RUN_ID]
 /** A Team member's own run, on the phone only (the phone world lists the "Release Team"). */
 export const MEMBER_RUN_ID = 'mx-tf-member-0001'
 export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID]
@@ -41,7 +44,7 @@ export const isFailureRun = (runId: string | null | undefined): boolean => FAILU
 
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
-  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number }
+  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnFailureKeyProblem }
   | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string }
 
 /** switch-model-settings-820: a switch also carries the chosen model settings (null: the model's defaults). */
@@ -83,7 +86,7 @@ export const modelName = (id: string): string => MODEL_NAME[id] ?? id
 const BASE = Math.floor(Date.now() / 1000)
 const ago = (minutes: number): number => BASE - Math.round(minutes * 60)
 const LIMIT_MESSAGE = 'You\u2019ve hit your usage limit for this plan. The limit resets after the current window; upgrade your plan or try again later.'
-const KEY_MESSAGE = 'Request failed with status 401: invalid x-api-key. Check the API key in Settings \u2192 API Keys.'
+const KEY_MESSAGE = 'Request failed with status 401: invalid x-api-key. Check the API key in Settings \u2192 Vault.'
 const INVITE_REQUEST = 'Send the pilot invitation email to the pilot list once. The text is in /synthetic/prototype-workspace/pilot/invitation.md. Save the send result next to it.'
 
 /** The server's sender of the continue notice (design-spec: FAILED_TURN_CONTINUE_SENDER_ID). */
@@ -97,6 +100,15 @@ export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
  */
 export const CONTINUE_TEXT = 'Continue the task where it was left off.'
 export const continueNoticeText = (): string => CONTINUE_TEXT
+
+const LINUX_VAULT = { name: 'linux-box', address: 'http://100.88.12.60:29695' }
+/** Each failure, then its continue. While this node used linux-box's keys, and then its own vault again. */
+const KEY_PROBLEMS: TurnFailureKeyProblem[] = [
+  { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'NOT_IN_RANGE', keyring: 'ANTHROPIC', label: null, vault: LINUX_VAULT },
+  { problem: 'SHARING_OFF', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'VAULT_NOT_REACHABLE', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
+  { problem: 'KEY_REMOVED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'ANTHROPIC', label: 'Work', vault: null },
+  { problem: 'NO_KEY_IN_USE', keyring: 'ANTHROPIC', label: null, vault: null },
+]
 
 export const RUNS: readonly ExampleRun[] = [
   {
@@ -149,6 +161,28 @@ export const RUNS: readonly ExampleRun[] = [
       { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(19) },
     ],
   },
+  {
+    runId: KEY_RUN_ID,
+    summary: 'Compare the two supplier offers',
+    launch: { runtimeKind: AUTOBYTEUS, model: 'mock/gpt-prototype' },
+    node: 'codex_open',
+    suggestion: { runtimeKind: CODEX, model: 'gpt-5.6-sol' },
+    get transcript() { return KEY_TRANSCRIPT() },
+  },
+]
+/** The problem in `autobyteus.prototype.keyFailure` comes last, so its card is the open one, with its buttons. */
+const lastKeyProblem = (problems: TurnFailureKeyProblem[]): TurnFailureKeyProblem[] => {
+  const last = typeof localStorage === 'undefined' ? null : localStorage.getItem('autobyteus.prototype.keyFailure')
+  return [...problems.filter(({ problem }) => problem !== last), ...problems.filter(({ problem }) => problem === last)]
+}
+
+/** vault-settings-779: the seven key failures in one conversation. */
+const KEY_TRANSCRIPT = (): Entry[] => [
+  { kind: 'message', role: 'user', content: 'Compare the two supplier offers in docs/offers and recommend one.', ts: ago(64) },
+  ...lastKeyProblem(KEY_PROBLEMS).flatMap((keyProblem, index): Entry[] => [
+    ...(index ? [{ kind: 'notice' as const, senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(64 - index * 8 + 1), content: continueNoticeText() }] : []),
+    { kind: 'failure', turnId: `turn-tf-key-${index + 1}`, code: 'PROVIDER_KEY_PROBLEM', message: keyProblem.problem === 'KEY_REJECTED_BY_PROVIDER' ? 'Request failed with status 401: invalid x-api-key.' : '', errorKind: null, runtimeKind: AUTOBYTEUS, model: 'mock/gpt-prototype', ts: ago(64 - index * 8), keyProblem },
+  ]),
 ]
 /** The desktop's runs and their phone twins (same launch, node and transcript; their own ids and their own state). */
 const MEMBER_RUN: ExampleRun = {

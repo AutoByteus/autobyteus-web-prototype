@@ -5,7 +5,7 @@ export type AgentRuntimeUpdateState = 'CHECKING' | 'UP_TO_DATE' | 'UPDATE_AVAILA
 export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' | 'UNKNOWN' | 'NOT_APPLICABLE'
 /**
  * BROWSER: the page starts the runtime's own login; COMMAND_LINE: the user signs in from its command line;
- * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → API Keys.
+ * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → Vault.
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
 /** `INSTALL`: the node installs a missing runtime; `USE_PREVIOUS`: it returns to the kept previous version. */

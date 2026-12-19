@@ -3,7 +3,7 @@
 // provider state is put aside when the page opens and back when it closes.
 import { PROVIDER_KEYS_SEED_KEY, createProviderKeysWorld, isProviderKeysOperation, providerKeysAnswer, providerKeysDelayMs } from './providerKeysWorld.mjs'
 
-const PAGE_COMPONENT = 'ProviderAPIKeyManager'
+const PAGE_COMPONENT = 'VaultManager' // vault-settings-779 (design): the page that takes the place of API Keys
 const OWNED = ['providerCredentialSettings', 'hasFetchedProviderCredentialSettings', 'catalogByRuntimeKind', 'geminiSetup', 'qwenSetup'] as const
 let world: ReturnType<typeof createProviderKeysWorld> | null = null
 let open = false

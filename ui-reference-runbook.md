@@ -1,5 +1,18 @@
 # UI Reference Runbook
 
+## vault-settings-779 (Settings → Vault in the place of API Keys; Agent Runtimes' Sign-in or API key; runs that fail because of a key)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 3779
+```
+
+- **Vault** <http://127.0.0.1:3779/settings>: the first page of Settings. Tabs Keys, Sharing, Other secrets. Starting states: `prototype-scenarios.md`, first vault section.
+- **Two nodes:** `localStorage.setItem('autobyteus.prototype.context','electron_internal'); localStorage.setItem('autobyteus.prototype.scenario','nodes_user')`, reload. Vault → Sharing: turn it on, create an access key, copy it. Then Nodes → Open on the Docker node, its Settings → Vault → Sharing → Another node: `http://host.docker.internal:29695` and the access key.
+- **Agent Runtimes** <http://127.0.0.1:3779/settings?section=agent-runtimes>; **failed runs** <http://127.0.0.1:3779/workspace> → Research Assistant → "Compare the two supplier offers".
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
+- Specification: `tickets/done/vault-settings-779/ui-ux-spec.md`.
+
 ## vault-settings-baseline-refresh-779 (Settings → Agent Runtimes, API Keys, and Server Settings → Basics; these reflect `autobyteus-web@84956db129`)
 
 ```bash
@@ -8,8 +21,8 @@ corepack pnpm dev --port 4779
 ```
 
 - **Agent Runtimes** <http://127.0.0.1:4779/settings?section=agent-runtimes>. A node that installs its runtimes itself ("Use previous version", a skipped version): `localStorage.setItem('autobyteus.prototype.scenario', 'runtimes_node')`, reload; also `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off`. The Windows app's own window ("Finish signing in … in Your AutoByteus's browser", **Open its screen**): set `autobyteus.prototype.context` to `electron_internal`, `autobyteus.prototype.managedComputers` to `windows`, `autobyteus.prototype.computers` to `node_desktop` and the scenario to `runtimes_mixed`, reload, then **Sign in** on Grok Build.
-- **API Keys** <http://127.0.0.1:4779/settings?section=api-keys>: 12 built-in providers and a custom one (Team Gateway). Every save, reload, Gemini, Qwen and custom-provider action works on that page's own invented node; any typed value is accepted (type nothing real). Other states: the key `autobyteus.prototype.providerKeys` (`prototype-scenarios.md`).
-- **Basics** <http://127.0.0.1:4779/settings?section=server-settings&mode=quick>: endpoints, media models, streaming interval, web search and the switches save in memory; `settings_save_fails` refuses.
+- **API Keys** (since vault-settings-779 this address opens Vault) <http://127.0.0.1:4779/settings?section=api-keys>: 12 built-in providers and a custom one (Team Gateway). Every save, reload, Gemini, Qwen and custom-provider action works on that page's own invented node; any typed value is accepted (type nothing real). Other states: the key `autobyteus.prototype.providerKeys` (`prototype-scenarios.md`).
+- **Basics** <http://127.0.0.1:4779/settings?section=server-settings&mode=quick>: endpoints, media models, streaming interval, the switches save in memory (web search moved to Vault); `settings_save_fails` refuses.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
 - Evidence: `ui-baseline-report.md` (first section), `evidence/vault-settings-baseline-refresh-779/`.
 

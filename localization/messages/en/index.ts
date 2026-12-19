@@ -29,6 +29,7 @@ import remoteRunsMessages from './remoteRuns';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
 import modelRoutingSettingsMessages from './modelRoutingSettings';
+import vaultSettingsMessages from './vaultSettings';
 import projectMessages from './projects';
 import generatedShellMessages from './shell.generated';
 import shellMessages from './shell';
@@ -89,6 +90,7 @@ const enMessages: TranslationCatalog = {
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
   ...modelRoutingSettingsMessages,
+  ...vaultSettingsMessages,
   ...projectMessages,
   ...generatedShellMessages,
   ...shellMessages,
