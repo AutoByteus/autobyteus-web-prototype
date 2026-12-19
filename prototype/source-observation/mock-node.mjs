@@ -37,6 +37,7 @@ function applyScenario(name) {
   state.github = null
   state.world = null
   state.serverSettings = null
+  state.searchConfig = null
   state.network = null
   state.restState = null
   state.personalResets = null

@@ -27,6 +27,8 @@ const windowsSetupMessages = {
   'computers.ownRestartDialog.body': "此窗口会自动重新连接。你的其他电脑会继续运行。",
   'computers.ownRestartDialog.time': "大约需要 15 秒。",
   'computers.ownRemoveNote': "要移除 AutoByteus，请在 Windows 设置 → 应用中卸载它。你可以在那里选择是否保留你的数据。",
+  'settings.agentRuntimes.signIn.waitingYourAutoByteus': "请在你的 AutoByteus 的浏览器中完成 {{name}} 的登录。它的屏幕在“电脑”中。",
+  'settings.agentRuntimes.signIn.openScreen': "打开它的屏幕",
 } satisfies TranslationCatalog;
 
 export default windowsSetupMessages;

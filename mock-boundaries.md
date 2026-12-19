@@ -286,3 +286,11 @@ The pinned source runs for comparison against `prototype/source-observation/mock
 | The router's own run | Its conversation (requests, tool cards, a rejected answer, teaching), Internal mark and strip | A stored run `run-model-router` answered through `withModelRouting` in the mock GraphQL layer | A live router, its tools, the 60 s limit |
 | A routed copy's recorded source | Settings rows: "Model Router · kind", reason, View decision, remote copies with their node | Rows are overlaid from the decision records (`routingRows.ts`); the recorded origin stays a valid existing one. The product records `model_router` with its reason and task kind | The contract change itself |
 | `delegate_task` result lines | Activity → Result text | `delegationResult` in `modelRoutingFixture.ts` | The tool |
+
+## Agent Runtimes, API Keys and Basics (vault-settings-baseline-refresh-779, source `84956db129`)
+
+| Production capability | Visible experience preserved | Local implementation | Intentionally absent |
+| --- | --- | --- | --- |
+| A node that installs its agent runtimes itself (install, update, return to the previous version, skipped versions) | Row states, busy texts, results | Scripted passes in `prototype/source-observation/node-settings-fixtures.mjs` | Downloads, installs, real versions |
+| Provider keys, setups, model lists and custom providers (API Keys) | Every form, badge, busy text, message and list of the page | `prototype/provider-keys/providerKeysWorld.mjs` answers the page's GraphQL; `providerKeysPage.ts` gives the page its own provider state while it is open, so the model pickers elsewhere keep the accepted catalog. Only "a key is saved" is kept, never the typed value | A vault, key checks, calls to a provider, server rules. Keys saved here do not change model pickers or Agent Runtimes' "API key not set" |
+| Basics: media models, web search, streaming interval | Choose, save, saved and refused | In-memory settings in `fixtures.mjs` (web search keeps "a key is saved" only) | Persistence |

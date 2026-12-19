@@ -53,6 +53,10 @@ export const useWindowNodeContextStore = defineStore('windowNodeContext', () => 
   let electronHealthCheckPromise: Promise<unknown> | null = null;
 
   const isEmbeddedWindow = computed(() => entryId.value === EMBEDDED_ENTRY_ID);
+  // vault-settings-baseline-refresh-779: the source's `isWindowsOwnWindow` (the Windows app's own window, whose node has its own
+  // desktop). Here the simulated Windows PC says so (the `windows` seed of stores/managedComputersStore.ts).
+  const isWindowsOwnWindow = computed(() => isEmbeddedWindow.value
+    && typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.managedComputers') === 'windows');
   const boundEndpoints = computed<NodeEndpoints>(() => deriveNodeEndpoints(nodeBaseUrl.value));
 
   function bumpBindingRevisionIfChanged(nextEntryId: string, nextBaseUrl: string): void {
@@ -205,6 +209,7 @@ export const useWindowNodeContextStore = defineStore('windowNodeContext', () => 
     initialized,
     lastReadyError,
     isEmbeddedWindow,
+    isWindowsOwnWindow,
     boundEndpoints,
     initializeFromWindowContext,
     bindNodeContext,

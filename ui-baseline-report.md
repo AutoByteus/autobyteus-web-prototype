@@ -1,6 +1,89 @@
 # UI Baseline Report
 
-## Scoped refresh `model-routing-baseline-refresh-314` (read this first)
+## Scoped refresh `vault-settings-baseline-refresh-779` (read this first)
+
+**Settings → Agent Runtimes, Settings → API Keys and Settings → Server Settings → Basics now reflect `autobyteus-web` at `84956db1298a24ed1e60ea487146ec0e62cc8645`, in English and zh-CN, at 1440 and 390 px width.** Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `vault-settings-779` (autobyteus-779). Ticket: `tickets/in-progress/vault-settings-baseline-refresh-779/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, and integrates into `personal`.
+- Three things to know before accepting: Basics had two more differences than the ticket lists (the Applications card and the Update checks card; both are included); three wrong starting values on Basics were corrected (see Mock data origin); and Open its screen in the Windows app's own window opens the design's accepted Computers tab, not the source's (see Reconciliation).
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/vault-settings-baseline-refresh-779` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/vault-settings-baseline-refresh-779`, dedicated to this ticket.
+- Accepted design base: `f23bac8dfd79dbdc8d02092c071937b899f3fd40` (worktree `HEAD` `2351d358` only adds the ticket).
+- Source: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-web` at `84956db1298a24ed1e60ea487146ec0e62cc8645` (read only, not touched; compared through a `git archive` export).
+- Run:
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4779
+  ```
+  Review URLs: `http://127.0.0.1:4779/settings?section=agent-runtimes`, `…/settings?section=api-keys`, `…/settings?section=server-settings&mode=quick`. The first load after a clean start can be blank while Vite prepares dependencies; reload. Reset: `localStorage.clear()`, reload (state is in memory).
+
+### Scenarios (hidden seeds; no control in the UI)
+
+The full table is in `prototype-scenarios.md` (last section). In short: `autobyteus.prototype.scenario` = `runtimes_node`, `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off` (new), the earlier `runtimes_*` and `settings_save_fails`; `autobyteus.prototype.providerKeys` = `none`, `partial`, `load_fails`, `save_fails`, `qwen_repair`, `slow`; `autobyteus.prototype.context` = `electron_internal` or `electron_external`; zh-CN with `autobyteus.localization.preference-mode`.
+
+### What changed
+
+- **Agent Runtimes:** a node can install its runtimes itself (Install at its next check, Update, "Use previous version", skipped versions, the install-failed line); DeepSeek Harness with "API key set / not set"; sign-in on a remote node points to the Computers tab; in the Windows app's own window the sign-in finishes in Your AutoByteus's browser, with Open its screen.
+- **API Keys:** the source's Qwen form, custom-provider card and editor, and page logic. The page now runs against its own invented node, so every form, save, reload, probe and refusal works. Before, the page showed two invented models and its actions did nothing.
+- **Basics:** the source's endpoint cards, Applications card (same texts, renamed message keys) and Update checks card (a node that installs its runtimes itself). Choosing media models, saving web search and the streaming interval now work.
+- 24 files are byte-identical to the source; the others are adapted or simulation (`evidence/vault-settings-baseline-refresh-779/copied-files-audit.txt`, by git blob). Adapted interface files: `stores/llmProviderConfig.ts` (the source's, plus the design's earlier five lines for captured snapshots), `stores/updateNotificationsStore.ts` (one line), `stores/windowNodeContextStore.ts` (`isWindowsOwnWindow`), `composables/useOpenNodeDesktop.ts`, and the `settings`, `updateNotifications` and `windowsSetup` message files (only the keys these three surfaces read).
+- Left at their pin on purpose: `ServerSettingsManager.vue` (its source changes are in the Advanced tab only), the Advanced tab's setting descriptions, and the Nodes, Docker, NFS, Memory Sync, Updates and Notification Center texts. The web-search card was already identical.
+
+### Reconciliation with accepted design changes
+
+- Source wins on all three surfaces. No accepted design-only change existed on API Keys or Basics.
+- Kept beneath Agent Runtimes: the accepted Windows design (windows-own-desktop-792 and windows-sr014-792). The sign-in line and link are the source's; Open its screen opens the conversation view's Computers tab on the design's Your AutoByteus tile. Checked in the design only: it opens and connects (`screenshots/windows-open-its-screen-design-only.png`). The source's own Computers tab is outside this refresh.
+- The other screens' model pickers keep their accepted catalog: the API Keys page sets the provider state aside while it is open and puts it back when it closes. Checked: the catalog is unchanged in Model Routing after leaving the page, and a saved key is still there on reopening.
+
+### Mock data origin
+
+Every provider setup, endpoint (`*.example.invalid`), model (`sample-*`, `gateway/*`, `mock/*`), version, count and time is invented, in `prototype/provider-keys/providerKeysWorld.mjs`, `prototype/source-observation/node-settings-fixtures.mjs` and `fixtures.mjs`. Nothing was read from a real node. Provider and runtime names, and the three default media model ids (`gpt-image-1.5`, `gemini-3.8-flash-tts`, `gemini-omni-flash-preview`), are constants of the source's interface code. No typed key is kept, only that one was saved. No live service is needed; the design page made no request outside its own address in the checks.
+
+Corrected starting values on Basics (older design fixtures, impossible or unusual in the product): web search said "Secret changes are unavailable: healthy" (now ready, no provider chosen); the streaming interval was 50 ms, outside its own limits (now the default 500); the four default media models were marked missing from the catalog (now in it).
+
+### Inventory and results
+
+Method: the pinned source, served by `nuxt dev` against the observation node, and the design copy side by side in headless Chrome with the same invented data. Each case compares every element of the Settings panel (tag, classes, box, own text, value, colours, font, aria state, test id). **106 comparisons, all identical.** Screenshots: 91 pixel-identical, 4 within noise (at most 100 pixels, 16/255), 11 above it but not visible: each differs by at most 2/255, or by more than that in at most 11 pixels at an edge; which pairs these are changes from run to run. Full table: `evidence/vault-settings-baseline-refresh-779/comparison-results.md`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| AR-01 | This computer: rows, Update running and finished, blocked while agents run, not installed, check failed | `rt-own*`, `rt-mixed`, `rt-blocked`, `rt-update-fails` | identical |
+| AR-02 | Sign in: waiting, failed; on a remote node with a desktop | `rt-signin-fails*`, `rt-remote-desktop*` | identical |
+| AR-03 | A node that installs runtimes itself: installing, previous version (running, result), skipped, off, failures | `rt-node-*` | identical |
+| AR-04 | Remote node; first load fails, Retry | `rt-remote`, `rt-node-remote*`, `rt-load-failed*` | identical |
+| AR-05 | zh-CN and 390 px | `rt-*-zh`, `rt-*-390` | identical |
+| AR-06 | Windows app's own window: sign-in line, Open its screen | design only | works; texts are the source's keys; not compared side by side |
+| AK-01 | Provider list, key form: empty, typed, saved, refused; no key saved; loading; load failure and Retry | `keys-default`, `keys-save*`, `keys-none`, `keys-loading`, `keys-load-fails*` | identical |
+| AK-02 | Models: reload running, done, refused; Ollama and LM Studio found, partial, older list, unreachable | `keys-reload*`, `keys-ollama`, `keys-lmstudio`, `keys-partial*` | identical |
+| AK-03 | Gemini: three setups opened, save, activate | `keys-gemini*` | identical |
+| AK-04 | Qwen: invalid address, saving, saved, previous setup restored, repair needed | `keys-qwen*` | identical |
+| AK-05 | Custom provider: new, probe, changed after the probe, create, details, remove, refusals | `keys-custom*`, `keys-delete-fails` | identical |
+| AK-06 | zh-CN and 390 px | `keys-*zh*`, `keys-*390` | identical |
+| BS-01 | All cards: this computer, remote node, node that installs runtimes itself (on, off) | `bs-own`, `bs-remote`, `bs-node*` | identical |
+| BS-02 | Endpoints: typed, invalid, saved, row added, refused | `bs-endpoint*`, `bs-save-fails` | identical |
+| BS-03 | Application runs switch: on, refused; update checks off, automatic updates on | `bs-runs-*`, `bs-updates-off`, `bs-auto-on` | identical |
+| BS-04 | Media models (menu, changed, saved), web search (Serper saved, Vertex form), streaming interval (invalid, saved, reset) | `bs-media*`, `bs-search*`, `bs-interval*` | identical |
+| BS-05 | zh-CN and 390 px | `bs-*zh*`, `bs-*390` | identical |
+| NB-01 | Unchanged neighbours: Model Routing, Advanced, Updates, Agents, Nodes, Notifications, New chat | one load each | load without page errors |
+
+Illustrative (domain values, not interface text): models, versions, endpoints, counts, times and refusal messages of the node.
+
+### Known gaps
+
+- The Windows own-window line (AR-06) was checked in the design only.
+- A key saved in API Keys does not change the model pickers or Agent Runtimes' "API key not set"; the product would.
+- Not compared: the app shell and the left Settings navigation (the design's own layout), the Computers tab behind Open its screen, and Advanced.
+- Odd texts that are the product's own and were copied as they are, for the design ticket: zh-CN "法学硕士模型" for "LLM models" (reads "Master of Laws models") and "主持人" for a server's Host (reads "presenter"); the saved message "VERTEX_EXPRESS was saved." shows an internal name; the Applications card's title and both endpoint cards' descriptions stay English in zh-CN.
+- No tests or check scripts were added; the comparison harness is disposable and lives outside the repository (`~/.cache/ui-baseline/vault-779/`).
+
+## Scoped refresh `model-routing-baseline-refresh-314`
 
 **Settings → Model Routing (`/settings?section=model-routing`) now reflects `autobyteus-web` at `d3474a7b99bde735390e9bb724b02dda81df9201`, in English and zh-CN, at 1440 and 390 px width.** That is the header with the Model Routing switch, the status strip, the Auto-approve row, the router's time limit, and the four tabs: Configuration (the router's launch with the app's standard Runtime/Model menu and model settings, Talk to the router), Decisions, Overview and Runtimes, in their states (on, off, never used, router not set, blocked, signed out, model no longer offered, runtime missing, runtimes unreadable, read and save errors, a peer node's window). The source version wins over the earlier design-only page wherever they differ. Every other screen keeps its pin.
 

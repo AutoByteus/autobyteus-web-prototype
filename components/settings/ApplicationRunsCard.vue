@@ -1,11 +1,11 @@
 <template>
-  <!-- applications-page-774 (design): the Applications on/off switch is gone (Applications is always there). The card keeps
-       "Show application runs" (application-full-mode-exit-732, DEC-013), always usable, in the look of Basics's other
-       switch cards (Show internal agents). -->
+  <!-- autobyteus-774 (REQ-007): the Applications on/off switch is gone (Applications is always there). The card keeps
+       "Show application runs" (autobyteus-732, DEC-013), always usable, in the look of Basics's other switch cards
+       (Show internal agents). -->
   <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="application-runs-card">
     <div class="mb-4 min-w-0">
       <h3 class="text-2xl font-semibold leading-tight text-gray-900">
-        {{ t('settings.components.settings.ApplicationsFeatureToggleCard.title') }}
+        {{ t('settings.components.settings.ApplicationRunsCard.title') }}
       </h3>
     </div>
     <div
@@ -14,10 +14,10 @@
     >
       <span class="min-w-0">
         <span class="block text-sm font-semibold text-gray-900">
-          {{ t('settings.components.settings.ApplicationsFeatureToggleCard.showRuns') }}
+          {{ t('settings.components.settings.ApplicationRunsCard.showRuns') }}
         </span>
         <span class="mt-1 block text-sm text-gray-600">
-          {{ t('settings.components.settings.ApplicationsFeatureToggleCard.showRunsExplanation') }}
+          {{ t('settings.components.settings.ApplicationRunsCard.showRunsExplanation') }}
         </span>
       </span>
       <button
@@ -26,12 +26,12 @@
         class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
         :class="shown ? 'bg-blue-600' : 'bg-slate-300'"
         :aria-checked="shown"
-        :aria-label="t('settings.components.settings.ApplicationsFeatureToggleCard.showRuns')"
+        :aria-label="t('settings.components.settings.ApplicationRunsCard.showRuns')"
         :disabled="isSaving"
         data-testid="show-application-runs-toggle"
         @click="toggle"
       >
-        <span class="sr-only">{{ t('settings.components.settings.ApplicationsFeatureToggleCard.showRuns') }}</span>
+        <span class="sr-only">{{ t('settings.components.settings.ApplicationRunsCard.showRuns') }}</span>
         <span
           aria-hidden="true"
           class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useServerSettingsStore } from '~/stores/serverSettings'
 
@@ -74,7 +74,7 @@ const toggle = async (): Promise<void> => {
     await useRunHistoryStore().refreshTreeQuietly().catch(() => undefined)
   } catch (error: any) {
     shown.value = !next
-    errorMessage.value = error?.message || t('settings.components.settings.ApplicationsFeatureToggleCard.showRunsSaveFailed')
+    errorMessage.value = error?.message || t('settings.components.settings.ApplicationRunsCard.showRunsSaveFailed')
   } finally {
     isSaving.value = false
   }

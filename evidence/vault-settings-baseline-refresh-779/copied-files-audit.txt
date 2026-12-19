@@ -1,0 +1,43 @@
+Files changed by vault-settings-baseline-refresh-779 against autobyteus-web at 84956db1298a24ed1e60ea487146ec0e62cc8645 (git blob ids).
+
+identical  3f7bec2740ee 3f7bec2740ee components/notifications/AutoUpdateSwitch.vue
+identical  811a479a869d 811a479a869d components/settings/ApplicationRunsCard.vue
+identical  0ebdc358d3f7 0ebdc358d3f7 components/settings/ServerSettingsEndpointCards.vue
+identical  ae570341492d ae570341492d components/settings/UpdateChecksCard.vue
+identical  6ccf7a1a208f 6ccf7a1a208f components/settings/agent-runtimes/AgentRuntimeRow.vue
+identical  5524d9bcca5d 5524d9bcca5d components/settings/agent-runtimes/AgentRuntimesManager.vue
+identical  da5463193bae da5463193bae components/settings/agent-runtimes/agentRuntimesPresentation.ts
+identical  423ed639bb9c 423ed639bb9c components/settings/providerApiKey/QwenSetupForm.vue
+identical  066ec0473e6b 066ec0473e6b components/settings/providerApiKey/customProvider/CustomProviderDetailsCard.vue
+identical  15f2911f4c02 15f2911f4c02 components/settings/providerApiKey/customProvider/CustomProviderEditor.vue
+identical  ccba3f9d8721 ccba3f9d8721 components/settings/providerApiKey/useProviderApiKeySectionRuntime.ts
+identical  e34173b6d563 e34173b6d563 composables/settings/useAgentRuntimes.ts
+adapted    d8c341026fb0 1a640d6f14f5 composables/useOpenNodeDesktop.ts
+identical  a2a8d950d4db a2a8d950d4db graphql/mutations/agentRuntimesMutations.ts
+identical  b47a5cc558f4 b47a5cc558f4 graphql/queries/agentRuntimesQueries.ts
+identical  ce6cce2f4547 ce6cce2f4547 graphql/queries/llm_provider_queries.ts
+identical  0d7efe702e5d 0d7efe702e5d graphql/updateNotifications.ts
+identical  b56e7dc289af b56e7dc289af localization/messages/en/agentRuntimesSettings.ts
+adapted    e28107879df8 0b799edfff2f localization/messages/en/settings.ts
+adapted    73af7376d84b b835c11b262a localization/messages/en/updateNotifications.ts
+adapted    2cd2b7244507 14f4caf3fed8 localization/messages/en/windowsSetup.ts
+identical  e7d46076d5f6 e7d46076d5f6 localization/messages/zh-CN/agentRuntimesSettings.ts
+adapted    ecbd127a0fbc 4f04ec3ab0b9 localization/messages/zh-CN/settings.ts
+adapted    5dc7a98f39c2 22dd0d77399e localization/messages/zh-CN/updateNotifications.ts
+adapted    493866f50285 16929871e522 localization/messages/zh-CN/windowsSetup.ts
+no source  969dcd6ade67 -            plugins/00.prototype-state.client.ts
+no source  6c4a6e0c9b6f -            prototype/provider-keys/providerKeysPage.ts
+no source  e06d9f2ea3d5 -            prototype/provider-keys/providerKeysWorld.mjs
+no source  7491f44481f7 -            prototype/source-observation/fixtures.mjs
+no source  da784af74365 -            prototype/source-observation/mock-node.mjs
+no source  5838e901b699 -            prototype/source-observation/node-settings-fixtures.mjs
+adapted    671b5df249a0 249b7e70e1d9 stores/llmProviderConfig.ts
+identical  88ea6df32fc7 88ea6df32fc7 stores/llmProviderConfigSupport.ts
+identical  9cb29e94d61c 9cb29e94d61c stores/updateAutomationStore.ts
+adapted    2d57b7a51f56 d55b0c582fcc stores/updateNotificationsStore.ts
+adapted    7b8e92edce8c efffcc5e0cec stores/windowNodeContextStore.ts
+identical  2000e7ea2afd 2000e7ea2afd types/agentRuntimes.ts
+identical  73abba41a4bb 73abba41a4bb types/updateNotifications.ts
+adapted    f2033dbbcb93 6dc896ee1519 utils/apolloClient.ts
+identical  6f6d875bc705 6f6d875bc705 utils/ownNodeWindow.ts
+identical  d409637a5dde d409637a5dde utils/updateInterval.ts

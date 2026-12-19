@@ -28,6 +28,8 @@ const windowsSetupMessages = {
   'computers.ownRestartDialog.body': "This window reconnects by itself. Your other computers keep running.",
   'computers.ownRestartDialog.time': "It takes about 15 seconds.",
   'computers.ownRemoveNote': "To remove AutoByteus, uninstall it in Windows Settings → Apps. You choose there whether your data is kept.",
+  'settings.agentRuntimes.signIn.waitingYourAutoByteus': "Finish signing in to {{name}} in Your AutoByteus’s browser. Its screen is in Computers.",
+  'settings.agentRuntimes.signIn.openScreen': "Open its screen",
 } satisfies TranslationCatalog;
 
 export default windowsSetupMessages;

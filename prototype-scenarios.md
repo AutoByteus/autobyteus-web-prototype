@@ -242,3 +242,15 @@ Set the key in the browser console, then reload; remove it to reset.
 | `autobyteus.design.turnFailure.next` | One-shot answer of the node to the next Continue or Switch and continue: `already_continued`, `not_continuable` (the card closes), `continue_failed`, `already_switched`, `switch_refused`, `switched_not_continued` (the switch is made, Continue stays; the next Continue writes the runtime-switch row first). |
 
 Every run, copy, model and message is invented.
+
+## Starting states of vault-settings-baseline-refresh-779 (source `84956db129`: Agent Runtimes, API Keys, Basics)
+
+Set the key in the browser console, then reload; remove it to reset.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.scenario` (Agent Runtimes, and Basics' Update checks) | `runtimes_node` (the node installs its runtimes itself: previous versions, a skipped version, a missing runtime it installs) · `runtimes_node_mixed` (agents running, went back from a version, an install failed, DeepSeek Harness without an API key) · `runtimes_node_fails` (Update and Use previous version fail) · `runtimes_node_off` (automatic runtime updates off). Add context `electron_external` for a node on another computer. The earlier `runtimes_*` names still apply. |
+| `autobyteus.prototype.providerKeys` (API Keys) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
+| `autobyteus.prototype.managedComputers` = `windows` with context `electron_internal` | The Windows app's own window: Agent Runtimes' sign-in finishes in Your AutoByteus's browser. Add `autobyteus.prototype.computers` = `node_desktop` so Open its screen shows its tile. |
+
+Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, every version and time is invented.
