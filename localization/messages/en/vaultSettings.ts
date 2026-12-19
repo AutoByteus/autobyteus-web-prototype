@@ -3,7 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 /** Settings → Key Vault (takes the place of API Keys): keys, sharing, other secrets. */
 const vaultSettingsMessages = {
   "settings.vault.title": "Key Vault",
-  "settings.vault.tab.keys": "Keys",
+  "settings.vault.tab.keys": "API keys",
   "settings.vault.tab.sharing": "Sharing",
   "settings.vault.tab.other": "Other secrets",
   "settings.vault.loading": "Loading keys…",

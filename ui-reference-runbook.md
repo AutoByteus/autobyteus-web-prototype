@@ -7,7 +7,7 @@ corepack pnpm install --ignore-workspace --frozen-lockfile
 corepack pnpm dev --port 3779
 ```
 
-- **Key Vault** <http://127.0.0.1:3779/settings>: the first page of Settings. Tabs Keys, Sharing, Other secrets. Starting states: `prototype-scenarios.md`, first vault section.
+- **Key Vault** <http://127.0.0.1:3779/settings>: the first page of Settings. Tabs API keys, Other secrets, Sharing. Starting states: `prototype-scenarios.md`, first vault section.
 - **Two nodes:** `localStorage.setItem('autobyteus.prototype.context','electron_internal'); localStorage.setItem('autobyteus.prototype.scenario','nodes_user')`, reload. Key Vault → Sharing: turn it on, create an access key, copy it. Then Nodes → Open on the Docker node, its Settings → Key Vault → Sharing → Another node: `http://host.docker.internal:29695` and the access key.
 - **Agent Runtimes** <http://127.0.0.1:3779/settings?section=agent-runtimes>; **failed runs** <http://127.0.0.1:3779/workspace> → Research Assistant → "Compare the two supplier offers".
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.

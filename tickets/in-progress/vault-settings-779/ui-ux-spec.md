@@ -31,6 +31,8 @@ Asked for by the founder in his review (2026-12-19): the English name is **Key V
 
 Other English texts of the product that say vault change too, so that one thing has one name (DEC-021): `ui-copy.md`, "One name everywhere".
 
+Also from the founder: the first tab is **API keys** (API 密钥), not Keys, because the key vault will hold more than API keys. The order is API keys, Other secrets, Sharing: first what the key vault contains, then who uses it. Addresses stay. The label "Keys" in the access key form stays: it says which keys the access key covers, not the tab.
+
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
 ## Repository And Baseline Provenance
@@ -44,13 +46,13 @@ Other English texts of the product that say vault change too, so that one thing 
 
 - **Problem.** A second account's key overwrites the first one, and the same key has to be typed into every node. The owner wants several keys with labels, one click to switch, and other nodes that use the same keys.
 - **The common case did not get harder.** One node with one key per provider: open Settings, choose the provider, type the key, Save. The label is already filled in with "Default". Nothing about sharing is on that page (VIS-001, VIS-002).
-- **Three tabs, one question each.** **Keys**: which keys there are and which one is in use. **Sharing**: where this node's keys come from, and who may use them. **Other secrets**: what else the node keeps.
+- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Other secrets**: what else the node keeps. **Sharing**: where this node's keys come from, and who may use them. Later contents get a tab of their own before Sharing.
 - **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says whose keys they are. Only the buttons that may not work are missing.
 - **Options with plain names.** "Use keys from: This node | Another node", "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
 - **A button shows only when it acts.** Save, Connect and Create are never gray because something is missing: they say what is missing.
 - **Nothing falls back silently.** A missing key, a removed choice or an unreachable key vault is amber, says why, and names the way out.
 
-Rejected: a separate "Key Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename, replace, remove); a connection wizard (it is two fields); sharing at the top of Keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
+Rejected: a separate "Key Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename, replace, remove); a connection wizard (it is two fields); sharing at the top of API keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
 
 ## Scope
 
@@ -63,7 +65,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | ID | Change | Visual |
 | --- | --- | --- |
 | DC-01 | Settings' "API Keys" becomes **Key Vault**, in the same position. It is the page Settings opens with, as API Keys was. `/settings?section=api-keys` opens it. | VIS-001 |
-| DC-02 | Three tabs: Keys, Sharing, Other secrets. `?section=vault&tab=sharing` and `&provider=ANTHROPIC` open a tab or a provider. | VIS-001 |
+| DC-02 | Three tabs: API keys, Other secrets, Sharing (`tab=keys`, `other`, `sharing`). `?section=vault&tab=sharing` and `&provider=ANTHROPIC` open a tab or a provider. | VIS-001 |
 | DC-03 | Each provider has a list of labelled keys instead of one key field. | VIS-003 |
 | DC-04 | Web search (service, key, Vertex serving config path) moves here from Server Settings → Basics. Basics loses the card. | VIS-018, VIS-059 |
 | DC-05 | Gemini's mode cards become one option control; each key mode has its own keys. | VIS-012 to VIS-015 |
@@ -84,7 +86,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 ## Rules In Words
 
-### Keys
+### API keys
 
 1. A provider with no key shows the form itself, with the label "Default" filled in. The first key is in use as soon as it is saved.
 2. Every later key is kept and not in use, until the owner clicks **Use**.
@@ -156,7 +158,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | UXJ-002 | Work and private account | **Add key** → label "Work", key → **Save** → later **Use** on the other one → "Anthropic now uses “Work”." | VIS-003 to VIS-006 |
 | UXJ-003 | Change or remove a key | ⋯ → Rename, Replace key or Remove | VIS-007 to VIS-011 |
 | UXJ-004 | Share this node's keys | Sharing → switch on → **Create access key** → name, access, keys → **Create access key** → copy address and access key → **Done** | VIS-029 to VIS-034 |
-| UXJ-005 | Connect a node | in its window: Sharing → **Another node** → address, access key → **Connect** → Keys shows the other node's keys | VIS-037 to VIS-043 |
+| UXJ-005 | Connect a node | in its window: Sharing → **Another node** → address, access key → **Connect** → API keys shows the other node's keys | VIS-037 to VIS-043 |
 | UXJ-006 | Another key on one node | **Use on this node** → later **Follow {node}** | VIS-046, VIS-048 |
 | UXJ-007 | Move keys to the shared key vault | connected with "Use and manage": **Copy keys from this node to {node}** → choose → **Copy 2 keys to {node}** | VIS-049, VIS-051 |
 | UXJ-008 | The other node is gone | amber line with the time until which keys work → it comes back by itself, or **Check again** | VIS-052, VIS-053 |
@@ -194,7 +196,7 @@ While the other node does not answer, the list cannot be changed, and **Use on t
 Everything uses the product's own styles; nothing new is introduced but the option control, which is today's segmented control.
 
 - **Page:** title 20 px semibold; tabs 14 px semibold, blue underline `#2563eb`. Content starts 20 px below. Padding 32 px, narrow 16 px.
-- **Keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
+- **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
 - **Sharing and Other secrets:** one column, at most 768 px wide.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue.
@@ -227,7 +229,7 @@ Only what today has: 150 ms colors and switch, the spinner of Checking. Messages
 
 | Record | Used for | Note |
 | --- | --- | --- |
-| C1 keys, C2/C4 connection, C3 access keys | Keys, Sharing | as in SR-008 |
+| C1 keys, C2/C4 connection, C3 access keys | API keys, Sharing | as in SR-008 |
 | `node`, `range` in the list answer; `nodeName` saved | names in texts; "not included" and "no key" | Q1, Q2 |
 | C10 addresses with reach and reason | Sharing | Q3 |
 | C11 key problem | failed-turn card | Q4 |

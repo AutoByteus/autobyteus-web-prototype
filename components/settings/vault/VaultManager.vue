@@ -5,7 +5,7 @@
       <div v-if="node.readable" class="mt-4 flex gap-7 overflow-x-auto border-b border-gray-200" role="tablist" :aria-label="t('settings.vault.title')">
         <button
           v-for="(id, index) in TABS" :id="`vault-tab-${id}`" :key="id" type="button" role="tab" :aria-selected="tab === id" aria-controls="vault-panel" :tabindex="tab === id ? 0 : -1"
-          class="whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          class="whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
           :class="tab === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'" :data-testid="`vault-tab-${id}`"
           @click="tab = id" @keydown.right.prevent="move(index, 1)" @keydown.left.prevent="move(index, -1)"
         >{{ t(`settings.vault.tab.${id}`) }}</button>
@@ -41,10 +41,11 @@ import VaultSharingTab from './VaultSharingTab.vue'
 import { secondaryButton } from './vaultStyles'
 
 /**
- * Settings → Key Vault (takes the place of API Keys). Keys: every provider and service with its labelled keys, its models, custom
- * providers. Sharing: whose keys this node uses, and sharing its own. Other secrets: what else this node keeps, read only.
+ * Settings → Key Vault (takes the place of API Keys). API keys: every provider and service with its labelled keys, its models, custom
+ * providers. Other secrets: what else this node keeps, read only. Sharing: whose keys this node uses, and sharing its own.
  */
-const TABS = ['keys', 'sharing', 'other'] as const
+/** First what the key vault contains, then who uses it. */
+const TABS = ['keys', 'other', 'sharing'] as const
 type Tab = typeof TABS[number]
 const route = useRoute()
 const { t, node, toast, checking, checkAgain } = useVault()

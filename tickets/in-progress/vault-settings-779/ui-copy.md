@@ -17,7 +17,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | Key | English | 简体中文 |
 | --- | --- | --- |
 | `settings.vault.title` | Key Vault | 密钥库 |
-| `settings.vault.tab.keys` | Keys | 密钥 |
+| `settings.vault.tab.keys` | API keys | API 密钥 |
 | `settings.vault.tab.sharing` | Sharing | 共享 |
 | `settings.vault.tab.other` | Other secrets | 其他机密 |
 | `settings.vault.loading` | Loading keys… | 正在加载密钥… |
