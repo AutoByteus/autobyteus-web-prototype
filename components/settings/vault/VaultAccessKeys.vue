@@ -23,7 +23,7 @@
             <p class="mt-0.5 text-sm text-gray-600">{{ t(`settings.vault.access.right.${key.right}`) }} · {{ rangeText(key.keyrings) }}</p>
             <p class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.access.createdOn', { date: dateText(key.createdAt) }) }}</p>
           </div>
-          <button type="button" :class="secondaryButton" :aria-label="`${t('settings.vault.access.revoke')}: ${key.name}`" data-testid="vault-revoke" @click="revoking = key.id">{{ t('settings.vault.access.revoke') }}</button>
+          <button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :aria-label="`${t('settings.vault.access.revoke')}: ${key.name}`" data-testid="vault-revoke" @click="revoking = key.id">{{ t('settings.vault.access.revoke') }}</button>
         </div>
       </li>
     </ul>
@@ -58,7 +58,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 import VaultCopy from './VaultCopy.vue'
-import { dangerButton, field, primaryButton, secondaryButton } from './vaultStyles'
+import { dangerButton, field, linkButton, primaryButton, secondaryButton } from './vaultStyles'
 
 const { t, node, busy, keyringIds, keyringName, names, createAccessKey, revokeAccessKey, notify, dateText } = useVault()
 const creating = ref(false)

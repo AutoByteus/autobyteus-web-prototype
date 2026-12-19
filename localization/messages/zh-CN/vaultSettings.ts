@@ -185,7 +185,7 @@ const vaultSettingsMessages = {
   "settings.vault.access.revokeQuestion": "移除“{{name}}”？",
   "settings.vault.access.revokeNote": "它的节点会在一分钟内失去这些密钥。",
   "settings.vault.access.revoked": "“{{name}}”已移除。",
-  "settings.vault.connect.lead": "两者都在另一个节点的“共享”中。",
+  "settings.vault.connect.lead": "请从另一个节点的“共享”中复制。",
   "settings.vault.connect.address": "地址",
   "settings.vault.connect.accessKey": "访问密钥",
   "settings.vault.connect.title": "连接到其他节点",

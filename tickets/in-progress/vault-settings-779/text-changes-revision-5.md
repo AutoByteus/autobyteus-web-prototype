@@ -75,7 +75,7 @@ Changed 90, deleted 27, new 8. Keys without a prefix belong to `settings.vault.`
 | `access.revokeQuestion` | Revoke “{{name}}”? | Remove “{{name}}”? | 撤销“{{name}}”？ | 移除“{{name}}”？ |
 | `access.revokeNote` | The node that uses it loses these keys within a minute. | Its node loses these keys within a minute. | 使用它的节点会在一分钟内失去这些密钥。 | 它的节点会在一分钟内失去这些密钥。 |
 | `access.revoked` | “{{name}}” revoked. | “{{name}}” removed. | “{{name}}”已撤销。 | “{{name}}”已移除。 |
-| `connect.lead` | On the other node, turn on sharing and create an access key. Enter both here. | Get both on the other node, in Sharing. | 在另一个节点上打开共享并创建访问密钥，然后将地址和访问密钥填在这里。 | 两者都在另一个节点的“共享”中。 |
+| `connect.lead` | On the other node, turn on sharing and create an access key. Enter both here. | Copy these from Sharing on the other node. | 在另一个节点上打开共享并创建访问密钥，然后将地址和访问密钥填在这里。 | 请从另一个节点的“共享”中复制。 |
 | `connect.keepKey` | Leave empty to keep the saved access key | Leave empty to keep the saved one | 留空则保留已保存的访问密钥 | 留空则保留已保存的 |
 | `connect.done` | This node uses the keys of {{node}}. | Connected to {{node}}. | 此节点使用 {{node}} 的密钥。 | 已连接到 {{node}}。 |
 | `connect.newAddressKey` | Enter the access key for this address. The saved one belongs to {{node}}. | Enter the access key for this address. | 请输入此地址的访问密钥。已保存的属于 {{node}}。 | 请输入此地址的访问密钥。 |

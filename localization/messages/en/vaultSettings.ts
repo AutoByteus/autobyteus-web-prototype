@@ -185,7 +185,7 @@ const vaultSettingsMessages = {
   "settings.vault.access.revokeQuestion": "Remove “{{name}}”?",
   "settings.vault.access.revokeNote": "Its node loses these keys within a minute.",
   "settings.vault.access.revoked": "“{{name}}” removed.",
-  "settings.vault.connect.lead": "Get both on the other node, in Sharing.",
+  "settings.vault.connect.lead": "Copy these from Sharing on the other node.",
   "settings.vault.connect.address": "Address",
   "settings.vault.connect.accessKey": "Access key",
   "settings.vault.connect.title": "Connect to another node",

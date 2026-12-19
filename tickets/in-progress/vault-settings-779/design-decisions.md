@@ -13,7 +13,7 @@ Source: run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, 2026-12-19, re
 | Q7 | Antigravity always uses the AI Studio key in use, whatever Gemini's mode. None: say that an AI Studio key is needed. |
 | Q8 | One "Web search" entry on the Key Vault page; Server Settings → Basics loses its card. The Vertex serving config path belongs to the key (like Qwen's address). Only the service choice is this node's own. |
 | Q9 | "Test keys" group only with server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = true or when such a key exists; same rule in the access key's provider choice. "All" includes them. |
-| Q10 | Access keys created only while sharing is on. Since SR-012 also listed and removed only then (one screen per state). |
+| Q10 | Access keys created only while sharing is on. Since DEC-026 also listed and removed only then (one screen per state). |
 
 ## Review of revision 1 (2026-12-19, SR-009)
 

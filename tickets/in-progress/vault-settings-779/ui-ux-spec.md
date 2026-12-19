@@ -154,7 +154,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | Sharing is on | **Enable sharing** with its switch, on · **Address**: the addresses with **Copy** · **Access keys**: the list, **Create access key** · gray: "Turn off sharing to connect to another node." | VIS-030 |
 | Connected | "Connected to {node}", its address, "Use · All providers", **Change**, **Disconnect** · the warning of rule 26 · **This node's own keys** · gray: "Disconnect to enable sharing." | VIS-049 |
 
-23. **Connect** opens Address and Access key in the same place, with **Connect** and **Cancel**. It checks both first. A refusal changes nothing and stays in the form.
+23. **Connect** opens Address and Access key in the same place, with **Connect** and **Cancel**. Above them: "Copy these from Sharing on the other node." It checks both first. A refusal changes nothing and stays in the form.
 24. Plain `http://` to another computer outside the private network is refused before anything is sent.
 25. **Change** opens the same two fields in place of the connection, with the address filled in. An empty access key keeps the saved one. For another address the access key must be entered again, because the saved one is never sent to a new address. A refusal adds "Nothing was changed."
 26. When connected, an amber line names the providers for which this node has its own key in use but gets none from the other node: "{node} gives no key for Kimi. Runs that need one fail."
@@ -164,7 +164,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 29. Sharing is off by default. Turning it off asks first if there are access keys, and at once if there are none. The access keys stay and work again later.
 30. An address is listed only if a connection to it would be accepted. The line above each says who can use it. If other computers cannot connect, the page says what to do.
 31. An access key is made while sharing is on. Its value shows once, in a blue box until **Done**. Leaving the tab or turning sharing off also ends it.
-32. Access keys are listed and removed while sharing is on. Off, none of them works; they come back with the switch.
+32. Access keys are listed and removed while sharing is on (DEC-026). Off, none of them works; they come back with the switch.
 
 ### Agent Runtimes
 
@@ -231,7 +231,7 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
 - **Sharing and Other secrets:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
-- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue.
+- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue; **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
 - **Agent Runtimes:** the option control is 32 px high in the Account column; the state is below it.
 

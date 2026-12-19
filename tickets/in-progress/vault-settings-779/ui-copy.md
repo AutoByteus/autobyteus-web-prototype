@@ -199,7 +199,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.access.revokeQuestion` | Remove “{{name}}”? | 移除“{{name}}”？ |
 | `settings.vault.access.revokeNote` | Its node loses these keys within a minute. | 它的节点会在一分钟内失去这些密钥。 |
 | `settings.vault.access.revoked` | “{{name}}” removed. | “{{name}}”已移除。 |
-| `settings.vault.connect.lead` | Get both on the other node, in Sharing. | 两者都在另一个节点的“共享”中。 |
+| `settings.vault.connect.lead` | Copy these from Sharing on the other node. | 请从另一个节点的“共享”中复制。 |
 | `settings.vault.connect.address` | Address | 地址 |
 | `settings.vault.connect.accessKey` | Access key | 访问密钥 |
 | `settings.vault.connect.title` | Connect to another node | 连接到其他节点 |
