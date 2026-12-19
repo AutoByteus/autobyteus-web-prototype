@@ -125,10 +125,13 @@ export function useVault() {
     if (id.startsWith('GEMINI_')) node.value.geminiMode ??= id
     if (['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH'].includes(id)) node.value.searchService ??= id
   })
-  const editKey = (id: string, keyId: string, form: KeyForm) => change(() => {
-    const key = target()[id]?.keys.find((entry) => entry.id === keyId); if (!key) return
-    Object.assign(key, form.label ? { label: form.label.trim() } : {}, extra(form), { changedAt: new Date().toISOString() })
-  })
+  /** Does not lock the page: the click that ends the renaming (Use, Remove) still works. */
+  const renameKey = async (id: string, keyId: string, label: string): Promise<boolean> => {
+    await pause(150)
+    if (state.world!.seed === 'save_fails') { notify(t('settings.vault.saveFailed'), 'error'); return false }
+    const key = target()[id]?.keys.find((entry) => entry.id === keyId); if (!key) return false
+    Object.assign(key, { label, changedAt: new Date().toISOString() }); saveWorld(state.world!); return true
+  }
   /** Qwen's address and key are tried before they are saved (DEC-020). Stand-ins: no answer at nowhere.example.com, a refused key `wrong`. */
   const testQwen = async (form: KeyForm): Promise<'address' | 'key' | null> => {
     state.busy = true; await pause(1300); state.busy = false
@@ -196,7 +199,7 @@ export function useVault() {
   return {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, editKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    addKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
     setSharing, createAccessKey, revokeAccessKey, connect, useOwnVault, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }

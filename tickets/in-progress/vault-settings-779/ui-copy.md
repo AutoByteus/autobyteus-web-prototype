@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 242 texts.
+`vaultSettings.ts`, 235 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -40,11 +40,9 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.label` | Label | 标签 |
 | `settings.vault.labelPlaceholder` | Work, Personal, … | 工作、个人…… |
 | `settings.vault.apiKey` | API key | API 密钥 |
-| `settings.vault.newKey` | New API key for “{{label}}” | “{{label}}”的新 API 密钥 |
 | `settings.vault.token` | Token | 令牌 |
 | `settings.vault.enterKey` | Enter API key | 输入 API 密钥 |
 | `settings.vault.enterToken` | Enter token | 输入令牌 |
-| `settings.vault.keepSavedKey` | Leave empty to keep the saved key | 留空则保留已保存的密钥 |
 | `settings.vault.baseUrl` | Base URL | 基础 URL |
 | `settings.vault.servingConfig` | Serving config path | 服务配置路径 |
 | `settings.vault.missing.label` | Enter a label. | 请输入标签。 |
@@ -52,7 +50,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.missing.token` | Enter the token. | 请输入令牌。 |
 | `settings.vault.missing.baseUrl` | Enter the base URL that came with the key. | 请输入随密钥一起提供的基础 URL。 |
 | `settings.vault.missing.servingConfig` | Enter the serving config path. | 请输入服务配置路径。 |
-| `settings.vault.missing.change` | Enter a new API key or another path. | 请输入新的 API 密钥或其他路径。 |
 | `settings.vault.baseUrlInvalid` | Enter a full URL that starts with http:// or https://. | 请输入以 http:// 或 https:// 开头的完整 URL。 |
 | `settings.vault.labelTaken` | {{provider}} already has a key with the label “{{label}}”. Enter another label. | {{provider}} 已有标签为“{{label}}”的密钥。请输入其他标签。 |
 | `settings.vault.showTyped` | Show the typed key | 显示输入的密钥 |
@@ -69,12 +66,9 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.useHere` | Use on this node | 在此节点使用 |
 | `settings.vault.useEveryNode` | Use on every node of this key vault | 在使用此密钥库的所有节点上使用 |
 | `settings.vault.useEveryNodeNote` | Except nodes that chose their own key | 自行选择了密钥的节点除外 |
-| `settings.vault.actionsOf` | More for {{label}} | {{label}} 的更多操作 |
 | `settings.vault.add` | Add key | 添加密钥 |
-| `settings.vault.rename` | Rename | 重命名 |
-| `settings.vault.replace` | Replace key | 更换密钥 |
-| `settings.vault.replaceQwen` | Replace key and base URL | 更换密钥和基础 URL |
-| `settings.vault.replaceVertex` | Replace key or path | 更换密钥或路径 |
+| `settings.vault.clickToRename` | Click to rename | 点击重命名 |
+| `settings.vault.labelOf` | Label of {{label}} | “{{label}}”的标签 |
 | `settings.vault.remove` | Remove | 移除 |
 | `settings.vault.useNote` | Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops. | “使用”对之后启动或继续的运行生效。正在进行的运行会继续用原来的密钥，直到停止。 |
 | `settings.vault.useNoteShared` | Nodes that use this key vault follow within a minute. | 使用此密钥库的节点会在一分钟内跟随。 |
@@ -100,7 +94,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.unknown.SHARING_OFF` | The keys appear when sharing is on again on {{node}}. | {{node}} 重新打开共享后，密钥会显示在这里。 |
 | `settings.vault.unknown.NETWORK_REFUSED` | The keys appear when {{node}} accepts this node's network. | {{node}} 接受此节点的网络后，密钥会显示在这里。 |
 | `settings.vault.saved` | {{provider}} key saved. | {{provider}} 密钥已保存。 |
-| `settings.vault.changedToast` | “{{label}}” changed. | “{{label}}”已更改。 |
 | `settings.vault.removed` | “{{label}}” removed. | “{{label}}”已移除。 |
 | `settings.vault.nowUses` | {{provider}} now uses “{{label}}”. | {{provider}} 现在使用“{{label}}”。 |
 | `settings.vault.nowUsesHere` | {{provider}} now uses “{{label}}” on this node. | {{provider}} 现在在此节点使用“{{label}}”。 |
@@ -309,7 +302,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | 请在那里打开共享，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 |
-| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Replace it or use another key in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中更换它或使用其他密钥，然后继续。 |
+| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Use another key or add a new one in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥或添加新密钥，然后继续。 |
 
 ## Corrected today's text
 

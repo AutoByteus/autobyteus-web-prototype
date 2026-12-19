@@ -16,8 +16,8 @@
 | --- | --- | --- | --- |
 | R2-1 | "Use this node's key vault" asks first (DEC-019) | 27 | VIS-078, VIS-086, VIS-089 |
 | R2-2 | A newly connected node takes the only usable Gemini mode and web-search service; with several the owner chooses (DEC-018) | 11a, 11b, 11c | VIS-079, VIS-080, VIS-087 |
-| R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9a | VIS-081 to VIS-083, VIS-088 |
-| R2-4 | Qwen's base URL may start with `http://` | 9a | VIS-082 |
+| R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9b | VIS-081 to VIS-083, VIS-088 |
+| R2-4 | Qwen's base URL may start with `http://` | 9b | VIS-082 |
 | R2-5 | Failed-turn card when the other node refuses this node's network | 36 | VIS-060, VIS-076 |
 | R2-6 | Agent Runtimes of another node no longer says "Status only."; no choice on a relayed node | 35a, 35b | VIS-058, VIS-084 |
 | R2-7 | No model counts in the provider list | DC-17 | VIS-001 |
@@ -32,6 +32,14 @@ Asked for by the founder in his review (2026-12-19): the English name is **Key V
 Other English texts of the product that say vault change too, so that one thing has one name (DEC-021): `ui-copy.md`, "One name everywhere".
 
 Also from the founder: the first tab is **API keys** (API 密钥), not Keys, because the key vault will hold more than API keys. The order is API keys, Other secrets, Sharing: first what the key vault contains, then who uses it. Addresses stay. The label "Keys" in the access key form stays: it says which keys the access key covers, not the tab.
+
+### Revision 4
+
+From the founder's review of the key list (SR-011):
+
+- **Rename by clicking the label,** as on the Nodes page (DEC-022): rule 9, VIS-007 to VIS-009.
+- **No "Replace key"** in any form (DEC-023): rule 9a, UXJ-012. The "…" menu is gone; **Remove** is in the row. VIS-017 is dropped and its number is not used again.
+- The card of a run whose key was refused says "Use another key or add a new one in Settings → Key Vault, then continue."
 
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
@@ -52,7 +60,7 @@ Also from the founder: the first tab is **API keys** (API 密钥), not Keys, bec
 - **A button shows only when it acts.** Save, Connect and Create are never gray because something is missing: they say what is missing.
 - **Nothing falls back silently.** A missing key, a removed choice or an unreachable key vault is amber, says why, and names the way out.
 
-Rejected: a separate "Key Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename, replace, remove); a connection wizard (it is two fields); sharing at the top of API keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
+Rejected: a separate "Key Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename and remove); a connection wizard (it is two fields); sharing at the top of API keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
 
 ## Scope
 
@@ -69,7 +77,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-03 | Each provider has a list of labelled keys instead of one key field. | VIS-003 |
 | DC-04 | Web search (service, key, Vertex serving config path) moves here from Server Settings → Basics. Basics loses the card. | VIS-018, VIS-059 |
 | DC-05 | Gemini's mode cards become one option control; each key mode has its own keys. | VIS-012 to VIS-015 |
-| DC-06 | Each Qwen key has its own base URL. | VIS-016, VIS-017 |
+| DC-06 | Each Qwen key has its own base URL. | VIS-016 |
 | DC-07 | The provider list's dot has three meanings: green = a key is in use, amber = keys but none in use, gray = no key, or not known now, or not in the access key's range. Ollama has none. Screen readers hear the meaning. | VIS-011 |
 | DC-08 | The page opens on the first provider that has keys, or on the one a link names. | VIS-001 |
 | DC-09 | Ollama says "Ollama needs no key. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
@@ -95,10 +103,11 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 5. The key field is hidden dots with an eye to check what was typed. After saving, the value is nowhere on the page.
 6. Two or more keys: the line "Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops." is under the list. If this node shares with at least one access key, it adds "Nodes that use this key vault follow within a minute."
 7. Every **Remove** asks first, inside the row. The text says whether the key is in use and, when the key vault is shared, what other nodes lose.
-8. The key in use has no Use button. It can be renamed, replaced and removed.
-9. Replacing keeps the label, the place in the list and "In use". Rename and replace both update the "Changed" date.
+8. The key in use has no Use button. It can be renamed and removed.
+9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. Without the right to manage the keys, the label is plain text. Renaming updates the "Changed" date. In a narrow window the field has the row for itself.
 
-9a. **Qwen only:** adding a key, and replacing key and base URL, test both first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is changed: the address does not answer, or Qwen did not accept the key. The base URL starts with `http://` or `https://`. Renaming does not test. Other providers save without a test, as today.
+9a. **There is no "Replace key" (DEC-023).** A new key for the same account is **Add key** → **Use** → **Remove** the old one. **Remove** is in the row.
+9b. **Qwen only:** adding a key tests it first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is changed: the address does not answer, or Qwen did not accept the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
 
 ### Gemini and Web search
 
@@ -110,13 +119,13 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 12. A key in use in a mode that is not active (or while none is) shows gray "Used with Vertex Express" instead of green "In use".
 13. Vertex project has a project ID and a location, no key. **Save** shows when both are filled and something changed.
 14. The mode and the service belong to this node only, also when it is connected. The keys come from the key vault.
-15. A Vertex AI Search key carries its serving config path. It can be replaced without the path, and the path without the key.
+15. A Vertex AI Search key carries its serving config path. Another path needs a new key entry, as in 9a.
 
 ### A connected node
 
 16. Above the list: "Keys from {node}" with its address. The address always shows, because a Docker node's name can be a container ID.
 17. Access key **Use**: each key has **Use on this node**. The line below says the keys are added or changed on the other node.
-18. Access key **Use and manage**: **Use** opens a menu with "Use on every node of this key vault (except nodes that chose their own key)" and "Use on this node". Add, rename, replace and remove work, on the other node's vault: "Keys you add or change here are stored on {node}."
+18. Access key **Use and manage**: **Use** opens a menu with "Use on every node of this key vault (except nodes that chose their own key)" and "Use on this node". Add, rename and remove work, on the other node's vault: "Keys you add or change here are stored on {node}."
 19. After "Use on this node", the chosen key shows "In use on this node", the key vault's shows "In use on {node}", and **Follow {node}** goes back. "Use on every node" also makes this node follow again.
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and offers **Follow {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "{node} has no {provider} key."
@@ -156,7 +165,8 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | --- | --- | --- | --- |
 | UXJ-001 | First key | Settings → Key Vault → provider → type the key → **Save** → "In use" | VIS-002, VIS-001 |
 | UXJ-002 | Work and private account | **Add key** → label "Work", key → **Save** → later **Use** on the other one → "Anthropic now uses “Work”." | VIS-003 to VIS-006 |
-| UXJ-003 | Change or remove a key | ⋯ → Rename, Replace key or Remove | VIS-007 to VIS-011 |
+| UXJ-003 | Rename or remove a key | click the label → type → Enter; or **Remove** → confirm | VIS-007 to VIS-011 |
+| UXJ-012 | New key for the same account | **Add key** → **Use** on the new one → **Remove** on the old one | VIS-004, VIS-006, VIS-010 |
 | UXJ-004 | Share this node's keys | Sharing → switch on → **Create access key** → name, access, keys → **Create access key** → copy address and access key → **Done** | VIS-029 to VIS-034 |
 | UXJ-005 | Connect a node | in its window: Sharing → **Another node** → address, access key → **Connect** → API keys shows the other node's keys | VIS-037 to VIS-043 |
 | UXJ-006 | Another key on one node | **Use on this node** → later **Follow {node}** | VIS-046, VIS-048 |
@@ -216,8 +226,8 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 ## Accessibility And Keyboard
 
 - Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services, Use keys from) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
-- The ⋯ and Use menus: arrow keys, Esc closes and returns the focus, a click outside closes. Their names include the label ("More for Work").
-- Add, rename, replace, Change and Create put the focus in the form's first field; rename selects the label. After an access key is made, the focus is on its value.
+- The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Remove: Work", "Click to rename: Work").
+- Add, Change and Create put the focus in the form's first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
 - Errors are announced as alerts, the connection line and the messages as status. Enter saves a form.
 - Color is never the only sign: every dot has words beside it or for screen readers.
 
@@ -253,6 +263,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, revoke, back to the own key vault, remove the last key.
 - Copying with two labels that already exist; Use on every node and then on one; each refusal of Connect; a key vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Key Vault, Open Extensions and Open provider.
 - Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Key Vault after a refused network.
+- Revision 4: renaming with Enter, with a click elsewhere, with a click on **Use** (both happen), and Esc; an existing label, an empty one, and a save that fails; on the other node's vault with "Use and manage", and not possible with "Use"; the two-window journey again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -267,9 +278,9 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-004 | add missing | 1440, en | `visual-references/VIS-004-add-missing.png` |
 | VIS-005 | label taken | 1440, en | `visual-references/VIS-005-label-taken.png` |
 | VIS-006 | now used | 1440, en | `visual-references/VIS-006-now-used.png` |
-| VIS-007 | key menu | 1440, en | `visual-references/VIS-007-key-menu.png` |
+| VIS-007 | rename hover | 1440, en | `visual-references/VIS-007-rename-hover.png` |
 | VIS-008 | rename | 1440, en | `visual-references/VIS-008-rename.png` |
-| VIS-009 | replace | 1440, en | `visual-references/VIS-009-replace.png` |
+| VIS-009 | rename label taken | 1440, en | `visual-references/VIS-009-rename-label-taken.png` |
 | VIS-010 | remove in use | 1440, en | `visual-references/VIS-010-remove-in-use.png` |
 | VIS-011 | no key in use | 1440, en | `visual-references/VIS-011-no-key-in-use.png` |
 | VIS-012 | gemini ai studio | 1440, en | `visual-references/VIS-012-gemini-ai-studio.png` |
@@ -277,7 +288,6 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-014 | gemini project | 1440, en | `visual-references/VIS-014-gemini-project.png` |
 | VIS-015 | gemini none | 1440, en | `visual-references/VIS-015-gemini-none.png` |
 | VIS-016 | qwen | 1440, en | `visual-references/VIS-016-qwen.png` |
-| VIS-017 | qwen replace | 1440, en | `visual-references/VIS-017-qwen-replace.png` |
 | VIS-018 | web search | 1440, en | `visual-references/VIS-018-web-search.png` |
 | VIS-019 | web search vertex | 1440, en | `visual-references/VIS-019-web-search-vertex.png` |
 | VIS-020 | web search none | 1440, en | `visual-references/VIS-020-web-search-none.png` |
