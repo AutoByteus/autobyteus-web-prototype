@@ -108,7 +108,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 ### API keys
 
 1. A provider with no key shows the form itself, with the label "Default" filled in. The first key is in use as soon as it is saved.
-2. Every later key is kept and not in use, until the owner clicks **Use**.
+2. **Add key** under the list opens the form for another key. It is a button with a border, like **Create access key**: the founder overlooked it as a text link (2026-12-19). Every later key is kept and not in use, until the owner clicks **Use**.
 3. If keys exist and none is in use (the one in use was removed), a new key is not put in use either. The page says "No key in use. Choose one."
 4. A label must differ from the provider's other labels. Upper and lower case and extra spaces do not count as a difference. At most 60 characters.
 5. The key field is hidden dots with an eye to check what was typed. After saving, the value is nowhere on the page.

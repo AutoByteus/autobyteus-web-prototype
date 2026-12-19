@@ -54,8 +54,8 @@
       </ul>
 
       <div class="mt-3 flex flex-col gap-2">
+        <button v-if="canManage && !adding" type="button" class="mb-1.5 w-fit" :class="secondaryButton" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button>
         <button v-if="ring.ownChoice && !ring.choiceRemoved" type="button" class="w-fit text-left" :class="linkButton" :disabled="busy" data-testid="vault-follow" @click="follow">{{ t('settings.vault.follow', { node: vaultName }) }}</button>
-        <button v-if="canManage && !adding" type="button" class="inline-flex w-fit items-center gap-1" :class="linkButton" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button>
         <p v-if="ring.keys.length > 1" class="text-xs text-gray-500" data-testid="vault-use-note">{{ useNote }}</p>
         <p v-if="connected && !canManage && !problem" class="text-xs text-gray-500" data-testid="vault-use-only-note">{{ t('settings.vault.useOnlyNote', { node: vaultName }) }}</p>
         <p v-else-if="connected && canManage" class="text-xs text-gray-500" data-testid="vault-manage-note">{{ t('settings.vault.manageNote', { node: vaultName }) }}</p>
