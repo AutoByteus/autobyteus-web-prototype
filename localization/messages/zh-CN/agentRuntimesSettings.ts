@@ -7,7 +7,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.descriptionNodeInstalls": "AutoByteus 在此节点上使用的智能体运行时。节点会自行安装并更新它们；可用“更新”立即更新，或回到上一个版本。",
   "settings.agentRuntimes.node.own": "本机",
   "settings.agentRuntimes.node.remote": "远程节点",
-  "settings.agentRuntimes.node.remoteNote": "仅显示状态。请在该节点所在的电脑上更新这些运行时。",
+  "settings.agentRuntimes.node.remoteNote": "请在该节点所在的电脑上更新这些运行时。",
   "settings.agentRuntimes.node.remoteDesktopNote": "登录会在该节点的浏览器中打开，请在“电脑”标签页中完成。请在该节点所在的电脑上更新这些运行时。",
   "settings.agentRuntimes.node.remoteNoteNodeInstalls": "该节点会自行安装并更新其智能体运行时；你可以在这里更新它们。",
   "settings.agentRuntimes.node.remoteDesktopNoteNodeInstalls": "登录会在该节点的浏览器中打开，请在“电脑”标签页中完成。该节点会自行安装并更新其智能体运行时；你可以在这里更新它们。",

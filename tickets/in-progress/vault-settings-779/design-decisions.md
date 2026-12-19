@@ -14,3 +14,7 @@ Source: run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, 2026-12-19, re
 | Q8 | One "Web search" entry on the Vault page; Server Settings → Basics loses its card. The Vertex serving config path belongs to the key (like Qwen's address). Only the service choice is this node's own. |
 | Q9 | "Test keys" group only with server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = true or when such a key exists; same rule in the access key's provider choice. "All" includes them. |
 | Q10 | Access keys listed and revocable while sharing is off and while connected; created only while sharing is on. |
+
+## Review of revision 1 (2026-12-19, SR-009)
+
+Source: the same run, `product-design-review-1.md`. New decisions: DEC-018 (a connected node takes the only usable Gemini mode or web-search service, otherwise the owner chooses), DEC-019 (going back to the own vault asks first), DEC-020 (Qwen is tested before saving; `http://` allowed). Contract: `NETWORK_REFUSED` in C11, other secrets in C12. Answers: a stored Claude login token is listed read only as "Claude sign-in"; "Changed" covers label and value; a key added while others exist is never put in use by itself.

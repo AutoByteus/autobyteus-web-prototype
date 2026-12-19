@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Vault
 
-`vaultSettings.ts`, 231 texts.
+`vaultSettings.ts`, 242 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -33,6 +33,9 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.copy` | Copy | 复制 |
 | `settings.vault.copied` | Copied | 已复制 |
 | `settings.vault.copyAria` | Copy {{what}} | 复制 {{what}} |
+| `settings.vault.testing` | Testing and saving… | 正在测试并保存… |
+| `settings.vault.qwenTest.address` | {{address}} does not answer. Check the base URL. Nothing was changed. | {{address}} 没有应答。请检查基础 URL。未做任何更改。 |
+| `settings.vault.qwenTest.key` | Qwen did not accept the key at {{address}}. Check the key and the base URL. Nothing was changed. | Qwen 在 {{address}} 未接受该密钥。请检查密钥和基础 URL。未做任何更改。 |
 | `settings.vault.saveFailed` | Couldn't save. Nothing was changed. | 无法保存。未做任何更改。 |
 | `settings.vault.label` | Label | 标签 |
 | `settings.vault.labelPlaceholder` | Work, Personal, … | 工作、个人…… |
@@ -50,7 +53,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.missing.baseUrl` | Enter the base URL that came with the key. | 请输入随密钥一起提供的基础 URL。 |
 | `settings.vault.missing.servingConfig` | Enter the serving config path. | 请输入服务配置路径。 |
 | `settings.vault.missing.change` | Enter a new API key or another path. | 请输入新的 API 密钥或其他路径。 |
-| `settings.vault.baseUrlInvalid` | Enter a full URL that starts with https://. | 请输入以 https:// 开头的完整 URL。 |
+| `settings.vault.baseUrlInvalid` | Enter a full URL that starts with http:// or https://. | 请输入以 http:// 或 https:// 开头的完整 URL。 |
 | `settings.vault.labelTaken` | {{provider}} already has a key with the label “{{label}}”. Enter another label. | {{provider}} 已有标签为“{{label}}”的密钥。请输入其他标签。 |
 | `settings.vault.showTyped` | Show the typed key | 显示输入的密钥 |
 | `settings.vault.hideTyped` | Hide the typed key | 隐藏输入的密钥 |
@@ -108,6 +111,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.webSearch` | Web search | 网页搜索 |
 | `settings.vault.dot.ready` | key in use | 有使用中的密钥 |
 | `settings.vault.dot.attention` | no key in use | 没有使用中的密钥 |
+| `settings.vault.dot.unknown` | keys not known now | 目前不知道有哪些密钥 |
+| `settings.vault.dot.notIncluded` | not included in the access key | 不在访问密钥的范围内 |
 | `settings.vault.dot.none` | no key | 没有密钥 |
 | `settings.vault.customStays` | This key stays on this node. It is not shared. | 此密钥只留在此节点，不会共享。 |
 | `settings.vault.ollama` | Ollama needs no key. Its address is in Server Settings → Basics. | Ollama 不需要密钥。它的地址在“服务器设置 → 基本”中。 |
@@ -118,6 +123,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.active` | (active) | （使用中） |
 | `settings.vault.useOption` | Use {{option}} | 使用 {{option}} |
 | `settings.vault.optionActive` | {{name}} now uses {{option}}. | {{name}} 现在使用 {{option}}。 |
+| `settings.vault.geminiChoose` | Choose the mode this node uses. Until then Gemini does not work here. | 请选择此节点使用的模式。在此之前，Gemini 在此节点无法使用。 |
+| `settings.vault.searchChoose` | Choose the service this node uses. Until then web search does not work here. | 请选择此节点使用的服务。在此之前，网页搜索在此节点无法使用。 |
 | `settings.vault.geminiNone` | No mode is active yet. The first one you save is used. | 尚无使用中的模式。将使用你最先保存的那个。 |
 | `settings.vault.searchNone` | No service is active yet. The first one you save is used. | 尚无使用中的服务。将使用你最先保存的那个。 |
 | `settings.vault.geminiOwnSetting` | The mode is a setting of this node only. | 模式只是此节点的设置。 |
@@ -162,6 +169,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.sharing.another` | Another node | 其他节点 |
 | `settings.vault.own.notUsed` | This node uses the keys of {{node}}. Its own vault is kept. | 此节点使用 {{node}} 的密钥。它自己的密钥库会保留。 |
 | `settings.vault.own.useThis` | Use this node's vault | 使用此节点的密钥库 |
+| `settings.vault.own.useThisQuestion` | Use this node's vault? | 使用此节点的密钥库？ |
+| `settings.vault.own.useThisNote` | Runs you start or continue from now on no longer use the keys of {{node}}. To connect again you need the access key: this node forgets it. It stays valid on {{node}} until you revoke it there. | 之后启动或继续的运行不再使用 {{node}} 的密钥。再次连接需要访问密钥：此节点会忘记它。在你于 {{node}} 上撤销之前，它在那里仍然有效。 |
 | `settings.vault.own.usedNow` | This node uses its own vault. | 此节点使用自己的密钥库。 |
 | `settings.vault.own.title` | This node's own keys | 此节点自己的密钥 |
 | `settings.vault.own.none` | This node's own vault has no provider keys. | 此节点自己的密钥库中没有提供商密钥。 |
@@ -242,6 +251,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.other.kind.mcp` | MCP server | MCP 服务器 |
 | `settings.vault.other.kind.application` | Application | 应用 |
 | `settings.vault.other.kind.github` | Connection for integrations | 用于集成的连接 |
+| `settings.vault.other.kind.claude` | Claude sign-in | Claude 登录 |
+| `settings.vault.other.claudeToken` | Login token | 登录令牌 |
 | `settings.vault.other.kind.custom` | Custom provider | 自定义提供商 |
 | `settings.vault.other.open.mcp` | Open MCP Servers | 打开“MCP 服务器” |
 | `settings.vault.other.open.application` | Open Applications | 打开“应用” |
@@ -272,13 +283,14 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## A run that fails because of a key
 
-`turnFailure.ts`, 21 texts.
+`turnFailure.ts`, 23 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
 | `turnFailure.key.title.NO_KEY_IN_USE` | No {{provider}} key in use | 没有使用中的 {{provider}} 密钥 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} 拒绝了此节点的访问密钥 |
+| `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
 | `turnFailure.key.title.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
 | `turnFailure.key.title.NOT_IN_RANGE` | This node’s access key does not include {{provider}} | 此节点的访问密钥不包含 {{provider}} |
 | `turnFailure.key.title.KEY_REMOVED` | The {{provider}} key “{{label}}” was removed | {{provider}} 密钥“{{label}}”已被移除 |
@@ -293,6 +305,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 |
+| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | 请在那里打开共享，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 |

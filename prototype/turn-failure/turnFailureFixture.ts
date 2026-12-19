@@ -105,6 +105,7 @@ const LINUX_VAULT = { name: 'linux-box', address: 'http://100.88.12.60:29695' }
 /** Each failure, then its continue. While this node used linux-box's keys, and then its own vault again. */
 const KEY_PROBLEMS: TurnFailureKeyProblem[] = [
   { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'NOT_IN_RANGE', keyring: 'ANTHROPIC', label: null, vault: LINUX_VAULT },
+  { problem: 'NETWORK_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
   { problem: 'SHARING_OFF', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'VAULT_NOT_REACHABLE', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
   { problem: 'KEY_REMOVED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'ANTHROPIC', label: 'Work', vault: null },
   { problem: 'NO_KEY_IN_USE', keyring: 'ANTHROPIC', label: null, vault: null },
@@ -176,7 +177,7 @@ const lastKeyProblem = (problems: TurnFailureKeyProblem[]): TurnFailureKeyProble
   return [...problems.filter(({ problem }) => problem !== last), ...problems.filter(({ problem }) => problem === last)]
 }
 
-/** vault-settings-779: the seven key failures in one conversation. */
+/** vault-settings-779: the eight key failures in one conversation. */
 const KEY_TRANSCRIPT = (): Entry[] => [
   { kind: 'message', role: 'user', content: 'Compare the two supplier offers in docs/offers and recommend one.', ts: ago(64) },
   ...lastKeyProblem(KEY_PROBLEMS).flatMap((keyProblem, index): Entry[] => [

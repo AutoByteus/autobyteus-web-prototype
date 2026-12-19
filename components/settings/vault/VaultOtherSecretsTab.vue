@@ -5,10 +5,11 @@
     <ul v-else class="divide-y divide-gray-100 rounded-lg border border-gray-200">
       <li v-for="secret in node.other" :key="secret.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
         <div class="min-w-0">
-          <p class="break-words text-sm font-medium text-gray-900">{{ secret.name }}<span v-if="secret.field" class="font-normal text-gray-500"> · {{ secret.field }}</span></p>
-          <p class="text-xs text-gray-500">{{ t(`settings.vault.other.kind.${secret.kind}`) }}</p>
+          <p class="break-words text-sm font-medium text-gray-900">{{ secret.kind === 'claude' ? t('settings.vault.other.kind.claude') : secret.name }}<span v-if="secret.field" class="font-normal text-gray-500"> · {{ secret.field }}</span></p>
+          <p class="text-xs text-gray-500">{{ secret.kind === 'claude' ? t('settings.vault.other.claudeToken') : t(`settings.vault.other.kind.${secret.kind}`) }}</p>
         </div>
-        <NuxtLink :to="LINKS[secret.kind]!" :class="linkButton" :aria-label="`${t(`settings.vault.other.open.${secret.kind}`)}: ${secret.name}`" @click="emit('open', secret.kind)">{{ t(`settings.vault.other.open.${secret.kind}`) }}</NuxtLink>
+        <!-- A stored Claude sign-in has no page of its own -->
+        <NuxtLink v-if="LINKS[secret.kind]" :to="LINKS[secret.kind]!" :class="linkButton" :aria-label="`${t(`settings.vault.other.open.${secret.kind}`)}: ${secret.name}`" @click="emit('open', secret.kind)">{{ t(`settings.vault.other.open.${secret.kind}`) }}</NuxtLink>
       </li>
     </ul>
   </div>

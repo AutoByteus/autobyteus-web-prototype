@@ -2,9 +2,14 @@
   <div class="flex flex-col gap-6" data-testid="vault-own-panel">
     <!-- While another node's vault is used: the own keys stay reachable, sharing is not available -->
     <template v-if="connected">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div v-if="leaving" :class="amberBox" role="alert" data-testid="vault-use-own-confirm">
+        <p class="font-medium">{{ t('settings.vault.own.useThisQuestion') }}</p>
+        <p class="mt-1">{{ t('settings.vault.own.useThisNote', { node: vaultName }) }}</p>
+        <div class="mt-3 flex flex-wrap gap-2"><button type="button" :class="dangerButton" :disabled="busy" data-testid="vault-use-own-yes" @click="goBack">{{ t('settings.vault.own.useThis') }}</button><button type="button" :class="secondaryButton" @click="leaving = false">{{ t('settings.vault.cancel') }}</button></div>
+      </div>
+      <div v-else class="flex flex-wrap items-center justify-between gap-3">
         <p class="min-w-0 flex-1 basis-64 text-sm text-gray-700">{{ t('settings.vault.own.notUsed', { node: vaultName }) }}</p>
-        <button type="button" :class="primaryButton" :disabled="busy" data-testid="vault-use-own" @click="goBack">{{ t('settings.vault.own.useThis') }}</button>
+        <button type="button" :class="secondaryButton" :disabled="busy" data-testid="vault-use-own" @click="leaving = true">{{ t('settings.vault.own.useThis') }}</button>
       </div>
       <VaultOwnKeys />
       <section>
@@ -53,13 +58,15 @@ import { useVault } from '~/composables/settings/useVault'
 import VaultAccessKeys from './VaultAccessKeys.vue'
 import VaultCopy from './VaultCopy.vue'
 import VaultOwnKeys from './VaultOwnKeys.vue'
-import { amberBox, dangerButton, linkButton, primaryButton, secondaryButton } from './vaultStyles'
+import { amberBox, dangerButton, linkButton, secondaryButton } from './vaultStyles'
 
 const { t, node, connected, vaultName, busy, setSharing, useOwnVault, notify } = useVault()
 const confirming = ref(false)
+/** Going back forgets the access key, which is shown only once where it was made. */
+const leaving = ref(false)
 const port = computed(() => new URL(node.value.addresses[0]?.address ?? 'http://localhost:8001').port)
 /** Only a vault that other nodes can use now asks before it stops. */
 const toggle = () => { if (!node.value.sharing) void setSharing(true); else if (node.value.accessKeys.length) confirming.value = true; else void setSharing(false) }
 const turnOff = async () => { if (await setSharing(false)) confirming.value = false }
-const goBack = async () => { if (await useOwnVault()) notify(t('settings.vault.own.usedNow')) }
+const goBack = async () => { if (await useOwnVault()) { leaving.value = false; notify(t('settings.vault.own.usedNow')) } }
 </script>

@@ -146,7 +146,7 @@ const keyFacts = computed(() => {
 });
 const openVault = () => {
   const { problem, keyring } = keyProblem.value!;
-  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF', 'NOT_IN_RANGE'].includes(problem);
+  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'NETWORK_REFUSED', 'SHARING_OFF', 'NOT_IN_RANGE'].includes(problem);
   void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${keyring}`);
 };
 const title = computed(() => keyProblem.value ? keyTitle.value : isUsageLimit.value

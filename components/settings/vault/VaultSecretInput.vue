@@ -1,7 +1,7 @@
 <template>
   <div class="relative min-w-0">
     <input
-      :id="id" :value="modelValue" :type="shown ? 'text' : 'password'" autocomplete="new-password" spellcheck="false"
+      :id="id" :value="modelValue" :type="shown ? 'text' : 'password'" :disabled="disabled" autocomplete="new-password" spellcheck="false"
       :class="[field, 'pr-10']" :placeholder="placeholder" :aria-label="label" :data-testid="testid"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
@@ -17,7 +17,7 @@ import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { field } from './vaultStyles'
 
-defineProps<{ modelValue: string; placeholder?: string; label?: string; id?: string; testid?: string }>()
+defineProps<{ modelValue: string; placeholder?: string; label?: string; id?: string; testid?: string; disabled?: boolean }>()
 const emit = defineEmits<{ (event: 'update:modelValue', value: string): void }>()
 const { t } = useLocalization()
 const shown = ref(false)

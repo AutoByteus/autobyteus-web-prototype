@@ -129,6 +129,11 @@ export function useVault() {
     const key = target()[id]?.keys.find((entry) => entry.id === keyId); if (!key) return
     Object.assign(key, form.label ? { label: form.label.trim() } : {}, extra(form), { changedAt: new Date().toISOString() })
   })
+  /** Qwen's address and key are tried before they are saved (DEC-020). Stand-ins: no answer at nowhere.example.com, a refused key `wrong`. */
+  const testQwen = async (form: KeyForm): Promise<'address' | 'key' | null> => {
+    state.busy = true; await pause(1300); state.busy = false
+    return /\/\/nowhere\.example\.com/i.test(form.baseUrl ?? '') ? 'address' : form.value?.trim() === 'wrong' ? 'key' : null
+  }
   const dropKey = (rings: ReturnType<typeof target>, id: string, keyId: string) => {
     const ring = rings[id]; if (!ring) return
     ring.keys = ring.keys.filter((key) => key.id !== keyId)
@@ -157,6 +162,12 @@ export function useVault() {
   }
   const revokeAccessKey = (id: string) => change(() => { node.value.accessKeys = node.value.accessKeys.filter((key) => key.id !== id) })
 
+  /** A node without a Gemini mode or a web-search service takes the one that has a key in use, when there is exactly one (DEC-018). */
+  const takeOnlyOption = () => {
+    const only = (ids: string[]) => { const usable = ids.filter((id) => view(id).inUse); return usable.length === 1 ? usable[0]! : null }
+    node.value.geminiMode ??= only(['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS'])
+    node.value.searchService ??= only(['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH'])
+  }
   /** Checks address and access key first; a refusal changes nothing. An empty access key keeps the saved one. */
   const connect = async (address: string, token: string): Promise<ConnectProblem | null> => {
     const invalid = addressProblem(address); if (invalid) return invalid
@@ -166,6 +177,7 @@ export function useVault() {
     if ('problem' in result) return result.problem
     const same = connection.value?.nodeName === result.node.name
     node.value.connection = { address: address.trim().replace(/\/+$/, ''), nodeName: result.node.name, token: secret, choices: same ? connection.value!.choices : {}, lastReachedAt: new Date().toISOString(), held: true }
+    takeOnlyOption()
     saveWorld(state.world!); return null
   }
   const useOwnVault = () => change(() => { node.value.connection = null })
@@ -184,7 +196,7 @@ export function useVault() {
   return {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, editKey, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    addKey, editKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
     setSharing, createAccessKey, revokeAccessKey, connect, useOwnVault, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }

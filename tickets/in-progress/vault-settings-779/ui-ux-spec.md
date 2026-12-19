@@ -2,12 +2,28 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 1)
+- Status: `Awaiting approval` (revision 2)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
-- Requirements and data contract: revision SR-008
+- Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusal of unencrypted addresses; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
-- Approval reference: none yet
+- Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
+- Approval reference: none yet. Revision 1 (`f44171d7`) was reviewed by the Solution Designer: structure kept, nine changes requested (`product-design-review-1.md` in the engineering package)
+
+### Revision 2
+
+| ID | Change | Rule | Visual |
+| --- | --- | --- | --- |
+| R2-1 | "Use this node's vault" asks first (DEC-019) | 27 | VIS-078, VIS-086, VIS-089 |
+| R2-2 | A newly connected node takes the only usable Gemini mode and web-search service; with several the owner chooses (DEC-018) | 11a, 11b, 11c | VIS-079, VIS-080, VIS-087 |
+| R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9a | VIS-081 to VIS-083, VIS-088 |
+| R2-4 | Qwen's base URL may start with `http://` | 9a | VIS-082 |
+| R2-5 | Failed-turn card when the other node refuses this node's network | 36 | VIS-060, VIS-076 |
+| R2-6 | Agent Runtimes of another node no longer says "Status only."; no choice on a relayed node | 35a, 35b | VIS-058, VIS-084 |
+| R2-7 | No model counts in the provider list | DC-17 | VIS-001 |
+| R2-8 | No dot for Ollama. The gray dot now also says, for screen readers, "keys not known now" or "not included in the access key" | DC-07 | VIS-023 |
+| R2-9 | VIS-034 is captured in a taller window. The 11 px were scrolling: the page scrolls until the new access key is visible | none | VIS-034 |
+| R2-10 | Other secrets lists a stored Claude login token | 22a | VIS-085 |
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
 ## Repository And Baseline Provenance
@@ -45,7 +61,7 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 | DC-04 | Web search (service, key, Vertex serving config path) moves here from Server Settings → Basics. Basics loses the card. | VIS-018, VIS-059 |
 | DC-05 | Gemini's mode cards become one option control; each key mode has its own keys. | VIS-012 to VIS-015 |
 | DC-06 | Each Qwen key has its own base URL. | VIS-016, VIS-017 |
-| DC-07 | The provider list's dot has three meanings: green = a key is in use, amber = keys but none in use, gray = no key. Screen readers hear the meaning. | VIS-011 |
+| DC-07 | The provider list's dot has three meanings: green = a key is in use, amber = keys but none in use, gray = no key, or not known now, or not in the access key's range. Ollama has none. Screen readers hear the meaning. | VIS-011 |
 | DC-08 | The page opens on the first provider that has keys, or on the one a link names. | VIS-001 |
 | DC-09 | Ollama says "Ollama needs no key. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
 | DC-10 | New tab Sharing. | VIS-029 to VIS-051 |
@@ -54,6 +70,7 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 | DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Vault**. | VIS-057, VIS-058 |
 | DC-14 | The failed-turn card names the provider, key and vault when a key is the cause. | VIS-060 |
 | DC-15 | Every text that said "Settings → API Keys" says "Settings → Vault". | `ui-copy.md` |
+| DC-17 | The provider list no longer shows how many models each provider has: beside keys, the number read as a key count. The models are below the keys, as before. | VIS-001 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
 **Unchanged on purpose:** the models of each provider, Reload Models (only where today has it), the custom provider form with its probe, and Remove Provider.
@@ -72,11 +89,16 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 8. The key in use has no Use button. It can be renamed, replaced and removed.
 9. Replacing keeps the label, the place in the list and "In use". Rename and replace both update the "Changed" date.
 
+9a. **Qwen only:** adding a key, and replacing key and base URL, test both first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is changed: the address does not answer, or Qwen did not accept the key. The base URL starts with `http://` or `https://`. Renaming does not test. Other providers save without a test, as today.
+
 ### Gemini and Web search
 
 10. The option control only shows a mode or a service. **Use Vertex Express** (the button beside it) makes it the active one. The active one has a green dot. The button shows once there is something to use: a key, or a saved Vertex project.
-11. The first mode or service saved is active at once; the page says so while none is active.
-12. A key in use in a mode that is not active shows gray "Used with Vertex Express" instead of green "In use".
+11. The first mode or service saved is active at once. The page says "The first one you save is used." only while none is active, no key exists, and keys can be added here.
+11a. When a node without a mode (or service) connects, it takes the one that has a key in use, if there is exactly one.
+11b. With several, the owner chooses: an amber box says "Choose the mode this node uses. Until then Gemini does not work here.", the dot is amber, and **Use AI Studio** activates the one shown. The page opens on the first one that has a key.
+11c. Keys without an active mode, or an active mode without a key in use while there are keys, are always amber, never gray.
+12. A key in use in a mode that is not active (or while none is) shows gray "Used with Vertex Express" instead of green "In use".
 13. Vertex project has a project ID and a location, no key. **Save** shows when both are filled and something changed.
 14. The mode and the service belong to this node only, also when it is connected. The keys come from the vault.
 15. A Vertex AI Search key carries its serving config path. It can be replaced without the path, and the path without the key.
@@ -90,6 +112,7 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and offers **Follow {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "{node} has no {provider} key."
 22. Custom providers, Gemini's mode, the web-search service and Other secrets stay this node's own.
+22a. Other secrets lists a stored Claude login token as "Claude sign-in · Login token", only when there is one. It has no link and no field (REQ-018).
 
 ### Connecting, sharing
 
@@ -97,7 +120,7 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 24. Plain `http://` to another computer outside the private network is refused before anything is sent.
 25. **Change** shows the address and keeps the saved access key when its field stays empty. For another address the access key must be entered again, because the saved one is never sent to a new address.
 26. When connected, Sharing lists the providers for which this node has its own key in use but gets none from the other node: "{node} gives this node no key for Kimi. Runs that need one fail."
-27. The node's own vault is kept. It is under **This node**: its keys can be removed, and, with "Use and manage", chosen and copied. A label that already exists there asks for another one, in the same row. **Use this node's vault** goes back.
+27. The node's own vault is kept. It is under **This node**: its keys can be removed, and, with "Use and manage", chosen and copied. A label that already exists there asks for another one, in the same row. **Use this node's vault** goes back and asks first, in the same place: this node forgets the access key, and the key stays valid on the other node until it is revoked there.
 28. A node either shares or is connected. While sharing, "Another node" says to turn sharing off first. While connected, sharing says why it is not available.
 29. Sharing is off by default. Turning it off asks first if there are access keys, and at once if there are none. The access keys stay and work again later.
 30. An address is listed only if a connection to it would be accepted. The line above each says who can use it. If other computers cannot connect, the page says why and what to do.
@@ -109,6 +132,8 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 33. **Sign-in** is the default. Choosing **API key** saves at once and applies to runs started or continued from now on. Nothing switches by itself.
 34. With a key: "Anthropic key: Work" and "Usage is billed to this key." Codex uses OpenAI, Claude Anthropic, Grok Grok, Antigravity always Gemini's AI Studio keys, whatever Gemini's mode is.
 35. Without one: the reason in amber (no key in use, not in the access key's range, or the connection's state) and **Open Vault**. The Sign in button and its messages are hidden while API key is chosen.
+35a. The choice also works in another node's window, so the note there says only what is still true: "Update these runtimes on that node's computer."
+35b. On a node whose sign-ins come from a relay, the relay decides: no choice and no key line, only "Signed in" or "Not signed in", as today. This includes DeepSeek Harness.
 
 ### A run that fails because of a key
 
@@ -199,24 +224,26 @@ Only what today has: 150 ms colors and switch, the spinner of Checking. Messages
 | `node`, `range` in the list answer; `nodeName` saved | names in texts; "not included" and "no key" | Q1, Q2 |
 | C10 addresses with reach and reason | Sharing | Q3 |
 | C11 key problem | failed-turn card | Q4 |
+| C12 other secrets | Other secrets | Q1, Q2 of the review |
 | C9 sign-in or API key | Agent Runtimes; the row also reads the label of the key in use | |
 
 Simulated in the reference (`mock-boundaries.md`, "Vault"): the vaults of three nodes, the connection between two browser tabs, and the failed runs. Invented: every node name, address, label, model, path and key. The order of things, the texts and the rules are the design.
 
 ## Findings For Engineering
 
-1. **Other secrets has no record in the contract.** The tab needs, per secret: its kind (MCP server, application, GitHub connection, custom provider), the name of what it belongs to, and the field's name if there can be several. Never a value.
-2. **A stored Claude login token** (the relay's) is also a secret of the node. Proposal: list it under Other secrets as kind "Claude sign-in", read only, with no field anywhere (REQ-018). The reference does not show it; please decide.
+1. **Other secrets** uses contract C12. Its `claude-sign-in` has no owner name; the page words it itself.
+2. **Agent Runtimes must tell the page whether the node is relayed,** so that the choice does not show there. Today the page only gets the finished sign-in state.
 3. **Agent Runtimes needs vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
 5. **`AUTOBYTEUS_VAULT_TEST_KEYS`** needs its line in the description of the server's settings. The reference does not show it in Server Settings → Advanced.
-6. **A label change counts as a change:** the "Changed" date follows it. If the contract's date is only for the value, tell me and the text becomes "Key changed".
+6. **"Changed"** covers the label and the key value (confirmed, SR-009).
 7. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
 
 ## Checked In The Browser
 
 - Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, revoke, back to the own vault, remove the last key.
 - Copying with two labels that already exist; Use on every node and then on one; each refusal of Connect; a vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Vault, Open Extensions and Open provider.
+- Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Vault after a refused network.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -302,3 +329,15 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-075 | other secrets | 1440, zh-CN | `visual-references/VIS-075-zh-other-secrets.png` |
 | VIS-076 | failures all | 1440, zh-CN | `visual-references/VIS-076-zh-failures-all.png` |
 | VIS-077 | phone failure | 390, en | `visual-references/VIS-077-phone-failure.png` |
+| VIS-078 | go back question | 1440, en | `visual-references/VIS-078-go-back-question.png` |
+| VIS-079 | gemini choose mode | 1440, en | `visual-references/VIS-079-gemini-choose-mode.png` |
+| VIS-080 | web search choose service | 1440, en | `visual-references/VIS-080-web-search-choose-service.png` |
+| VIS-081 | qwen testing | 1440, en | `visual-references/VIS-081-qwen-testing.png` |
+| VIS-082 | qwen no answer | 1440, en | `visual-references/VIS-082-qwen-no-answer.png` |
+| VIS-083 | qwen key refused | 1440, en | `visual-references/VIS-083-qwen-key-refused.png` |
+| VIS-084 | agent runtimes relayed | 1440, en | `visual-references/VIS-084-agent-runtimes-relayed.png` |
+| VIS-085 | other secrets claude | 1440, en | `visual-references/VIS-085-other-secrets-claude.png` |
+| VIS-086 | go back question | 1440, zh-CN | `visual-references/VIS-086-zh-go-back-question.png` |
+| VIS-087 | gemini choose mode | 1440, zh-CN | `visual-references/VIS-087-zh-gemini-choose-mode.png` |
+| VIS-088 | qwen key refused | 1440, zh-CN | `visual-references/VIS-088-zh-qwen-key-refused.png` |
+| VIS-089 | go back question | 390, en | `visual-references/VIS-089-narrow-go-back-question.png` |

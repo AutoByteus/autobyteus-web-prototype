@@ -15,9 +15,8 @@
                 <Icon v-if="item.dot === 'new'" icon="heroicons:plus-20-solid" class="-ml-1 mr-2 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <span v-else class="mr-3 h-2 w-2 flex-shrink-0 rounded-full" :class="DOTS[item.dot]" aria-hidden="true"></span>
                 <span class="truncate text-sm font-medium">{{ item.name }}</span>
-                <span v-if="item.dot !== 'new'" class="sr-only">{{ t(`settings.vault.dot.${item.dot}`) }}</span>
+                <span v-if="item.dot !== 'new' && item.dot !== 'noKeyNeeded'" class="sr-only">{{ t(`settings.vault.dot.${item.dot}`) }}</span>
               </span>
-              <span v-if="item.models !== null" class="ml-2 flex-shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500" :aria-label="t('settings.components.settings.ProviderAPIKeyManager.models_count', { count: item.models })">{{ item.models }}</span>
             </button>
           </template>
         </div>
@@ -83,21 +82,28 @@ const props = defineProps<{ runtime: ReturnType<typeof useProviderApiKeySectionR
 const emit = defineEmits<{ (event: 'open-sharing'): void }>()
 const { t, node, connected, view, testKeysShown, keyringName } = useVault()
 
-type Dot = 'ready' | 'attention' | 'none' | 'new'
-const DOTS: Record<string, string> = { ready: 'bg-green-500', attention: 'bg-amber-500', none: 'bg-gray-300' }
+type Dot = 'ready' | 'attention' | 'none' | 'unknown' | 'notIncluded' | 'noKeyNeeded' | 'new'
+/** Ollama needs no key: its name stays aligned, without a dot. */
+const DOTS: Record<string, string> = { ready: 'bg-green-500', attention: 'bg-amber-500', none: 'bg-gray-300', unknown: 'bg-gray-300', notIncluded: 'bg-gray-300' }
 const SERVICES = ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
-const ringDot = (id: string): Dot => { const ring = view(id); return ring.inUse ? 'ready' : ring.keys.length ? 'attention' : 'none' }
+const GEMINI_KEYS = ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS']
+const ringDot = (id: string): Dot => { const ring = view(id); return ring.unknown ? 'unknown' : ring.notIncluded ? 'notIncluded' : ring.inUse ? 'ready' : ring.keys.length || ring.choiceRemoved ? 'attention' : 'none' }
+/** Gemini and Web search work with the active option's key; keys without that are "needs you", never "no key". */
+const optionsDot = (active: string | null, ids: string[]): Dot => {
+  const dots = ids.map(ringDot)
+  if (active && ringDot(active) === 'ready') return 'ready'
+  return dots.some((dot) => dot === 'ready' || dot === 'attention') ? 'attention' : active ? ringDot(active) : dots.every((dot) => dot === dots[0]) ? dots[0]! : 'none'
+}
 const geminiDot = (): Dot => {
   const mode = node.value.geminiMode
-  if (mode === 'VERTEX_PROJECT') return node.value.vertexProject ? 'ready' : 'none'
-  return mode ? ringDot(mode) : 'none'
+  return mode === 'VERTEX_PROJECT' ? 'ready' : optionsDot(mode, GEMINI_KEYS)
 }
-const dotOf = (item: { id: string; isCustom: boolean; isDraft?: boolean }): Dot => item.isDraft ? 'new' : item.isCustom ? 'ready' : item.id === 'GEMINI' ? geminiDot() : ringDot(item.id)
+const dotOf = (item: { id: string; isCustom: boolean; isDraft?: boolean }): Dot => item.isDraft ? 'new' : item.isCustom ? 'ready' : item.id === 'OLLAMA' ? 'noKeyNeeded' : item.id === 'GEMINI' ? geminiDot() : ringDot(item.id)
 
 const groups = computed(() => [
-  { id: 'providers', name: t('settings.vault.providers'), items: props.runtime.allProvidersWithModels.value.map((item) => ({ id: item.id, name: item.label, dot: dotOf(item), models: item.totalModels })) },
-  { id: 'services', name: t('settings.vault.services'), items: [{ id: 'WEB_SEARCH', name: t('settings.vault.webSearch'), dot: node.value.searchService ? ringDot(node.value.searchService) : 'none' as Dot, models: null }] },
-  ...(testKeysShown.value ? [{ id: 'tests', name: t('settings.vault.testKeys'), items: ['TEST_GITHUB', 'TEST_TAVILY'].map((id) => ({ id, name: keyringName(id), dot: ringDot(id), models: null })) }] : []),
+  { id: 'providers', name: t('settings.vault.providers'), items: props.runtime.allProvidersWithModels.value.map((item) => ({ id: item.id, name: item.label, dot: dotOf(item) })) },
+  { id: 'services', name: t('settings.vault.services'), items: [{ id: 'WEB_SEARCH', name: t('settings.vault.webSearch'), dot: optionsDot(node.value.searchService, SERVICES) }] },
+  ...(testKeysShown.value ? [{ id: 'tests', name: t('settings.vault.testKeys'), items: ['TEST_GITHUB', 'TEST_TAVILY'].map((id) => ({ id, name: keyringName(id), dot: ringDot(id) })) }] : []),
 ])
 /** Opens on the provider a link named, otherwise on the first one that has keys. */
 const firstId = () => props.runtime.allProvidersWithModels.value.find((item) => !item.isDraft && !item.isCustom && ['ready', 'attention'].includes(dotOf(item)))?.id ?? props.runtime.allProvidersWithModels.value[0]?.id ?? ''

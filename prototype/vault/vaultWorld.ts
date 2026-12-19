@@ -15,7 +15,7 @@ export interface AccessKey { id: string; name: string; right: Right; keyrings: '
 export type Problem = 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF' | 'NETWORK_REFUSED'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 export type Auth = 'sign-in' | 'api-key'
-export interface OtherSecret { id: string; kind: 'mcp' | 'application' | 'github' | 'custom'; name: string; field?: string }
+export interface OtherSecret { id: string; kind: 'mcp' | 'application' | 'github' | 'custom' | 'claude'; name: string; field?: string }
 export interface VaultNode {
   id: NodeId; name: string; readable: boolean; keyrings: Keyrings
   geminiMode: string | null; vertexProject: { project: string; location: string } | null; searchService: string | null
@@ -23,6 +23,8 @@ export interface VaultNode {
   auth: Record<string, Auth>; sharing: boolean; accessKeys: AccessKey[]; connection: Connection | null
   addresses: { address: string; reach: 'docker-same-computer' | 'same-computer' | 'private-network' | 'https' }[]
   noOtherComputers: 'NO_PRIVATE_NETWORK_OR_HTTPS' | 'CONTAINER_CANNOT_TELL' | null
+  /** Its runtimes' sign-ins come from a relay node. */
+  relayed?: boolean
   other: OtherSecret[]; testKeys: boolean
 }
 export interface World { seed: string; serial: number; reachable: boolean; networkRefused?: boolean; recoversAt: number | null; nodes: Record<NodeId, VaultNode> }
@@ -33,7 +35,8 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
-  'connected_use', 'connected_manage', 'connected_some', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'network_refused', 'runtimes_api_key']
+  'connected_use', 'connected_manage', 'connected_some', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'network_refused', 'runtimes_api_key',
+  'connected_choose', 'relayed', 'claude_sign_in']
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
 let made = 0
@@ -104,6 +107,9 @@ const createWorld = (seed: string): World => {
     case 'connected_use': share(); connect(); break
     case 'connected_manage': share('manage'); connect(); break
     case 'connected_some': share('use', ['ANTHROPIC', 'OPENAI']); connect(); break
+    case 'connected_choose': share(); connect(); docker.geminiMode = null; docker.searchService = null; break
+    case 'relayed': docker.relayed = true; break
+    case 'claude_sign_in': mac.other = [...OTHER, { id: 'claude', kind: 'claude', name: '' }]; break
     case 'own_choice': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: vaultKey('robin@example.com').id, label: 'robin@example.com' }; break
     case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
     case 'unreachable': case 'unreachable_recovers': share('manage'); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break

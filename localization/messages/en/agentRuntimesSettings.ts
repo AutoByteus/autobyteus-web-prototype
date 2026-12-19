@@ -7,7 +7,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.descriptionNodeInstalls": "The agent runtimes AutoByteus uses on this node. The node installs and updates them itself; use Update to update one now, or go back to its previous version.",
   "settings.agentRuntimes.node.own": "This computer",
   "settings.agentRuntimes.node.remote": "Remote node",
-  "settings.agentRuntimes.node.remoteNote": "Status only. Update these runtimes on that node's computer.",
+  "settings.agentRuntimes.node.remoteNote": "Update these runtimes on that node's computer.",
   "settings.agentRuntimes.node.remoteDesktopNote": "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.",
   "settings.agentRuntimes.node.remoteNoteNodeInstalls": "That node installs and updates its own agent runtimes; you can update them from here.",
   "settings.agentRuntimes.node.remoteDesktopNoteNodeInstalls": "Sign-in opens the browser on that node; finish it in the Computers tab. That node installs and updates its own agent runtimes; you can update them from here.",

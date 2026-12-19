@@ -207,7 +207,8 @@ const KEYRING: Record<string, string> = { claude_agent_sdk: 'ANTHROPIC', codex_a
 const vault = useVault()
 const keyUse = computed(() => {
   const keyring = KEYRING[id.value]
-  if (!keyring) return null
+  // Where the sign-ins come from a relay, the relay decides: the row says signed in or not, as before.
+  if (!keyring || vault.node.value.relayed) return null
   const choice = keyring !== 'DEEPSEEK'
   const ring = vault.view(keyring)
   const provider = vault.keyringName(keyring)
