@@ -1,20 +1,23 @@
 <template>
-  <!-- The value column of a key row: the key (Qwen: its base URL too; Vertex AI Search: its path) and Save beside it. -->
-  <div class="min-w-0" data-testid="vault-field" @keydown.esc="onEsc" @keydown.enter="onEnter">
-    <div class="flex items-start gap-2">
-      <div class="min-w-0 flex-1 space-y-2">
-        <VaultSecretInput
-          ref="keyField" v-model="value" :disabled="testing" :placeholder="current && !asking ? DOTS : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
-          :label="nameOf(isToken ? 'token' : 'apiKey')" :description="current ? t('settings.vault.savedHidden') : undefined" :dots="Boolean(current) && !asking" testid="vault-key-input"
-          @focus="asking = true" @blur="asking = false" @update:model-value="error = ''; asking = true"
-        />
-        <input v-if="extra" v-model="extraValue" type="text" :disabled="testing" spellcheck="false" :class="field" :aria-label="nameOf(extra)" :placeholder="`${t(`settings.vault.${extra}`)}: ${extra === 'baseUrl' ? 'https://…' : 'projects/…/servingConfigs/…'}`" data-testid="vault-extra-input" @input="error = ''" />
-      </div>
-      <button v-if="!current || changed" type="button" :class="primaryButton" :disabled="busy" :aria-label="current ? `${t('settings.vault.save')}: ${current.label}` : undefined" data-testid="vault-save" @click="save">
-        <span v-if="testing" class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-b-white" aria-hidden="true"></span>{{ testing ? t('settings.vault.testing') : t('settings.vault.save') }}
-      </button>
+  <!-- Two columns of a key row: the key (Qwen: its base URL too; Vertex AI Search: its path), then Save, which takes the place of
+       "In use" or Use (the slot) while something is typed. The slot keeps its width, so nothing moves. -->
+  <div class="vault-value min-w-0" data-testid="vault-field" @keydown.esc="onEsc" @keydown.enter="onEnter">
+    <div class="space-y-2">
+      <VaultSecretInput
+        ref="keyField" v-model="value" :disabled="testing" :placeholder="current && !asking ? '' : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
+        :label="nameOf(isToken ? 'token' : 'apiKey')" :description="current ? t('settings.vault.savedHidden') : undefined" :dots="Boolean(current) && !asking" testid="vault-key-input"
+        @focus="asking = true" @blur="asking = false" @update:model-value="error = ''; asking = true"
+      />
+      <input v-if="extra" v-model="extraValue" type="text" :disabled="testing" spellcheck="false" :class="field" :aria-label="nameOf(extra)" :placeholder="`${t(`settings.vault.${extra}`)}: ${extra === 'baseUrl' ? 'https://…' : 'projects/…/servingConfigs/…'}`" data-testid="vault-extra-input" @input="error = ''" />
     </div>
-    <p v-if="error" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="vault-form-error">{{ error }}</p>
+    <p v-if="testing" class="mt-1.5 text-sm text-gray-600" role="status" data-testid="vault-testing">{{ t('settings.vault.testing') }}</p>
+    <p v-else-if="error" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="vault-form-error">{{ error }}</p>
+  </div>
+  <div class="vault-state" @keydown.esc="onEsc">
+    <div v-if="current" class="vault-mark" :class="{ invisible: changed }"><slot /></div>
+    <button v-if="!current || changed" type="button" class="w-full" :class="primaryButton" :disabled="busy || testing" :aria-label="current ? `${t('settings.vault.save')}: ${current.label}` : undefined" data-testid="vault-save" @click="save">
+      <span v-if="testing" class="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-b-white" aria-hidden="true"></span><template v-else>{{ t('settings.vault.save') }}</template>
+    </button>
   </div>
 </template>
 
@@ -26,10 +29,9 @@ import VaultSecretInput from './VaultSecretInput.vue'
 import { field, primaryButton } from './vaultStyles'
 
 /**
- * A saved key (`current`) shows dots, always the same number: they stand for "there is one" and say nothing about it. Typing
+ * A saved key (`current`) shows dots (VaultSecretInput): they stand for "there is one" and say nothing about it. Typing
  * brings Save; only Save or Enter saves. A new key (no `current`) has its Save from the start, which says what is missing.
  */
-const DOTS = '•'.repeat(16)
 const props = defineProps<{ keyring: string; current?: VaultKey; /** The name typed for a new key. */ label?: string }>()
 const emit = defineEmits<{ (event: 'saved'): void }>()
 const { t, busy, addKey, editKey, labelTaken, keyringName, testQwen } = useVault()

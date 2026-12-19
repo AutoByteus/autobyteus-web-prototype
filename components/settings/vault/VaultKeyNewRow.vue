@@ -1,9 +1,9 @@
 <template>
   <!-- A new key is the same row: name, key, Save. The first key of a provider has no Cancel. -->
   <div class="vault-line" data-testid="vault-form-add">
-    <input ref="name" v-model="label" type="text" maxlength="60" :class="field" :aria-label="t('settings.vault.label')" :placeholder="t('settings.vault.labelPlaceholder')" data-testid="vault-label-input" @keydown.enter.prevent="keyField?.save()" />
+    <input ref="name" v-model="label" type="text" maxlength="60" class="vault-name" :class="field" :aria-label="t('settings.vault.label')" :placeholder="t('settings.vault.labelPlaceholder')" data-testid="vault-label-input" @keydown.enter.prevent="keyField?.save()" />
     <VaultKeyField ref="keyField" :keyring="keyring" :label="label" @saved="emit('saved')" />
-    <div v-if="cancellable" class="flex min-h-9 items-center justify-end max-sm:justify-start"><button type="button" :class="secondaryButton" :disabled="busy" data-testid="vault-add-cancel" @click="emit('cancel')">{{ t('settings.vault.cancel') }}</button></div>
+    <div v-if="cancellable" class="flex h-9 items-center justify-end"><button type="button" :class="[linkButton, 'text-gray-700 hover:text-gray-900']" :disabled="busy" data-testid="vault-add-cancel" @click="emit('cancel')">{{ t('settings.vault.cancel') }}</button></div>
   </div>
 </template>
 
@@ -11,7 +11,7 @@
 import { onMounted, ref } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 import VaultKeyField from './VaultKeyField.vue'
-import { field, secondaryButton } from './vaultStyles'
+import { field, linkButton } from './vaultStyles'
 
 const props = defineProps<{ keyring: string; initialLabel?: string; cancellable: boolean }>()
 const emit = defineEmits<{ (event: 'cancel' | 'saved'): void }>()

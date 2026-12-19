@@ -1,4 +1,4 @@
-# Text changes of revisions 5 to 7 (SR-012 to SR-014)
+# Text changes of revisions 5 to 8 (SR-012 to SR-014)
 
 Changed 91, deleted 28, new 12. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 

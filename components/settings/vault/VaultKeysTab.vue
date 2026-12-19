@@ -25,9 +25,13 @@
       <div class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div class="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
           <h3 class="text-lg font-semibold text-gray-900">{{ selectedName }}</h3>
-          <button v-if="isProvider && runtime.canReloadSelectedProvider.value" type="button" :class="secondaryButton" :disabled="runtime.isLoadingModels.value || runtime.isRefreshingModels.value || runtime.isReloadingSelectedProvider.value" @click="runtime.reloadSelectedProvider()">
-            <Icon icon="heroicons:arrow-path-20-solid" class="mr-2 h-4 w-4" :class="{ 'animate-spin': runtime.isReloadingSelectedProvider.value }" aria-hidden="true" />{{ runtime.hasUnavailableModelSource.value || runtime.hasStaleModelResult.value ? t('settings.vault.retry') : t('settings.components.settings.ProviderAPIKeyManager.reload_models') }}
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button v-if="isProvider && runtime.canReloadSelectedProvider.value" type="button" :class="secondaryButton" :disabled="runtime.isLoadingModels.value || runtime.isRefreshingModels.value || runtime.isReloadingSelectedProvider.value" @click="runtime.reloadSelectedProvider()">
+              <Icon icon="heroicons:arrow-path-20-solid" class="mr-2 h-4 w-4" :class="{ 'animate-spin': runtime.isReloadingSelectedProvider.value }" aria-hidden="true" />{{ runtime.hasUnavailableModelSource.value || runtime.hasStaleModelResult.value ? t('settings.vault.retry') : t('settings.components.settings.ProviderAPIKeyManager.reload_models') }}
+            </button>
+            <!-- Add key, from the list of keys below -->
+            <div id="vault-header-actions" class="contents"></div>
+          </div>
         </div>
 
         <div class="px-5 py-4" :class="isProvider && !summary?.isDraft ? 'border-b border-gray-100' : ''" data-testid="vault-detail">
