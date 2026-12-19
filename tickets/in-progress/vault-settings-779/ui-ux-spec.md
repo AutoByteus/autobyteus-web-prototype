@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 6)
+- Status: `Awaiting approval` (revision 7)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusal of unencrypted addresses; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -55,9 +55,16 @@ From the founder's review (SR-012, DEC-024 and DEC-025). His words: "why do you 
 
 From the founder's review (SR-013, which withdraws DEC-023). His words: "where is the field where i could input the keys. its not here now", and "i want to update that key … earlier we could also update that key, just by put in the field, and then click save right?"
 
-- **Edit** in every key row opens the form in place: rule 9a, UXJ-012, VIS-090 to VIS-094.
+- A saved key can be updated again. The **Edit** button of this revision was replaced in revision 7.
 - **Add key** is a button with a border, no longer a text link: rule 2.
 - The card of a run whose key was refused says "Update the key or choose another one in the Key Vault, then continue."
+
+### Revision 7
+
+From the founder, looking at revision 6 (SR-014): "the label is like a key and the value is a field … you can freely put it there and you can save. You save it so you update it. You just don't see it, it's shown as star. And then you can remove it, the same row. It's not like a separate."
+
+- **One row per key: name, value field, Use, Remove.** The value is typed over in place, as on today's API Keys page: rules 5 and 9a to 9c, VIS-003, VIS-090 to VIS-095. No Edit button, no separate form.
+- **A new key is the same row**, also a provider's first one: rules 1 and 2, VIS-002, VIS-004.
 
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
@@ -115,19 +122,30 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 ### API keys
 
-1. A provider with no key shows the form itself, with the label "Default" filled in. The first key is in use as soon as it is saved.
-2. **Add key** under the list opens the form for another key. It is a button with a border, like **Create access key**: the founder overlooked it as a text link (2026-12-19). Every later key is kept and not in use, until the owner clicks **Use**.
+1. A provider with no key shows one open row: the name "Default" filled in, the key field, **Save**. The first key is in use as soon as it is saved.
+2. **Add key** under the list opens a new row at its end: name field, key field, **Save**, **Cancel**. It is a button with a border, like **Create access key**: the founder overlooked it as a text link (2026-12-19). Every later key is kept and not in use, until the owner clicks **Use**.
 3. If keys exist and none is in use (the one in use was removed), a new key is not put in use either. The page says "No key in use. Choose one."
 4. A label must differ from the provider's other labels. Upper and lower case and extra spaces do not count as a difference. At most 60 characters.
-5. The key field is hidden dots with an eye to check what was typed. After saving, the value is nowhere on the page.
+5. **The value field of a saved key shows 16 dots**, always the same number whatever the length of the key. They are a placeholder: the page never gets a saved key. What is typed is hidden too; the eye, which is there once something is typed, shows it. After saving, the typed key is nowhere on the page.
 6. Two or more keys: the line "A run that is running keeps its key until it stops." is under the list, because **Use** works for runs started or continued from then on. If this node shares with at least one access key, it adds "Connected nodes switch within a minute."
 7. Every **Remove** asks first, inside the row. Under the question is only what else happens: nothing for a key that no node uses; for the key in use "It is in use. Anthropic has no key until you choose another one."; on a shared vault also what other nodes lose.
-8. The key in use has no Use button. It can be edited, renamed and removed.
+8. The key in use has no Use button. It can be updated, renamed and removed.
 9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. Without the right to manage the keys, the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
 
-9a. **Edit** opens the form of **Add key** in the place of the row, with **Save** and **Cancel**. It is always visible, but only where the owner may manage the keys. The label is filled in, for Qwen also the base URL, for Vertex AI Search its path. The API key field is empty, has the focus, and says "Enter new API key": a saved key is never shown. Empty, it keeps the saved key, so that the label, the base URL or the path can be changed alone. The key keeps its place and "In use". If nothing was changed, **Save** only closes the form. After Save or Cancel the focus is on **Edit** again. The words are Edit and Save only; nothing is called "Replace".
-9b. **Qwen only:** adding a key tests it first, and so does editing one when the key or the base URL changed: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is saved: the address does not answer, or Qwen refused the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
-9c. **"Added {date}"** is under the label: the day the key was put in. A new key through **Edit** gets the day of the edit. Changing only the label, the base URL or the path does not change the date. A key from before this update has no date, because none was stored, and shows no line; the day of the update is never shown as its date. A key copied to another node's vault was added there on the day it was copied.
+9a. **A key is updated in its own field.** A click into it takes the dots away: "Enter new API key". Leaving it without typing brings them back, and nothing has changed. As soon as something is typed, **Save** is beside the field.
+
+| What the owner does | What happens |
+| --- | --- |
+| **Save**, or Enter in the field | the key is updated; the dots are back; name, place and "In use" stay; "Anthropic key saved."; the focus stays in the field |
+| Esc | what was typed is gone, the dots are back, the focus stays |
+| empties the field | Save goes; "Enter new API key" shows until the field is left, then the dots |
+| clicks somewhere else | nothing is saved and nothing is lost: the typed text and Save stay. Opening another provider or tab drops them |
+| Save fails | the typed text and Save stay, with the message |
+
+Where the owner may not manage the keys there is no field: the row has the name and **Use here**.
+
+9b. **Qwen** has its base URL, **Vertex AI Search** its serving config path, as a second field below the key in the same row, visible and filled in. **Save** appears when either changed and saves both; an untouched key stays. **Qwen only** is tested first, a new key and a changed one: "Testing…", with the fields locked. Two refusals show in the row, and nothing is saved: the address does not answer, or Qwen refused the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
+9c. **"Added {date}"** is under the label: the day the key was put in. A key that is typed over gets the day of that. Changing only the label, the base URL or the path does not change the date. A key from before this update has no date, because none was stored, and shows no line; the day of the update is never shown as its date. A key copied to another node's vault was added there on the day it was copied.
 
 ### Gemini and Web search
 
@@ -139,13 +157,13 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 12. A key in use in a mode that is not active (or while none is) shows gray "Used with Vertex Express" instead of green "In use".
 13. Vertex project has a project ID and a location, no key. **Save** shows when both are filled and something changed.
 14. The mode and the service belong to this node only, also when it is connected: the button then reads **Use Vertex Express here**. The keys come from the other node.
-15. A Vertex AI Search key carries its serving config path. **Edit** changes it.
+15. A Vertex AI Search key carries its serving config path. It can be changed in its field.
 
 ### A connected node
 
 16. Above the list: "Connected to {node}" with its address and **Open Sharing**. The address always shows, because a Docker node's name can be a container ID.
 17. Access key **Use**: each key has **Use here**. The line below says "Add or change keys on {node}."
-18. Access key **Use and manage**: **Use** opens a menu with "Use on all connected nodes (except nodes that chose their own key)" and "Use here". Add, edit, rename and remove work, on the other node's vault: "Changes are saved on {node}."
+18. Access key **Use and manage**: **Use** opens a menu with "Use on all connected nodes (except nodes that chose their own key)" and "Use here". Add, update, rename and remove work, on the other node's vault: "Changes are saved on {node}."
 19. After "Use here", the chosen key shows "In use here", the other node's shows "In use on {node}", and **Use the same key as {node}** goes back. "Use on all connected nodes" does that too.
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it, says "Choose another key." and offers **Use the same key as {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "No {provider} key. Add one on {node}."
@@ -195,7 +213,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | UXJ-001 | First key | Settings → Key Vault → provider → type the key → **Save** → "In use" | VIS-002, VIS-001 |
 | UXJ-002 | Work and private account | **Add key** → label "Work", key → **Save** → later **Use** on the other one → "Anthropic now uses “Work”." | VIS-003 to VIS-006 |
 | UXJ-003 | Rename or remove a key | click the label → type → Enter; or **Remove** → confirm | VIS-007 to VIS-011 |
-| UXJ-012 | Update a key | **Edit** → paste the new key → **Save**; the label and "In use" stay | VIS-003, VIS-090 |
+| UXJ-012 | Update a key | click into its field → paste the new key → **Save** or Enter; the name and "In use" stay | VIS-003, VIS-095, VIS-090 |
 | UXJ-004 | Share this node's keys | Sharing → switch on → **Create access key** → name, access, keys → **Create access key** → copy address and access key → **Done** | VIS-029 to VIS-034 |
 | UXJ-005 | Connect a node | in its window: Sharing → **Connect** → address, access key → **Connect** → API keys shows the other node's keys | VIS-037 to VIS-043 |
 | UXJ-006 | Another key on one node | **Use here** → later **Use the same key as {node}** | VIS-046, VIS-048 |
@@ -211,13 +229,13 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | State | What shows | Visual |
 | --- | --- | --- |
 | After the update (UC-016) | each saved key, labelled "Default", in use, without a date; nothing to do | VIS-001 |
-| No key yet | the form | VIS-002 |
+| No key yet | one open row | VIS-002 |
 | Several keys | list, one "In use" | VIS-003 |
 | Something missing | "Enter a label." and so on, under the fields | VIS-004 |
 | Label taken | "“work” already exists. Enter another label." | VIS-005 |
 | No key in use | amber box; amber dot | VIS-011 |
 | Key Vault not readable | red box instead of the tabs, **Retry** | VIS-026 |
-| Saving failed | red message "Couldn't save. Try again."; the form keeps what was typed | VIS-027 |
+| Saving failed | red message "Couldn't save. Try again."; the row keeps what was typed | VIS-027 |
 | Test keys | a group "Test keys" (GitHub, Tavily), only with the server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = `true` or when such a key exists | VIS-025 |
 | Connected | green dot, node name, address | VIS-043 |
 | Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052 |
@@ -236,7 +254,7 @@ While the other node does not answer, the list cannot be changed, and **Use here
 Everything uses the product's own styles; nothing new is introduced but the option control, which is today's segmented control.
 
 - **Page:** no visible title; tabs 14 px semibold, blue underline `#2563eb`, 24 px from the top (narrow 16 px). Content starts 20 px below. Padding 32 px, narrow 16 px.
-- **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
+- **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: three columns that all rows share, so that all values start and end at the same place: name (at most 208 px), value field, buttons; 16 px between them. The second field is 8 px below the first. 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
 - **Sharing and Other secrets:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue; **Remove** in a row is red text, for keys and access keys alike.
@@ -249,16 +267,18 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 
 | Width | Behavior | Visual |
 | --- | --- | --- |
+| key list narrower than 544 px (its own width, not the window's) | a key's name, field and buttons are below each other; the field has the full width | VIS-063, VIS-094 |
 | 1024 px and wider | provider list beside the details | VIS-003 |
 | narrower | provider list above the details, at most 288 px high, scrolls; everything else one column | VIS-063 to VIS-068 |
-| 390 px | form fields below each other; the buttons of a key are below its label; actions wrap; addresses and long labels break; Agent Runtimes keeps its stacked rows | VIS-064, VIS-069 |
+| 390 px |  actions wrap; addresses and long labels break; Agent Runtimes keeps its stacked rows | VIS-064, VIS-069 |
 
 ## Accessibility And Keyboard
 
 - The page has the heading "Key Vault" for screen readers, before the tabs.
 - Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
-- The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Edit: Work", "Remove: Work", "Click to rename: Work").
-- Add, Connect, Change and Create put the focus in the form's first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
+- The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Save: Work", "Remove: Work", "Click to rename: Work").
+- A value field is "API key for Work", described as "Saved" (the dots are not read out); the second field is "Base URL for Work". Tab goes name, value, Save, Use, Remove.
+- Add, Connect, Change and Create put the focus in the first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
 - Errors are announced as alerts, the connection line and the messages as status. Enter saves a form.
 - Color is never the only sign: every dot has words beside it or for screen readers.
 
@@ -296,7 +316,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Key Vault after a refused network.
 - Revision 4: renaming with Enter, with a click elsewhere, with a click on **Use** (both happen), and Esc; an existing label, an empty one, and a save that fails; on the other node's vault with "Use and manage", and not possible with "Use"; the two-window journey again.
 - Revision 5: every state of Sharing in English, Chinese and at 390 px; Connect with nothing typed, each refusal, Cancel, Change; Disconnect with Cancel and with yes; the two-window journey with **Connect**, **Disconnect** and **Remove** of an access key; connecting with copied values.
-- Revision 6: Edit with a new key, with only another label, with only another base URL, with nothing changed; an existing and an empty label; both Qwen refusals; a save that fails; Cancel; on the other node's vault with "Use and manage", and not there with "Use"; nothing typed is on the page afterwards.
+- Revision 7: leaving a field without typing; paste and Save; Enter; Esc; emptying; a save that fails; typing in one row and clicking into another; Qwen with only a new address, an empty and a wrong one, and both refusals; a new path for Vertex AI Search; adding; the tab order and the names for screen readers; the other node's vault with "Use and manage", and no field with "Use"; 1440, 1280, 1100 and 390 px.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -392,8 +412,10 @@ Interim captures for review: `/tmp/vault779/rev5vis/`. The final ones are made a
 | VIS-087 | gemini choose mode | 1440, zh-CN | `visual-references/VIS-087-zh-gemini-choose-mode.png` |
 | VIS-088 | qwen key refused | 1440, zh-CN | `visual-references/VIS-088-zh-qwen-key-refused.png` |
 | VIS-089 | disconnect question | 390, en | `visual-references/VIS-089-narrow-disconnect-question.png` |
-| VIS-090 | edit key | 1440, en | `visual-references/VIS-090-edit-key.png` |
-| VIS-091 | edit qwen key | 1440, en | `visual-references/VIS-091-edit-qwen-key.png` |
-| VIS-092 | edit vertex ai search key | 1440, en | `visual-references/VIS-092-edit-vertex-search-key.png` |
-| VIS-093 | edit key on the other node | 1440, zh-CN | `visual-references/VIS-093-zh-edit-key-connected.png` |
-| VIS-094 | edit qwen key | 390, en | `visual-references/VIS-094-narrow-edit-qwen-key.png` |
+| VIS-090 | new value typed | 1440, en | `visual-references/VIS-090-value-typed.png` |
+| VIS-091 | qwen refuses the new value | 1440, en | `visual-references/VIS-091-qwen-value-refused.png` |
+| VIS-092 | vertex ai search path changed | 1440, en | `visual-references/VIS-092-vertex-search-path.png` |
+| VIS-093 | new value typed, other node | 1440, zh-CN | `visual-references/VIS-093-zh-value-typed-connected.png` |
+| VIS-094 | new value typed | 390, en | `visual-references/VIS-094-narrow-value-typed.png` |
+| VIS-095 | value field in focus | 1440, en | `visual-references/VIS-095-value-focus.png` |
+| VIS-096 | add a key | 1440, en | `visual-references/VIS-096-add-key.png` |

@@ -27,13 +27,12 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.checking` | Checking… | 正在检查… |
 | `settings.vault.checkAgain` | Check again | 重新检查 |
 | `settings.vault.save` | Save | 保存 |
-| `settings.vault.saving` | Saving… | 正在保存… |
 | `settings.vault.cancel` | Cancel | 取消 |
 | `settings.vault.done` | Done | 完成 |
 | `settings.vault.copy` | Copy | 复制 |
 | `settings.vault.copied` | Copied | 已复制 |
 | `settings.vault.copyAria` | Copy {{what}} | 复制 {{what}} |
-| `settings.vault.testing` | Testing and saving… | 正在测试并保存… |
+| `settings.vault.testing` | Testing… | 正在测试… |
 | `settings.vault.qwenTest.address` | {{address}} does not answer. Check the base URL. | {{address}} 没有应答。请检查基础 URL。 |
 | `settings.vault.qwenTest.key` | Qwen refused the key. Check the key and the base URL. | Qwen 拒绝了该密钥。请检查密钥和基础 URL。 |
 | `settings.vault.saveFailed` | Couldn't save. Try again. | 无法保存。请重试。 |
@@ -45,6 +44,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.enterToken` | Enter token | 输入令牌 |
 | `settings.vault.enterNewKey` | Enter new API key | 输入新的 API 密钥 |
 | `settings.vault.enterNewToken` | Enter new token | 输入新的令牌 |
+| `settings.vault.fieldOf` | {{field}} for {{label}} | {{label}}：{{field}} |
+| `settings.vault.savedHidden` | Saved | 已保存 |
 | `settings.vault.baseUrl` | Base URL | 基础 URL |
 | `settings.vault.servingConfig` | Serving config path | 服务配置路径 |
 | `settings.vault.missing.label` | Enter a label. | 请输入标签。 |
@@ -69,7 +70,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.useEveryNode` | Use on all connected nodes | 在所有已连接的节点上使用 |
 | `settings.vault.useEveryNodeNote` | Except nodes that chose their own key | 自行选择了密钥的节点除外 |
 | `settings.vault.add` | Add key | 添加密钥 |
-| `settings.vault.edit` | Edit | 编辑 |
 | `settings.vault.clickToRename` | Click to rename | 点击重命名 |
 | `settings.vault.labelOf` | Label of {{label}} | “{{label}}”的标签 |
 | `settings.vault.remove` | Remove | 移除 |

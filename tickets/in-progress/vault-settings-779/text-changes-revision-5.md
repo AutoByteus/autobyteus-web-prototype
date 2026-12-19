@@ -1,6 +1,6 @@
-# Text changes of revisions 5 and 6 (SR-012, SR-013)
+# Text changes of revisions 5 to 7 (SR-012 to SR-014)
 
-Changed 90, deleted 27, new 11. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 91, deleted 28, new 12. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -8,6 +8,7 @@ Changed 90, deleted 27, new 11. Keys without a prefix belong to `settings.vault.
 | --- | --- | --- | --- | --- |
 | `unreadable` | This node's key vault can't be read | Can't read the key vault | 无法读取此节点的密钥库 | 无法读取密钥库 |
 | `unreadableReason` | Its file or the key that opens it is missing or damaged. Nothing was changed. | A file it needs is missing or damaged. Nothing was changed. | 它的文件或用来打开它的密钥缺失或损坏。未做任何更改。 | 所需的文件缺失或损坏。未做任何更改。 |
+| `testing` | Testing and saving… | Testing… | 正在测试并保存… | 正在测试… |
 | `qwenTest.address` | {{address}} does not answer. Check the base URL. Nothing was changed. | {{address}} does not answer. Check the base URL. | {{address}} 没有应答。请检查基础 URL。未做任何更改。 | {{address}} 没有应答。请检查基础 URL。 |
 | `qwenTest.key` | Qwen did not accept the key at {{address}}. Check the key and the base URL. Nothing was changed. | Qwen refused the key. Check the key and the base URL. | Qwen 在 {{address}} 未接受该密钥。请检查密钥和基础 URL。未做任何更改。 | Qwen 拒绝了该密钥。请检查密钥和基础 URL。 |
 | `saveFailed` | Couldn't save. Nothing was changed. | Couldn't save. Try again. | 无法保存。未做任何更改。 | 无法保存。请重试。 |
@@ -101,6 +102,7 @@ Changed 90, deleted 27, new 11. Keys without a prefix belong to `settings.vault.
 
 | Key | Was | 原文 |
 | --- | --- | --- |
+| `saving` | Saving… | 正在保存… |
 | `removeNote` | It is not in use. | 它未在使用中。 |
 | `noneInUseThere` | No key is in use on {{node}}. You can use one on this node. | {{node}} 上没有使用中的密钥。你可以在此节点使用其中一个。 |
 | `ownChoice` | This node uses its own choice, not the key in use on {{node}}. | 此节点使用自己的选择，而不是 {{node}} 上使用中的密钥。 |
@@ -135,7 +137,8 @@ Changed 90, deleted 27, new 11. Keys without a prefix belong to `settings.vault.
 | --- | --- | --- |
 | `enterNewKey` | Enter new API key | 输入新的 API 密钥 |
 | `enterNewToken` | Enter new token | 输入新的令牌 |
-| `edit` | Edit | 编辑 |
+| `fieldOf` | {{field}} for {{label}} | {{label}}：{{field}} |
+| `savedHidden` | Saved | 已保存 |
 | `unknown` | Can't show the keys now. | 现在无法显示密钥。 |
 | `useOptionHere` | Use {{option}} here | 在此使用 {{option}} |
 | `disconnect` | Disconnect | 断开连接 |

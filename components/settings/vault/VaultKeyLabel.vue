@@ -2,7 +2,7 @@
   <div v-if="renaming" class="w-full max-w-xs">
     <input
       ref="input" v-model="draft" type="text" maxlength="60" :aria-label="t('settings.vault.labelOf', { label: current.label })" :aria-invalid="Boolean(error)"
-      class="h-7 w-full rounded-md border border-blue-400 bg-white px-2 text-sm font-medium text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
+      class="-my-0.5 h-7 w-full rounded-md border border-blue-400 bg-white px-2 text-sm font-medium text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
       data-testid="vault-rename-input" @input="error = ''" @keydown.enter.prevent="save(true)" @keydown.esc.prevent="close(true)" @blur="save(false)"
     />
     <p v-if="error" class="mt-1 text-sm text-red-600" role="alert" data-testid="vault-rename-error">{{ error }}</p>

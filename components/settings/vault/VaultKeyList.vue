@@ -1,5 +1,5 @@
 <template>
-  <section :data-testid="`vault-keys-${keyring}`" :aria-label="t('settings.vault.keysOf', { provider: name })">
+  <section class="vault-keys" :data-testid="`vault-keys-${keyring}`" :aria-label="t('settings.vault.keysOf', { provider: name })">
     <!-- The vault's keys are not known now, or this access key does not cover them -->
     <p v-if="ring.unknown" class="text-sm text-gray-600" data-testid="vault-keys-unknown">{{ t('settings.vault.unknown') }}</p>
     <div v-else-if="ring.notIncluded" data-testid="vault-keys-not-included">
@@ -8,7 +8,7 @@
     </div>
     <p v-else-if="!ring.keys.length && !canManage" class="text-sm text-gray-600" data-testid="vault-keys-none">{{ problem ? t('settings.vault.noKeyOffline', { node: vaultName, provider: name }) : t('settings.vault.noKeyUseOnly', { node: vaultName, provider: name }) }}</p>
     <template v-else-if="!ring.keys.length">
-      <VaultKeyForm :key="`first-${keyring}`" :keyring="keyring" :initial-label="t('settings.vault.defaultLabel')" :cancellable="false" @saved="added" />
+      <div class="vault-rows rounded-lg border border-gray-200"><div class="vault-row"><VaultKeyNewRow :key="`first-${keyring}`" :keyring="keyring" :initial-label="t('settings.vault.defaultLabel')" :cancellable="false" @saved="added" /></div></div>
       <p v-if="connected" class="mt-3 text-xs text-gray-500">{{ t('settings.vault.manageNote', { node: vaultName }) }}</p>
     </template>
 
@@ -19,9 +19,9 @@
       </div>
       <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
-      <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200">
-        <li v-for="key in ring.keys" :key="key.id" class="px-4 py-3" :class="editing === key.id ? 'bg-gray-50/60' : ''" :data-testid="`vault-key-${key.label}`">
-          <div v-if="removing === key.id" data-testid="vault-remove-confirm">
+      <ul class="vault-rows divide-y divide-gray-100 rounded-lg border border-gray-200">
+        <li v-for="key in ring.keys" :key="key.id" class="vault-row" :data-testid="`vault-key-${key.label}`">
+          <div v-if="removing === key.id" class="col-span-full" data-testid="vault-remove-confirm">
             <p class="text-sm text-gray-900">{{ t('settings.vault.removeQuestion', { label: key.label }) }}</p>
             <p v-if="removeNote(key)" class="mt-1 text-sm text-gray-600">{{ removeNote(key) }}</p>
             <div class="mt-3 flex gap-2">
@@ -29,10 +29,8 @@
               <button type="button" :class="secondaryButton" @click="removing = null">{{ t('settings.vault.cancel') }}</button>
             </div>
           </div>
-          <VaultKeyForm v-else-if="editing === key.id" :keyring="keyring" :current="key" cancellable @cancel="closeEdit(key.id)" @saved="edited(key.id)" />
-          <!-- While a label is renamed on a narrow window, its field has the row for itself. -->
-          <div v-else class="flex items-center gap-2 sm:gap-3 max-sm:flex-wrap max-sm:[&:has([data-testid=vault-rename-input])_.vault-action]:hidden">
-            <div class="min-w-0 flex-1 max-sm:basis-full">
+          <div v-else class="vault-line">
+            <div class="min-w-0 pt-1.5" :class="canManage ? '' : 'vault-name-wide'">
               <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
                 <VaultKeyLabel v-if="canManage" :keyring="keyring" :current="key" />
                 <span v-else class="min-w-0 break-words text-sm font-medium leading-6 text-gray-900">{{ key.label }}</span>
@@ -40,19 +38,21 @@
                 <span v-else-if="key.id === ring.inUse" class="mt-0.5 inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700" data-testid="vault-in-use"><span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>{{ ring.ownChoice ? t('settings.vault.inUseHere') : t('settings.vault.inUse') }}</span>
                 <span v-if="ring.ownChoice && key.id === ring.vaultInUse" class="mt-0.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600" data-testid="vault-others-use">{{ t('settings.vault.inUseThere', { node: vaultName }) }}</span>
               </div>
-              <p v-if="key.baseUrl || key.servingConfig" class="mt-0.5 break-all text-xs text-gray-600">{{ key.baseUrl || key.servingConfig }}</p>
+              <p v-if="!canManage && (key.baseUrl || key.servingConfig)" class="mt-0.5 break-all text-xs text-gray-600">{{ key.baseUrl || key.servingConfig }}</p>
               <p v-if="key.addedAt" class="mt-0.5 text-xs text-gray-500" data-testid="vault-added">{{ t('settings.vault.added', { date: dateText(key.addedAt) }) }}</p>
             </div>
-            <template v-if="key.id !== ring.inUse || (ring.ownChoice && canManage && key.id !== ring.vaultInUse)">
-              <button v-if="!connected" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.vault.useAria', { label: key.label })" data-testid="vault-use" @click="use(key, 'vault')">{{ t('settings.vault.use') }}</button>
-              <button v-else-if="!canManage" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="`${t('settings.vault.useHere')}: ${key.label}`" data-testid="vault-use-here" @click="use(key, 'node')">{{ t('settings.vault.useHere') }}</button>
-              <VaultMenu v-else class="vault-action" :items="useItems(key)" :button-class="secondaryButton" :label="t('settings.vault.useAria', { label: key.label })" :disabled="busy" testid="vault-use-menu" @select="use(key, $event as 'node' | 'vault')">{{ t('settings.vault.use') }}<Icon icon="heroicons:chevron-down-20-solid" class="-mr-1 ml-1 h-4 w-4" aria-hidden="true" /></VaultMenu>
-            </template>
-            <button v-if="canManage" :id="`edit-${key.id}`" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="`${t('settings.vault.edit')}: ${key.label}`" data-testid="vault-edit" @click="startEditing(key)">{{ t('settings.vault.edit') }}</button>
-            <button v-if="canManage" type="button" class="vault-action" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button>
+            <VaultKeyField v-if="canManage" :keyring="keyring" :current="key" @saved="saved" />
+            <div class="vault-actions flex min-h-9 items-center gap-3">
+              <template v-if="key.id !== ring.inUse || (ring.ownChoice && canManage && key.id !== ring.vaultInUse)">
+                <button v-if="!connected" type="button" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.vault.useAria', { label: key.label })" data-testid="vault-use" @click="use(key, 'vault')">{{ t('settings.vault.use') }}</button>
+                <button v-else-if="!canManage" type="button" :class="secondaryButton" :disabled="busy" :aria-label="`${t('settings.vault.useHere')}: ${key.label}`" data-testid="vault-use-here" @click="use(key, 'node')">{{ t('settings.vault.useHere') }}</button>
+                <VaultMenu v-else :items="useItems(key)" :button-class="secondaryButton" :label="t('settings.vault.useAria', { label: key.label })" :disabled="busy" testid="vault-use-menu" @select="use(key, $event as 'node' | 'vault')">{{ t('settings.vault.use') }}<Icon icon="heroicons:chevron-down-20-solid" class="-mr-1 ml-1 h-4 w-4" aria-hidden="true" /></VaultMenu>
+              </template>
+              <button v-if="canManage" type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button>
+            </div>
           </div>
         </li>
-        <li v-if="adding" class="bg-gray-50/60 px-4 py-3"><VaultKeyForm :keyring="keyring" cancellable @cancel="adding = false" @saved="added" /></li>
+        <li v-if="adding" class="vault-row"><VaultKeyNewRow :keyring="keyring" cancellable @cancel="adding = false" @saved="added" /></li>
       </ul>
 
       <div class="mt-3 flex flex-col gap-2">
@@ -67,24 +67,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useVault } from '~/composables/settings/useVault'
 import type { VaultKey } from '~/prototype/vault/vaultWorld'
-import VaultKeyForm from './VaultKeyForm.vue'
+import VaultKeyField from './VaultKeyField.vue'
 import VaultKeyLabel from './VaultKeyLabel.vue'
+import VaultKeyNewRow from './VaultKeyNewRow.vue'
 import VaultMenu from './VaultMenu.vue'
 import { amberBox, dangerButton, linkButton, secondaryButton } from './vaultStyles'
 
-/** The labelled keys of one provider or service: which one is in use, Use, add, edit, rename (click the label), remove. */
+/** The labelled keys of one provider or service: which one is in use, its value (dots, typed over to update it), Use, add, rename (click the label), remove. */
 const props = defineProps<{ keyring: string; name: string; /** Gemini's modes and the web-search services: this one's name while another is active. */ usedWith?: string }>()
 const { t, node, view, connected, canManage, problem, vaultName, busy, useKey, followVault, removeKey, notify, dateText } = useVault()
 
 const ring = computed(() => view(props.keyring))
 const adding = ref(false)
 const removing = ref<string | null>(null)
-const editing = ref<string | null>(null)
-const reset = () => { adding.value = false; removing.value = null; editing.value = null }
+const reset = () => { adding.value = false; removing.value = null }
 watch(() => props.keyring, reset)
 watch(canManage, (can) => { if (!can) reset() })
 
@@ -100,14 +100,26 @@ const removeNote = (key: VaultKey) => {
 }
 
 const startAdding = () => { reset(); adding.value = true }
-const startEditing = (key: VaultKey) => { reset(); editing.value = key.id }
-const closeEdit = async (id: string) => { editing.value = null; await nextTick(); document.getElementById(`edit-${id}`)?.focus() }
-const edited = (id: string) => { void closeEdit(id); notify(t('settings.vault.saved', { provider: props.name })) }
 const startRemoving = (key: VaultKey) => { reset(); removing.value = key.id }
 const use = async (key: VaultKey, where: 'node' | 'vault') => {
   if (await useKey(props.keyring, key.id, where)) notify(t(connected.value && where === 'node' ? 'settings.vault.nowUsesHere' : 'settings.vault.nowUses', { provider: props.name, label: key.label }))
 }
 const follow = async () => { if (await followVault(props.keyring)) notify(t('settings.vault.followsNow', { provider: props.name, node: vaultName.value })) }
 const remove = async (key: VaultKey) => { if (await removeKey(props.keyring, key.id)) { removing.value = null; notify(t('settings.vault.removed', { label: key.label })) } }
-const added = () => { adding.value = false; notify(t('settings.vault.saved', { provider: props.name })) }
+const saved = () => notify(t('settings.vault.saved', { provider: props.name }))
+const added = () => { adding.value = false; saved() }
 </script>
+
+<!-- The rows of all keys share their columns (name, value, buttons), so the values start and end at the same place. By the width
+     of the list, not of the window: beside the provider list it is often narrow. Also for VaultKeyNewRow's row. -->
+<style>
+.vault-keys { container-type: inline-size; }
+.vault-row { padding: 0.75rem 1rem; }
+.vault-line { display: grid; gap: 0.625rem; grid-column: 1 / -1; }
+@container (min-width: 34rem) {
+  .vault-rows { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; }
+  .vault-row, .vault-line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 1rem; align-items: start; }
+  .vault-name-wide { grid-column: 1 / 3; }
+  .vault-actions { justify-content: flex-end; }
+}
+</style>
