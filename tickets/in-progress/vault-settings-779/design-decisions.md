@@ -9,11 +9,11 @@ Source: run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, 2026-12-19, re
 | Q3 | Addresses `{ address, reach }`, reach = `docker-same-computer` (host.docker.internal), `same-computer` (localhost, for a node in Docker), `private-network`, `https`. Never Wi-Fi/LAN http. State "only nodes on this computer can connect" with reason `NO_PRIVATE_NETWORK_OR_HTTPS` or `CONTAINER_CANNOT_TELL` (then: use this computer's private-network address with the same port, if that port is published there). |
 | Q4 | Failed turn data `{ problem, keyring, label or null, vault: { name, address } or null }`; null vault = own vault. Codes NO_KEY_IN_USE, VAULT_NOT_REACHABLE, ACCESS_KEY_REFUSED, SHARING_OFF, NOT_IN_RANGE, KEY_REMOVED, KEY_REJECTED_BY_PROVIDER (where a runtime can report it; otherwise the runtime's own message). |
 | Q5 | Time of the last good answer, in memory. Keys already read work until then + 24 hours. After a restart: no time, no held key. |
-| Q6 | This node's own choice removed from the vault: no key in use here, the run fails with KEY_REMOVED, no fallback. Page offers Follow the vault and Use. Label may be unknown. |
+| Q6 | This node's own choice removed from the vault: no key in use here, the run fails with KEY_REMOVED, no fallback. Page offers the other node's key and Use. Label may be unknown. |
 | Q7 | Antigravity always uses the AI Studio key in use, whatever Gemini's mode. None: say that an AI Studio key is needed. |
 | Q8 | One "Web search" entry on the Key Vault page; Server Settings → Basics loses its card. The Vertex serving config path belongs to the key (like Qwen's address). Only the service choice is this node's own. |
 | Q9 | "Test keys" group only with server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = true or when such a key exists; same rule in the access key's provider choice. "All" includes them. |
-| Q10 | Access keys listed and revocable while sharing is off and while connected; created only while sharing is on. |
+| Q10 | Access keys created only while sharing is on. Since SR-012 also listed and removed only then (one screen per state). |
 
 ## Review of revision 1 (2026-12-19, SR-009)
 

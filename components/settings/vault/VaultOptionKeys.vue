@@ -3,10 +3,9 @@
   <div class="flex flex-col gap-4" :data-testid="`vault-options-${kind}`">
     <div class="flex flex-wrap items-center gap-3">
       <VaultChoiceTabs v-model="shown" :options="options" :active="active" :label="kind === 'gemini' ? t('settings.vault.geminiModes') : t('settings.vault.searchServices')" />
-      <button v-if="shown !== active && ready" type="button" :class="primaryButton" :disabled="busy" data-testid="vault-activate" @click="activate">{{ t('settings.vault.useOption', { option: optionName }) }}</button>
+      <button v-if="shown !== active && ready" type="button" :class="primaryButton" :disabled="busy" data-testid="vault-activate" @click="activate">{{ t(connected ? 'settings.vault.useOptionHere' : 'settings.vault.useOption', { option: optionName }) }}</button>
     </div>
     <p v-if="!active && anyKeys" :class="amberBox" role="status" data-testid="vault-choose-option">{{ kind === 'gemini' ? t('settings.vault.geminiChoose') : t('settings.vault.searchChoose') }}</p>
-    <p v-else-if="!active && canManage" class="text-sm text-gray-600" data-testid="vault-first-option">{{ kind === 'gemini' ? t('settings.vault.geminiNone') : t('settings.vault.searchNone') }}</p>
     <form v-if="shown === 'VERTEX_PROJECT'" class="flex flex-col gap-3" novalidate data-testid="vault-vertex-project" @submit.prevent="saveProject">
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.components.settings.ProviderAPIKeyManager.vertex_project_id') }}</span><input v-model="project" type="text" :class="field" data-testid="vault-project" /></label>
@@ -15,7 +14,6 @@
       <button v-if="projectChanged" type="submit" class="w-fit" :class="primaryButton" :disabled="busy" data-testid="vault-project-save">{{ t('settings.vault.save') }}</button>
     </form>
     <VaultKeyList v-else :key="shown" :keyring="shown" :name="keyringName(shown)" :used-with="shown !== active ? optionName : undefined" />
-    <p v-if="connected" class="text-xs text-gray-500">{{ kind === 'gemini' ? t('settings.vault.geminiOwnSetting') : t('settings.vault.searchOwnSetting') }}</p>
   </div>
 </template>
 
@@ -27,7 +25,7 @@ import VaultKeyList from './VaultKeyList.vue'
 import { amberBox, field, primaryButton } from './vaultStyles'
 
 const props = defineProps<{ kind: 'gemini' | 'search'; name: string }>()
-const { t, node, connected, canManage, busy, view, keyringName, setGeminiMode, setSearchService, saveVertexProject, notify } = useVault()
+const { t, node, connected, busy, view, keyringName, setGeminiMode, setSearchService, saveVertexProject, notify } = useVault()
 const ids = props.kind === 'gemini' ? ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS', 'VERTEX_PROJECT'] : ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 const options = computed(() => ids.map((id) => ({ id, name: t(`settings.vault.option.${id}`) })))
 const active = computed(() => props.kind === 'gemini' ? node.value.geminiMode : node.value.searchService)

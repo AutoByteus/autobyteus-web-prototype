@@ -183,7 +183,7 @@ export function useVault() {
     takeOnlyOption()
     saveWorld(state.world!); return null
   }
-  const useOwnVault = () => change(() => { node.value.connection = null })
+  const disconnect = () => change(() => { node.value.connection = null })
   const checkAgain = async () => { state.checking = true; await pause(900); state.checking = false; touch() }
 
   const copyToVault = async (entries: { id: string; keyId: string; label: string }[]) => change(() => {
@@ -200,7 +200,7 @@ export function useVault() {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
     addKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
-    setSharing, createAccessKey, revokeAccessKey, connect, useOwnVault, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
+    setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }
 export type { Right }

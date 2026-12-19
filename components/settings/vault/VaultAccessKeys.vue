@@ -1,7 +1,6 @@
 <template>
   <section data-testid="vault-access-keys">
     <h3 class="text-sm font-semibold text-gray-900">{{ t('settings.vault.access.title') }}</h3>
-    <p v-if="!node.sharing && node.accessKeys.length" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.whileOff') }}</p>
 
     <!-- Shown once -->
     <div v-if="created" class="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3" data-testid="vault-access-created">
@@ -30,7 +29,7 @@
     </ul>
     <p v-else-if="!creating && !created" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.none') }}</p>
 
-    <template v-if="node.sharing && !created">
+    <template v-if="!created">
       <form v-if="creating" class="mt-3 flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50/60 px-4 py-4" novalidate data-testid="vault-access-form" @submit.prevent="create">
         <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.vault.access.name') }}</span><input ref="nameField" v-model="name" type="text" maxlength="60" :class="field" :placeholder="t('settings.vault.access.namePlaceholder')" data-testid="vault-access-name" /></label>
         <fieldset><legend class="mb-1.5 text-xs font-medium text-gray-600">{{ t('settings.vault.access.rightLabel') }}</legend>
@@ -73,8 +72,6 @@ const error = ref('')
 const nameField = ref<HTMLInputElement | null>(null)
 const createdKey = ref<HTMLElement | null>(null)
 watch([name, all, chosen], () => { error.value = '' })
-/** Leaving the page or turning sharing off ends the one time the access key is shown. */
-watch(() => node.value.sharing, () => { creating.value = false; created.value = null })
 
 const rangeText = (range: 'all' | string[]) => range === 'all' ? t('settings.vault.access.rangeAll') : names(range)
 const open = async () => { name.value = ''; right.value = 'use'; all.value = true; chosen.value = []; error.value = ''; creating.value = true; await nextTick(); nameField.value?.focus() }

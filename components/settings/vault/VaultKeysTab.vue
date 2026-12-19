@@ -48,7 +48,6 @@
           <p v-else-if="selected === 'OLLAMA'" class="text-sm text-gray-600" data-testid="vault-ollama">{{ t('settings.vault.ollama') }}</p>
           <template v-else>
             <p v-if="selected === 'LMSTUDIO'" class="mb-3 text-sm text-gray-600">{{ t('settings.vault.lmStudio') }}</p>
-            <p v-if="selected.startsWith('TEST_')" class="mb-3 text-sm text-gray-600">{{ t('settings.vault.testKeyNote') }}</p>
             <VaultKeyList :key="selected" :keyring="selected" :name="selectedName" />
           </template>
         </div>

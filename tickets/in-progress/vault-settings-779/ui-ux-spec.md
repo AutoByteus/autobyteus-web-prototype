@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 2)
+- Status: `Awaiting approval` (revision 5)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusal of unencrypted addresses; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -14,7 +14,7 @@
 
 | ID | Change | Rule | Visual |
 | --- | --- | --- | --- |
-| R2-1 | "Use this node's key vault" asks first (DEC-019) | 27 | VIS-078, VIS-086, VIS-089 |
+| R2-1 | Going back to the own keys asks first (DEC-019); since revision 5 the button is **Disconnect** | 27 | VIS-078, VIS-086, VIS-089 |
 | R2-2 | A newly connected node takes the only usable Gemini mode and web-search service; with several the owner chooses (DEC-018) | 11a, 11b, 11c | VIS-079, VIS-080, VIS-087 |
 | R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9b | VIS-081 to VIS-083, VIS-088 |
 | R2-4 | Qwen's base URL may start with `http://` | 9b | VIS-082 |
@@ -40,7 +40,16 @@ From the founder's review of the key list (SR-011):
 - **Rename by clicking the label,** as on the Nodes page (DEC-022): rule 9, VIS-007 to VIS-009.
 - **No "Replace key"** in any form (DEC-023): rule 9a, UXJ-012. The "…" menu is gone; **Remove** is in the row. VIS-017 is dropped and its number is not used again.
 - **"Added {date}"** instead of "Changed {date}", and no date on a key from before this update: rule 9c, VIS-001, VIS-003.
-- The card of a run whose key was refused says "Use another key or add a new one in Settings → Key Vault, then continue."
+
+### Revision 5
+
+From the founder's review (SR-012, DEC-024 and DEC-025). His words: "why do you make the words look so complicated? Share keys with other nodes. Just enable sharing, that's it." "Use keys from this node, another node … really strange." "Since the user is already in the key vault page, why do you still have a header which has a key vault name? … can be completely removed."
+
+- **No page title.** The tabs are the first thing on the page. The heading "Key Vault" stays for screen readers only.
+- **Sharing has one screen per state** instead of the control "Use keys from": rules 23 to 32, VIS-029, VIS-030, VIS-037, VIS-049. VIS-042 is dropped and its number is not used again.
+- **Connect, connected, disconnect** are the only words for using another node's keys. **Disconnect** takes the place of "Use this node's key vault".
+- **Every text is as short as it can be.** A sentence that a label or a button already says is gone: `text-changes-revision-5.md` has every text before and after, in both languages.
+- **Remove** is also the word for an access key ("Revoke" before).
 
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
@@ -55,9 +64,10 @@ From the founder's review of the key list (SR-011):
 
 - **Problem.** A second account's key overwrites the first one, and the same key has to be typed into every node. The owner wants several keys with labels, one click to switch, and other nodes that use the same keys.
 - **The common case did not get harder.** One node with one key per provider: open Settings, choose the provider, type the key, Save. The label is already filled in with "Default". Nothing about sharing is on that page (VIS-001, VIS-002).
-- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Other secrets**: what else the node keeps. **Sharing**: where this node's keys come from, and who may use them. Later contents get a tab of their own before Sharing.
-- **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says whose keys they are. Only the buttons that may not work are missing.
-- **Options with plain names.** "Use keys from: This node | Another node", "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
+- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Other secrets**: what else the node keeps. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
+- **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says which node this one is connected to. Only the buttons that may not work are missing.
+- **One thing at a time on Sharing.** A node shares, or is connected, or neither. Each has its own short screen, and one gray line says how to get to the other one.
+- **Options with plain names.** "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
 - **A button shows only when it acts.** Save, Connect and Create are never gray because something is missing: they say what is missing.
 - **Nothing falls back silently.** A missing key, a removed choice or an unreachable key vault is amber, says why, and names the way out.
 
@@ -81,8 +91,8 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-06 | Each Qwen key has its own base URL. | VIS-016 |
 | DC-07 | The provider list's dot has three meanings: green = a key is in use, amber = keys but none in use, gray = no key, or not known now, or not in the access key's range. Ollama has none. Screen readers hear the meaning. | VIS-011 |
 | DC-08 | The page opens on the first provider that has keys, or on the one a link names. | VIS-001 |
-| DC-09 | Ollama says "Ollama needs no key. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
-| DC-10 | New tab Sharing. | VIS-029 to VIS-051 |
+| DC-09 | Ollama says "No key needed. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
+| DC-10 | New tab Sharing: Enable sharing, or Connect to another node. | VIS-029 to VIS-051 |
 | DC-11 | New tab Other secrets, read only. | VIS-028 |
 | DC-12 | Agent Runtimes: Claude, Codex, Grok and Antigravity get **Sign-in / API key**. | VIS-057 |
 | DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Key Vault**. | VIS-057, VIS-058 |
@@ -99,53 +109,62 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 1. A provider with no key shows the form itself, with the label "Default" filled in. The first key is in use as soon as it is saved.
 2. Every later key is kept and not in use, until the owner clicks **Use**.
-3. If keys exist and none is in use (the one in use was removed), a new key is not put in use either. The page says "No key is in use. Choose one with Use."
+3. If keys exist and none is in use (the one in use was removed), a new key is not put in use either. The page says "No key in use. Choose one."
 4. A label must differ from the provider's other labels. Upper and lower case and extra spaces do not count as a difference. At most 60 characters.
 5. The key field is hidden dots with an eye to check what was typed. After saving, the value is nowhere on the page.
-6. Two or more keys: the line "Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops." is under the list. If this node shares with at least one access key, it adds "Nodes that use this key vault follow within a minute."
-7. Every **Remove** asks first, inside the row. The text says whether the key is in use and, when the key vault is shared, what other nodes lose.
+6. Two or more keys: the line "A run that is running keeps its key until it stops." is under the list, because **Use** works for runs started or continued from then on. If this node shares with at least one access key, it adds "Connected nodes switch within a minute."
+7. Every **Remove** asks first, inside the row. Under the question is only what else happens: nothing for a key that no node uses; for the key in use "It is in use. Anthropic has no key until you choose another one."; on a shared vault also what other nodes lose.
 8. The key in use has no Use button. It can be renamed and removed.
 9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. Without the right to manage the keys, the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
 
 9a. **There is no "Replace key" (DEC-023).** A new key for the same account is **Add key** → **Use** → **Remove** the old one. **Remove** is in the row.
-9b. **Qwen only:** adding a key tests it first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is changed: the address does not answer, or Qwen did not accept the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
+9b. **Qwen only:** adding a key tests it first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is saved: the address does not answer, or Qwen refused the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
 9c. **"Added {date}"** is under the label: the day the key was put in. Renaming does not change it. A key from before this update has no date, because none was stored, and shows no line; the day of the update is never shown as its date. A key copied to another node's vault was added there on the day it was copied.
 
 ### Gemini and Web search
 
 10. The option control only shows a mode or a service. **Use Vertex Express** (the button beside it) makes it the active one. The active one has a green dot. The button shows once there is something to use: a key, or a saved Vertex project.
-11. The first mode or service saved is active at once. The page says "The first one you save is used." only while none is active, no key exists, and keys can be added here.
+11. The first mode or service saved is active at once.
 11a. When a node without a mode (or service) connects, it takes the one that has a key in use, if there is exactly one.
-11b. With several, the owner chooses: an amber box says "Choose the mode this node uses. Until then Gemini does not work here.", the dot is amber, and **Use AI Studio** activates the one shown. The page opens on the first one that has a key.
+11b. With several, the owner chooses: an amber box says "Choose a mode. Until then, Gemini does not work.", the dot is amber, and **Use AI Studio here** activates the one shown. The page opens on the first one that has a key.
 11c. Keys without an active mode, or an active mode without a key in use while there are keys, are always amber, never gray.
 12. A key in use in a mode that is not active (or while none is) shows gray "Used with Vertex Express" instead of green "In use".
 13. Vertex project has a project ID and a location, no key. **Save** shows when both are filled and something changed.
-14. The mode and the service belong to this node only, also when it is connected. The keys come from the key vault.
+14. The mode and the service belong to this node only, also when it is connected: the button then reads **Use Vertex Express here**. The keys come from the other node.
 15. A Vertex AI Search key carries its serving config path. Another path needs a new key entry, as in 9a.
 
 ### A connected node
 
-16. Above the list: "Keys from {node}" with its address. The address always shows, because a Docker node's name can be a container ID.
-17. Access key **Use**: each key has **Use on this node**. The line below says the keys are added or changed on the other node.
-18. Access key **Use and manage**: **Use** opens a menu with "Use on every node of this key vault (except nodes that chose their own key)" and "Use on this node". Add, rename and remove work, on the other node's vault: "Keys you add or change here are stored on {node}."
-19. After "Use on this node", the chosen key shows "In use on this node", the key vault's shows "In use on {node}", and **Follow {node}** goes back. "Use on every node" also makes this node follow again.
-20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and offers **Follow {node}**.
-21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "{node} has no {provider} key."
+16. Above the list: "Connected to {node}" with its address and **Open Sharing**. The address always shows, because a Docker node's name can be a container ID.
+17. Access key **Use**: each key has **Use here**. The line below says "Add or change keys on {node}."
+18. Access key **Use and manage**: **Use** opens a menu with "Use on all connected nodes (except nodes that chose their own key)" and "Use here". Add, rename and remove work, on the other node's vault: "Changes are saved on {node}."
+19. After "Use here", the chosen key shows "In use here", the other node's shows "In use on {node}", and **Use the same key as {node}** goes back. "Use on all connected nodes" does that too.
+20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it, says "Choose another key." and offers **Use the same key as {node}**.
+21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "No {provider} key. Add one on {node}."
 22. Custom providers, Gemini's mode, the web-search service and Other secrets stay this node's own.
 22a. Other secrets lists a stored Claude login token as "Claude sign-in · Login token", only when there is one. It has no link and no field (REQ-018).
 
-### Connecting, sharing
+### Sharing
 
-23. **Connect** checks the address and the access key first. A refusal changes nothing, and the message says so: "This node still uses its own key vault."
+A node shares, or is connected, or neither; never both. The tab has one screen for each.
+
+| State | The screen, from top to bottom | Visual |
+| --- | --- | --- |
+| Neither | **Enable sharing** with its switch, off · **Connect to another node** with **Connect** | VIS-029 |
+| Sharing is on | **Enable sharing** with its switch, on · **Address**: the addresses with **Copy** · **Access keys**: the list, **Create access key** · gray: "Turn off sharing to connect to another node." | VIS-030 |
+| Connected | "Connected to {node}", its address, "Use · All providers", **Change**, **Disconnect** · the warning of rule 26 · **This node's own keys** · gray: "Disconnect to enable sharing." | VIS-049 |
+
+23. **Connect** opens Address and Access key in the same place, with **Connect** and **Cancel**. It checks both first. A refusal changes nothing and stays in the form.
 24. Plain `http://` to another computer outside the private network is refused before anything is sent.
-25. **Change** shows the address and keeps the saved access key when its field stays empty. For another address the access key must be entered again, because the saved one is never sent to a new address.
-26. When connected, Sharing lists the providers for which this node has its own key in use but gets none from the other node: "{node} gives this node no key for Kimi. Runs that need one fail."
-27. The node's own key vault is kept. It is under **This node**: its keys can be removed, and, with "Use and manage", chosen and copied. A label that already exists there asks for another one, in the same row. **Use this node's key vault** goes back and asks first, in the same place: this node forgets the access key, and the key stays valid on the other node until it is revoked there.
-28. A node either shares or is connected. While sharing, "Another node" says to turn sharing off first. While connected, sharing says why it is not available.
+25. **Change** opens the same two fields in place of the connection, with the address filled in. An empty access key keeps the saved one. For another address the access key must be entered again, because the saved one is never sent to a new address. A refusal adds "Nothing was changed."
+26. When connected, an amber line names the providers for which this node has its own key in use but gets none from the other node: "{node} gives no key for Kimi. Runs that need one fail."
+27. The node's own keys are kept and listed: "Not used while connected." They can be removed and, with "Use and manage", selected and copied. A label that already exists there asks for another one, in the same row. Without own keys the list is missing.
+27a. **Disconnect** asks first, in the place of the connection: "Disconnect from {node}? This node uses its own keys again. To connect again, you need the access key." The node forgets the access key; the key stays valid on the other node until it is removed there. While the question is open, the warning of rule 26 is hidden.
+28. The gray line takes the place of the control that does not apply. There is no disabled switch and no disabled button.
 29. Sharing is off by default. Turning it off asks first if there are access keys, and at once if there are none. The access keys stay and work again later.
-30. An address is listed only if a connection to it would be accepted. The line above each says who can use it. If other computers cannot connect, the page says why and what to do.
+30. An address is listed only if a connection to it would be accepted. The line above each says who can use it. If other computers cannot connect, the page says what to do.
 31. An access key is made while sharing is on. Its value shows once, in a blue box until **Done**. Leaving the tab or turning sharing off also ends it.
-32. Access keys can be revoked while sharing is off and while the node is connected.
+32. Access keys are listed and removed while sharing is on. Off, none of them works; they come back with the switch.
 
 ### Agent Runtimes
 
@@ -170,11 +189,12 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | UXJ-003 | Rename or remove a key | click the label → type → Enter; or **Remove** → confirm | VIS-007 to VIS-011 |
 | UXJ-012 | New key for the same account | **Add key** → **Use** on the new one → **Remove** on the old one | VIS-004, VIS-006, VIS-010 |
 | UXJ-004 | Share this node's keys | Sharing → switch on → **Create access key** → name, access, keys → **Create access key** → copy address and access key → **Done** | VIS-029 to VIS-034 |
-| UXJ-005 | Connect a node | in its window: Sharing → **Another node** → address, access key → **Connect** → API keys shows the other node's keys | VIS-037 to VIS-043 |
-| UXJ-006 | Another key on one node | **Use on this node** → later **Follow {node}** | VIS-046, VIS-048 |
-| UXJ-007 | Move keys to the shared key vault | connected with "Use and manage": **Copy keys from this node to {node}** → choose → **Copy 2 keys to {node}** | VIS-049, VIS-051 |
+| UXJ-005 | Connect a node | in its window: Sharing → **Connect** → address, access key → **Connect** → API keys shows the other node's keys | VIS-037 to VIS-043 |
+| UXJ-006 | Another key on one node | **Use here** → later **Use the same key as {node}** | VIS-046, VIS-048 |
+| UXJ-007 | Move keys to the shared key vault | connected with "Use and manage": Sharing → select own keys → **Copy 2 keys to {node}** | VIS-049, VIS-051 |
 | UXJ-008 | The other node is gone | amber line with the time until which keys work → it comes back by itself, or **Check again** | VIS-052, VIS-053 |
-| UXJ-009 | End a node's access | **Revoke** → confirm; or turn sharing off | VIS-035, VIS-036 |
+| UXJ-009 | End a node's access | **Remove** its access key → confirm; or turn sharing off | VIS-035, VIS-036 |
+| UXJ-013 | Stop using another node's keys | Sharing → **Disconnect** → confirm → the two rows of "Neither"; the own keys are in use again | VIS-078, VIS-029 |
 | UXJ-010 | Runtime on an API key | Agent Runtimes → **API key** | VIS-057, VIS-058 |
 | UXJ-011 | A run failed | card → **Open Key Vault** → fix → back → **Continue** | VIS-060 to VIS-062 |
 
@@ -186,30 +206,30 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | No key yet | the form | VIS-002 |
 | Several keys | list, one "In use" | VIS-003 |
 | Something missing | "Enter a label." and so on, under the fields | VIS-004 |
-| Label taken | "Anthropic already has a key with the label “work”. Enter another label." | VIS-005 |
+| Label taken | "“work” already exists. Enter another label." | VIS-005 |
 | No key in use | amber box; amber dot | VIS-011 |
 | Key Vault not readable | red box instead of the tabs, **Retry** | VIS-026 |
-| Saving failed | red message "Couldn't save. Nothing was changed."; the form keeps what was typed | VIS-027 |
+| Saving failed | red message "Couldn't save. Try again."; the form keeps what was typed | VIS-027 |
 | Test keys | a group "Test keys" (GitHub, Tavily), only with the server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = `true` or when such a key exists | VIS-025 |
 | Connected | green dot, node name, address | VIS-043 |
-| Not reachable | amber; keys already read work until {last answer + 24 hours} or until the node restarts; the last known list stays | VIS-052 |
-| Not reachable, after a restart | amber; "This node has no keys until {node} answers." | VIS-053 |
-| Access key refused | amber; "Check the access key, and that AutoByteus is up to date on {node}." (a wrong or revoked access key and a node without this feature look the same) | VIS-054 |
+| Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052 |
+| Not reachable, after a restart | amber; "It reconnects by itself. No keys until then." | VIS-053 |
+| Access key refused | amber; "Check the access key, and that AutoByteus is up to date on {node}." (a wrong or removed access key and a node without this feature look the same) | VIS-054 |
 | Sharing turned off there | amber; reconnects by itself when it is on again | VIS-055 |
 | Network refused there | amber; use the address in the private network | VIS-056 |
 | Connect refused | red box with the reason: not a full address, unencrypted, does not answer, access key not accepted, sharing off, network not accepted | VIS-039 to VIS-041 |
 | Only this computer can connect | reason, and **Open Extensions** for a private network | VIS-031 |
 | A node in Docker shares | its two addresses, and how other computers reach it | VIS-032 |
 
-While the other node does not answer, the list cannot be changed, and **Use on this node** stays possible.
+While the other node does not answer, the list cannot be changed, and **Use here** stays possible.
 
 ## Visual Language
 
 Everything uses the product's own styles; nothing new is introduced but the option control, which is today's segmented control.
 
-- **Page:** title 20 px semibold; tabs 14 px semibold, blue underline `#2563eb`. Content starts 20 px below. Padding 32 px, narrow 16 px.
+- **Page:** no visible title; tabs 14 px semibold, blue underline `#2563eb`, 24 px from the top (narrow 16 px). Content starts 20 px below. Padding 32 px, narrow 16 px.
 - **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: 12 px × 16 px padding, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
-- **Sharing and Other secrets:** one column, at most 768 px wide.
+- **Sharing and Other secrets:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
@@ -227,9 +247,10 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 
 ## Accessibility And Keyboard
 
-- Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services, Use keys from) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
+- The page has the heading "Key Vault" for screen readers, before the tabs.
+- Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
 - The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Remove: Work", "Click to rename: Work").
-- Add, Change and Create put the focus in the form's first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
+- Add, Connect, Change and Create put the focus in the form's first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
 - Errors are announced as alerts, the connection line and the messages as status. Enter saves a form.
 - Color is never the only sign: every dot has words beside it or for screen readers.
 
@@ -262,15 +283,16 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 
 ## Checked In The Browser
 
-- Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, revoke, back to the own key vault, remove the last key.
-- Copying with two labels that already exist; Use on every node and then on one; each refusal of Connect; a key vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Key Vault, Open Extensions and Open provider.
+- Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, remove the access key, disconnect, remove the last key.
+- Copying with two labels that already exist; Use on all connected nodes and then on one; each refusal of Connect; a key vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Key Vault, Open Extensions and Open provider.
 - Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Key Vault after a refused network.
 - Revision 4: renaming with Enter, with a click elsewhere, with a click on **Use** (both happen), and Esc; an existing label, an empty one, and a save that fails; on the other node's vault with "Use and manage", and not possible with "Use"; the two-window journey again.
+- Revision 5: every state of Sharing in English, Chinese and at 390 px; Connect with nothing typed, each refusal, Cancel, Change; Disconnect with Cancel and with yes; the two-window journey with **Connect**, **Disconnect** and **Remove** of an access key; connecting with copied values.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
 
-Interim captures for review: `/tmp/vault779/review/`. The final ones are made after approval, in `visual-references/` with the same names.
+Interim captures for review: `/tmp/vault779/rev5vis/`. The final ones are made after approval, in `visual-references/` with the same names.
 
 | ID | State | Width, language | File |
 | --- | --- | --- | --- |
@@ -307,14 +329,13 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-032 | docker node shares | 1440, en | `visual-references/VIS-032-docker-node-shares.png` |
 | VIS-033 | create access key | 1440, en | `visual-references/VIS-033-create-access-key.png` |
 | VIS-034 | access key created | 1440, en | `visual-references/VIS-034-access-key-created.png` |
-| VIS-035 | revoke | 1440, en | `visual-references/VIS-035-revoke.png` |
+| VIS-035 | remove access key | 1440, en | `visual-references/VIS-035-remove-access-key.png` |
 | VIS-036 | turn off sharing | 1440, en | `visual-references/VIS-036-turn-off-sharing.png` |
 | VIS-037 | connect | 1440, en | `visual-references/VIS-037-connect.png` |
 | VIS-038 | connect missing | 1440, en | `visual-references/VIS-038-connect-missing.png` |
 | VIS-039 | connect unencrypted | 1440, en | `visual-references/VIS-039-connect-unencrypted.png` |
 | VIS-040 | connect no answer | 1440, en | `visual-references/VIS-040-connect-no-answer.png` |
 | VIS-041 | connect refused | 1440, en | `visual-references/VIS-041-connect-refused.png` |
-| VIS-042 | sharing first | 1440, en | `visual-references/VIS-042-sharing-first.png` |
 | VIS-043 | connected use | 1440, en | `visual-references/VIS-043-connected-use.png` |
 | VIS-044 | connected use no key | 1440, en | `visual-references/VIS-044-connected-use-no-key.png` |
 | VIS-045 | connected not included | 1440, en | `visual-references/VIS-045-connected-not-included.png` |
@@ -350,7 +371,7 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-075 | other secrets | 1440, zh-CN | `visual-references/VIS-075-zh-other-secrets.png` |
 | VIS-076 | failures all | 1440, zh-CN | `visual-references/VIS-076-zh-failures-all.png` |
 | VIS-077 | phone failure | 390, en | `visual-references/VIS-077-phone-failure.png` |
-| VIS-078 | go back question | 1440, en | `visual-references/VIS-078-go-back-question.png` |
+| VIS-078 | disconnect question | 1440, en | `visual-references/VIS-078-disconnect-question.png` |
 | VIS-079 | gemini choose mode | 1440, en | `visual-references/VIS-079-gemini-choose-mode.png` |
 | VIS-080 | web search choose service | 1440, en | `visual-references/VIS-080-web-search-choose-service.png` |
 | VIS-081 | qwen testing | 1440, en | `visual-references/VIS-081-qwen-testing.png` |
@@ -358,7 +379,7 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-083 | qwen key refused | 1440, en | `visual-references/VIS-083-qwen-key-refused.png` |
 | VIS-084 | agent runtimes relayed | 1440, en | `visual-references/VIS-084-agent-runtimes-relayed.png` |
 | VIS-085 | other secrets claude | 1440, en | `visual-references/VIS-085-other-secrets-claude.png` |
-| VIS-086 | go back question | 1440, zh-CN | `visual-references/VIS-086-zh-go-back-question.png` |
+| VIS-086 | disconnect question | 1440, zh-CN | `visual-references/VIS-086-zh-disconnect-question.png` |
 | VIS-087 | gemini choose mode | 1440, zh-CN | `visual-references/VIS-087-zh-gemini-choose-mode.png` |
 | VIS-088 | qwen key refused | 1440, zh-CN | `visual-references/VIS-088-zh-qwen-key-refused.png` |
-| VIS-089 | go back question | 390, en | `visual-references/VIS-089-narrow-go-back-question.png` |
+| VIS-089 | disconnect question | 390, en | `visual-references/VIS-089-narrow-disconnect-question.png` |
