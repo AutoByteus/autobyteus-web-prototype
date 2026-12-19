@@ -4213,7 +4213,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -9831,7 +9831,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -10255,7 +10255,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -15613,7 +15613,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -57045,7 +57045,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -67534,7 +67534,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "__typename": "SearchConfig",
             "provider": "none",
@@ -68012,7 +68012,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -68313,7 +68313,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -68614,7 +68614,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -69461,7 +69461,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -75639,7 +75639,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -76121,7 +76121,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -81830,7 +81830,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -83264,7 +83264,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -83565,7 +83565,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -83875,7 +83875,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -84176,7 +84176,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -84477,7 +84477,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",
@@ -84675,7 +84675,7 @@
             }
           ],
           "settingsBindingRevision": 0,
-          "effectiveStreamingContentFlushIntervalMs": 50,
+          "effectiveStreamingContentFlushIntervalMs": 500,
           "searchConfig": {
             "provider": "",
             "vaultHealth": "UNAVAILABLE",

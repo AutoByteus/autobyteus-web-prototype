@@ -20,7 +20,7 @@ import { applicationsSettingsRestAnswer } from '~/prototype/applications/applica
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
 import { startRunWork } from '~/prototype/run-section/runSectionWorld.mjs'
-import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
+import { mediaCatalogModels, networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 // extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
 import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
 import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
@@ -42,6 +42,9 @@ import { demoFileText, demoFolderTree, demoImageFor, demoModelNames, demoReplyFr
 import { PTM_HOST_RUN_ID, remoteInterruptReply, remoteSendReply, remoteStopFrames, remoteStreamIsLive, remoteSummaryFrames, remoteTimeline } from '~/prototype/remote-runs/remoteRunsFixture'
 import { collaborationView, runningCopyIds, stopRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { designOnlyLayersEnabled } from '~/prototype/shared/design-only-layers'
+// vault-settings-baseline-refresh-779: Settings → API Keys runs the source's provider store against its own invented node.
+import { installProviderKeysPage, providerKeysPageOpen } from '~/prototype/provider-keys/providerKeysPage'
+import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 import { isLaunchedOrgRunId } from '~/prototype/run-settings/launchedOrgFixture'
 import { isLaunchedTeamRunId } from '~/prototype/run-settings/launchedTeamFixture'
@@ -54,7 +57,7 @@ const CONTEXT_KEY = 'autobyteus.prototype.context'
 const DEFAULT_SCENARIO = 'populated'
 const DEFAULT_CONTEXT = 'desktop'
 const navigationOverlayStores = new Set(['agentRunConfig', 'agentSelection', 'teamRunConfig'])
-const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloadAllAgentDefinitions', 'resetAgentPersonalSetting'], agentTeamDefinition: ['resetAgentTeamPersonalSetting'], agentOrgDefinition: ['resetPersonalSetting'], serverSettings: ['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig'] }
+const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloadAllAgentDefinitions', 'resetAgentPersonalSetting'], agentTeamDefinition: ['resetAgentTeamPersonalSetting'], agentOrgDefinition: ['resetPersonalSetting'], serverSettings: ['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig', 'setSearchConfig'] }
 // Projects and Tasks (0a32261) run the source's own stores unchanged: reads and
 // saves are answered by utils/apolloClient.ts from the local fixtures, and
 // their client cache is never reset by route snapshots. Skill sources and the
@@ -161,7 +164,7 @@ const localActions: Record<string, Set<string>> = {
   // fixture (prototype/source-observation/personal-settings-fixtures.mjs through utils/apolloClient.ts).
   agentTeamDefinition: new Set(['resetAgentTeamPersonalSetting']),
   agentOrgDefinition: new Set(['resetPersonalSetting']),
-  serverSettings: new Set(['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig']),
+  serverSettings: new Set(['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig', 'setSearchConfig']),
   nodeStore: new Set(['replaceSnapshot', 'persistSnapshotToLocalStorage', 'persistCurrentSnapshotToLocalStorage', 'applyRegistrySnapshot', 'ensureBrowserEmbeddedNodePresent', 'initializeRegistry', 'getEntryById', 'getEntryBaseUrl', 'identifyNode', 'upsertRegistry', 'addRemoteNode', 'removeRemoteNode', 'renameNode', 'teardownRegistryListener', 'setNodeAutoUpdate']),
   windowNodeContext: new Set(['initializeFromWindowContext', 'bindNodeContext', 'getBoundEndpoints', 'waitForBoundBackendReady']),
   server: new Set(['initialize', 'waitForServerReady', 'handleElectronServerInitialization', 'handleBrowserServerConnection', 'attemptServerConnection', 'updateServerStatus', 'restartServer', 'resetServerDataAndRestart', 'checkServerHealth']),
@@ -223,6 +226,11 @@ const clone = <T>(value: T): T => {
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, clone(entry)])) as T
   }
   return value
+}
+// vault-settings-baseline-refresh-779: the captured catalogs predate the media models that Basics' "Default media models" reads.
+for (const snapshot of Object.values(snapshots)) {
+  const captured = snapshot.state?.llmProviderConfig?.catalogByRuntimeKind?.autobyteus?.providersById?.['mock-provider']
+  if (captured) Object.assign(captured, mediaCatalogModels)
 }
 const readyStoreState = (storeId: string, ready: (state: Record<string, any>) => boolean): Record<string, any> | undefined =>
   Object.values(snapshots).find(snapshot => snapshot.item.scenario === 'populated' && snapshot.state?.[storeId] && ready(snapshot.state[storeId]))?.state?.[storeId]
@@ -613,6 +621,7 @@ export default defineNuxtPlugin({
     }
     const pinia = nuxtApp.$pinia as PrototypePinia
     const router = nuxtApp.$router as Router
+    installProviderKeysPage(nuxtApp.vueApp, () => useLLMProviderConfigStore(pinia as any))
     // UI mutations remain local to the current browser context. Overlays keep
     // their visible result across client-side navigation without introducing
     // persistence, a backend, or cross-reviewer mutable state.
@@ -665,6 +674,8 @@ export default defineNuxtPlugin({
       // ios-demo-mode-279 (A-08): the font-size store exposes its state read only and keeps it itself (the phone's Text
       // size, localStorage); a captured snapshot written over it only raised Vue's readonly warnings.
       if (store.$id === 'appFontSize') return
+      // vault-settings-baseline-refresh-779: the open API Keys page owns the provider store.
+      if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return
       if (!collectionKinds.has(store.$id)) {
         collectionKinds.set(store.$id, new Map(Object.entries(store.$state)
           .filter(([, value]) => value instanceof Map || value instanceof Set)
@@ -851,6 +862,7 @@ export default defineNuxtPlugin({
         if (options.actions[actionName]?.constructor?.name !== 'AsyncFunction') continue
         const originalAction = options.actions[actionName]
         store[actionName] = async (...args: any[]) => {
+          if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return originalAction.apply(store, args)
           // Workspace history reads run the current source code against the
           // local fixtures (utils/apolloClient.ts), so launches and periodic
           // refreshes project exactly as in the source.

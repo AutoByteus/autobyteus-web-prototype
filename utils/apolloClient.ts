@@ -27,6 +27,8 @@ import { seedDelegatedCopyTasks, withDelegatedCopyTasks, withRunningCopies } fro
 import { withModelRouting } from '~/prototype/model-routing/modelRoutingFixture'
 // model-routing-baseline-refresh-314 (source d3474a7b99): the node's answers to Settings → Model Routing (status, Decisions, Overview, switches).
 import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, modelRoutingAnswer, seedNameOf } from '~/prototype/model-routing/modelRoutingWorld.mjs'
+// vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → API Keys while that page is open.
+import { answerProviderKeys, answersProviderKeys } from '~/prototype/provider-keys/providerKeysPage'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
 import { demoFileText, demoModelNames, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 import { remoteStopResult } from '~/prototype/remote-runs/remoteRunsFixture'
@@ -119,6 +121,7 @@ const fixtureState = (): Record<string, any> => {
     // one-nodes-tab (shipped): the simulated network of nodes starts again with the scenario.
     localFixtureState.world = null
     localFixtureState.serverSettings = null
+    localFixtureState.searchConfig = null
     localFixtureState.restState = null
     // package-clone-auto-update-457: the resets of personal settings start again with the scenario.
     localFixtureState.personalResets = null
@@ -158,6 +161,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const name = queryOperationNameOf(request.query)
   if (!name) return { data: {} }
   await nextTask()
+  if (answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
   // model-routing-baseline-refresh-314: Settings → Model Routing's reads (the node's answer after a short wait, like a network read).
   if (MODEL_ROUTING_QUERIES.has(name)) {
     await new Promise<void>(done => setTimeout(done, 80))
@@ -249,7 +253,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...MODEL_ROUTING_MUTATIONS, ...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
+const LOCAL_MUTATIONS = new Set([...MODEL_ROUTING_MUTATIONS, ...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetSearchConfig', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
   // run-section-baseline-refresh-775: the run section's row actions (stop, archive, delete), answered by its world.
   'ArchiveStoredRun', 'DeleteStoredRun', 'ArchiveStoredTeamRun', 'DeleteStoredTeamRun', 'ArchiveStoredAgentOrgRun', 'DeleteStoredAgentOrgRun', 'TerminateAgentRun', 'TerminateAgentTeamRun'])
 
@@ -261,6 +265,7 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
     await new Promise<void>(done => setTimeout(done, 40))
     return memoryOperation(name, request.variables || {}, localScenario())
   }
+  if (name && answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
   if (!name || !LOCAL_MUTATIONS.has(name)) return { data: {} }
   // WEB-BASELINE-REFRESH-010: a mutation answers after a network-like delay (longer than a rendering frame),
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.

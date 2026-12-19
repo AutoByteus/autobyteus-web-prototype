@@ -56,6 +56,11 @@ export const scenarioCatalog = Object.freeze({
   runtimes_blocked: 'Populated data where Codex and Claude have updates but agents are running (one agent, three agents).',
   runtimes_update_fails: 'Populated data where the Claude runtime update fails (Try again fails again).',
   runtimes_sign_in_fails: 'Populated data where Codex is signed out and its browser sign-in does not finish.',
+  // vault-settings-baseline-refresh-779: a node that installs its agent runtimes itself (an image node).
+  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: previous versions kept, a skipped version, and a missing runtime it installs.',
+  runtimes_node_mixed: 'The same kind of node where agents run, the user went back from a version, an install fails and DeepSeek Harness has no API key.',
+  runtimes_node_fails: 'The same kind of node where an update and a return to the previous version fail.',
+  runtimes_node_off: 'The same kind of node with automatic agent runtime updates off, so a missing runtime is not installed.',
   runtimes_load_failed: 'Populated data where the first Agent Runtimes read fails, so the section offers Retry.',
   // update-checks-and-auto-updates (shipped by autobyteus-210): outcomes of automatic updates, check intervals, and the app's own check.
   updates_auto_on: 'Populated data where every automatic-update switch is on and each outcome row is there: updated automatically, failed, and a runtime waiting for its agents.',
@@ -818,6 +823,14 @@ const thinkingModel = {
   },
 }
 
+// vault-settings-baseline-refresh-779: the media models Settings → Server Settings → Basics offers. The first of each kind is the
+// source's own built-in default (mediaDefaultModelSettings.ts), so the card shows its usual state; the others are invented.
+const mediaModel = (identifier, name) => ({ ...model, modelIdentifier: identifier, name, value: identifier, canonicalName: identifier, description: 'Synthetic media model; no inference request is made.' })
+export const mediaCatalogModels = {
+  imageModels: [mediaModel('gpt-image-1.5', 'gpt-image-1.5'), mediaModel('mock/image-prototype', 'Prototype Image Model')],
+  audioModels: [mediaModel('gemini-3.8-flash-tts', 'gemini-3.8-flash-tts'), mediaModel('mock/speech-prototype', 'Prototype Speech Model')],
+  videoModels: [mediaModel('gemini-omni-flash-preview', 'gemini-omni-flash-preview'), mediaModel('mock/video-prototype', 'Prototype Video Model')],
+}
 const providerCatalogSnapshot = {
   __typename: 'ProviderModelCatalogSnapshotObject',
   runtimeKind: 'autobyteus',
@@ -828,7 +841,7 @@ const providerCatalogSnapshot = {
     successfulUnitCount: 1, failedUnitCount: 0, safeMessage: null,
   }],
   llmModels: [{ __typename: 'ModelDetail', ...model }, { __typename: 'ModelDetail', ...thinkingModel }],
-  audioModels: [], imageModels: [], videoModels: [],
+  ...Object.fromEntries(Object.entries(mediaCatalogModels).map(([kind, models]) => [kind, models.map(item => ({ __typename: 'ModelDetail', ...item }))])),
 }
 
 // WEB-BASELINE-REFRESH-008 (d45fe62 run settings): two more synthetic runtimes, so the
@@ -1020,6 +1033,8 @@ const serverSettingsOf = (state) => (state.serverSettings ??= [
   { __typename: 'ServerSetting', key: 'LOG_LEVEL', value: 'INFO', description: 'Synthetic log verbosity.', isEditable: true, isDeletable: true },
   { __typename: 'ServerSetting', key: 'DATA_DIR', value: '/synthetic/prototype-data', description: 'Isolated synthetic data directory.', isEditable: false, isDeletable: false },
 ])
+// vault-settings-baseline-refresh-779: web search starts not set up, with the values the source's SearchConfigState allows.
+const searchConfigOf = (state) => (state.searchConfig ??= { provider: '', vaultHealth: 'READY', instructionCode: null, serperStorageState: 'MISSING', serpapiStorageState: 'MISSING', vertexAiSearchStorageState: 'MISSING', vertexAiSearchServingConfig: null })
 const SHOW_INTERNAL_AGENTS_KEY = 'AUTOBYTEUS_SHOW_INTERNAL_AGENTS'
 // autobyteus-308: the system's own helper agent. The server lists it only while "Show internal agents" is on.
 const internalAgent = {
@@ -1455,9 +1470,9 @@ function baseOperationFixture(operationName, variables = {}, state) {
     GetServerSettings: {
       getServerSettings: structuredClone(serverSettingsOf(state)),
       getEffectiveWorkingContextCompactionStrategyId: 'default',
-      getEffectiveStreamingContentFlushIntervalMs: 50,
+      getEffectiveStreamingContentFlushIntervalMs: Number(serverSettingsOf(state).find(setting => setting.key === 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS')?.value ?? 500),
     },
-    GetSearchConfig: { getSearchConfig: { provider: 'none', vaultHealth: 'healthy', instructionCode: null, serperStorageState: 'NOT_CONFIGURED', serpapiStorageState: 'NOT_CONFIGURED', vertexAiSearchStorageState: 'NOT_CONFIGURED', vertexAiSearchServingConfig: '' } },
+    GetSearchConfig: { getSearchConfig: { ...searchConfigOf(state) } },
     UpdateServerSetting: { updateServerSetting: (() => {
       if (operationName !== 'UpdateServerSetting') return 'Server setting updated successfully.'
       const settings = serverSettingsOf(state)
@@ -1467,7 +1482,16 @@ function baseOperationFixture(operationName, variables = {}, state) {
       return 'Server setting updated successfully.'
     })() },
     DeleteServerSetting: { deleteServerSetting: (() => { if (operationName === 'DeleteServerSetting') state.serverSettings = serverSettingsOf(state).filter(setting => setting.key !== variables.key); return 'Server setting deleted successfully.' })() },
-    SetSearchConfig: { setSearchConfig: true },
+    SetSearchConfig: { setSearchConfig: (() => {
+      if (operationName === 'SetSearchConfig') {
+        const config = searchConfigOf(state)
+        config.provider = variables.provider
+        // Only "a key is saved" is kept, never what was typed.
+        for (const [key, field] of [['serperApiKey', 'serperStorageState'], ['serpapiApiKey', 'serpapiStorageState'], ['vertexAiSearchApiKey', 'vertexAiSearchStorageState']]) if (variables[key]) config[field] = 'CONFIGURED'
+        if (variables.vertexAiSearchServingConfig) config.vertexAiSearchServingConfig = variables.vertexAiSearchServingConfig
+      }
+      return 'Search configuration updated successfully.'
+    })() },
     GetAppDataMigrations: { getAppDataMigrations: c.empty ? [] : [{ migrationId: 'prototype-migration', displayName: 'Prototype fixture migration', description: 'No production data is touched.', status: 'COMPLETED', requiredOnStartup: false, recoveryAction: null, canRetry: false, attempts: 1, startedAt: fixedNow, completedAt: fixedNow, summary: 'Synthetic migration already complete.', errorMessage: null, logPath: null }] },
     RunAppDataMigration: { runAppDataMigration: { migrationId: variables.migrationId, status: 'COMPLETED', summary: 'Synthetic migration completed.' } },
     ManagedMessagingGatewayStatus: { managedMessagingGatewayStatus: gatewayStatus(state) },

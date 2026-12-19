@@ -1,5 +1,18 @@
 # UI Reference Runbook
 
+## vault-settings-baseline-refresh-779 (Settings → Agent Runtimes, API Keys, and Server Settings → Basics; these reflect `autobyteus-web@84956db129`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4779
+```
+
+- **Agent Runtimes** <http://127.0.0.1:4779/settings?section=agent-runtimes>. A node that installs its runtimes itself ("Use previous version", a skipped version): `localStorage.setItem('autobyteus.prototype.scenario', 'runtimes_node')`, reload; also `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off`. The Windows app's own window ("Finish signing in … in Your AutoByteus's browser", **Open its screen**): set `autobyteus.prototype.context` to `electron_internal`, `autobyteus.prototype.managedComputers` to `windows`, `autobyteus.prototype.computers` to `node_desktop` and the scenario to `runtimes_mixed`, reload, then **Sign in** on Grok Build.
+- **API Keys** <http://127.0.0.1:4779/settings?section=api-keys>: 12 built-in providers and a custom one (Team Gateway). Every save, reload, Gemini, Qwen and custom-provider action works on that page's own invented node; any typed value is accepted (type nothing real). Other states: the key `autobyteus.prototype.providerKeys` (`prototype-scenarios.md`).
+- **Basics** <http://127.0.0.1:4779/settings?section=server-settings&mode=quick>: endpoints, media models, streaming interval, web search and the switches save in memory; `settings_save_fails` refuses.
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
+- Evidence: `ui-baseline-report.md` (first section), `evidence/vault-settings-baseline-refresh-779/`.
+
 ## switch-model-settings-820 (autobyteus-820: the failed turn's Switch model form offers Settings' model rows; Settings follows a switch)
 
 ```bash
