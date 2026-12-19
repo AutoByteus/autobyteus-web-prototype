@@ -198,7 +198,6 @@ const applicationMessages = {
   'applications.components.applications.ApplicationTeamLaunchProfileEditor.membersOwnModels': '各成员各自的模型', // applications-page-774
   'applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHelp': '除非你在此为某个成员设置运行时或模型覆盖，否则每个成员都会继承共享默认值。',
   'applications.components.applications.ApplicationConfigurationSection.heading': '设置',
-  'applications.components.applications.ApplicationConfigurationSection.description': '此应用声明的设置，值保存在本节点上。密钥存放在平台密钥库中：只显示“已设置”或“未设置”，不会再次显示。',
   'applications.components.applications.ApplicationConfigurationSection.save': '保存',
   'applications.components.applications.ApplicationConfigurationSection.saving': '正在保存…',
   'applications.components.applications.ApplicationConfigurationSection.cancelChanges': '取消',

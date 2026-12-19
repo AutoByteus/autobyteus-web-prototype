@@ -319,11 +319,10 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## One name everywhere (DEC-021)
 
-English texts of today outside this design that say vault: 22. Only the `applications.ts` text is in this reference, where no page shows it; it is changed there. Engineering changes the others. The marker `{"stored": "vault"}` stays: it is a stored value.
+English texts of today outside this design that say vault: 21. They are not in this reference; engineering changes them. The unused `ApplicationConfigurationSection.description` in `applications.ts` is removed in both languages. The marker `{"stored": "vault"}` stays: it is a stored value.
 
 | File | Key | Today | New |
 | --- | --- | --- | --- |
-| `applications.ts` | `applications.components.applications.ApplicationConfigurationSection.description` | Settings this application declares. Values are saved on this node. A secret is stored in the platform vault: it is shown only as set or not set and is never displayed again. | Settings this application declares. Values are saved on this node. A secret is stored in this node's key vault: it is shown only as set or not set and is never displayed again. |
 | `githubConnection.ts` | `github.connection.tokenHelp` | — choose only the repositories you need; Repository permissions → Contents: Read-only. Saved in this node's vault, never shown again. | — choose only the repositories you need; Repository permissions → Contents: Read-only. Saved in this node's key vault, never shown again. |
 | `githubConnection.ts` | `github.connection.errorVaultUnavailable` | This node's secret vault is unavailable, so the token can't be saved. | This node's key vault is unavailable, so the token can't be saved. |
 | `integrations.ts` | `integrations.connect.errorVaultUnavailable` | The secret vault is unavailable, so the token cannot be changed. | The key vault is unavailable, so the token cannot be changed. |
@@ -346,15 +345,16 @@ English texts of today outside this design that say vault: 22. Only the `applica
 | `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.moved_count` | Moved to the vault: {{count}}. | Moved to the key vault: {{count}}. |
 | `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.review_and_move` | Review and move to vault | Review and move to key vault |
 
-### Proposed, not decided
+### Chinese: 密钥库 everywhere
 
-Chinese texts of today that do not say 密钥库, or name it differently:
+Texts of today that do not say 密钥库:
 
-| File | Key | Today | Proposed |
+| File | Key | Today | New |
 | --- | --- | --- | --- |
 | `githubConnection.ts` | `github.connection.tokenHelp` | — 只选择您需要的仓库；Repository permissions → Contents：Read-only。令牌保存在此节点的保险库中，不会再次显示。 | — 只选择您需要的仓库；Repository permissions → Contents：Read-only。令牌保存在此节点的密钥库中，不会再次显示。 |
 | `githubConnection.ts` | `github.connection.errorVaultUnavailable` | 此节点的密钥保险库不可用，无法保存令牌。 | 此节点的密钥库不可用，无法保存令牌。 |
 | `integrations.ts` | `integrations.connect.errorVaultUnavailable` | 密钥保险库不可用，无法更改令牌。 | 密钥库不可用，无法更改令牌。 |
-| `applications.ts` | `applications.components.applications.ApplicationConfigurationSection.description` | 此应用声明的设置，值保存在本节点上。密钥存放在平台密钥库中：只显示“已设置”或“未设置”，不会再次显示。 | 此应用声明的设置，值保存在本节点上。密钥存放在此节点的密钥库中：只显示“已设置”或“未设置”，不会再次显示。 |
 
-Messages of the server that may reach the screen (found in the source, not followed to a page) and say "secret vault" (`autobyteus-server-ts/src`): `github-repository-client.ts` line 25, `application-configuration-service.ts` line 245, `application-configuration-secrets.ts` lines 19, 20 and 73, `integration-connection-service.ts` line 30. "Failed to move MCP values to the vault" is in `api/graphql/types/mcp-server.ts` line 177. Proposed: "key vault" in each.
+### Server messages
+
+These answers to the page say "key vault" too; log lines stay as they are. Today they say "secret vault" (`autobyteus-server-ts/src`): `github-repository-client.ts` line 25, `application-configuration-service.ts` line 245, `application-configuration-secrets.ts` lines 19, 20 and 73, `integration-connection-service.ts` line 30. "Failed to move MCP values to the vault" in `api/graphql/types/mcp-server.ts` line 177 becomes "Failed to move MCP values to the key vault".
