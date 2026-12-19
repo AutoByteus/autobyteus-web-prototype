@@ -2,10 +2,10 @@
   <div class="flex h-full flex-1 flex-col overflow-hidden" data-testid="settings-vault-panel">
     <div class="px-4 pt-6 sm:px-8 sm:pt-8">
       <h2 class="text-xl font-semibold text-gray-900">{{ t('settings.vault.title') }}</h2>
-      <div v-if="node.readable" class="mt-4 flex gap-7 overflow-x-auto border-b border-gray-200" role="tablist" :aria-label="t('settings.vault.title')">
+      <div v-if="node.readable" class="-mx-0.5 mt-3.5 flex gap-7 overflow-x-auto border-b border-gray-200 px-0.5 pt-0.5" role="tablist" :aria-label="t('settings.vault.title')">
         <button
           v-for="(id, index) in TABS" :id="`vault-tab-${id}`" :key="id" type="button" role="tab" :aria-selected="tab === id" aria-controls="vault-panel" :tabindex="tab === id ? 0 : -1"
-          class="whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+          class="whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           :class="tab === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'" :data-testid="`vault-tab-${id}`"
           @click="tab = id" @keydown.right.prevent="move(index, 1)" @keydown.left.prevent="move(index, -1)"
         >{{ t(`settings.vault.tab.${id}`) }}</button>
