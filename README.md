@@ -82,7 +82,7 @@ The promoted default product entries are:
 - Memory (memory search, the memory index pipeline and the Work Journal view; `work-journal-search`, autobyteus-185): <http://127.0.0.1:3210/memory>
   (tabs Browse · Search · Index; starting states in the runbook). Spec: `tickets/done/work-journal-search/ui-ux-spec.md`.
 
-- Vault (`vault-settings-779`, autobyteus-779: several labelled keys per provider, sharing keys between nodes; takes the place of API Keys): <http://127.0.0.1:3210/settings> (starting states in the runbook). Spec: `tickets/done/vault-settings-779/ui-ux-spec.md`
+- Key Vault (`vault-settings-779`, autobyteus-779: several labelled keys per provider, sharing keys between nodes; takes the place of API Keys): <http://127.0.0.1:3210/settings> (starting states in the runbook). Spec: `tickets/done/vault-settings-779/ui-ux-spec.md`
 - Integrations (`integrations-page`, autobyteus-337; revision `integrations-page-r2`: import from a link or a folder): <http://127.0.0.1:3210/integrations> (starting states in the runbook). Spec: `tickets/done/integrations-page-r2/ui-ux-spec.md` (first approved design: `tickets/done/integrations-page/ui-ux-spec.md`).
 
 Normal navigation and launch/configuration journeys do not depend on

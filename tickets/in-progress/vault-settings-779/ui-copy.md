@@ -8,20 +8,20 @@ Every text this design adds or changes, generated from the reference's own messa
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
-| `settings.page.sections.vault` | Vault | 密钥库 |
+| `settings.page.sections.vault` | Key Vault | 密钥库 |
 
-## Settings → Vault
+## Settings → Key Vault
 
 `vaultSettings.ts`, 242 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
-| `settings.vault.title` | Vault | 密钥库 |
+| `settings.vault.title` | Key Vault | 密钥库 |
 | `settings.vault.tab.keys` | Keys | 密钥 |
 | `settings.vault.tab.sharing` | Sharing | 共享 |
 | `settings.vault.tab.other` | Other secrets | 其他机密 |
 | `settings.vault.loading` | Loading keys… | 正在加载密钥… |
-| `settings.vault.unreadable` | This node's vault can't be read | 无法读取此节点的密钥库 |
+| `settings.vault.unreadable` | This node's key vault can't be read | 无法读取此节点的密钥库 |
 | `settings.vault.unreadableReason` | Its file or the key that opens it is missing or damaged. Nothing was changed. | 它的文件或用来打开它的密钥缺失或损坏。未做任何更改。 |
 | `settings.vault.retry` | Retry | 重试 |
 | `settings.vault.checking` | Checking… | 正在检查… |
@@ -67,7 +67,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.use` | Use | 使用 |
 | `settings.vault.useAria` | Use {{label}} | 使用 {{label}} |
 | `settings.vault.useHere` | Use on this node | 在此节点使用 |
-| `settings.vault.useEveryNode` | Use on every node of this vault | 在使用此密钥库的所有节点上使用 |
+| `settings.vault.useEveryNode` | Use on every node of this key vault | 在使用此密钥库的所有节点上使用 |
 | `settings.vault.useEveryNodeNote` | Except nodes that chose their own key | 自行选择了密钥的节点除外 |
 | `settings.vault.actionsOf` | More for {{label}} | {{label}} 的更多操作 |
 | `settings.vault.add` | Add key | 添加密钥 |
@@ -77,12 +77,12 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.replaceVertex` | Replace key or path | 更换密钥或路径 |
 | `settings.vault.remove` | Remove | 移除 |
 | `settings.vault.useNote` | Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops. | “使用”对之后启动或继续的运行生效。正在进行的运行会继续用原来的密钥，直到停止。 |
-| `settings.vault.useNoteShared` | Nodes that use this vault follow within a minute. | 使用此密钥库的节点会在一分钟内跟随。 |
+| `settings.vault.useNoteShared` | Nodes that use this key vault follow within a minute. | 使用此密钥库的节点会在一分钟内跟随。 |
 | `settings.vault.removeQuestion` | Remove “{{label}}”? | 移除“{{label}}”？ |
 | `settings.vault.removeNote` | It is not in use. | 它未在使用中。 |
 | `settings.vault.removeNoteShared` | It is not the key in use. A node that chose it for itself loses it. | 它不是使用中的密钥。自行选择了它的节点将失去它。 |
 | `settings.vault.removeInUse` | It is in use. {{provider}} then has no key in use until you choose another one. | 它正在使用中。移除后，在你选择其他密钥之前，{{provider}} 没有使用中的密钥。 |
-| `settings.vault.removeInUseShared` | It is in use, also on the nodes that use this vault. {{provider}} then has no key in use until another one is chosen. | 它正在使用中，使用此密钥库的节点也在用它。移除后，在选择其他密钥之前，{{provider}} 没有使用中的密钥。 |
+| `settings.vault.removeInUseShared` | It is in use, also on the nodes that use this key vault. {{provider}} then has no key in use until another one is chosen. | 它正在使用中，使用此密钥库的节点也在用它。移除后，在选择其他密钥之前，{{provider}} 没有使用中的密钥。 |
 | `settings.vault.noneInUse` | No key is in use. Choose one with Use. | 没有使用中的密钥。请用“使用”选择一个。 |
 | `settings.vault.noneInUseThere` | No key is in use on {{node}}. You can use one on this node. | {{node}} 上没有使用中的密钥。你可以在此节点使用其中一个。 |
 | `settings.vault.choiceRemoved` | The key this node used, “{{label}}”, was removed from {{node}}. This node has no key in use until you choose one or follow {{node}}. | 此节点使用的密钥“{{label}}”已从 {{node}} 移除。在你选择密钥或跟随 {{node}} 之前，此节点没有使用中的密钥。 |
@@ -167,14 +167,14 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.sharing.source` | Use keys from | 使用密钥来自 |
 | `settings.vault.sharing.own` | This node | 此节点 |
 | `settings.vault.sharing.another` | Another node | 其他节点 |
-| `settings.vault.own.notUsed` | This node uses the keys of {{node}}. Its own vault is kept. | 此节点使用 {{node}} 的密钥。它自己的密钥库会保留。 |
-| `settings.vault.own.useThis` | Use this node's vault | 使用此节点的密钥库 |
-| `settings.vault.own.useThisQuestion` | Use this node's vault? | 使用此节点的密钥库？ |
+| `settings.vault.own.notUsed` | This node uses the keys of {{node}}. Its own key vault is kept. | 此节点使用 {{node}} 的密钥。它自己的密钥库会保留。 |
+| `settings.vault.own.useThis` | Use this node's key vault | 使用此节点的密钥库 |
+| `settings.vault.own.useThisQuestion` | Use this node's key vault? | 使用此节点的密钥库？ |
 | `settings.vault.own.useThisNote` | Runs you start or continue from now on no longer use the keys of {{node}}. To connect again you need the access key: this node forgets it. It stays valid on {{node}} until you revoke it there. | 之后启动或继续的运行不再使用 {{node}} 的密钥。再次连接需要访问密钥：此节点会忘记它。在你于 {{node}} 上撤销之前，它在那里仍然有效。 |
-| `settings.vault.own.usedNow` | This node uses its own vault. | 此节点使用自己的密钥库。 |
+| `settings.vault.own.usedNow` | This node uses its own key vault. | 此节点使用自己的密钥库。 |
 | `settings.vault.own.title` | This node's own keys | 此节点自己的密钥 |
-| `settings.vault.own.none` | This node's own vault has no provider keys. | 此节点自己的密钥库中没有提供商密钥。 |
-| `settings.vault.own.note` | They are not used while this node uses another vault. | 此节点使用其他密钥库时，不会用到它们。 |
+| `settings.vault.own.none` | This node's own key vault has no provider keys. | 此节点自己的密钥库中没有提供商密钥。 |
+| `settings.vault.own.note` | They are not used while this node uses another key vault. | 此节点使用其他密钥库时，不会用到它们。 |
 | `settings.vault.own.noteManage` | Choose keys to copy to {{node}}. They also stay here until you remove them. | 选择要复制到 {{node}} 的密钥。它们也会留在这里，直到你移除。 |
 | `settings.vault.own.notIncluded` | The access key does not include this provider. | 访问密钥不包含此提供商。 |
 | `settings.vault.own.labelTaken` | {{node}} already has “{{label}}”. | {{node}} 已有“{{label}}”。 |
@@ -184,7 +184,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.own.copy` | Copy {{count}} keys to {{node}} | 将 {{count}} 个密钥复制到 {{node}} |
 | `settings.vault.own.copiedOne` | 1 key copied to {{node}}. | 已将 1 个密钥复制到 {{node}}。 |
 | `settings.vault.own.copied` | {{count}} keys copied to {{node}}. | 已将 {{count}} 个密钥复制到 {{node}}。 |
-| `settings.vault.own.removeNote` | This removes it from this node's own vault only. | 仅从此节点自己的密钥库中移除。 |
+| `settings.vault.own.removeNote` | This removes it from this node's own key vault only. | 仅从此节点自己的密钥库中移除。 |
 | `settings.vault.share.title` | Share keys with other nodes | 与其他节点共享密钥 |
 | `settings.vault.share.note` | Another node uses these keys with an address and an access key. | 其他节点通过地址和访问密钥使用这些密钥。 |
 | `settings.vault.share.notWhileConnected` | Not available while this node uses the keys of {{node}}. | 此节点使用 {{node}} 的密钥时不可用。 |
@@ -216,7 +216,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.access.nameTaken` | “{{name}}” already exists. Enter another name. | “{{name}}”已存在。请输入其他名称。 |
 | `settings.vault.access.rangeMissing` | Choose at least one provider. | 请至少选择一个提供商。 |
 | `settings.vault.access.createdTitle` | Access key for “{{name}}” | “{{name}}”的访问密钥 |
-| `settings.vault.access.createdNote` | Copy it now. It is shown only this once. Enter it on the other node with the address above, in Settings → Vault → Sharing. | 请立即复制。它只显示这一次。在另一个节点的“设置 → 密钥库 → 共享”中，将它与上面的地址一起输入。 |
+| `settings.vault.access.createdNote` | Copy it now. It is shown only this once. Enter it on the other node with the address above, in Settings → Key Vault → Sharing. | 请立即复制。它只显示这一次。在另一个节点的“设置 → 密钥库 → 共享”中，将它与上面的地址一起输入。 |
 | `settings.vault.access.copyKey` | Copy access key | 复制访问密钥 |
 | `settings.vault.access.createdOn` | Created {{date}} | 创建于 {{date}} |
 | `settings.vault.access.revoke` | Revoke | 撤销 |
@@ -236,7 +236,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.missingAddress` | Enter the address. | 请输入地址。 |
 | `settings.vault.connect.missingKey` | Enter the access key. | 请输入访问密钥。 |
 | `settings.vault.connect.newAddressKey` | Enter the access key for this address. The saved one belongs to {{node}}. | 请输入此地址的访问密钥。已保存的属于 {{node}}。 |
-| `settings.vault.connect.unchanged` | This node still uses its own vault. | 此节点仍使用自己的密钥库。 |
+| `settings.vault.connect.unchanged` | This node still uses its own key vault. | 此节点仍使用自己的密钥库。 |
 | `settings.vault.connect.unchangedConnected` | The connection to {{node}} was not changed. | 与 {{node}} 的连接未更改。 |
 | `settings.vault.connect.missing` | {{node}} gives this node no key for {{providers}}. Runs that need one fail. | {{node}} 没有向此节点提供 {{providers}} 的密钥。需要它的运行会失败。 |
 | `settings.vault.connect.copyKeys` | Copy keys from this node to {{node}} | 将此节点的密钥复制到 {{node}} |
@@ -271,7 +271,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.agentRuntimes.account.keyInUse` | {{provider}} key: {{label}} | {{provider}} 密钥：{{label}} |
 | `settings.agentRuntimes.account.billed` | Usage is billed to this key. | 用量计入此密钥。 |
 | `settings.agentRuntimes.account.noKey` | No {{provider}} key in use | 没有使用中的 {{provider}} 密钥 |
-| `settings.agentRuntimes.account.openVault` | Open Vault | 打开密钥库 |
+| `settings.agentRuntimes.account.openVault` | Open Key Vault | 打开密钥库 |
 
 ## Model Routing: no runtime available
 
@@ -279,7 +279,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
-| `settings.modelRouting.runtimesNow.empty` | No agent runtime is available on this node. Install and sign in to one under Agent Runtimes, or add an API key in the Vault. | 此节点上没有可用的智能体运行时。请在“智能体运行时”中安装并登录一个运行时，或在密钥库中添加 API 密钥。 |
+| `settings.modelRouting.runtimesNow.empty` | No agent runtime is available on this node. Install and sign in to one under Agent Runtimes, or add an API key in the Key Vault. | 此节点上没有可用的智能体运行时。请在“智能体运行时”中安装并登录一个运行时，或在密钥库中添加 API 密钥。 |
 
 ## A run that fails because of a key
 
@@ -299,17 +299,17 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.title.KEY_REJECTED_BY_PROVIDER_UNNAMED` | {{provider}} refused the key | {{provider}} 拒绝了密钥 |
 | `turnFailure.key.key` | {{provider}} key “{{label}}” | {{provider}} 密钥“{{label}}” |
 | `turnFailure.key.provider` | {{provider}} key | {{provider}} 密钥 |
-| `turnFailure.key.vault` | Vault: {{name}} ({{address}}) | 密钥库：{{name}}（{{address}}） |
-| `turnFailure.key.ownVault` | Vault: this node | 密钥库：此节点 |
-| `turnFailure.key.openVault` | Open Vault | 打开密钥库 |
-| `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 |
+| `turnFailure.key.vault` | Key Vault: {{name}} ({{address}}) | 密钥库：{{name}}（{{address}}） |
+| `turnFailure.key.ownVault` | Key Vault: this node | 密钥库：此节点 |
+| `turnFailure.key.openVault` | Open Key Vault | 打开密钥库 |
+| `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 |
-| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
+| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | 请在那里打开共享，然后继续。 |
-| `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
-| `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 |
-| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Replace it or use another key in Settings → Vault, then continue. | 请在“设置 → 密钥库”中更换它或使用其他密钥，然后继续。 |
+| `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
+| `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 |
+| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Replace it or use another key in Settings → Key Vault, then continue. | 请在“设置 → 密钥库”中更换它或使用其他密钥，然后继续。 |
 
 ## Corrected today's text
 

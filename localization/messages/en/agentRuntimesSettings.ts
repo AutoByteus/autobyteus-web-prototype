@@ -42,7 +42,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.account.keyInUse": "{{provider}} key: {{label}}",
   "settings.agentRuntimes.account.billed": "Usage is billed to this key.",
   "settings.agentRuntimes.account.noKey": "No {{provider}} key in use",
-  "settings.agentRuntimes.account.openVault": "Open Vault",
+  "settings.agentRuntimes.account.openVault": "Open Key Vault",
   "settings.agentRuntimes.signIn.signedIn": "Signed in",
   "settings.agentRuntimes.signIn.notSignedIn": "Not signed in",
   "settings.agentRuntimes.signIn.unknown": "Sign-in unknown",

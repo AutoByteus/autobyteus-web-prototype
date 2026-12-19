@@ -295,7 +295,7 @@ The pinned source runs for comparison against `prototype/source-observation/mock
 | Provider keys, setups, model lists and custom providers (API Keys) | Every form, badge, busy text, message and list of the page | `prototype/provider-keys/providerKeysWorld.mjs` answers the page's GraphQL; `providerKeysPage.ts` gives the page its own provider state while it is open, so the model pickers elsewhere keep the accepted catalog. Only "a key is saved" is kept, never the typed value | A vault, key checks, calls to a provider, server rules. Keys saved here do not change model pickers or Agent Runtimes' "API key not set" |
 | Basics: media models, web search, streaming interval | Choose, save, saved and refused | In-memory settings in `fixtures.mjs` (web search keeps "a key is saved" only) | Persistence |
 
-## Vault (vault-settings-779)
+## Key Vault (vault-settings-779)
 
 | Production capability | Visible experience preserved | Local implementation | Intentionally absent |
 | --- | --- | --- | --- |

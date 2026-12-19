@@ -124,7 +124,7 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
   : '');
 /**
  * vault-settings-779 (design): a turn that failed because of a key says which provider, key and vault, and what to do; "Open
- * Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Vault page.
+ * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
 const onPhone = useRoute().path.startsWith('/mobile');

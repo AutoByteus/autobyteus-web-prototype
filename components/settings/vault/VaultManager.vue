@@ -41,7 +41,7 @@ import VaultSharingTab from './VaultSharingTab.vue'
 import { secondaryButton } from './vaultStyles'
 
 /**
- * Settings → Vault (takes the place of API Keys). Keys: every provider and service with its labelled keys, its models, custom
+ * Settings → Key Vault (takes the place of API Keys). Keys: every provider and service with its labelled keys, its models, custom
  * providers. Sharing: whose keys this node uses, and sharing its own. Other secrets: what else this node keeps, read only.
  */
 const TABS = ['keys', 'sharing', 'other'] as const

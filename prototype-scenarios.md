@@ -243,7 +243,7 @@ Set the key in the browser console, then reload; remove it to reset.
 
 Every run, copy, model and message is invented.
 
-## Starting states of vault-settings-779 (Settings → Vault, Agent Runtimes' Sign-in or API key, runs that fail because of a key)
+## Starting states of vault-settings-779 (Settings → Key Vault, Agent Runtimes' Sign-in or API key, runs that fail because of a key)
 
 Set the key in the browser console, then reload. What you change on the page is kept in `autobyteus.prototype.vaultWorld`, one world for every window of this browser; setting another starting state begins a new world. Reset: `localStorage.clear()`, reload.
 
@@ -264,7 +264,7 @@ Set the key in the browser console, then reload; remove it to reset.
 | Key | Values |
 | --- | --- |
 | `autobyteus.prototype.scenario` (Agent Runtimes, and Basics' Update checks) | `runtimes_node` (the node installs its runtimes itself: previous versions, a skipped version, a missing runtime it installs) · `runtimes_node_mixed` (agents running, went back from a version, an install failed, DeepSeek Harness without an API key) · `runtimes_node_fails` (Update and Use previous version fail) · `runtimes_node_off` (automatic runtime updates off). Add context `electron_external` for a node on another computer. The earlier `runtimes_*` names still apply. |
-| `autobyteus.prototype.providerKeys` (the providers and models of Vault, API Keys before vault-settings-779) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
+| `autobyteus.prototype.providerKeys` (the providers and models of Key Vault, API Keys before vault-settings-779) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
 | `autobyteus.prototype.managedComputers` = `windows` with context `electron_internal` | The Windows app's own window: Agent Runtimes' sign-in finishes in Your AutoByteus's browser. Add `autobyteus.prototype.computers` = `node_desktop` so Open its screen shows its tile. |
 
 Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, every version and time is invented.

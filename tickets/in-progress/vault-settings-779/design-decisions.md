@@ -11,7 +11,7 @@ Source: run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, 2026-12-19, re
 | Q5 | Time of the last good answer, in memory. Keys already read work until then + 24 hours. After a restart: no time, no held key. |
 | Q6 | This node's own choice removed from the vault: no key in use here, the run fails with KEY_REMOVED, no fallback. Page offers Follow the vault and Use. Label may be unknown. |
 | Q7 | Antigravity always uses the AI Studio key in use, whatever Gemini's mode. None: say that an AI Studio key is needed. |
-| Q8 | One "Web search" entry on the Vault page; Server Settings → Basics loses its card. The Vertex serving config path belongs to the key (like Qwen's address). Only the service choice is this node's own. |
+| Q8 | One "Web search" entry on the Key Vault page; Server Settings → Basics loses its card. The Vertex serving config path belongs to the key (like Qwen's address). Only the service choice is this node's own. |
 | Q9 | "Test keys" group only with server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = true or when such a key exists; same rule in the access key's provider choice. "All" includes them. |
 | Q10 | Access keys listed and revocable while sharing is off and while connected; created only while sharing is on. |
 

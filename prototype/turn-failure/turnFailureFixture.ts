@@ -86,7 +86,7 @@ export const modelName = (id: string): string => MODEL_NAME[id] ?? id
 const BASE = Math.floor(Date.now() / 1000)
 const ago = (minutes: number): number => BASE - Math.round(minutes * 60)
 const LIMIT_MESSAGE = 'You\u2019ve hit your usage limit for this plan. The limit resets after the current window; upgrade your plan or try again later.'
-const KEY_MESSAGE = 'Request failed with status 401: invalid x-api-key. Check the API key in Settings \u2192 Vault.'
+const KEY_MESSAGE = 'Request failed with status 401: invalid x-api-key. Check the API key in Settings \u2192 Key Vault.'
 const INVITE_REQUEST = 'Send the pilot invitation email to the pilot list once. The text is in /synthetic/prototype-workspace/pilot/invitation.md. Save the send result next to it.'
 
 /** The server's sender of the continue notice (design-spec: FAILED_TURN_CONTINUE_SENDER_ID). */

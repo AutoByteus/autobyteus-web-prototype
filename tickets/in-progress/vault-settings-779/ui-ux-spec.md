@@ -1,4 +1,4 @@
-# UI/UX Specification: Settings → Vault (vault-settings-779)
+# UI/UX Specification: Settings → Key Vault (vault-settings-779)
 
 ## Status And Approval
 
@@ -14,7 +14,7 @@
 
 | ID | Change | Rule | Visual |
 | --- | --- | --- | --- |
-| R2-1 | "Use this node's vault" asks first (DEC-019) | 27 | VIS-078, VIS-086, VIS-089 |
+| R2-1 | "Use this node's key vault" asks first (DEC-019) | 27 | VIS-078, VIS-086, VIS-089 |
 | R2-2 | A newly connected node takes the only usable Gemini mode and web-search service; with several the owner chooses (DEC-018) | 11a, 11b, 11c | VIS-079, VIS-080, VIS-087 |
 | R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9a | VIS-081 to VIS-083, VIS-088 |
 | R2-4 | Qwen's base URL may start with `http://` | 9a | VIS-082 |
@@ -24,6 +24,11 @@
 | R2-8 | No dot for Ollama. The gray dot now also says, for screen readers, "keys not known now" or "not included in the access key" | DC-07 | VIS-023 |
 | R2-9 | VIS-034 is captured in a taller window. The 11 px were scrolling: the page scrolls until the new access key is visible | none | VIS-034 |
 | R2-10 | Other secrets lists a stored Claude login token | 22a | VIS-085 |
+
+### Revision 3
+
+Asked for by the founder in his review (2026-12-19): the English name is **Key Vault**, not Vault. It changes the menu item, the page title, **Open Key Vault**, every "Settings → Key Vault", and "key vault" inside sentences. Chinese stays 密钥库, which already means key vault. Addresses (`section=vault`), message keys and behavior stay the same.
+
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
 ## Repository And Baseline Provenance
@@ -41,21 +46,21 @@
 - **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says whose keys they are. Only the buttons that may not work are missing.
 - **Options with plain names.** "Use keys from: This node | Another node", "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
 - **A button shows only when it acts.** Save, Connect and Create are never gray because something is missing: they say what is missing.
-- **Nothing falls back silently.** A missing key, a removed choice or an unreachable vault is amber, says why, and names the way out.
+- **Nothing falls back silently.** A missing key, a removed choice or an unreachable key vault is amber, says why, and names the way out.
 
-Rejected: a separate "Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename, replace, remove); a connection wizard (it is two fields); sharing at the top of Keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
+Rejected: a separate "Key Vault" page beside API Keys (the same keys in two places); a key-in-use dropdown (hides the labels and has no room for rename, replace, remove); a connection wizard (it is two fields); sharing at the top of Keys (most owners never need it); a separate "for all nodes" switch (Use asks it only where both are possible).
 
 ## Scope
 
 - **Actor:** a node's owner, in that node's window. The page is always about the node of the window.
-- **In scope:** the Vault page; the places it replaces; the Account column of Agent Runtimes; the failed-turn card for a key problem.
+- **In scope:** the Key Vault page; the places it replaces; the Account column of Agent Runtimes; the failed-turn card for a key problem.
 - **Not in scope:** the phone apps (the card there changes its text only), Claude login tokens, outside vaults, people accounts, switching keys at a limit, the use log (C5).
 
 ## Changes From Today
 
 | ID | Change | Visual |
 | --- | --- | --- |
-| DC-01 | Settings' "API Keys" becomes **Vault**, in the same position. It is the page Settings opens with, as API Keys was. `/settings?section=api-keys` opens it. | VIS-001 |
+| DC-01 | Settings' "API Keys" becomes **Key Vault**, in the same position. It is the page Settings opens with, as API Keys was. `/settings?section=api-keys` opens it. | VIS-001 |
 | DC-02 | Three tabs: Keys, Sharing, Other secrets. `?section=vault&tab=sharing` and `&provider=ANTHROPIC` open a tab or a provider. | VIS-001 |
 | DC-03 | Each provider has a list of labelled keys instead of one key field. | VIS-003 |
 | DC-04 | Web search (service, key, Vertex serving config path) moves here from Server Settings → Basics. Basics loses the card. | VIS-018, VIS-059 |
@@ -67,9 +72,9 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 | DC-10 | New tab Sharing. | VIS-029 to VIS-051 |
 | DC-11 | New tab Other secrets, read only. | VIS-028 |
 | DC-12 | Agent Runtimes: Claude, Codex, Grok and Antigravity get **Sign-in / API key**. | VIS-057 |
-| DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Vault**. | VIS-057, VIS-058 |
-| DC-14 | The failed-turn card names the provider, key and vault when a key is the cause. | VIS-060 |
-| DC-15 | Every text that said "Settings → API Keys" says "Settings → Vault". | `ui-copy.md` |
+| DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Key Vault**. | VIS-057, VIS-058 |
+| DC-14 | The failed-turn card names the provider, key and key vault when a key is the cause. | VIS-060 |
+| DC-15 | Every text that said "Settings → API Keys" says "Settings → Key Vault". | `ui-copy.md` |
 | DC-17 | The provider list no longer shows how many models each provider has: beside keys, the number read as a key count. The models are below the keys, as before. | VIS-001 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
@@ -84,8 +89,8 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 3. If keys exist and none is in use (the one in use was removed), a new key is not put in use either. The page says "No key is in use. Choose one with Use."
 4. A label must differ from the provider's other labels. Upper and lower case and extra spaces do not count as a difference. At most 60 characters.
 5. The key field is hidden dots with an eye to check what was typed. After saving, the value is nowhere on the page.
-6. Two or more keys: the line "Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops." is under the list. If this node shares with at least one access key, it adds "Nodes that use this vault follow within a minute."
-7. Every **Remove** asks first, inside the row. The text says whether the key is in use and, when the vault is shared, what other nodes lose.
+6. Two or more keys: the line "Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops." is under the list. If this node shares with at least one access key, it adds "Nodes that use this key vault follow within a minute."
+7. Every **Remove** asks first, inside the row. The text says whether the key is in use and, when the key vault is shared, what other nodes lose.
 8. The key in use has no Use button. It can be renamed, replaced and removed.
 9. Replacing keeps the label, the place in the list and "In use". Rename and replace both update the "Changed" date.
 
@@ -100,15 +105,15 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 11c. Keys without an active mode, or an active mode without a key in use while there are keys, are always amber, never gray.
 12. A key in use in a mode that is not active (or while none is) shows gray "Used with Vertex Express" instead of green "In use".
 13. Vertex project has a project ID and a location, no key. **Save** shows when both are filled and something changed.
-14. The mode and the service belong to this node only, also when it is connected. The keys come from the vault.
+14. The mode and the service belong to this node only, also when it is connected. The keys come from the key vault.
 15. A Vertex AI Search key carries its serving config path. It can be replaced without the path, and the path without the key.
 
 ### A connected node
 
 16. Above the list: "Keys from {node}" with its address. The address always shows, because a Docker node's name can be a container ID.
 17. Access key **Use**: each key has **Use on this node**. The line below says the keys are added or changed on the other node.
-18. Access key **Use and manage**: **Use** opens a menu with "Use on every node of this vault (except nodes that chose their own key)" and "Use on this node". Add, rename, replace and remove work, on the other node's vault: "Keys you add or change here are stored on {node}."
-19. After "Use on this node", the chosen key shows "In use on this node", the vault's shows "In use on {node}", and **Follow {node}** goes back. "Use on every node" also makes this node follow again.
+18. Access key **Use and manage**: **Use** opens a menu with "Use on every node of this key vault (except nodes that chose their own key)" and "Use on this node". Add, rename, replace and remove work, on the other node's vault: "Keys you add or change here are stored on {node}."
+19. After "Use on this node", the chosen key shows "In use on this node", the key vault's shows "In use on {node}", and **Follow {node}** goes back. "Use on every node" also makes this node follow again.
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and offers **Follow {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "{node} has no {provider} key."
 22. Custom providers, Gemini's mode, the web-search service and Other secrets stay this node's own.
@@ -116,11 +121,11 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 
 ### Connecting, sharing
 
-23. **Connect** checks the address and the access key first. A refusal changes nothing, and the message says so: "This node still uses its own vault."
+23. **Connect** checks the address and the access key first. A refusal changes nothing, and the message says so: "This node still uses its own key vault."
 24. Plain `http://` to another computer outside the private network is refused before anything is sent.
 25. **Change** shows the address and keeps the saved access key when its field stays empty. For another address the access key must be entered again, because the saved one is never sent to a new address.
 26. When connected, Sharing lists the providers for which this node has its own key in use but gets none from the other node: "{node} gives this node no key for Kimi. Runs that need one fail."
-27. The node's own vault is kept. It is under **This node**: its keys can be removed, and, with "Use and manage", chosen and copied. A label that already exists there asks for another one, in the same row. **Use this node's vault** goes back and asks first, in the same place: this node forgets the access key, and the key stays valid on the other node until it is revoked there.
+27. The node's own key vault is kept. It is under **This node**: its keys can be removed, and, with "Use and manage", chosen and copied. A label that already exists there asks for another one, in the same row. **Use this node's key vault** goes back and asks first, in the same place: this node forgets the access key, and the key stays valid on the other node until it is revoked there.
 28. A node either shares or is connected. While sharing, "Another node" says to turn sharing off first. While connected, sharing says why it is not available.
 29. Sharing is off by default. Turning it off asks first if there are access keys, and at once if there are none. The access keys stay and work again later.
 30. An address is listed only if a connection to it would be accepted. The line above each says who can use it. If other computers cannot connect, the page says why and what to do.
@@ -131,31 +136,31 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 
 33. **Sign-in** is the default. Choosing **API key** saves at once and applies to runs started or continued from now on. Nothing switches by itself.
 34. With a key: "Anthropic key: Work" and "Usage is billed to this key." Codex uses OpenAI, Claude Anthropic, Grok Grok, Antigravity always Gemini's AI Studio keys, whatever Gemini's mode is.
-35. Without one: the reason in amber (no key in use, not in the access key's range, or the connection's state) and **Open Vault**. The Sign in button and its messages are hidden while API key is chosen.
+35. Without one: the reason in amber (no key in use, not in the access key's range, or the connection's state) and **Open Key Vault**. The Sign in button and its messages are hidden while API key is chosen.
 35a. The choice also works in another node's window, so the note there says only what is still true: "Update these runtimes on that node's computer."
 35b. On a node whose sign-ins come from a relay, the relay decides: no choice and no key line, only "Signed in" or "Not signed in", as today. This includes DeepSeek Harness.
 
 ### A run that fails because of a key
 
-36. The card's title says what happened, the second line the key and the vault, the third what to do. The node's own vault reads "Vault: this node".
-37. **Open Vault** opens Sharing when the connection is the problem, otherwise the provider. It is on the last card only, with Continue and Switch model. On the phone it is missing, because the phone has no Vault page.
+36. The card's title says what happened, the second line the key and the key vault, the third what to do. The node's own key vault reads "Key Vault: this node".
+37. **Open Key Vault** opens Sharing when the connection is the problem, otherwise the provider. It is on the last card only, with Continue and Switch model. On the phone it is missing, because the phone has no Key Vault page.
 38. "Show the runtime's message" stays only for "{provider} refused the key", where the provider's own words help.
 
 ## Journeys
 
 | ID | Journey | Steps and result | Visual |
 | --- | --- | --- | --- |
-| UXJ-001 | First key | Settings → Vault → provider → type the key → **Save** → "In use" | VIS-002, VIS-001 |
+| UXJ-001 | First key | Settings → Key Vault → provider → type the key → **Save** → "In use" | VIS-002, VIS-001 |
 | UXJ-002 | Work and private account | **Add key** → label "Work", key → **Save** → later **Use** on the other one → "Anthropic now uses “Work”." | VIS-003 to VIS-006 |
 | UXJ-003 | Change or remove a key | ⋯ → Rename, Replace key or Remove | VIS-007 to VIS-011 |
 | UXJ-004 | Share this node's keys | Sharing → switch on → **Create access key** → name, access, keys → **Create access key** → copy address and access key → **Done** | VIS-029 to VIS-034 |
 | UXJ-005 | Connect a node | in its window: Sharing → **Another node** → address, access key → **Connect** → Keys shows the other node's keys | VIS-037 to VIS-043 |
 | UXJ-006 | Another key on one node | **Use on this node** → later **Follow {node}** | VIS-046, VIS-048 |
-| UXJ-007 | Move keys to the shared vault | connected with "Use and manage": **Copy keys from this node to {node}** → choose → **Copy 2 keys to {node}** | VIS-049, VIS-051 |
+| UXJ-007 | Move keys to the shared key vault | connected with "Use and manage": **Copy keys from this node to {node}** → choose → **Copy 2 keys to {node}** | VIS-049, VIS-051 |
 | UXJ-008 | The other node is gone | amber line with the time until which keys work → it comes back by itself, or **Check again** | VIS-052, VIS-053 |
 | UXJ-009 | End a node's access | **Revoke** → confirm; or turn sharing off | VIS-035, VIS-036 |
 | UXJ-010 | Runtime on an API key | Agent Runtimes → **API key** | VIS-057, VIS-058 |
-| UXJ-011 | A run failed | card → **Open Vault** → fix → back → **Continue** | VIS-060 to VIS-062 |
+| UXJ-011 | A run failed | card → **Open Key Vault** → fix → back → **Continue** | VIS-060 to VIS-062 |
 
 ## States
 
@@ -167,7 +172,7 @@ Rejected: a separate "Vault" page beside API Keys (the same keys in two places);
 | Something missing | "Enter a label." and so on, under the fields | VIS-004 |
 | Label taken | "Anthropic already has a key with the label “work”. Enter another label." | VIS-005 |
 | No key in use | amber box; amber dot | VIS-011 |
-| Vault not readable | red box instead of the tabs, **Retry** | VIS-026 |
+| Key Vault not readable | red box instead of the tabs, **Retry** | VIS-026 |
 | Saving failed | red message "Couldn't save. Nothing was changed."; the form keeps what was typed | VIS-027 |
 | Test keys | a group "Test keys" (GitHub, Tavily), only with the server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = `true` or when such a key exists | VIS-025 |
 | Connected | green dot, node name, address | VIS-043 |
@@ -227,13 +232,13 @@ Only what today has: 150 ms colors and switch, the spinner of Checking. Messages
 | C12 other secrets | Other secrets | Q1, Q2 of the review |
 | C9 sign-in or API key | Agent Runtimes; the row also reads the label of the key in use | |
 
-Simulated in the reference (`mock-boundaries.md`, "Vault"): the vaults of three nodes, the connection between two browser tabs, and the failed runs. Invented: every node name, address, label, model, path and key. The order of things, the texts and the rules are the design.
+Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of three nodes, the connection between two browser tabs, and the failed runs. Invented: every node name, address, label, model, path and key. The order of things, the texts and the rules are the design.
 
 ## Findings For Engineering
 
 1. **Other secrets** uses contract C12. Its `claude-sign-in` has no owner name; the page words it itself.
 2. **Agent Runtimes must tell the page whether the node is relayed,** so that the choice does not show there. Today the page only gets the finished sign-in state.
-3. **Agent Runtimes needs vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
+3. **Agent Runtimes needs key vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
 5. **`AUTOBYTEUS_VAULT_TEST_KEYS`** needs its line in the description of the server's settings. The reference does not show it in Server Settings → Advanced.
 6. **"Changed"** covers the label and the key value (confirmed, SR-009).
@@ -241,9 +246,9 @@ Simulated in the reference (`mock-boundaries.md`, "Vault"): the vaults of three 
 
 ## Checked In The Browser
 
-- Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, revoke, back to the own vault, remove the last key.
-- Copying with two labels that already exist; Use on every node and then on one; each refusal of Connect; a vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Vault, Open Extensions and Open provider.
-- Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Vault after a refused network.
+- Two windows, one journey: add a second key, Use, share, create an access key (its value is gone after Done), connect the Docker node, choose a key for that node, remove it on the Mac, follow again, sharing off and on, revoke, back to the own key vault, remove the last key.
+- Copying with two labels that already exist; Use on every node and then on one; each refusal of Connect; a key vault that comes back by itself; a new custom provider; the old `api-keys` link; Open Key Vault, Open Extensions and Open provider.
+- Revision 2: going back with Cancel and with yes; connecting with several modes and with exactly one; both Qwen refusals and a save with an `http://` address; Open Key Vault after a refused network.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -277,7 +282,7 @@ Interim captures for review: `/tmp/vault779/review/`. The final ones are made af
 | VIS-023 | ollama | 1440, en | `visual-references/VIS-023-ollama.png` |
 | VIS-024 | lm studio | 1440, en | `visual-references/VIS-024-lm-studio.png` |
 | VIS-025 | test keys | 1440, en | `visual-references/VIS-025-test-keys.png` |
-| VIS-026 | vault unreadable | 1440, en | `visual-references/VIS-026-vault-unreadable.png` |
+| VIS-026 | key vault unreadable | 1440, en | `visual-references/VIS-026-vault-unreadable.png` |
 | VIS-027 | save fails | 1440, en | `visual-references/VIS-027-save-fails.png` |
 | VIS-028 | other secrets | 1440, en | `visual-references/VIS-028-other-secrets.png` |
 | VIS-029 | sharing off | 1440, en | `visual-references/VIS-029-sharing-off.png` |
