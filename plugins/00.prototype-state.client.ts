@@ -409,6 +409,7 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     if (!args[1] || current.state !== 'ready') return current
     store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...current, refreshing: true, refreshError: null } } })
     return new Promise(resolve => window.setTimeout(() => {
+      if (providerKeysPageOpen()) return resolve(store.catalogSnapshot(runtime)) // vault-settings-779 (design)
       store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...store.catalogSnapshot(runtime), refreshing: false, refreshError: null } } })
       resolve(store.catalogSnapshot(runtime))
     }, 450))
@@ -917,6 +918,8 @@ export default defineNuxtPlugin({
           // (longer than a rendering frame, as any node response is), so the source's busy state renders
           // first: "Reloading..." with a disabled Reload button, which moves focus as in the source.
           await new Promise(resolve => window.setTimeout(resolve, 40))
+          // vault-settings-779 (design): the Vault page opened while this answer was on its way; its provider store is its own.
+          if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return originalAction.apply(store, args)
           const result = actionResult(store, actionName, args)
           if ((store.$id === 'agentDefinition' || store.$id === 'agentTeamDefinition' || store.$id === 'toolManagement') && result) {
             stateOverlays.set(store.$id, clone(store.$state))
