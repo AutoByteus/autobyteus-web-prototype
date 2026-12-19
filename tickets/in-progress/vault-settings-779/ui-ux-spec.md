@@ -29,6 +29,8 @@
 
 Asked for by the founder in his review (2026-12-19): the English name is **Key Vault**, not Vault. It changes the menu item, the page title, **Open Key Vault**, every "Settings → Key Vault", and "key vault" inside sentences. Chinese stays 密钥库, which already means key vault. Addresses (`section=vault`), message keys and behavior stay the same.
 
+Other English texts of the product that say vault change too, so that one thing has one name (DEC-021): `ui-copy.md`, "One name everywhere".
+
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
 
 ## Repository And Baseline Provenance

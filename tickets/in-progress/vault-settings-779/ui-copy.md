@@ -316,3 +316,45 @@ Every text this design adds or changes, generated from the reference's own messa
 | Key | Before | Now |
 | --- | --- | --- |
 | `settings.components.settings.ProviderAPIKeyManager.llm_models` (zh-CN) | 法学硕士模型 | 大语言模型 |
+
+## One name everywhere (DEC-021)
+
+English texts of today outside this design that say vault: 22. Only the `applications.ts` text is in this reference, where no page shows it; it is changed there. Engineering changes the others. The marker `{"stored": "vault"}` stays: it is a stored value.
+
+| File | Key | Today | New |
+| --- | --- | --- | --- |
+| `applications.ts` | `applications.components.applications.ApplicationConfigurationSection.description` | Settings this application declares. Values are saved on this node. A secret is stored in the platform vault: it is shown only as set or not set and is never displayed again. | Settings this application declares. Values are saved on this node. A secret is stored in this node's key vault: it is shown only as set or not set and is never displayed again. |
+| `githubConnection.ts` | `github.connection.tokenHelp` | — choose only the repositories you need; Repository permissions → Contents: Read-only. Saved in this node's vault, never shown again. | — choose only the repositories you need; Repository permissions → Contents: Read-only. Saved in this node's key vault, never shown again. |
+| `githubConnection.ts` | `github.connection.errorVaultUnavailable` | This node's secret vault is unavailable, so the token can't be saved. | This node's key vault is unavailable, so the token can't be saved. |
+| `integrations.ts` | `integrations.connect.errorVaultUnavailable` | The secret vault is unavailable, so the token cannot be changed. | The key vault is unavailable, so the token cannot be changed. |
+| `tools.generated.ts` | `tools.components.tools.McpBulkImportView.import_succeeded_with_secrets` | MCP server configurations imported: {{count}}. Stored in the vault: {{fields}}. | MCP server configurations imported: {{count}}. Stored in the key vault: {{fields}}. |
+| `tools.generated.ts` | `tools.components.tools.McpBulkImportView.stored_as_secrets` | These values were stored in the vault: | These values were stored in the key vault: |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.token_hint` | Sent as "Authorization: Bearer <token>" and stored in the vault. For other schemes (for example Basic), add an Authorization header below instead. | Sent as "Authorization: Bearer <token>" and stored in the key vault. For other schemes (for example Basic), add an Authorization header below instead. |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.env_secret_hint` | Lock a value to store it in the vault. A stdio server still receives it in its environment, where its own process can read it. | Lock a value to store it in the key vault. A stdio server still receives it in its environment, where its own process can read it. |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.move_done` | {{field}} was moved to the vault. Backup of the plain file: {{backupPath}}. It holds the plain values; delete it when you no longer need it. | {{field}} was moved to the key vault. Backup of the plain file: {{backupPath}}. It holds the plain values; delete it when you no longer need it. |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.move_failed` | Could not move the value to the vault: | Could not move the value to the key vault: |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.move_to_vault` | Move to vault | Move to key vault |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.token_needs_secret_vault_unavailable` | Needs secret: the vault is unavailable, so the stored token cannot be read. | Needs secret: the key vault is unavailable, so the stored token cannot be read. |
+| `tools.generated.ts` | `tools.components.tools.McpServerFormModal.token_stored_in_vault` | Stored in the vault. Leave empty to keep it, or type a new token to replace it. | Stored in the key vault. Leave empty to keep it, or type a new token to replace it. |
+| `tools.generated.ts` | `tools.components.tools.McpConfigRows.move_to_vault` | Move to vault | Move to key vault |
+| `tools.generated.ts` | `tools.components.tools.McpConfigRows.needs_secret_vault_unavailable` | Needs secret: the vault is unavailable, so the stored value cannot be read. | Needs secret: the key vault is unavailable, so the stored value cannot be read. |
+| `tools.generated.ts` | `tools.components.tools.McpConfigRows.stored_in_vault` | Stored in the vault. Leave empty to keep it, or type a new value to replace it. | Stored in the key vault. Leave empty to keep it, or type a new value to replace it. |
+| `tools.generated.ts` | `tools.components.tools.McpConfigRows.unlocking_replaces` | Unlocked: saving stores the typed value as plain text and removes the vault entry. | Unlocked: saving stores the typed value as plain text and removes the key vault entry. |
+| `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.dialog_description` | The selected values move from mcps.json into the vault, and mcps.json then holds a reference to each. Untick a value to leave it as plain text. | The selected values move from mcps.json into the key vault, and mcps.json then holds a reference to each. Untick a value to leave it as plain text. |
+| `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.dialog_title` | Move secrets to the vault | Move secrets to the key vault |
+| `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.move_selected` | Move {{count}} to vault | Move {{count}} to key vault |
+| `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.moved_count` | Moved to the vault: {{count}}. | Moved to the key vault: {{count}}. |
+| `tools.generated.ts` | `tools.components.tools.McpSecretMoveBanner.review_and_move` | Review and move to vault | Review and move to key vault |
+
+### Proposed, not decided
+
+Chinese texts of today that do not say 密钥库, or name it differently:
+
+| File | Key | Today | Proposed |
+| --- | --- | --- | --- |
+| `githubConnection.ts` | `github.connection.tokenHelp` | — 只选择您需要的仓库；Repository permissions → Contents：Read-only。令牌保存在此节点的保险库中，不会再次显示。 | — 只选择您需要的仓库；Repository permissions → Contents：Read-only。令牌保存在此节点的密钥库中，不会再次显示。 |
+| `githubConnection.ts` | `github.connection.errorVaultUnavailable` | 此节点的密钥保险库不可用，无法保存令牌。 | 此节点的密钥库不可用，无法保存令牌。 |
+| `integrations.ts` | `integrations.connect.errorVaultUnavailable` | 密钥保险库不可用，无法更改令牌。 | 密钥库不可用，无法更改令牌。 |
+| `applications.ts` | `applications.components.applications.ApplicationConfigurationSection.description` | 此应用声明的设置，值保存在本节点上。密钥存放在平台密钥库中：只显示“已设置”或“未设置”，不会再次显示。 | 此应用声明的设置，值保存在本节点上。密钥存放在此节点的密钥库中：只显示“已设置”或“未设置”，不会再次显示。 |
+
+Messages of the server that may reach the screen (found in the source, not followed to a page) and say "secret vault" (`autobyteus-server-ts/src`): `github-repository-client.ts` line 25, `application-configuration-service.ts` line 245, `application-configuration-secrets.ts` lines 19, 20 and 73, `integration-connection-service.ts` line 30. "Failed to move MCP values to the vault" is in `api/graphql/types/mcp-server.ts` line 177. Proposed: "key vault" in each.

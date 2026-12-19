@@ -199,7 +199,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationTeamLaunchProfileEditor.membersOwnModels': "Each member's own", // applications-page-774
   'applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHelp': 'Each member inherits the shared defaults unless you set a runtime or model override here.',
   'applications.components.applications.ApplicationConfigurationSection.heading': 'Settings',
-  'applications.components.applications.ApplicationConfigurationSection.description': 'Settings this application declares. Values are saved on this node. A secret is stored in the platform vault: it is shown only as set or not set and is never displayed again.',
+  'applications.components.applications.ApplicationConfigurationSection.description': 'Settings this application declares. Values are saved on this node. A secret is stored in this node\'s key vault: it is shown only as set or not set and is never displayed again.',
   'applications.components.applications.ApplicationConfigurationSection.save': 'Save',
   'applications.components.applications.ApplicationConfigurationSection.saving': 'Saving…',
   'applications.components.applications.ApplicationConfigurationSection.cancelChanges': 'Cancel',
