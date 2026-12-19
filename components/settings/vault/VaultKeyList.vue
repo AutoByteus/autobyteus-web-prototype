@@ -20,7 +20,7 @@
       <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
       <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200">
-        <li v-for="key in ring.keys" :key="key.id" class="px-4 py-3" :data-testid="`vault-key-${key.label}`">
+        <li v-for="key in ring.keys" :key="key.id" class="px-4 py-3" :class="editing === key.id ? 'bg-gray-50/60' : ''" :data-testid="`vault-key-${key.label}`">
           <div v-if="removing === key.id" data-testid="vault-remove-confirm">
             <p class="text-sm text-gray-900">{{ t('settings.vault.removeQuestion', { label: key.label }) }}</p>
             <p v-if="removeNote(key)" class="mt-1 text-sm text-gray-600">{{ removeNote(key) }}</p>
@@ -29,9 +29,10 @@
               <button type="button" :class="secondaryButton" @click="removing = null">{{ t('settings.vault.cancel') }}</button>
             </div>
           </div>
+          <VaultKeyForm v-else-if="editing === key.id" :keyring="keyring" :current="key" cancellable @cancel="closeEdit(key.id)" @saved="edited(key.id)" />
           <!-- While a label is renamed on a narrow window, its field has the row for itself. -->
-          <div v-else class="flex items-center gap-2 sm:gap-3 max-sm:[&:has([data-testid=vault-rename-input])_.vault-action]:hidden">
-            <div class="min-w-0 flex-1">
+          <div v-else class="flex items-center gap-2 sm:gap-3 max-sm:flex-wrap max-sm:[&:has([data-testid=vault-rename-input])_.vault-action]:hidden">
+            <div class="min-w-0 flex-1 max-sm:basis-full">
               <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
                 <VaultKeyLabel v-if="canManage" :keyring="keyring" :current="key" />
                 <span v-else class="min-w-0 break-words text-sm font-medium leading-6 text-gray-900">{{ key.label }}</span>
@@ -47,6 +48,7 @@
               <button v-else-if="!canManage" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="`${t('settings.vault.useHere')}: ${key.label}`" data-testid="vault-use-here" @click="use(key, 'node')">{{ t('settings.vault.useHere') }}</button>
               <VaultMenu v-else class="vault-action" :items="useItems(key)" :button-class="secondaryButton" :label="t('settings.vault.useAria', { label: key.label })" :disabled="busy" testid="vault-use-menu" @select="use(key, $event as 'node' | 'vault')">{{ t('settings.vault.use') }}<Icon icon="heroicons:chevron-down-20-solid" class="-mr-1 ml-1 h-4 w-4" aria-hidden="true" /></VaultMenu>
             </template>
+            <button v-if="canManage" :id="`edit-${key.id}`" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="`${t('settings.vault.edit')}: ${key.label}`" data-testid="vault-edit" @click="startEditing(key)">{{ t('settings.vault.edit') }}</button>
             <button v-if="canManage" type="button" class="vault-action" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button>
           </div>
         </li>
@@ -65,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useVault } from '~/composables/settings/useVault'
 import type { VaultKey } from '~/prototype/vault/vaultWorld'
@@ -74,14 +76,15 @@ import VaultKeyLabel from './VaultKeyLabel.vue'
 import VaultMenu from './VaultMenu.vue'
 import { amberBox, dangerButton, linkButton, secondaryButton } from './vaultStyles'
 
-/** The labelled keys of one provider or service: which one is in use, Use, add, rename (click the label), remove. */
+/** The labelled keys of one provider or service: which one is in use, Use, add, edit, rename (click the label), remove. */
 const props = defineProps<{ keyring: string; name: string; /** Gemini's modes and the web-search services: this one's name while another is active. */ usedWith?: string }>()
 const { t, node, view, connected, canManage, problem, vaultName, busy, useKey, followVault, removeKey, notify, dateText } = useVault()
 
 const ring = computed(() => view(props.keyring))
 const adding = ref(false)
 const removing = ref<string | null>(null)
-const reset = () => { adding.value = false; removing.value = null }
+const editing = ref<string | null>(null)
+const reset = () => { adding.value = false; removing.value = null; editing.value = null }
 watch(() => props.keyring, reset)
 watch(canManage, (can) => { if (!can) reset() })
 
@@ -97,6 +100,9 @@ const removeNote = (key: VaultKey) => {
 }
 
 const startAdding = () => { reset(); adding.value = true }
+const startEditing = (key: VaultKey) => { reset(); editing.value = key.id }
+const closeEdit = async (id: string) => { editing.value = null; await nextTick(); document.getElementById(`edit-${id}`)?.focus() }
+const edited = (id: string) => { void closeEdit(id); notify(t('settings.vault.saved', { provider: props.name })) }
 const startRemoving = (key: VaultKey) => { reset(); removing.value = key.id }
 const use = async (key: VaultKey, where: 'node' | 'vault') => {
   if (await useKey(props.keyring, key.id, where)) notify(t(connected.value && where === 'node' ? 'settings.vault.nowUsesHere' : 'settings.vault.nowUses', { provider: props.name, label: key.label }))

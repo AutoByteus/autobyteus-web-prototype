@@ -1,6 +1,6 @@
-# Text changes of revision 5 (SR-012)
+# Text changes of revisions 5 and 6 (SR-012, SR-013)
 
-Changed 90, deleted 27, new 8. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 90, deleted 27, new 11. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -95,7 +95,7 @@ Changed 90, deleted 27, new 8. Keys without a prefix belong to `settings.vault.`
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | Choose another key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 | 请在密钥库中选择其他密钥，然后继续。 |
-| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Use another key or add a new one in Settings → Key Vault, then continue. | Choose another key or add a new one in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥或添加新密钥，然后继续。 | 请在密钥库中选择其他密钥或添加新密钥，然后继续。 |
+| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Use another key or add a new one in Settings → Key Vault, then continue. | Update the key or choose another one in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥或添加新密钥，然后继续。 | 请在密钥库中更新该密钥或选择其他密钥，然后继续。 |
 
 ## Deleted
 
@@ -133,6 +133,9 @@ Changed 90, deleted 27, new 8. Keys without a prefix belong to `settings.vault.`
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
+| `enterNewKey` | Enter new API key | 输入新的 API 密钥 |
+| `enterNewToken` | Enter new token | 输入新的令牌 |
+| `edit` | Edit | 编辑 |
 | `unknown` | Can't show the keys now. | 现在无法显示密钥。 |
 | `useOptionHere` | Use {{option}} here | 在此使用 {{option}} |
 | `disconnect` | Disconnect | 断开连接 |

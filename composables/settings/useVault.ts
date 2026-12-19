@@ -125,6 +125,11 @@ export function useVault() {
     if (id.startsWith('GEMINI_')) node.value.geminiMode ??= id
     if (['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH'].includes(id)) node.value.searchService ??= id
   })
+  /** Same key, new content: it keeps its place and "in use". Without a new value the saved one stays, and so does the date. */
+  const editKey = (id: string, keyId: string, form: KeyForm) => change(() => {
+    const key = target()[id]!.keys.find((entry) => entry.id === keyId)!
+    Object.assign(key, { label: form.label!.trim(), ...extra(form), ...(form.value?.trim() ? { addedAt: new Date().toISOString() } : {}) })
+  })
   /** Does not lock the page: the click that ends the renaming (Use, Remove) still works. */
   const renameKey = async (id: string, keyId: string, label: string): Promise<boolean> => {
     await pause(150)
@@ -199,7 +204,7 @@ export function useVault() {
   return {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    addKey, editKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
     setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }

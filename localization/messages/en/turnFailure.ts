@@ -33,7 +33,7 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.SHARING_OFF': 'Turn it on there, then continue.',
   'turnFailure.key.guidance.NOT_IN_RANGE': 'On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue.',
   'turnFailure.key.guidance.KEY_REMOVED': 'Choose another key in the Key Vault, then continue.',
-  'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': 'Choose another key or add a new one in the Key Vault, then continue.',
+  'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': 'Update the key or choose another one in the Key Vault, then continue.',
 
   // Buttons (REQ-005, REQ-009)
   'turnFailure.continue': 'Continue',

@@ -31,7 +31,7 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.SHARING_OFF': '请在那里打开，然后继续。',
   'turnFailure.key.guidance.NOT_IN_RANGE': '请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。',
   'turnFailure.key.guidance.KEY_REMOVED': '请在密钥库中选择其他密钥，然后继续。',
-  'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': '请在密钥库中选择其他密钥或添加新密钥，然后继续。',
+  'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': '请在密钥库中更新该密钥或选择其他密钥，然后继续。',
 
   'turnFailure.continue': '继续',
   'turnFailure.continueAria': '继续失败的这一轮',

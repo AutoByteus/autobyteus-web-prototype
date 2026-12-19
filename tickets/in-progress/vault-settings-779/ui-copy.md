@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 216 texts.
+`vaultSettings.ts`, 219 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -43,6 +43,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.token` | Token | 令牌 |
 | `settings.vault.enterKey` | Enter API key | 输入 API 密钥 |
 | `settings.vault.enterToken` | Enter token | 输入令牌 |
+| `settings.vault.enterNewKey` | Enter new API key | 输入新的 API 密钥 |
+| `settings.vault.enterNewToken` | Enter new token | 输入新的令牌 |
 | `settings.vault.baseUrl` | Base URL | 基础 URL |
 | `settings.vault.servingConfig` | Serving config path | 服务配置路径 |
 | `settings.vault.missing.label` | Enter a label. | 请输入标签。 |
@@ -67,6 +69,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.useEveryNode` | Use on all connected nodes | 在所有已连接的节点上使用 |
 | `settings.vault.useEveryNodeNote` | Except nodes that chose their own key | 自行选择了密钥的节点除外 |
 | `settings.vault.add` | Add key | 添加密钥 |
+| `settings.vault.edit` | Edit | 编辑 |
 | `settings.vault.clickToRename` | Click to rename | 点击重命名 |
 | `settings.vault.labelOf` | Label of {{label}} | “{{label}}”的标签 |
 | `settings.vault.remove` | Remove | 移除 |
@@ -283,7 +286,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.guidance.SHARING_OFF` | Turn it on there, then continue. | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Choose another key in the Key Vault, then continue. | 请在密钥库中选择其他密钥，然后继续。 |
-| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Choose another key or add a new one in the Key Vault, then continue. | 请在密钥库中选择其他密钥或添加新密钥，然后继续。 |
+| `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Update the key or choose another one in the Key Vault, then continue. | 请在密钥库中更新该密钥或选择其他密钥，然后继续。 |
 
 ## Corrected today's text
 
