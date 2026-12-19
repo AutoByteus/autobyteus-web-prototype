@@ -60,7 +60,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.inUse` | In use | 使用中 |
 | `settings.vault.inUseHere` | In use on this node | 此节点使用中 |
 | `settings.vault.inUseThere` | In use on {{node}} | {{node}} 使用中 |
-| `settings.vault.changed` | Changed {{date}} | 更改于 {{date}} |
+| `settings.vault.added` | Added {{date}} | 添加于 {{date}} |
 | `settings.vault.use` | Use | 使用 |
 | `settings.vault.useAria` | Use {{label}} | 使用 {{label}} |
 | `settings.vault.useHere` | Use on this node | 在此节点使用 |

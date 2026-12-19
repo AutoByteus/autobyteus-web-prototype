@@ -46,7 +46,7 @@ const vaultSettingsMessages = {
   "settings.vault.inUse": "使用中",
   "settings.vault.inUseHere": "此节点使用中",
   "settings.vault.inUseThere": "{{node}} 使用中",
-  "settings.vault.changed": "更改于 {{date}}",
+  "settings.vault.added": "添加于 {{date}}",
   "settings.vault.use": "使用",
   "settings.vault.useAria": "使用 {{label}}",
   "settings.vault.useHere": "在此节点使用",

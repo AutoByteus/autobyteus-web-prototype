@@ -40,7 +40,7 @@
                 <span v-if="ring.ownChoice && key.id === ring.vaultInUse" class="mt-0.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600" data-testid="vault-others-use">{{ t('settings.vault.inUseThere', { node: vaultName }) }}</span>
               </div>
               <p v-if="key.baseUrl || key.servingConfig" class="mt-0.5 break-all text-xs text-gray-600">{{ key.baseUrl || key.servingConfig }}</p>
-              <p class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.changed', { date: dateText(key.changedAt) }) }}</p>
+              <p v-if="key.addedAt" class="mt-0.5 text-xs text-gray-500" data-testid="vault-added">{{ t('settings.vault.added', { date: dateText(key.addedAt) }) }}</p>
             </div>
             <template v-if="key.id !== ring.inUse || (ring.ownChoice && canManage && key.id !== ring.vaultInUse)">
               <button v-if="!connected" type="button" class="vault-action" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.vault.useAria', { label: key.label })" data-testid="vault-use" @click="use(key, 'vault')">{{ t('settings.vault.use') }}</button>

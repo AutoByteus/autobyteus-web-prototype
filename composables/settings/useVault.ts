@@ -114,7 +114,7 @@ export function useVault() {
   const newId = () => `k${(state.world!.serial += 1).toString(36)}${Math.random().toString(16).slice(2, 10)}`
   const extra = (form: KeyForm) => ({ ...(form.baseUrl ? { baseUrl: form.baseUrl.trim() } : {}), ...(form.servingConfig ? { servingConfig: form.servingConfig.trim() } : {}) })
   const put = (rings: Record<string, { inUse: string | null; keys: VaultKey[] }>, id: string, form: KeyForm) => {
-    const key: VaultKey = { id: newId(), label: form.label!.trim(), changedAt: new Date().toISOString(), ...extra(form) }
+    const key: VaultKey = { id: newId(), label: form.label!.trim(), addedAt: new Date().toISOString(), ...extra(form) }
     const ring = (rings[id] ??= { inUse: null, keys: [] })
     // Only a keyring without any key puts its first one in use.
     if (!ring.keys.length) ring.inUse = key.id
@@ -130,7 +130,7 @@ export function useVault() {
     await pause(150)
     if (state.world!.seed === 'save_fails') { notify(t('settings.vault.saveFailed'), 'error'); return false }
     const key = target()[id]?.keys.find((entry) => entry.id === keyId); if (!key) return false
-    Object.assign(key, { label, changedAt: new Date().toISOString() }); saveWorld(state.world!); return true
+    key.label = label; saveWorld(state.world!); return true
   }
   /** Qwen's address and key are tried before they are saved (DEC-020). Stand-ins: no answer at nowhere.example.com, a refused key `wrong`. */
   const testQwen = async (form: KeyForm): Promise<'address' | 'key' | null> => {

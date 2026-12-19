@@ -39,6 +39,7 @@ From the founder's review of the key list (SR-011):
 
 - **Rename by clicking the label,** as on the Nodes page (DEC-022): rule 9, VIS-007 to VIS-009.
 - **No "Replace key"** in any form (DEC-023): rule 9a, UXJ-012. The "…" menu is gone; **Remove** is in the row. VIS-017 is dropped and its number is not used again.
+- **"Added {date}"** instead of "Changed {date}", and no date on a key from before this update: rule 9c, VIS-001, VIS-003.
 - The card of a run whose key was refused says "Use another key or add a new one in Settings → Key Vault, then continue."
 
 - Review URL: `http://127.0.0.1:3779/settings` (starting states: `prototype-scenarios.md`, section "Starting states of vault-settings-779")
@@ -104,10 +105,11 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 6. Two or more keys: the line "Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops." is under the list. If this node shares with at least one access key, it adds "Nodes that use this key vault follow within a minute."
 7. Every **Remove** asks first, inside the row. The text says whether the key is in use and, when the key vault is shared, what other nodes lose.
 8. The key in use has no Use button. It can be renamed and removed.
-9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. Without the right to manage the keys, the label is plain text. Renaming updates the "Changed" date. In a narrow window the field has the row for itself.
+9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. Without the right to manage the keys, the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
 
 9a. **There is no "Replace key" (DEC-023).** A new key for the same account is **Add key** → **Use** → **Remove** the old one. **Remove** is in the row.
 9b. **Qwen only:** adding a key tests it first: "Testing and saving…", with the fields locked. Two refusals show in the form, and nothing is changed: the address does not answer, or Qwen did not accept the key. The base URL starts with `http://` or `https://`. Other providers save without a test, as today.
+9c. **"Added {date}"** is under the label: the day the key was put in. Renaming does not change it. A key from before this update has no date, because none was stored, and shows no line; the day of the update is never shown as its date. A key copied to another node's vault was added there on the day it was copied.
 
 ### Gemini and Web search
 
@@ -180,7 +182,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 | State | What shows | Visual |
 | --- | --- | --- |
-| After the update (UC-016) | each saved key, labelled "Default", in use; nothing to do | VIS-001 |
+| After the update (UC-016) | each saved key, labelled "Default", in use, without a date; nothing to do | VIS-001 |
 | No key yet | the form | VIS-002 |
 | Several keys | list, one "In use" | VIS-003 |
 | Something missing | "Enter a label." and so on, under the fields | VIS-004 |
@@ -255,7 +257,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 3. **Agent Runtimes needs key vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
 5. **`AUTOBYTEUS_VAULT_TEST_KEYS`** needs its line in the description of the server's settings. The reference does not show it in Server Settings → Advanced.
-6. **"Changed"** covers the label and the key value (confirmed, SR-009).
+6. **"Added {date}"** is `addedAt` of the contract (SR-011). `null` shows no line.
 7. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
 
 ## Checked In The Browser

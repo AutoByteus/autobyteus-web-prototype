@@ -13,7 +13,7 @@
               <label :for="`own-${row.key.id}`" class="block break-words text-sm font-medium text-gray-900">{{ keyringName(row.id) }}<span class="font-normal text-gray-500"> · {{ row.key.label }}</span></label>
               <p v-if="canManage && !included(row.id)" class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.own.notIncluded') }}</p>
               <label v-else-if="conflicts.has(row.key.id)" class="mt-2 block max-w-sm"><span class="mb-1 block text-sm text-red-600" role="alert">{{ t('settings.vault.own.labelTaken', { label: row.key.label, node: vaultName }) }}</span><input v-model="newLabels[row.key.id]" type="text" maxlength="60" :class="field" :placeholder="t('settings.vault.own.otherLabel')" :data-testid="`vault-own-label-${row.id}`" /></label>
-              <p v-else class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.changed', { date: dateText(row.key.changedAt) }) }}</p>
+              <p v-else-if="row.key.addedAt" class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.added', { date: dateText(row.key.addedAt) }) }}</p>
             </div>
             <button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :aria-label="`${t('settings.vault.remove')}: ${keyringName(row.id)} · ${row.key.label}`" @click="removing = row.key.id">{{ t('settings.vault.remove') }}</button>
           </div>

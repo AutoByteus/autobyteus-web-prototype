@@ -7,7 +7,7 @@
 
 export type NodeId = 'mac' | 'docker' | 'linux'
 export type Right = 'use' | 'manage'
-export interface VaultKey { id: string; label: string; changedAt: string; baseUrl?: string; servingConfig?: string }
+export interface VaultKey { id: string; label: string; /** None on a key saved before labelled keys came: its day is not known. */ addedAt?: string; baseUrl?: string; servingConfig?: string }
 export interface Keyring { inUse: string | null; keys: VaultKey[] }
 export type Keyrings = Record<string, Keyring>
 /** `token` stands in for the hash of the real record. */
@@ -40,8 +40,8 @@ export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'shari
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
 let made = 0
-const ring = (inUse: number | null, ...keys: [string, string, Partial<VaultKey>?][]): Keyring => {
-  const list = keys.map(([label, date, more]) => ({ id: `${label.toLowerCase().replace(/[^a-z]/g, '').slice(0, 6)}${made += 1}${date.replace(/-/g, '').slice(4)}`, label, changedAt: day(date), ...more }))
+const ring = (inUse: number | null, ...keys: [string, string | null, Partial<VaultKey>?][]): Keyring => {
+  const list = keys.map(([label, date, more]) => ({ id: `${label.toLowerCase().replace(/[^a-z]/g, '').slice(0, 6)}${made += 1}${(date ?? '').replace(/-/g, '').slice(4)}`, label, ...(date ? { addedAt: day(date) } : {}), ...more }))
   return { inUse: inUse === null ? null : list[inUse]!.id, keys: list }
 }
 const QWEN_INTL = 'https://qwen-intl.example.invalid/compatible-mode/v1'
@@ -49,16 +49,16 @@ const QWEN_PLAN = 'https://team-plan.example.invalid/compatible-mode/v1'
 const SERVING = 'projects/sample-project/locations/global/collections/default_collection/engines/sample-search/servingConfigs/default_search'
 
 const one = (): Keyrings => ({
-  ANTHROPIC: ring(0, ['Default', '2026-12-14']), DEEPSEEK: ring(0, ['Default', '2026-12-14']),
-  GEMINI_AI_STUDIO: ring(0, ['Default', '2026-12-14']), OPENAI: ring(0, ['Default', '2026-12-14']), SERPER: ring(0, ['Default', '2026-12-14']),
+  ANTHROPIC: ring(0, ['Default', null]), DEEPSEEK: ring(0, ['Default', null]),
+  GEMINI_AI_STUDIO: ring(0, ['Default', null]), OPENAI: ring(0, ['Default', null]), SERPER: ring(0, ['Default', null]),
 })
 const several = (): Keyrings => ({
-  ANTHROPIC: ring(1, ['Default', '2026-12-14'], ['Work', '2026-12-16'], ['robin@example.com', '2026-12-17']),
-  DEEPSEEK: ring(0, ['Default', '2026-12-14']),
-  GEMINI_AI_STUDIO: ring(0, ['Default', '2026-12-14'], ['Work', '2026-12-16']), GEMINI_VERTEX_EXPRESS: ring(0, ['Work', '2026-12-16']),
+  ANTHROPIC: ring(1, ['Default', null], ['Work', '2026-12-16'], ['robin@example.com', '2026-12-17']),
+  DEEPSEEK: ring(0, ['Default', null]),
+  GEMINI_AI_STUDIO: ring(0, ['Default', null], ['Work', '2026-12-16']), GEMINI_VERTEX_EXPRESS: ring(0, ['Work', '2026-12-16']),
   OPENAI: ring(0, ['Work', '2026-12-16'], ['Personal', '2026-12-17']),
   QWEN: ring(0, ['International', '2026-12-15', { baseUrl: QWEN_INTL }], ['Team plan', '2026-12-16', { baseUrl: QWEN_PLAN }]),
-  SERPER: ring(0, ['Default', '2026-12-14']), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
+  SERPER: ring(0, ['Default', null]), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
 })
 const OTHER: OtherSecret[] = [
   { id: 'mcp-1', kind: 'mcp', name: 'Harbor Notes', field: 'HARBOR_NOTES_TOKEN' }, { id: 'mcp-2', kind: 'mcp', name: 'Tide Calendar', field: 'Authorization' },
@@ -80,7 +80,7 @@ const createWorld = (seed: string): World => {
     addresses: [{ address: 'http://host.docker.internal:8001', reach: 'docker-same-computer' }, { address: 'http://localhost:8001', reach: 'same-computer' }],
   }
   const linux: VaultNode = {
-    id: 'linux', name: 'linux-box', readable: true, keyrings: { ANTHROPIC: ring(0, ['Default', '2026-12-14']) }, geminiMode: null, vertexProject: null, searchService: null, auth: {},
+    id: 'linux', name: 'linux-box', readable: true, keyrings: { ANTHROPIC: ring(0, ['Default', null]) }, geminiMode: null, vertexProject: null, searchService: null, auth: {},
     sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: [], testKeys: false,
     addresses: [{ address: 'http://100.88.12.60:29695', reach: 'private-network' }],
   }
@@ -90,7 +90,7 @@ const createWorld = (seed: string): World => {
     mac.accessKeys = [accessKey('ak-1', 'Docker node', right, range, '2026-12-18', TOKENS.docker), accessKey('ak-2', 'Tests', 'use', ['ANTHROPIC', 'OPENAI', 'SERPER'], '2026-12-18', TOKENS.tests), accessKey('ak-3', 'linux-box', 'manage', 'all', '2026-12-19', TOKENS.linux)]
   }
   const connect = (more: Partial<Connection> = {}) => {
-    docker.keyrings = { ANTHROPIC: ring(0, ['Default', '2026-12-14']), KIMI: ring(0, ['Default', '2026-12-14']), OPENAI: ring(0, ['Work', '2026-12-13']) }
+    docker.keyrings = { ANTHROPIC: ring(0, ['Default', null]), KIMI: ring(0, ['Default', null]), OPENAI: ring(0, ['Work', '2026-12-13']) }
     docker.geminiMode = 'GEMINI_AI_STUDIO'; docker.searchService = 'SERPER'
     docker.connection = { address: 'http://host.docker.internal:29695', nodeName: mac.name, token: TOKENS.docker, choices: {}, lastReachedAt: new Date().toISOString(), held: true, ...more }
   }

@@ -46,7 +46,7 @@ const vaultSettingsMessages = {
   "settings.vault.inUse": "In use",
   "settings.vault.inUseHere": "In use on this node",
   "settings.vault.inUseThere": "In use on {{node}}",
-  "settings.vault.changed": "Changed {{date}}",
+  "settings.vault.added": "Added {{date}}",
   "settings.vault.use": "Use",
   "settings.vault.useAria": "Use {{label}}",
   "settings.vault.useHere": "Use on this node",
