@@ -366,9 +366,9 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 
 ## Findings For Engineering
 
-1. **Others** uses contract C12 of SR-018. Its `claude-sign-in` has no owner name; the page words it itself. The state `unavailable` needs nothing in the rows: when the vault cannot be read, the whole page says so (VIS-026).
+1. **Others** uses contract C12 of SR-018. Its `claude-sign-in` has no owner name; the page words it itself. A secret is set or not set; when the vault cannot be read, the whole page says so (VIS-026).
 1a. **Links of Others:** the MCP Servers page must scroll to one server and focus its card (`#mcp-server-<id>`), as Integrations already does with `#integration-<id>`.
-1b. **An application's own page** shows "Saved. Type to change it." for a saved secret, Others shows dots. Both have the same name and the same "Not set". That page is not part of this design; dots there too would make the two look the same.
+1b. **An application's own page** shows "Saved. Type to change it." for a saved secret, Others shows dots. Both have the same name and the same "Not set". That page stays as it is (decided with the Solution Designer).
 2. **Agent Runtimes must tell the page whether the node is relayed,** so that the choice does not show there. Today the page only gets the finished sign-in state.
 3. **Agent Runtimes needs key vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
