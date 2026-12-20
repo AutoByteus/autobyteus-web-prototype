@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLocalization } from '~/composables/useLocalization';
 import { useSettingsBar, useSettingsLayout } from './useSettingsBar';
@@ -35,7 +35,10 @@ export function useVaultEntry(options: { tab: 'keys' | 'other'; param: 'provider
   /** This entry became another one: a saved new provider. */
   const become = (id: string) => { beside.value = id; if (stacked.value) void router.replace({ ...list(), query: { ...list().query, [options.param]: id }, state: { vaultList: true } }); };
 
-  watch(asked, (id) => { if (id) { beside.value = id; chosen = true; } });
+  /** Beside the details a link can name an entry low in the list: it comes into view. */
+  const showLinked = async () => { await nextTick(); if (asked.value && !stacked.value) document.querySelector(`[data-testid="${options.element(asked.value)}"]`)?.scrollIntoView({ block: 'nearest' }); };
+  onMounted(showLinked);
+  watch(asked, (id) => { if (id) { beside.value = id; chosen = true; void showLinked(); } });
   // A link straight to an entry, or a window that became narrow: puts the list before it.
   watch([asked, stacked], async ([id, now], [, was]) => {
     if (!now) return;

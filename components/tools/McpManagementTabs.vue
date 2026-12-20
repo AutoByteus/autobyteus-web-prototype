@@ -1,6 +1,6 @@
 <template>
   <div
-    class="inline-flex w-fit rounded-full border border-slate-200 bg-slate-100 p-1"
+    :class="tabList"
     role="tablist"
     :aria-label="t('tools.components.tools.McpManagementTabs.mcp_management_sections')"
     data-testid="mcp-management-tabs"
@@ -14,8 +14,7 @@
       :aria-selected="modelValue === tab.id"
       :aria-controls="`mcp-management-panel-${tab.id}`"
       :tabindex="modelValue === tab.id ? 0 : -1"
-      class="rounded-full px-4 py-2 text-sm font-semibold transition"
-      :class="modelValue === tab.id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+      :class="tabButton(modelValue === tab.id)"
       :data-testid="`mcp-management-tab-${tab.id}`"
       @click="emit('update:modelValue', tab.id)"
     >
@@ -26,6 +25,7 @@
 
 <script setup lang="ts">
 import { useLocalization } from '~/composables/useLocalization';
+import { tabButton, tabList } from '~/components/settings/settingsStyles';
 
 defineProps<{
   modelValue: string;

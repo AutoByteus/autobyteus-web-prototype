@@ -13,7 +13,7 @@
             v-model="searchQuery"
             name="search"
             id="search"
-            class="block w-full rounded-md border-gray-300 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+            class="block w-full rounded-lg border border-gray-300 bg-white p-2 pl-10 text-sm max-lg:min-h-11 max-lg:text-base focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             :placeholder="$t('tools.components.tools.ToolsFilter.search_by_name_or_description')"
           />
         </div>
@@ -25,7 +25,7 @@
         <select
           id="category-filter"
           v-model="selectedCategory"
-          class="block w-full md:w-auto rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          class="block w-full md:w-auto rounded-lg border border-gray-300 bg-white p-2 text-sm max-lg:min-h-11 max-lg:text-base focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
           <option v-for="category in categories" :key="category" :value="category">
             {{ category }}

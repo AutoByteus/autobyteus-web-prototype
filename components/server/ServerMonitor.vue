@@ -1,24 +1,24 @@
 <template>
   <div
     v-if="windowNodeContextStore.isEmbeddedWindow"
-    class="server-monitor h-full flex flex-col overflow-hidden"
+    class="server-monitor"
   >
-    <div class="flex items-center justify-between px-8 pt-8 pb-4 flex-shrink-0">
-      <h2 class="text-xl font-semibold text-gray-900">{{ $t('server.components.server.ServerMonitor.server_status') }}</h2>
+    <div class="mb-4">
+      <h2 :class="sectionTitle">{{ $t('server.components.server.ServerMonitor.server_status') }}</h2>
     </div>
     
-    <div class="flex-1 overflow-auto p-8">
+    <div>
     
     <!-- Server Status Card -->
     <div 
-      class="status-card p-6 rounded-lg mb-6"
+      class="status-card mb-8 rounded-lg p-4"
       :class="{
         'bg-green-50 border border-green-200': serverStore.status === 'running',
         'bg-yellow-50 border border-yellow-200': (serverStore.status === 'starting' || serverStore.status === 'restarting'),
         'bg-red-50 border border-red-200': serverStore.status === 'error'
       }"
     >
-      <div class="flex items-center mb-4">
+      <div class="flex items-center mb-2">
         <div 
           class="w-3 h-3 rounded-full mr-3" 
           :class="{
@@ -27,7 +27,7 @@
             'bg-red-500': serverStore.status === 'error'
           }"
         ></div>
-        <h3 class="text-lg font-medium">
+        <h3 class="text-sm font-medium">
           <span v-if="serverStore.status === 'running'">{{ $t('server.components.server.ServerMonitor.server_running') }}</span>
           <span v-else-if="(serverStore.status === 'starting' || serverStore.status === 'restarting')">{{ $t('server.components.server.ServerMonitor.server_starting') }}</span>
           <span v-else-if="serverStore.status === 'error'">{{ $t('server.components.server.ServerMonitor.server_error') }}</span>
@@ -35,7 +35,7 @@
         </h3>
       </div>
       
-      <div class="mb-4">
+      <div class="mb-4 text-sm">
         <p v-if="serverStore.status === 'running'" class="text-green-700">{{ $t('server.components.server.ServerMonitor.the_server_is_running_and_ready') }}</p>
         <p v-else-if="(serverStore.status === 'starting' || serverStore.status === 'restarting')" class="text-yellow-700">
           {{ serverStore.connectionMessage }}
@@ -45,42 +45,42 @@
         </p>
       </div>
       
-      <div class="flex justify-end items-center space-x-4">
+      <div class="flex justify-end items-center gap-2">
         <button 
           @click="serverStore.checkServerHealth" 
           data-testid="server-monitor-refresh-button"
-          class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 focus:outline-none transition-colors duration-150"
+          :class="secondaryButton"
         >{{ $t('server.components.server.ServerMonitor.refresh_status') }}</button>
         <template v-if="canRestartServerControl">
           <button
             @click="handleRestartServer"
             data-testid="server-monitor-restart-button"
-            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none transition-colors duration-150"
+            :class="primaryButton"
           >{{ $t('server.components.server.ServerMonitor.restart_server') }}</button>
         </template>
       </div>
     </div>
     
     <!-- Server Technical Details -->
-    <div class="technical-details bg-gray-50 p-6 rounded-lg">
-      <h3 class="text-lg font-medium text-gray-800 mb-4">Technical Details</h3>
+    <div class="technical-details">
+      <h3 class="mb-4" :class="sectionTitle">Technical Details</h3>
       
       <div class="grid gap-4 md:grid-cols-2 mb-4">
         <!-- Removed Server Type block as it's no longer needed -->
         
         <div class="detail-item">
           <span class="text-sm text-gray-500">Server URL:</span>
-          <p class="font-mono">{{ serverStore.urls.graphql }}</p>
+          <p class="break-all font-mono text-sm">{{ serverStore.urls.graphql }}</p>
         </div>
         
         <div class="detail-item">
           <span class="text-sm text-gray-500">Health Check Status:</span>
-          <p class="font-mono">{{ serverStore.healthCheckStatus || 'Not checked' }}</p>
+          <p class="break-all font-mono text-sm">{{ serverStore.healthCheckStatus || 'Not checked' }}</p>
         </div>
         
         <div class="detail-item" v-if="logFilePath">
           <span class="text-sm text-gray-500">Log File:</span>
-          <p class="font-mono">{{ logFilePath }}</p>
+          <p class="break-all font-mono text-sm">{{ logFilePath }}</p>
         </div>
       </div>
       
@@ -102,6 +102,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import ServerLogViewer from '~/components/server/ServerLogViewer.vue'
+import { primaryButton, secondaryButton, sectionTitle } from '~/components/settings/settingsStyles'
 
 const serverStore = useServerStore()
 const windowNodeContextStore = useWindowNodeContextStore()

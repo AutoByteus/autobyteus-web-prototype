@@ -197,10 +197,7 @@ export function useProviderApiKeySectionRuntime() {
     customProviderDraft.name = value.name
     customProviderDraft.baseUrl = value.baseUrl
     customProviderDraft.apiKey = value.apiKey
-    if (lastCustomProviderProbeFingerprint.value
-      && lastCustomProviderProbeFingerprint.value !== buildCustomProviderFingerprint(value)) {
-      customProviderError.value = null
-    }
+    customProviderError.value = null
   }
 
   const resolvePreferredProviderId = (): string => {

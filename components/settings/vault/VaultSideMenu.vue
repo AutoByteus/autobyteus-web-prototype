@@ -6,7 +6,7 @@
       <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500" :class="[stacked ? 'pb-1' : 'px-3 pb-1.5 pt-2', index ? (stacked ? 'mt-7' : 'mt-3') : '']">{{ group.name }}</h3>
       <button
         v-for="item in group.items" :key="item.id" type="button" class="flex w-full items-center text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
-        :class="stacked ? 'min-h-12 border-b border-gray-100 py-2 text-gray-900 active:bg-gray-50' : ['rounded-lg px-3 py-2.5', selected === item.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900']"
+        :class="stacked ? 'min-h-12 border-b border-gray-100 py-2 text-gray-900 active:bg-gray-50' : ['scroll-my-6 rounded-lg px-3 py-2.5', selected === item.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900']"
         :aria-current="!stacked && selected === item.id ? 'true' : undefined" :data-testid="`${testid}-${item.id}`" @click="emit('select', item.id)"
       >
         <Icon v-if="item.dot === 'new'" icon="heroicons:plus-20-solid" class="-ml-1 mr-2 h-4 w-4 flex-shrink-0" aria-hidden="true" />

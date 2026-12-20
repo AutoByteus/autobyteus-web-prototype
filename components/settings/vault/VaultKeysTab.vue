@@ -4,7 +4,7 @@
     <div class="flex flex-1 items-stretch gap-6">
       <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
 
-      <div v-if="!stacked || opened" id="vault-entry" class="min-w-0 flex-1 focus:outline-none" tabindex="-1">
+      <div v-if="!stacked || opened" id="vault-entry" class="min-w-0 flex-1 focus:outline-none lg:sticky lg:top-5 lg:self-start" tabindex="-1">
         <!-- With the bar the name is there, and the actions are where their things are: Add key below the keys, Reload Models beside Models -->
         <h3 v-if="bar" class="sr-only">{{ selectedName }}</h3>
         <div v-else class="flex min-h-11 flex-wrap items-center justify-between gap-3">
@@ -18,14 +18,11 @@
         </div>
 
         <div :class="bar ? '' : 'pt-3'" data-testid="vault-detail">
-          <div v-if="summary?.isDraft" class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <CustomProviderEditor
-              :draft="runtime.customProviderDraft" :probing="runtime.isProbingCustomProvider.value" :saving="runtime.isSavingCustomProvider.value" :can-probe="runtime.canProbeCustomProvider.value"
-              :can-save="runtime.canSaveCustomProvider.value" :is-probe-stale="runtime.isCustomProviderProbeStale.value"
-              @update:draft="runtime.updateCustomProviderDraft" @probe="runtime.probeCustomProviderDraft" @save="saveCustom"
-            />
-            <CustomProviderProbePreview :probe-result="runtime.customProviderProbeResult.value" :error="runtime.customProviderError.value" :is-probe-stale="runtime.isCustomProviderProbeStale.value" />
-          </div>
+          <VaultNewProvider
+            v-if="summary?.isDraft" :draft="runtime.customProviderDraft" :result="runtime.customProviderProbeResult.value" :changed="runtime.isCustomProviderProbeStale.value" :error="runtime.customProviderError.value"
+            :probing="runtime.isProbingCustomProvider.value" :saving="runtime.isSavingCustomProvider.value" :can-probe="runtime.canProbeCustomProvider.value" :can-save="runtime.canSaveCustomProvider.value"
+            @update:draft="runtime.updateCustomProviderDraft" @probe="runtime.probeCustomProviderDraft" @save="saveCustom"
+          />
           <template v-else-if="summary?.isCustom">
             <p class="break-all text-sm text-gray-600" data-testid="custom-provider-address">{{ summary.baseUrl }}</p>
             <!-- Its one key: no label, no Add key, no Use. It belongs to this node, also while that is connected. -->
@@ -59,10 +56,9 @@ import { useVault } from '~/composables/settings/useVault'
 import { useVaultEntry } from '~/composables/settings/useVaultEntry'
 import type { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import ProviderModelSection from '~/components/settings/providerApiKey/ProviderModelSection.vue'
-import CustomProviderEditor from '~/components/settings/providerApiKey/customProvider/CustomProviderEditor.vue'
-import CustomProviderProbePreview from '~/components/settings/providerApiKey/customProvider/CustomProviderProbePreview.vue'
 import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultKeyList from './VaultKeyList.vue'
+import VaultNewProvider from './VaultNewProvider.vue'
 import VaultOptionKeys from './VaultOptionKeys.vue'
 import VaultReloadModels from './VaultReloadModels.vue'
 import VaultSecretRow from './VaultSecretRow.vue'

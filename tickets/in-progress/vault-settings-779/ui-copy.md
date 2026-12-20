@@ -20,7 +20,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 196 texts.
+`vaultSettings.ts`, 202 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -140,7 +140,13 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.state.REFUSED` | {{node}} refused the access key | {{node}} 拒绝了访问密钥 |
 | `settings.vault.state.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
 | `settings.vault.help.UNREACHABLE` | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, change it in Sharing. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请在“共享”中更改。 |
+| `settings.vault.help.UNREACHABLE.here` | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, click Change. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请点“更改”。 |
 | `settings.vault.help.UNREACHABLE_AFTER_RESTART` | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
+| `settings.vault.help.UNREACHABLE_AFTER_RESTART.here` | It reconnects by itself. No keys until then. If its address changed, click Change. | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请点“更改”。 |
+| `settings.vault.newProvider.lead` | For any OpenAI-compatible API. | 适用于任何兼容 OpenAI 的 API。 |
+| `settings.vault.newProvider.name` | Name | 名称 |
+| `settings.vault.newProvider.load` | Load models | 加载模型 |
+| `settings.vault.newProvider.noModels` | It has no models. | 它没有模型。 |
 | `settings.vault.help.REFUSED` | Check the access key. No keys until then. | 请检查访问密钥。在此之前没有密钥。 |
 | `settings.vault.help.SHARING_OFF` | Turn it on there. No keys until then. | 请在那里打开。在此之前没有密钥。 |
 | `settings.vault.openSharing` | Open Sharing | 打开“共享” |
@@ -220,6 +226,17 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.other.noAnswer.integration` | The token could not be checked with {{name}}. Try again. | 无法向 {{name}} 校验该令牌。请重试。 |
 | `settings.vault.other.refused.custom` | {{name}} refused the key. Check the key. | {{name}} 拒绝了该密钥。请检查密钥。 |
 | `settings.vault.other.noAnswer.custom` | {{address}} does not answer. Try again. | {{address}} 没有响应。请重试。 |
+
+## New Provider and a custom provider: messages
+
+`api-key-settings.ts`, 4 texts.
+
+| Key | English | 简体中文 |
+| --- | --- | --- |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_saved_successfully` | Provider saved | 提供商已保存 |
+| `settings.components.settings.ProviderAPIKeyManager.failed_to_save_custom_provider` | Couldn't save the provider | 无法保存提供商 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_deleted_successfully` | {{provider}} removed | 已移除 {{provider}} |
+| `settings.components.settings.ProviderAPIKeyManager.failed_to_delete_custom_provider` | Couldn't remove {{provider}} | 无法移除 {{provider}} |
 
 ## Agent Runtimes: Sign-in or API key
 

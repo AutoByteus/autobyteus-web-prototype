@@ -49,7 +49,7 @@ defineEmits(['confirm', 'cancel']);
 const confirmButtonClass = computed(() => {
   return {
     'danger': 'bg-red-600 hover:bg-red-700',
-    'primary': 'bg-indigo-600 hover:bg-indigo-700',
+    'primary': 'bg-blue-600 hover:bg-blue-700',
   }[props.variant];
 });
 </script>

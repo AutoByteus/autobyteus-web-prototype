@@ -2,14 +2,14 @@
   <!-- autobyteus-774 (REQ-007): the Applications on/off switch is gone (Applications is always there). The card keeps
        "Show application runs" (autobyteus-732, DEC-013), always usable, in the look of Basics's other switch cards
        (Show internal agents). -->
-  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="application-runs-card">
+  <section class="min-w-0 border-t border-gray-200 pt-5" data-testid="application-runs-card">
     <div class="mb-4 min-w-0">
-      <h3 class="text-2xl font-semibold leading-tight text-gray-900">
+      <h3 class="text-base font-semibold leading-6 text-gray-900">
         {{ t('settings.components.settings.ApplicationRunsCard.title') }}
       </h3>
     </div>
     <div
-      class="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+      class="flex items-start justify-between gap-4"
       data-testid="show-application-runs-row"
     >
       <span class="min-w-0">

@@ -1,28 +1,29 @@
 <template>
   <div class="flex h-full flex-1 flex-col overflow-hidden" data-testid="settings-vault-panel">
     <!-- A provider or owner opened as its own page: the bar has the way back; without the bar (768 to 1023 px) it is here. -->
-    <div v-if="step && !bar" class="px-4 pt-4 sm:px-8">
+    <div v-if="step && !bar" class="pt-2 md:pt-6" :class="pageSides">
       <button type="button" class="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="vault-back" @click="step.up()"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ step.parent }}</button>
     </div>
-    <div v-show="!step" class="px-4 pt-4 max-md:px-2 max-md:pt-0 sm:px-8 sm:pt-6">
+    <div v-show="!step" class="pt-2 md:pt-6" :class="pageSides">
       <!-- The menu beside it already says where this is. -->
       <h2 class="sr-only">{{ t('settings.vault.title') }}</h2>
-      <div v-if="node.readable" class="-mx-0.5 flex gap-7 overflow-x-auto border-b border-gray-200 px-0.5 pt-0.5" role="tablist" :aria-label="t('settings.vault.title')">
+      <div v-if="node.readable" :class="tabList" role="tablist" :aria-label="t('settings.vault.title')">
         <button
           v-for="(id, index) in TABS" :id="`vault-tab-${id}`" :key="id" type="button" role="tab" :aria-selected="tab === id" aria-controls="vault-panel" :tabindex="tab === id ? 0 : -1"
-          class="whitespace-nowrap border-b-2 bg-transparent px-0 pb-[11px] pt-[3px] max-lg:pb-3 max-lg:pt-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          :class="tab === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'" :data-testid="`vault-tab-${id}`"
+          :class="tabButton(tab === id)" :data-testid="`vault-tab-${id}`"
           @click="choose(id)" @keydown.right.prevent="move(index, 1)" @keydown.left.prevent="move(index, -1)"
         >{{ t(`settings.vault.tab.${id}`) }}</button>
       </div>
     </div>
 
-    <div v-if="!node.readable" class="mx-4 mt-2 rounded-xl border border-red-200 bg-red-50 p-5 sm:mx-8" role="alert" data-testid="vault-unreadable">
+    <div v-if="!node.readable" class="pt-2" :class="pageSides" role="alert" data-testid="vault-unreadable">
+     <div class="rounded-lg border border-red-200 bg-red-50 p-5">
       <h3 class="font-medium text-red-900">{{ t('settings.vault.unreadable') }}</h3>
       <p class="mt-1 text-sm text-red-700">{{ t('settings.vault.unreadableReason') }}</p>
       <button type="button" class="mt-4" :class="secondaryButton" :disabled="checking" @click="checkAgain">{{ checking ? t('settings.vault.checking') : t('settings.vault.retry') }}</button>
+     </div>
     </div>
-    <div v-else id="vault-panel" role="tabpanel" :aria-labelledby="`vault-tab-${tab}`" class="flex flex-1 flex-col overflow-auto px-4 pb-6 pt-5 max-md:px-2 sm:px-8 sm:pb-8" :class="step ? 'max-lg:pt-3' : ''">
+    <div v-else id="vault-panel" role="tabpanel" :aria-labelledby="`vault-tab-${tab}`" class="flex flex-1 flex-col overflow-auto pb-6 pt-5 md:pb-8" :class="[pageSides, step ? 'max-lg:pt-3' : '']">
       <template v-if="tab === 'keys'">
         <div v-if="runtime.loading.value" class="flex items-center justify-center gap-3 py-8" role="status"><div class="h-7 w-7 animate-spin rounded-full border-b-2 border-blue-600"></div><span class="text-sm text-gray-600">{{ t('settings.vault.loading') }}</span></div>
         <VaultKeysTab v-else :runtime="runtime" @open-sharing="choose('sharing')" />
@@ -45,6 +46,7 @@ import { useProviderApiKeySectionRuntime } from '~/components/settings/providerA
 import VaultKeysTab from './VaultKeysTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
 import VaultSharingTab from './VaultSharingTab.vue'
+import { pageSides, tabButton, tabList } from '../settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
 /**

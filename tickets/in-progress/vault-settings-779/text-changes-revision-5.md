@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 17 (SR-012 to SR-021)
+# Text changes of revisions 5 to 19 (SR-012 to SR-023)
 
-Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 78, deleted 100, new 46. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`, `settings.components.settings.ProviderAPIKeyManager.…` in `api-key-settings.ts`, `settings.…` in `settings.ts`, `extensions.…` in `extensions.ts`, `tools.…` in `tools.generated.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -80,6 +80,10 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | Choose another key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 | 请在密钥库中选择其他密钥，然后继续。 |
 | `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Use another key or add a new one in Settings → Key Vault, then continue. | Update the key or choose another one in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥或添加新密钥，然后继续。 | 请在密钥库中更新该密钥或选择其他密钥，然后继续。 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_saved_successfully` | Custom provider saved successfully | Provider saved | 自定义提供商保存成功 | 提供商已保存 |
+| `settings.components.settings.ProviderAPIKeyManager.failed_to_save_custom_provider` | Failed to save custom provider | Couldn't save the provider | 保存自定义提供商失败 | 无法保存提供商 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_deleted_successfully` | Custom provider {{provider}} removed successfully | {{provider}} removed | 已成功移除自定义提供商 {{provider}} | 已移除 {{provider}} |
+| `settings.components.settings.ProviderAPIKeyManager.failed_to_delete_custom_provider` | Failed to remove custom provider {{provider}} | Couldn't remove {{provider}} | 移除自定义提供商 {{provider}} 失败 | 无法移除 {{provider}} |
 
 ## Deleted
 
@@ -163,6 +167,28 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `turnFailure.key.title.NOT_IN_RANGE` | This node’s access key does not include {{provider}} | 此节点的访问密钥不包含 {{provider}} |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
+| `settings.components.settings.ProviderAPIKeyManager.add_custom_provider` | Add custom provider | 添加自定义提供商 |
+| `settings.components.settings.ProviderAPIKeyManager.add_custom_provider_description` | Create and validate a reusable OpenAI-compatible provider inside the provider browser. | 在提供商浏览器中创建并验证可复用的 OpenAI 兼容提供商。 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_name` | Provider name | 提供商名称 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_name_placeholder` | My Company Gateway | 我的公司网关 |
+| `settings.components.settings.ProviderAPIKeyManager.base_url` | Base URL | 基础 URL |
+| `settings.components.settings.ProviderAPIKeyManager.base_url_placeholder` | https://gateway.example.com/v1 | https://gateway.example.com/v1 |
+| `settings.components.settings.ProviderAPIKeyManager.api_key` | API key | API 密钥 |
+| `settings.components.settings.ProviderAPIKeyManager.api_key_placeholder` | sk-... | sk-... |
+| `settings.components.settings.ProviderAPIKeyManager.load_models` | Load Models | 加载模型 |
+| `settings.components.settings.ProviderAPIKeyManager.save_custom_provider` | Save Provider | 保存提供商 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_save_requires_probe` | Load models successfully before saving this provider. | 请先成功加载模型，再保存此提供商。 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_probe_stale` | Draft fields changed after the last probe. Load models again before saving. | 草稿字段已在上次探测后发生变化。请重新加载模型再保存。 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_probe_preview` | Probe preview | 探测预览 |
+| `settings.components.settings.ProviderAPIKeyManager.custom_provider_probe_preview_description` | Review the current draft connection result before saving. | 保存前先查看当前草稿连接的验证结果。 |
+| `settings.components.settings.ProviderAPIKeyManager.models_count` | {{count}} models | {{count}} 个模型 |
+| `settings.components.settings.ProviderAPIKeyManager.no_models_discovered` | The provider responded but did not return any models. | 提供商已响应，但没有返回任何模型。 |
+| `settings.components.settings.ProviderAPIKeyManager.no_probe_result` | Load models to validate the draft provider and preview supported models. | 请先加载模型，以验证草稿提供商并预览支持的模型。 |
+| `settings.profile.eyebrow` | Profile | 个人资料 |
+| `settings.display.eyebrow` | Display | 显示 |
+| `settings.language.eyebrow` | Language | 语言 |
+| `extensions.page.eyebrow` | Extensions | 扩展 |
+| `tools.components.tools.McpGatewayPanel.external_mcp_gateway` | External MCP Gateway | 外部 MCP 网关 |
 
 ## New
 
@@ -175,6 +201,12 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `useNoteConnected` | Your choice is for this node only. | 你的选择只对此节点生效。 |
 | `changedThere` | Add and change keys on {{node}}. | 请在 {{node}} 上添加和更改密钥。 |
 | `unknown` | Can't show the keys now. | 现在无法显示密钥。 |
+| `help.UNREACHABLE.here` | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, click Change. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请点“更改”。 |
+| `help.UNREACHABLE_AFTER_RESTART.here` | It reconnects by itself. No keys until then. If its address changed, click Change. | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请点“更改”。 |
+| `newProvider.lead` | For any OpenAI-compatible API. | 适用于任何兼容 OpenAI 的 API。 |
+| `newProvider.name` | Name | 名称 |
+| `newProvider.load` | Load models | 加载模型 |
+| `newProvider.noModels` | It has no models. | 它没有模型。 |
 | `disconnect` | Disconnect | 断开连接 |
 | `disconnect.question` | Disconnect from {{node}}'s key vault? | 断开与 {{node}} 的密钥库的连接？ |
 | `disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
@@ -203,3 +235,8 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `other.noAnswer.integration` | The token could not be checked with {{name}}. Try again. | 无法向 {{name}} 校验该令牌。请重试。 |
 | `other.refused.custom` | {{name}} refused the key. Check the key. | {{name}} 拒绝了该密钥。请检查密钥。 |
 | `other.noAnswer.custom` | {{address}} does not answer. Try again. | {{address}} 没有响应。请重试。 |
+| `settings.page.title` | Settings | 设置 |
+| `settings.page.breadcrumb` | Breadcrumb | 导航路径 |
+| `settings.page.allSections` | All settings | 全部设置 |
+| `settings.page.closeSections` | Close settings list | 关闭设置列表 |
+| `settings.page.backTo` | Back to {{name}} | 返回{{name}} |

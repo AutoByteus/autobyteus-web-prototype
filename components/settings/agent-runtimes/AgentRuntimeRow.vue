@@ -115,7 +115,7 @@
           <button
             v-else-if="offersUpdate(runtime)"
             type="button"
-            :class="[primaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-gray-900' : '']"
+            :class="[primaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-blue-600' : '']"
             :aria-disabled="blocked ? 'true' : undefined"
             :aria-describedby="blocked ? `runtime-${id}-blocked` : undefined"
             :aria-label="`${updateLabel} ${name}`"
@@ -177,6 +177,7 @@ import {
   canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isGoingBack, isInstalling, isSigningIn, isUpdating,
   newestIsSkipped, offersSignIn, offersUpdate, offersUsePrevious, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
+import { primaryButton, secondaryButton } from '~/components/settings/settingsStyles'
 
 const props = defineProps<{ runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
@@ -191,8 +192,6 @@ const OUTCOME_TEXTS = {
 } as const
 const { t } = useLocalization()
 
-const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
-const primaryButton = 'inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 const id = computed(() => props.runtime.runtimeKind)
 const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))

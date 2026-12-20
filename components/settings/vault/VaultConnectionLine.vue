@@ -17,16 +17,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useSlots } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 import { secondaryButton } from './vaultStyles'
 
 const emit = defineEmits<{ (event: 'open-sharing'): void }>()
+const slots = useSlots()
 const { t, connection, problem, vaultName, checking, checkAgain, timeText } = useVault()
 const help = computed(() => {
   if (!problem.value) return ''
   if (problem.value !== 'UNREACHABLE') return t(`settings.vault.help.${problem.value}`, { node: vaultName.value })
   const last = connection.value!.lastReachedAt
-  return last && connection.value!.held ? t('settings.vault.help.UNREACHABLE', { until: timeText(Date.parse(last) + 24 * 3600_000) }) : t('settings.vault.help.UNREACHABLE_AFTER_RESTART', { node: vaultName.value })
+  const kind = last && connection.value!.held ? 'UNREACHABLE' : 'UNREACHABLE_AFTER_RESTART'
+  /** On the tab Sharing, Change is right beside this text. */
+  return t(`settings.vault.help.${kind}${slots.default ? '.here' : ''}`, { until: last ? timeText(Date.parse(last) + 24 * 3600_000) : '' })
 })
 </script>

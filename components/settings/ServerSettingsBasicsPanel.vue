@@ -1,8 +1,8 @@
 <template>
-  <div class="space-y-6 max-w-7xl mx-auto rounded-3xl bg-white/70 p-4 md:p-5">
+  <div class="space-y-8">
     <ServerSettingsEndpointCards @notify="showNotification" />
 
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 gap-x-12 gap-y-8 xl:grid-cols-2">
       <ApplicationRunsCard />
       <MediaDefaultModelsCard />
       <CodexFullAccessCard />

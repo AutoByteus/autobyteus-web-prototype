@@ -2,10 +2,10 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 18)
+- Status: `Awaiting approval` (revision 19)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
-- Requirements and data contract: revision SR-021 with DEC-035
-- IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020
+- Requirements and data contract: revision SR-023
+- IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, REQ-021, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020, AC-021
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
 - Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
 - Approval reference: none yet. Revision 1 (`f44171d7`) was reviewed by the Solution Designer: structure kept, nine changes requested (`product-design-review-1.md` in the engineering package)
@@ -163,6 +163,16 @@ From the founder (2026-12-20), clicking through all of Settings on his desktop: 
 - **Agent Packages** no longer starts on the line of the settings menu (rule 35c).
 - The reference was wrong in other settings pages, the app is right: icons that drew nothing, and pages that were empty when opened from the menu. Both are corrected in the reference; nothing for engineering.
 
+### Revision 19
+
+From the founder (2026-12-20): Settings should be consistent (SR-023, DEC-036, REQ-021). Before, each page started at another place, on another background, with other titles and buttons.
+
+- **One layout for every settings page**: rules 49 to 54. What the pages contain and do stayed as it was, and so did their texts, apart from the small capitals above a title.
+- **New Provider** is flat like the rest, has short words and one button at a time (rule 9d).
+- **Not reachable, on the tab Sharing**, the text names the button that is there: "If its address changed, click Change." (rule 16a).
+- **A link to an entry low in the list** brings it into view, and beside a list that scrolls the details stay visible (rule 48a).
+- **One right edge** on all three tabs of Key Vault (rule 55).
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -214,9 +224,13 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-20 | Below 1024 px Key Vault shows its list, and one provider or owner as a page of its own. | VIS-115, VIS-063, VIS-117, VIS-118 |
 | DC-21 | Agent Runtimes has no card and no framed table; light lines between the rows. | VIS-057, VIS-069 |
 | DC-22 | Agent Runtimes and Agent Packages have the same space to the settings menu and to the top as Key Vault. | VIS-057, VIS-125 |
+| DC-23 | Every settings page starts at the same place, on white, without a frame around the page or a card inside a card, at most 1152 px wide. | VIS-132 to VIS-150 |
+| DC-24 | One kind of page title. The small capitals above the titles of Profile, Display, Language, Extensions and the MCP Gateway are gone. | VIS-132, VIS-136, VIS-137, VIS-141, VIS-145 |
+| DC-25 | One set of buttons, tabs and switches on every settings page. | VIS-138 to VIS-146 |
+| DC-26 | New Provider: no cards, short words, **Load models** and then **Save** in the same place. "Probe preview" is gone; the models are listed below. | VIS-022, VIS-127, VIS-128, VIS-129 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
-**Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), the custom provider form with its probe, and Remove Provider.
+**Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), that a new provider's models must load before it can be saved, and Remove Provider. On the other settings pages everything but the look: contents, functions, order and texts.
 
 ## Rules In Words
 
@@ -260,9 +274,12 @@ On a connected node there is no field: the row has the name and **Use** or "In u
 14. The mode and the service belong to this node only, also when it is connected. The keys come from the other node.
 15. A Vertex AI Search key carries its serving config path. It can be changed in its field.
 
+9d. **New Provider** is the entry at the end of the providers. "For any OpenAI-compatible API.", then Name, Address and API key, and one button. It says **Load models**; it can be clicked once the three fields are filled. When the models are there, they are listed below and the button says **Save**. A change in a field makes it **Load models** again and takes the models away. If loading fails, the reason is in red above the button and what was typed stays. After **Save** the new provider's own page is open.
+
 ### A connected node
 
 16. Above the list: "Connected to {node}'s key vault", its address, "Add and change keys on {node}." and **Open Sharing**. The address always shows, because a Docker node's name can be a container ID. While there is a problem, its help text takes the place of that sentence. In a narrow window (rule 43) this is above the list; on a provider's own page it shows only while there is a problem.
+16a. **Not reachable:** on API keys the text ends "If its address changed, change it in Sharing.", beside **Open Sharing**. On the tab Sharing it ends "If its address changed, click Change.", beside **Change**.
 17. A key is a row with its name, date, for Qwen and Vertex AI Search the address or path, and **Use** or "In use". Nothing else. The line below the list: "Your choice is for this node only. A run that is running keeps its key until it stops."
 19. **Use** chooses the key for this node. While that is another one than the other node uses, its row there says "In use on {node}". **Use** on that row makes this node follow the other one again, also when that one changes its key later. (There is no way to keep exactly that key when the other node changes; nobody asked for it.)
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and says "Choose another key."
@@ -270,8 +287,8 @@ On a connected node there is no field: the row has the name and **Use** or "In u
 22. Custom providers, Gemini's mode, the web-search service and Others stay this node's own.
 22a. **Others** has the same layout as API keys. The menu at the left has one group per kind, in this order: MCP servers, Applications, Integrations, Claude sign-in; a group without an owner is not shown. The first owner is chosen when the tab opens. At the right is only the chosen owner: its name, and below it one row per secret, in the order in which the owner declares them. An owner's secret without a value is listed too. Below the rows, small and gray: "These are never shared." There is no Use, no renaming, no Add and no Remove here: what exists is decided where the owner is set up. "Claude sign-in" has the entry "Login token", only when there is one; at the right it says "Used for Claude calls from nodes that run through this one.": no field, no button (REQ-018).
 22b. The **name of a secret** is the owner's own: an application's label, as on its own page; an MCP server's variable or header. An owner's one unnamed secret is called "Token" (GitHub, an MCP server's own token). A long name wraps, a variable after an underscore.
-22c. The **value** works as in rule 9a: dots when there is one, "Enter new value" in focus, "Not set" when there is none; typing brings **Save**; Save or Enter saves, Esc undoes; then the dots. The toast names owner and secret: "Tide Planner: Service token saved." Applications and MCP servers save without a check. GitHub checks its token first: "Testing…", then saved, or the reason in the row, and the old value stays.
-22d. The owner's name is plain text. **An arrow button (↗) at the right of its line** opens the place where the owner is set up: an application its own page (`/applications/<id>`), an MCP server its card on MCP Servers, an integration its card on Integrations. Tooltip and name for screen readers: "Open application", "Open MCP server", "Open integration". It ends where the value fields end. A long name wraps beside the button.
+22c. The **value** works as in rule 9a: dots when there is one, "Enter new value" in focus, "Not set" when there is none; typing brings **Save** at the right end of the field, which gets shorter for it; Save or Enter saves, Esc undoes; then the dots. The toast names owner and secret: "Tide Planner: Service token saved." Applications and MCP servers save without a check. GitHub checks its token first: "Testing…", then saved, or the reason in the row, and the old value stays.
+22d. The owner's name is plain text. **An arrow button (↗) at the right of its line** opens the place where the owner is set up: an application its own page (`/applications/<id>`), an MCP server its card on MCP Servers, an integration its card on Integrations. Tooltip and name for screen readers: "Open application", "Open MCP server", "Open integration". It stands at the right edge, where the value fields end. A long name wraps beside the button.
 22e. **The dot of an owner:** green = it has a value; amber = a required value is missing; gray = nothing is set and nothing is required. Only an application can have required secrets, as it declares them. Such a secret without a value has the small amber word "Required" below its name (the word of the application's own page), gone once it is saved. Screen readers hear "value saved", "a required value is missing" or "not set".
 22f. **A custom provider** has exactly one key. Its page on API keys shows its address, the row "API key" with the value field and **Save**, its models, and while sharing or connected "Not shared with other nodes." No Add key, no label, no Use. Saving asks the provider first, with its address: "Testing…", then saved, or the reason in the row, and the old value stays. On a connected node it can be changed too, because it belongs to this node.
 
@@ -319,6 +336,21 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 47. **Below 1024 px everything to touch on this page is at least 44 px high**, and the text in fields is 16 px, because an iPhone zooms into smaller ones. The screen scrolls in one place only. With the keyboard open the field being typed in, and its **Save**, stay visible.
 48. Choosing a page in the menu and opening an entry are steps of the browser's history; changing between API keys, Others and Sharing is not.
 
+48a. **A link to one provider or owner** scrolls the list until its entry is visible. Where the list is higher than the window, the details beside it stay in place while the page scrolls.
+
+### All settings pages
+
+49. **Every page starts at the same place**: 32 px from the settings menu and 40 px below the window's top, on a phone 16 px from the edge and 16 px below the bar. The background is white. The content is at most 1152 px wide and stays at the left; on a wide screen the rest is empty.
+50. **No frame around a page, and no card inside a card.** Parts of a page are told apart by space, a heading and at most one thin line. A card stays where it holds one thing of several: an MCP server, a tool, an extension, a size to choose, a group of figures.
+51. **One kind of page title**, 20 px semibold, with its gray line below. No small capitals above it: the menu says where one is. A page that begins with tabs (Key Vault, Token Statistics, MCP Servers, Advanced) begins with them, without a title; so does Basics with its first two parts.
+52. **Buttons:** blue for the one main action of a page or form, white with a border for the others, red words for removing. A button that shows only a sign is the same in white or blue. Switches are blue when on.
+53. **Tabs** look and work as in Key Vault: blue words with a blue line below.
+54. **Tables** have no frame: small gray column names with a line below them, thin lines between the rows, and the first and last column reach the page's edges. On a phone a table that is too wide scrolls by itself, inside the page.
+
+### Key Vault's edges
+
+55. **The tab line's right end is the right edge of everything** on API keys, Others and Sharing: the last button of a row, a field without a button, **Copy**, the switch.
+
 ### Agent Runtimes
 
 33. **Sign-in** is the default. Choosing **API key** saves at once and applies to runs started or continued from now on. Nothing switches by itself.
@@ -327,7 +359,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 35a. The choice also works in another node's window, so the note there says only what is still true: "Update these runtimes on that node's computer."
 35b. On a node whose sign-ins come from a relay, the relay decides: no choice and no key line, only "Signed in" or "Not signed in", as today. This includes DeepSeek Harness.
 
-35c. **The page is flat**: its content stands on the page, without a frame, and starts where Key Vault starts: 32 px from the settings menu and 24 px below the start of the page, 16 px from the edge on a phone. The table has its column names in small gray words with a line below them, and light lines between the runtimes. Agent Packages has the same space around it; its own boxes stay. The other settings pages keep their layout.
+35c. **The page is flat**: its content stands on the page, without a frame, and starts where every settings page starts (rule 49). The table has its column names in small gray words with a line below them, and light lines between the runtimes. **Update** is blue.
 
 ### A run that fails because of a key
 
@@ -366,13 +398,18 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | Key Vault not readable | red box instead of the tabs, **Retry** | VIS-026 |
 | Saving failed | red message "Couldn't save. Try again."; the row keeps what was typed | VIS-027 |
 | Test keys | a group "Test keys" (GitHub, Tavily), only with the server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = `true` or when such a key exists | VIS-025 |
+| New Provider, a field is empty | **Load models** is pale and cannot be clicked | VIS-022 |
+| New Provider, loading or saving | a spinner in the button, the fields are locked | |
+| New Provider, the models are there | the models below, **Save** | VIS-127, VIS-129 |
+| New Provider, it answered without models | "It has no models." below, **Save** | |
+| New Provider, no answer or refused | the reason in red above **Load models** | VIS-128 |
 | Others, a secret without a value | "Not set" in the empty field | VIS-105, VIS-114 |
 | Others, a required one without a value | amber dot in the menu, "Required" below the name | VIS-114 |
 | GitHub or a custom provider is asked | "Testing…" below the locked field, spinner on **Save** | |
 | GitHub or a custom provider refuses a new value | the reason in red below the field; the typed value stays; the saved one is still in use | VIS-106, VIS-107 |
 | Others, nothing there | "No other secrets." | |
 | Connected | green dot, node name, address | VIS-043 |
-| Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052 |
+| Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052, VIS-130 |
 | Not reachable, after a restart | amber; "It reconnects by itself. No keys until then." | VIS-053 |
 | Access key refused | amber; "Check the access key." | VIS-054 |
 | Sharing turned off there | amber; reconnects by itself when it is on again | VIS-055 |
@@ -388,16 +425,19 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 
 - **Page:** no visible title; tabs 14 px semibold, blue underline `#2563eb`, 24 px from the top (narrow 16 px). Content starts 20 px below. Padding 32 px, narrow 16 px.
 - **API keys:** a menu 256 px wide without a panel, one thin line (`#f3f4f6`) at its right, 24 px, then the details without a card. Menu entry: 40 px high, 14 px medium, dot 8 px; the chosen one light blue (`#eff6ff`, text `#1d4ed8`), hover light gray; the dots and group names stand under the left edge of the tabs. Header: 44 px, name 18 px semibold, buttons at the right. Key rows: four columns that all rows share, so that all values start and end at the same place, also while a row has **Save**: name (at most 192 px), value field, "In use" / **Use** / **Save** (at least 88 px; buttons fill it, the mark is centered), **Remove**; 12 px between them. When the list is narrower than 544 px: name, value, then "In use" / **Use** / **Save** at the left and **Remove** at the right. The second field is 8 px below the first. Rows: 12 px above and below, no box and no lines between them; on a connected node, where rows have no field, a thin line between them. Label 14 px medium, date 12 px gray. One thin line above **Models**; model names are plain 14 px text in two columns.
-- **Sharing:** one column, at most 768 px wide, 24 px between the parts, no boxes; thin lines only between the rows of one list. A working connection is plain lines with a green dot; with a problem it is an amber box. Access keys: name 14 px medium, gray line 12 px; a new one has a light blue row. The gray line is 14 px `#6b7280`.
-- **Others:** menu and header as on API keys (the same component, `VaultSideMenu.vue`). Secret: name 14 px `#374151` in a column of 192 px, as a key's name on the first tab, field, then the place of **Save** (88 px), which stays free, so no field changes its width; 12 px between columns and rows. Below 544 px of width: name, field and Save one under the other; Save only takes a place while it is there.
+- **Sharing:** one column over the full width of the page, 24 px between the parts, no boxes; thin lines only between the rows of one list. A working connection is plain lines with a green dot; with a problem it is an amber box. Access keys: name 14 px medium, gray line 12 px; a new one has a light blue row. The gray line is 14 px `#6b7280`.
+- **Others:** menu and header as on API keys (the same component, `VaultSideMenu.vue`). Secret: name 14 px `#374151` in a column of 192 px, as a key's name on the first tab, then the field up to the right edge; while something is typed **Save** (88 px) is at that edge and the field ends 12 px before it; 12 px between columns and rows. Below 544 px of width: name, field and Save one under the other; Save only takes a place while it is there.
+- **New Provider:** labels 12 px medium gray 600 above the fields, 16 px between them, the button 96 px wide at least, at the left; the models below a thin line, as on a provider's page.
+- **All settings pages:** content at most 72 rem (1152 px); sides 32 px, phone 16 px; top 40 px (16 px of the page's frame and 24 px of its own), phone 16 px; bottom 32 px. Page title 20 px semibold, its line 14 px gray 600. Heading of a part 16 px semibold. A part after the first begins with a line (gray 200) and 20 px. Tabs, buttons, switches, column names and the red words of removing are in one file, `components/settings/settingsStyles.ts`, which Key Vault uses too.
+- **Server Settings → Basics:** two columns from 1280 px, 48 px between them, 32 px between rows.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high (44 px below 1024 px), 14 px medium, radius 8 px. A place to open is always a button, never only blue text or a bare arrow: a secondary button with words, or beside an owner's name in Others the arrow button: 32 px square, radius 8 px, fill `#f9fafb` of the palette without a border, arrow 16 px (`heroicons:arrow-up-right`, gray 600), one step darker on hover; below 1024 px it is 44 px, and in the bar it has no fill. **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
 - **Bar (below 768 px):** 48 px, white, thin line below; arrow and ☰ in 44 px squares, 20 px icons, gray 600; place 15 px, first step gray 500, second semibold gray 900. **Menu:** white, over the page from the top, at most 92 % of the height, lower corners rounded, page behind it dimmed; entries 44 px, 15 px text; the current one light gray and semibold with a blue check mark.
 - **List (below 1024 px):** entries 48 px, 16 px medium, dot 8 px, › at the right, thin lines between them; no gray field. "Settings menu" and "← Key Vault" at 768 px and wider use the styles of the wide menu.
-- **Agent Runtimes:** no frame, no fill; light gray lines (gray 200 below the column names, gray 100 between rows), rows 12 px above and below, starting at the left edge of the title; padding of the page `px-2 pt-2` on a phone, from 768 px `px-8 pt-6`, also on Agent Packages. The option control is 32 px high in the Account column; the state is below it.
+- **Agent Runtimes:** no frame, no fill; light gray lines (gray 200 below the column names, gray 100 between rows), rows 12 px above and below, starting at the left edge of the title. The option control is 32 px high in the Account column; the state is below it.
 
-Exact classes: `components/settings/vault/vaultStyles.ts` and the components beside it.
+Exact classes: `components/settings/settingsStyles.ts` and `components/settings/vault/vaultStyles.ts`, and the components beside them.
 
 ## Responsive Behavior
 
@@ -450,9 +490,12 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
 5. **`AUTOBYTEUS_VAULT_TEST_KEYS`** needs its line in the description of the server's settings. The reference does not show it in Server Settings → Advanced.
 6. **"Added {date}"** is `addedAt` of the contract (SR-011). `null` shows no line.
-7. **The bar is for the whole Settings page.** Today's `pages/settings.vue` has the settings menu above the content below 768 px; that goes. The other settings pages are not redesigned: they only start below the bar. Tables there (Server Settings → Advanced, Migrations) stay as narrow as they are today.
+7. **The bar is for the whole Settings page.** Today's `pages/settings.vue` has the settings menu above the content below 768 px; that goes.
 8. **Links and history:** `?section=` and, for Server Settings, `&mode=quick|embedding|advanced|migrations`; in Key Vault `&tab=`, `&provider=` and for Others `&owner=<kind>-<id>`. Opening an entry adds a step to the history, and the list is always the step before it, also after a direct link (the link's step is replaced by the list, then the entry is added). The open menu is a step too, with the address of the page under it: closing it goes back one step, choosing a page replaces it. Route guards cannot do this: they are not asked when the step before belongs to another document. `router.replace` keeps the marks in `history.state` of the step it replaces, so they must be cleared.
 9. **The field stays above the keyboard** because the page gets shorter with it (`interactive-widget=resizes-content`, as the product's phone pages) and, where a browser does not do this (iPhone), because the focused field is scrolled to the middle when the visible height changes. This was tried here only with a shorter window, not with a real iPhone keyboard.
+9a. **The common layout is in two places:** `pages/settings.vue` gives every page its space (`pageSpace`), except Key Vault and Token Statistics, whose tabs stay in place while the page scrolls and which set the same space themselves; `settingsStyles.ts` has titles, tabs, buttons and column names. In the pages mostly classes changed; nothing in their scripts, stores or requests.
+9b. **`McpServerCard`, `ToolCard`, `ToolList` and the forms** are also used by the old page `/tools`, which no menu or link opens. It gets the new buttons and keeps its gray background. Deleting it is a decision of its own.
+9c. **New Provider** uses the same calls as today (probe, then create). If loading fails, the page shows the server's own message, which is English only, as today.
 10. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
 
 ## Checked In The Browser
@@ -474,11 +517,12 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 17: the whole way as a user with touch, at 390 × 844 and 360 × 640, in English and Chinese: menu → Key Vault → Web search and back to the same place, with the arrow and with the browser's Back → change, add, use, rename and remove a key, with the window as short as above a keyboard → reload on an entry → Others, a value, ↗ and back → sharing, an access key, the connect form → removing a custom provider → every settings page → back through them → a link to one provider → leaving Settings. Every part to touch measured (44 px), one scrolling area, nothing wider than the screen. 900 px; 320 px; very long names; a window made wide and narrow again. All captures at 1440 px compared with revision 16: only the changed words differ.
 - After revision 17 was checked: Back with the menu open, with Settings opened from another site, from an entry, after a reload, and after ✕, Esc, a tap beside it, the current page, another page and Back to Workspace; typed text stays; Chromium and WebKit.
 - Revision 18: all 16 settings pages clicked one after the other in the menu at 1512 × 859, forwards and backwards, in English and Chinese, and each compared with the page opened by its address; the two changed pages at 390, 900 and 1440 px; the forms and dialogs of the tools pages; the four walks at phone size again.
+- Revision 19: all 16 settings pages from the menu, in English and Chinese, at 1512 × 859, 390 × 844 and 360 × 640, and eight of them at 820 px; the right edge at 1280, 1440 and 1920 px. Every function of the changed pages tried: filters, tabs and dates of Token Statistics, font size and reset, language, search and categories of the tools, adding, editing, previewing, importing, syncing and deleting an MCP server, the gateway, importing and reloading a package, each switch, list and save of Basics, the embedding models, adding and deleting a setting in Advanced, server log, migrations, extensions, updates in each state. New Provider: an address that does not answer, loading, changing a field after it, saving, in both languages and on a phone. All captures, the two-window journey, renaming, Others, access keys, the links of the review page and Back (Chromium and WebKit) again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
 
-Interim captures for review: `/tmp/vault779/rev17vis/`. The final ones are made after approval, in `visual-references/` with the same names.
+Interim captures for review: `/tmp/vault779/rev19vis/`. The final ones are made after approval, in `visual-references/` with the same names.
 
 | ID | State | Width, language | File |
 | --- | --- | --- | --- |
@@ -592,3 +636,27 @@ Interim captures for review: `/tmp/vault779/rev17vis/`. The final ones are made 
 | VIS-124 | another settings page | 390, en | `visual-references/VIS-124-narrow-server-settings.png` |
 | VIS-125 | Agent Packages | 1440, en | `visual-references/VIS-125-agent-packages.png` |
 | VIS-126 | Agent Packages | 390, en | `visual-references/VIS-126-narrow-agent-packages.png` |
+| VIS-127 | new provider, its models loaded | 1440, en | `visual-references/VIS-127-new-provider-models.png` |
+| VIS-128 | new provider, no answer | 1440, en | `visual-references/VIS-128-new-provider-no-answer.png` |
+| VIS-129 | new provider, its models loaded | 390, zh-CN | `visual-references/VIS-129-zh-narrow-new-provider.png` |
+| VIS-130 | not reachable, on Sharing | 1440, en | `visual-references/VIS-130-not-reachable-sharing.png` |
+| VIS-131 | a linked entry low in the list | 1280 × 760, en | `visual-references/VIS-131-linked-entry.png` |
+| VIS-132 | Profile | 1440, en | `visual-references/VIS-132-profile.png` |
+| VIS-133 | Model Routing | 1440, en | `visual-references/VIS-133-model-routing.png` |
+| VIS-134 | Token Statistics | 1440, en | `visual-references/VIS-134-token-statistics.png` |
+| VIS-135 | Token Statistics, run details | 1440, en | `visual-references/VIS-135-token-statistics-runs.png` |
+| VIS-136 | Display | 1440, en | `visual-references/VIS-136-display.png` |
+| VIS-137 | Language | 1440, en | `visual-references/VIS-137-language.png` |
+| VIS-138 | Local Tools | 1440, en | `visual-references/VIS-138-local-tools.png` |
+| VIS-139 | MCP Servers | 1440, en | `visual-references/VIS-139-mcp-servers.png` |
+| VIS-140 | MCP Servers, add a server | 1440, en | `visual-references/VIS-140-mcp-server-form.png` |
+| VIS-141 | MCP Gateway | 1440, en | `visual-references/VIS-141-mcp-gateway.png` |
+| VIS-142 | Server Settings, Embedding | 1440, en | `visual-references/VIS-142-embedding.png` |
+| VIS-143 | Server Settings, Advanced | 1440, en | `visual-references/VIS-143-advanced.png` |
+| VIS-144 | Server Settings, Migrations | 1440, en | `visual-references/VIS-144-migrations.png` |
+| VIS-145 | Extensions | 1440, en | `visual-references/VIS-145-extensions.png` |
+| VIS-146 | Updates | 1440, en | `visual-references/VIS-146-updates.png` |
+| VIS-147 | MCP Servers | 390, en | `visual-references/VIS-147-narrow-mcp-servers.png` |
+| VIS-148 | Token Statistics | 390, en | `visual-references/VIS-148-narrow-token-statistics.png` |
+| VIS-149 | Server Settings, Basics | 390, en | `visual-references/VIS-149-narrow-basics.png` |
+| VIS-150 | Display | 390, zh-CN | `visual-references/VIS-150-zh-narrow-display.png` |

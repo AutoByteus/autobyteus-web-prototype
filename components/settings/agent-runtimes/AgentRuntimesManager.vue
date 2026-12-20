@@ -1,13 +1,12 @@
 <template>
-  <!-- vault-settings-779 (design): flat, with the space of Key Vault around it; no card and no framed table. -->
-  <div class="flex w-full flex-col px-2 pb-6 pt-2 md:px-8 md:pb-8 md:pt-6" data-testid="settings-agent-runtimes-panel">
+  <div class="flex w-full flex-col" data-testid="settings-agent-runtimes-panel">
     <section
       data-testid="agent-runtimes-card"
       aria-labelledby="agent-runtimes-heading"
     >
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div class="min-w-0 max-w-3xl">
-          <h3 id="agent-runtimes-heading" class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.agentRuntimes.title') }}</h3>
+          <h2 id="agent-runtimes-heading" :class="pageTitle">{{ t('settings.agentRuntimes.title') }}</h2>
           <p class="mt-1 text-sm text-gray-500" data-testid="agent-runtimes-description">{{ installMode === 'NODE' ? t('settings.agentRuntimes.descriptionNodeInstalls') : t('settings.agentRuntimes.description') }}</p>
           <p v-if="loadStatus !== 'error'" class="mt-3 text-sm text-gray-500" data-testid="agent-runtimes-node">
             <span class="font-medium text-gray-700">{{ nodeName }}</span>
@@ -88,6 +87,7 @@ import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
+import { pageTitle, secondaryButton } from '~/components/settings/settingsStyles'
 
 const { t } = useLocalization()
 const nodeStore = useNodeStore()
@@ -95,7 +95,6 @@ const windowNodeContextStore = useWindowNodeContextStore()
 const state = useAgentRuntimes()
 const { runtimes, loadStatus, signInBrowserAvailable, installMode } = state
 
-const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 // The own node does everything. A remote node signs in when its server can open a browser on its own desktop (the user
 // finishes there, in the Computers tab); otherwise it is status only.

@@ -2,13 +2,13 @@
   <!-- The node's update checks: the background-check switch with an honest list of what goes over the network, how often
        each kind is checked, and the automatic-update switches, the full home of the same settings the Notification Center
        offers at each category. The runtime parts show only in the own window of the desktop's embedded node. -->
-  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="update-checks-card">
+  <section class="min-w-0 border-t border-gray-200 pt-5" data-testid="update-checks-card">
     <div class="mb-4 min-w-0">
-      <h3 class="text-2xl font-semibold leading-tight text-gray-900">{{ $t('settings.notifications.setting.title') }}</h3>
+      <h3 class="text-base font-semibold leading-6 text-gray-900">{{ $t('settings.notifications.setting.title') }}</h3>
       <p class="mt-1 text-sm text-gray-500">{{ $t(ownsRuntimes ? 'settings.notifications.setting.summaryOwn' : 'settings.notifications.setting.summary') }}</p>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4" data-testid="update-checks-toggle-row">
+    <div class="min-w-0" data-testid="update-checks-toggle-row">
       <div class="flex items-start justify-between gap-4">
         <span class="min-w-0">
           <span :id="labelId" class="block text-sm font-semibold text-gray-900">{{ $t('settings.notifications.setting.label') }}</span>
@@ -18,7 +18,7 @@
           type="button"
           role="switch"
           class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-          :class="enabled ? 'bg-emerald-500' : 'bg-slate-300'"
+          :class="enabled ? 'bg-blue-600' : 'bg-slate-300'"
           :aria-checked="enabled"
           :aria-labelledby="labelId"
           :aria-describedby="descriptionId"
@@ -30,7 +30,7 @@
         </button>
       </div>
 
-      <div class="mt-2.5 border-t border-slate-200 pt-2.5" data-testid="update-checks-network">
+      <div class="mt-2.5 pt-1" data-testid="update-checks-network">
         <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('settings.notifications.setting.network.title') }}</p>
         <ul class="mt-1 space-y-0.5 text-[0.8125rem] leading-5 text-gray-600">
           <li class="flex gap-2"><span class="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true" />{{ $t('settings.notifications.setting.network.packages') }}</li>
@@ -41,16 +41,16 @@
     </div>
 
     <!-- GitHub refused: the node waits until it may ask again (a quiet status, not a notification). -->
-    <p v-if="enabled && waitUntilLabel" class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900" role="status" data-testid="update-checks-backoff">
+    <p v-if="enabled && waitUntilLabel" class="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900" role="status" data-testid="update-checks-backoff">
       <Icon icon="heroicons:clock-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" aria-hidden="true" />{{ $t('settings.notifications.setting.backoff', { time: waitUntilLabel }) }}
     </p>
-    <p v-if="capability.status === 'resolved' && !enabled" class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900" role="status" data-testid="update-checks-off-note">
+    <p v-if="capability.status === 'resolved' && !enabled" class="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900" role="status" data-testid="update-checks-off-note">
       <Icon icon="heroicons:pause-circle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" aria-hidden="true" />{{ $t('settings.notifications.setting.checksOff') }}
     </p>
 
     <div class="mt-5" data-testid="update-checks-intervals">
-      <h4 class="text-base font-semibold text-gray-900">{{ $t('settings.notifications.setting.interval.title') }}</h4>
-      <div class="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4" :class="enabled ? '' : 'bg-slate-50/40'">
+      <h4 class="text-sm font-semibold text-gray-900">{{ $t('settings.notifications.setting.interval.title') }}</h4>
+      <div class="mt-2 divide-y divide-gray-100">
         <UpdateIntervalField class="py-3" test-key="packages" :minutes="automation.resolved?.intervals.agentPackages ?? null" :save="(minutes) => automation.setInterval('agent_package', minutes)" :label="$t('settings.notifications.interval.agent_package')" :muted="!enabled" />
         <UpdateIntervalField class="py-3" test-key="skills" :minutes="automation.resolved?.intervals.skillSources ?? null" :save="(minutes) => automation.setInterval('skill_source', minutes)" :label="$t('settings.notifications.interval.skill_source')" :muted="!enabled" />
         <UpdateIntervalField v-if="ownsRuntimes" class="py-3" test-key="runtimes" :minutes="automation.resolved?.intervals.agentRuntimes ?? null" :save="(minutes) => automation.setInterval('agent_runtime', minutes)" :label="$t(automation.installMode === 'NODE' ? 'settings.notifications.interval.agent_runtimeNode' : 'settings.notifications.interval.agent_runtime')" :muted="!enabled" />
@@ -59,9 +59,9 @@
     </div>
 
     <div class="mt-5" data-testid="update-checks-automatic">
-      <h4 class="text-base font-semibold text-gray-900">{{ $t('settings.notifications.setting.auto.title') }}</h4>
+      <h4 class="text-sm font-semibold text-gray-900">{{ $t('settings.notifications.setting.auto.title') }}</h4>
       <p class="mt-0.5 text-sm text-gray-500">{{ $t('settings.notifications.setting.auto.summary') }}</p>
-      <div class="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-200" :class="enabled ? '' : 'bg-slate-50/40'">
+      <div class="mt-2 divide-y divide-gray-100">
         <AutoUpdateSwitch kind="agent_package" variant="card" />
         <AutoUpdateSwitch kind="skill_source" variant="card" />
         <AutoUpdateSwitch v-if="ownsRuntimes" kind="agent_runtime" variant="card" />

@@ -30,3 +30,13 @@ SR-020 (2026-12-20): a custom provider's key is in API keys only; `required` is 
 SR-021 (2026-12-20): Settings on a phone gets one bar and a menu, Key Vault its list first and then one entry as a page (REQ-020, DEC-033); the words for connecting name the key vault (DEC-034). Decided here within that: the bar names two steps, so one always sees where Back leads; Server Settings' four pages are listed in the menu, because the bar has no room for a second menu; **Add key**, **Reload Models** and **Remove Provider** are in the page, because the bar keeps only what every page has and the ↗ of Others; pages and entries are history steps, tabs are not; from 768 to 1023 px, without the bar, "← Key Vault" is above the entry; "Connected nodes" became "Other nodes", as it meant nodes that use these keys.
 
 DEC-035 (2026-12-20): Agent Runtimes becomes flat and Agent Packages gets the space of Key Vault. Whether all settings pages get one layout is open; the Solution Designer asks the founder.
+
+DEC-036, SR-023 (2026-12-20): the founder wants one layout for all settings pages. Decided here within that:
+
+- The content is at most 1152 px wide and stays at the left, so that every page also has the same right edge, and a line of text or a table is not stretched over a wide screen.
+- Basics: its cards were one setting each, side by side in frames. They are parts of one page, so they have headings and a line instead.
+- Switches are blue in all of Settings, as in Key Vault.
+- The small capitals of the MCP Gateway went too; they said the same as its tab.
+- New Provider has one button. "Load models" and "Save" are never both possible, and a gray Save would need a sentence to explain it.
+- Beside a list that is higher than the window the details stay visible. Otherwise a link to the last entry showed the entry and cut off its page.
+- In Others a field reaches the right edge and gets shorter while **Save** shows. Before, the place of Save was always kept free, which was the second right edge.

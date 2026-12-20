@@ -82,7 +82,6 @@ const messages = {
   'tools.components.tools.ToolsManagementWorkspace.tools_for': '`${currentServerId} 的工具`',
   'tools.components.tools.ToolsManagementWorkspace.tools_sections': '工具部分',
   'tools.components.tools.ToolsManagementWorkspace.try_adjusting_your_search_or_filter': '尝试调整您的搜索或过滤器。',
-  'tools.components.tools.McpGatewayPanel.external_mcp_gateway': '外部 MCP 网关',
   'tools.components.tools.McpGatewayPanel.connect_external_mcp_clients': '连接外部 MCP 客户端',
   'tools.components.tools.McpGatewayPanel.configure_external_clients': '复制此 Streamable HTTP 端点，或使用下面的 JSON 配置。网关公开的工具来自已配置的 MCP 服务器。',
   'tools.components.tools.McpGatewayPanel.endpoint': '端点',

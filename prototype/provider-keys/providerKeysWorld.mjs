@@ -128,7 +128,8 @@ export const providerKeysAnswer = (name, variables, world) => {
       if (fails) return failure('MODEL_CATALOG_REQUEST_FAILED')
       return { reloadProviderModelCatalog: discover(world, providerOf(variables.providerId)) }
     case 'ProbeCustomProvider':
-      if (fails) return failure('The endpoint did not return a model list.')
+      // stand-ins, as for Qwen: no answer at nowhere.example.com, a refused key `wrong`
+      if (fails || /\/\/nowhere\.example\.com/i.test(variables.input.baseUrl) || variables.input.apiKey?.trim() === 'wrong') return failure('The endpoint did not return a model list.')
       return { probeCustomProvider: { __typename: 'CustomProviderProbeResult', discoveredModels: GATEWAY_MODELS.map(id => ({ __typename: 'CustomProviderProbeModel', id, name: id })) } }
     case 'CreateCustomProvider': {
       const provider = custom(`custom-${world.serial += 1}`, variables.input.name, variables.input.baseUrl)

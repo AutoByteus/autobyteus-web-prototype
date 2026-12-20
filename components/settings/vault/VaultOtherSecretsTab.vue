@@ -3,12 +3,12 @@
   <!-- The same as API keys: at the left what has secrets, at the right the chosen one. -->
   <div v-else class="flex flex-1 items-stretch gap-6" data-testid="vault-other-secrets">
     <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.tab.other')" testid="vault-owner" data-testid="vault-owners" @select="select" />
-    <section v-if="owner && (!stacked || opened)" id="vault-entry" :key="idOf(owner)" tabindex="-1" class="vault-secrets min-w-0 flex-1 focus:outline-none" aria-labelledby="vault-owner-name" data-testid="vault-owner-detail">
+    <section v-if="owner && (!stacked || opened)" id="vault-entry" :key="idOf(owner)" tabindex="-1" class="vault-secrets min-w-0 flex-1 focus:outline-none lg:sticky lg:top-5 lg:self-start" aria-labelledby="vault-owner-name" data-testid="vault-owner-detail">
       <!-- As Add key beside a provider's name. A stored Claude sign-in has no page and is not changed here. -->
       <div :class="bar ? '' : 'flex min-h-11 items-center justify-between gap-x-3'">
         <h3 id="vault-owner-name" class="min-w-0 break-words text-lg font-semibold text-gray-900" :class="{ 'sr-only': bar }">{{ owner.kind === 'claude' ? t('settings.vault.other.claudeToken') : owner.name }}</h3>
         <!-- One arrow; its words are the tooltip and the name for screen readers. With the bar, the name and so the arrow are there. -->
-        <Teleport v-if="owner.kind !== 'claude'" :key="String(bar)" :disabled="!bar" defer to="#settings-bar-actions"><NuxtLink :to="linkOf(owner)" class="vault-open flex h-8 w-8 max-lg:h-11 max-lg:w-11 max-md:rounded-full max-md:bg-transparent max-md:active:bg-gray-50 flex-shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :title="t(`settings.vault.other.open.${owner.kind}`)" :aria-label="t(`settings.vault.other.open.${owner.kind}`)" data-testid="vault-owner-link"><Icon icon="heroicons:arrow-up-right" class="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden="true" /></NuxtLink></Teleport>
+        <Teleport v-if="owner.kind !== 'claude'" :key="String(bar)" :disabled="!bar" defer to="#settings-bar-actions"><NuxtLink :to="linkOf(owner)" class="flex h-8 w-8 max-lg:h-11 max-lg:w-11 max-md:rounded-full max-md:bg-transparent max-md:active:bg-gray-50 flex-shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :title="t(`settings.vault.other.open.${owner.kind}`)" :aria-label="t(`settings.vault.other.open.${owner.kind}`)" data-testid="vault-owner-link"><Icon icon="heroicons:arrow-up-right" class="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden="true" /></NuxtLink></Teleport>
       </div>
       <p v-if="owner.kind === 'claude'" class="text-sm text-gray-700" :class="bar ? '' : 'pt-3'">{{ t('settings.vault.other.claudeNote') }}</p>
       <div v-else class="space-y-3" :class="bar ? '' : 'pt-4'"><VaultSecretRow v-for="secret in owner.secrets" :key="secret.field" :owner="owner" :secret="secret" /></div>
@@ -48,8 +48,3 @@ const linkOf = ({ kind, ownerId }: SecretOwner) => {
   return kind === 'mcp' ? `/settings?section=mcp-servers#mcp-server-${id}` : kind === 'application' ? `/applications/${id}` : `/integrations#integration-${id}`
 }
 </script>
-
-<!-- Ends where the value fields end: Save and the gap before it (VaultSecretRow.vue) -->
-<style>
-@container (min-width: 34rem) { .vault-open { margin-right: 6.25rem; } }
-</style>

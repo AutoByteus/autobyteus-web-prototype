@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col bg-gray-100">
+  <div class="flex flex-col" :class="showHeader ? 'h-full bg-gray-100' : 'flex-1'">
     <header v-if="showHeader" class="border-b border-gray-200 bg-white px-8 py-6">
       <div class="flex flex-col gap-4">
         <div>
@@ -28,7 +28,7 @@
     </header>
 
     <main :class="contentContainerClass">
-      <div v-if="activeView === 'local-tools'" class="flex h-full flex-col">
+      <div v-if="activeView === 'local-tools'" class="flex flex-1 flex-col">
         <ToolsFilter
           v-model:searchQuery="searchQuery"
           v-model:selectedCategory="selectedCategory"
@@ -36,12 +36,12 @@
           :show-category-filter="true"
         />
         <div v-if="store.getLoading && store.getLocalToolsByCategory.length === 0" class="py-20 text-center">
-          <div class="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-500"></div>
+          <div class="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600"></div>
           <p>{{ $t('tools.components.tools.ToolsManagementWorkspace.loading_tools') }}</p>
         </div>
         <div
           v-else-if="filteredLocalToolsByCategory.length === 0"
-          class="flex flex-1 flex-col items-center justify-center rounded-lg border bg-white py-16 text-center"
+          class="flex flex-1 flex-col items-center justify-center py-16 text-center"
         >
           <p class="text-lg font-medium text-gray-700">{{ $t('tools.components.tools.ToolsManagementWorkspace.no_tools_found') }}</p>
           <p class="mt-1 text-sm text-gray-500">{{ $t('tools.components.tools.ToolsManagementWorkspace.try_adjusting_your_search_or_filter') }}</p>
@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <div v-else-if="activeView === 'mcp-servers'" class="flex h-full flex-col gap-4">
+      <div v-else-if="activeView === 'mcp-servers'" class="flex flex-1 flex-col gap-5">
         <McpManagementTabs v-model="activeMcpTab" />
         <div
           v-show="activeMcpTab === 'servers'"
@@ -109,7 +109,7 @@
         />
       </div>
 
-      <div v-else-if="activeView.startsWith('mcp-tools-')" class="flex h-full flex-col">
+      <div v-else-if="activeView.startsWith('mcp-tools-')" class="flex flex-1 flex-col">
         <ToolList
           class="flex-1"
           :title="`Tools for ${currentServerId}`"
@@ -201,7 +201,7 @@ const activeRootSection = computed<RootSection>(() => {
 });
 
 const contentContainerClass = computed(() =>
-  props.showHeader ? 'flex flex-1 flex-col overflow-y-auto p-8' : 'flex flex-1 flex-col overflow-y-auto p-4 md:p-6',
+  props.showHeader ? 'flex flex-1 flex-col overflow-y-auto p-8' : 'flex flex-1 flex-col',
 );
 
 const localToolCategories = computed(() => {

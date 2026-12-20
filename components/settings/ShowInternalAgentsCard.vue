@@ -1,8 +1,8 @@
 <template>
-  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="show-internal-agents-card">
+  <section class="min-w-0 border-t border-gray-200 pt-5" data-testid="show-internal-agents-card">
     <div class="mb-4 flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-2xl font-semibold leading-tight text-gray-900">
+        <h3 class="text-base font-semibold leading-6 text-gray-900">
           {{ t('settings.components.settings.ShowInternalAgentsCard.title') }}
         </h3>
         <p class="mt-1 text-sm text-gray-500">
@@ -12,7 +12,7 @@
     </div>
 
     <div
-      class="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+      class="flex items-start justify-between gap-4"
       data-testid="show-internal-agents-row"
     >
       <span class="min-w-0">

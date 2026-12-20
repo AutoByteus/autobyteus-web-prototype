@@ -1,13 +1,13 @@
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <h2 class="text-xl font-semibold text-slate-900">{{ $t('settings.components.settings.ServerMigrationsManager.title') }}</h2>
-        <p class="mt-1 text-sm text-slate-600">{{ $t('settings.components.settings.ServerMigrationsManager.description') }}</p>
+        <h2 :class="pageTitle">{{ $t('settings.components.settings.ServerMigrationsManager.title') }}</h2>
+        <p :class="pageText">{{ $t('settings.components.settings.ServerMigrationsManager.description') }}</p>
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+        class="gap-2" :class="secondaryButton"
         :disabled="store.isLoading"
         data-testid="app-data-migrations-refresh"
         @click="refresh"
@@ -21,24 +21,24 @@
       {{ store.error }}
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="overflow-x-auto">
       <div v-if="store.isLoading && store.migrations.length === 0" class="flex items-center justify-center py-10">
         <span class="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600"></span>
       </div>
 
-      <table v-else class="min-w-full divide-y divide-slate-200">
-        <thead class="bg-blue-50 text-left text-xs font-semibold uppercase tracking-wide text-blue-700">
+      <table v-else class="min-w-full max-md:min-w-[52rem]">
+        <thead :class="tableHead">
           <tr>
-            <th class="px-5 py-3">{{ $t('settings.components.settings.ServerMigrationsManager.migration') }}</th>
-            <th class="px-5 py-3">{{ $t('settings.components.settings.ServerMigrationsManager.status') }}</th>
-            <th class="px-5 py-3">{{ $t('settings.components.settings.ServerMigrationsManager.summary') }}</th>
-            <th class="px-5 py-3">{{ $t('settings.components.settings.ServerMigrationsManager.lastAttempt') }}</th>
-            <th class="px-5 py-3 text-right">{{ $t('settings.components.settings.ServerMigrationsManager.actions') }}</th>
+            <th class="pb-2 pr-5 font-medium">{{ $t('settings.components.settings.ServerMigrationsManager.migration') }}</th>
+            <th class="pb-2 pr-5 font-medium">{{ $t('settings.components.settings.ServerMigrationsManager.status') }}</th>
+            <th class="pb-2 pr-5 font-medium">{{ $t('settings.components.settings.ServerMigrationsManager.summary') }}</th>
+            <th class="pb-2 pr-5 font-medium">{{ $t('settings.components.settings.ServerMigrationsManager.lastAttempt') }}</th>
+            <th class="pb-2 text-right font-medium">{{ $t('settings.components.settings.ServerMigrationsManager.actions') }}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-200 bg-white">
+        <tbody class="divide-y divide-gray-100">
           <tr v-for="migration in store.migrations" :key="migration.migrationId" class="align-top">
-            <td class="px-5 py-4">
+            <td class="py-4 pr-5">
               <div class="font-medium text-slate-900">{{ migration.displayName }}</div>
               <div class="mt-1 text-xs text-slate-500">{{ migration.migrationId }}</div>
               <p class="mt-2 text-sm text-slate-600">{{ migration.description }}</p>
@@ -46,7 +46,7 @@
                 {{ $t('settings.components.settings.ServerMigrationsManager.logPath') }}: {{ migration.logPath }}
               </p>
             </td>
-            <td class="px-5 py-4">
+            <td class="py-4 pr-5">
               <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusClass(migration.status)">
                 {{ statusLabel(migration.status) }}
               </span>
@@ -57,19 +57,19 @@
                 {{ migration.errorMessage }}
               </div>
             </td>
-            <td class="px-5 py-4 text-sm text-slate-700">
+            <td class="py-4 pr-5 text-sm text-slate-700">
               <div v-if="migration.summary" class="break-words">{{ migration.summary }}</div>
               <span v-else class="text-slate-500">{{ $t('settings.components.settings.ServerMigrationsManager.noSummary') }}</span>
             </td>
-            <td class="px-5 py-4 text-sm text-slate-600">
+            <td class="py-4 pr-5 text-sm text-slate-600">
               <div>{{ formatDate(migration.startedAt) }}</div>
               <div class="mt-1 text-xs text-slate-500">{{ formatDate(migration.completedAt) }}</div>
             </td>
-            <td class="px-5 py-4 text-right">
+            <td class="py-4 text-right">
               <div class="ml-auto max-w-xs">
                 <button
                   type="button"
-                  class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:text-slate-400"
+                  class="gap-2" :class="secondaryButton"
                   :disabled="!migration.canRetry || Boolean(store.isRunningById[migration.migrationId])"
                   :data-testid="`app-data-migration-run-${migration.migrationId}`"
                   @click="retry(migration)"
@@ -105,6 +105,7 @@ import {
   type AppDataMigrationRecord,
   type AppDataMigrationStatus,
 } from '~/stores/appDataMigrationsStore'
+import { pageText, pageTitle, secondaryButton, tableHead } from '~/components/settings/settingsStyles'
 
 const store = useAppDataMigrationsStore()
 

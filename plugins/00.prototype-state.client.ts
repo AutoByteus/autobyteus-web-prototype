@@ -586,6 +586,13 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     store.mcpServers = [savedConfig, ...(store.mcpServers || []).filter((item: { serverId?: string }) => item.serverId !== savedConfig.serverId)]
     return { savedConfig }
   }
+  // vault-settings-779 (design, SR-023): Preview Tools, Sync Tools and "Discover & register tools on save" answer, so that every button of the page can be tried.
+  if (store.$id === 'toolManagement' && (action === 'previewMcpServer' || action === 'discoverAndRegisterMcpServerTools')) {
+    const tools = clone(store.localTools?.length ? store.localTools : (store.localToolsByCategory || []).flatMap((group: { tools?: unknown[] }) => group.tools || []))
+    if (action === 'previewMcpServer') { store.previewResult = { tools, isError: false, message: '' }; return undefined }
+    store.toolsByServerId = { ...(store.toolsByServerId || {}), [String(args[0])]: tools }
+    return { success: true, message: 'Synthetic operation completed.' }
+  }
   if (store.$id === 'toolManagement' && action === 'deleteMcpServer') {
     const id = String(args[0] || '')
     store.mcpServers = (store.mcpServers || []).filter((item: { serverId?: string }) => item.serverId !== id)

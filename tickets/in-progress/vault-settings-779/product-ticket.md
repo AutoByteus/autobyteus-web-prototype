@@ -7,9 +7,9 @@
 - Requested by: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, for the founder (2026-12-19)
 - Title: Settings → Key Vault: several labelled keys per provider, and sharing keys between nodes
 - Mode: `Product Experience UI/UX Design`
-- Status: `Awaiting User Review` (revision 2 passed the Solution Designer's review; revisions 3 to 18 are the changes of the founder, who is reviewing the running design from the review aid `public/vault-review.html`, which is untracked and is deleted before integration; no final captures or integration before his acceptance)
+- Status: `Awaiting User Review` (revision 2 passed the Solution Designer's review; revisions 3 to 19 are the changes of the founder, who is reviewing the running design from the review aid `public/vault-review.html`, which is untracked and is deleted before integration; no final captures or integration before his acceptance)
 - Approval authority: the Solution Designer checks the design's logic and approves it (founder's standing rule, 2026-12-13)
-- Requirements: UC-001 to 007, 009 to 011, 014, messages of UC-008; REQ-001 to 007, 010, 012, 015, 017, 018, 020, and REQ-008's refusal of unencrypted addresses
+- Requirements: UC-001 to 007, 009 to 011, 014, messages of UC-008; REQ-001 to 007, 010, 012, 015, 017, 018, 020, 021, and REQ-008's refusal of unencrypted addresses
 - Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/tickets/in-progress/autobyteus-779-vault-server/` (`product-design-request.md`, `requirements-doc.md`, `data-contract.md`)
 
 ## Design & Repository Context

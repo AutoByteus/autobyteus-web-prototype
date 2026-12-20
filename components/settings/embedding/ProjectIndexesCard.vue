@@ -1,8 +1,8 @@
 <template>
-  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="embedding-projects-card" aria-labelledby="embedding-projects-heading">
+  <section data-testid="embedding-projects-card" aria-labelledby="embedding-projects-heading">
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div class="min-w-0 max-w-3xl">
-        <h3 id="embedding-projects-heading" class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.search.projects.title') }}</h3>
+        <h3 id="embedding-projects-heading" :class="sectionTitle">{{ t('settings.search.projects.title') }}</h3>
         <p class="mt-1 text-sm text-gray-500"><span data-testid="embedding-projects-subtitle">{{ t('settings.search.projects.subtitle', { model: modelName }) }}</span></p>
       </div>
       <button
@@ -15,7 +15,7 @@
       >{{ t('settings.search.projects.indexAll') }}</button>
     </div>
 
-    <p v-if="projects.length === 0" class="mt-5 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-gray-500" data-testid="embedding-projects-empty">{{ t('settings.search.projects.empty') }}</p>
+    <p v-if="projects.length === 0" class="mt-5 border-t border-gray-200 py-6 text-sm text-gray-500" data-testid="embedding-projects-empty">{{ t('settings.search.projects.empty') }}</p>
 
     <template v-else>
       <div v-if="!unavailable || projects.length > 8" class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -25,7 +25,7 @@
             :key="chip.id"
             type="button"
             class="border-b-2 pb-1 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-            :class="filter === chip.id ? 'border-blue-500 font-medium text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'"
+            :class="filter === chip.id ? 'border-blue-600 font-medium text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'"
             :aria-pressed="filter === chip.id"
             :data-testid="`embedding-filter-${chip.id}`"
             @click="filter = chip.id"
@@ -38,8 +38,8 @@
         </label>
       </div>
 
-      <ul class="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200" :aria-label="t('settings.search.projects.listLabel')" data-testid="embedding-project-list">
-        <li v-for="p in visible" :key="p.projectId" tabindex="-1" class="px-4 py-2.5 focus:outline-none" :data-testid="`embedding-project-${p.projectId}`" :data-state="displayState(p)">
+      <ul class="mt-3 divide-y divide-gray-100 border-t border-gray-200" :aria-label="t('settings.search.projects.listLabel')" data-testid="embedding-project-list">
+        <li v-for="p in visible" :key="p.projectId" tabindex="-1" class="py-2.5 focus:outline-none" :data-testid="`embedding-project-${p.projectId}`" :data-state="displayState(p)">
           <div class="flex flex-col gap-1.5 sm:min-h-[2.25rem] sm:flex-row sm:items-center sm:gap-4">
             <p class="min-w-0 truncate text-sm font-medium text-gray-900 sm:w-[30%]" :title="p.name">{{ p.name }}</p>
             <div class="min-w-0 flex-1 text-sm" :data-testid="`embedding-project-${p.projectId}-status`">
@@ -100,6 +100,7 @@ import { computed, ref } from 'vue'
 import type { EmbeddingSettings } from '~/composables/settings/useEmbeddingSettings'
 import type { EmbeddingActiveDisplayState, ProjectTaskIndex, ProjectTaskIndexState } from '~/types/embeddingSettings'
 import { focusTestId, percentOf } from './embeddingPresentation'
+import { primaryButton, secondaryButton, sectionTitle } from '~/components/settings/settingsStyles'
 
 const props = defineProps<{
   projects: ProjectTaskIndex[]
@@ -165,7 +166,5 @@ const confirmRebuild = async (projectId: string) => {
   void focusTestId(`embedding-project-${projectId}`)
 }
 
-const primaryButton = 'inline-flex min-h-9 items-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
-const secondaryButton = 'inline-flex min-h-8 items-center rounded-md border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
-const textButton = 'inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
+const textButton = '-mr-2.5 inline-flex min-h-8 items-center rounded-lg px-2.5 py-1 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex max-w-3xl flex-col gap-6" data-testid="vault-sharing">
+  <div class="flex flex-col gap-6" data-testid="vault-sharing">
     <!-- Connected: the other node. This node's own keys stay saved and are used again after Disconnect. -->
     <template v-if="connected">
       <div v-if="leaving" :class="amberBox" role="alert" data-testid="vault-disconnect-confirm">
