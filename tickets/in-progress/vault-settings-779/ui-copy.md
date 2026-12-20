@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 219 texts.
+`vaultSettings.ts`, 224 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.help.UNREACHABLE_AFTER_RESTART` | It reconnects by itself. No keys until then. | 会自动重新连接。在此之前没有密钥。 |
 | `settings.vault.help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前没有密钥。 |
 | `settings.vault.help.SHARING_OFF` | Turn it on there. No keys until then. | 请在那里打开。在此之前没有密钥。 |
-| `settings.vault.help.NETWORK_REFUSED` | Use its address in your private network, such as Tailscale. No keys until then. | 请使用它在你的私有网络（如 Tailscale）中的地址。在此之前没有密钥。 |
+| `settings.vault.help.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `settings.vault.openSharing` | Open Sharing | 打开“共享” |
 | `settings.vault.disconnect` | Disconnect | 断开连接 |
 | `settings.vault.disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
@@ -171,14 +171,17 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.share.offQuestion` | Turn off sharing? | 关闭共享？ |
 | `settings.vault.share.offNote` | Connected nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 已连接的节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
 | `settings.vault.share.turnOff` | Turn off sharing | 关闭共享 |
-| `settings.vault.address.openExtensions` | Open Extensions | 打开“扩展” |
 | `settings.vault.address.title` | Address | 地址 |
 | `settings.vault.address.reach.docker-same-computer` | For Docker on the same computer | 用于同一台电脑上的 Docker |
 | `settings.vault.address.reach.same-computer` | For the same computer | 用于同一台电脑 |
+| `settings.vault.address.reach.local-network` | For your local network | 用于你的局域网 |
 | `settings.vault.address.reach.private-network` | For your private network | 用于你的私有网络 |
 | `settings.vault.address.reach.https` | For any computer | 用于任何电脑 |
-| `settings.vault.address.only.NO_PRIVATE_NETWORK_OR_HTTPS` | For other computers, set up a private network such as Tailscale. | 如需供其他电脑使用，请设置私有网络，如 Tailscale。 |
-| `settings.vault.address.only.CONTAINER_CANNOT_TELL` | For other computers, use this computer's private network address with port {{port}}. Docker must publish the port. | 如需供其他电脑使用，请用这台电脑的私有网络地址加端口 {{port}}。Docker 必须发布该端口。 |
+| `settings.vault.address.allowQuestion` | Allow connections from this network? | 允许来自此网络的连接？ |
+| `settings.vault.address.allowNote` | Fine for home and office networks, not for public Wi-Fi. | 适合家庭和办公室网络，不适合公共 Wi-Fi。 |
+| `settings.vault.address.allow` | Allow | 允许 |
+| `settings.vault.address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
+| `settings.vault.address.only.CONTAINER_CANNOT_TELL` | For other computers, use https:// with this computer's local or private network address and port {{port}}. Docker must publish the port. | 如需供其他电脑使用，请用 https:// 加这台电脑的局域网或私有网络地址和端口 {{port}}。Docker 必须发布该端口。 |
 | `settings.vault.access.title` | Access keys | 访问密钥 |
 | `settings.vault.access.none` | Create one for each node. | 为每个节点创建一个。 |
 | `settings.vault.access.create` | Create access key | 创建访问密钥 |
@@ -218,11 +221,13 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.unchangedConnected` | Nothing was changed. | 未做任何更改。 |
 | `settings.vault.connect.missing` | {{node}} gives no key for {{providers}}. Runs that need one fail. | {{node}} 没有提供 {{providers}} 的密钥。需要它的运行会失败。 |
 | `settings.vault.connect.error.INVALID` | Enter the full address, as the other node shows it. | 请输入另一个节点显示的完整地址。 |
-| `settings.vault.connect.error.UNENCRYPTED` | Keys would be sent to {{address}} unencrypted. Use an https address, or one on this computer or in your private network. | 密钥会以未加密方式发送到 {{address}}。请使用 https 地址，或这台电脑上、你的私有网络中的地址。 |
+| `settings.vault.connect.error.UNENCRYPTED` | Use the address that starts with https://, as the other node shows it. | 请使用另一个节点显示的、以 https:// 开头的地址。 |
+| `settings.vault.connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
 | `settings.vault.connect.error.UNREACHABLE` | {{address}} does not answer. Check the address, and that AutoByteus is running there. | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行。 |
+| `settings.vault.connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
 | `settings.vault.connect.error.REFUSED` | {{address}} refused the access key. Check it, and that AutoByteus is up to date there. | {{address}} 拒绝了访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 |
 | `settings.vault.connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请在那里打开。 |
-| `settings.vault.connect.error.NETWORK_REFUSED` | {{address}} refused this node's network. Use its address in your private network, such as Tailscale. | {{address}} 拒绝了此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
+| `settings.vault.connect.error.NETWORK_REFUSED` | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `settings.vault.other.lead` | These are never shared. | 这些从不共享。 |
 | `settings.vault.other.none` | No other secrets. | 没有其他机密。 |
 | `settings.vault.other.kind.mcp` | MCP servers | MCP 服务器 |
@@ -282,7 +287,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Choose a key in the Key Vault, then continue. | 请在密钥库中选择一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 |
-| `turnFailure.key.guidance.NETWORK_REFUSED` | In Key Vault → Sharing, use the address of {{node}} in your private network, such as Tailscale. Then continue. | 请在“密钥库 → 共享”中使用 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
+| `turnFailure.key.guidance.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn it on there, then continue. | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Choose another key in the Key Vault, then continue. | 请在密钥库中选择其他密钥，然后继续。 |

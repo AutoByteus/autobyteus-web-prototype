@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import {
-  KEYRINGS, TEST_KEYRINGS, addressProblem, askVault, boundNode, loadWorld, onWorldChange, saveWorld,
+  KEYRINGS, TEST_KEYRINGS, addressProblem, wholeAccessKey, askVault, boundNode, loadWorld, onWorldChange, saveWorld,
   type AccessKey, type Auth, type Problem, type Right, type VaultKey, type VaultNode,
 } from '~/prototype/vault/vaultWorld'
 
@@ -9,7 +9,7 @@ import {
 // shared state per window; the simulated nodes underneath are in prototype/vault/vaultWorld.ts.
 
 export type KeyForm = { label?: string; value?: string; baseUrl?: string; servingConfig?: string }
-export type ConnectProblem = Problem | 'INVALID' | 'UNENCRYPTED'
+export type ConnectProblem = Problem | 'INVALID' | 'UNENCRYPTED' | 'KEY_INCOMPLETE'
 export interface KeyringView {
   keys: VaultKey[]
   /** The key this node uses now. */
@@ -163,9 +163,11 @@ export function useVault() {
   const setAuth = (runtime: string, auth: Auth) => change(() => { node.value.auth[runtime] = auth })
 
   const setSharing = (on: boolean) => change(() => { node.value.sharing = on })
+  /** The existing setting for the local network this node is on. */
+  const allowLocalNetwork = () => change(() => { node.value.localNetwork = { allowed: true } })
   const createAccessKey = async (input: Pick<AccessKey, 'name' | 'right' | 'keyrings'>): Promise<string | null> => {
     const bytes = Array.from({ length: 43 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789-_'[Math.floor(Math.random() * 58)]).join('')
-    const token = `vak_${bytes}`
+    const token = `vak_${bytes}.${node.value.mark}`
     return await change(() => { node.value.accessKeys.push({ ...input, id: newId(), createdAt: new Date().toISOString(), token }) }) ? token : null
   }
   const revokeAccessKey = (id: string) => change(() => { node.value.accessKeys = node.value.accessKeys.filter((key) => key.id !== id) })
@@ -179,6 +181,7 @@ export function useVault() {
   /** Checks address and access key first; a refusal changes nothing. An empty access key keeps the saved one. */
   const connect = async (address: string, token: string): Promise<ConnectProblem | null> => {
     const invalid = addressProblem(address); if (invalid) return invalid
+    if (token.trim() && !wholeAccessKey(token.trim())) return 'KEY_INCOMPLETE'
     state.checking = true; await pause(1100); state.checking = false
     const secret = token.trim() || connection.value?.token || ''
     const result = askVault(state.world!, address, secret)
@@ -205,7 +208,7 @@ export function useVault() {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
     addKey, editKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
-    setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
+    setSharing, allowLocalNetwork, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }
 export type { Right }

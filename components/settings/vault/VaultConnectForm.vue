@@ -1,7 +1,7 @@
 <template>
   <form class="flex flex-col gap-4" novalidate data-testid="vault-connect-form" @submit.prevent="submit">
     <p v-if="!connected" class="text-sm text-gray-600">{{ t('settings.vault.connect.lead') }}</p>
-    <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.vault.connect.address') }}</span><input ref="first" v-model="address" type="text" inputmode="url" spellcheck="false" :class="field" placeholder="http://host.docker.internal:29695" :disabled="checking" data-testid="vault-address" @input="error = null" /></label>
+    <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.vault.connect.address') }}</span><input ref="first" v-model="address" type="text" inputmode="url" spellcheck="false" :class="field" placeholder="https://" :disabled="checking" data-testid="vault-address" @input="error = null" /></label>
     <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.vault.connect.accessKey') }}</span><VaultSecretInput v-model="token" :placeholder="keepsKey ? t('settings.vault.connect.keepKey') : 'vak_…'" testid="vault-token" @update:model-value="error = null" /></label>
     <p v-if="incomplete" class="text-sm text-red-600" role="alert" data-testid="vault-connect-missing">{{ incomplete }}</p>
     <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert" data-testid="vault-connect-error"><p>{{ errorText }}</p><p v-if="connected" class="mt-1 text-red-700">{{ t('settings.vault.connect.unchangedConnected', { node: vaultName }) }}</p></div>

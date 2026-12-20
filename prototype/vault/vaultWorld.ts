@@ -12,7 +12,8 @@ export interface Keyring { inUse: string | null; keys: VaultKey[] }
 export type Keyrings = Record<string, Keyring>
 /** `token` stands in for the hash of the real record. */
 export interface AccessKey { id: string; name: string; right: Right; keyrings: 'all' | string[]; createdAt: string; token: string }
-export type Problem = 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF' | 'NETWORK_REFUSED'
+/** WRONG_NODE: another computer answers at the address; found out before the access key is sent (C6). */
+export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF' | 'NETWORK_REFUSED'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 export type Auth = 'sign-in' | 'api-key'
 export interface OtherSecret { id: string; kind: 'mcp' | 'application' | 'github' | 'custom' | 'claude'; name: string; field?: string }
@@ -21,20 +22,24 @@ export interface VaultNode {
   geminiMode: string | null; vertexProject: { project: string; location: string } | null; searchService: string | null
   /** By runtime kind; absent: sign-in, the default. */
   auth: Record<string, Auth>; sharing: boolean; accessKeys: AccessKey[]; connection: Connection | null
-  addresses: { address: string; reach: 'docker-same-computer' | 'same-computer' | 'private-network' | 'https' }[]
-  noOtherComputers: 'NO_PRIVATE_NETWORK_OR_HTTPS' | 'CONTAINER_CANNOT_TELL' | null
+  addresses: { address: string; reach: 'docker-same-computer' | 'same-computer' | 'local-network' | 'private-network' | 'https' }[]
+  /** The owner's setting for the local network it is on (the same one as in Phone Setup); null: on none, or not known in Docker. */
+  localNetwork: { allowed: boolean } | null
+  /** Stands in for the part of its access keys by which a connecting node recognises it. */
+  mark: string
+  noOtherComputers: 'NO_NETWORK' | 'CONTAINER_CANNOT_TELL' | null
   /** Its runtimes' sign-ins come from a relay node. */
   relayed?: boolean
   other: OtherSecret[]; testKeys: boolean
 }
-export interface World { seed: string; serial: number; reachable: boolean; networkRefused?: boolean; recoversAt: number | null; nodes: Record<NodeId, VaultNode> }
+export interface World { seed: string; serial: number; reachable: boolean; recoversAt: number | null; nodes: Record<NodeId, VaultNode> }
 
 export const KEYRINGS = ['ANTHROPIC', 'DEEPSEEK', 'GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS', 'GLM', 'GROK', 'KIMI', 'LMSTUDIO', 'MINIMAX', 'MISTRAL', 'OPENAI', 'QWEN', 'SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
-export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
+export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_local_network_not_allowed', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
   'connected_use', 'connected_manage', 'connected_some', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'network_refused', 'runtimes_api_key',
   'connected_choose', 'relayed', 'claude_sign_in']
 
@@ -65,34 +70,38 @@ const OTHER: OtherSecret[] = [
   { id: 'app-1', kind: 'application', name: 'Signal Desk', field: 'API key' }, { id: 'github', kind: 'github', name: 'GitHub' },
   { id: 'custom-1', kind: 'custom', name: 'Team Gateway' },
 ]
-const TOKENS = { docker: 'vak_sample-docker-node', tests: 'vak_sample-tests', linux: 'vak_sample-linux-box' }
+/** Invented, in the real form: vak_, 43 characters, a dot, 43 characters. */
+const part = (text: string) => text.padEnd(43, '-0')
+const MARKS = { mac: part('maple-mac-sample-mark'), docker: part('docker-node-sample-mark'), linux: part('linux-box-sample-mark') }
+const sampleToken = (name: string) => `vak_${part(`sample-${name}`)}.${MARKS.mac}`
+const TOKENS = { docker: sampleToken('docker-node'), tests: sampleToken('tests'), linux: sampleToken('linux-box') }
 const accessKey = (id: string, name: string, right: Right, keyrings: 'all' | string[], date: string, token: string): AccessKey => ({ id, name, right, keyrings, createdAt: day(date), token })
 
 const createWorld = (seed: string): World => {
   const mac: VaultNode = {
     id: 'mac', name: 'Maple Mac', readable: true, keyrings: one(), geminiMode: 'GEMINI_AI_STUDIO', vertexProject: null, searchService: 'SERPER', auth: {},
-    sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: OTHER, testKeys: false,
-    addresses: [{ address: 'http://host.docker.internal:29695', reach: 'docker-same-computer' }, { address: 'http://100.88.12.34:29695', reach: 'private-network' }],
+    sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: OTHER, testKeys: false, localNetwork: { allowed: false }, mark: MARKS.mac,
+    addresses: [{ address: 'https://host.docker.internal:29695', reach: 'docker-same-computer' }, { address: 'https://192.168.1.20:29695', reach: 'local-network' }, { address: 'https://100.88.12.34:29695', reach: 'private-network' }],
   }
   const docker: VaultNode = {
     id: 'docker', name: '7c19e2ab40d5', readable: true, keyrings: {}, geminiMode: null, vertexProject: null, searchService: null, auth: {},
-    sharing: false, accessKeys: [], connection: null, noOtherComputers: 'CONTAINER_CANNOT_TELL', other: [], testKeys: false,
-    addresses: [{ address: 'http://host.docker.internal:8001', reach: 'docker-same-computer' }, { address: 'http://localhost:8001', reach: 'same-computer' }],
+    sharing: false, accessKeys: [], connection: null, noOtherComputers: 'CONTAINER_CANNOT_TELL', other: [], testKeys: false, localNetwork: null, mark: MARKS.docker,
+    addresses: [{ address: 'https://host.docker.internal:8001', reach: 'docker-same-computer' }, { address: 'https://localhost:8001', reach: 'same-computer' }],
   }
   const linux: VaultNode = {
     id: 'linux', name: 'linux-box', readable: true, keyrings: { ANTHROPIC: ring(0, ['Default', null]) }, geminiMode: null, vertexProject: null, searchService: null, auth: {},
-    sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: [], testKeys: false,
-    addresses: [{ address: 'http://100.88.12.60:29695', reach: 'private-network' }],
+    sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: [], testKeys: false, localNetwork: { allowed: true }, mark: MARKS.linux,
+    addresses: [{ address: 'https://192.168.1.60:29695', reach: 'local-network' }, { address: 'https://100.88.12.60:29695', reach: 'private-network' }],
   }
   const world: World = { seed, serial: 1, reachable: true, recoversAt: null, nodes: { mac, docker, linux } }
   const share = (right: Right = 'use', range: 'all' | string[] = 'all') => {
-    mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; mac.sharing = true
+    mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; mac.sharing = true; mac.localNetwork = { allowed: true }
     mac.accessKeys = [accessKey('ak-1', 'Docker node', right, range, '2026-12-18', TOKENS.docker), accessKey('ak-2', 'Tests', 'use', ['ANTHROPIC', 'OPENAI', 'SERPER'], '2026-12-18', TOKENS.tests), accessKey('ak-3', 'linux-box', 'manage', 'all', '2026-12-19', TOKENS.linux)]
   }
   const connect = (more: Partial<Connection> = {}) => {
     docker.keyrings = { ANTHROPIC: ring(0, ['Default', null]), KIMI: ring(0, ['Default', null]), OPENAI: ring(0, ['Work', '2026-12-13']) }
     docker.geminiMode = 'GEMINI_AI_STUDIO'; docker.searchService = 'SERPER'
-    docker.connection = { address: 'http://host.docker.internal:29695', nodeName: mac.name, token: TOKENS.docker, choices: {}, lastReachedAt: new Date().toISOString(), held: true, ...more }
+    docker.connection = { address: 'https://host.docker.internal:29695', nodeName: mac.name, token: TOKENS.docker, choices: {}, lastReachedAt: new Date().toISOString(), held: true, ...more }
   }
   const vaultKey = (label: string) => mac.keyrings.ANTHROPIC!.keys.find(key => key.label === label)!
   switch (seed) {
@@ -103,7 +112,8 @@ const createWorld = (seed: string): World => {
     case 'unreadable': mac.readable = false; break
     case 'test_keys': mac.testKeys = true; mac.keyrings = { ...several(), TEST_GITHUB: ring(0, ['Default', '2026-12-18']) }; break
     case 'sharing': share(); break
-    case 'sharing_this_computer_only': share(); mac.addresses = mac.addresses.slice(0, 1); mac.noOtherComputers = 'NO_PRIVATE_NETWORK_OR_HTTPS'; break
+    case 'sharing_this_computer_only': share(); mac.addresses = mac.addresses.slice(0, 1); mac.localNetwork = null; mac.noOtherComputers = 'NO_NETWORK'; break
+    case 'sharing_local_network_not_allowed': share(); mac.localNetwork = { allowed: false }; break
     case 'connected_use': share(); connect(); break
     case 'connected_manage': share('manage'); connect(); break
     case 'connected_some': share('use', ['ANTHROPIC', 'OPENAI']); connect(); break
@@ -114,9 +124,9 @@ const createWorld = (seed: string): World => {
     case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
     case 'unreachable': case 'unreachable_recovers': share('manage'); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
     case 'unreachable_after_restart': share(); connect({ lastReachedAt: null, held: false }); world.reachable = false; break
-    case 'refused': share(); connect({ token: 'vak_sample-revoked' }); break
+    case 'refused': share(); connect({ token: sampleToken('revoked') }); break
     case 'sharing_off': share(); connect(); mac.sharing = false; break
-    case 'network_refused': share(); connect(); world.networkRefused = true; break
+    case 'network_refused': share(); connect({ address: 'https://192.168.1.20:29695' }); mac.localNetwork = { allowed: false }; break
   }
   return world
 }
@@ -136,17 +146,14 @@ export const onWorldChange = (listener: () => void) => {
 /** The node of this window (the same keys the other simulated pages read). */
 export const boundNode = (): NodeId => read('autobyteus.prototype.context') !== 'electron_external' ? 'mac' : read('autobyteus.prototype.windowEntry') === 'remote-linux-box' ? 'linux' : 'docker'
 
-/** C6's transport rule: https, this computer, or the private network. */
+/** C6's transport rule: only https, wherever the other node is. */
 export const addressProblem = (value: string): 'INVALID' | 'UNENCRYPTED' | null => {
   let url: URL
   try { url = new URL(value.trim()) } catch { return 'INVALID' }
   if (!/^https?:$/.test(url.protocol) || !url.hostname) return 'INVALID'
-  if (url.protocol === 'https:') return null
-  const host = url.hostname.toLowerCase()
-  const [a, b] = host.split('.').map(Number)
-  const own = host === 'localhost' || a === 127 || host === '[::1]' || host === 'host.docker.internal'
-  return own || (a === 100 && b! >= 64 && b! <= 127) || host.endsWith('.ts.net') ? null : 'UNENCRYPTED'
+  return url.protocol === 'https:' ? null : 'UNENCRYPTED'
 }
+export const wholeAccessKey = (token: string) => /^vak_[\w-]{43}\.[\w-]{43}$/.test(token)
 /** Which simulated node answers at an address. */
 export const nodeAt = (world: World, address: string): VaultNode | null => {
   const value = address.trim().replace(/\/+$/, '')
@@ -156,7 +163,9 @@ export const nodeAt = (world: World, address: string): VaultNode | null => {
 export const askVault = (world: World, address: string, token: string): { problem: Problem } | { node: VaultNode; right: Right; range: 'all' | string[] } => {
   const node = nodeAt(world, address)
   if (!node || (node.id === 'mac' && !world.reachable)) return { problem: 'UNREACHABLE' }
-  if (world.networkRefused) return { problem: 'NETWORK_REFUSED' }
+  if (token.split('.')[1] !== node.mark) return { problem: 'WRONG_NODE' }
+  const reach = node.addresses.find(entry => entry.address === address.trim().replace(/\/+$/, ''))?.reach
+  if (reach === 'local-network' && !node.localNetwork?.allowed) return { problem: 'NETWORK_REFUSED' }
   const key = node.accessKeys.find(entry => entry.token === token)
   if (!key) return { problem: 'REFUSED' }
   return node.sharing ? { node, right: key.right, range: key.keyrings } : { problem: 'SHARING_OFF' }

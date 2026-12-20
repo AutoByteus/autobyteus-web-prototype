@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 9 (SR-012 to SR-015)
+# Text changes of revisions 5 to 10 (SR-012 to SR-016)
 
-Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 98, deleted 30, new 19. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -50,7 +50,7 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `help.UNREACHABLE_AFTER_RESTART` | This node has no keys until {{node}} answers. It reconnects by itself. | It reconnects by itself. No keys until then. | 在 {{node}} 应答之前，此节点没有密钥。它会自动重新连接。 | 会自动重新连接。在此之前没有密钥。 |
 | `help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. Until then this node has no keys. | Check the access key, and that AutoByteus is up to date on {{node}}. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前，此节点没有密钥。 | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前没有密钥。 |
 | `help.SHARING_OFF` | Turn it on there, and this node reconnects by itself. Until then it has no keys. | Turn it on there. No keys until then. | 在那里打开后，此节点会自动重新连接。在此之前，它没有密钥。 | 请在那里打开。在此之前没有密钥。 |
-| `help.NETWORK_REFUSED` | Use an address of {{node}} in your private network, such as Tailscale. Until then this node has no keys. | Use its address in your private network, such as Tailscale. No keys until then. | 请使用 {{node}} 在你的私有网络（如 Tailscale）中的地址。在此之前，此节点没有密钥。 | 请使用它在你的私有网络（如 Tailscale）中的地址。在此之前没有密钥。 |
+| `help.NETWORK_REFUSED` | Use an address of {{node}} in your private network, such as Tailscale. Until then this node has no keys. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请使用 {{node}} 在你的私有网络（如 Tailscale）中的地址。在此之前，此节点没有密钥。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `own.note` | They are not used while this node uses another key vault. | Not used while connected. | 此节点使用其他密钥库时，不会用到它们。 | 连接时不使用。 |
 | `own.noteManage` | Choose keys to copy to {{node}}. They also stay here until you remove them. | Not used while connected. Select the ones to copy to {{node}}. | 选择要复制到 {{node}} 的密钥。它们也会留在这里，直到你移除。 | 连接时不使用。选择要复制到 {{node}} 的密钥。 |
 | `own.notIncluded` | The access key does not include this provider. | Not in the access key | 访问密钥不包含此提供商。 | 不在访问密钥中 |
@@ -64,8 +64,7 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `address.reach.docker-same-computer` | For a node in Docker on the same computer | For Docker on the same computer | 用于同一台电脑上 Docker 中的节点 | 用于同一台电脑上的 Docker |
 | `address.reach.same-computer` | For a node on the same computer | For the same computer | 用于同一台电脑上的节点 | 用于同一台电脑 |
 | `address.reach.private-network` | For other computers in your private network | For your private network | 用于你的私有网络中的其他电脑 | 用于你的私有网络 |
-| `address.only.NO_PRIVATE_NETWORK_OR_HTTPS` | Only nodes on the same computer can connect. For other computers, set up a private network such as Tailscale. | For other computers, set up a private network such as Tailscale. | 只有同一台电脑上的节点可以连接。要让其他电脑连接，请设置私有网络，如 Tailscale。 | 如需供其他电脑使用，请设置私有网络，如 Tailscale。 |
-| `address.only.CONTAINER_CANNOT_TELL` | For other computers, use the private network address of the computer this node runs on, with port {{port}}. This node runs in Docker and can't show that address. Port {{port}} must be published. | For other computers, use this computer's private network address with port {{port}}. Docker must publish the port. | 对于其他电脑，请使用此节点所在电脑的私有网络地址，加端口 {{port}}。此节点在 Docker 中运行，无法显示该地址。端口 {{port}} 必须已发布。 | 如需供其他电脑使用，请用这台电脑的私有网络地址加端口 {{port}}。Docker 必须发布该端口。 |
+| `address.only.CONTAINER_CANNOT_TELL` | For other computers, use the private network address of the computer this node runs on, with port {{port}}. This node runs in Docker and can't show that address. Port {{port}} must be published. | For other computers, use https:// with this computer's local or private network address and port {{port}}. Docker must publish the port. | 对于其他电脑，请使用此节点所在电脑的私有网络地址，加端口 {{port}}。此节点在 Docker 中运行，无法显示该地址。端口 {{port}} 必须已发布。 | 如需供其他电脑使用，请用 https:// 加这台电脑的局域网或私有网络地址和端口 {{port}}。Docker 必须发布该端口。 |
 | `access.none` | Create one for each node that uses these keys. | Create one for each node. | 为每个使用这些密钥的节点创建一个。 | 为每个节点创建一个。 |
 | `access.namePlaceholder` | For example the name of the node | Node name | 例如节点的名称 | 节点名称 |
 | `access.manageNote` | Also add, change and remove keys, and choose the key in use for every node. | Can add, change and remove keys for all nodes | 还可以添加、更改和移除密钥，并为所有节点选择使用中的密钥。 | 可为所有节点添加、更改和移除密钥 |
@@ -83,10 +82,10 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `connect.unchangedConnected` | The connection to {{node}} was not changed. | Nothing was changed. | 与 {{node}} 的连接未更改。 | 未做任何更改。 |
 | `connect.missing` | {{node}} gives this node no key for {{providers}}. Runs that need one fail. | {{node}} gives no key for {{providers}}. Runs that need one fail. | {{node}} 没有向此节点提供 {{providers}} 的密钥。需要它的运行会失败。 | {{node}} 没有提供 {{providers}} 的密钥。需要它的运行会失败。 |
 | `connect.error.INVALID` | This is not a full address. Enter it as the other node shows it. | Enter the full address, as the other node shows it. | 这不是完整的地址。请按另一个节点显示的内容输入。 | 请输入另一个节点显示的完整地址。 |
-| `connect.error.UNENCRYPTED` | Keys would travel to {{address}} unencrypted. Use an https address, or an address on this computer or in your private network. | Keys would be sent to {{address}} unencrypted. Use an https address, or one on this computer or in your private network. | 密钥会以未加密方式传到 {{address}}。请使用 https 地址，或这台电脑上、你的私有网络中的地址。 | 密钥会以未加密方式发送到 {{address}}。请使用 https 地址，或这台电脑上、你的私有网络中的地址。 |
+| `connect.error.UNENCRYPTED` | Keys would travel to {{address}} unencrypted. Use an https address, or an address on this computer or in your private network. | Use the address that starts with https://, as the other node shows it. | 密钥会以未加密方式传到 {{address}}。请使用 https 地址，或这台电脑上、你的私有网络中的地址。 | 请使用另一个节点显示的、以 https:// 开头的地址。 |
 | `connect.error.REFUSED` | {{address}} did not accept the access key. Check the access key, and that AutoByteus is up to date there. | {{address}} refused the access key. Check it, and that AutoByteus is up to date there. | {{address}} 未接受访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 | {{address}} 拒绝了访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 |
 | `connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there first. | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请先在那里打开。 | {{address}} 的共享已关闭。请在那里打开。 |
-| `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} refused this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 | {{address}} 拒绝了此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
+| `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `other.lead` | What else this node keeps. These are never shared. | These are never shared. | 此节点保存的其他内容。它们从不共享。 | 这些从不共享。 |
 | `other.none` | Nothing else is kept on this node. | No other secrets. | 此节点没有保存其他内容。 | 没有其他机密。 |
 | `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
@@ -100,7 +99,7 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |
-| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | In Key Vault → Sharing, use the address of {{node}} in your private network, such as Tailscale. Then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 | 请在“密钥库 → 共享”中使用 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
+| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | Choose another key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 | 请在密钥库中选择其他密钥，然后继续。 |
@@ -133,6 +132,8 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `own.usedNow` | This node uses its own key vault. | 此节点使用自己的密钥库。 |
 | `own.none` | This node's own key vault has no provider keys. | 此节点自己的密钥库中没有提供商密钥。 |
 | `share.note` | Another node uses these keys with an address and an access key. | 其他节点通过地址和访问密钥使用这些密钥。 |
+| `address.openExtensions` | Open Extensions | 打开“扩展” |
+| `address.only.NO_PRIVATE_NETWORK_OR_HTTPS` | Only nodes on the same computer can connect. For other computers, set up a private network such as Tailscale. | 只有同一台电脑上的节点可以连接。要让其他电脑连接，请设置私有网络，如 Tailscale。 |
 | `access.whileOff` | They work again when sharing is on. | 重新打开共享后可再次使用。 |
 | `connect.sharingFirst` | This node shares its own keys. Turn off sharing first. | 此节点正在共享自己的密钥。请先关闭共享。 |
 | `connect.showSharing` | Show sharing | 查看共享 |
@@ -153,5 +154,12 @@ Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
 | `disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
 | `disconnect.done` | Disconnected from {{node}}. | 已断开与 {{node}} 的连接。 |
+| `address.reach.local-network` | For your local network | 用于你的局域网 |
+| `address.allowQuestion` | Allow connections from this network? | 允许来自此网络的连接？ |
+| `address.allowNote` | Fine for home and office networks, not for public Wi-Fi. | 适合家庭和办公室网络，不适合公共 Wi-Fi。 |
+| `address.allow` | Allow | 允许 |
+| `address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
 | `connect.title` | Connect to another node | 连接到其他节点 |
 | `connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |
+| `connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
+| `connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |

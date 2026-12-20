@@ -29,7 +29,7 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.NO_KEY_IN_USE': 'Choose a key in the Key Vault, then continue.',
   'turnFailure.key.guidance.VAULT_NOT_REACHABLE': 'Check that AutoByteus is running on {{node}}, then continue.',
   'turnFailure.key.guidance.ACCESS_KEY_REFUSED': 'Check the access key, and that AutoByteus is up to date on {{node}}, then continue.',
-  'turnFailure.key.guidance.NETWORK_REFUSED': 'In Key Vault → Sharing, use the address of {{node}} in your private network, such as Tailscale. Then continue.',
+  'turnFailure.key.guidance.NETWORK_REFUSED': 'On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue.',
   'turnFailure.key.guidance.SHARING_OFF': 'Turn it on there, then continue.',
   'turnFailure.key.guidance.NOT_IN_RANGE': 'On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue.',
   'turnFailure.key.guidance.KEY_REMOVED': 'Choose another key in the Key Vault, then continue.',

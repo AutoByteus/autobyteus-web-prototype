@@ -27,7 +27,7 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.NO_KEY_IN_USE': '请在密钥库中选择一个密钥，然后继续。',
   'turnFailure.key.guidance.VAULT_NOT_REACHABLE': '请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。',
   'turnFailure.key.guidance.ACCESS_KEY_REFUSED': '请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。',
-  'turnFailure.key.guidance.NETWORK_REFUSED': '请在“密钥库 → 共享”中使用 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。',
+  'turnFailure.key.guidance.NETWORK_REFUSED': '请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。',
   'turnFailure.key.guidance.SHARING_OFF': '请在那里打开，然后继续。',
   'turnFailure.key.guidance.NOT_IN_RANGE': '请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。',
   'turnFailure.key.guidance.KEY_REMOVED': '请在密钥库中选择其他密钥，然后继续。',

@@ -101,7 +101,7 @@ export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
 export const CONTINUE_TEXT = 'Continue the task where it was left off.'
 export const continueNoticeText = (): string => CONTINUE_TEXT
 
-const LINUX_VAULT = { name: 'linux-box', address: 'http://100.88.12.60:29695' }
+const LINUX_VAULT = { name: 'linux-box', address: 'https://100.88.12.60:29695' }
 /** Each failure, then its continue. While this node used linux-box's keys, and then its own vault again. */
 const KEY_PROBLEMS: TurnFailureKeyProblem[] = [
   { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'NOT_IN_RANGE', keyring: 'ANTHROPIC', label: null, vault: LINUX_VAULT },
