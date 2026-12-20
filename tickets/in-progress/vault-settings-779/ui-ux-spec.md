@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 8)
+- Status: `Awaiting approval` (revision 9)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusal of unencrypted addresses; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -76,6 +76,14 @@ From the founder, looking at revision 7 (2026-12-19): "why do i feel like we hav
 - **One place for "In use", Use and Save**, between the value and **Remove** (rules 3a, 9a). The name column holds only the name, and the fields do not change their width when **Save** comes.
 - A saved key's dots look like typed ones.
 
+### Revision 9
+
+From the founder (2026-12-20). On his phone, about the "Open MCP Servers" part of Other secrets: "needs to be improved … it's not so nice" (SR-015). About saving a key: "after I click save … it still shows like the editing mode".
+
+- **Other secrets** is grouped by kind, with one plain row per secret; the whole row is the link (rules 22a and 22b, VIS-028, VIS-085, VIS-098).
+- **After Save, Enter or Esc the field is left**, so the dots are there at once and stay (rule 9a). In revision 8 the cursor stayed in the field, and coming back from another window brought "Enter new API key" again.
+- Phone width: the three Gemini modes are on one line; the addresses on Sharing are on one line; key rows have the same space above and below; on Agent Runtimes a key in the Account line is level with its label.
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -145,8 +153,8 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 | What the owner does | What happens |
 | --- | --- |
-| **Save**, or Enter in the field | the key is updated; the dots are back; name, place and "In use" stay; "Anthropic key saved."; the focus stays in the field |
-| Esc | what was typed is gone, the dots are back, the focus stays |
+| **Save**, or Enter in the field | the key is updated; the dots are back; name, place and "In use" stay; "Anthropic key saved."; the field is left: it asks for a new key only after the next click into it |
+| Esc | what was typed is gone, the dots are back, the field is left |
 | empties the field | Save goes; "Enter new API key" shows until the field is left, then the dots |
 | clicks somewhere else | nothing is saved and nothing is lost: the typed text and Save stay. Opening another provider or tab drops them |
 | Save fails | the typed text and Save stay, with the message |
@@ -177,7 +185,8 @@ Where the owner may not manage the keys there is no field: the row has the name 
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it, says "Choose another key." and offers **Use the same key as {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "No {provider} key. Add one on {node}."
 22. Custom providers, Gemini's mode, the web-search service and Other secrets stay this node's own.
-22a. Other secrets lists a stored Claude login token as "Claude sign-in · Login token", only when there is one. It has no link and no field (REQ-018).
+22a. **Other secrets** has one group per kind, in this order: MCP servers, Applications, Integrations, Custom providers, Claude sign-in. A group without a secret is not shown. A row is the name and, if there is one, the field name in gray. The whole row opens the place where the secret is set, with an arrow at the right end. "Claude sign-in" has the row "Login token", only when there is one; it has no page, so no arrow, no hover and no link (REQ-018).
+22b. Every row has the same layout in every width: name, field name beside it (below it only when there is no room), arrow at the right, in the middle of the row.
 
 ### Sharing
 
@@ -265,6 +274,7 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **Page:** no visible title; tabs 14 px semibold, blue underline `#2563eb`, 24 px from the top (narrow 16 px). Content starts 20 px below. Padding 32 px, narrow 16 px.
 - **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: four columns that all rows share, so that all values start and end at the same place, also while a row has **Save**: name (at most 192 px), value field, "In use" / **Use** / **Save** (at least 88 px; buttons fill it, the mark is centered), **Remove**; 12 px between them. When the list is narrower than 544 px: name, value, then "In use" / **Use** / **Save** at the left and **Remove** at the right. The second field is 8 px below the first. Row padding 12 px × 16 px, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
 - **Sharing and Other secrets:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
+- **Other secrets:** one bordered box; a thin line between the groups; group headings like PROVIDERS on the first tab (12 px semibold, capitals, `#6b7280`); rows at least 44 px high, name 14 px medium, field name 14 px gray (from 640 px window width all start at the same place, 236 px after the name), arrow 20 px gray, light gray background on hover.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue; **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
@@ -286,6 +296,8 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 - The page has the heading "Key Vault" for screen readers, before the tabs.
 - Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
 - The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Save: Work", "Remove: Work", "Click to rename: Work").
+- A row of Other secrets is read as "Harbor Notes, HARBOR_NOTES_TOKEN, open MCP Servers".
+- After Save, Enter or Esc in a value field, Tab goes on from the same row.
 - A value field is "API key for Work", described as "Saved" (the dots are not read out); the second field is "Base URL for Work". Tab goes name, value, **Use** or **Save**, Remove. While **Save** is there, the "In use" or **Use** it covers is hidden from screen readers too.
 - Add, Connect, Change and Create put the focus in the first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
 - Errors are announced as alerts, the connection line and the messages as status. Enter saves a form.
@@ -327,6 +339,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 5: every state of Sharing in English, Chinese and at 390 px; Connect with nothing typed, each refusal, Cancel, Change; Disconnect with Cancel and with yes; the two-window journey with **Connect**, **Disconnect** and **Remove** of an access key; connecting with copied values.
 - Revision 7: leaving a field without typing; paste and Save; Enter; Esc; emptying; a save that fails; typing in one row and clicking into another; Qwen with only a new address, an empty and a wrong one, and both refusals; a new path for Vertex AI Search; adding; the tab order and the names for screen readers; the other node's vault with "Use and manage", and no field with "Use"; 1440, 1280, 1100 and 390 px.
 - Revision 8: every state of the rows again, with the fields keeping their place while typing and adding; Add key in the header with each kind of provider; "In use here" as a menu; all screens, the two-window journey and renaming again; 1440, 1280, 1100 and 390 px.
+- Revision 9: every link of Other secrets, clicked at the edge of its row; hover; names for screen readers; all tabs at 390 and 412 px. Save, Enter and Esc, each twice, then leaving the window and coming back; Qwen; a save that fails; a first key.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -430,3 +443,4 @@ Interim captures for review: `/tmp/vault779/rev5vis/`. The final ones are made a
 | VIS-095 | value field in focus | 1440, en | `visual-references/VIS-095-value-focus.png` |
 | VIS-096 | add a key | 1440, en | `visual-references/VIS-096-add-key.png` |
 | VIS-097 | own choice, menu of "In use here" | 1440, en | `visual-references/VIS-097-own-choice-menu.png` |
+| VIS-098 | other secrets on a phone | 390, en | `visual-references/VIS-098-narrow-other-secrets.png` |

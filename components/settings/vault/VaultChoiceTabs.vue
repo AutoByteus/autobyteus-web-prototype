@@ -1,9 +1,9 @@
 <template>
   <!-- One control for "one of these is active": Gemini's modes, the web-search service, the vault. Choosing shows it; its own button makes it active. -->
-  <div class="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1" role="tablist" :aria-label="label">
+  <div class="inline-flex max-w-full flex-wrap gap-1 rounded-lg max-sm:gap-0.5 border border-gray-200 bg-gray-100 p-1" role="tablist" :aria-label="label">
     <button
       v-for="(option, index) in options" :key="option.id" type="button" role="tab" :aria-selected="modelValue === option.id" :tabindex="modelValue === option.id ? 0 : -1"
-      class="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium max-sm:px-1.5 max-sm:text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       :class="modelValue === option.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'"
       :data-testid="`vault-choice-${option.id}`" @click="emit('update:modelValue', option.id)"
       @keydown.right.prevent="move($event, index, 1)" @keydown.left.prevent="move($event, index, -1)"

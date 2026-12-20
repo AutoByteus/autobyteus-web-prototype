@@ -213,7 +213,7 @@ const vaultSettingsMessages = {
   "settings.vault.other.none": "没有其他机密。",
   "settings.vault.other.kind.mcp": "MCP 服务器",
   "settings.vault.other.kind.application": "应用",
-  "settings.vault.other.kind.github": "用于集成的连接",
+  "settings.vault.other.kind.github": "集成",
   "settings.vault.other.kind.claude": "Claude 登录",
   "settings.vault.other.claudeToken": "登录令牌",
   "settings.vault.other.kind.custom": "自定义提供商",

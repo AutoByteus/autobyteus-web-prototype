@@ -1,10 +1,10 @@
 <template>
   <!-- Two columns of a key row: the key (Qwen: its base URL too; Vertex AI Search: its path), then Save, which takes the place of
        "In use" or Use (the slot) while something is typed. The slot keeps its width, so nothing moves. -->
-  <div class="vault-value min-w-0" data-testid="vault-field" @keydown.esc="onEsc" @keydown.enter="onEnter">
+  <div ref="cell" class="vault-value min-w-0 focus:outline-none" tabindex="-1" data-testid="vault-field" @keydown.esc="onEsc" @keydown.enter="onEnter">
     <div class="space-y-2">
       <VaultSecretInput
-        ref="keyField" v-model="value" :disabled="testing" :placeholder="current && !asking ? '' : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
+        v-model="value" :disabled="testing" :placeholder="current && !asking ? '' : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
         :label="nameOf(isToken ? 'token' : 'apiKey')" :description="current ? t('settings.vault.savedHidden') : undefined" :dots="Boolean(current) && !asking" testid="vault-key-input"
         @focus="asking = true" @blur="asking = false" @update:model-value="error = ''; asking = true"
       />
@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 import type { VaultKey } from '~/prototype/vault/vaultWorld'
 import VaultSecretInput from './VaultSecretInput.vue'
@@ -49,14 +49,16 @@ const error = ref('')
 const testing = ref(false)
 /** The field has the focus and waits for a new key. */
 const asking = ref(false)
-const keyField = ref<InstanceType<typeof VaultSecretInput> | null>(null)
 const extraChanged = computed(() => extraValue.value.trim() !== savedExtra.value)
 const changed = computed(() => Boolean(value.value.trim()) || extraChanged.value)
 watch(() => props.label, () => { error.value = '' })
 watch(changed, (now) => { if (!now) error.value = '' })
 
-/** Back to what is saved. The focus stays, the dots show it. */
-const onEsc = (event: KeyboardEvent) => { if (!props.current || testing.value) return; event.stopPropagation(); value.value = ''; extraValue.value = savedExtra.value; error.value = ''; asking.value = false }
+/** Saved or undone: the field is left, so it shows the dots until it is clicked again. Tab goes on from this row. */
+const cell = ref<HTMLElement | null>(null)
+const leave = () => cell.value?.focus()
+/** Back to what is saved. */
+const onEsc = (event: KeyboardEvent) => { if (!props.current || testing.value) return; event.stopPropagation(); value.value = ''; extraValue.value = savedExtra.value; error.value = ''; leave() }
 const onEnter = (event: KeyboardEvent) => { if ((event.target as HTMLElement).tagName !== 'INPUT') return; event.preventDefault(); void save() }
 const problem = () => {
   const label = props.label?.trim() ?? ''
@@ -78,8 +80,7 @@ const save = async () => {
   }
   if (!await (props.current ? editKey(props.keyring, props.current.id, form) : addKey(props.keyring, form))) return
   value.value = ''; emit('saved')
-  // Save is gone now: the field has the focus, and its dots say that the key is in.
-  if (props.current) { await nextTick(); keyField.value?.focus(); asking.value = false }
+  if (props.current) leave()
 }
 defineExpose({ save })
 </script>

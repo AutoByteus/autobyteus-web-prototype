@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 8 (SR-012 to SR-014)
+# Text changes of revisions 5 to 9 (SR-012 to SR-015)
 
-Changed 91, deleted 28, new 12. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 99, deleted 28, new 12. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -89,6 +89,14 @@ Changed 91, deleted 28, new 12. Keys without a prefix belong to `settings.vault.
 | `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} refused this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 | {{address}} 拒绝了此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
 | `other.lead` | What else this node keeps. These are never shared. | These are never shared. | 此节点保存的其他内容。它们从不共享。 | 这些从不共享。 |
 | `other.none` | Nothing else is kept on this node. | No other secrets. | 此节点没有保存其他内容。 | 没有其他机密。 |
+| `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
+| `other.kind.application` | Application | Applications | 应用 | 应用 |
+| `other.kind.github` | Connection for integrations | Integrations | 用于集成的连接 | 集成 |
+| `other.kind.custom` | Custom provider | Custom providers | 自定义提供商 | 自定义提供商 |
+| `other.open.mcp` | Open MCP Servers | open MCP Servers | 打开“MCP 服务器” | 打开“MCP 服务器” |
+| `other.open.application` | Open Applications | open Applications | 打开“应用” | 打开“应用” |
+| `other.open.github` | Open Integrations | open Integrations | 打开“集成” | 打开“集成” |
+| `other.open.custom` | Open provider | open provider | 打开提供商 | 打开提供商 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |

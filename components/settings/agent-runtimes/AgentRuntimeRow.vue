@@ -68,11 +68,11 @@
             </div>
             <div v-if="keyUse?.auth === 'api-key'" :data-testid="`runtime-${id}-signin`">
               <template v-if="keyUse.label">
-                <p class="flex items-center gap-1.5 text-gray-700" :class="keyUse.choice ? 'min-h-7' : 'min-h-9'"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span><span class="min-w-0 break-words">{{ t('settings.agentRuntimes.account.keyInUse', { provider: keyUse.provider, label: keyUse.label }) }}</span></p>
+                <p class="agent-runtime-line gap-1.5 text-gray-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span><span class="min-w-0 break-words">{{ t('settings.agentRuntimes.account.keyInUse', { provider: keyUse.provider, label: keyUse.label }) }}</span></p>
                 <p v-if="keyUse.choice" class="text-gray-500" :data-testid="`runtime-${id}-billed`">{{ t('settings.agentRuntimes.account.billed') }}</p>
               </template>
               <template v-else>
-                <p class="flex items-start gap-1.5 text-amber-700" :class="keyUse.choice ? 'pt-1' : 'pt-2'"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
+                <p class="flex items-start gap-1.5 account-problem text-amber-700"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
                 <NuxtLink :to="`/settings?section=vault&provider=${keyUse.keyring}`" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
               </template>
             </div>
@@ -279,6 +279,8 @@ const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
   }
   .agent-runtime-line { min-height: 2.25rem; }
   .account-choice .agent-runtime-line { min-height: 1.75rem; }
+  .account-problem { padding-top: 0.5rem; }
+  .account-choice .account-problem { padding-top: 0.25rem; }
   .agent-runtime-actions { align-items: flex-end; justify-self: end; }
   .agent-runtime-outcome { grid-column: 3 / span 3; }
 }

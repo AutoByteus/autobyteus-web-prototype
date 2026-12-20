@@ -225,16 +225,16 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.error.NETWORK_REFUSED` | {{address}} refused this node's network. Use its address in your private network, such as Tailscale. | {{address}} 拒绝了此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
 | `settings.vault.other.lead` | These are never shared. | 这些从不共享。 |
 | `settings.vault.other.none` | No other secrets. | 没有其他机密。 |
-| `settings.vault.other.kind.mcp` | MCP server | MCP 服务器 |
-| `settings.vault.other.kind.application` | Application | 应用 |
-| `settings.vault.other.kind.github` | Connection for integrations | 用于集成的连接 |
+| `settings.vault.other.kind.mcp` | MCP servers | MCP 服务器 |
+| `settings.vault.other.kind.application` | Applications | 应用 |
+| `settings.vault.other.kind.github` | Integrations | 集成 |
 | `settings.vault.other.kind.claude` | Claude sign-in | Claude 登录 |
 | `settings.vault.other.claudeToken` | Login token | 登录令牌 |
-| `settings.vault.other.kind.custom` | Custom provider | 自定义提供商 |
-| `settings.vault.other.open.mcp` | Open MCP Servers | 打开“MCP 服务器” |
-| `settings.vault.other.open.application` | Open Applications | 打开“应用” |
-| `settings.vault.other.open.github` | Open Integrations | 打开“集成” |
-| `settings.vault.other.open.custom` | Open provider | 打开提供商 |
+| `settings.vault.other.kind.custom` | Custom providers | 自定义提供商 |
+| `settings.vault.other.open.mcp` | open MCP Servers | 打开“MCP 服务器” |
+| `settings.vault.other.open.application` | open Applications | 打开“应用” |
+| `settings.vault.other.open.github` | open Integrations | 打开“集成” |
+| `settings.vault.other.open.custom` | open provider | 打开提供商 |
 
 ## Agent Runtimes: Sign-in or API key
 

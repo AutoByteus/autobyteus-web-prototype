@@ -47,7 +47,7 @@
           <h3 class="text-sm font-semibold text-gray-900">{{ t('settings.vault.address.title') }}</h3>
           <ul class="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-200">
             <li v-for="entry in node.addresses" :key="entry.address" class="flex items-center justify-between gap-3 px-4 py-2.5">
-              <div class="min-w-0"><p class="text-xs text-gray-500">{{ t(`settings.vault.address.reach.${entry.reach}`) }}</p><p class="break-all font-mono text-sm text-gray-900">{{ entry.address }}</p></div>
+              <div class="min-w-0"><p class="text-xs text-gray-500">{{ t(`settings.vault.address.reach.${entry.reach}`) }}</p><p class="break-all font-mono text-sm text-gray-900 max-sm:text-xs max-sm:leading-5 max-sm:tracking-tight">{{ entry.address }}</p></div>
               <VaultCopy :value="entry.address" :label="t('settings.vault.copyAria', { what: entry.address })" />
             </li>
           </ul>

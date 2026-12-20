@@ -1,7 +1,7 @@
 <template>
   <div class="relative min-w-0">
     <input
-      ref="input" :value="modelValue" :type="shown ? 'text' : 'password'" :disabled="disabled" autocomplete="new-password" spellcheck="false"
+      :value="modelValue" :type="shown ? 'text' : 'password'" :disabled="disabled" autocomplete="new-password" spellcheck="false"
       :class="[field, modelValue ? 'pr-10' : '']" :placeholder="placeholder" :aria-label="label" :aria-describedby="description ? describedBy : undefined" :data-testid="testid"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)" @focus="emit('focus')" @blur="emit('blur')"
     />
@@ -26,7 +26,5 @@ const emit = defineEmits<{ (event: 'update:modelValue', value: string): void; (e
 const { t } = useLocalization()
 const describedBy = useId()
 const shown = ref(false)
-const input = ref<HTMLInputElement | null>(null)
 watch(() => props.modelValue, (value) => { if (!value) shown.value = false })
-defineExpose({ focus: () => input.value?.focus() })
 </script>

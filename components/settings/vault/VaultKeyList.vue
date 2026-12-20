@@ -33,7 +33,7 @@
             </div>
           </div>
           <div v-else class="vault-line">
-            <div class="min-w-0 pt-1.5" :class="canManage ? 'vault-name' : 'vault-name-wide'">
+            <div class="min-w-0" :class="canManage ? 'vault-name' : 'vault-name-wide pt-1.5'">
               <VaultKeyLabel v-if="canManage" :keyring="keyring" :current="key" />
               <p v-else class="break-words text-sm font-medium leading-6 text-gray-900">{{ key.label }}</p>
               <p v-if="!canManage && (key.baseUrl || key.servingConfig)" class="mt-0.5 break-all text-xs text-gray-600">{{ key.baseUrl || key.servingConfig }}</p>
@@ -125,6 +125,7 @@ const added = () => { adding.value = false; saved() }
   .vault-rows { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto; }
   .vault-row, .vault-line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 0.75rem; }
   .vault-name, .vault-value { grid-column: auto; }
+  div.vault-name { padding-top: 0.375rem; }
   .vault-name-wide { grid-column: 1 / 3; }
   .vault-state { justify-self: stretch; }
   .vault-mark { justify-content: center; }
