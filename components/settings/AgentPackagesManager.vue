@@ -1,5 +1,7 @@
 <template>
-  <section class="w-full max-w-5xl" data-testid="agent-packages-manager">
+  <!-- vault-settings-779 (design): the space of Key Vault around it -->
+  <section class="w-full px-2 pb-6 pt-2 md:px-8 md:pb-8 md:pt-6" data-testid="agent-packages-manager">
+   <div class="max-w-5xl">
     <div class="mb-4">
       <h2 class="text-xl font-semibold text-gray-900">{{ $t('settings.components.settings.AgentPackagesManager.agent_packages') }}</h2>
       <p class="mt-1 text-sm text-gray-600">
@@ -130,6 +132,7 @@
         </button>
       </div>
     </div>
+   </div>
   </section>
 </template>
 

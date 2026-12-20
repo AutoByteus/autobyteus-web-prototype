@@ -2,9 +2,9 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 17)
+- Status: `Awaiting approval` (revision 18)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
-- Requirements and data contract: revision SR-021
+- Requirements and data contract: revision SR-021 with DEC-035
 - IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
 - Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
@@ -155,6 +155,14 @@ From the founder (2026-12-20), who looked at it on his phone (SR-021, REQ-020): 
 - **The words name the key vault:** "Use another node's key vault" with **Connect**, "Connected to {node}'s key vault", "Disconnect from {node}'s key vault?", "Turn off sharing to use another node's key vault." Where "connected nodes" meant nodes that use these keys, it now says "Other nodes".
 - From 1024 px on, only these words changed.
 
+### Revision 18
+
+From the founder (2026-12-20), clicking through all of Settings on his desktop: "Why does our agent runtime suddenly become a card? So strange." (DEC-035)
+
+- **Agent Runtimes is flat**, as Key Vault: no card and no frame around the table, only light lines between its rows (rule 35c).
+- **Agent Packages** no longer starts on the line of the settings menu (rule 35c).
+- The reference was wrong in other settings pages, the app is right: icons that drew nothing, and pages that were empty when opened from the menu. Both are corrected in the reference; nothing for engineering.
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -204,6 +212,8 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-18 | Models are plain names instead of boxes, and the details have no card. A custom provider shows its address under its name, then its key, and **Remove Provider** as red text in the header; its card, which repeated the name, is gone. | VIS-003, VIS-021 |
 | DC-19 | Below 768 px every settings page has one slim bar with the way back, the place and a menu, instead of the settings menu above the page. | VIS-115, VIS-116, VIS-124 |
 | DC-20 | Below 1024 px Key Vault shows its list, and one provider or owner as a page of its own. | VIS-115, VIS-063, VIS-117, VIS-118 |
+| DC-21 | Agent Runtimes has no card and no framed table; light lines between the rows. | VIS-057, VIS-069 |
+| DC-22 | Agent Runtimes and Agent Packages have the same space to the settings menu and to the top as Key Vault. | VIS-057, VIS-125 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
 **Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), the custom provider form with its probe, and Remove Provider.
@@ -317,6 +327,8 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 35a. The choice also works in another node's window, so the note there says only what is still true: "Update these runtimes on that node's computer."
 35b. On a node whose sign-ins come from a relay, the relay decides: no choice and no key line, only "Signed in" or "Not signed in", as today. This includes DeepSeek Harness.
 
+35c. **The page is flat**: its content stands on the page, without a frame, and starts where Key Vault starts: 32 px from the settings menu and 24 px below the start of the page, 16 px from the edge on a phone. The table has its column names in small gray words with a line below them, and light lines between the runtimes. Agent Packages has the same space around it; its own boxes stay. The other settings pages keep their layout.
+
 ### A run that fails because of a key
 
 36. The card's title says what happened, the second line the key and the key vault, the third what to do. The node's own key vault reads "Key Vault: this node".
@@ -383,7 +395,7 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
 - **Bar (below 768 px):** 48 px, white, thin line below; arrow and ☰ in 44 px squares, 20 px icons, gray 600; place 15 px, first step gray 500, second semibold gray 900. **Menu:** white, over the page from the top, at most 92 % of the height, lower corners rounded, page behind it dimmed; entries 44 px, 15 px text; the current one light gray and semibold with a blue check mark.
 - **List (below 1024 px):** entries 48 px, 16 px medium, dot 8 px, › at the right, thin lines between them; no gray field. "Settings menu" and "← Key Vault" at 768 px and wider use the styles of the wide menu.
-- **Agent Runtimes:** the option control is 32 px high in the Account column; the state is below it.
+- **Agent Runtimes:** no frame, no fill; light gray lines (gray 200 below the column names, gray 100 between rows), rows 12 px above and below, starting at the left edge of the title; padding of the page `px-2 pt-2` on a phone, from 768 px `px-8 pt-6`, also on Agent Packages. The option control is 32 px high in the Account column; the state is below it.
 
 Exact classes: `components/settings/vault/vaultStyles.ts` and the components beside it.
 
@@ -461,6 +473,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 16: the custom provider's key in this Mac's and in a connected node's window: refused, no answer, Esc, saved, not in Others; each arrow button, mouse over it, with **Save** beside the field and on a phone; the pencil on a touch screen; all screens, the two-window journey and the review links again.
 - Revision 17: the whole way as a user with touch, at 390 × 844 and 360 × 640, in English and Chinese: menu → Key Vault → Web search and back to the same place, with the arrow and with the browser's Back → change, add, use, rename and remove a key, with the window as short as above a keyboard → reload on an entry → Others, a value, ↗ and back → sharing, an access key, the connect form → removing a custom provider → every settings page → back through them → a link to one provider → leaving Settings. Every part to touch measured (44 px), one scrolling area, nothing wider than the screen. 900 px; 320 px; very long names; a window made wide and narrow again. All captures at 1440 px compared with revision 16: only the changed words differ.
 - After revision 17 was checked: Back with the menu open, with Settings opened from another site, from an entry, after a reload, and after ✕, Esc, a tap beside it, the current page, another page and Back to Workspace; typed text stays; Chromium and WebKit.
+- Revision 18: all 16 settings pages clicked one after the other in the menu at 1512 × 859, forwards and backwards, in English and Chinese, and each compared with the page opened by its address; the two changed pages at 390, 900 and 1440 px; the forms and dialogs of the tools pages; the four walks at phone size again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -577,3 +590,5 @@ Interim captures for review: `/tmp/vault779/rev17vis/`. The final ones are made 
 | VIS-122 | one provider (Qwen) | 390, zh-CN | `visual-references/VIS-122-zh-narrow-keys.png` |
 | VIS-123 | the settings menu | 390, zh-CN | `visual-references/VIS-123-zh-narrow-settings-menu.png` |
 | VIS-124 | another settings page | 390, en | `visual-references/VIS-124-narrow-server-settings.png` |
+| VIS-125 | Agent Packages | 1440, en | `visual-references/VIS-125-agent-packages.png` |
+| VIS-126 | Agent Packages | 390, en | `visual-references/VIS-126-narrow-agent-packages.png` |

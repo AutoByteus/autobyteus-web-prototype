@@ -1,5 +1,5 @@
 <template>
-  <li class="px-4 py-3" :data-testid="`runtime-${id}`" :data-state="rowState">
+  <li class="py-3" :data-testid="`runtime-${id}`" :data-state="rowState">
     <div class="agent-runtime-grid">
       <h4 class="agent-runtime-line text-base font-semibold text-gray-900" :data-testid="`runtime-${id}-name`">{{ name }}</h4>
 

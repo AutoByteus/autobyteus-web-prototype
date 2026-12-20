@@ -351,6 +351,18 @@ const findSnapshot = (): [string, RuntimeSnapshot] => {
   return ['populated|desktop|/', snapshots['populated|desktop|/']]
 }
 
+const CAPTURED_SETTINGS_PAGES: Record<string, string> = { toolManagement: '/settings?section=mcp-servers', agentPackages: '/settings?section=agent-packages', appDataMigrations: '/settings?section=server-settings&mode=migrations' }
+/** Once per page load, so that what the user removed stays away. */
+const addCapturedSettingsData = (store: any): void => {
+  const done = (localFixtureState.capturedSettingsStores ??= []) as string[]
+  if (done.includes(store.$id)) return
+  done.push(store.$id)
+  const path = CAPTURED_SETTINGS_PAGES[store.$id]
+  const page = (wanted: string) => Object.values(snapshots).find(({ item, state }) => item.scenario === wanted && item.path === path && state?.[store.$id])
+  const captured = (page(scenario()) ?? page(DEFAULT_SCENARIO))?.state?.[store.$id] ?? {}
+  for (const [key, value] of Object.entries(captured)) if (Array.isArray(value) && !store[key]?.length) store[key] = clone(value)
+}
+
 const actionResult = (store: any, action: string, args: any[] = []): any => {
   // memory-baseline-refresh-554 (autobyteus-320): voice input in Memory → Search plays a scripted capture.
   if (isMemorySearchVoice(store, action, args)) return memorySearchVoice(store, action, args)
@@ -558,6 +570,8 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     store.agentTeamDefinitions = (store.agentTeamDefinitions || []).filter((item: { id?: string }) => item.id !== id)
     return true
   }
+  // vault-settings-779: a click in the settings menu keeps the address, so these stores get the data of their captured page when the page reads it.
+  if (store.$id in CAPTURED_SETTINGS_PAGES && action.startsWith('fetch')) addCapturedSettingsData(store)
   if (store.$id === 'toolManagement' && action === 'fetchMcpServers') {
     // vault-settings-779: the MCP servers whose secrets Key Vault → Others lists; once per page load, so a deleted one stays away.
     const added = (localFixtureState.vaultServerIds ??= []) as string[]
