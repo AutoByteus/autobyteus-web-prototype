@@ -5,7 +5,7 @@
 - Ticket / request ID: `settings-narrow-navigation`. Split out of `extensions-ui-516` (its DC-064) at the Solution Designer's request (2026-11-25): it changes the Settings page for every section, not the extension functionality of autobyteus-516. Recorded on the Software Engineering side as follow-up **FU-002** in autobyteus-516's `follow-ups.md`, to become its own engineering Task through the Project Task Manager.
 - Requested by: the founder, reviewing on his phone (2026-11-25): "why don't we use a breadcrumbs or those menu on crumbs … that's the typical user experience when I open a website on the mobile phone".
 - Mode: Product Experience Design (changes the existing Settings page shell).
-- Status: `In Progress`: continued and finished in `vault-settings-779` (revision 17, 2026-12-20; SR-021). What holds now is rules 39 to 42 in that ticket's `ui-ux-spec.md`; the text below is round 1.
+- Status: `Completed` (accepted by the founder on 2026-12-20 with revision 20 of `vault-settings-779`): continued and finished in `vault-settings-779` (revision 17, 2026-12-20; SR-021). What holds now is rules 39 to 42 in that ticket's `ui-ux-spec.md`; the text below is round 1.
 
 ### Decision question
 

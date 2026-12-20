@@ -2,13 +2,13 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 20)
+- Status: `Approved` (revision 20, `915ede80`)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-026
 - IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, REQ-021, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020, AC-021
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
 - Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
-- Approval reference: none yet. Revision 1 (`f44171d7`) was reviewed by the Solution Designer: structure kept, nine changes requested (`product-design-review-1.md` in the engineering package)
+- Approval reference: the founder accepted revision 20 on 2026-12-20: "wonderful i tested pass. now you can continue your job", passed on by the Solution Designer. Revision 1 (`f44171d7`) was reviewed by the Solution Designer: structure kept, nine changes requested (`product-design-review-1.md` in the engineering package)
 
 ### Revision 2
 
@@ -526,11 +526,12 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 18: all 16 settings pages clicked one after the other in the menu at 1512 × 859, forwards and backwards, in English and Chinese, and each compared with the page opened by its address; the two changed pages at 390, 900 and 1440 px; the forms and dialogs of the tools pages; the four walks at phone size again.
 - Revision 19: all 16 settings pages from the menu, in English and Chinese, at 1512 × 859, 390 × 844 and 360 × 640, and eight of them at 820 px; the right edge at 1280, 1440 and 1920 px. Every function of the changed pages tried: filters, tabs and dates of Token Statistics, font size and reset, language, importing and reloading a package, extensions, updates in each state. New Provider: an address that does not answer, loading, changing a field after it, saving, in both languages and on a phone. All captures, the two-window journey, renaming, Others, access keys, the links of the review page and Back (Chromium and WebKit) again.
 - Revision 20: all 16 settings pages in English and Chinese at 1512 × 859, compared by picture: Local Tools, MCP Servers and the four pages of Server Settings are the same as before revision 19, the other 10 the same as in revision 19. The functions of Server Settings once more. Local Tools, MCP Servers, MCP Gateway, adding a server and Bulk Import also looked at on the desktop and at 390 px; a server opened from Others.
+- After approval: the two-window journey and all 16 settings pages from the menu once more; the final captures compared with the accepted screens, with no difference but times, the random access key and spinners (and LM Studio, which now shows that no server answers instead of the loading before it).
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
 
-Interim captures for review: `/tmp/vault779/rev20vis/`. The final ones are made after approval, in `visual-references/` with the same names.
+Final captures of the approved revision 20, in `visual-references/` beside this file. Names, addresses, labels, dates, models and the access key in them are invented. The dates and the time of "Keys already used here work until …" follow the day of the capture.
 
 | ID | State | Width, language | File |
 | --- | --- | --- | --- |
@@ -556,7 +557,7 @@ Interim captures for review: `/tmp/vault779/rev20vis/`. The final ones are made 
 | VIS-021 | custom provider | 1440, en | `visual-references/VIS-021-custom-provider.png` |
 | VIS-022 | new provider | 1440, en | `visual-references/VIS-022-new-provider.png` |
 | VIS-023 | ollama | 1440, en | `visual-references/VIS-023-ollama.png` |
-| VIS-024 | lm studio | 1440, en | `visual-references/VIS-024-lm-studio.png` |
+| VIS-024 | LM Studio, no server answers | 1440, en | `visual-references/VIS-024-lm-studio.png` |
 | VIS-025 | test keys | 1440, en | `visual-references/VIS-025-test-keys.png` |
 | VIS-026 | key vault unreadable | 1440, en | `visual-references/VIS-026-vault-unreadable.png` |
 | VIS-027 | save fails | 1440, en | `visual-references/VIS-027-save-fails.png` |
