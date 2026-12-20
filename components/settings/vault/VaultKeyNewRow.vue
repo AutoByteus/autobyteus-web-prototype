@@ -3,7 +3,7 @@
   <div class="vault-line" data-testid="vault-form-add">
     <input ref="name" v-model="label" type="text" maxlength="60" class="vault-name" :class="field" :aria-label="t('settings.vault.label')" :placeholder="t('settings.vault.labelPlaceholder')" data-testid="vault-label-input" @keydown.enter.prevent="keyField?.save()" />
     <VaultKeyField ref="keyField" :keyring="keyring" :label="label" @saved="emit('saved')" />
-    <div v-if="cancellable" class="flex h-9 items-center justify-end"><button type="button" :class="[linkButton, 'text-gray-700 hover:text-gray-900']" :disabled="busy" data-testid="vault-add-cancel" @click="emit('cancel')">{{ t('settings.vault.cancel') }}</button></div>
+    <div v-if="cancellable" class="flex h-9 items-center justify-end max-lg:h-11"><button type="button" :class="[linkButton, 'text-gray-700 hover:text-gray-900']" :disabled="busy" data-testid="vault-add-cancel" @click="emit('cancel')">{{ t('settings.vault.cancel') }}</button></div>
   </div>
 </template>
 

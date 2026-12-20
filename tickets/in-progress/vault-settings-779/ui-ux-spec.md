@@ -2,10 +2,10 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 15)
+- Status: `Awaiting approval` (revision 17)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
-- Requirements and data contract: revision SR-019
-- IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017
+- Requirements and data contract: revision SR-021
+- IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
 - Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
 - Approval reference: none yet. Revision 1 (`f44171d7`) was reviewed by the Solution Designer: structure kept, nine changes requested (`product-design-review-1.md` in the engineering package)
@@ -145,6 +145,16 @@ From the founder, about the buttons with words in Others: "you don't have to use
 - On a touch screen the pencil beside a name that can be renamed always shows (rule 9).
 - When the page opens on an entry further down the menu, the menu shows it.
 
+### Revision 17
+
+From the founder (2026-12-20), who looked at it on his phone (SR-021, REQ-020): Settings was hard to use there. And "Connect to another node" did not say what one connects to (DEC-034).
+
+- **One slim bar** on a phone, on every settings page, instead of the long settings menu above the page. It has the arrow back, where one is, and a button for a menu with all pages (rules 39 to 42). This takes over and finishes the ticket `settings-narrow-navigation` (November 2026), which the founder had started from his phone.
+- **Key Vault shows its list first.** Only a tap opens a provider or an owner, as a page of its own; back leads to the list, at the place it was left (rules 43 to 46). The menu above the details, in a gray field with its own scrolling, is gone.
+- **Bigger to touch, and no zooming:** rule 47.
+- **The words name the key vault:** "Use another node's key vault" with **Connect**, "Connected to {node}'s key vault", "Disconnect from {node}'s key vault?", "Turn off sharing to use another node's key vault." Where "connected nodes" meant nodes that use these keys, it now says "Other nodes".
+- From 1024 px on, only these words changed.
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -156,7 +166,7 @@ From the founder, about the buttons with words in Others: "you don't have to use
 
 - **Problem.** A second account's key overwrites the first one, and the same key has to be typed into every node. The owner wants several keys with labels, one click to switch, and other nodes that use the same keys.
 - **The common case did not get harder.** One node with one key per provider: open Settings, choose the provider, type the key, Save. The label is already filled in with "Default". Nothing about sharing is on that page (VIS-001, VIS-002).
-- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Others**: the secrets of its applications, MCP servers and integrations. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
+- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Others**: the secrets of its applications, MCP servers and integrations. **Sharing**: share these keys, or use another node's key vault. Later contents get a tab of their own before Sharing.
 - **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says which node this one is connected to. It can only choose there; keys are changed in one place, on the node that shares them.
 - **One thing at a time on Sharing.** A node shares, or is connected, or neither. Each has its own short screen, and one gray line says how to get to the other one.
 - **Options with plain names.** "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
@@ -184,7 +194,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-07 | The provider list's dot has three meanings: green = a key is in use, amber = keys but none in use, gray = no key, or not known now. Ollama has none. Screen readers hear the meaning. | VIS-011 |
 | DC-08 | The page opens on the first provider that has keys, or on the one a link names. | VIS-001 |
 | DC-09 | Ollama says "No key needed. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
-| DC-10 | New tab Sharing: Enable sharing, or Connect to another node. | VIS-029 to VIS-049 |
+| DC-10 | New tab Sharing: Enable sharing, or Use another node's key vault. | VIS-029 to VIS-049 |
 | DC-11 | New tab Others: the node's other secrets. Menu of owners at the left, the chosen one's secrets with their value fields at the right. | VIS-028, VIS-114 |
 | DC-12 | Agent Runtimes: Claude, Codex, Grok and Antigravity get **Sign-in / API key**. | VIS-057 |
 | DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Key Vault**. | VIS-057, VIS-058 |
@@ -192,6 +202,8 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-15 | Every text that said "Settings → API Keys" says "Settings → Key Vault". | `ui-copy.md` |
 | DC-17 | The provider list no longer shows how many models each provider has: beside keys, the number read as a key count. The models are below the keys, as before. | VIS-001 |
 | DC-18 | Models are plain names instead of boxes, and the details have no card. A custom provider shows its address under its name, then its key, and **Remove Provider** as red text in the header; its card, which repeated the name, is gone. | VIS-003, VIS-021 |
+| DC-19 | Below 768 px every settings page has one slim bar with the way back, the place and a menu, instead of the settings menu above the page. | VIS-115, VIS-116, VIS-124 |
+| DC-20 | Below 1024 px Key Vault shows its list, and one provider or owner as a page of its own. | VIS-115, VIS-063, VIS-117, VIS-118 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
 **Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), the custom provider form with its probe, and Remove Provider.
@@ -206,7 +218,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 3a. Between the value and **Remove**, each row says in one place whether its key is in use: the green mark "In use", or the button **Use**.
 4. A label must differ from the provider's other labels. Upper and lower case and extra spaces do not count as a difference. At most 60 characters.
 5. **The value field of a saved key shows 16 dots**, always the same number whatever the length of the key, drawn like the dots of a typed key. They are not the field's value: the page never gets a saved key. What is typed is hidden too; the eye, which is there once something is typed, shows it. After saving, the typed key is nowhere on the page.
-6. Two or more keys: the line "A run that is running keeps its key until it stops." is under the list, because **Use** works for runs started or continued from then on. If another node has used an access key of this node, it adds "Connected nodes switch within a minute."
+6. Two or more keys: the line "A run that is running keeps its key until it stops." is under the list, because **Use** works for runs started or continued from then on. If another node has used an access key of this node, it adds "Other nodes switch within a minute."
 7. Every **Remove** asks first, inside the row. Under the question is only what else happens: nothing for a key that no node uses; for the key in use "It is in use. Anthropic has no key until you choose another one."; on a shared vault also what other nodes lose.
 8. The key in use has no Use button. It can be updated, renamed and removed.
 9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A touch screen has no hover, so the pencil always shows there. A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. On a connected node the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
@@ -240,7 +252,7 @@ On a connected node there is no field: the row has the name and **Use** or "In u
 
 ### A connected node
 
-16. Above the list: "Connected to {node}", its address, "Add and change keys on {node}." and **Open Sharing**. The address always shows, because a Docker node's name can be a container ID. While there is a problem, its help text takes the place of that sentence.
+16. Above the list: "Connected to {node}'s key vault", its address, "Add and change keys on {node}." and **Open Sharing**. The address always shows, because a Docker node's name can be a container ID. While there is a problem, its help text takes the place of that sentence. In a narrow window (rule 43) this is above the list; on a provider's own page it shows only while there is a problem.
 17. A key is a row with its name, date, for Qwen and Vertex AI Search the address or path, and **Use** or "In use". Nothing else. The line below the list: "Your choice is for this node only. A run that is running keeps its key until it stops."
 19. **Use** chooses the key for this node. While that is another one than the other node uses, its row there says "In use on {node}". **Use** on that row makes this node follow the other one again, also when that one changes its key later. (There is no way to keep exactly that key when the other node changes; nobody asked for it.)
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and says "Choose another key."
@@ -249,7 +261,7 @@ On a connected node there is no field: the row has the name and **Use** or "In u
 22a. **Others** has the same layout as API keys. The menu at the left has one group per kind, in this order: MCP servers, Applications, Integrations, Claude sign-in; a group without an owner is not shown. The first owner is chosen when the tab opens. At the right is only the chosen owner: its name, and below it one row per secret, in the order in which the owner declares them. An owner's secret without a value is listed too. Below the rows, small and gray: "These are never shared." There is no Use, no renaming, no Add and no Remove here: what exists is decided where the owner is set up. "Claude sign-in" has the entry "Login token", only when there is one; at the right it says "Used for Claude calls from nodes that run through this one.": no field, no button (REQ-018).
 22b. The **name of a secret** is the owner's own: an application's label, as on its own page; an MCP server's variable or header. An owner's one unnamed secret is called "Token" (GitHub, an MCP server's own token). A long name wraps, a variable after an underscore.
 22c. The **value** works as in rule 9a: dots when there is one, "Enter new value" in focus, "Not set" when there is none; typing brings **Save**; Save or Enter saves, Esc undoes; then the dots. The toast names owner and secret: "Tide Planner: Service token saved." Applications and MCP servers save without a check. GitHub checks its token first: "Testing…", then saved, or the reason in the row, and the old value stays.
-22d. The owner's name is plain text. **An arrow button (↗) at the right of its line** opens the place where the owner is set up: an application its own page (`/applications/<id>`), an MCP server its card on MCP Servers, an integration its card on Integrations. Tooltip and name for screen readers: "Open application", "Open MCP server", "Open integration". It ends where the value fields end. When name and button do not fit on one line, the button is below the name.
+22d. The owner's name is plain text. **An arrow button (↗) at the right of its line** opens the place where the owner is set up: an application its own page (`/applications/<id>`), an MCP server its card on MCP Servers, an integration its card on Integrations. Tooltip and name for screen readers: "Open application", "Open MCP server", "Open integration". It ends where the value fields end. A long name wraps beside the button.
 22e. **The dot of an owner:** green = it has a value; amber = a required value is missing; gray = nothing is set and nothing is required. Only an application can have required secrets, as it declares them. Such a secret without a value has the small amber word "Required" below its name (the word of the application's own page), gone once it is saved. Screen readers hear "value saved", "a required value is missing" or "not set".
 22f. **A custom provider** has exactly one key. Its page on API keys shows its address, the row "API key" with the value field and **Save**, its models, and while sharing or connected "Not shared with other nodes." No Add key, no label, no Use. Saving asks the provider first, with its address: "Testing…", then saved, or the reason in the row, and the old value stays. On a connected node it can be changed too, because it belongs to this node.
 
@@ -259,9 +271,9 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 
 | State | The screen, from top to bottom | Visual |
 | --- | --- | --- |
-| Neither | **Enable sharing** with its switch, off · **Connect to another node** with **Connect** | VIS-029 |
-| Sharing is on | **Enable sharing** with its switch, on · **Address**: the addresses with **Copy** · **Access keys**: the list, **Create access key** · gray: "Turn off sharing to connect to another node." | VIS-030 |
-| Connected | "Connected to {node}", its address, **Change**, **Disconnect** · the warning of rule 26 · gray: "Disconnect to enable sharing." | VIS-049 |
+| Neither | **Enable sharing** with its switch, off · **Use another node's key vault** with **Connect** | VIS-029 |
+| Sharing is on | **Enable sharing** with its switch, on · **Address**: the addresses with **Copy** · **Access keys**: the list, **Create access key** · gray: "Turn off sharing to use another node's key vault." | VIS-030 |
+| Connected | "Connected to {node}'s key vault", its address, **Change**, **Disconnect** · the warning of rule 26 · gray: "Disconnect to enable sharing." | VIS-049 |
 
 23. **Connect** opens Address and Access key in the same place, with **Connect** and **Cancel**. Above them: "Copy these from Sharing on the other node." It checks both first. A refusal changes nothing and stays in the form.
 24. Any `http://` address is refused before anything is sent, also one on the same computer: "Use the address that starts with https://, as the other node shows it."
@@ -270,16 +282,32 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 25. **Change** opens the same two fields in place of the connection, with the address filled in. An empty access key keeps the saved one ("Leave empty to keep the saved one"), also for a new address: it is sent only to the node it came from, so another node there is refused with "This access key is not from the node at …". Only for a public `https` address where the node cannot be recognised by its access key, the page asks "Enter the access key for this address." (not in the reference). A refusal adds "Nothing was changed."
 26. When connected, an amber line names the providers for which this node has its own key in use but gets none from the other node: "{node} gives no key for Kimi. Runs that need one fail."
 27. The node's own keys stay saved while it is connected and are not shown. The question of **Disconnect** says that they are used again.
-27a. **Disconnect** asks first, in the place of the connection: "Disconnect from {node}? This node uses its own keys again. To connect again, you need the access key." The node forgets the access key; the key stays valid on the other node until it is removed there. While the question is open, the warning of rule 26 is hidden.
+27a. **Disconnect** asks first, in the place of the connection: "Disconnect from {node}'s key vault? This node uses its own keys again. To connect again, you need the access key." The node forgets the access key; the key stays valid on the other node until it is removed there. While the question is open, the warning of rule 26 is hidden.
 28. The gray line takes the place of the control that does not apply. There is no disabled switch and no disabled button.
 29. Sharing is off by default. Turning it off asks first if a node has used an access key, and at once if none has. The access keys stay and work again later.
 30. An address is listed only if a connection to it would be accepted. The order is: Docker on the same computer, the same computer, local network, private network, any computer. The line above each says who can use it. If other computers cannot connect, the page says what to do.
 30a. With sharing on, all addresses are there at once, each with **Copy**. **Enable sharing** is the only permission. Without a local network, and for a node in Docker, there is no local network row.
-31. **Create access key**, at the right end of the line "Access keys", makes one at once. Its row is added at the end of the list, light blue, with the key, **Copy** and "Copy it now. It is shown only once." It is there until the tab is left; several made one after the other all stay until then. Then it is nowhere.
+31. **Create access key**, at the right end of the line "Access keys", makes one at once. Its row is added at the end of the list, light blue, with the key, **Copy** and "Copy it now. It is shown only once." The page scrolls until that row is in view. It is there until the tab is left; several made one after the other all stay until then. Then it is nowhere.
 31a. An access key can use every key of this node and change none. There is nothing to choose.
 31b. **Its name** is "Access key" and a number: the number of access keys plus one, or the next one that is free. In Chinese 访问密钥. It is made in the language of the page and does not change with it.
 31c. A click on the name renames it, as a key's label (rule 9). It must differ from the other names; upper and lower case and extra spaces do not count.
 32. Each row has the name, one gray line and **Remove**. The gray line is "Last used by {node}, {date}", with the name the node gives itself, or "Not used yet". **Remove** asks first, and names the node that used it last, if there is one. Access keys are listed and removed while sharing is on (DEC-026). Off, none of them works; they come back with the switch.
+
+### Settings in a narrow window
+
+39. **Below 768 px every settings page starts with one bar**, 48 px high: the arrow back, the place, and the menu button (☰). It stays while the page scrolls. The settings menu above the page is gone, and a page's own content starts right below the bar. The bar is the only one: no page adds a second.
+40. **The place** has two steps: "Settings › Key Vault". On an opened entry it is "Key Vault › Anthropic", on a page of Server Settings "Server Settings › Basics". A long name is cut at its end; the first step keeps its words.
+41. **The arrow goes one step up**: from an entry to the list, from a page to the workspace (as "Back to Workspace" in the wide menu). The first step of the place does the same on an entry; on a page it opens the menu. Names for screen readers: "Back to Key Vault", "Back to Workspace".
+42. **The menu** comes down over the page: all pages in the order of the wide menu, the current one with a check mark, and **Back to Workspace** at the end. The four pages of Server Settings are listed below that name, which is only a heading. A tap on a page opens it. ✕, Esc, a tap beside the menu and the browser's Back close it.
+
+### Key Vault in a narrow window
+
+43. **Below 1024 px, API keys and Others show the list first**: every entry over the full width, with its dot and an arrow (›). Nothing is opened by itself, also after a reload of the list. A tap opens the entry as a page: no tabs, no list, only that provider or owner.
+44. **Back leads to the list, at the place where it was left**, and the focus is on the entry that was open. The arrow, the browser's Back and the phone's Back gesture do the same. A link to one provider or owner opens that one, and Back then leads to the list first.
+45. From 768 to 1023 px, where the settings menu stands at the left and there is no bar, "← Key Vault" is above the entry.
+46. **On an entry's page with the bar** the name is in the bar, not once more below it. **Add key** is under the keys, over the full width, where the next key appears; **Reload Models** is beside "Models"; **Remove Provider** is the last thing on the page; the arrow ↗ of Others is in the bar. A window that becomes wide or narrow keeps the entry that was chosen; what is typed and not saved is lost then, as when another entry is opened.
+47. **Below 1024 px everything to touch on this page is at least 44 px high**, and the text in fields is 16 px, because an iPhone zooms into smaller ones. The screen scrolls in one place only. With the keyboard open the field being typed in, and its **Save**, stay visible.
+48. Choosing a page in the menu and opening an entry are steps of the browser's history; changing between API keys, Others and Sharing is not.
 
 ### Agent Runtimes
 
@@ -309,6 +337,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | UXJ-008 | The other node is gone | amber line with the time until which keys work → it comes back by itself, or **Check again** | VIS-052, VIS-053 |
 | UXJ-009 | End a node's access | **Remove** its access key → confirm; or turn sharing off | VIS-035, VIS-036 |
 | UXJ-013 | Stop using another node's keys | Sharing → **Disconnect** → confirm → the two rows of "Neither"; the own keys are in use again | VIS-078, VIS-029 |
+| UXJ-014 | Change a key on the phone | ☰ → Key Vault → Anthropic → tap the field → paste → **Save** → ← → the list, where it was | VIS-116, VIS-115, VIS-063, VIS-094 |
 | UXJ-010 | Runtime on an API key | Agent Runtimes → **API key** | VIS-057, VIS-058 |
 | UXJ-011 | A run failed | card → **Open Key Vault** → fix → back → **Continue** | VIS-060 to VIS-062 |
 
@@ -350,8 +379,10 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **Sharing:** one column, at most 768 px wide, 24 px between the parts, no boxes; thin lines only between the rows of one list. A working connection is plain lines with a green dot; with a problem it is an amber box. Access keys: name 14 px medium, gray line 12 px; a new one has a light blue row. The gray line is 14 px `#6b7280`.
 - **Others:** menu and header as on API keys (the same component, `VaultSideMenu.vue`). Secret: name 14 px `#374151` in a column of 192 px, as a key's name on the first tab, field, then the place of **Save** (88 px), which stays free, so no field changes its width; 12 px between columns and rows. Below 544 px of width: name, field and Save one under the other; Save only takes a place while it is there.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
-- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. A place to open is always a button, never only blue text or a bare arrow: a secondary button with words, or beside an owner's name in Others the arrow button: 32 px square, radius 8 px, fill `#f9fafb` of the palette without a border, arrow 16 px (`heroicons:arrow-up-right`, gray 600), one step darker on hover. **Remove** in a row is red text, for keys and access keys alike.
+- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high (44 px below 1024 px), 14 px medium, radius 8 px. A place to open is always a button, never only blue text or a bare arrow: a secondary button with words, or beside an owner's name in Others the arrow button: 32 px square, radius 8 px, fill `#f9fafb` of the palette without a border, arrow 16 px (`heroicons:arrow-up-right`, gray 600), one step darker on hover; below 1024 px it is 44 px, and in the bar it has no fill. **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
+- **Bar (below 768 px):** 48 px, white, thin line below; arrow and ☰ in 44 px squares, 20 px icons, gray 600; place 15 px, first step gray 500, second semibold gray 900. **Menu:** white, over the page from the top, at most 92 % of the height, lower corners rounded, page behind it dimmed; entries 44 px, 15 px text; the current one light gray and semibold with a blue check mark.
+- **List (below 1024 px):** entries 48 px, 16 px medium, dot 8 px, › at the right, thin lines between them; no gray field. "Settings menu" and "← Key Vault" at 768 px and wider use the styles of the wide menu.
 - **Agent Runtimes:** the option control is 32 px high in the Account column; the state is below it.
 
 Exact classes: `components/settings/vault/vaultStyles.ts` and the components beside it.
@@ -362,8 +393,9 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 | --- | --- | --- |
 | key list narrower than 544 px (its own width, not the window's) | a key's name, field and buttons are below each other; the field has the full width | VIS-063, VIS-094 |
 | 1024 px and wider | menu beside the details, on API keys and Others | VIS-003, VIS-028 |
-| narrower | menu above the details, in a light gray field (`#f9fafb`, radius 12 px), at most 288 px high, scrolls; everything else one column | VIS-063, VIS-098 |
-| 390 px |  actions wrap; addresses and long labels break; Agent Runtimes keeps its stacked rows | VIS-064, VIS-069 |
+| 768 to 1023 px | settings menu at the left, as today; Key Vault shows the list, then one entry with "← Key Vault" above it (rules 43 to 45) | VIS-117, VIS-118 |
+| below 768 px | one bar and the menu behind ☰ on every settings page (rules 39 to 42); Key Vault shows the list, then one entry (rules 43 to 47) | VIS-115, VIS-116, VIS-063, VIS-098, VIS-108, VIS-120 |
+| 390 px | actions wrap; addresses and long labels break; Agent Runtimes keeps its stacked rows | VIS-064, VIS-069 |
 
 ## Accessibility And Keyboard
 
@@ -374,6 +406,7 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 - After Save, Enter or Esc in a value field, Tab goes on from the same row.
 - A value field is "API key for Work", described as "Saved" (the dots are not read out); the second field is "Base URL for Work". Tab goes name, value, **Use** or **Save**, Remove. While **Save** is there, the "In use" or **Use** it covers is hidden from screen readers too.
 - Add, Connect and Change put the focus in the first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
+- Narrow windows: the place is a navigation named "Breadcrumb" with the current step announced; the menu is a dialog, keeps the focus inside and gives it back to ☰. An opened entry gets the focus, and the list entry gets it back. The entry's name stays a heading for screen readers while it is in the bar.
 - Errors are announced as alerts, the connection line and the messages as status. Enter saves a form.
 - Color is never the only sign: every dot has words beside it or for screen readers.
 
@@ -405,7 +438,10 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
 5. **`AUTOBYTEUS_VAULT_TEST_KEYS`** needs its line in the description of the server's settings. The reference does not show it in Server Settings → Advanced.
 6. **"Added {date}"** is `addedAt` of the contract (SR-011). `null` shows no line.
-7. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
+7. **The bar is for the whole Settings page.** Today's `pages/settings.vue` has the settings menu above the content below 768 px; that goes. The other settings pages are not redesigned: they only start below the bar. Tables there (Server Settings → Advanced, Migrations) stay as narrow as they are today.
+8. **Links and history:** `?section=` and, for Server Settings, `&mode=quick|embedding|advanced|migrations`; in Key Vault `&tab=`, `&provider=` and for Others `&owner=<kind>-<id>`. Opening an entry adds a step to the history, and the list is always the step before it, also after a direct link (the link's step is replaced by the list, then the entry is added).
+9. **The field stays above the keyboard** because the page gets shorter with it (`interactive-widget=resizes-content`, as the product's phone pages) and, where a browser does not do this (iPhone), because the focused field is scrolled to the middle when the visible height changes. This was tried here only with a shorter window, not with a real iPhone keyboard.
+10. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
 
 ## Checked In The Browser
 
@@ -423,11 +459,12 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 14: in Others, saving with Save and with Enter, Esc, a value that is not set yet, both refusals and no answer, a save that fails, saving twice in a window in the background; each owner's link; the same state on the application's own page, changed on either side; very long names at 1440, 900 and 390 px; a node without other secrets; all screens, the two-window journey and the review links again.
 - Revision 15: several access keys in a row, their names in English and Chinese, renaming (existing, empty, click elsewhere), removing a new and a used one, leaving the tab; turning sharing off with and without a used access key; a connected node with no field and no button but **Use**, choosing another key and going back; "Last used by" after a node connects; in Others, every save, refusal and Esc again in the new layout, the dot and "Required" before and after saving, each Open button, very long names at 1440, 900 and 390 px; all screens, the two-window journey and the review links again.
 - Revision 16: the custom provider's key in this Mac's and in a connected node's window: refused, no answer, Esc, saved, not in Others; each arrow button, mouse over it, with **Save** beside the field and on a phone; the pencil on a touch screen; all screens, the two-window journey and the review links again.
+- Revision 17: the whole way as a user with touch, at 390 × 844 and 360 × 640, in English and Chinese: menu → Key Vault → Web search and back to the same place, with the arrow and with the browser's Back → change, add, use, rename and remove a key, with the window as short as above a keyboard → reload on an entry → Others, a value, ↗ and back → sharing, an access key, the connect form → removing a custom provider → every settings page → back through them → a link to one provider → leaving Settings. Every part to touch measured (44 px), one scrolling area, nothing wider than the screen. 900 px; 320 px; very long names; a window made wide and narrow again. All captures at 1440 px compared with revision 16: only the changed words differ.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
 
-Interim captures for review: `/tmp/vault779/rev15vis/`. The final ones are made after approval, in `visual-references/` with the same names.
+Interim captures for review: `/tmp/vault779/rev17vis/`. The final ones are made after approval, in `visual-references/` with the same names.
 
 | ID | State | Width, language | File |
 | --- | --- | --- | --- |
@@ -486,7 +523,7 @@ Interim captures for review: `/tmp/vault779/rev15vis/`. The final ones are made 
 | VIS-060 | failures all | 1440, en | `visual-references/VIS-060-failures-all.png` |
 | VIS-061 | failure no key | 1440, en | `visual-references/VIS-061-failure-no-key.png` |
 | VIS-062 | failure not reachable | 1440, en | `visual-references/VIS-062-failure-not-reachable.png` |
-| VIS-063 | keys | 390, en | `visual-references/VIS-063-narrow-keys.png` |
+| VIS-063 | one provider | 390, en | `visual-references/VIS-063-narrow-keys.png` |
 | VIS-064 | sharing | 390, en | `visual-references/VIS-064-narrow-sharing.png` |
 | VIS-065 | not reachable | 390, en | `visual-references/VIS-065-narrow-not-reachable.png` |
 | VIS-067 | gemini | 390, en | `visual-references/VIS-067-narrow-gemini.png` |
@@ -516,7 +553,7 @@ Interim captures for review: `/tmp/vault779/rev15vis/`. The final ones are made 
 | VIS-094 | new value typed | 390, en | `visual-references/VIS-094-narrow-value-typed.png` |
 | VIS-095 | value field in focus | 1440, en | `visual-references/VIS-095-value-focus.png` |
 | VIS-096 | add a key | 1440, en | `visual-references/VIS-096-add-key.png` |
-| VIS-098 | other secrets on a phone | 390, en | `visual-references/VIS-098-narrow-other-secrets.png` |
+| VIS-098 | Others, the list | 390, en | `visual-references/VIS-098-narrow-other-secrets.png` |
 | VIS-102 | connect: not from this node | 1440, en | `visual-references/VIS-102-connect-wrong-node.png` |
 | VIS-103 | connect: access key not whole | 1440, en | `visual-references/VIS-103-connect-key-incomplete.png` |
 | VIS-105 | other secret typed, Save | 1440, en | `visual-references/VIS-105-other-secret-typed.png` |
@@ -529,3 +566,13 @@ Interim captures for review: `/tmp/vault779/rev15vis/`. The final ones are made 
 | VIS-112 | access key renamed | 1440, en | `visual-references/VIS-112-access-key-rename.png` |
 | VIS-113 | sharing on, no access key yet | 1440, en | `visual-references/VIS-113-first-access-key.png` |
 | VIS-114 | other secret, required and not set | 1440, en | `visual-references/VIS-114-other-secret-required.png` |
+| VIS-115 | API keys, the list | 390, en | `visual-references/VIS-115-narrow-key-list.png` |
+| VIS-116 | the settings menu | 390, en | `visual-references/VIS-116-narrow-settings-menu.png` |
+| VIS-117 | API keys, the list | 900, en | `visual-references/VIS-117-middle-key-list.png` |
+| VIS-118 | one provider | 900, en | `visual-references/VIS-118-middle-keys.png` |
+| VIS-119 | custom provider | 390, en | `visual-references/VIS-119-narrow-custom-provider.png` |
+| VIS-120 | connect | 390, en | `visual-references/VIS-120-narrow-connect.png` |
+| VIS-121 | one provider, connected node | 390, en | `visual-references/VIS-121-narrow-connected-keys.png` |
+| VIS-122 | one provider (Qwen) | 390, zh-CN | `visual-references/VIS-122-zh-narrow-keys.png` |
+| VIS-123 | the settings menu | 390, zh-CN | `visual-references/VIS-123-zh-narrow-settings-menu.png` |
+| VIS-124 | another settings page | 390, en | `visual-references/VIS-124-narrow-server-settings.png` |

@@ -2,18 +2,21 @@
   <div v-if="renaming" class="w-full max-w-xs">
     <input
       ref="input" v-model="draft" type="text" maxlength="60" :aria-label="t('settings.vault.labelOf', { label: name })" :aria-invalid="Boolean(error)"
-      class="-my-0.5 h-7 w-full rounded-md border border-blue-400 bg-white px-2 text-sm font-medium text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
+      class="-my-0.5 h-7 w-full max-lg:mb-1 max-lg:h-11 max-lg:text-base rounded-md border border-blue-400 bg-white px-2 text-sm font-medium text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
       data-testid="vault-rename-input" @input="error = ''" @keydown.enter.prevent="save(true)" @keydown.esc.prevent="close(true)" @blur="save(false)"
     />
     <p v-if="error" class="mt-1 text-sm text-red-600" role="alert" data-testid="vault-rename-error">{{ error }}</p>
   </div>
   <button
     v-else ref="button" type="button" :title="t('settings.vault.clickToRename')" :aria-label="`${t('settings.vault.clickToRename')}: ${name}`" data-testid="vault-rename"
-    class="group -mx-1.5 inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 text-left text-sm font-medium leading-6 text-gray-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+    class="group -mx-1.5 max-lg:-my-2.5 max-lg:py-2.5 inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 text-left text-sm max-lg:text-base max-lg:leading-6 font-medium leading-6 text-gray-900 transition-colors hover:bg-slate-100 focus-visible:outline-none lg:focus-visible:ring-2 lg:focus-visible:ring-blue-500"
     @click="start"
   >
-    <span class="min-w-0 break-words">{{ name }}</span>
-    <svg class="h-3.5 w-3.5 flex-shrink-0 text-slate-400 opacity-0 [@media(hover:none)]:opacity-100 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <!-- Below 1024 px the button is taller than its words; the focus frame stays around the words. -->
+    <span class="-mx-1.5 inline-flex min-w-0 items-center gap-1.5 rounded-md px-1.5 max-lg:group-focus-visible:ring-2 max-lg:group-focus-visible:ring-blue-500">
+      <span class="min-w-0 break-words">{{ name }}</span>
+      <svg class="h-3.5 w-3.5 flex-shrink-0 text-slate-400 opacity-0 [@media(hover:none)]:opacity-100 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
   </button>
 </template>
 

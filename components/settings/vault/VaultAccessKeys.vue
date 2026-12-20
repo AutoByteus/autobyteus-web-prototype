@@ -7,7 +7,7 @@
     </div>
     <p v-if="!node.accessKeys.length" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.none') }}</p>
     <ul v-else class="mt-1 divide-y divide-gray-100">
-      <li v-for="key in node.accessKeys" :key="key.id" class="py-3" :class="created[key.id] ? '-mx-3 rounded-lg bg-blue-50 px-3' : ''" :data-testid="`vault-access-${key.name}`">
+      <li v-for="key in node.accessKeys" :key="key.id" class="scroll-my-4 py-3" :class="created[key.id] ? '-mx-3 rounded-lg bg-blue-50 px-3' : ''" :data-testid="`vault-access-${key.name}`">
         <div v-if="revoking === key.id" data-testid="vault-revoke-confirm">
           <p class="text-sm text-gray-900">{{ t('settings.vault.access.revokeQuestion', { name: key.name }) }}</p>
           <p v-if="key.lastUse" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.revokeNote', { node: key.lastUse.node }) }}</p>
@@ -47,7 +47,8 @@ const revoking = ref<string | null>(null)
 
 const create = async () => {
   const key = await createAccessKey(); if (!key) return
-  created[key.id] = key.token; await nextTick(); document.getElementById(`vault-created-${key.id}`)?.focus()
+  created[key.id] = key.token; await nextTick()
+  const value = document.getElementById(`vault-created-${key.id}`); value?.focus({ preventScroll: true }); value?.closest('li')?.scrollIntoView({ block: 'nearest' })
 }
 const nameProblem = (id: string, name: string) => !name ? t('settings.vault.access.nameMissing') : accessKeyTaken(name, id) ? t('settings.vault.access.nameTaken', { name }) : ''
 const revoke = async (id: string) => { const gone = node.value.accessKeys.find((key) => key.id === id)!.name; if (await revokeAccessKey(id)) { revoking.value = null; delete created[id]; notify(t('settings.vault.access.revoked', { name: gone })) } }

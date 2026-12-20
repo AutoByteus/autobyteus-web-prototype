@@ -1,23 +1,23 @@
 <template>
-  <div class="flex flex-1 flex-col gap-4">
-    <VaultConnectionLine v-if="connected" @open-sharing="emit('open-sharing')" />
-    <div class="flex flex-1 flex-col items-stretch gap-4 lg:flex-row lg:gap-6">
-      <VaultSideMenu :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
+  <div class="flex flex-1 flex-col gap-4" :class="stacked ? 'gap-6' : ''">
+    <VaultConnectionLine v-if="connected && (!opened || problem)" @open-sharing="emit('open-sharing')" />
+    <div class="flex flex-1 items-stretch gap-6">
+      <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
 
-      <div class="min-w-0 flex-1">
-        <div class="flex min-h-11 flex-wrap items-center justify-between gap-3">
+      <div v-if="!stacked || opened" id="vault-entry" class="min-w-0 flex-1 focus:outline-none" tabindex="-1">
+        <!-- With the bar the name is there, and the actions are where their things are: Add key below the keys, Reload Models beside Models -->
+        <h3 v-if="bar" class="sr-only">{{ selectedName }}</h3>
+        <div v-else class="flex min-h-11 flex-wrap items-center justify-between gap-3">
           <h3 class="min-w-0 break-words text-lg font-semibold text-gray-900">{{ selectedName }}</h3>
           <div class="flex flex-wrap items-center gap-2">
-            <button v-if="isProvider && runtime.canReloadSelectedProvider.value" type="button" :class="secondaryButton" :disabled="runtime.isLoadingModels.value || runtime.isRefreshingModels.value || runtime.isReloadingSelectedProvider.value" @click="runtime.reloadSelectedProvider()">
-              <Icon icon="heroicons:arrow-path-20-solid" class="mr-2 h-4 w-4" :class="{ 'animate-spin': runtime.isReloadingSelectedProvider.value }" aria-hidden="true" />{{ runtime.hasUnavailableModelSource.value || runtime.hasStaleModelResult.value ? t('settings.vault.retry') : t('settings.components.settings.ProviderAPIKeyManager.reload_models') }}
-            </button>
-            <button v-if="summary?.isCustom && !summary.isDraft" type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="runtime.isDeletingCustomProvider.value" data-testid="delete-custom-provider-button" @click="removeCustom">{{ t('settings.components.settings.ProviderAPIKeyManager.remove_custom_provider') }}</button>
+            <VaultReloadModels v-if="canReload" :runtime="runtime" />
+            <button v-if="isCustom" type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="runtime.isDeletingCustomProvider.value" data-testid="delete-custom-provider-button" @click="removeCustom">{{ t('settings.components.settings.ProviderAPIKeyManager.remove_custom_provider') }}</button>
             <!-- Add key, from the list of keys below -->
             <div id="vault-header-actions" class="contents"></div>
           </div>
         </div>
 
-        <div class="pt-3" data-testid="vault-detail">
+        <div :class="bar ? '' : 'pt-3'" data-testid="vault-detail">
           <div v-if="summary?.isDraft" class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <CustomProviderEditor
               :draft="runtime.customProviderDraft" :probing="runtime.isProbingCustomProvider.value" :saving="runtime.isSavingCustomProvider.value" :can-probe="runtime.canProbeCustomProvider.value"
@@ -46,16 +46,17 @@
           :llm-models="runtime.selectedProviderLlmModels.value" :audio-models="runtime.selectedProviderAudioModels.value" :image-models="runtime.selectedProviderImageModels.value" :video-models="runtime.selectedProviderVideoModels.value"
           :is-loading="runtime.isLoadingModels.value" :is-refreshing="runtime.isRefreshingModels.value || runtime.isReloadingSelectedProvider.value" :has-successful-payload="runtime.catalogHasSuccessfulPayload.value"
           :has-partial-result="runtime.hasPartialModelResult.value" :has-stale-result="runtime.hasStaleModelResult.value" :has-unavailable-source="runtime.hasUnavailableModelSource.value" :error-message="runtime.modelErrorMessage.value"
-        />
+        ><template v-if="bar && canReload" #actions><VaultReloadModels :runtime="runtime" /></template></ProviderModelSection>
+        <button v-if="bar && isCustom" type="button" class="mt-8 w-full !text-red-700" :class="secondaryButton" :disabled="runtime.isDeletingCustomProvider.value" data-testid="delete-custom-provider-button" @click="removeCustom">{{ t('settings.components.settings.ProviderAPIKeyManager.remove_custom_provider') }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Icon } from '@iconify/vue'
+import { computed, watch } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
+import { useVaultEntry } from '~/composables/settings/useVaultEntry'
 import type { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import ProviderModelSection from '~/components/settings/providerApiKey/ProviderModelSection.vue'
 import CustomProviderEditor from '~/components/settings/providerApiKey/customProvider/CustomProviderEditor.vue'
@@ -63,15 +64,16 @@ import CustomProviderProbePreview from '~/components/settings/providerApiKey/cus
 import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultKeyList from './VaultKeyList.vue'
 import VaultOptionKeys from './VaultOptionKeys.vue'
+import VaultReloadModels from './VaultReloadModels.vue'
 import VaultSecretRow from './VaultSecretRow.vue'
 import VaultSideMenu from './VaultSideMenu.vue'
 import type { SecretOwner } from '~/prototype/vault/vaultWorld'
 import type { Dot } from './vaultMenu'
 import { linkButton, secondaryButton } from './vaultStyles'
 
-const props = defineProps<{ runtime: ReturnType<typeof useProviderApiKeySectionRuntime>; initial?: string }>()
+const props = defineProps<{ runtime: ReturnType<typeof useProviderApiKeySectionRuntime> }>()
 const emit = defineEmits<{ (event: 'open-sharing'): void }>()
-const { t, node, connected, view, testKeysShown, keyringName } = useVault()
+const { t, node, connected, problem, view, testKeysShown, keyringName } = useVault()
 
 const SERVICES = ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 const GEMINI_KEYS = ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS']
@@ -95,16 +97,20 @@ const groups = computed(() => [
   { id: 'services', name: t('settings.vault.services'), items: [entry('WEB_SEARCH', t('settings.vault.webSearch'), optionsDot(node.value.searchService, SERVICES))] },
   ...(testKeysShown.value ? [{ id: 'tests', name: t('settings.vault.testKeys'), items: ['TEST_GITHUB', 'TEST_TAVILY'].map((id) => entry(id, keyringName(id), ringDot(id))) }] : []),
 ])
-/** Opens on the provider a link named, otherwise on the first one that has keys. */
+/** Beside the details the page opens on the provider a link named, otherwise on the first one that has keys. Stacked it opens on the list. */
 const firstId = () => props.runtime.allProvidersWithModels.value.find((item) => !item.isDraft && !item.isCustom && ['ready', 'attention'].includes(dotOf(item)))?.id ?? props.runtime.allProvidersWithModels.value[0]?.id ?? ''
-const selected = ref(props.initial && groups.value.some((group) => group.items.some((item) => item.id === props.initial)) ? props.initial : SERVICES.includes(props.initial ?? '') ? 'WEB_SEARCH' : props.initial?.startsWith('GEMINI') ? 'GEMINI' : firstId())
+const nameOf = (id: string) => groups.value.flatMap((group) => group.items).find((item) => item.id === id)?.name
+/** Links also name a key of Gemini or of Web search. */
+const resolve = (id: string) => nameOf(id) ? id : SERVICES.includes(id) ? 'WEB_SEARCH' : id.startsWith('GEMINI') ? 'GEMINI' : null
+const { bar, stacked, opened, selected, select, gone, become } = useVaultEntry({ tab: 'keys', param: 'provider', resolve, first: firstId, name: (id) => nameOf(id) ?? '', element: (id) => `vault-provider-${id}` })
 const summary = computed(() => props.runtime.allProvidersWithModels.value.find((item) => item.id === selected.value) ?? null)
 /** A custom provider can't be saved without a key, so there always is one. */
 const customOwner = computed<SecretOwner | null>(() => summary.value?.isCustom ? { kind: 'custom', ownerId: summary.value.id, name: summary.value.name, address: summary.value.baseUrl ?? '', secrets: [{ field: 'apiKey', label: null, state: 'set', required: false }] } : null)
 const isProvider = computed(() => summary.value !== null)
-const selectedName = computed(() => groups.value.flatMap((group) => group.items).find((item) => item.id === selected.value)?.name ?? '')
-const select = (id: string) => { selected.value = id; if (props.runtime.allProvidersWithModels.value.some((item) => item.id === id)) void props.runtime.selectProvider(id) }
-if (summary.value) void props.runtime.selectProvider(selected.value)
-const saveCustom = async () => { await props.runtime.saveCustomProviderDraft(); if (props.runtime.selectedProviderId.value) selected.value = props.runtime.selectedProviderId.value }
-const removeCustom = async () => { await props.runtime.deleteCustomProvider(selected.value); if (!summary.value) select(firstId()) }
+const isCustom = computed(() => Boolean(summary.value?.isCustom && !summary.value.isDraft))
+const canReload = computed(() => isProvider.value && props.runtime.canReloadSelectedProvider.value)
+const selectedName = computed(() => nameOf(selected.value) ?? '')
+watch(selected, (id) => { if (props.runtime.allProvidersWithModels.value.some((item) => item.id === id)) void props.runtime.selectProvider(id) }, { immediate: true })
+const saveCustom = async () => { await props.runtime.saveCustomProviderDraft(); const id = props.runtime.selectedProviderId.value; if (id && id !== selected.value) become(id) }
+const removeCustom = async () => { await props.runtime.deleteCustomProvider(selected.value); if (!summary.value) gone() }
 </script>

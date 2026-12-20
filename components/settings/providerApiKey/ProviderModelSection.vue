@@ -24,6 +24,7 @@
           {{ $t('settings.components.settings.ProviderAPIKeyManager.refreshing_models') }}
         </p>
       </div>
+      <slot name="actions" />
     </div>
 
     <div

@@ -4,11 +4,19 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings navigation
 
-`settings.ts`, 1 texts.
+`settings.ts`, 9 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
+| `settings.page.title` | Settings | 设置 |
+| `settings.page.breadcrumb` | Breadcrumb | 导航路径 |
+| `settings.page.allSections` | All settings | 全部设置 |
+| `settings.page.closeSections` | Close settings list | 关闭设置列表 |
+| `settings.page.backTo` | Back to {{name}} | 返回{{name}} |
 | `settings.page.sections.vault` | Key Vault | 密钥库 |
+| `settings.profile.title` | Your picture | 你的头像 |
+| `settings.display.title` | App font size | 应用字体大小 |
+| `settings.language.title` | App language | 应用语言 |
 
 ## Settings → Key Vault
 
@@ -69,13 +77,13 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.labelOf` | Label of {{label}} | “{{label}}”的标签 |
 | `settings.vault.remove` | Remove | 移除 |
 | `settings.vault.useNote` | A run that is running keeps its key until it stops. | 正在进行的运行会继续用原来的密钥，直到停止。 |
-| `settings.vault.useNoteShared` | Connected nodes switch within a minute. | 已连接的节点会在一分钟内切换。 |
+| `settings.vault.useNoteShared` | Other nodes switch within a minute. | 其他节点会在一分钟内切换。 |
 | `settings.vault.useNoteConnected` | Your choice is for this node only. | 你的选择只对此节点生效。 |
 | `settings.vault.changedThere` | Add and change keys on {{node}}. | 请在 {{node}} 上添加和更改密钥。 |
 | `settings.vault.removeQuestion` | Remove “{{label}}”? | 移除“{{label}}”？ |
 | `settings.vault.removeNoteShared` | Nodes that chose it must choose another one. | 选择了它的节点需要选择其他密钥。 |
 | `settings.vault.removeInUse` | It is in use. {{provider}} has no key until you choose another one. | 它正在使用中。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
-| `settings.vault.removeInUseShared` | It is in use, also on connected nodes. {{provider}} has no key until you choose another one. | 它正在使用中，已连接的节点也在用。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
+| `settings.vault.removeInUseShared` | It is in use, also on other nodes. {{provider}} has no key until you choose another one. | 它正在使用中，其他节点也在用。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
 | `settings.vault.noneInUse` | No key in use. Choose one. | 没有使用中的密钥。请选择一个。 |
 | `settings.vault.choiceRemoved` | “{{label}}” was removed from {{node}}. Choose another key. | “{{label}}”已从 {{node}} 移除。请选择其他密钥。 |
 | `settings.vault.choiceRemovedUnknown` | The key used here was removed from {{node}}. Choose another key. | 此处使用的密钥已从 {{node}} 移除。请选择其他密钥。 |
@@ -127,7 +135,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.keyring.VERTEX_AI_SEARCH` | Vertex AI Search | Vertex AI Search |
 | `settings.vault.keyring.TEST_GITHUB` | GitHub | GitHub |
 | `settings.vault.keyring.TEST_TAVILY` | Tavily | Tavily |
-| `settings.vault.state.CONNECTED` | Connected to {{node}} | 已连接到 {{node}} |
+| `settings.vault.state.CONNECTED` | Connected to {{node}}'s key vault | 已连接到 {{node}} 的密钥库 |
 | `settings.vault.state.UNREACHABLE` | Can't reach {{node}} | 无法连接 {{node}} |
 | `settings.vault.state.REFUSED` | {{node}} refused the access key | {{node}} 拒绝了访问密钥 |
 | `settings.vault.state.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
@@ -137,13 +145,13 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.help.SHARING_OFF` | Turn it on there. No keys until then. | 请在那里打开。在此之前没有密钥。 |
 | `settings.vault.openSharing` | Open Sharing | 打开“共享” |
 | `settings.vault.disconnect` | Disconnect | 断开连接 |
-| `settings.vault.disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
+| `settings.vault.disconnect.question` | Disconnect from {{node}}'s key vault? | 断开与 {{node}} 的密钥库的连接？ |
 | `settings.vault.disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
-| `settings.vault.disconnect.done` | Disconnected from {{node}}. | 已断开与 {{node}} 的连接。 |
+| `settings.vault.disconnect.done` | Disconnected from {{node}}'s key vault. | 已断开与 {{node}} 的密钥库的连接。 |
 | `settings.vault.share.title` | Enable sharing | 启用共享 |
 | `settings.vault.share.notWhileConnected` | Disconnect to enable sharing. | 断开连接后才能启用共享。 |
 | `settings.vault.share.offQuestion` | Turn off sharing? | 关闭共享？ |
-| `settings.vault.share.offNote` | Connected nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 已连接的节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
+| `settings.vault.share.offNote` | Other nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 其他节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
 | `settings.vault.share.turnOff` | Turn off sharing | 关闭共享 |
 | `settings.vault.address.title` | Address | 地址 |
 | `settings.vault.address.reach.docker-same-computer` | For Docker on the same computer | 用于同一台电脑上的 Docker |
@@ -170,12 +178,12 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.lead` | Copy these from Sharing on the other node. | 请从另一个节点的“共享”中复制。 |
 | `settings.vault.connect.address` | Address | 地址 |
 | `settings.vault.connect.accessKey` | Access key | 访问密钥 |
-| `settings.vault.connect.title` | Connect to another node | 连接到其他节点 |
-| `settings.vault.connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |
+| `settings.vault.connect.title` | Use another node's key vault | 使用其他节点的密钥库 |
+| `settings.vault.connect.notWhileSharing` | Turn off sharing to use another node's key vault. | 关闭共享后才能使用其他节点的密钥库。 |
 | `settings.vault.connect.keepKey` | Leave empty to keep the saved one | 留空则保留已保存的 |
 | `settings.vault.connect.connect` | Connect | 连接 |
 | `settings.vault.connect.change` | Change | 更改 |
-| `settings.vault.connect.done` | Connected to {{node}}. | 已连接到 {{node}}。 |
+| `settings.vault.connect.done` | Connected to {{node}}'s key vault. | 已连接到 {{node}} 的密钥库。 |
 | `settings.vault.connect.missingBoth` | Enter the address and the access key. | 请输入地址和访问密钥。 |
 | `settings.vault.connect.missingAddress` | Enter the address. | 请输入地址。 |
 | `settings.vault.connect.missingKey` | Enter the access key. | 请输入访问密钥。 |

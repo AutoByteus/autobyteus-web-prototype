@@ -1,26 +1,27 @@
 <template>
-  <p v-if="!owner" class="py-8 text-center text-sm text-gray-500" data-testid="vault-other-secrets">{{ t('settings.vault.other.none') }}</p>
+  <p v-if="!groups.length" class="py-8 text-center text-sm text-gray-500" data-testid="vault-other-secrets">{{ t('settings.vault.other.none') }}</p>
   <!-- The same as API keys: at the left what has secrets, at the right the chosen one. -->
-  <div v-else class="flex flex-1 flex-col items-stretch gap-4 lg:flex-row lg:gap-6" data-testid="vault-other-secrets">
-    <VaultSideMenu :groups="groups" :selected="idOf(owner)" :label="t('settings.vault.tab.other')" testid="vault-owner" data-testid="vault-owners" @select="selected = $event" />
-    <section :key="idOf(owner)" class="vault-secrets min-w-0 flex-1" aria-labelledby="vault-owner-name" data-testid="vault-owner-detail">
+  <div v-else class="flex flex-1 items-stretch gap-6" data-testid="vault-other-secrets">
+    <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.tab.other')" testid="vault-owner" data-testid="vault-owners" @select="select" />
+    <section v-if="owner && (!stacked || opened)" id="vault-entry" :key="idOf(owner)" tabindex="-1" class="vault-secrets min-w-0 flex-1 focus:outline-none" aria-labelledby="vault-owner-name" data-testid="vault-owner-detail">
       <!-- As Add key beside a provider's name. A stored Claude sign-in has no page and is not changed here. -->
-      <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h3 id="vault-owner-name" class="min-w-0 break-words text-lg font-semibold text-gray-900">{{ owner.kind === 'claude' ? t('settings.vault.other.claudeToken') : owner.name }}</h3>
-        <!-- One arrow; its words are the tooltip and the name for screen readers. -->
-        <NuxtLink v-if="owner.kind !== 'claude'" :to="linkOf(owner)" class="vault-open flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :title="t(`settings.vault.other.open.${owner.kind}`)" :aria-label="t(`settings.vault.other.open.${owner.kind}`)" data-testid="vault-owner-link"><Icon icon="heroicons:arrow-up-right" class="h-4 w-4" aria-hidden="true" /></NuxtLink>
+      <div :class="bar ? '' : 'flex min-h-11 items-center justify-between gap-x-3'">
+        <h3 id="vault-owner-name" class="min-w-0 break-words text-lg font-semibold text-gray-900" :class="{ 'sr-only': bar }">{{ owner.kind === 'claude' ? t('settings.vault.other.claudeToken') : owner.name }}</h3>
+        <!-- One arrow; its words are the tooltip and the name for screen readers. With the bar, the name and so the arrow are there. -->
+        <Teleport v-if="owner.kind !== 'claude'" :key="String(bar)" :disabled="!bar" defer to="#settings-bar-actions"><NuxtLink :to="linkOf(owner)" class="vault-open flex h-8 w-8 max-lg:h-11 max-lg:w-11 max-md:rounded-full max-md:bg-transparent max-md:active:bg-gray-50 flex-shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :title="t(`settings.vault.other.open.${owner.kind}`)" :aria-label="t(`settings.vault.other.open.${owner.kind}`)" data-testid="vault-owner-link"><Icon icon="heroicons:arrow-up-right" class="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden="true" /></NuxtLink></Teleport>
       </div>
-      <p v-if="owner.kind === 'claude'" class="pt-3 text-sm text-gray-700">{{ t('settings.vault.other.claudeNote') }}</p>
-      <div v-else class="space-y-3 pt-4"><VaultSecretRow v-for="secret in owner.secrets" :key="secret.field" :owner="owner" :secret="secret" /></div>
+      <p v-if="owner.kind === 'claude'" class="text-sm text-gray-700" :class="bar ? '' : 'pt-3'">{{ t('settings.vault.other.claudeNote') }}</p>
+      <div v-else class="space-y-3" :class="bar ? '' : 'pt-4'"><VaultSecretRow v-for="secret in owner.secrets" :key="secret.field" :owner="owner" :secret="secret" /></div>
       <p class="mt-5 text-xs text-gray-500" data-testid="vault-never-shared">{{ t('settings.vault.other.lead') }}</p>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useVault } from '~/composables/settings/useVault'
+import { useVaultEntry } from '~/composables/settings/useVaultEntry'
 import type { SecretOwner } from '~/prototype/vault/vaultWorld'
 import VaultSecretRow from './VaultSecretRow.vue'
 import VaultSideMenu from './VaultSideMenu.vue'
@@ -36,9 +37,12 @@ const groups = computed(() => KINDS.map((kind) => ({
   id: kind, name: t(`settings.vault.other.kind.${kind}`),
   items: node.value.other.filter((entry) => entry.kind === kind).map((entry) => { const dot = dotOf(entry); return { id: idOf(entry), name: kind === 'claude' ? t('settings.vault.other.claudeToken') : entry.name, dot, dotText: t(`settings.vault.other.dot.${dot}`) } }),
 })).filter((group) => group.items.length))
-const selected = ref('')
-/** The chosen one; the first of the menu when the tab opens, or when the chosen one is gone. */
-const owner = computed(() => node.value.other.find((entry) => idOf(entry) === selected.value) ?? node.value.other.find((entry) => idOf(entry) === groups.value[0]?.items[0]?.id) ?? null)
+const nameOf = (id: string) => groups.value.flatMap((group) => group.items).find((item) => item.id === id)?.name
+/** Beside the details the first one is chosen when the tab opens, or when the chosen one is gone. */
+const first = () => groups.value[0]?.items[0]?.id ?? ''
+const { bar, stacked, opened, selected: asked, select } = useVaultEntry({ tab: 'other', param: 'owner', resolve: (id) => nameOf(id) ? id : null, first, name: (id) => nameOf(id) ?? '', element: (id) => `vault-owner-${id}` })
+const selected = computed(() => nameOf(asked.value) || stacked.value ? asked.value : first())
+const owner = computed(() => node.value.other.find((entry) => idOf(entry) === selected.value) ?? null)
 const linkOf = ({ kind, ownerId }: SecretOwner) => {
   const id = encodeURIComponent(ownerId)
   return kind === 'mcp' ? `/settings?section=mcp-servers#mcp-server-${id}` : kind === 'application' ? `/applications/${id}` : `/integrations#integration-${id}`

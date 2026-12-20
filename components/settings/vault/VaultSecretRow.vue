@@ -66,5 +66,6 @@ const save = async () => {
   .vault-secret { grid-template-columns: 12rem minmax(0, 1fr) 5.5rem; column-gap: 0.75rem; }
   .vault-secret-name { padding-top: 0.5rem; }
   .vault-secret-save:empty { display: block; }
+  @media (max-width: 1023.98px) { .vault-secret-name { padding-top: 0.75rem; } }
 }
 </style>

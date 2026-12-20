@@ -11,9 +11,6 @@
       <p v-if="ring.choiceRemoved" class="mb-3" :class="amberBox" role="status" data-testid="vault-choice-removed">{{ ring.choiceRemoved.label ? t('settings.vault.choiceRemoved', { label: ring.choiceRemoved.label, node: vaultName }) : t('settings.vault.choiceRemovedUnknown', { node: vaultName }) }}</p>
       <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
-      <!-- Beside the provider's name, at the right end of the header (VaultKeysTab.vue) -->
-      <Teleport v-if="!connected && !adding" defer to="#vault-header-actions"><button type="button" :class="secondaryButton" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
-
       <ul class="vault-rows" :class="connected ? 'divide-y divide-gray-100' : ''">
         <li v-for="key in ring.keys" :key="key.id" class="vault-row" :data-testid="`vault-key-${key.label}`">
           <div v-if="removing === key.id" class="col-span-full" data-testid="vault-remove-confirm">
@@ -38,11 +35,14 @@
               <span v-else-if="key.id === ring.inUse" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700" data-testid="vault-in-use"><span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>{{ t('settings.vault.inUse') }}</span>
               <button v-else type="button" class="w-full" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.vault.useAria', { label: key.label })" data-testid="vault-use" @click="use(key)">{{ t('settings.vault.use') }}</button>
             </component>
-            <div v-if="!connected" class="flex h-9 items-center justify-end"><button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button></div>
+            <div v-if="!connected" class="flex h-9 items-center justify-end max-lg:h-11"><button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button></div>
           </div>
         </li>
         <li v-if="adding" class="vault-row"><VaultKeyNewRow :keyring="keyring" cancellable @cancel="adding = false" @saved="added" /></li>
       </ul>
+
+      <!-- Beside the provider's name, at the right end of the header (VaultKeysTab.vue); below the keys when the bar has the name -->
+      <Teleport v-if="!connected && !adding" :key="String(bar)" :disabled="bar" defer to="#vault-header-actions"><button type="button" :class="[secondaryButton, bar ? 'mt-1 w-full' : '']" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
 
       <p v-if="ring.keys.length > 1" class="mt-3 text-xs text-gray-500" data-testid="vault-use-note">{{ useNote }}</p>
     </template>
@@ -53,6 +53,7 @@
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useVault } from '~/composables/settings/useVault'
+import { useSettingsLayout } from '~/composables/settings/useSettingsBar'
 import type { VaultKey } from '~/prototype/vault/vaultWorld'
 import VaultKeyField from './VaultKeyField.vue'
 import VaultKeyNewRow from './VaultKeyNewRow.vue'
@@ -63,6 +64,7 @@ import { amberBox, dangerButton, linkButton, secondaryButton } from './vaultStyl
 const props = defineProps<{ keyring: string; name: string; /** Gemini's modes and the web-search services: this one's name while another is active. */ usedWith?: string }>()
 const { t, node, view, connected, problem, vaultName, busy, useKey, removeKey, renameKey, labelTaken, notify, dateText } = useVault()
 
+const { bar } = useSettingsLayout()
 const ring = computed(() => view(props.keyring))
 const adding = ref(false)
 const removing = ref<string | null>(null)
@@ -99,14 +101,17 @@ const added = () => { adding.value = false; saved() }
 .vault-state { display: grid; min-height: 2.25rem; min-width: 5.5rem; align-items: center; justify-items: center; justify-self: start; }
 .vault-state > * { grid-area: 1 / 1; }
 .vault-mark { display: flex; width: 100%; }
+.vault-name-wide { align-self: center; }
+@media (max-width: 1023.98px) { .vault-state { min-height: 2.75rem; } }
 @container (min-width: 34rem) {
   .vault-rows { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto; }
   .vault-row, .vault-line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 0.75rem; }
   .vault-name, .vault-value { grid-column: auto; }
   div.vault-name { padding-top: 0.375rem; }
-  .vault-name-wide { grid-column: 1 / 3; align-self: center; }
+  .vault-name-wide { grid-column: 1 / 3; }
   .vault-state { justify-self: stretch; }
   .vault-mark { justify-content: center; }
   .vault-state:last-child { grid-column-end: -1; }
+  @media (max-width: 1023.98px) { div.vault-name { padding-top: 0.625rem; } }
 }
 </style>

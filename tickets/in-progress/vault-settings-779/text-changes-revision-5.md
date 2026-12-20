@@ -1,4 +1,4 @@
-# Text changes of revisions 5 to 15 (SR-012 to SR-019)
+# Text changes of revisions 5 to 17 (SR-012 to SR-021)
 
 Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
@@ -19,10 +19,10 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `showTyped` | Show the typed key | Show key | 显示输入的密钥 | 显示密钥 |
 | `hideTyped` | Hide the typed key | Hide key | 隐藏输入的密钥 | 隐藏密钥 |
 | `useNote` | Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops. | A run that is running keeps its key until it stops. | “使用”对之后启动或继续的运行生效。正在进行的运行会继续用原来的密钥，直到停止。 | 正在进行的运行会继续用原来的密钥，直到停止。 |
-| `useNoteShared` | Nodes that use this key vault follow within a minute. | Connected nodes switch within a minute. | 使用此密钥库的节点会在一分钟内跟随。 | 已连接的节点会在一分钟内切换。 |
+| `useNoteShared` | Nodes that use this key vault follow within a minute. | Other nodes switch within a minute. | 使用此密钥库的节点会在一分钟内跟随。 | 其他节点会在一分钟内切换。 |
 | `removeNoteShared` | It is not the key in use. A node that chose it for itself loses it. | Nodes that chose it must choose another one. | 它不是使用中的密钥。自行选择了它的节点将失去它。 | 选择了它的节点需要选择其他密钥。 |
 | `removeInUse` | It is in use. {{provider}} then has no key in use until you choose another one. | It is in use. {{provider}} has no key until you choose another one. | 它正在使用中。移除后，在你选择其他密钥之前，{{provider}} 没有使用中的密钥。 | 它正在使用中。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
-| `removeInUseShared` | It is in use, also on the nodes that use this key vault. {{provider}} then has no key in use until another one is chosen. | It is in use, also on connected nodes. {{provider}} has no key until you choose another one. | 它正在使用中，使用此密钥库的节点也在用它。移除后，在选择其他密钥之前，{{provider}} 没有使用中的密钥。 | 它正在使用中，已连接的节点也在用。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
+| `removeInUseShared` | It is in use, also on the nodes that use this key vault. {{provider}} then has no key in use until another one is chosen. | It is in use, also on other nodes. {{provider}} has no key until you choose another one. | 它正在使用中，使用此密钥库的节点也在用它。移除后，在选择其他密钥之前，{{provider}} 没有使用中的密钥。 | 它正在使用中，其他节点也在用。在你选择其他密钥之前，{{provider}} 没有密钥可用。 |
 | `noneInUse` | No key is in use. Choose one with Use. | No key in use. Choose one. | 没有使用中的密钥。请用“使用”选择一个。 | 没有使用中的密钥。请选择一个。 |
 | `choiceRemoved` | The key this node used, “{{label}}”, was removed from {{node}}. This node has no key in use until you choose one or follow {{node}}. | “{{label}}” was removed from {{node}}. Choose another key. | 此节点使用的密钥“{{label}}”已从 {{node}} 移除。在你选择密钥或跟随 {{node}} 之前，此节点没有使用中的密钥。 | “{{label}}”已从 {{node}} 移除。请选择其他密钥。 |
 | `choiceRemovedUnknown` | The key this node used was removed from {{node}}. This node has no key in use until you choose one or follow {{node}}. | The key used here was removed from {{node}}. Choose another key. | 此节点使用的密钥已从 {{node}} 移除。在你选择密钥或跟随 {{node}} 之前，此节点没有使用中的密钥。 | 此处使用的密钥已从 {{node}} 移除。请选择其他密钥。 |
@@ -34,7 +34,7 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `lmStudio` | LM Studio needs a key only when its server asks for one. | Only needed if your LM Studio server asks for a key. | 只有当 LM Studio 的服务器要求时才需要密钥。 | 仅当你的 LM Studio 服务器要求密钥时才需要。 |
 | `geminiChoose` | Choose the mode this node uses. Until then Gemini does not work here. | Choose a mode. Until then, Gemini does not work. | 请选择此节点使用的模式。在此之前，Gemini 在此节点无法使用。 | 请选择模式。在此之前，Gemini 无法使用。 |
 | `searchChoose` | Choose the service this node uses. Until then web search does not work here. | Choose a service. Until then, web search does not work. | 请选择此节点使用的服务。在此之前，网页搜索在此节点无法使用。 | 请选择服务。在此之前，网页搜索无法使用。 |
-| `state.CONNECTED` | Keys from {{node}} | Connected to {{node}} | 密钥来自 {{node}} | 已连接到 {{node}} |
+| `state.CONNECTED` | Keys from {{node}} | Connected to {{node}}'s key vault | 密钥来自 {{node}} | 已连接到 {{node}} 的密钥库 |
 | `state.UNREACHABLE` | {{node}} can't be reached | Can't reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `state.REFUSED` | {{node}} refused this node's access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `help.UNREACHABLE` | Keys this node has already read work until {{until}} or until it restarts. Other keys fail. It reconnects by itself. | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, change it in Sharing. | 此节点已读取的密钥可用到 {{until}}，或到此节点重启为止。其他密钥会失败。它会自动重新连接。 | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请在“共享”中更改。 |
@@ -43,7 +43,7 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `help.SHARING_OFF` | Turn it on there, and this node reconnects by itself. Until then it has no keys. | Turn it on there. No keys until then. | 在那里打开后，此节点会自动重新连接。在此之前，它没有密钥。 | 请在那里打开。在此之前没有密钥。 |
 | `share.title` | Share keys with other nodes | Enable sharing | 与其他节点共享密钥 | 启用共享 |
 | `share.notWhileConnected` | Not available while this node uses the keys of {{node}}. | Disconnect to enable sharing. | 此节点使用 {{node}} 的密钥时不可用。 | 断开连接后才能启用共享。 |
-| `share.offNote` | Nodes that use these keys lose them within a minute. Nothing is deleted: the access keys work again when sharing is on. | Connected nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 使用这些密钥的节点会在一分钟内失去它们。不会删除任何内容：重新打开共享后，访问密钥可再次使用。 | 已连接的节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
+| `share.offNote` | Nodes that use these keys lose them within a minute. Nothing is deleted: the access keys work again when sharing is on. | Other nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 使用这些密钥的节点会在一分钟内失去它们。不会删除任何内容：重新打开共享后，访问密钥可再次使用。 | 其他节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
 | `address.title` | Address for other nodes | Address | 供其他节点使用的地址 | 地址 |
 | `address.reach.docker-same-computer` | For a node in Docker on the same computer | For Docker on the same computer | 用于同一台电脑上 Docker 中的节点 | 用于同一台电脑上的 Docker |
 | `address.reach.same-computer` | For a node on the same computer | For the same computer | 用于同一台电脑上的节点 | 用于同一台电脑 |
@@ -57,7 +57,7 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `access.revoked` | “{{name}}” revoked. | “{{name}}” removed. | “{{name}}”已撤销。 | “{{name}}”已移除。 |
 | `connect.lead` | On the other node, turn on sharing and create an access key. Enter both here. | Copy these from Sharing on the other node. | 在另一个节点上打开共享并创建访问密钥，然后将地址和访问密钥填在这里。 | 请从另一个节点的“共享”中复制。 |
 | `connect.keepKey` | Leave empty to keep the saved access key | Leave empty to keep the saved one | 留空则保留已保存的访问密钥 | 留空则保留已保存的 |
-| `connect.done` | This node uses the keys of {{node}}. | Connected to {{node}}. | 此节点使用 {{node}} 的密钥。 | 已连接到 {{node}}。 |
+| `connect.done` | This node uses the keys of {{node}}. | Connected to {{node}}'s key vault. | 此节点使用 {{node}} 的密钥。 | 已连接到 {{node}} 的密钥库。 |
 | `connect.newAddressKey` | Enter the access key for this address. The saved one belongs to {{node}}. | Enter the access key for this address. | 请输入此地址的访问密钥。已保存的属于 {{node}}。 | 请输入此地址的访问密钥。 |
 | `connect.unchangedConnected` | The connection to {{node}} was not changed. | Nothing was changed. | 与 {{node}} 的连接未更改。 | 未做任何更改。 |
 | `connect.missing` | {{node}} gives this node no key for {{providers}}. Runs that need one fail. | {{node}} gives no key for {{providers}}. Runs that need one fail. | {{node}} 没有向此节点提供 {{providers}} 的密钥。需要它的运行会失败。 | {{node}} 没有提供 {{providers}} 的密钥。需要它的运行会失败。 |
@@ -176,16 +176,16 @@ Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.
 | `changedThere` | Add and change keys on {{node}}. | 请在 {{node}} 上添加和更改密钥。 |
 | `unknown` | Can't show the keys now. | 现在无法显示密钥。 |
 | `disconnect` | Disconnect | 断开连接 |
-| `disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
+| `disconnect.question` | Disconnect from {{node}}'s key vault? | 断开与 {{node}} 的密钥库的连接？ |
 | `disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
-| `disconnect.done` | Disconnected from {{node}}. | 已断开与 {{node}} 的连接。 |
+| `disconnect.done` | Disconnected from {{node}}'s key vault. | 已断开与 {{node}} 的密钥库的连接。 |
 | `address.reach.local-network` | For your local network | 用于你的局域网 |
 | `address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
 | `access.newName` | Access key {{number}} | 访问密钥 {{number}} |
 | `access.notUsed` | Not used yet | 尚未使用 |
 | `access.lastUse` | Last used by {{node}}, {{date}} | 上次由 {{node}} 使用，{{date}} |
-| `connect.title` | Connect to another node | 连接到其他节点 |
-| `connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |
+| `connect.title` | Use another node's key vault | 使用其他节点的密钥库 |
+| `connect.notWhileSharing` | Turn off sharing to use another node's key vault. | 关闭共享后才能使用其他节点的密钥库。 |
 | `connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
 | `connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
 | `other.kind.integration` | Integrations | 集成 |
