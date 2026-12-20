@@ -24,3 +24,5 @@ Source: the same run, `product-design-review-1.md`. New decisions: DEC-018 (a co
 Others shows named secrets with value fields (DEC-031). An access key is made with one click, can use all keys and change none; only the sharing node changes keys (DEC-032). With that, Q2 (`range`, "not included"), the "Use and manage" parts of Q9 and Q10, `NOT_IN_RANGE` of Q4 and copying own keys (UC-011) are withdrawn.
 
 Others has the layout of API keys, and frames that add nothing are gone on all three tabs. The place of an owner opens with a button that has words, not with an arrow beside the name (both from the founder, through the Solution Designer).
+
+SR-020 (2026-12-20): a custom provider's key is in API keys only; `required` is in C12; choosing the other node's key follows it again (C2). One text to copy instead of address and access key: proposed, not now. The founder then chose an arrow button without words for the places in Others.

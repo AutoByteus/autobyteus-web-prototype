@@ -1,5 +1,5 @@
 <template>
-  <!-- One secret: its name, its value, then Save while something is typed. The same field as a key in API keys (VaultKeyField). -->
+  <!-- One secret of an owner in Others, or the one key of a custom provider: its name, its value, then Save while something is typed. The same field as a key in API keys (VaultKeyField). -->
   <div class="vault-secret" data-testid="vault-secret" @keydown.esc="onEsc">
     <div class="vault-secret-name min-w-0">
       <p class="break-words text-sm text-gray-700"><template v-for="(part, index) in name.split(/(?<=_)/)" :key="index">{{ part }}<wbr></template></p>
@@ -54,3 +54,17 @@ const save = async () => {
   value.value = ''; notify(t('settings.vault.other.saved', { owner: props.owner.name, secret: name.value })); leave()
 }
 </script>
+
+<!-- The parent has the class vault-secrets. By its width, like the rows of API keys. Wide: name, value, Save, and the place of Save stays free, so no field changes its
+     width. Narrow: one under the other, and Save only takes a place while it is there. -->
+<style>
+.vault-secrets { container-type: inline-size; }
+.vault-secret { display: grid; gap: 0.375rem; align-items: start; }
+.vault-secret-save { justify-self: start; min-width: 5.5rem; }
+.vault-secret-save:empty { display: none; }
+@container (min-width: 34rem) {
+  .vault-secret { grid-template-columns: 12rem minmax(0, 1fr) 5.5rem; column-gap: 0.75rem; }
+  .vault-secret-name { padding-top: 0.5rem; }
+  .vault-secret-save:empty { display: block; }
+}
+</style>

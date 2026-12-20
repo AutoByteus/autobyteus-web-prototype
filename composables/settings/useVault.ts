@@ -135,7 +135,7 @@ export function useVault() {
     return /\/\/nowhere\.example\.com/i.test(form.baseUrl ?? '') ? 'address' : form.value?.trim() === 'wrong' ? 'key' : null
   }
   /**
-   * A new value for one of the node's other secrets. GitHub and a custom provider are asked first; applications and MCP servers are
+   * A new value for one of the node's other secrets, or for a custom provider's key. GitHub and a custom provider are asked first; applications and MCP servers are
    * not. Gives the reason when it is refused; the saved value then stays. Stand-ins: `wrong` is refused, `offline` gets no answer.
    */
   const saveSecret = async (owner: SecretOwner, entry: OtherSecret, value: string): Promise<{ saved: boolean; refused?: string }> => {
@@ -145,7 +145,7 @@ export function useVault() {
       if (typed === 'wrong') return { saved: false, refused: t(`settings.vault.other.refused.${owner.kind}`, { name: owner.name }) }
       if (typed === 'offline') return { saved: false, refused: t(`settings.vault.other.noAnswer.${owner.kind}`, { name: owner.name, address: owner.address ? new URL(owner.address).host : '' }) }
     }
-    return { saved: await change(() => { node.value.other.find((one) => one.kind === owner.kind && one.ownerId === owner.ownerId)!.secrets.find((one) => one.field === entry.field)!.state = 'set' }) }
+    return { saved: await change(() => { const kept = node.value.other.find((one) => one.kind === owner.kind && one.ownerId === owner.ownerId)?.secrets.find((one) => one.field === entry.field); if (kept) kept.state = 'set' }) }
   }
   const dropKey = (rings: ReturnType<typeof target>, id: string, keyId: string) => {
     const ring = rings[id]; if (!ring) return

@@ -13,7 +13,7 @@
     @click="start"
   >
     <span class="min-w-0 break-words">{{ name }}</span>
-    <svg class="h-3.5 w-3.5 flex-shrink-0 max-sm:hidden text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <svg class="h-3.5 w-3.5 flex-shrink-0 text-slate-400 opacity-0 [@media(hover:none)]:opacity-100 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </button>
 </template>
 
@@ -21,7 +21,7 @@
 import { nextTick, ref } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 
-/** A name that the owner gives: a key's label, an access key's name. Renamed as a node on the Nodes page (NodeRow.vue): click it, type, Enter or click away; Esc cancels. */
+/** A name that the owner gives: a key's label, an access key's name. Renamed as a node on the Nodes page (NodeRow.vue): click it, type, Enter or click away; Esc cancels. A touch screen has no hover, so the pencil always shows there. */
 const props = defineProps<{ name: string; /** What is wrong with a new name, or ''. */ problem: (name: string) => string; rename: (name: string) => Promise<boolean> }>()
 const { t } = useVault()
 const renaming = ref(false)

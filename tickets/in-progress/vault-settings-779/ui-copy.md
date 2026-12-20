@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 198 texts.
+`vaultSettings.ts`, 196 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -196,16 +196,14 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.other.kind.integration` | Integrations | 集成 |
 | `settings.vault.other.kind.claude` | Claude sign-in | Claude 登录 |
 | `settings.vault.other.claudeToken` | Login token | 登录令牌 |
-| `settings.vault.other.claudeNote` | This node signs in to Claude with it. | 本节点用它登录 Claude。 |
+| `settings.vault.other.claudeNote` | Used for Claude calls from nodes that run through this one. | 用于其他节点经由本节点发出的 Claude 调用。 |
 | `settings.vault.other.dot.ready` | value saved | 已保存值 |
 | `settings.vault.other.dot.attention` | a required value is missing | 缺少必填的值 |
 | `settings.vault.other.dot.none` | not set | 未设置 |
 | `settings.vault.other.required` | Required | 必填 |
-| `settings.vault.other.kind.custom` | Custom providers | 自定义提供商 |
 | `settings.vault.other.open.application` | Open application | 打开应用 |
 | `settings.vault.other.open.mcp` | Open MCP server | 打开 MCP 服务器 |
 | `settings.vault.other.open.integration` | Open integration | 打开集成 |
-| `settings.vault.other.open.custom` | Open provider | 打开提供商 |
 | `settings.vault.other.notSet` | Not set | 未设置 |
 | `settings.vault.other.enterNew` | Enter new value | 输入新的值 |
 | `settings.vault.other.secretOf` | {{secret}}, {{owner}} | {{owner}}：{{secret}} |

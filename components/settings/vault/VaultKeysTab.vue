@@ -27,9 +27,10 @@
             <CustomProviderProbePreview :probe-result="runtime.customProviderProbeResult.value" :error="runtime.customProviderError.value" :is-probe-stale="runtime.isCustomProviderProbeStale.value" />
           </div>
           <template v-else-if="summary?.isCustom">
-            <p class="break-all text-sm text-gray-700" data-testid="custom-provider-address">{{ summary.baseUrl }}</p>
-            <p class="mt-1 text-xs text-gray-500">{{ summary.providerType }}</p>
-            <p v-if="connected || node.sharing" class="mt-1 text-xs text-gray-500">{{ t('settings.vault.customStays') }}</p>
+            <p class="break-all text-sm text-gray-600" data-testid="custom-provider-address">{{ summary.baseUrl }}</p>
+            <!-- Its one key: no label, no Add key, no Use. It belongs to this node, also while that is connected. -->
+            <div class="vault-secrets mt-4"><VaultSecretRow :key="summary.id" :owner="customOwner!" :secret="customOwner!.secrets[0]!" /></div>
+            <p v-if="connected || node.sharing" class="mt-4 text-xs text-gray-500">{{ t('settings.vault.customStays') }}</p>
           </template>
           <VaultOptionKeys v-else-if="selected === 'GEMINI'" kind="gemini" :name="selectedName" />
           <VaultOptionKeys v-else-if="selected === 'WEB_SEARCH'" kind="search" :name="selectedName" />
@@ -62,7 +63,9 @@ import CustomProviderProbePreview from '~/components/settings/providerApiKey/cus
 import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultKeyList from './VaultKeyList.vue'
 import VaultOptionKeys from './VaultOptionKeys.vue'
+import VaultSecretRow from './VaultSecretRow.vue'
 import VaultSideMenu from './VaultSideMenu.vue'
+import type { SecretOwner } from '~/prototype/vault/vaultWorld'
 import type { Dot } from './vaultMenu'
 import { linkButton, secondaryButton } from './vaultStyles'
 
@@ -96,6 +99,8 @@ const groups = computed(() => [
 const firstId = () => props.runtime.allProvidersWithModels.value.find((item) => !item.isDraft && !item.isCustom && ['ready', 'attention'].includes(dotOf(item)))?.id ?? props.runtime.allProvidersWithModels.value[0]?.id ?? ''
 const selected = ref(props.initial && groups.value.some((group) => group.items.some((item) => item.id === props.initial)) ? props.initial : SERVICES.includes(props.initial ?? '') ? 'WEB_SEARCH' : props.initial?.startsWith('GEMINI') ? 'GEMINI' : firstId())
 const summary = computed(() => props.runtime.allProvidersWithModels.value.find((item) => item.id === selected.value) ?? null)
+/** A custom provider can't be saved without a key, so there always is one. */
+const customOwner = computed<SecretOwner | null>(() => summary.value?.isCustom ? { kind: 'custom', ownerId: summary.value.id, name: summary.value.name, address: summary.value.baseUrl ?? '', secrets: [{ field: 'apiKey', label: null, state: 'set', required: false }] } : null)
 const isProvider = computed(() => summary.value !== null)
 const selectedName = computed(() => groups.value.flatMap((group) => group.items).find((item) => item.id === selected.value)?.name ?? '')
 const select = (id: string) => { selected.value = id; if (props.runtime.allProvidersWithModels.value.some((item) => item.id === id)) void props.runtime.selectProvider(id) }

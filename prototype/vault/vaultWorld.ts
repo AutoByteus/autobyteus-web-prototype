@@ -40,7 +40,7 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 5
+const FORM = 6
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
   'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'runtimes_api_key',
   'connected_choose', 'relayed', 'claude_sign_in']
@@ -75,7 +75,6 @@ const OTHER: SecretOwner[] = [
   { kind: 'application', ownerId: 'signal-desk', name: 'Signal Desk', secrets: [secret('apiKey', 'Desk API key', 'set', true), secret('archiveKey', 'Archive key (optional)', 'not-set')] },
   { kind: 'application', ownerId: 'tide-planner', name: 'Tide Planner', secrets: [secret('serviceToken', 'Service token', 'not-set', true)] },
   { kind: 'integration', ownerId: 'github', name: 'GitHub', secrets: [secret('token', null)] },
-  { kind: 'custom', ownerId: 'custom-team-gateway', name: 'Team Gateway', address: 'https://gateway.example.invalid/v1', secrets: [secret('apiKey', null)] },
 ]
 /** Invented, in the real form: vak_, 43 characters, a dot, 43 characters. */
 const part = (text: string) => text.padEnd(43, '-0')

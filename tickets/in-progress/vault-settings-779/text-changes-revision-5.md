@@ -1,6 +1,6 @@
 # Text changes of revisions 5 to 15 (SR-012 to SR-019)
 
-Changed 75, deleted 76, new 35. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 74, deleted 78, new 35. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -70,7 +70,6 @@ Changed 75, deleted 76, new 35. Keys without a prefix belong to `settings.vault.
 | `other.none` | Nothing else is kept on this node. | No other secrets. | 此节点没有保存其他内容。 | 没有其他机密。 |
 | `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
 | `other.kind.application` | Application | Applications | 应用 | 应用 |
-| `other.kind.custom` | Custom provider | Custom providers | 自定义提供商 | 自定义提供商 |
 | `other.open.mcp` | Open MCP Servers | Open MCP server | 打开“MCP 服务器” | 打开 MCP 服务器 |
 | `other.open.application` | Open Applications | Open application | 打开“应用” | 打开应用 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
@@ -157,7 +156,9 @@ Changed 75, deleted 76, new 35. Keys without a prefix belong to `settings.vault.
 | `connect.copyKeys` | Copy keys from this node to {{node}} | 将此节点的密钥复制到 {{node}} |
 | `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
 | `other.kind.github` | Connection for integrations | 用于集成的连接 |
+| `other.kind.custom` | Custom provider | 自定义提供商 |
 | `other.open.github` | Open Integrations | 打开“集成” |
+| `other.open.custom` | Open provider | 打开提供商 |
 | `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
 | `turnFailure.key.title.NOT_IN_RANGE` | This node’s access key does not include {{provider}} | 此节点的访问密钥不包含 {{provider}} |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
@@ -188,7 +189,7 @@ Changed 75, deleted 76, new 35. Keys without a prefix belong to `settings.vault.
 | `connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
 | `connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
 | `other.kind.integration` | Integrations | 集成 |
-| `other.claudeNote` | This node signs in to Claude with it. | 本节点用它登录 Claude。 |
+| `other.claudeNote` | Used for Claude calls from nodes that run through this one. | 用于其他节点经由本节点发出的 Claude 调用。 |
 | `other.dot.ready` | value saved | 已保存值 |
 | `other.dot.attention` | a required value is missing | 缺少必填的值 |
 | `other.dot.none` | not set | 未设置 |

@@ -118,7 +118,7 @@ From the founder (2026-12-20), about Others: it was hard to understand; an appli
 - **Others** shows each application, MCP server, integration and custom provider once, in a box of its own, and in it every secret it has: name, then value (rules 22a and 22b). This replaces the rows with links of revision 9.
 - The value is the field of API keys: dots, type, **Save**, dots again (rule 22c). A secret without a value is listed too, with "Not set".
 - The name of the owner opens the place where it is set up, also the single application or MCP server (rule 22d).
-- A custom provider's key can be changed for the first time, here only.
+- A custom provider's key can be changed for the first time, here only (revision 16 moved it to API keys).
 
 ### Revision 15
 
@@ -135,6 +135,16 @@ From the founder, looking at "Create access key" (2026-12-20, SR-019, DEC-032): 
 - **Fewer frames on every tab.** Gone are the gray panel of the menu, the card around the details, the box around a list of keys, the boxes around model names, the card in the card of a custom provider, and on Sharing the boxes around the switch, the addresses, the access keys and a connection that works. What still has a frame is a field, a button, or something that needs the owner.
 - VIS-033, 045, 048, 051, 066, 068, 073, 093 and 097 are dropped and their numbers are not used again.
 
+### Revision 16
+
+From the founder, about the buttons with words in Others: "you don't have to use a button with three words … maybe some other symbol … in the industry", then "make the button look cleaner". From the Solution Designer: SR-020.
+
+- **The place of an owner opens with one arrow** in a small light gray square, in line with the right end of the value fields. The words are its tooltip and its name for screen readers (rule 22d). **Open Sharing** and **Open Key Vault** keep their words.
+- **A custom provider is in one place again.** Its key is on its own page in API keys (rule 22f); the group Custom providers in Others is gone. The line with its type is gone too: it said nothing to the owner.
+- The sentence for a stored Claude login token is corrected: "Used for Claude calls from nodes that run through this one."
+- On a touch screen the pencil beside a name that can be renamed always shows (rule 9).
+- When the page opens on an entry further down the menu, the menu shows it.
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -146,7 +156,7 @@ From the founder, looking at "Create access key" (2026-12-20, SR-019, DEC-032): 
 
 - **Problem.** A second account's key overwrites the first one, and the same key has to be typed into every node. The owner wants several keys with labels, one click to switch, and other nodes that use the same keys.
 - **The common case did not get harder.** One node with one key per provider: open Settings, choose the provider, type the key, Save. The label is already filled in with "Default". Nothing about sharing is on that page (VIS-001, VIS-002).
-- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Others**: the secrets of its applications, MCP servers, integrations and custom providers. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
+- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Others**: the secrets of its applications, MCP servers and integrations. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
 - **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says which node this one is connected to. It can only choose there; keys are changed in one place, on the node that shares them.
 - **One thing at a time on Sharing.** A node shares, or is connected, or neither. Each has its own short screen, and one gray line says how to get to the other one.
 - **Options with plain names.** "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
@@ -181,7 +191,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-14 | The failed-turn card names the provider, key and key vault when a key is the cause. | VIS-060 |
 | DC-15 | Every text that said "Settings → API Keys" says "Settings → Key Vault". | `ui-copy.md` |
 | DC-17 | The provider list no longer shows how many models each provider has: beside keys, the number read as a key count. The models are below the keys, as before. | VIS-001 |
-| DC-18 | Models are plain names instead of boxes, and the details have no card. A custom provider shows its address and type under its name, and **Remove Provider** as red text in the header; its card, which repeated the name, is gone. | VIS-003, VIS-021 |
+| DC-18 | Models are plain names instead of boxes, and the details have no card. A custom provider shows its address under its name, then its key, and **Remove Provider** as red text in the header; its card, which repeated the name, is gone. | VIS-003, VIS-021 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
 **Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), the custom provider form with its probe, and Remove Provider.
@@ -199,7 +209,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 6. Two or more keys: the line "A run that is running keeps its key until it stops." is under the list, because **Use** works for runs started or continued from then on. If another node has used an access key of this node, it adds "Connected nodes switch within a minute."
 7. Every **Remove** asks first, inside the row. Under the question is only what else happens: nothing for a key that no node uses; for the key in use "It is in use. Anthropic has no key until you choose another one."; on a shared vault also what other nodes lose.
 8. The key in use has no Use button. It can be updated, renamed and removed.
-9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. On a connected node the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
+9. **Renaming is a click on the label,** exactly as on the Nodes page (`NodeRow.vue`). On hover the label gets a light background, a small pencil and the tooltip "Click to rename". A touch screen has no hover, so the pencil always shows there. A click turns it into a field in the same place, with the text selected. Enter or a click elsewhere saves, Esc cancels. An empty or existing label shows its message under the field, and the field stays. If saving fails, the field stays too. On a connected node the label is plain text. Renaming does not touch the date. In a narrow window the field has the row for itself.
 
 9a. **A key is updated in its own field.** A click into it takes the dots away: "Enter new API key". Leaving it without typing brings them back, and nothing has changed. As soon as something is typed, **Save** is beside the field, in the place of "In use" or **Use**; these come back when it is saved or undone.
 
@@ -236,11 +246,12 @@ On a connected node there is no field: the row has the name and **Use** or "In u
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it and says "Choose another key."
 21. A provider without a key there says "No {provider} key. Add one on {node}."
 22. Custom providers, Gemini's mode, the web-search service and Others stay this node's own.
-22a. **Others** has the same layout as API keys. The menu at the left has one group per kind, in this order: MCP servers, Applications, Integrations, Custom providers, Claude sign-in; a group without an owner is not shown. The first owner is chosen when the tab opens. At the right is only the chosen owner: its name, and below it one row per secret, in the order in which the owner declares them. An owner's secret without a value is listed too. Below the rows, small and gray: "These are never shared." There is no Use, no renaming, no Add and no Remove here: what exists is decided where the owner is set up. "Claude sign-in" has the entry "Login token", only when there is one; at the right it says "This node signs in to Claude with it.": no field, no button (REQ-018).
-22b. The **name of a secret** is the owner's own: an application's label, as on its own page; an MCP server's variable or header. An owner's one unnamed secret is called "Token" (GitHub, an MCP server's own token) or "API key" (custom provider). A long name wraps, a variable after an underscore.
-22c. The **value** works as in rule 9a: dots when there is one, "Enter new value" in focus, "Not set" when there is none; typing brings **Save**; Save or Enter saves, Esc undoes; then the dots. The toast names owner and secret: "Tide Planner: Service token saved." Applications and MCP servers save without a check. GitHub checks its token first, a custom provider its key and address: "Testing…", then saved, or the reason in the row, and the old value stays.
-22d. The owner's name is plain text. **A button at the right end of its line** opens the place where the owner is set up, and says so: **Open application** its own page (`/applications/<id>`), **Open MCP server** its card on MCP Servers, **Open integration** its card on Integrations, **Open provider** its page on the tab API keys. It has no icon. Its right edge is the one of **Save**, as with **Add key**. When name and button do not fit on one line, the button is below the name.
+22a. **Others** has the same layout as API keys. The menu at the left has one group per kind, in this order: MCP servers, Applications, Integrations, Claude sign-in; a group without an owner is not shown. The first owner is chosen when the tab opens. At the right is only the chosen owner: its name, and below it one row per secret, in the order in which the owner declares them. An owner's secret without a value is listed too. Below the rows, small and gray: "These are never shared." There is no Use, no renaming, no Add and no Remove here: what exists is decided where the owner is set up. "Claude sign-in" has the entry "Login token", only when there is one; at the right it says "Used for Claude calls from nodes that run through this one.": no field, no button (REQ-018).
+22b. The **name of a secret** is the owner's own: an application's label, as on its own page; an MCP server's variable or header. An owner's one unnamed secret is called "Token" (GitHub, an MCP server's own token). A long name wraps, a variable after an underscore.
+22c. The **value** works as in rule 9a: dots when there is one, "Enter new value" in focus, "Not set" when there is none; typing brings **Save**; Save or Enter saves, Esc undoes; then the dots. The toast names owner and secret: "Tide Planner: Service token saved." Applications and MCP servers save without a check. GitHub checks its token first: "Testing…", then saved, or the reason in the row, and the old value stays.
+22d. The owner's name is plain text. **An arrow button (↗) at the right of its line** opens the place where the owner is set up: an application its own page (`/applications/<id>`), an MCP server its card on MCP Servers, an integration its card on Integrations. Tooltip and name for screen readers: "Open application", "Open MCP server", "Open integration". It ends where the value fields end. When name and button do not fit on one line, the button is below the name.
 22e. **The dot of an owner:** green = it has a value; amber = a required value is missing; gray = nothing is set and nothing is required. Only an application can have required secrets, as it declares them. Such a secret without a value has the small amber word "Required" below its name (the word of the application's own page), gone once it is saved. Screen readers hear "value saved", "a required value is missing" or "not set".
+22f. **A custom provider** has exactly one key. Its page on API keys shows its address, the row "API key" with the value field and **Save**, its models, and while sharing or connected "Not shared with other nodes." No Add key, no label, no Use. Saving asks the provider first, with its address: "Testing…", then saved, or the reason in the row, and the old value stays. On a connected node it can be changed too, because it belongs to this node.
 
 ### Sharing
 
@@ -316,8 +327,8 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | Test keys | a group "Test keys" (GitHub, Tavily), only with the server setting `AUTOBYTEUS_VAULT_TEST_KEYS` = `true` or when such a key exists | VIS-025 |
 | Others, a secret without a value | "Not set" in the empty field | VIS-105, VIS-114 |
 | Others, a required one without a value | amber dot in the menu, "Required" below the name | VIS-114 |
-| Others, GitHub or the custom provider is asked | "Testing…" below the locked field, spinner on **Save** | |
-| Others, a new value is refused | the reason in red below the field; the typed value stays; the saved one is still in use | VIS-106, VIS-107 |
+| GitHub or a custom provider is asked | "Testing…" below the locked field, spinner on **Save** | |
+| GitHub or a custom provider refuses a new value | the reason in red below the field; the typed value stays; the saved one is still in use | VIS-106, VIS-107 |
 | Others, nothing there | "No other secrets." | |
 | Connected | green dot, node name, address | VIS-043 |
 | Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052 |
@@ -339,7 +350,7 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **Sharing:** one column, at most 768 px wide, 24 px between the parts, no boxes; thin lines only between the rows of one list. A working connection is plain lines with a green dot; with a problem it is an amber box. Access keys: name 14 px medium, gray line 12 px; a new one has a light blue row. The gray line is 14 px `#6b7280`.
 - **Others:** menu and header as on API keys (the same component, `VaultSideMenu.vue`). Secret: name 14 px `#374151` in a column of 192 px, as a key's name on the first tab, field, then the place of **Save** (88 px), which stays free, so no field changes its width; 12 px between columns and rows. Below 544 px of width: name, field and Save one under the other; Save only takes a place while it is there.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
-- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. A place to open is always such a secondary button with words, never only blue text or an arrow. **Remove** in a row is red text, for keys and access keys alike.
+- **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. A place to open is always a button, never only blue text or a bare arrow: a secondary button with words, or beside an owner's name in Others the arrow button: 32 px square, radius 8 px, fill `#f9fafb` of the palette without a border, arrow 16 px (`heroicons:arrow-up-right`, gray 600), one step darker on hover. **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
 - **Agent Runtimes:** the option control is 32 px high in the Account column; the state is below it.
 
@@ -359,7 +370,7 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 - The page has the heading "Key Vault" for screen readers, before the tabs.
 - Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
 - Buttons of a row include the label in their names ("Use Work", "Save: Work", "Remove: Work", "Click to rename: Work").
-- In both menus the chosen entry is announced as current, and each dot has words. In Others the owner's name is a heading and its button a link ("Open application"); a field is read as "Desk API key, Signal Desk", with "Saved" when there is a value; Save as "Save: Desk API key, Signal Desk".
+- In both menus the chosen entry is announced as current, and each dot has words. In Others the owner's name is a heading and its arrow button a link named "Open application"; a field is read as "Desk API key, Signal Desk", with "Saved" when there is a value; Save as "Save: Desk API key, Signal Desk".
 - After Save, Enter or Esc in a value field, Tab goes on from the same row.
 - A value field is "API key for Work", described as "Saved" (the dots are not read out); the second field is "Base URL for Work". Tab goes name, value, **Use** or **Save**, Remove. While **Save** is there, the "In use" or **Use** it covers is hidden from screen readers too.
 - Add, Connect and Change put the focus in the first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
@@ -388,7 +399,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 1. **Others** uses contract C12 of SR-018. Its `claude-sign-in` has no owner name; the page words it itself. A secret is set or not set; when the vault cannot be read, the whole page says so (VIS-026).
 1a. **Buttons of Others:** the MCP Servers page must scroll to one server and focus its card (`#mcp-server-<id>`), as Integrations already does with `#integration-<id>`.
 1b. **An application's own page** shows "Saved. Type to change it." for a saved secret, Others shows dots. Both have the same name and the same "Not set". That page stays as it is (decided with the Solution Designer).
-1c. **C12 needs `required`** for each secret of an application, for the amber dot and the word "Required" (rule 22e). Without it the page can only tell set from not set.
+1c. The amber dot and the word "Required" (rule 22e) use `required` of C12 (SR-020).
 2. **Agent Runtimes must tell the page whether the node is relayed,** so that the choice does not show there. Today the page only gets the finished sign-in state.
 3. **Agent Runtimes needs key vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
@@ -411,6 +422,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 12: turning sharing on shows all addresses; connecting over the local network address; all screens, the failed runs, the two-window journey and the review links again.
 - Revision 14: in Others, saving with Save and with Enter, Esc, a value that is not set yet, both refusals and no answer, a save that fails, saving twice in a window in the background; each owner's link; the same state on the application's own page, changed on either side; very long names at 1440, 900 and 390 px; a node without other secrets; all screens, the two-window journey and the review links again.
 - Revision 15: several access keys in a row, their names in English and Chinese, renaming (existing, empty, click elsewhere), removing a new and a used one, leaving the tab; turning sharing off with and without a used access key; a connected node with no field and no button but **Use**, choosing another key and going back; "Last used by" after a node connects; in Others, every save, refusal and Esc again in the new layout, the dot and "Required" before and after saving, each Open button, very long names at 1440, 900 and 390 px; all screens, the two-window journey and the review links again.
+- Revision 16: the custom provider's key in this Mac's and in a connected node's window: refused, no answer, Esc, saved, not in Others; each arrow button, mouse over it, with **Save** beside the field and on a phone; the pencil on a touch screen; all screens, the two-window journey and the review links again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -509,7 +521,7 @@ Interim captures for review: `/tmp/vault779/rev15vis/`. The final ones are made 
 | VIS-103 | connect: access key not whole | 1440, en | `visual-references/VIS-103-connect-key-incomplete.png` |
 | VIS-105 | other secret typed, Save | 1440, en | `visual-references/VIS-105-other-secret-typed.png` |
 | VIS-106 | GitHub refuses the token | 1440, en | `visual-references/VIS-106-other-token-refused.png` |
-| VIS-107 | custom provider refuses the key | 1440, zh-CN | `visual-references/VIS-107-zh-other-key-refused.png` |
+| VIS-107 | custom provider refuses the key | 1440, zh-CN | `visual-references/VIS-107-zh-custom-key-refused.png` |
 | VIS-108 | other secret typed on a phone | 390, en | `visual-references/VIS-108-narrow-other-secret-typed.png` |
 | VIS-109 | MCP Servers, opened from Others | 1440, en | `visual-references/VIS-109-mcp-server-linked.png` |
 | VIS-110 | access key created | 390, en | `visual-references/VIS-110-narrow-access-key-created.png` |
