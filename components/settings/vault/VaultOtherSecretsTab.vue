@@ -1,47 +1,50 @@
 <template>
-  <div class="vault-others max-w-3xl" data-testid="vault-other-secrets">
-    <p class="mb-5 text-sm text-gray-600">{{ t('settings.vault.other.lead') }}</p>
-    <p v-if="!node.other.length" class="rounded-lg border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('settings.vault.other.none') }}</p>
-    <div v-else class="space-y-6">
-      <section v-for="group in groups" :key="group.kind" :aria-labelledby="`vault-other-${group.kind}`" :data-testid="`vault-other-${group.kind}`">
-        <h3 :id="`vault-other-${group.kind}`" class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">{{ t(`settings.vault.other.kind.${group.kind}`) }}</h3>
-        <!-- A stored Claude sign-in has no page and is not changed here: one plain line. -->
-        <p v-if="group.kind === 'claude'" class="rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-700">{{ t('settings.vault.other.claudeToken') }}</p>
-        <ul v-else class="space-y-3">
-          <!-- One box per owner, so each secret plainly belongs to the name above it. The name opens the place where it is set up. -->
-          <li v-for="owner in group.owners" :key="owner.ownerId" class="rounded-lg border border-gray-200 px-4 py-3" :data-testid="`vault-owner-${owner.ownerId}`">
-            <h4 class="mb-2">
-              <NuxtLink :to="linkOf(owner)" class="group inline-flex max-w-full items-center gap-0.5 rounded text-sm font-semibold text-gray-900 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="vault-owner-link">
-                <span class="min-w-0 break-words">{{ owner.name }}</span>
-                <Icon icon="heroicons:chevron-right-20-solid" class="h-5 w-5 flex-shrink-0 text-gray-400 group-hover:text-blue-700" aria-hidden="true" />
-              </NuxtLink>
-            </h4>
-            <div class="space-y-3"><VaultOtherSecretRow v-for="secret in owner.secrets" :key="secret.field" :owner="owner" :secret="secret" /></div>
-          </li>
-        </ul>
-      </section>
-    </div>
+  <p v-if="!owner" class="py-8 text-center text-sm text-gray-500" data-testid="vault-other-secrets">{{ t('settings.vault.other.none') }}</p>
+  <!-- The same as API keys: at the left what has secrets, at the right the chosen one. -->
+  <div v-else class="flex flex-1 flex-col items-stretch gap-4 lg:flex-row lg:gap-6" data-testid="vault-other-secrets">
+    <VaultSideMenu :groups="groups" :selected="idOf(owner)" :label="t('settings.vault.tab.other')" testid="vault-owner" data-testid="vault-owners" @select="selected = $event" />
+    <section :key="idOf(owner)" class="vault-others min-w-0 flex-1" aria-labelledby="vault-owner-name" data-testid="vault-owner-detail">
+      <!-- As Add key beside a provider's name. A stored Claude sign-in has no page and is not changed here. -->
+      <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 id="vault-owner-name" class="min-w-0 break-words text-lg font-semibold text-gray-900">{{ owner.kind === 'claude' ? t('settings.vault.other.claudeToken') : owner.name }}</h3>
+        <NuxtLink v-if="owner.kind !== 'claude'" :to="linkOf(owner)" :class="secondaryButton" data-testid="vault-owner-link">{{ t(`settings.vault.other.open.${owner.kind}`) }}</NuxtLink>
+      </div>
+      <p v-if="owner.kind === 'claude'" class="pt-3 text-sm text-gray-700">{{ t('settings.vault.other.claudeNote') }}</p>
+      <div v-else class="space-y-3 pt-4"><VaultOtherSecretRow v-for="secret in owner.secrets" :key="secret.field" :owner="owner" :secret="secret" /></div>
+      <p class="mt-5 text-xs text-gray-500" data-testid="vault-never-shared">{{ t('settings.vault.other.lead') }}</p>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Icon } from '@iconify/vue'
+import { computed, ref } from 'vue'
 import { useVault } from '~/composables/settings/useVault'
 import type { SecretOwner } from '~/prototype/vault/vaultWorld'
 import VaultOtherSecretRow from './VaultOtherSecretRow.vue'
+import VaultSideMenu from './VaultSideMenu.vue'
+import type { Dot } from './vaultMenu'
+import { secondaryButton } from './vaultStyles'
 
 /** The node's other secrets, by kind and then by owner: what exists is decided where the owner is set up, its value can be changed here. */
 const { t, node } = useVault()
 const KINDS = ['mcp', 'application', 'integration', 'custom', 'claude'] as const
-const groups = computed(() => KINDS.map((kind) => ({ kind, owners: node.value.other.filter((owner) => owner.kind === kind) })).filter((group) => group.owners.length))
+const idOf = (entry: SecretOwner) => `${entry.kind}-${entry.ownerId}`
+/** Green: has a value. Amber: a required one is missing. Gray: nothing set, and nothing required. */
+const dotOf = ({ secrets }: SecretOwner): Dot => secrets.some((secret) => secret.required && secret.state !== 'set') ? 'attention' : secrets.every((secret) => secret.state !== 'set') && secrets.length ? 'none' : 'ready'
+const groups = computed(() => KINDS.map((kind) => ({
+  id: kind, name: t(`settings.vault.other.kind.${kind}`),
+  items: node.value.other.filter((entry) => entry.kind === kind).map((entry) => { const dot = dotOf(entry); return { id: idOf(entry), name: kind === 'claude' ? t('settings.vault.other.claudeToken') : entry.name, dot, dotText: t(`settings.vault.other.dot.${dot}`) } }),
+})).filter((group) => group.items.length))
+const selected = ref('')
+/** The chosen one; the first of the menu when the tab opens, or when the chosen one is gone. */
+const owner = computed(() => node.value.other.find((entry) => idOf(entry) === selected.value) ?? node.value.other.find((entry) => idOf(entry) === groups.value[0]?.items[0]?.id) ?? null)
 const linkOf = ({ kind, ownerId }: SecretOwner) => {
   const id = encodeURIComponent(ownerId)
   return kind === 'mcp' ? `/settings?section=mcp-servers#mcp-server-${id}` : kind === 'application' ? `/applications/${id}` : kind === 'integration' ? `/integrations#integration-${id}` : `/settings?section=vault&provider=${id}`
 }
 </script>
 
-<!-- By the width of the tab, like the rows of API keys. Wide: name, value, Save, and the place of Save stays free, so no field changes its
+<!-- By the width of the rows, like the rows of API keys. Wide: name, value, Save, and the place of Save stays free, so no field changes its
      width. Narrow: one under the other, and Save only takes a place while it is there. -->
 <style>
 .vault-others { container-type: inline-size; }
@@ -49,7 +52,7 @@ const linkOf = ({ kind, ownerId }: SecretOwner) => {
 .vault-secret-save { justify-self: start; min-width: 5.5rem; }
 .vault-secret-save:empty { display: none; }
 @container (min-width: 34rem) {
-  .vault-secret { grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; column-gap: 0.75rem; }
+  .vault-secret { grid-template-columns: 12rem minmax(0, 1fr) 5.5rem; column-gap: 0.75rem; }
   .vault-secret-name { padding-top: 0.5rem; }
   .vault-secret-save:empty { display: block; }
 }

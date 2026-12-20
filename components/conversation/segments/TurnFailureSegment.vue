@@ -139,14 +139,14 @@ const keyTitle = computed(() => {
 const keyFacts = computed(() => {
   const problem = keyProblem.value;
   if (!problem) return '';
-  const inTitle = ['NO_KEY_IN_USE', 'NOT_IN_RANGE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
+  const inTitle = ['NO_KEY_IN_USE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
   const key = inTitle ? null : problem.label ? t('turnFailure.key.key', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
   const from = problem.vault ? t('turnFailure.key.vault', problem.vault) : t('turnFailure.key.ownVault');
   return [key, from].filter(Boolean).join(' · ');
 });
 const openVault = () => {
   const { problem, keyring } = keyProblem.value!;
-  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF', 'NOT_IN_RANGE'].includes(problem);
+  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
   void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${keyring}`);
 };
 const title = computed(() => keyProblem.value ? keyTitle.value : isUsageLimit.value

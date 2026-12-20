@@ -73,7 +73,7 @@
               </template>
               <template v-else>
                 <p class="flex items-start gap-1.5 account-problem text-amber-700"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
-                <NuxtLink :to="`/settings?section=vault&provider=${keyUse.keyring}`" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
+                <NuxtLink :to="`/settings?section=vault&provider=${keyUse.keyring}`" :class="[secondaryButton, 'mt-2']" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
               </template>
             </div>
             <span v-else-if="runtime.account.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
@@ -213,7 +213,7 @@ const keyUse = computed(() => {
   const ring = vault.view(keyring)
   const provider = vault.keyringName(keyring)
   const reason = ring.unknown ? t(`settings.vault.state.${vault.problem.value ?? 'UNREACHABLE'}`, { node: vault.vaultName.value })
-    : ring.notIncluded ? t('settings.vault.notIncluded', { provider }) : t('settings.agentRuntimes.account.noKey', { provider })
+    : t('settings.agentRuntimes.account.noKey', { provider })
   return { choice, keyring, provider, reason, auth: choice ? vault.node.value.auth[id.value] ?? 'sign-in' : 'api-key', label: vault.keyInUse(keyring)?.label ?? null }
 })
 const chooseAuth = (auth: 'sign-in' | 'api-key') => { if (keyUse.value?.auth !== auth) void vault.setAuth(id.value, auth) }

@@ -15,7 +15,6 @@ const turnFailureMessages = {
   'turnFailure.key.title.VAULT_NOT_REACHABLE': 'Can’t reach {{node}}',
   'turnFailure.key.title.ACCESS_KEY_REFUSED': '{{node}} refused the access key',
   'turnFailure.key.title.SHARING_OFF': 'Sharing is off on {{node}}',
-  'turnFailure.key.title.NOT_IN_RANGE': 'This node’s access key does not include {{provider}}',
   'turnFailure.key.title.KEY_REMOVED': 'The {{provider}} key “{{label}}” was removed',
   'turnFailure.key.title.KEY_REMOVED_UNNAMED': 'The {{provider}} key this node used was removed',
   'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER': '{{provider}} refused the key “{{label}}”',
@@ -29,7 +28,6 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.VAULT_NOT_REACHABLE': 'Check that AutoByteus is running on {{node}} and that its address has not changed, then continue.',
   'turnFailure.key.guidance.ACCESS_KEY_REFUSED': 'Check the access key, then continue.',
   'turnFailure.key.guidance.SHARING_OFF': 'Turn it on there, then continue.',
-  'turnFailure.key.guidance.NOT_IN_RANGE': 'On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue.',
   'turnFailure.key.guidance.KEY_REMOVED': 'Choose another key in the Key Vault, then continue.',
   'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': 'Update the key or choose another one in the Key Vault, then continue.',
 

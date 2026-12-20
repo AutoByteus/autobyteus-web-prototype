@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 14 (SR-012 to SR-018)
+# Text changes of revisions 5 to 15 (SR-012 to SR-019)
 
-Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 75, deleted 76, new 35. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -18,9 +18,6 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `labelTaken` | {{provider}} already has a key with the label “{{label}}”. Enter another label. | “{{label}}” already exists. Enter another label. | {{provider}} 已有标签为“{{label}}”的密钥。请输入其他标签。 | “{{label}}”已存在。请输入其他标签。 |
 | `showTyped` | Show the typed key | Show key | 显示输入的密钥 | 显示密钥 |
 | `hideTyped` | Hide the typed key | Hide key | 隐藏输入的密钥 | 隐藏密钥 |
-| `inUseHere` | In use on this node | In use here | 此节点使用中 | 在此使用中 |
-| `useHere` | Use on this node | Use here | 在此节点使用 | 在此使用 |
-| `useEveryNode` | Use on every node of this key vault | Use on all connected nodes | 在使用此密钥库的所有节点上使用 | 在所有已连接的节点上使用 |
 | `useNote` | Use applies to runs you start or continue from now on. A run that is running keeps its key until it stops. | A run that is running keeps its key until it stops. | “使用”对之后启动或继续的运行生效。正在进行的运行会继续用原来的密钥，直到停止。 | 正在进行的运行会继续用原来的密钥，直到停止。 |
 | `useNoteShared` | Nodes that use this key vault follow within a minute. | Connected nodes switch within a minute. | 使用此密钥库的节点会在一分钟内跟随。 | 已连接的节点会在一分钟内切换。 |
 | `removeNoteShared` | It is not the key in use. A node that chose it for itself loses it. | Nodes that chose it must choose another one. | 它不是使用中的密钥。自行选择了它的节点将失去它。 | 选择了它的节点需要选择其他密钥。 |
@@ -29,16 +26,9 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `noneInUse` | No key is in use. Choose one with Use. | No key in use. Choose one. | 没有使用中的密钥。请用“使用”选择一个。 | 没有使用中的密钥。请选择一个。 |
 | `choiceRemoved` | The key this node used, “{{label}}”, was removed from {{node}}. This node has no key in use until you choose one or follow {{node}}. | “{{label}}” was removed from {{node}}. Choose another key. | 此节点使用的密钥“{{label}}”已从 {{node}} 移除。在你选择密钥或跟随 {{node}} 之前，此节点没有使用中的密钥。 | “{{label}}”已从 {{node}} 移除。请选择其他密钥。 |
 | `choiceRemovedUnknown` | The key this node used was removed from {{node}}. This node has no key in use until you choose one or follow {{node}}. | The key used here was removed from {{node}}. Choose another key. | 此节点使用的密钥已从 {{node}} 移除。在你选择密钥或跟随 {{node}} 之前，此节点没有使用中的密钥。 | 此处使用的密钥已从 {{node}} 移除。请选择其他密钥。 |
-| `follow` | Follow {{node}} | Use the same key as {{node}} | 跟随 {{node}} | 使用与 {{node}} 相同的密钥 |
-| `useOnlyNote` | This node's access key can use these keys, not change them. Add or change keys on {{node}}. | Add or change keys on {{node}}. | 此节点的访问密钥只能使用这些密钥，不能更改。请在 {{node}} 上添加或更改密钥。 | 请在 {{node}} 上添加或更改密钥。 |
-| `manageNote` | Keys you add or change here are stored on {{node}}. | Changes are saved on {{node}}. | 你在此添加或更改的密钥保存在 {{node}} 上。 | 更改保存在 {{node}} 上。 |
 | `noKeyUseOnly` | {{node}} has no {{provider}} key. Add one there: this node's access key can use keys, not change them. | No {{provider}} key. Add one on {{node}}. | {{node}} 没有 {{provider}} 密钥。请在那里添加：此节点的访问密钥只能使用密钥，不能更改。 | 没有 {{provider}} 密钥。请在 {{node}} 上添加。 |
 | `noKeyOffline` | {{node}} had no {{provider}} key when it last answered. | {{node}} had no {{provider}} key. | {{node}} 上次应答时没有 {{provider}} 密钥。 | {{node}} 上没有 {{provider}} 密钥。 |
-| `notIncludedHelp` | To use its keys here, create an access key that includes it on {{node}}, then enter it in Sharing. | On {{node}}, create an access key that includes it. Then enter it in Sharing. | 要在此使用它的密钥，请在 {{node}} 上创建包含它的访问密钥，然后在“共享”中输入。 | 请在 {{node}} 上创建包含它的访问密钥，然后在“共享”中输入。 |
-| `nowUsesHere` | {{provider}} now uses “{{label}}” on this node. | {{provider}} now uses “{{label}}” here. | {{provider}} 现在在此节点使用“{{label}}”。 | {{provider}} 现在在此使用“{{label}}”。 |
-| `followsNow` | {{provider}} follows {{node}} again. | {{provider}} now uses the same key as {{node}}. | {{provider}} 重新跟随 {{node}}。 | {{provider}} 现在使用与 {{node}} 相同的密钥。 |
 | `dot.unknown` | keys not known now | keys not known | 目前不知道有哪些密钥 | 密钥未知 |
-| `dot.notIncluded` | not included in the access key | not in the access key | 不在访问密钥的范围内 | 不在访问密钥中 |
 | `customStays` | This key stays on this node. It is not shared. | Not shared with other nodes. | 此密钥只留在此节点，不会共享。 | 不与其他节点共享。 |
 | `ollama` | Ollama needs no key. Its address is in Server Settings → Basics. | No key needed. Its address is in Server Settings → Basics. | Ollama 不需要密钥。它的地址在“服务器设置 → 基本”中。 | 不需要密钥。它的地址在“服务器设置 → 基本”中。 |
 | `lmStudio` | LM Studio needs a key only when its server asks for one. | Only needed if your LM Studio server asks for a key. | 只有当 LM Studio 的服务器要求时才需要密钥。 | 仅当你的 LM Studio 服务器要求密钥时才需要。 |
@@ -51,12 +41,6 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `help.UNREACHABLE_AFTER_RESTART` | This node has no keys until {{node}} answers. It reconnects by itself. | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 在 {{node}} 应答之前，此节点没有密钥。它会自动重新连接。 | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
 | `help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. Until then this node has no keys. | Check the access key. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前，此节点没有密钥。 | 请检查访问密钥。在此之前没有密钥。 |
 | `help.SHARING_OFF` | Turn it on there, and this node reconnects by itself. Until then it has no keys. | Turn it on there. No keys until then. | 在那里打开后，此节点会自动重新连接。在此之前，它没有密钥。 | 请在那里打开。在此之前没有密钥。 |
-| `own.note` | They are not used while this node uses another key vault. | Not used while connected. | 此节点使用其他密钥库时，不会用到它们。 | 连接时不使用。 |
-| `own.noteManage` | Choose keys to copy to {{node}}. They also stay here until you remove them. | Not used while connected. Select the ones to copy to {{node}}. | 选择要复制到 {{node}} 的密钥。它们也会留在这里，直到你移除。 | 连接时不使用。选择要复制到 {{node}} 的密钥。 |
-| `own.notIncluded` | The access key does not include this provider. | Not in the access key | 访问密钥不包含此提供商。 | 不在访问密钥中 |
-| `own.otherLabel` | Enter another label | Another label | 输入其他标签 | 其他标签 |
-| `own.missingLabel` | Enter another label for each key that {{node}} already has. | Enter another label. | 请为 {{node}} 已有的每个密钥输入其他标签。 | 请输入其他标签。 |
-| `own.removeNote` | This removes it from this node's own key vault only. | Only from this node. | 仅从此节点自己的密钥库中移除。 | 仅从此节点移除。 |
 | `share.title` | Share keys with other nodes | Enable sharing | 与其他节点共享密钥 | 启用共享 |
 | `share.notWhileConnected` | Not available while this node uses the keys of {{node}}. | Disconnect to enable sharing. | 此节点使用 {{node}} 的密钥时不可用。 | 断开连接后才能启用共享。 |
 | `share.offNote` | Nodes that use these keys lose them within a minute. Nothing is deleted: the access keys work again when sharing is on. | Connected nodes lose these keys within a minute. The access keys work again when you turn sharing on. | 使用这些密钥的节点会在一分钟内失去它们。不会删除任何内容：重新打开共享后，访问密钥可再次使用。 | 已连接的节点会在一分钟内失去这些密钥。重新启用共享后，访问密钥可再次使用。 |
@@ -66,14 +50,10 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `address.reach.private-network` | For other computers in your private network | For your private network | 用于你的私有网络中的其他电脑 | 用于你的私有网络 |
 | `address.only.CONTAINER_CANNOT_TELL` | For other computers, use the private network address of the computer this node runs on, with port {{port}}. This node runs in Docker and can't show that address. Port {{port}} must be published. | For other computers, use https:// with this computer's local or private network address and port {{port}}. Docker must publish the port. | 对于其他电脑，请使用此节点所在电脑的私有网络地址，加端口 {{port}}。此节点在 Docker 中运行，无法显示该地址。端口 {{port}} 必须已发布。 | 如需供其他电脑使用，请用 https:// 加这台电脑的局域网或私有网络地址和端口 {{port}}。Docker 必须发布该端口。 |
 | `access.none` | Create one for each node that uses these keys. | Create one for each node. | 为每个使用这些密钥的节点创建一个。 | 为每个节点创建一个。 |
-| `access.namePlaceholder` | For example the name of the node | Node name | 例如节点的名称 | 节点名称 |
-| `access.manageNote` | Also add, change and remove keys, and choose the key in use for every node. | Can add, change and remove keys for all nodes | 还可以添加、更改和移除密钥，并为所有节点选择使用中的密钥。 | 可为所有节点添加、更改和移除密钥 |
-| `access.rangeSome` | Chosen providers | Some providers | 选定的提供商 | 部分提供商 |
-| `access.rangeMissing` | Choose at least one provider. | Choose a provider. | 请至少选择一个提供商。 | 请选择提供商。 |
-| `access.createdNote` | Copy it now. It is shown only this once. Enter it on the other node with the address above, in Settings → Key Vault → Sharing. | Copy it now. It is shown only once. Enter it on the other node in Settings → Key Vault → Sharing. | 请立即复制。它只显示这一次。在另一个节点的“设置 → 密钥库 → 共享”中，将它与上面的地址一起输入。 | 请立即复制。它只显示一次。在另一个节点的“设置 → 密钥库 → 共享”中输入。 |
+| `access.createdNote` | Copy it now. It is shown only this once. Enter it on the other node with the address above, in Settings → Key Vault → Sharing. | Copy it now. It is shown only once. | 请立即复制。它只显示这一次。在另一个节点的“设置 → 密钥库 → 共享”中，将它与上面的地址一起输入。 | 请立即复制，它只显示一次。 |
 | `access.revoke` | Revoke | Remove | 撤销 | 移除 |
 | `access.revokeQuestion` | Revoke “{{name}}”? | Remove “{{name}}”? | 撤销“{{name}}”？ | 移除“{{name}}”？ |
-| `access.revokeNote` | The node that uses it loses these keys within a minute. | Its node loses these keys within a minute. | 使用它的节点会在一分钟内失去这些密钥。 | 它的节点会在一分钟内失去这些密钥。 |
+| `access.revokeNote` | The node that uses it loses these keys within a minute. | {{node}} used it last and loses these keys within a minute. | 使用它的节点会在一分钟内失去这些密钥。 | {{node}} 上次使用了它，会在一分钟内失去这些密钥。 |
 | `access.revoked` | “{{name}}” revoked. | “{{name}}” removed. | “{{name}}”已撤销。 | “{{name}}”已移除。 |
 | `connect.lead` | On the other node, turn on sharing and create an access key. Enter both here. | Copy these from Sharing on the other node. | 在另一个节点上打开共享并创建访问密钥，然后将地址和访问密钥填在这里。 | 请从另一个节点的“共享”中复制。 |
 | `connect.keepKey` | Leave empty to keep the saved access key | Leave empty to keep the saved one | 留空则保留已保存的访问密钥 | 留空则保留已保存的 |
@@ -91,13 +71,14 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
 | `other.kind.application` | Application | Applications | 应用 | 应用 |
 | `other.kind.custom` | Custom provider | Custom providers | 自定义提供商 | 自定义提供商 |
+| `other.open.mcp` | Open MCP Servers | Open MCP server | 打开“MCP 服务器” | 打开 MCP 服务器 |
+| `other.open.application` | Open Applications | Open application | 打开“应用” | 打开应用 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | Check that AutoByteus is running on {{node}} and that its address has not changed, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 | 请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | Check the access key, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 | 请检查访问密钥，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
-| `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | Choose another key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 | 请在密钥库中选择其他密钥，然后继续。 |
 | `turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER` | Use another key or add a new one in Settings → Key Vault, then continue. | Update the key or choose another one in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥或添加新密钥，然后继续。 | 请在密钥库中更新该密钥或选择其他密钥，然后继续。 |
 
@@ -106,13 +87,26 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | Key | Was | 原文 |
 | --- | --- | --- |
 | `saving` | Saving… | 正在保存… |
+| `done` | Done | 完成 |
+| `inUseHere` | In use on this node | 此节点使用中 |
+| `useHere` | Use on this node | 在此节点使用 |
+| `useEveryNode` | Use on every node of this key vault | 在使用此密钥库的所有节点上使用 |
+| `useEveryNodeNote` | Except nodes that chose their own key | 自行选择了密钥的节点除外 |
 | `removeNote` | It is not in use. | 它未在使用中。 |
 | `noneInUseThere` | No key is in use on {{node}}. You can use one on this node. | {{node}} 上没有使用中的密钥。你可以在此节点使用其中一个。 |
+| `follow` | Follow {{node}} | 跟随 {{node}} |
 | `ownChoice` | This node uses its own choice, not the key in use on {{node}}. | 此节点使用自己的选择，而不是 {{node}} 上使用中的密钥。 |
+| `useOnlyNote` | This node's access key can use these keys, not change them. Add or change keys on {{node}}. | 此节点的访问密钥只能使用这些密钥，不能更改。请在 {{node}} 上添加或更改密钥。 |
+| `manageNote` | Keys you add or change here are stored on {{node}}. | 你在此添加或更改的密钥保存在 {{node}} 上。 |
+| `notIncluded` | This node's access key does not include {{provider}}. | 此节点的访问密钥不包含 {{provider}}。 |
+| `notIncludedHelp` | To use its keys here, create an access key that includes it on {{node}}, then enter it in Sharing. | 要在此使用它的密钥，请在 {{node}} 上创建包含它的访问密钥，然后在“共享”中输入。 |
 | `unknown.UNREACHABLE` | The keys appear when {{node}} can be reached. | {{node}} 可以连接后，密钥会显示在这里。 |
 | `unknown.REFUSED` | The keys appear when {{node}} accepts this node's access key. | {{node}} 接受此节点的访问密钥后，密钥会显示在这里。 |
 | `unknown.SHARING_OFF` | The keys appear when sharing is on again on {{node}}. | {{node}} 重新打开共享后，密钥会显示在这里。 |
 | `unknown.NETWORK_REFUSED` | The keys appear when {{node}} accepts this node's network. | {{node}} 接受此节点的网络后，密钥会显示在这里。 |
+| `nowUsesHere` | {{provider}} now uses “{{label}}” on this node. | {{provider}} 现在在此节点使用“{{label}}”。 |
+| `followsNow` | {{provider}} follows {{node}} again. | {{provider}} 重新跟随 {{node}}。 |
+| `dot.notIncluded` | not included in the access key | 不在访问密钥的范围内 |
 | `testKeyNote` | Only for AutoByteus's own tests. | 仅用于 AutoByteus 自身的测试。 |
 | `geminiNone` | No mode is active yet. The first one you save is used. | 尚无使用中的模式。将使用你最先保存的那个。 |
 | `searchNone` | No service is active yet. The first one you save is used. | 尚无使用中的服务。将使用你最先保存的那个。 |
@@ -128,23 +122,46 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `own.useThisQuestion` | Use this node's key vault? | 使用此节点的密钥库？ |
 | `own.useThisNote` | Runs you start or continue from now on no longer use the keys of {{node}}. To connect again you need the access key: this node forgets it. It stays valid on {{node}} until you revoke it there. | 之后启动或继续的运行不再使用 {{node}} 的密钥。再次连接需要访问密钥：此节点会忘记它。在你于 {{node}} 上撤销之前，它在那里仍然有效。 |
 | `own.usedNow` | This node uses its own key vault. | 此节点使用自己的密钥库。 |
+| `own.title` | This node's own keys | 此节点自己的密钥 |
 | `own.none` | This node's own key vault has no provider keys. | 此节点自己的密钥库中没有提供商密钥。 |
+| `own.note` | They are not used while this node uses another key vault. | 此节点使用其他密钥库时，不会用到它们。 |
+| `own.noteManage` | Choose keys to copy to {{node}}. They also stay here until you remove them. | 选择要复制到 {{node}} 的密钥。它们也会留在这里，直到你移除。 |
+| `own.notIncluded` | The access key does not include this provider. | 访问密钥不包含此提供商。 |
+| `own.labelTaken` | {{node}} already has “{{label}}”. | {{node}} 已有“{{label}}”。 |
+| `own.otherLabel` | Enter another label | 输入其他标签 |
+| `own.missingLabel` | Enter another label for each key that {{node}} already has. | 请为 {{node}} 已有的每个密钥输入其他标签。 |
+| `own.copyOne` | Copy 1 key to {{node}} | 将 1 个密钥复制到 {{node}} |
+| `own.copy` | Copy {{count}} keys to {{node}} | 将 {{count}} 个密钥复制到 {{node}} |
+| `own.copiedOne` | 1 key copied to {{node}}. | 已将 1 个密钥复制到 {{node}}。 |
+| `own.copied` | {{count}} keys copied to {{node}}. | 已将 {{count}} 个密钥复制到 {{node}}。 |
+| `own.removeNote` | This removes it from this node's own key vault only. | 仅从此节点自己的密钥库中移除。 |
 | `share.note` | Another node uses these keys with an address and an access key. | 其他节点通过地址和访问密钥使用这些密钥。 |
 | `address.openExtensions` | Open Extensions | 打开“扩展” |
 | `address.only.NO_PRIVATE_NETWORK_OR_HTTPS` | Only nodes on the same computer can connect. For other computers, set up a private network such as Tailscale. | 只有同一台电脑上的节点可以连接。要让其他电脑连接，请设置私有网络，如 Tailscale。 |
 | `access.whileOff` | They work again when sharing is on. | 重新打开共享后可再次使用。 |
+| `access.name` | Name | 名称 |
+| `access.namePlaceholder` | For example the name of the node | 例如节点的名称 |
+| `access.rightLabel` | Access | 权限 |
+| `access.right.use` | Use | 使用 |
+| `access.right.manage` | Use and manage | 使用和管理 |
+| `access.manageNote` | Also add, change and remove keys, and choose the key in use for every node. | 还可以添加、更改和移除密钥，并为所有节点选择使用中的密钥。 |
+| `access.rangeLabel` | Keys | 密钥 |
+| `access.rangeAll` | All providers | 所有提供商 |
+| `access.rangeSome` | Chosen providers | 选定的提供商 |
+| `access.rangeMissing` | Choose at least one provider. | 请至少选择一个提供商。 |
+| `access.createdTitle` | Access key for “{{name}}” | “{{name}}”的访问密钥 |
+| `access.createdOn` | Created {{date}} | 创建于 {{date}} |
 | `connect.sharingFirst` | This node shares its own keys. Turn off sharing first. | 此节点正在共享自己的密钥。请先关闭共享。 |
 | `connect.showSharing` | Show sharing | 查看共享 |
 | `connect.unchanged` | This node still uses its own key vault. | 此节点仍使用自己的密钥库。 |
 | `connect.copyKeys` | Copy keys from this node to {{node}} | 将此节点的密钥复制到 {{node}} |
 | `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
 | `other.kind.github` | Connection for integrations | 用于集成的连接 |
-| `other.open.mcp` | Open MCP Servers | 打开“MCP 服务器” |
-| `other.open.application` | Open Applications | 打开“应用” |
 | `other.open.github` | Open Integrations | 打开“集成” |
-| `other.open.custom` | Open provider | 打开提供商 |
 | `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
+| `turnFailure.key.title.NOT_IN_RANGE` | This node’s access key does not include {{provider}} | 此节点的访问密钥不包含 {{provider}} |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
+| `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 |
 
 ## New
 
@@ -154,19 +171,29 @@ Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.
 | `enterNewToken` | Enter new token | 输入新的令牌 |
 | `fieldOf` | {{field}} for {{label}} | {{label}}：{{field}} |
 | `savedHidden` | Saved | 已保存 |
+| `useNoteConnected` | Your choice is for this node only. | 你的选择只对此节点生效。 |
+| `changedThere` | Add and change keys on {{node}}. | 请在 {{node}} 上添加和更改密钥。 |
 | `unknown` | Can't show the keys now. | 现在无法显示密钥。 |
-| `useOptionHere` | Use {{option}} here | 在此使用 {{option}} |
 | `disconnect` | Disconnect | 断开连接 |
 | `disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
 | `disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
 | `disconnect.done` | Disconnected from {{node}}. | 已断开与 {{node}} 的连接。 |
 | `address.reach.local-network` | For your local network | 用于你的局域网 |
 | `address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
+| `access.newName` | Access key {{number}} | 访问密钥 {{number}} |
+| `access.notUsed` | Not used yet | 尚未使用 |
+| `access.lastUse` | Last used by {{node}}, {{date}} | 上次由 {{node}} 使用，{{date}} |
 | `connect.title` | Connect to another node | 连接到其他节点 |
 | `connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |
 | `connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
 | `connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
 | `other.kind.integration` | Integrations | 集成 |
+| `other.claudeNote` | This node signs in to Claude with it. | 本节点用它登录 Claude。 |
+| `other.dot.ready` | value saved | 已保存值 |
+| `other.dot.attention` | a required value is missing | 缺少必填的值 |
+| `other.dot.none` | not set | 未设置 |
+| `other.required` | Required | 必填 |
+| `other.open.integration` | Open integration | 打开集成 |
 | `other.notSet` | Not set | 未设置 |
 | `other.enterNew` | Enter new value | 输入新的值 |
 | `other.secretOf` | {{secret}}, {{owner}} | {{owner}}：{{secret}} |

@@ -1,7 +1,10 @@
 <template>
   <!-- One secret: its name, its value, then Save while something is typed. The same field as a key in API keys (VaultKeyField). -->
   <div class="vault-secret" data-testid="vault-secret" @keydown.esc="onEsc">
-    <p class="vault-secret-name min-w-0 break-words text-sm text-gray-700"><template v-for="(part, index) in name.split(/(?<=_)/)" :key="index">{{ part }}<wbr></template></p>
+    <div class="vault-secret-name min-w-0">
+      <p class="break-words text-sm text-gray-700"><template v-for="(part, index) in name.split(/(?<=_)/)" :key="index">{{ part }}<wbr></template></p>
+      <p v-if="secret.required && !isSet" class="mt-0.5 text-xs text-amber-700" data-testid="vault-secret-required">{{ t('settings.vault.other.required') }}</p>
+    </div>
     <div ref="cell" class="min-w-0 focus:outline-none" tabindex="-1" @keydown.enter="onEnter">
       <VaultSecretInput
         v-model="value" :disabled="testing" :placeholder="!isSet ? t('settings.vault.other.notSet') : asking ? t('settings.vault.other.enterNew') : ''"

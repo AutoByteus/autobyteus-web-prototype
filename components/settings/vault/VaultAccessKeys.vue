@@ -1,87 +1,54 @@
 <template>
   <section data-testid="vault-access-keys">
-    <h3 class="text-sm font-semibold text-gray-900">{{ t('settings.vault.access.title') }}</h3>
-
-    <!-- Shown once -->
-    <div v-if="created" class="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3" data-testid="vault-access-created">
-      <p class="text-sm font-medium text-gray-900">{{ t('settings.vault.access.createdTitle', { name: created.name }) }}</p>
-      <div class="mt-2 flex items-center gap-3"><p ref="createdKey" class="min-w-0 flex-1 break-all rounded-md border border-blue-100 bg-white px-3 py-2 font-mono text-sm text-gray-900" tabindex="-1" data-testid="vault-access-value">{{ created.token }}</p><VaultCopy :value="created.token" :label="t('settings.vault.access.copyKey')" /></div>
-      <p class="mt-2 text-sm text-gray-700">{{ t('settings.vault.access.createdNote') }}</p>
-      <button type="button" class="mt-3" :class="secondaryButton" data-testid="vault-access-done" @click="created = null">{{ t('settings.vault.done') }}</button>
+    <div class="flex min-h-9 flex-wrap items-center justify-between gap-3">
+      <h3 class="text-sm font-semibold text-gray-900">{{ t('settings.vault.access.title') }}</h3>
+      <!-- One click, no question (DEC-032) -->
+      <button type="button" :class="node.accessKeys.length ? secondaryButton : primaryButton" :disabled="busy" data-testid="vault-access-new" @click="create"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.access.create') }}</button>
     </div>
-
-    <ul v-if="node.accessKeys.length" class="mt-3 divide-y divide-gray-100 rounded-lg border border-gray-200">
-      <li v-for="key in node.accessKeys" :key="key.id" class="px-4 py-3" :data-testid="`vault-access-${key.name}`">
+    <p v-if="!node.accessKeys.length" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.none') }}</p>
+    <ul v-else class="mt-1 divide-y divide-gray-100">
+      <li v-for="key in node.accessKeys" :key="key.id" class="py-3" :class="created[key.id] ? '-mx-3 rounded-lg bg-blue-50 px-3' : ''" :data-testid="`vault-access-${key.name}`">
         <div v-if="revoking === key.id" data-testid="vault-revoke-confirm">
           <p class="text-sm text-gray-900">{{ t('settings.vault.access.revokeQuestion', { name: key.name }) }}</p>
-          <p class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.revokeNote') }}</p>
+          <p v-if="key.lastUse" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.revokeNote', { node: key.lastUse.node }) }}</p>
           <div class="mt-3 flex gap-2"><button type="button" :class="dangerButton" :disabled="busy" data-testid="vault-revoke-yes" @click="revoke(key.id)">{{ t('settings.vault.access.revoke') }}</button><button type="button" :class="secondaryButton" @click="revoking = null">{{ t('settings.vault.cancel') }}</button></div>
         </div>
-        <div v-else class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="break-words text-sm font-medium text-gray-900">{{ key.name }}</p>
-            <p class="mt-0.5 text-sm text-gray-600">{{ t(`settings.vault.access.right.${key.right}`) }} · {{ rangeText(key.keyrings) }}</p>
-            <p class="mt-0.5 text-xs text-gray-500">{{ t('settings.vault.access.createdOn', { date: dateText(key.createdAt) }) }}</p>
+        <template v-else>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <VaultName :name="key.name" :problem="(name) => nameProblem(key.id, name)" :rename="(name) => renameAccessKey(key.id, name)" />
+              <p v-if="!created[key.id]" class="mt-0.5 break-words text-xs text-gray-500" data-testid="vault-access-use">{{ key.lastUse ? t('settings.vault.access.lastUse', { node: key.lastUse.node, date: dateText(key.lastUse.at) }) : t('settings.vault.access.notUsed') }}</p>
+            </div>
+            <button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :aria-label="`${t('settings.vault.access.revoke')}: ${key.name}`" data-testid="vault-revoke" @click="revoking = key.id">{{ t('settings.vault.access.revoke') }}</button>
           </div>
-          <button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :aria-label="`${t('settings.vault.access.revoke')}: ${key.name}`" data-testid="vault-revoke" @click="revoking = key.id">{{ t('settings.vault.access.revoke') }}</button>
-        </div>
+          <!-- Only now: gone when this tab is left -->
+          <div v-if="created[key.id]" class="mt-2" data-testid="vault-access-created">
+            <div class="flex items-center gap-3"><p :id="`vault-created-${key.id}`" class="min-w-0 flex-1 break-all rounded-md border border-blue-100 bg-white px-3 py-2 font-mono text-sm text-gray-900 focus:outline-none" tabindex="-1" data-testid="vault-access-value">{{ created[key.id] }}</p><VaultCopy :value="created[key.id]!" :label="t('settings.vault.access.copyKey')" /></div>
+            <p class="mt-2 text-sm text-gray-700">{{ t('settings.vault.access.createdNote') }}</p>
+          </div>
+        </template>
       </li>
     </ul>
-    <p v-else-if="!creating && !created" class="mt-1 text-sm text-gray-600">{{ t('settings.vault.access.none') }}</p>
-
-    <template v-if="!created">
-      <form v-if="creating" class="mt-3 flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50/60 px-4 py-4" novalidate data-testid="vault-access-form" @submit.prevent="create">
-        <label class="block"><span class="mb-1 block text-xs font-medium text-gray-600">{{ t('settings.vault.access.name') }}</span><input ref="nameField" v-model="name" type="text" maxlength="60" :class="field" :placeholder="t('settings.vault.access.namePlaceholder')" data-testid="vault-access-name" /></label>
-        <fieldset><legend class="mb-1.5 text-xs font-medium text-gray-600">{{ t('settings.vault.access.rightLabel') }}</legend>
-          <div class="flex flex-col gap-2">
-            <label v-for="value in (['use', 'manage'] as const)" :key="value" class="flex items-start gap-2 text-sm text-gray-900"><input v-model="right" type="radio" name="vault-right" :value="value" class="mt-0.5 h-4 w-4 text-blue-600 focus:ring-blue-500" :data-testid="`vault-access-right-${value}`" /><span>{{ t(`settings.vault.access.right.${value}`) }}<span v-if="value === 'manage'" class="block text-xs text-gray-500">{{ t('settings.vault.access.manageNote') }}</span></span></label>
-          </div>
-        </fieldset>
-        <fieldset><legend class="mb-1.5 text-xs font-medium text-gray-600">{{ t('settings.vault.access.rangeLabel') }}</legend>
-          <div class="flex flex-col gap-2">
-            <label class="flex items-center gap-2 text-sm text-gray-900"><input v-model="all" type="radio" name="vault-range" :value="true" class="h-4 w-4 text-blue-600 focus:ring-blue-500" data-testid="vault-access-all" />{{ t('settings.vault.access.rangeAll') }}</label>
-            <label class="flex items-center gap-2 text-sm text-gray-900"><input v-model="all" type="radio" name="vault-range" :value="false" class="h-4 w-4 text-blue-600 focus:ring-blue-500" data-testid="vault-access-some" />{{ t('settings.vault.access.rangeSome') }}</label>
-          </div>
-          <div v-if="!all" class="ml-6 mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2" data-testid="vault-access-providers">
-            <label v-for="id in keyringIds" :key="id" class="flex items-center gap-2 text-sm text-gray-700"><input v-model="chosen" type="checkbox" :value="id" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" :data-testid="`vault-access-provider-${id}`" />{{ keyringName(id) }}</label>
-          </div>
-        </fieldset>
-        <p v-if="error" class="text-sm text-red-600" role="alert" data-testid="vault-access-error">{{ error }}</p>
-        <div class="flex gap-2"><button type="submit" :class="primaryButton" :disabled="busy" data-testid="vault-access-create">{{ t('settings.vault.access.create') }}</button><button type="button" :class="secondaryButton" @click="creating = false">{{ t('settings.vault.cancel') }}</button></div>
-      </form>
-      <button v-else type="button" class="mt-3" :class="node.accessKeys.length ? secondaryButton : primaryButton" data-testid="vault-access-new" @click="open">{{ t('settings.vault.access.create') }}</button>
-    </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
+import { Icon } from '@iconify/vue'
 import { useVault } from '~/composables/settings/useVault'
 import VaultCopy from './VaultCopy.vue'
-import { dangerButton, field, linkButton, primaryButton, secondaryButton } from './vaultStyles'
+import VaultName from './VaultName.vue'
+import { dangerButton, linkButton, primaryButton, secondaryButton } from './vaultStyles'
 
-const { t, node, busy, keyringIds, keyringName, names, createAccessKey, revokeAccessKey, notify, dateText } = useVault()
-const creating = ref(false)
-const created = ref<{ name: string; token: string } | null>(null)
+const { t, node, busy, accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, notify, dateText } = useVault()
+/** The access keys made since this tab was opened, by id. Nothing else keeps them. */
+const created = reactive<Record<string, string>>({})
 const revoking = ref<string | null>(null)
-const name = ref('')
-const right = ref<'use' | 'manage'>('use')
-const all = ref(true)
-const chosen = ref<string[]>([])
-const error = ref('')
-const nameField = ref<HTMLInputElement | null>(null)
-const createdKey = ref<HTMLElement | null>(null)
-watch([name, all, chosen], () => { error.value = '' })
 
-const rangeText = (range: 'all' | string[]) => range === 'all' ? t('settings.vault.access.rangeAll') : names(range)
-const open = async () => { name.value = ''; right.value = 'use'; all.value = true; chosen.value = []; error.value = ''; creating.value = true; await nextTick(); nameField.value?.focus() }
 const create = async () => {
-  if (!name.value.trim()) { error.value = t('settings.vault.access.nameMissing'); return }
-  if (node.value.accessKeys.some((key) => key.name.toLowerCase() === name.value.trim().toLowerCase())) { error.value = t('settings.vault.access.nameTaken', { name: name.value.trim() }); return }
-  if (!all.value && !chosen.value.length) { error.value = t('settings.vault.access.rangeMissing'); return }
-  const token = await createAccessKey({ name: name.value.trim(), right: right.value, keyrings: all.value ? 'all' : keyringIds.value.filter((id) => chosen.value.includes(id)) })
-  if (!token) return
-  creating.value = false; created.value = { name: name.value.trim(), token }; await nextTick(); createdKey.value?.focus()
+  const key = await createAccessKey(); if (!key) return
+  created[key.id] = key.token; await nextTick(); document.getElementById(`vault-created-${key.id}`)?.focus()
 }
-const revoke = async (id: string) => { const gone = node.value.accessKeys.find((key) => key.id === id)!.name; if (await revokeAccessKey(id)) { revoking.value = null; notify(t('settings.vault.access.revoked', { name: gone })) } }
+const nameProblem = (id: string, name: string) => !name ? t('settings.vault.access.nameMissing') : accessKeyTaken(name, id) ? t('settings.vault.access.nameTaken', { name }) : ''
+const revoke = async (id: string) => { const gone = node.value.accessKeys.find((key) => key.id === id)!.name; if (await revokeAccessKey(id)) { revoking.value = null; delete created[id]; notify(t('settings.vault.access.revoked', { name: gone })) } }
 </script>

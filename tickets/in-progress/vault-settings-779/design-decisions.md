@@ -18,3 +18,9 @@ Source: run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, 2026-12-19, re
 ## Review of revision 1 (2026-12-19, SR-009)
 
 Source: the same run, `product-design-review-1.md`. New decisions: DEC-018 (a connected node takes the only usable Gemini mode or web-search service, otherwise the owner chooses), DEC-019 (going back to the own vault asks first), DEC-020 (Qwen is tested before saving; `http://` allowed). Contract: `NETWORK_REFUSED` in C11, other secrets in C12. Answers: a stored Claude login token is listed read only as "Claude sign-in"; "Changed" covers label and value; a key added while others exist is never put in use by itself.
+
+## SR-018 and SR-019 (2026-12-20)
+
+Others shows named secrets with value fields (DEC-031). An access key is made with one click, can use all keys and change none; only the sharing node changes keys (DEC-032). With that, Q2 (`range`, "not included"), the "Use and manage" parts of Q9 and Q10, `NOT_IN_RANGE` of Q4 and copying own keys (UC-011) are withdrawn.
+
+Others has the layout of API keys, and frames that add nothing are gone on all three tabs. The place of an owner opens with a button that has words, not with an arrow beside the name (both from the founder, through the Solution Designer).

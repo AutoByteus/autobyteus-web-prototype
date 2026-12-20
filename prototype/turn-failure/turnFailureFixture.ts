@@ -104,7 +104,7 @@ export const continueNoticeText = (): string => CONTINUE_TEXT
 const LINUX_VAULT = { name: 'linux-box', address: 'https://100.88.12.60:29695' }
 /** Each failure, then its continue. While this node used linux-box's keys, and then its own vault again. */
 const KEY_PROBLEMS: TurnFailureKeyProblem[] = [
-  { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'NOT_IN_RANGE', keyring: 'ANTHROPIC', label: null, vault: LINUX_VAULT },
+  { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
   { problem: 'SHARING_OFF', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'VAULT_NOT_REACHABLE', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
   { problem: 'KEY_REMOVED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'ANTHROPIC', label: 'Work', vault: null },
   { problem: 'NO_KEY_IN_USE', keyring: 'ANTHROPIC', label: null, vault: null },

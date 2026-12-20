@@ -13,7 +13,6 @@ const turnFailureMessages = {
   'turnFailure.key.title.VAULT_NOT_REACHABLE': '无法连接 {{node}}',
   'turnFailure.key.title.ACCESS_KEY_REFUSED': '{{node}} 拒绝了访问密钥',
   'turnFailure.key.title.SHARING_OFF': '{{node}} 的共享已关闭',
-  'turnFailure.key.title.NOT_IN_RANGE': '此节点的访问密钥不包含 {{provider}}',
   'turnFailure.key.title.KEY_REMOVED': '{{provider}} 密钥“{{label}}”已被移除',
   'turnFailure.key.title.KEY_REMOVED_UNNAMED': '此节点使用的 {{provider}} 密钥已被移除',
   'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER': '{{provider}} 拒绝了密钥“{{label}}”',
@@ -27,7 +26,6 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.VAULT_NOT_REACHABLE': '请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。',
   'turnFailure.key.guidance.ACCESS_KEY_REFUSED': '请检查访问密钥，然后继续。',
   'turnFailure.key.guidance.SHARING_OFF': '请在那里打开，然后继续。',
-  'turnFailure.key.guidance.NOT_IN_RANGE': '请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。',
   'turnFailure.key.guidance.KEY_REMOVED': '请在密钥库中选择其他密钥，然后继续。',
   'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': '请在密钥库中更新该密钥或选择其他密钥，然后继续。',
 

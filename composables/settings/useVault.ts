@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import {
   KEYRINGS, TEST_KEYRINGS, addressProblem, wholeAccessKey, askVault, boundNode, loadWorld, onWorldChange, saveWorld,
-  type AccessKey, type Auth, type Problem, type OtherSecret, type Right, type SecretOwner, type VaultKey, type VaultNode,
+  type Auth, type Problem, type OtherSecret, type SecretOwner, type VaultKey, type VaultNode,
 } from '~/prototype/vault/vaultWorld'
 
 // vault-settings-779 (design): what Settings → Vault, Agent Runtimes and the failed-turn card read about this window's node. One
@@ -19,8 +19,6 @@ export interface KeyringView {
   ownChoice: boolean
   /** This node's own choice is gone from the vault (its label, when known). */
   choiceRemoved: { label: string | null } | null
-  /** The access key does not cover it. */
-  notIncluded: boolean
   /** The vault's keys are not known now. */
   unknown: boolean
 }
@@ -53,6 +51,8 @@ const touch = () => {
   if (!connection || !answer.value) return
   if (!('problem' in answer.value)) {
     const fresh = !connection.lastReachedAt || Date.now() - Date.parse(connection.lastReachedAt) > 20_000
+    const used = answer.value.key.lastUse
+    if (!used || used.node !== node.value.name || Date.now() - Date.parse(used.at) > 3600_000) { answer.value.key.lastUse = { node: node.value.name, at: new Date().toISOString() }; saveWorld(state.world!) }
     if (fresh || !connection.held || connection.nodeName !== answer.value.node.name) { Object.assign(connection, { nodeName: answer.value.node.name, held: true, lastReachedAt: new Date().toISOString() }); saveWorld(state.world!) }
   } else if (answer.value.problem !== 'UNREACHABLE' && connection.held) { connection.held = false; saveWorld(state.world!) }
 }
@@ -66,24 +66,14 @@ export function useVault() {
   const vaultNode = computed(() => !connected.value ? null
     : answer.value && !('problem' in answer.value) ? answer.value.node
       : problem.value === 'UNREACHABLE' && connection.value!.held ? state.world!.nodes.mac : null)
-  const access = computed(() => {
-    if (!connected.value) return null
-    if (answer.value && !('problem' in answer.value)) return { right: answer.value.right, range: answer.value.range }
-    const known = vaultNode.value?.accessKeys.find((key) => key.token === connection.value!.token)
-    return known ? { right: known.right, range: known.keyrings } : null
-  })
   const vaultName = computed(() => connection.value?.nodeName || connection.value?.address || '')
-  /** Keys can be added, changed and removed here now. */
-  const canManage = computed(() => !connected.value || (problem.value === null && access.value?.right === 'manage'))
   const testKeysShown = computed(() => node.value.testKeys || TEST_KEYRINGS.some((id) => node.value.keyrings[id]?.keys.length || vaultNode.value?.keyrings[id]?.keys.length))
   const keyringIds = computed(() => [...KEYRINGS, ...(testKeysShown.value ? TEST_KEYRINGS : [])])
-  const included = (id: string) => !access.value || access.value.range === 'all' || access.value.range.includes(id)
 
   const view = (id: string): KeyringView => {
-    const empty = { keys: [], inUse: null, vaultInUse: null, ownChoice: false, choiceRemoved: null, notIncluded: false, unknown: false }
+    const empty = { keys: [], inUse: null, vaultInUse: null, ownChoice: false, choiceRemoved: null, unknown: false }
     if (!connected.value) { const own = node.value.keyrings[id]; return { ...empty, keys: own?.keys ?? [], inUse: own?.inUse ?? null } }
     if (!vaultNode.value) return { ...empty, unknown: true }
-    if (!included(id)) return { ...empty, notIncluded: true }
     const ring = vaultNode.value.keyrings[id]
     const choice = connection.value!.choices[id]
     const exists = choice ? ring?.keys.some((key) => key.id === choice.id) ?? false : false
@@ -110,7 +100,8 @@ export function useVault() {
       apply(); saveWorld(state.world!); return true
     } finally { state.busy = false }
   }
-  const target = () => (connected.value ? vaultNode.value! : node.value).keyrings
+  /** Keys are changed on their own node only; a connected node just uses the other one's (DEC-032). */
+  const target = () => node.value.keyrings
   const labelTaken = (id: string, label: string, except?: string, rings = target()) => rings[id]?.keys.some((key) => key.id !== except && sameLabel(key.label, label)) ?? false
   const newId = () => `k${(state.world!.serial += 1).toString(36)}${Math.random().toString(16).slice(2, 10)}`
   const extra = (form: KeyForm) => ({ ...(form.baseUrl ? { baseUrl: form.baseUrl.trim() } : {}), ...(form.servingConfig ? { servingConfig: form.servingConfig.trim() } : {}) })
@@ -163,13 +154,13 @@ export function useVault() {
     if (!ring.keys.length) delete rings[id]
   }
   const removeKey = (id: string, keyId: string) => change(() => dropKey(target(), id, keyId))
-  /** `node`: this node only (connected). `vault`: the vault's choice, which this node then follows again. */
-  const useKey = (id: string, keyId: string, where: 'node' | 'vault') => change(() => {
-    const key = target()[id]?.keys.find((entry) => entry.id === keyId); if (!key) return
-    if (where === 'node') connection.value!.choices[id] = { id: keyId, label: key.label }
-    else { target()[id]!.inUse = keyId; if (connection.value) delete connection.value.choices[id] }
+  /** Connected: which key this node uses. The one the other node uses itself means "as there", so this node then follows its changes again. */
+  const useKey = (id: string, keyId: string) => change(() => {
+    if (!connection.value) { target()[id]!.inUse = keyId; return }
+    const ring = vaultNode.value!.keyrings[id]!
+    if (ring.inUse === keyId) delete connection.value.choices[id]
+    else connection.value.choices[id] = { id: keyId, label: ring.keys.find((key) => key.id === keyId)!.label }
   })
-  const followVault = (id: string) => change(() => { delete connection.value!.choices[id] })
 
   const setGeminiMode = (mode: string) => change(() => { node.value.geminiMode = mode })
   const saveVertexProject = (project: string, location: string) => change(() => { node.value.vertexProject = { project, location }; node.value.geminiMode ??= 'VERTEX_PROJECT' })
@@ -177,10 +168,18 @@ export function useVault() {
   const setAuth = (runtime: string, auth: Auth) => change(() => { node.value.auth[runtime] = auth })
 
   const setSharing = (on: boolean) => change(() => { node.value.sharing = on })
-  const createAccessKey = async (input: Pick<AccessKey, 'name' | 'right' | 'keyrings'>): Promise<string | null> => {
+  const accessKeyTaken = (name: string, except?: string) => node.value.accessKeys.some((key) => key.id !== except && sameLabel(key.name, name))
+  /** One click: the node names it, "Access key" and the next free number. The access key itself is given back once. */
+  const createAccessKey = async (): Promise<{ id: string; token: string } | null> => {
+    let number = node.value.accessKeys.length + 1; while (accessKeyTaken(t('settings.vault.access.newName', { number }))) number += 1
     const bytes = Array.from({ length: 43 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789-_'[Math.floor(Math.random() * 58)]).join('')
-    const token = `vak_${bytes}.${node.value.mark}`
-    return await change(() => { node.value.accessKeys.push({ ...input, id: newId(), createdAt: new Date().toISOString(), token }) }) ? token : null
+    const key = { id: newId(), name: t('settings.vault.access.newName', { number }), createdAt: new Date().toISOString(), token: `vak_${bytes}.${node.value.mark}`, lastUse: null }
+    return await change(() => { node.value.accessKeys.push(key) }) ? { id: key.id, token: key.token } : null
+  }
+  const renameAccessKey = async (id: string, name: string): Promise<boolean> => {
+    await pause(150)
+    if (state.world!.seed === 'save_fails') { notify(t('settings.vault.saveFailed'), 'error'); return false }
+    node.value.accessKeys.find((key) => key.id === id)!.name = name; saveWorld(state.world!); return true
   }
   const revokeAccessKey = (id: string) => change(() => { node.value.accessKeys = node.value.accessKeys.filter((key) => key.id !== id) })
 
@@ -206,21 +205,15 @@ export function useVault() {
   const disconnect = () => change(() => { node.value.connection = null })
   const checkAgain = async () => { state.checking = true; await pause(900); state.checking = false; touch() }
 
-  const copyToVault = async (entries: { id: string; keyId: string; label: string }[]) => change(() => {
-    for (const entry of entries) { const key = node.value.keyrings[entry.id]!.keys.find((own) => own.id === entry.keyId)!; put(vaultNode.value!.keyrings, entry.id, { ...key, label: entry.label }) }
-  })
-  const removeOwnKey = (id: string, keyId: string) => change(() => dropKey(node.value.keyrings, id, keyId))
-
   const dateText = (iso: string) => new Intl.DateTimeFormat(String(resolvedLocale.value || 'en'), { dateStyle: 'medium' }).format(new Date(iso))
   const timeText = (iso: string | number) => new Intl.DateTimeFormat(String(resolvedLocale.value || 'en'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
   const names = (ids: string[]) => ids.map(keyringName).join(String(resolvedLocale.value).startsWith('zh') ? '、' : ', ')
 
   return {
-    t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
+    t, names, node, connection, connected, problem, vaultNode, vaultName, keyringIds, testKeysShown, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, editKey, renameKey, testQwen, saveSecret, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
-    setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
+    addKey, editKey, renameKey, testQwen, saveSecret, removeKey, useKey, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    setSharing, accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, connect, disconnect, checkAgain, dateText, timeText,
   }
 }
-export type { Right }

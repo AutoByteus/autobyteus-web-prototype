@@ -115,7 +115,7 @@ export type TurnFailureRefusalOutcome =
 
 /** `label`: null when not known. `vault`: the other node's vault; null is this node's own. */
 export interface TurnFailureKeyProblem {
-  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'NOT_IN_RANGE' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
+  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
   keyring: string;
   label: string | null;
   vault: { name: string; address: string } | null;

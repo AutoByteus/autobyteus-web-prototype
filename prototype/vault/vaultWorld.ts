@@ -6,18 +6,18 @@
 // prototype-scenarios.md. It runs on the records and refusals of the engineering data contract (C1 to C4, C10, C11).
 
 export type NodeId = 'mac' | 'docker' | 'linux'
-export type Right = 'use' | 'manage'
 export interface VaultKey { id: string; label: string; /** None on a key saved before labelled keys came: its day is not known. */ addedAt?: string; baseUrl?: string; servingConfig?: string }
 export interface Keyring { inUse: string | null; keys: VaultKey[] }
 export type Keyrings = Record<string, Keyring>
 /** `token` stands in for the hash of the real record. */
-export interface AccessKey { id: string; name: string; right: Right; keyrings: 'all' | string[]; createdAt: string; token: string }
+/** `lastUse`: the last node that used it, under the name it gives itself (C3). */
+export interface AccessKey { id: string; name: string; createdAt: string; token: string; lastUse: { node: string; at: string } | null }
 /** WRONG_NODE: another computer answers at the address; found out before the access key is sent (C6). */
 export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 export type Auth = 'sign-in' | 'api-key'
 /** `field`: the owner's own name of it. `label`: as the owner names it; null for an owner's one unnamed secret. */
-export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set' }
+export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set'; /** An application can't start without it. */ required: boolean }
 export interface SecretOwner { kind: 'mcp' | 'application' | 'integration' | 'custom' | 'claude'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
 export interface VaultNode {
   id: NodeId; name: string; readable: boolean; keyrings: Keyrings
@@ -40,9 +40,9 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 3
+const FORM = 5
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
-  'connected_use', 'connected_manage', 'connected_some', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'runtimes_api_key',
+  'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'runtimes_api_key',
   'connected_choose', 'relayed', 'claude_sign_in']
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
@@ -67,13 +67,13 @@ const several = (): Keyrings => ({
   QWEN: ring(0, ['International', '2026-12-15', { baseUrl: QWEN_INTL }], ['Team plan', '2026-12-16', { baseUrl: QWEN_PLAN }]),
   SERPER: ring(0, ['Default', null]), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
 })
-const secret = (field: string, label: string | null, state: OtherSecret['state'] = 'set'): OtherSecret => ({ field, label, state })
+const secret = (field: string, label: string | null, state: OtherSecret['state'] = 'set', required = false): OtherSecret => ({ field, label, state, required })
 /** The applications are the ones of prototype/applications/applicationsWorld.mjs, with their secret settings. */
 const OTHER: SecretOwner[] = [
   { kind: 'mcp', ownerId: 'harbor-notes', name: 'harbor-notes', secrets: [secret('env:HARBOR_NOTES_TOKEN', 'HARBOR_NOTES_TOKEN'), secret('env:HARBOR_NOTES_SIGNING_SECRET', 'HARBOR_NOTES_SIGNING_SECRET')] },
   { kind: 'mcp', ownerId: 'tide-calendar', name: 'tide-calendar', secrets: [secret('header:Authorization', 'Authorization')] },
-  { kind: 'application', ownerId: 'signal-desk', name: 'Signal Desk', secrets: [secret('apiKey', 'Desk API key'), secret('archiveKey', 'Archive key (optional)', 'not-set')] },
-  { kind: 'application', ownerId: 'tide-planner', name: 'Tide Planner', secrets: [secret('serviceToken', 'Service token', 'not-set')] },
+  { kind: 'application', ownerId: 'signal-desk', name: 'Signal Desk', secrets: [secret('apiKey', 'Desk API key', 'set', true), secret('archiveKey', 'Archive key (optional)', 'not-set')] },
+  { kind: 'application', ownerId: 'tide-planner', name: 'Tide Planner', secrets: [secret('serviceToken', 'Service token', 'not-set', true)] },
   { kind: 'integration', ownerId: 'github', name: 'GitHub', secrets: [secret('token', null)] },
   { kind: 'custom', ownerId: 'custom-team-gateway', name: 'Team Gateway', address: 'https://gateway.example.invalid/v1', secrets: [secret('apiKey', null)] },
 ]
@@ -82,7 +82,7 @@ const part = (text: string) => text.padEnd(43, '-0')
 const MARKS = { mac: part('maple-mac-sample-mark'), docker: part('docker-node-sample-mark'), linux: part('linux-box-sample-mark') }
 const sampleToken = (name: string) => `vak_${part(`sample-${name}`)}.${MARKS.mac}`
 const TOKENS = { docker: sampleToken('docker-node'), tests: sampleToken('tests'), linux: sampleToken('linux-box') }
-const accessKey = (id: string, name: string, right: Right, keyrings: 'all' | string[], date: string, token: string): AccessKey => ({ id, name, right, keyrings, createdAt: day(date), token })
+const accessKey = (id: string, name: string, date: string, token: string, lastUse: AccessKey['lastUse'] = null): AccessKey => ({ id, name, createdAt: day(date), token, lastUse })
 
 const createWorld = (seed: string): World => {
   const mac: VaultNode = {
@@ -101,9 +101,9 @@ const createWorld = (seed: string): World => {
     addresses: [{ address: 'https://192.168.1.60:29695', reach: 'local-network' }, { address: 'https://100.88.12.60:29695', reach: 'private-network' }],
   }
   const world: World = { form: FORM, seed, serial: 1, reachable: true, recoversAt: null, nodes: { mac, docker, linux } }
-  const share = (right: Right = 'use', range: 'all' | string[] = 'all') => {
+  const share = () => {
     mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; mac.sharing = true
-    mac.accessKeys = [accessKey('ak-1', 'Docker node', right, range, '2026-12-18', TOKENS.docker), accessKey('ak-2', 'Tests', 'use', ['ANTHROPIC', 'OPENAI', 'SERPER'], '2026-12-18', TOKENS.tests), accessKey('ak-3', 'linux-box', 'manage', 'all', '2026-12-19', TOKENS.linux)]
+    mac.accessKeys = [accessKey('ak-1', 'Docker node', '2026-12-18', TOKENS.docker, { node: docker.name, at: day('2026-12-20') }), accessKey('ak-2', 'Access key 2', '2026-12-18', TOKENS.linux, { node: linux.name, at: day('2026-12-19') }), accessKey('ak-3', 'Access key 3', '2026-12-19', TOKENS.tests)]
   }
   const connect = (more: Partial<Connection> = {}) => {
     docker.keyrings = { ANTHROPIC: ring(0, ['Default', null]), KIMI: ring(0, ['Default', null]), OPENAI: ring(0, ['Work', '2026-12-13']) }
@@ -120,15 +120,13 @@ const createWorld = (seed: string): World => {
     case 'test_keys': mac.testKeys = true; mac.keyrings = { ...several(), TEST_GITHUB: ring(0, ['Default', '2026-12-18']) }; break
     case 'sharing': share(); break
     case 'sharing_this_computer_only': share(); mac.addresses = mac.addresses.slice(0, 1); mac.noOtherComputers = 'NO_NETWORK'; break
-    case 'connected_use': share(); connect(); break
-    case 'connected_manage': share('manage'); connect(); break
-    case 'connected_some': share('use', ['ANTHROPIC', 'OPENAI']); connect(); break
+    case 'connected': share(); connect(); break
     case 'connected_choose': share(); connect(); docker.geminiMode = null; docker.searchService = null; break
     case 'relayed': docker.relayed = true; break
     case 'claude_sign_in': mac.other = [...OTHER, { kind: 'claude', ownerId: 'claude', name: '', secrets: [secret('loginToken', null)] }]; break
     case 'own_choice': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: vaultKey('robin@example.com').id, label: 'robin@example.com' }; break
     case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
-    case 'unreachable': case 'unreachable_recovers': share('manage'); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
+    case 'unreachable': case 'unreachable_recovers': share(); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
     case 'unreachable_after_restart': share(); connect({ lastReachedAt: null, held: false }); world.reachable = false; break
     case 'refused': share(); connect({ token: sampleToken('revoked') }); break
     case 'sharing_off': share(); connect(); mac.sharing = false; break
@@ -165,13 +163,13 @@ export const nodeAt = (world: World, address: string): VaultNode | null => {
   return Object.values(world.nodes).find(node => node.addresses.some(entry => entry.address === value)) ?? null
 }
 /** The sharing node's answer to an access key. */
-export const askVault = (world: World, address: string, token: string): { problem: Problem } | { node: VaultNode; right: Right; range: 'all' | string[] } => {
+export const askVault = (world: World, address: string, token: string): { problem: Problem } | { node: VaultNode; key: AccessKey } => {
   const node = nodeAt(world, address)
   if (!node || (node.id === 'mac' && !world.reachable)) return { problem: 'UNREACHABLE' }
   if (token.split('.')[1] !== node.mark) return { problem: 'WRONG_NODE' }
   const key = node.accessKeys.find(entry => entry.token === token)
   if (!key) return { problem: 'REFUSED' }
-  return node.sharing ? { node, right: key.right, range: key.keyrings } : { problem: 'SHARING_OFF' }
+  return node.sharing ? { node, key } : { problem: 'SHARING_OFF' }
 }
 
 // The pages where these secrets are set up show the same state, once the Key Vault page was open (before that they start as they always do).
