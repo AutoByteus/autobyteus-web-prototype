@@ -1,11 +1,11 @@
 <template>
   <section
-    class="min-w-0 border-t border-gray-200 pt-5"
+    class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
     data-testid="live-response-streaming-card"
   >
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
-        <h3 class="text-base font-semibold leading-6 text-gray-900">
+        <h3 class="text-2xl font-semibold leading-tight text-gray-900">
           {{ t('settings.components.settings.LiveResponseStreamingCard.title') }}
         </h3>
         <p class="mt-1 text-sm text-gray-500" id="live-response-streaming-help">
@@ -40,7 +40,7 @@
         <div class="flex gap-2">
           <button
             type="button"
-            :class="primaryButton"
+            class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
             :disabled="!canSave"
             data-testid="live-response-streaming-save"
             @click="save"
@@ -49,7 +49,7 @@
           </button>
           <button
             type="button"
-            :class="secondaryButton"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
             :disabled="isUnavailable || isBusy || (!isDirty && effectiveValue === DEFAULT_INTERVAL)"
             data-testid="live-response-streaming-reset"
             @click="reset"
@@ -80,7 +80,6 @@
 import { computed, ref, watch } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useServerSettingsStore } from '~/stores/serverSettings'
-import { primaryButton, secondaryButton } from '~/components/settings/settingsStyles'
 
 const SETTING_KEY = 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS'
 const DEFAULT_INTERVAL = 500

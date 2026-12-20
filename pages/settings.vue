@@ -287,9 +287,9 @@
       class="min-h-0 min-w-0 flex-1 overflow-auto bg-white p-2 sm:p-3 md:py-4 md:pl-0 md:pr-4"
       data-testid="settings-page-content"
     >
-      <!-- vault-settings-779 (design, SR-023): every page starts here, on white, with one right edge. Key Vault and Token Statistics keep their tabs in place
-           while the page under them scrolls, so they set the same space themselves. -->
-      <div class="flex w-full flex-col" :class="['vault', 'token-usage'].includes(activeSection) ? 'h-full' : ['min-h-full', pageSpace]">
+      <!-- vault-settings-779 (design, SR-023): the pages start here, on white, with one right edge. Key Vault and Token Statistics keep their tabs in place
+           while the page under them scrolls, so they set the same space themselves. Local Tools, MCP Servers and Server Settings keep the look of the app. -->
+      <div class="flex w-full flex-col" :class="['vault', 'token-usage', 'local-tools', 'mcp-servers', 'server-settings'].includes(activeSection) ? 'h-full' : ['min-h-full', pageSpace]">
         <ProfileSettings v-if="activeSection === 'profile'" />
         <VaultManager v-if="activeSection === 'vault'" />
         <AgentRuntimesManager v-if="activeSection === 'agent-runtimes'" />
@@ -310,7 +310,14 @@
         <!-- applications-page-774 (design): Settings → Applications is gone; the Applications page holds it. An old
              /settings?section=applications link opens the default section. -->
         <AgentPackagesManager v-if="activeSection === 'agent-packages'" />
-        <ServerSettingsManager v-if="activeSection === 'server-settings'" :section-mode="serverSettingsMode" />
+        <div
+          v-if="activeSection === 'server-settings'"
+          class="flex h-full min-h-0 flex-col"
+        >
+          <div class="min-h-0 flex-1">
+            <ServerSettingsManager :section-mode="serverSettingsMode" />
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -14,7 +14,7 @@
         type="button"
         role="switch"
         class="relative inline-flex flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-        :class="[variant === 'panel' ? 'h-5 w-9' : 'h-6 w-11', enabled ? (variant === 'panel' ? 'bg-emerald-500' : 'bg-blue-600') : 'bg-slate-300']"
+        :class="[variant === 'panel' ? 'h-5 w-9' : 'h-6 w-11', enabled ? 'bg-emerald-500' : 'bg-slate-300']"
         :aria-checked="enabled"
         :aria-labelledby="labelId"
         :aria-describedby="describedBy"
@@ -79,7 +79,7 @@ const { t } = useLocalization()
 const settings = useUpdateAutomationStore()
 const updateChecks = useUpdateChecksCapabilityStore()
 const appUpdate = useAppUpdateStore()
-const CONTAINER_CLASS = { panel: 'mt-1 border-b border-gray-100 pb-2.5', card: 'py-3.5', settings: 'mt-4 border-t border-gray-100 pt-4' } as const
+const CONTAINER_CLASS = { panel: 'mt-1 border-b border-gray-100 pb-2.5', card: 'px-4 py-3.5', settings: 'mt-4 border-t border-gray-100 pt-4' } as const
 const LABEL_CLASS = { panel: 'text-xs leading-5', card: 'text-sm font-semibold', settings: 'text-sm' } as const
 const saving = ref(false)
 const failed = ref(false)

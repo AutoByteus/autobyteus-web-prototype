@@ -1,19 +1,20 @@
 <template>
-  <section data-testid="embedding-models-card" aria-labelledby="embedding-models-heading">
+  <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="embedding-models-card" aria-labelledby="embedding-models-heading">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div class="min-w-0 max-w-3xl">
-        <h3 id="embedding-models-heading" :class="sectionTitle">{{ t('settings.search.models.title') }}</h3>
+        <h3 id="embedding-models-heading" class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.search.models.title') }}</h3>
         <p class="mt-1 text-sm text-gray-500" data-testid="embedding-models-footnote">{{ t('settings.search.models.description') }} {{ t('settings.search.models.sourceBefore') }}<a href="https://huggingface.co" target="_blank" rel="noopener noreferrer" class="underline decoration-gray-300 underline-offset-2 hover:text-gray-800 hover:decoration-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="embedding-source-link">{{ t('settings.search.models.sourceName') }}</a>{{ t('settings.search.models.sourceAfter') }}</p>
       </div>
       <p class="flex-shrink-0 text-sm text-gray-500 sm:pt-1.5" data-testid="embedding-disk-total">{{ t('settings.search.models.disk', { size: t('settings.search.facts.size', { mb: toMb(status.onDiskBytes) }) }) }}</p>
     </div>
 
-    <ul class="mt-4 divide-y divide-gray-100 border-t border-gray-200" :aria-label="t('settings.search.models.listLabel')">
+    <ul class="mt-5 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200" :aria-label="t('settings.search.models.listLabel')">
       <li
         v-for="model in status.models"
         :key="model.id"
         tabindex="-1"
-        class="py-4 focus:outline-none"
+        class="px-4 py-4 focus:outline-none"
+        :class="model.activeDisplay ? 'bg-blue-50/40' : 'bg-white'"
         :data-testid="`embedding-model-${model.id}`"
         :data-state="rowState(model)"
       >
@@ -85,7 +86,7 @@
               <button v-if="model.file.state === 'NOT_DOWNLOADED'" type="button" :class="secondaryButton" :disabled="working === model.id" :data-testid="`embedding-model-${model.id}-download`" @click="run(model.id, () => actions.download(model.id))">{{ t('settings.search.actions.download') }}</button>
               <button v-if="model.file.state === 'FAILED'" type="button" :class="secondaryButton" :disabled="working === model.id" :data-testid="`embedding-model-${model.id}-retry`" @click="run(model.id, () => actions.download(model.id))">{{ t('settings.search.actions.retry') }}</button>
               <button type="button" :class="secondaryButton" :disabled="working === model.id" :data-testid="`embedding-model-${model.id}-use`" @click="$emit('use', model.id)">{{ t('settings.search.actions.use') }}</button>
-              <button v-if="model.file.state === 'DOWNLOADED'" type="button" :class="removeButton" :data-testid="`embedding-model-${model.id}-remove`" @click="openRemove(model.id)">{{ t('settings.search.actions.remove') }}</button>
+              <button v-if="model.file.state === 'DOWNLOADED'" type="button" :class="textDangerButton" :data-testid="`embedding-model-${model.id}-remove`" @click="openRemove(model.id)">{{ t('settings.search.actions.remove') }}</button>
             </template>
           </div>
         </div>
@@ -94,7 +95,7 @@
         <div v-if="confirmingRemove === model.id && !model.activeDisplay && model.file.state === 'DOWNLOADED'" class="mt-3 flex flex-col gap-3 rounded-lg bg-gray-50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between" role="group" :aria-label="t('settings.search.actions.remove')" :data-testid="`embedding-model-${model.id}-remove-confirmation`" @keydown.esc.prevent="closeRemove(model.id)">
           <p class="text-sm text-gray-700">{{ t('settings.search.removeConfirm.text', { name: model.displayName, size: toMb(model.downloadBytes) }) }}</p>
           <div class="flex flex-shrink-0 items-center gap-2">
-            <button type="button" :class="dangerButton" :disabled="working === model.id" :data-testid="`embedding-model-${model.id}-remove-confirm`" @click="confirmRemove(model.id)">{{ t('settings.search.actions.remove') }}</button>
+            <button type="button" class="inline-flex min-h-9 items-center rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" :disabled="working === model.id" :data-testid="`embedding-model-${model.id}-remove-confirm`" @click="confirmRemove(model.id)">{{ t('settings.search.actions.remove') }}</button>
             <button type="button" :class="secondaryButton" :data-testid="`embedding-model-${model.id}-remove-cancel`" @click="closeRemove(model.id)">{{ t('settings.search.actions.cancel') }}</button>
           </div>
         </div>
@@ -108,7 +109,6 @@ import { ref } from 'vue'
 import type { EmbeddingSettings } from '~/composables/settings/useEmbeddingSettings'
 import type { EmbeddingModelInfo, EmbeddingModelsStatus } from '~/types/embeddingSettings'
 import { focusTestId, languageLabelKey, percentOf, toMb } from './embeddingPresentation'
-import { dangerButton, removeButton, secondaryButton, sectionTitle } from '~/components/settings/settingsStyles'
 
 const props = defineProps<{
   status: EmbeddingModelsStatus
@@ -150,4 +150,6 @@ const confirmRemove = async (modelId: string) => {
   void focusTestId(`embedding-model-${modelId}`)
 }
 
+const secondaryButton = 'inline-flex min-h-9 items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
+const textDangerButton = 'inline-flex min-h-9 items-center rounded-md px-2.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1'
 </script>

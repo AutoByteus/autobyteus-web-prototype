@@ -2,7 +2,7 @@
   <div
     :id="`mcp-server-${server.serverId}`"
     tabindex="-1"
-    class="bg-white rounded-lg border border-gray-200 h-full flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500"
   >
     <div class="p-4 flex-grow flex flex-col">
       <div class="flex justify-between items-start">
@@ -58,23 +58,23 @@
         </template>
       </div>
       
-      <div class="mt-auto pt-4 flex flex-wrap items-center justify-end gap-2">
+      <div class="mt-auto pt-4 flex justify-end items-center space-x-2">
         <button
           @click.stop="$emit('discover-tools', server.serverId)"
-          :class="secondaryButton"
+          class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-cyan-700 bg-cyan-100 hover:bg-cyan-200"
           title="Discover and register tools for this server"
         >
           Sync Tools
         </button>
         <button
           @click.stop="$emit('edit', server)"
-          :class="secondaryButton"
+          class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
         >
           Edit
         </button>
         <button
           @click.stop="$emit('delete', server.serverId)"
-          :class="removeButton"
+          class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200"
         >
           Delete
         </button>
@@ -85,7 +85,6 @@
 
 <script setup lang="ts">
 import type { McpServer } from '~/stores/toolManagementStore';
-import { removeButton, secondaryButton } from '~/components/settings/settingsStyles';
 
 defineProps<{
   server: McpServer;

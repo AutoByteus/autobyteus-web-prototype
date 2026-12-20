@@ -1,15 +1,14 @@
 <template>
-  <div class="grid grid-cols-1 gap-x-12 gap-y-8 xl:grid-cols-2">
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
     <section
-      v-for="(field, index) in quickSetupFields"
+      v-for="field in quickSetupFields"
       :key="field.key"
-      class="min-w-0"
-      :class="index > 0 && 'max-xl:border-t max-xl:border-gray-200 max-xl:pt-5'"
+      class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
       :data-testid="`quick-setting-card-${field.key}`"
     >
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="min-w-0">
-          <p class="text-base font-semibold leading-6 text-gray-900">{{ field.label }}</p>
+          <p class="text-2xl font-semibold leading-tight text-gray-900">{{ field.label }}</p>
           <p class="mt-1 text-sm text-gray-500">{{ field.description }}</p>
         </div>
 

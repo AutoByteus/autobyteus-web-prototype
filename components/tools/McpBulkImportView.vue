@@ -1,39 +1,39 @@
 <template>
-  <div class="flex flex-col">
+  <div class="bg-white rounded-lg border p-6 h-full flex flex-col">
     <!-- Header -->
-    <div class="mb-5 flex flex-row-reverse items-center justify-between gap-4">
+    <div class="flex justify-between items-center mb-6 pb-4 border-b">
       <div>
-         <button @click="$emit('cancel')" :class="secondaryButton">
+         <button @click="$emit('cancel')" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
           Back
         </button>
       </div>
-      <h1 :class="pageTitle">{{ $t('tools.components.tools.McpBulkImportView.bulk_import_mcp_servers') }}</h1>
+      <h1 class="text-xl font-semibold text-gray-800">{{ $t('tools.components.tools.McpBulkImportView.bulk_import_mcp_servers') }}</h1>
     </div>
 
     <!-- Form Content -->
-    <div class="space-y-4">
+    <div class="flex-grow overflow-auto pr-2 space-y-4">
       <div>
-        <label for="bulk-json-input" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpBulkImportView.json_configuration') }}</label>
+        <label for="bulk-json-input" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpBulkImportView.json_configuration') }}</label>
         <p class="text-sm text-gray-500">{{ $t('tools.components.tools.McpBulkImportView.the_json_must_have_a_top') }}</p>
         <textarea 
           id="bulk-json-input"
           ref="textareaRef"
           v-model="jsonString" 
-          class="mt-2 font-mono block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2 min-h-[40rem] resize-none overflow-hidden"
+          class="mt-2 font-mono block w-full shadow-sm text-sm border-gray-300 rounded-md p-2 min-h-[40rem] resize-none overflow-hidden"
           :placeholder="placeholderJson"
         ></textarea>
       </div>
     </div>
 
     <!-- Footer Actions -->
-    <div class="mt-5 flex justify-end gap-2">
-        <button @click="$emit('cancel')" :class="secondaryButton">
+    <div class="mt-6 pt-4 border-t flex justify-end gap-3">
+        <button @click="$emit('cancel')" class="px-6 py-3 bg-white border border-gray-300 rounded-md hover:bg-gray-50 text-base font-semibold">
           Cancel
         </button>
         <button 
             @click="runImport" 
             :disabled="store.getLoading || !jsonString" 
-            :class="primaryButton"
+            class="px-6 py-3 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300 text-base font-semibold"
         >
           <Icon v-if="store.getLoading" icon="heroicons:arrow-path-20-solid" class="w-5 h-5 animate-spin mr-2" />
           {{ store.getLoading ? 'Importing...' : 'Import Configurations' }}
@@ -58,7 +58,6 @@ import { ref, watch, onMounted, nextTick } from 'vue';
 import { useToolManagementStore } from '~/stores/toolManagementStore';
 import { type ToastType } from '~/composables/useToasts';
 import { useLocalization } from '~/composables/useLocalization';
-import { pageTitle, primaryButton, secondaryButton } from '~/components/settings/settingsStyles';
 
 const emit = defineEmits(['cancel', 'save-complete', 'show-toast']);
 const store = useToolManagementStore();

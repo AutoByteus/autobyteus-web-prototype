@@ -82,6 +82,7 @@ const messages = {
   'tools.components.tools.ToolsManagementWorkspace.tools_for': '`Tools for ${currentServerId}`',
   'tools.components.tools.ToolsManagementWorkspace.tools_sections': 'Tools sections',
   'tools.components.tools.ToolsManagementWorkspace.try_adjusting_your_search_or_filter': 'Try adjusting your search or filter.',
+  'tools.components.tools.McpGatewayPanel.external_mcp_gateway': 'External MCP Gateway',
   'tools.components.tools.McpGatewayPanel.connect_external_mcp_clients': 'Connect external MCP clients',
   'tools.components.tools.McpGatewayPanel.configure_external_clients': 'Copy this Streamable HTTP endpoint or use the JSON snippet below. Tools exposed through the gateway come from your configured MCP servers.',
   'tools.components.tools.McpGatewayPanel.endpoint': 'Endpoint',

@@ -1,52 +1,52 @@
 <template>
-  <div>
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200">
     <!-- Header -->
-    <div class="mb-5 flex items-start justify-between gap-4">
+    <div class="p-6 border-b flex justify-between items-center">
       <div>
-        <h2 :class="pageTitle">{{ isEditMode ? 'Edit' : 'Add' }} MCP Server</h2>
-        <p :class="pageText">{{ $t('tools.components.tools.McpServerFormModal.configure_a_connection_to_a_remote') }}</p>
+        <h2 class="text-2xl font-bold text-gray-900">{{ isEditMode ? 'Edit' : 'Add' }} MCP Server</h2>
+        <p class="text-base text-gray-500 mt-1">{{ $t('tools.components.tools.McpServerFormModal.configure_a_connection_to_a_remote') }}</p>
       </div>
-      <button @click="$emit('cancel')" :class="secondaryButton">Cancel</button>
+      <button @click="$emit('cancel')" class="px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50 text-base">Cancel</button>
     </div>
 
     <!-- Tabs -->
-    <div>
-        <nav :class="tabList" :aria-label="$t('tools.components.tools.McpServerFormModal.tabs')">
+    <div class="px-6 border-b border-gray-200">
+        <nav class="-mb-px flex space-x-6" :aria-label="$t('tools.components.tools.McpServerFormModal.tabs')">
             <button v-for="tab in tabs" :key="tab.name" @click="activeTab = tab.name"
-                    :class="tabButton(tab.name === activeTab)">
+                    :class="[tab.name === activeTab ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300', 'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm']">
                 {{ tab.label }}
             </button>
         </nav>
     </div>
 
     <!-- Form Content -->
-    <div class="pt-5">
+    <div class="p-6 space-y-6">
       <!-- Form View -->
-      <div v-show="activeTab === 'form'" class="space-y-4">
+      <div v-show="activeTab === 'form'">
         <!-- Common Fields -->
         <div>
-          <label for="serverId" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.server_id') }}</label>
+          <label for="serverId" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.server_id') }}</label>
           <input type="text" v-model="form.serverId" id="serverId" :disabled="isEditMode"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base disabled:bg-gray-100 p-2">
+                class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md disabled:bg-gray-100 p-2">
         </div>
 
         <div>
-          <label for="transportType" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.transport_type') }}</label>
+          <label for="transportType" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.transport_type') }}</label>
           <select v-model="form.transportType" id="transportType"
-                  class="mt-1 block w-full rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-10 text-sm max-lg:text-base focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
+                  class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md">
             <option>STDIO</option>
             <option>STREAMABLE_HTTP</option>
           </select>
         </div>
 
         <div>
-          <label for="toolNamePrefix" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.tool_name_prefix_optional') }}</label>
+          <label for="toolNamePrefix" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.tool_name_prefix_optional') }}</label>
           <input type="text" v-model="form.toolNamePrefix" id="toolNamePrefix"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+                class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
         </div>
 
         <div class="flex items-center">
-          <input id="enabled" v-model="form.enabled" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+          <input id="enabled" v-model="form.enabled" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
           <label for="enabled" class="ml-3 block text-base text-gray-900">{{ $t('tools.components.tools.McpServerFormModal.enable_this_server_on_save') }}</label>
         </div>
 
@@ -60,54 +60,54 @@
         </div>
         
         <!-- STDIO Config -->
-        <div v-if="form.transportType === 'STDIO'" class="space-y-4">
+        <div v-if="form.transportType === 'STDIO'" class="space-y-4 p-4 border rounded-md bg-gray-50">
           <div>
-            <label for="stdio_command" class="block text-sm font-medium text-gray-700">Command</label>
-            <input type="text" v-model="form.stdioConfig.command" id="stdio_command" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+            <label for="stdio_command" class="block text-base font-medium text-gray-700">Command</label>
+            <input type="text" v-model="form.stdioConfig.command" id="stdio_command" class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700">Arguments</label>
+            <label class="block text-base font-medium text-gray-700">Arguments</label>
             <div class="space-y-2 mt-1">
               <div v-for="item in argList" :key="item.id" class="flex items-center space-x-2">
-                <input type="text" v-model="item.value" :placeholder="$t('tools.components.tools.McpServerFormModal.argument')" class="block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+                <input type="text" v-model="item.value" :placeholder="$t('tools.components.tools.McpServerFormModal.argument')" class="block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
                 <button @click="removeArgument(item.id)" class="p-2 text-gray-500 hover:text-red-600 rounded-full">
                   <Icon icon="heroicons:trash-20-solid" class="w-5 h-5" />
                 </button>
               </div>
             </div>
-            <button @click="addArgument" class="mt-2" :class="secondaryButton">
+            <button @click="addArgument" class="mt-2 inline-flex items-center px-3 py-1.5 border border-dashed border-gray-400 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
               {{ $t('tools.components.tools.McpServerFormModal.add_argument') }}</button>
           </div>
           <div>
-            <label for="stdio_cwd" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.current_working_directory_optional') }}</label>
-            <input type="text" v-model="form.stdioConfig.cwd" id="stdio_cwd" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+            <label for="stdio_cwd" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.current_working_directory_optional') }}</label>
+            <input type="text" v-model="form.stdioConfig.cwd" id="stdio_cwd" class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.environment_variables') }}</label>
+            <label class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.environment_variables') }}</label>
             <div class="space-y-2 mt-1">
               <div v-for="item in envList" :key="item.id" class="flex items-center space-x-2">
-                <input type="text" v-model="item.key" :placeholder="$t('tools.components.tools.McpServerFormModal.key')" class="block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2 font-mono">
+                <input type="text" v-model="item.key" :placeholder="$t('tools.components.tools.McpServerFormModal.key')" class="block w-full shadow-sm text-base border-gray-300 rounded-md p-2 font-mono">
                 <span class="text-gray-500">=</span>
-                <input type="text" v-model="item.value" :placeholder="$t('tools.components.tools.McpServerFormModal.value')" class="block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+                <input type="text" v-model="item.value" :placeholder="$t('tools.components.tools.McpServerFormModal.value')" class="block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
                 <button @click="removeEnvVariable(item.id)" class="p-2 text-gray-500 hover:text-red-600 rounded-full">
                   <Icon icon="heroicons:trash-20-solid" class="w-5 h-5" />
                 </button>
               </div>
             </div>
-            <button @click="addEnvVariable" class="mt-2" :class="secondaryButton">
+            <button @click="addEnvVariable" class="mt-2 inline-flex items-center px-3 py-1.5 border border-dashed border-gray-400 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
               {{ $t('tools.components.tools.McpServerFormModal.add_variable') }}</button>
           </div>
         </div>
 
         <!-- HTTP Config -->
-        <div v-if="form.transportType === 'STREAMABLE_HTTP'" class="space-y-4">
+        <div v-if="form.transportType === 'STREAMABLE_HTTP'" class="space-y-4 p-4 border rounded-md bg-gray-50">
           <div>
-            <label for="http_url" class="block text-sm font-medium text-gray-700">URL</label>
-            <input type="text" v-model="form.streamableHttpConfig.url" id="http_url" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+            <label for="http_url" class="block text-base font-medium text-gray-700">URL</label>
+            <input type="text" v-model="form.streamableHttpConfig.url" id="http_url" class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
           </div>
           <div>
-            <label for="http_token" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.token_optional') }}</label>
-            <input type="password" v-model="form.streamableHttpConfig.token" id="http_token" aria-describedby="http_token_hint" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2">
+            <label for="http_token" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.token_optional') }}</label>
+            <input type="password" v-model="form.streamableHttpConfig.token" id="http_token" aria-describedby="http_token_hint" class="mt-1 block w-full shadow-sm text-base border-gray-300 rounded-md p-2">
             <p id="http_token_hint" class="mt-1 text-sm text-gray-500">{{ $t('tools.components.tools.McpServerFormModal.token_hint') }}</p>
           </div>
         </div>
@@ -117,17 +117,17 @@
        <div v-show="activeTab === 'json'">
         <div class="space-y-4">
           <div>
-            <label for="json-input" class="block text-sm font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.json_configuration') }}</label>
+            <label for="json-input" class="block text-base font-medium text-gray-700">{{ $t('tools.components.tools.McpServerFormModal.json_configuration') }}</label>
             <p class="text-sm text-gray-500">{{ $t('tools.components.tools.McpServerFormModal.paste_a_standard_mcpservers_json_object') }}</p>
             <textarea 
                 id="json-input"
                 ref="jsonTextarea"
                 v-model="jsonInput" 
-                class="mt-2 font-mono block w-full rounded-lg border border-gray-300 bg-white text-sm max-lg:text-base p-2 resize-none overflow-hidden"
+                class="mt-2 font-mono block w-full shadow-sm text-sm border-gray-300 rounded-md p-2 resize-none overflow-hidden"
             ></textarea>
           </div>
           <div class="flex justify-end">
-            <button @click="applyJsonToForm" :class="secondaryButton">{{ $t('tools.components.tools.McpServerFormModal.apply_json_to_form') }}</button>
+            <button @click="applyJsonToForm" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-base font-semibold">{{ $t('tools.components.tools.McpServerFormModal.apply_json_to_form') }}</button>
           </div>
         </div>
       </div>
@@ -147,19 +147,19 @@
     </div>
     
     <!-- Footer -->
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5">
+    <div class="p-6 bg-gray-50 border-t flex justify-between items-center">
       <div class="flex items-center">
-          <input id="sync-on-save" v-model="syncOnSave" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+          <input id="sync-on-save" v-model="syncOnSave" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
           <label for="sync-on-save" class="ml-2 block text-sm text-gray-900">{{ $t('tools.components.tools.McpServerFormModal.discover_and_register_tools_on_save') }}</label>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button @click="runPreview" :disabled="store.getLoading" :class="secondaryButton">
+      <div class="flex items-center space-x-4">
+        <button @click="runPreview" :disabled="store.getLoading" class="px-6 py-3 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-green-300 text-base font-semibold">
           <Icon v-if="store.getLoading" icon="heroicons:arrow-path-20-solid" class="w-5 h-5 animate-spin mr-2" />
           {{ store.getLoading ? 'Checking...' : 'Preview Tools' }}
         </button>
       
-        <button @click="save" :disabled="store.getLoading" :class="primaryButton">
+        <button @click="save" :disabled="store.getLoading" class="px-6 py-3 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300 text-base font-semibold">
           <Icon v-if="store.getLoading" icon="heroicons:arrow-path-20-solid" class="w-5 h-5 animate-spin mr-2" />
           {{ store.getLoading ? 'Saving...' : 'Save Configuration' }}
         </button>
@@ -174,7 +174,6 @@ import { ref, watch, computed, reactive, onUnmounted, nextTick } from 'vue';
 import { useToolManagementStore } from '~/stores/toolManagementStore';
 import type { McpServer } from '~/stores/toolManagementStore';
 import type { ToastType } from '~/composables/useToasts';
-import { pageText, pageTitle, primaryButton, secondaryButton, tabButton, tabList } from '~/components/settings/settingsStyles';
 
 type EnvItem = { id: number; key: string; value: string };
 type ArgItem = { id: number; value: string };

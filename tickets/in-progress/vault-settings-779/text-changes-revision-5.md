@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 19 (SR-012 to SR-023)
+# Text changes of revisions 5 to 20 (SR-012 to SR-026)
 
-Changed 78, deleted 100, new 46. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`, `settings.components.settings.ProviderAPIKeyManager.…` in `api-key-settings.ts`, `settings.…` in `settings.ts`, `extensions.…` in `extensions.ts`, `tools.…` in `tools.generated.ts`. All texts as they are now: `ui-copy.md`.
+Changed 78, deleted 99, new 46. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`, `settings.components.settings.ProviderAPIKeyManager.…` in `api-key-settings.ts`, `settings.…` in `settings.ts`, `extensions.…` in `extensions.ts`, `tools.…` in `tools.generated.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -188,7 +188,6 @@ Changed 78, deleted 100, new 46. Keys without a prefix belong to `settings.vault
 | `settings.display.eyebrow` | Display | 显示 |
 | `settings.language.eyebrow` | Language | 语言 |
 | `extensions.page.eyebrow` | Extensions | 扩展 |
-| `tools.components.tools.McpGatewayPanel.external_mcp_gateway` | External MCP Gateway | 外部 MCP 网关 |
 
 ## New
 

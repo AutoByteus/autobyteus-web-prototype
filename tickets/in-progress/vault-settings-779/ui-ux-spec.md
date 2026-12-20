@@ -2,9 +2,9 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 19)
+- Status: `Awaiting approval` (revision 20)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
-- Requirements and data contract: revision SR-023
+- Requirements and data contract: revision SR-026
 - IDs: UC-001 to UC-007, UC-009, UC-010, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, REQ-020, REQ-021, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-015, AC-017, AC-020, AC-021
 - Approver: the Solution Designer, run `solution_designer_d2fc1b76505e43e0b75ed6187d108c97`, who checks the logic under the founder's standing rule
 - Order of approval, set by the founder (2026-12-19): the Solution Designer reviews until it passes, then the founder reviews the running design. Final captures and integration wait for his acceptance.
@@ -167,11 +167,18 @@ From the founder (2026-12-20), clicking through all of Settings on his desktop: 
 
 From the founder (2026-12-20): Settings should be consistent (SR-023, DEC-036, REQ-021). Before, each page started at another place, on another background, with other titles and buttons.
 
-- **One layout for every settings page**: rules 49 to 54. What the pages contain and do stayed as it was, and so did their texts, apart from the small capitals above a title.
+- **One layout for the settings pages**: rules 49 to 54. What the pages contain and do stayed as it was, and so did their texts, apart from the small capitals above a title.
 - **New Provider** is flat like the rest, has short words and one button at a time (rule 9d).
 - **Not reachable, on the tab Sharing**, the text names the button that is there: "If its address changed, click Change." (rule 16a).
 - **A link to an entry low in the list** brings it into view, and beside a list that scrolls the details stay visible (rule 48a).
 - **One right edge** on all three tabs of Key Vault (rule 55).
+
+### Revision 20
+
+From the founder (2026-12-20), after seeing revision 19: "For local tools and the mcp servers, please return to the previous one. The other ones keep."; then Server Settings too (SR-026, DEC-036, REQ-021).
+
+- **Local Tools, MCP Servers** (with MCP Gateway and their forms) **and Server Settings** (Basics, Embedding, Advanced, Migrations) look as in the app today again. VIS-138 to VIS-144, VIS-147 and VIS-149 are dropped; their numbers are not used again.
+- Everything else is as in revision 19.
 
 ## Repository And Baseline Provenance
 
@@ -224,13 +231,13 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-20 | Below 1024 px Key Vault shows its list, and one provider or owner as a page of its own. | VIS-115, VIS-063, VIS-117, VIS-118 |
 | DC-21 | Agent Runtimes has no card and no framed table; light lines between the rows. | VIS-057, VIS-069 |
 | DC-22 | Agent Runtimes and Agent Packages have the same space to the settings menu and to the top as Key Vault. | VIS-057, VIS-125 |
-| DC-23 | Every settings page starts at the same place, on white, without a frame around the page or a card inside a card, at most 1152 px wide. | VIS-132 to VIS-150 |
-| DC-24 | One kind of page title. The small capitals above the titles of Profile, Display, Language, Extensions and the MCP Gateway are gone. | VIS-132, VIS-136, VIS-137, VIS-141, VIS-145 |
-| DC-25 | One set of buttons, tabs and switches on every settings page. | VIS-138 to VIS-146 |
+| DC-23 | Every settings page except Local Tools, MCP Servers and Server Settings starts at the same place, on white, without a frame around the page or a card inside a card, at most 1152 px wide. | VIS-132 to VIS-137, VIS-145, VIS-146, VIS-148, VIS-150 |
+| DC-24 | One kind of page title. The small capitals above the titles of Profile, Display, Language and Extensions are gone. | VIS-132, VIS-136, VIS-137, VIS-145 |
+| DC-25 | One set of buttons, tabs and switches on these pages. | VIS-132 to VIS-137, VIS-145, VIS-146 |
 | DC-26 | New Provider: no cards, short words, **Load models** and then **Save** in the same place. "Probe preview" is gone; the models are listed below. | VIS-022, VIS-127, VIS-128, VIS-129 |
 | DC-16 | Chinese: the model list's heading read "law master models" (法学硕士模型); now 大语言模型. | VIS-070 |
 
-**Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), that a new provider's models must load before it can be saved, and Remove Provider. On the other settings pages everything but the look: contents, functions, order and texts.
+**Unchanged on purpose:** which models each provider has, Reload Models (only where today has it), that a new provider's models must load before it can be saved, and Remove Provider. On the other settings pages everything but the look: contents, functions, order and texts. **Local Tools, MCP Servers and Server Settings** also keep their look. There, only a server opened from Others is scrolled to and marked (finding 1a, VIS-109), and Web search leaves Basics (DC-04).
 
 ## Rules In Words
 
@@ -338,12 +345,14 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 
 48a. **A link to one provider or owner** scrolls the list until its entry is visible. Where the list is higher than the window, the details beside it stay in place while the page scrolls.
 
-### All settings pages
+### The settings pages
+
+Rules 49 to 54 are for every settings page except **Local Tools**, **MCP Servers** (with MCP Gateway and their forms) and **Server Settings** with its four pages. Those keep today's look.
 
 49. **Every page starts at the same place**: 32 px from the settings menu and 40 px below the window's top, on a phone 16 px from the edge and 16 px below the bar. The background is white. The content is at most 1152 px wide and stays at the left; on a wide screen the rest is empty.
-50. **No frame around a page, and no card inside a card.** Parts of a page are told apart by space, a heading and at most one thin line. A card stays where it holds one thing of several: an MCP server, a tool, an extension, a size to choose, a group of figures.
-51. **One kind of page title**, 20 px semibold, with its gray line below. No small capitals above it: the menu says where one is. A page that begins with tabs (Key Vault, Token Statistics, MCP Servers, Advanced) begins with them, without a title; so does Basics with its first two parts.
-52. **Buttons:** blue for the one main action of a page or form, white with a border for the others, red words for removing. A button that shows only a sign is the same in white or blue. Switches are blue when on.
+50. **No frame around a page, and no card inside a card.** Parts of a page are told apart by space, a heading and at most one thin line. A card stays where it holds one thing of several: an extension, a size to choose, a group of figures.
+51. **One kind of page title**, 20 px semibold, with its gray line below. No small capitals above it: the menu says where one is. A page that begins with tabs (Key Vault, Token Statistics) begins with them, without a title.
+52. **Buttons:** blue for the one main action of a page or form, white with a border for the others, red words for removing. Switches are blue when on.
 53. **Tabs** look and work as in Key Vault: blue words with a blue line below.
 54. **Tables** have no frame: small gray column names with a line below them, thin lines between the rows, and the first and last column reach the page's edges. On a phone a table that is too wide scrolls by itself, inside the page.
 
@@ -428,8 +437,7 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 - **Sharing:** one column over the full width of the page, 24 px between the parts, no boxes; thin lines only between the rows of one list. A working connection is plain lines with a green dot; with a problem it is an amber box. Access keys: name 14 px medium, gray line 12 px; a new one has a light blue row. The gray line is 14 px `#6b7280`.
 - **Others:** menu and header as on API keys (the same component, `VaultSideMenu.vue`). Secret: name 14 px `#374151` in a column of 192 px, as a key's name on the first tab, then the field up to the right edge; while something is typed **Save** (88 px) is at that edge and the field ends 12 px before it; 12 px between columns and rows. Below 544 px of width: name, field and Save one under the other; Save only takes a place while it is there.
 - **New Provider:** labels 12 px medium gray 600 above the fields, 16 px between them, the button 96 px wide at least, at the left; the models below a thin line, as on a provider's page.
-- **All settings pages:** content at most 72 rem (1152 px); sides 32 px, phone 16 px; top 40 px (16 px of the page's frame and 24 px of its own), phone 16 px; bottom 32 px. Page title 20 px semibold, its line 14 px gray 600. Heading of a part 16 px semibold. A part after the first begins with a line (gray 200) and 20 px. Tabs, buttons, switches, column names and the red words of removing are in one file, `components/settings/settingsStyles.ts`, which Key Vault uses too.
-- **Server Settings → Basics:** two columns from 1280 px, 48 px between them, 32 px between rows.
+- **The settings pages,** except Local Tools, MCP Servers and Server Settings: content at most 72 rem (1152 px); sides 32 px, phone 16 px; top 40 px (16 px of the page's frame and 24 px of its own), phone 16 px; bottom 32 px. Page title 20 px semibold, its line 14 px gray 600. Heading of a part 16 px semibold. A part after the first begins with a line (gray 200) and 20 px. Tabs, buttons, switches, column names and the red words of removing are in one file, `components/settings/settingsStyles.ts`, which Key Vault uses too.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high (44 px below 1024 px), 14 px medium, radius 8 px. A place to open is always a button, never only blue text or a bare arrow: a secondary button with words, or beside an owner's name in Others the arrow button: 32 px square, radius 8 px, fill `#f9fafb` of the palette without a border, arrow 16 px (`heroicons:arrow-up-right`, gray 600), one step darker on hover; below 1024 px it is 44 px, and in the bar it has no fill. **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
@@ -493,9 +501,8 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 7. **The bar is for the whole Settings page.** Today's `pages/settings.vue` has the settings menu above the content below 768 px; that goes.
 8. **Links and history:** `?section=` and, for Server Settings, `&mode=quick|embedding|advanced|migrations`; in Key Vault `&tab=`, `&provider=` and for Others `&owner=<kind>-<id>`. Opening an entry adds a step to the history, and the list is always the step before it, also after a direct link (the link's step is replaced by the list, then the entry is added). The open menu is a step too, with the address of the page under it: closing it goes back one step, choosing a page replaces it. Route guards cannot do this: they are not asked when the step before belongs to another document. `router.replace` keeps the marks in `history.state` of the step it replaces, so they must be cleared.
 9. **The field stays above the keyboard** because the page gets shorter with it (`interactive-widget=resizes-content`, as the product's phone pages) and, where a browser does not do this (iPhone), because the focused field is scrolled to the middle when the visible height changes. This was tried here only with a shorter window, not with a real iPhone keyboard.
-9a. **The common layout is in two places:** `pages/settings.vue` gives every page its space (`pageSpace`), except Key Vault and Token Statistics, whose tabs stay in place while the page scrolls and which set the same space themselves; `settingsStyles.ts` has titles, tabs, buttons and column names. In the pages mostly classes changed; nothing in their scripts, stores or requests.
-9b. **`McpServerCard`, `ToolCard`, `ToolList` and the forms** are also used by the old page `/tools`, which no menu or link opens. It gets the new buttons and keeps its gray background. Deleting it is a decision of its own.
-9c. **New Provider** uses the same calls as today (probe, then create). If loading fails, the page shows the server's own message, which is English only, as today.
+9a. **The common layout is in two places:** `pages/settings.vue` gives every page its space (`pageSpace`), except Key Vault and Token Statistics, whose tabs stay in place while the page scrolls and which set the same space themselves, and except Local Tools, MCP Servers and Server Settings, which stay as they are; `settingsStyles.ts` has titles, tabs, buttons and column names. In the pages mostly classes changed; nothing in their scripts, stores or requests.
+9b. **New Provider** uses the same calls as today (probe, then create). If loading fails, the page shows the server's own message, which is English only, as today.
 10. **Outside this design,** Chinese: Token Statistics also says "law master" (法学硕士模式) for LLM model, and Basics calls a Host 主持人.
 
 ## Checked In The Browser
@@ -517,12 +524,13 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 17: the whole way as a user with touch, at 390 × 844 and 360 × 640, in English and Chinese: menu → Key Vault → Web search and back to the same place, with the arrow and with the browser's Back → change, add, use, rename and remove a key, with the window as short as above a keyboard → reload on an entry → Others, a value, ↗ and back → sharing, an access key, the connect form → removing a custom provider → every settings page → back through them → a link to one provider → leaving Settings. Every part to touch measured (44 px), one scrolling area, nothing wider than the screen. 900 px; 320 px; very long names; a window made wide and narrow again. All captures at 1440 px compared with revision 16: only the changed words differ.
 - After revision 17 was checked: Back with the menu open, with Settings opened from another site, from an entry, after a reload, and after ✕, Esc, a tap beside it, the current page, another page and Back to Workspace; typed text stays; Chromium and WebKit.
 - Revision 18: all 16 settings pages clicked one after the other in the menu at 1512 × 859, forwards and backwards, in English and Chinese, and each compared with the page opened by its address; the two changed pages at 390, 900 and 1440 px; the forms and dialogs of the tools pages; the four walks at phone size again.
-- Revision 19: all 16 settings pages from the menu, in English and Chinese, at 1512 × 859, 390 × 844 and 360 × 640, and eight of them at 820 px; the right edge at 1280, 1440 and 1920 px. Every function of the changed pages tried: filters, tabs and dates of Token Statistics, font size and reset, language, search and categories of the tools, adding, editing, previewing, importing, syncing and deleting an MCP server, the gateway, importing and reloading a package, each switch, list and save of Basics, the embedding models, adding and deleting a setting in Advanced, server log, migrations, extensions, updates in each state. New Provider: an address that does not answer, loading, changing a field after it, saving, in both languages and on a phone. All captures, the two-window journey, renaming, Others, access keys, the links of the review page and Back (Chromium and WebKit) again.
+- Revision 19: all 16 settings pages from the menu, in English and Chinese, at 1512 × 859, 390 × 844 and 360 × 640, and eight of them at 820 px; the right edge at 1280, 1440 and 1920 px. Every function of the changed pages tried: filters, tabs and dates of Token Statistics, font size and reset, language, importing and reloading a package, extensions, updates in each state. New Provider: an address that does not answer, loading, changing a field after it, saving, in both languages and on a phone. All captures, the two-window journey, renaming, Others, access keys, the links of the review page and Back (Chromium and WebKit) again.
+- Revision 20: all 16 settings pages in English and Chinese at 1512 × 859, compared by picture: Local Tools, MCP Servers and the four pages of Server Settings are the same as before revision 19, the other 10 the same as in revision 19. The functions of Server Settings once more. Local Tools, MCP Servers, MCP Gateway, adding a server and Bulk Import also looked at on the desktop and at 390 px; a server opened from Others.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
 
-Interim captures for review: `/tmp/vault779/rev19vis/`. The final ones are made after approval, in `visual-references/` with the same names.
+Interim captures for review: `/tmp/vault779/rev20vis/`. The final ones are made after approval, in `visual-references/` with the same names.
 
 | ID | State | Width, language | File |
 | --- | --- | --- | --- |
@@ -647,16 +655,7 @@ Interim captures for review: `/tmp/vault779/rev19vis/`. The final ones are made 
 | VIS-135 | Token Statistics, run details | 1440, en | `visual-references/VIS-135-token-statistics-runs.png` |
 | VIS-136 | Display | 1440, en | `visual-references/VIS-136-display.png` |
 | VIS-137 | Language | 1440, en | `visual-references/VIS-137-language.png` |
-| VIS-138 | Local Tools | 1440, en | `visual-references/VIS-138-local-tools.png` |
-| VIS-139 | MCP Servers | 1440, en | `visual-references/VIS-139-mcp-servers.png` |
-| VIS-140 | MCP Servers, add a server | 1440, en | `visual-references/VIS-140-mcp-server-form.png` |
-| VIS-141 | MCP Gateway | 1440, en | `visual-references/VIS-141-mcp-gateway.png` |
-| VIS-142 | Server Settings, Embedding | 1440, en | `visual-references/VIS-142-embedding.png` |
-| VIS-143 | Server Settings, Advanced | 1440, en | `visual-references/VIS-143-advanced.png` |
-| VIS-144 | Server Settings, Migrations | 1440, en | `visual-references/VIS-144-migrations.png` |
 | VIS-145 | Extensions | 1440, en | `visual-references/VIS-145-extensions.png` |
 | VIS-146 | Updates | 1440, en | `visual-references/VIS-146-updates.png` |
-| VIS-147 | MCP Servers | 390, en | `visual-references/VIS-147-narrow-mcp-servers.png` |
 | VIS-148 | Token Statistics | 390, en | `visual-references/VIS-148-narrow-token-statistics.png` |
-| VIS-149 | Server Settings, Basics | 390, en | `visual-references/VIS-149-narrow-basics.png` |
 | VIS-150 | Display | 390, zh-CN | `visual-references/VIS-150-zh-narrow-display.png` |

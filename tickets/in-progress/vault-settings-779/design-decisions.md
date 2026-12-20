@@ -31,12 +31,10 @@ SR-021 (2026-12-20): Settings on a phone gets one bar and a menu, Key Vault its 
 
 DEC-035 (2026-12-20): Agent Runtimes becomes flat and Agent Packages gets the space of Key Vault. Whether all settings pages get one layout is open; the Solution Designer asks the founder.
 
-DEC-036, SR-023 (2026-12-20): the founder wants one layout for all settings pages. Decided here within that:
+DEC-036, SR-023 (2026-12-20): one layout for the settings pages. Since SR-026 without Local Tools, MCP Servers and Server Settings, which the founder wants as they were; the others he keeps. Decided here within that:
 
 - The content is at most 1152 px wide and stays at the left, so that every page also has the same right edge, and a line of text or a table is not stretched over a wide screen.
-- Basics: its cards were one setting each, side by side in frames. They are parts of one page, so they have headings and a line instead.
-- Switches are blue in all of Settings, as in Key Vault.
-- The small capitals of the MCP Gateway went too; they said the same as its tab.
+- Switches are blue on these pages, as in Key Vault.
 - New Provider has one button. "Load models" and "Save" are never both possible, and a gray Save would need a sentence to explain it.
 - Beside a list that is higher than the window the details stay visible. Otherwise a link to the last entry showed the entry and cut off its page.
 - In Others a field reaches the right edge and gets shorter while **Save** shows. Before, the place of Save was always kept free, which was the second right edge.

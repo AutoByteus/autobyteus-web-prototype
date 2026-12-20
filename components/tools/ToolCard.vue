@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="bg-white rounded-lg overflow-hidden border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
+    class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
     @click="$emit('details', tool)"
   >
     <div class="p-4">

@@ -69,12 +69,12 @@
         <button 
             @click="reloadSchema" 
             :disabled="isReloading"
-            :class="secondaryButton"
+            class="px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50 text-base font-medium inline-flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Icon v-if="isReloading" icon="heroicons:arrow-path-20-solid" class="w-5 h-5 animate-spin mr-2" />
           {{ isReloading ? 'Reloading...' : 'Reload Schema' }}
         </button>
-        <button @click="close" :class="primaryButton">
+        <button @click="close" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
           Close
         </button>
       </div>
@@ -89,7 +89,6 @@ import { useToolManagementStore } from '~/stores/toolManagementStore';
 import { useToasts } from '~/composables/useToasts';
 import type { Tool } from '~/stores/toolManagementStore';
 import { buildToolParameterDisplayRows } from './toolParameterDisplayRows';
-import { primaryButton, secondaryButton } from '~/components/settings/settingsStyles';
 
 const props = defineProps<{
   show: boolean;

@@ -1,11 +1,11 @@
 <template>
   <section
-    class="min-w-0 border-t border-gray-200 pt-5"
+    class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
     data-testid="media-default-models-card"
   >
     <div class="mb-4 flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-base font-semibold leading-6 text-gray-900">
+        <h3 class="text-2xl font-semibold leading-tight text-gray-900">
           {{ t('settings.components.settings.MediaDefaultModelsCard.title') }}
         </h3>
         <p class="mt-1 text-sm text-gray-500">
@@ -37,7 +37,7 @@
       <div
         v-for="setting in MEDIA_DEFAULT_MODEL_SETTINGS"
         :key="setting.key"
-        class="min-w-0"
+        class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
       >
         <label class="block text-sm font-semibold text-gray-900">
           {{ t(setting.labelKey) }}
@@ -106,5 +106,5 @@ const {
 
 const saveButtonBaseClass = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:shadow-none disabled:ring-0'
 const saveButtonIdleClass = 'border-slate-200 bg-white text-slate-400 hover:border-slate-200 hover:bg-white'
-const saveButtonReadyClass = 'border-blue-600 bg-blue-600 text-white hover:border-blue-700 hover:bg-blue-700'
+const saveButtonReadyClass = 'border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/25 ring-2 ring-blue-200 hover:border-blue-700 hover:bg-blue-700'
 </script>
