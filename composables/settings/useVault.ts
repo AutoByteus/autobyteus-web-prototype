@@ -45,7 +45,8 @@ const start = () => {
 }
 const node = computed<VaultNode>(() => state.world!.nodes[state.bound])
 const answer = computed(() => node.value.connection ? askVault(state.world!, node.value.connection.address, node.value.connection.token) : null)
-const problem = computed<Problem | null>(() => answer.value && 'problem' in answer.value ? answer.value.problem : null)
+/** Another computer at the address of an existing connection counts as not reachable (C6). */
+const problem = computed<Exclude<Problem, 'WRONG_NODE'> | null>(() => answer.value && 'problem' in answer.value ? answer.value.problem === 'WRONG_NODE' ? 'UNREACHABLE' : answer.value.problem : null)
 /** A good answer is remembered (name, time); a refusal drops what the node held. */
 const touch = () => {
   const connection = node.value.connection

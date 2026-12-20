@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 10)
+- Status: `Awaiting approval` (revision 11)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -92,6 +92,14 @@ From the founder (2026-12-20, SR-016, DEC-027, DEC-028): in the office another c
 - Every address starts with `https://`; any `http://` address is refused (rule 24).
 - The access key is longer, still one text to copy (rule 24a). New refusals: not from the node at this address, and not pasted whole (rule 24b).
 - A refused network now says: click Allow on the other node, or use its private network address.
+
+### Revision 11
+
+After the Solution Designer's check of revision 10 (2026-12-20):
+
+- "Can't reach {node}" names a changed address as a possible cause, on the page and in a failed run. Another computer at the address of an existing connection is the same state; "not from the node" exists only while connecting.
+- **Change** with only a new address keeps the saved access key (rule 25).
+- An older AutoByteus answers no `https`, so "up to date" is said where an address does not answer, no longer where an access key is refused.
 
 ## Repository And Baseline Provenance
 
@@ -211,7 +219,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 24. Any `http://` address is refused before anything is sent, also one on the same computer: "Use the address that starts with https://, as the other node shows it."
 24a. An access key is `vak_`, 43 characters, a dot, 43 characters. It is shown once, on as many lines as it needs, and **Copy** takes it as one text.
 24b. Connect also refuses an access key that was not pasted whole (the form sees it; nothing is sent), and one that is not from the node at the address ("Nothing was sent to it."). These checks need no step from the user, and no text speaks of certificates.
-25. **Change** opens the same two fields in place of the connection, with the address filled in. An empty access key keeps the saved one. For another address the access key must be entered again, because the saved one is never sent to a new address. A refusal adds "Nothing was changed."
+25. **Change** opens the same two fields in place of the connection, with the address filled in. An empty access key keeps the saved one ("Leave empty to keep the saved one"), also for a new address: it is sent only to the node it came from, so another node there is refused with "This access key is not from the node at …". Only for a public `https` address where the node cannot be recognised by its access key, the page asks "Enter the access key for this address." (not in the reference). A refusal adds "Nothing was changed."
 26. When connected, an amber line names the providers for which this node has its own key in use but gets none from the other node: "{node} gives no key for Kimi. Runs that need one fail."
 27. The node's own keys are kept and listed: "Not used while connected." They can be removed and, with "Use and manage", selected and copied. A label that already exists there asks for another one, in the same row. Without own keys the list is missing.
 27a. **Disconnect** asks first, in the place of the connection: "Disconnect from {node}? This node uses its own keys again. To connect again, you need the access key." The node forgets the access key; the key stays valid on the other node until it is removed there. While the question is open, the warning of rule 26 is hidden.
@@ -270,7 +278,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | Connected | green dot, node name, address | VIS-043 |
 | Not reachable | amber; "Keys already used here work until {last answer + 24 hours} or a restart. It reconnects by itself."; the last known list stays | VIS-052 |
 | Not reachable, after a restart | amber; "It reconnects by itself. No keys until then." | VIS-053 |
-| Access key refused | amber; "Check the access key, and that AutoByteus is up to date on {node}." (a wrong or removed access key and a node without this feature look the same) | VIS-054 |
+| Access key refused | amber; "Check the access key." | VIS-054 |
 | Sharing turned off there | amber; reconnects by itself when it is on again | VIS-055 |
 | Network refused there | amber; click Allow on the other node, or use its private network address | VIS-056 |
 | Local network not allowed yet | its row asks, with **Allow** | VIS-099 to VIS-101 |
@@ -354,6 +362,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 8: every state of the rows again, with the fields keeping their place while typing and adding; Add key in the header with each kind of provider; "In use here" as a menu; all screens, the two-window journey and renaming again; 1440, 1280, 1100 and 390 px.
 - Revision 9: every link of Other secrets, clicked at the edge of its row; hover; names for screen readers; all tabs at 390 and 412 px. Save, Enter and Esc, each twice, then leaving the window and coming back; Qwen; a save that fails; a first key.
 - Revision 10: Allow, then Copy; connecting over the local network address; every refusal of Connect in the form; creating and copying the longer access key at 1440 and 390 px; no network; a node in Docker; all screens, the two-window journey and every link of the review page again.
+- Revision 11: Change with a new address of the same node, of another node and of none, each with an empty access key; the new texts in English and Chinese; all screens and the two-window journey again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References

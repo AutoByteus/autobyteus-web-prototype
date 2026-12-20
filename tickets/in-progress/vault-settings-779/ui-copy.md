@@ -144,9 +144,9 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.state.REFUSED` | {{node}} refused the access key | {{node}} 拒绝了访问密钥 |
 | `settings.vault.state.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
 | `settings.vault.state.NETWORK_REFUSED` | {{node}} refused this node's network | {{node}} 拒绝了此节点的网络 |
-| `settings.vault.help.UNREACHABLE` | Keys already used here work until {{until}} or a restart. It reconnects by itself. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。 |
-| `settings.vault.help.UNREACHABLE_AFTER_RESTART` | It reconnects by itself. No keys until then. | 会自动重新连接。在此之前没有密钥。 |
-| `settings.vault.help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前没有密钥。 |
+| `settings.vault.help.UNREACHABLE` | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, change it in Sharing. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请在“共享”中更改。 |
+| `settings.vault.help.UNREACHABLE_AFTER_RESTART` | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
+| `settings.vault.help.REFUSED` | Check the access key. No keys until then. | 请检查访问密钥。在此之前没有密钥。 |
 | `settings.vault.help.SHARING_OFF` | Turn it on there. No keys until then. | 请在那里打开。在此之前没有密钥。 |
 | `settings.vault.help.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `settings.vault.openSharing` | Open Sharing | 打开“共享” |
@@ -223,9 +223,9 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.error.INVALID` | Enter the full address, as the other node shows it. | 请输入另一个节点显示的完整地址。 |
 | `settings.vault.connect.error.UNENCRYPTED` | Use the address that starts with https://, as the other node shows it. | 请使用另一个节点显示的、以 https:// 开头的地址。 |
 | `settings.vault.connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
-| `settings.vault.connect.error.UNREACHABLE` | {{address}} does not answer. Check the address, and that AutoByteus is running there. | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行。 |
+| `settings.vault.connect.error.UNREACHABLE` | {{address}} does not answer. Check the address, and that AutoByteus is running and up to date there. | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行且是最新的。 |
 | `settings.vault.connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
-| `settings.vault.connect.error.REFUSED` | {{address}} refused the access key. Check it, and that AutoByteus is up to date there. | {{address}} 拒绝了访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 |
+| `settings.vault.connect.error.REFUSED` | {{address}} refused the access key. Check the access key. | {{address}} 拒绝了访问密钥。请检查访问密钥。 |
 | `settings.vault.connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请在那里打开。 |
 | `settings.vault.connect.error.NETWORK_REFUSED` | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `settings.vault.other.lead` | These are never shared. | 这些从不共享。 |
@@ -285,8 +285,8 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.ownVault` | Key Vault: this node | 密钥库：此节点 |
 | `turnFailure.key.openVault` | Open Key Vault | 打开密钥库 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Choose a key in the Key Vault, then continue. | 请在密钥库中选择一个密钥，然后继续。 |
-| `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 |
-| `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 |
+| `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}} and that its address has not changed, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。 |
+| `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, then continue. | 请检查访问密钥，然后继续。 |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn it on there, then continue. | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |

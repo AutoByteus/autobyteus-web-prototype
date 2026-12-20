@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 10 (SR-012 to SR-016)
+# Text changes of revisions 5 to 11 (SR-012 to SR-016)
 
-Changed 98, deleted 30, new 19. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -46,9 +46,9 @@ Changed 98, deleted 30, new 19. Keys without a prefix belong to `settings.vault.
 | `state.CONNECTED` | Keys from {{node}} | Connected to {{node}} | 密钥来自 {{node}} | 已连接到 {{node}} |
 | `state.UNREACHABLE` | {{node}} can't be reached | Can't reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `state.REFUSED` | {{node}} refused this node's access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
-| `help.UNREACHABLE` | Keys this node has already read work until {{until}} or until it restarts. Other keys fail. It reconnects by itself. | Keys already used here work until {{until}} or a restart. It reconnects by itself. | 此节点已读取的密钥可用到 {{until}}，或到此节点重启为止。其他密钥会失败。它会自动重新连接。 | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。 |
-| `help.UNREACHABLE_AFTER_RESTART` | This node has no keys until {{node}} answers. It reconnects by itself. | It reconnects by itself. No keys until then. | 在 {{node}} 应答之前，此节点没有密钥。它会自动重新连接。 | 会自动重新连接。在此之前没有密钥。 |
-| `help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. Until then this node has no keys. | Check the access key, and that AutoByteus is up to date on {{node}}. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前，此节点没有密钥。 | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前没有密钥。 |
+| `help.UNREACHABLE` | Keys this node has already read work until {{until}} or until it restarts. Other keys fail. It reconnects by itself. | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, change it in Sharing. | 此节点已读取的密钥可用到 {{until}}，或到此节点重启为止。其他密钥会失败。它会自动重新连接。 | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请在“共享”中更改。 |
+| `help.UNREACHABLE_AFTER_RESTART` | This node has no keys until {{node}} answers. It reconnects by itself. | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 在 {{node}} 应答之前，此节点没有密钥。它会自动重新连接。 | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
+| `help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. Until then this node has no keys. | Check the access key. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前，此节点没有密钥。 | 请检查访问密钥。在此之前没有密钥。 |
 | `help.SHARING_OFF` | Turn it on there, and this node reconnects by itself. Until then it has no keys. | Turn it on there. No keys until then. | 在那里打开后，此节点会自动重新连接。在此之前，它没有密钥。 | 请在那里打开。在此之前没有密钥。 |
 | `help.NETWORK_REFUSED` | Use an address of {{node}} in your private network, such as Tailscale. Until then this node has no keys. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请使用 {{node}} 在你的私有网络（如 Tailscale）中的地址。在此之前，此节点没有密钥。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `own.note` | They are not used while this node uses another key vault. | Not used while connected. | 此节点使用其他密钥库时，不会用到它们。 | 连接时不使用。 |
@@ -83,7 +83,8 @@ Changed 98, deleted 30, new 19. Keys without a prefix belong to `settings.vault.
 | `connect.missing` | {{node}} gives this node no key for {{providers}}. Runs that need one fail. | {{node}} gives no key for {{providers}}. Runs that need one fail. | {{node}} 没有向此节点提供 {{providers}} 的密钥。需要它的运行会失败。 | {{node}} 没有提供 {{providers}} 的密钥。需要它的运行会失败。 |
 | `connect.error.INVALID` | This is not a full address. Enter it as the other node shows it. | Enter the full address, as the other node shows it. | 这不是完整的地址。请按另一个节点显示的内容输入。 | 请输入另一个节点显示的完整地址。 |
 | `connect.error.UNENCRYPTED` | Keys would travel to {{address}} unencrypted. Use an https address, or an address on this computer or in your private network. | Use the address that starts with https://, as the other node shows it. | 密钥会以未加密方式传到 {{address}}。请使用 https 地址，或这台电脑上、你的私有网络中的地址。 | 请使用另一个节点显示的、以 https:// 开头的地址。 |
-| `connect.error.REFUSED` | {{address}} did not accept the access key. Check the access key, and that AutoByteus is up to date there. | {{address}} refused the access key. Check it, and that AutoByteus is up to date there. | {{address}} 未接受访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 | {{address}} 拒绝了访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 |
+| `connect.error.UNREACHABLE` | {{address}} does not answer. Check the address, and that AutoByteus is running there. | {{address}} does not answer. Check the address, and that AutoByteus is running and up to date there. | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行。 | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行且是最新的。 |
+| `connect.error.REFUSED` | {{address}} did not accept the access key. Check the access key, and that AutoByteus is up to date there. | {{address}} refused the access key. Check the access key. | {{address}} 未接受访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 | {{address}} 拒绝了访问密钥。请检查访问密钥。 |
 | `connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there first. | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请先在那里打开。 | {{address}} 的共享已关闭。请在那里打开。 |
 | `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `other.lead` | What else this node keeps. These are never shared. | These are never shared. | 此节点保存的其他内容。它们从不共享。 | 这些从不共享。 |
@@ -99,6 +100,8 @@ Changed 98, deleted 30, new 19. Keys without a prefix belong to `settings.vault.
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |
+| `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | Check that AutoByteus is running on {{node}} and that its address has not changed, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 | 请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。 |
+| `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | Check the access key, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 | 请检查访问密钥，然后继续。 |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
