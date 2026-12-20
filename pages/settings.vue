@@ -322,13 +322,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, onMounted, watch } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
 import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
-import { useSettingsBar } from '~/composables/settings/useSettingsBar';
+import { useSettingsBar, useSettingsLayout } from '~/composables/settings/useSettingsBar';
 import { useServerStore } from '~/stores/serverStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import ProfileSettings from '~/components/settings/profile/ProfileSettings.vue';
@@ -398,23 +398,37 @@ const { step } = useSettingsBar();
 const barParent = computed(() => step.value?.parent ?? t(activeSection.value === 'server-settings' ? 'settings.page.sections.serverSettings' : 'settings.page.title'));
 const barCurrent = computed(() => step.value?.current ?? t(activeSection.value === 'server-settings' ? `settings.page.serverSettings.${serverSettingsMode.value}` : SHEET.find((entry) => entry.id === activeSection.value)!.labelKey));
 const isCurrent = (id: SettingsSection, mode?: ServerSettingsMode): boolean => activeSection.value === id && (!mode || serverSettingsMode.value === mode);
-const sectionSheetOpen = ref(false);
+/**
+ * The open menu is a step of its own in the history, with the address of the page under it. So Back closes it in every case, also when
+ * Settings was opened by a link and the step before belongs to another site. Closing it takes the step away; choosing a page replaces it.
+ */
+const { bar } = useSettingsLayout();
+/** The router keeps the marks of a step that it replaces, so they are taken off. */
+const PLAIN_STEP = { settingsMenu: undefined, vaultList: undefined };
+const menuStep = (): boolean => Boolean(window.history.state?.settingsMenu);
+const sectionSheetOpen = ref(bar.value && menuStep());
 const openSectionSheet = async (): Promise<void> => {
   sectionSheetOpen.value = true;
+  const { path, query, hash } = route;
+  await router.push({ path, query, hash, force: true, state: { vaultList: window.history.state?.vaultList, settingsMenu: true } });
+  if (!sectionSheetOpen.value) { if (menuStep()) router.back(); return; } // closed again before its step was there
   await nextTick();
   document.querySelector<HTMLElement>('#settings-section-sheet [aria-current="page"]')?.focus();
 };
-const closeSectionSheet = (): void => { sectionSheetOpen.value = false; void nextTick(() => narrowFocusFallbackRef.value?.focus()); };
+const hideSectionSheet = (): void => { sectionSheetOpen.value = false; void nextTick(() => narrowFocusFallbackRef.value?.focus()); };
+const closeSectionSheet = (): void => { if (!sectionSheetOpen.value) return; hideSectionSheet(); if (menuStep()) router.back(); };
+const followHistory = (): void => { if (menuStep() && bar.value) sectionSheetOpen.value = true; else if (sectionSheetOpen.value) hideSectionSheet(); };
+onMounted(() => window.addEventListener('popstate', followHistory));
+onBeforeUnmount(() => window.removeEventListener('popstate', followHistory));
+/** A window that becomes wide has no bar and so no menu. */
+watch(bar, (now) => { if (!now) closeSectionSheet(); });
 /** Each page is a step in the history, so the browser's or phone's Back goes through the pages that were open. */
 const chooseSection = (id: SettingsSection, mode?: ServerSettingsMode): void => {
-  closeSectionSheet();
+  if (isCurrent(id, mode) && !step.value) return closeSectionSheet();
+  hideSectionSheet();
   if (id === 'server-settings') selectServerSettings(mode); else activeSection.value = id;
-  void router.push({ path: '/settings', query: { section: id, ...(mode ? { mode } : {}) } });
+  void router.replace({ path: '/settings', query: { section: id, ...(mode ? { mode } : {}) }, state: PLAIN_STEP });
 };
-/** Back while the menu is open closes the menu. */
-const keepPageUnderMenu = (): boolean => { if (!sectionSheetOpen.value) return true; closeSectionSheet(); return false; };
-onBeforeRouteUpdate(keepPageUnderMenu);
-onBeforeRouteLeave(keepPageUnderMenu);
 useKeyboardResizesContent();
 useMobileKeyboardScrollRestore();
 const {
@@ -466,9 +480,10 @@ const selectServerSettings = (mode: ServerSettingsMode = 'quick') => {
 };
 
 const goBackToWorkspace = async (): Promise<void> => {
+  const fromMenu = sectionSheetOpen.value && menuStep();
   sectionSheetOpen.value = false;
   try {
-    await router.push('/workspace');
+    await (fromMenu ? router.replace({ path: '/workspace', state: PLAIN_STEP }) : router.push('/workspace'));
   } catch (error) {
     console.error('settings page back navigation error:', error);
   }
