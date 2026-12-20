@@ -1,11 +1,12 @@
-# Text changes of revisions 5 to 12 (SR-012 to SR-017)
+# Text changes of revisions 5 to 13 (SR-012 to SR-017)
 
-Changed 98, deleted 35, new 16. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 99, deleted 35, new 16. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
 | Key | Before | Now | 之前 | 现在 |
 | --- | --- | --- | --- | --- |
+| `tab.other` | Other secrets | Others | 其他机密 | 其他 |
 | `unreadable` | This node's key vault can't be read | Can't read the key vault | 无法读取此节点的密钥库 | 无法读取密钥库 |
 | `unreadableReason` | Its file or the key that opens it is missing or damaged. Nothing was changed. | A file it needs is missing or damaged. Nothing was changed. | 它的文件或用来打开它的密钥缺失或损坏。未做任何更改。 | 所需的文件缺失或损坏。未做任何更改。 |
 | `testing` | Testing and saving… | Testing… | 正在测试并保存… | 正在测试… |

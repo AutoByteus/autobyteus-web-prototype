@@ -5,7 +5,7 @@ const vaultSettingsMessages = {
   "settings.vault.title": "Key Vault",
   "settings.vault.tab.keys": "API keys",
   "settings.vault.tab.sharing": "Sharing",
-  "settings.vault.tab.other": "Other secrets",
+  "settings.vault.tab.other": "Others",
   "settings.vault.loading": "Loading keys…",
   "settings.vault.unreadable": "Can't read the key vault",
   "settings.vault.unreadableReason": "A file it needs is missing or damaged. Nothing was changed.",

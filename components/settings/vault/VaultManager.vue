@@ -43,7 +43,7 @@ import { secondaryButton } from './vaultStyles'
 
 /**
  * Settings → Key Vault (takes the place of API Keys). API keys: every provider and service with its labelled keys, its models, custom
- * providers. Other secrets: what else this node keeps, read only. Sharing: whose keys this node uses, and sharing its own.
+ * providers. Others: what else this node keeps, read only. Sharing: whose keys this node uses, and sharing its own.
  */
 /** First what the key vault contains, then who uses it. */
 const TABS = ['keys', 'other', 'sharing'] as const

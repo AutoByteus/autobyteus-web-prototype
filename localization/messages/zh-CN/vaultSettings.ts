@@ -5,7 +5,7 @@ const vaultSettingsMessages = {
   "settings.vault.title": "密钥库",
   "settings.vault.tab.keys": "API 密钥",
   "settings.vault.tab.sharing": "共享",
-  "settings.vault.tab.other": "其他机密",
+  "settings.vault.tab.other": "其他",
   "settings.vault.loading": "正在加载密钥…",
   "settings.vault.unreadable": "无法读取密钥库",
   "settings.vault.unreadableReason": "所需的文件缺失或损坏。未做任何更改。",

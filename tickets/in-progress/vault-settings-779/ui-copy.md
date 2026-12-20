@@ -19,7 +19,7 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.title` | Key Vault | 密钥库 |
 | `settings.vault.tab.keys` | API keys | API 密钥 |
 | `settings.vault.tab.sharing` | Sharing | 共享 |
-| `settings.vault.tab.other` | Other secrets | 其他机密 |
+| `settings.vault.tab.other` | Others | 其他 |
 | `settings.vault.loading` | Loading keys… | 正在加载密钥… |
 | `settings.vault.unreadable` | Can't read the key vault | 无法读取密钥库 |
 | `settings.vault.unreadableReason` | A file it needs is missing or damaged. Nothing was changed. | 所需的文件缺失或损坏。未做任何更改。 |

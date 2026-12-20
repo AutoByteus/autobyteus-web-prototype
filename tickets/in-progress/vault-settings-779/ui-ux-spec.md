@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 12)
+- Status: `Awaiting approval` (revision 13)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -23,7 +23,7 @@
 | R2-7 | No model counts in the provider list | DC-17 | VIS-001 |
 | R2-8 | No dot for Ollama. The gray dot now also says, for screen readers, "keys not known now" or "not included in the access key" | DC-07 | VIS-023 |
 | R2-9 | VIS-034 is captured in a taller window. The 11 px were scrolling: the page scrolls until the new access key is visible | none | VIS-034 |
-| R2-10 | Other secrets lists a stored Claude login token | 22a | VIS-085 |
+| R2-10 | Others lists a stored Claude login token | 22a | VIS-085 |
 
 ### Revision 3
 
@@ -31,7 +31,7 @@ Asked for by the founder in his review (2026-12-19): the English name is **Key V
 
 Other English texts of the product that say vault change too, so that one thing has one name (DEC-021): `ui-copy.md`, "One name everywhere".
 
-Also from the founder: the first tab is **API keys** (API 密钥), not Keys, because the key vault will hold more than API keys. The order is API keys, Other secrets, Sharing: first what the key vault contains, then who uses it. Addresses stay. The label "Keys" in the access key form stays: it says which keys the access key covers, not the tab.
+Also from the founder: the first tab is **API keys** (API 密钥), not Keys, because the key vault will hold more than API keys. The order is API keys, Others, Sharing: first what the key vault contains, then who uses it. Addresses stay. The label "Keys" in the access key form stays: it says which keys the access key covers, not the tab.
 
 ### Revision 4
 
@@ -78,9 +78,9 @@ From the founder, looking at revision 7 (2026-12-19): "why do i feel like we hav
 
 ### Revision 9
 
-From the founder (2026-12-20). On his phone, about the "Open MCP Servers" part of Other secrets: "needs to be improved … it's not so nice" (SR-015). About saving a key: "after I click save … it still shows like the editing mode".
+From the founder (2026-12-20). On his phone, about the "Open MCP Servers" part of Others: "needs to be improved … it's not so nice" (SR-015). About saving a key: "after I click save … it still shows like the editing mode".
 
-- **Other secrets** is grouped by kind, with one plain row per secret; the whole row is the link (rules 22a and 22b, VIS-028, VIS-085, VIS-098).
+- **Others** is grouped by kind, with one plain row per secret; the whole row is the link (rules 22a and 22b, VIS-028, VIS-085, VIS-098).
 - **After Save, Enter or Esc the field is left**, so the dots are there at once and stay (rule 9a). In revision 8 the cursor stayed in the field, and coming back from another window brought "Enter new API key" again.
 - Phone width: the three Gemini modes are on one line; the addresses on Sharing are on one line; key rows have the same space above and below; on Agent Runtimes a key in the Account line is level with its label.
 
@@ -107,6 +107,10 @@ From the founder, looking at Sharing (2026-12-20, SR-017, DEC-029): "Why do I ha
 - All addresses show at once when sharing is on (rule 30a). The question, its **Allow** and its texts are gone.
 - No node refuses a network any more: that state, the refusal of Connect and the failed run for it are gone. VIS-056, VIS-099 to VIS-101 and VIS-104 are dropped and their numbers are not used again.
 
+### Revision 13
+
+From the founder (2026-12-20): "For other secrets, why don't we just write others?" The second tab is **Others** (其他), before "Other secrets". Only its name changed; the link `tab=other` and the text of the empty list, "No other secrets.", stay. This file says Others everywhere, also for earlier revisions.
+
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; branch `design/vault-settings-779`, based on `personal` at `4c96f7a9`
@@ -118,7 +122,7 @@ From the founder, looking at Sharing (2026-12-20, SR-017, DEC-029): "Why do I ha
 
 - **Problem.** A second account's key overwrites the first one, and the same key has to be typed into every node. The owner wants several keys with labels, one click to switch, and other nodes that use the same keys.
 - **The common case did not get harder.** One node with one key per provider: open Settings, choose the provider, type the key, Save. The label is already filled in with "Default". Nothing about sharing is on that page (VIS-001, VIS-002).
-- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Other secrets**: what else the node keeps. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
+- **Three tabs, one question each.** First what the key vault contains, then who uses it. **API keys**: which keys there are and which one is in use. **Others**: what else the node keeps. **Sharing**: share these keys, or connect to another node. Later contents get a tab of their own before Sharing.
 - **The same list on every node.** A connected node shows the other node's keys in the same place and the same form. One line above says which node this one is connected to. Only the buttons that may not work are missing.
 - **One thing at a time on Sharing.** A node shares, or is connected, or neither. Each has its own short screen, and one gray line says how to get to the other one.
 - **Options with plain names.** "Sign-in | API key", "AI Studio | Vertex Express | Vertex project", "Serper | SerpApi | Vertex AI Search" are the same control.
@@ -138,7 +142,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | ID | Change | Visual |
 | --- | --- | --- |
 | DC-01 | Settings' "API Keys" becomes **Key Vault**, in the same position. It is the page Settings opens with, as API Keys was. `/settings?section=api-keys` opens it. | VIS-001 |
-| DC-02 | Three tabs: API keys, Other secrets, Sharing (`tab=keys`, `other`, `sharing`). `?section=vault&tab=sharing` and `&provider=ANTHROPIC` open a tab or a provider. | VIS-001 |
+| DC-02 | Three tabs: API keys, Others, Sharing (`tab=keys`, `other`, `sharing`). `?section=vault&tab=sharing` and `&provider=ANTHROPIC` open a tab or a provider. | VIS-001 |
 | DC-03 | Each provider has a list of labelled keys instead of one key field. | VIS-003 |
 | DC-04 | Web search (service, key, Vertex serving config path) moves here from Server Settings → Basics. Basics loses the card. | VIS-018, VIS-059 |
 | DC-05 | Gemini's mode cards become one option control; each key mode has its own keys. | VIS-012 to VIS-015 |
@@ -147,7 +151,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 | DC-08 | The page opens on the first provider that has keys, or on the one a link names. | VIS-001 |
 | DC-09 | Ollama says "No key needed. Its address is in Server Settings → Basics." LM Studio says when it needs one. | VIS-023, VIS-024 |
 | DC-10 | New tab Sharing: Enable sharing, or Connect to another node. | VIS-029 to VIS-051 |
-| DC-11 | New tab Other secrets, read only. | VIS-028 |
+| DC-11 | New tab Others, read only. | VIS-028 |
 | DC-12 | Agent Runtimes: Claude, Codex, Grok and Antigravity get **Sign-in / API key**. | VIS-057 |
 | DC-13 | Agent Runtimes: DeepSeek Harness names its key ("DeepSeek key: Default") instead of "API key set". Its hint to API Keys is replaced by the reason and **Open Key Vault**. | VIS-057, VIS-058 |
 | DC-14 | The failed-turn card names the provider, key and key vault when a key is the cause. | VIS-060 |
@@ -207,8 +211,8 @@ Where the owner may not manage the keys there is no field: the row has the name 
 19. After "Use here", the chosen key shows "In use here", the other node's shows "In use on {node}" below its name, and **Use the same key as {node}** goes back. "Use on all connected nodes" does that too: with the right to manage, "In use here" is itself the menu button that offers it (VIS-097).
 20. If the key this node chose is removed on the other node, nothing replaces it. The amber box names it, says "Choose another key." and offers **Use the same key as {node}**.
 21. A provider outside the access key's range says "This node's access key does not include {provider}." This is different from "No {provider} key. Add one on {node}."
-22. Custom providers, Gemini's mode, the web-search service and Other secrets stay this node's own.
-22a. **Other secrets** has one group per kind, in this order: MCP servers, Applications, Integrations, Custom providers, Claude sign-in. A group without a secret is not shown. A row is the name and, if there is one, the field name in gray. The whole row opens the place where the secret is set, with an arrow at the right end. "Claude sign-in" has the row "Login token", only when there is one; it has no page, so no arrow, no hover and no link (REQ-018).
+22. Custom providers, Gemini's mode, the web-search service and Others stay this node's own.
+22a. **Others** has one group per kind, in this order: MCP servers, Applications, Integrations, Custom providers, Claude sign-in. A group without a secret is not shown. A row is the name and, if there is one, the field name in gray. The whole row opens the place where the secret is set, with an arrow at the right end. "Claude sign-in" has the row "Login token", only when there is one; it has no page, so no arrow, no hover and no link (REQ-018).
 22b. Every row has the same layout in every width: name, field name beside it (below it only when there is no room), arrow at the right, in the middle of the row.
 
 ### Sharing
@@ -298,8 +302,8 @@ Everything uses the product's own styles; nothing new is introduced but the opti
 
 - **Page:** no visible title; tabs 14 px semibold, blue underline `#2563eb`, 24 px from the top (narrow 16 px). Content starts 20 px below. Padding 32 px, narrow 16 px.
 - **API keys:** provider list 256 px wide (its own gray panel, `#f9fafb`), details beside it in a white card with a 64 px header. Key rows: four columns that all rows share, so that all values start and end at the same place, also while a row has **Save**: name (at most 192 px), value field, "In use" / **Use** / **Save** (at least 88 px; buttons fill it, the mark is centered), **Remove**; 12 px between them. When the list is narrower than 544 px: name, value, then "In use" / **Use** / **Save** at the left and **Remove** at the right. The second field is 8 px below the first. Row padding 12 px × 16 px, label 14 px medium, date 12 px gray, dividers `#f3f4f6`, box border `#e5e7eb`, radius 8 px.
-- **Sharing and Other secrets:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
-- **Other secrets:** one bordered box; a thin line between the groups; group headings like PROVIDERS on the first tab (12 px semibold, capitals, `#6b7280`); rows at least 44 px high, name 14 px medium, field name 14 px gray (from 640 px window width all start at the same place, 236 px after the name), arrow 20 px gray, light gray background on hover.
+- **Sharing and Others:** one column, at most 768 px wide, 24 px between the parts. "Enable sharing" and "Connect to another node" are two rows of one bordered box. The gray line is 14 px `#6b7280`.
+- **Others:** one bordered box; a thin line between the groups; group headings like PROVIDERS on the first tab (12 px semibold, capitals, `#6b7280`); rows at least 44 px high, name 14 px medium, field name 14 px gray (from 640 px window width all start at the same place, 236 px after the name), arrow 20 px gray, light gray background on hover.
 - **Marks:** "In use" green pill (`#f0fdf4`, text `#15803d`, dot `#22c55e`); other marks gray pill.
 - **Buttons:** primary blue, secondary white with a border, danger red; at least 36 px high, 14 px medium, radius 8 px. Text actions are blue; **Remove** in a row is red text, for keys and access keys alike.
 - **Boxes:** amber for "needs you" (`#fffbeb`, border `#fde68a`), red for a refusal (`#fef2f2`, border `#fecaca`), blue for the access key shown once (`#eff6ff`, border `#bfdbfe`).
@@ -321,7 +325,7 @@ Exact classes: `components/settings/vault/vaultStyles.ts` and the components bes
 - The page has the heading "Key Vault" for screen readers, before the tabs.
 - Tabs: arrow keys move, the panel is labelled by its tab. The option controls (modes, services) work the same way, and the active option is announced. Sign-in / API key are two pressed or unpressed buttons, because choosing saves.
 - The Use menu: arrow keys, Esc closes and returns the focus, a click outside closes. Buttons of a row include the label in their names ("Use Work", "Save: Work", "Remove: Work", "Click to rename: Work").
-- A row of Other secrets is read as "Harbor Notes, HARBOR_NOTES_TOKEN, open MCP Servers".
+- A row of Others is read as "Harbor Notes, HARBOR_NOTES_TOKEN, open MCP Servers".
 - After Save, Enter or Esc in a value field, Tab goes on from the same row.
 - A value field is "API key for Work", described as "Saved" (the dots are not read out); the second field is "Base URL for Work". Tab goes name, value, **Use** or **Save**, Remove. While **Save** is there, the "In use" or **Use** it covers is hidden from screen readers too.
 - Add, Connect, Change and Create put the focus in the first field. Renaming selects the label; after Enter or Esc the focus is on the label again. After an access key is made, the focus is on its value.
@@ -340,14 +344,14 @@ Only what today has: 150 ms colors and switch, the spinner of Checking. Messages
 | `node`, `range` in the list answer; `nodeName` saved | names in texts; "not included" and "no key" | Q1, Q2 |
 | C10 addresses with reach and reason | Sharing | Q3 |
 | C11 key problem | failed-turn card | Q4 |
-| C12 other secrets | Other secrets | Q1, Q2 of the review |
+| C12 other secrets | Others | Q1, Q2 of the review |
 | C9 sign-in or API key | Agent Runtimes; the row also reads the label of the key in use | |
 
 Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of three nodes, the connection between two browser tabs, and the failed runs. Invented: every node name, address, label, model, path and key. The order of things, the texts and the rules are the design.
 
 ## Findings For Engineering
 
-1. **Other secrets** uses contract C12. Its `claude-sign-in` has no owner name; the page words it itself.
+1. **Others** uses contract C12. Its `claude-sign-in` has no owner name; the page words it itself.
 2. **Agent Runtimes must tell the page whether the node is relayed,** so that the choice does not show there. Today the page only gets the finished sign-in state.
 3. **Agent Runtimes needs key vault data:** for each runtime, the choice and the label of its key in use or the reason there is none.
 4. **"Settings → API Keys" is also in code outside this reference** and must change with it: server `claude-agent-runtime-strategy.ts:87` and `credential-proxy/provider-relays/provider-relays.ts:177` (texts), `deepseek-harness-agent-runtime-strategy.ts:24` and `agent-runtime-types.ts:18` (comments); web `localization/messages/*/applications.ts` `linkApiKeys` and `utils/application/applicationLaunchReadinessNotice` (text and link).
@@ -364,7 +368,7 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 5: every state of Sharing in English, Chinese and at 390 px; Connect with nothing typed, each refusal, Cancel, Change; Disconnect with Cancel and with yes; the two-window journey with **Connect**, **Disconnect** and **Remove** of an access key; connecting with copied values.
 - Revision 7: leaving a field without typing; paste and Save; Enter; Esc; emptying; a save that fails; typing in one row and clicking into another; Qwen with only a new address, an empty and a wrong one, and both refusals; a new path for Vertex AI Search; adding; the tab order and the names for screen readers; the other node's vault with "Use and manage", and no field with "Use"; 1440, 1280, 1100 and 390 px.
 - Revision 8: every state of the rows again, with the fields keeping their place while typing and adding; Add key in the header with each kind of provider; "In use here" as a menu; all screens, the two-window journey and renaming again; 1440, 1280, 1100 and 390 px.
-- Revision 9: every link of Other secrets, clicked at the edge of its row; hover; names for screen readers; all tabs at 390 and 412 px. Save, Enter and Esc, each twice, then leaving the window and coming back; Qwen; a save that fails; a first key.
+- Revision 9: every link of Others, clicked at the edge of its row; hover; names for screen readers; all tabs at 390 and 412 px. Save, Enter and Esc, each twice, then leaving the window and coming back; Qwen; a save that fails; a first key.
 - Revision 10: connecting over the local network address; every refusal of Connect in the form; creating and copying the longer access key at 1440 and 390 px; no network; a node in Docker; all screens, the two-window journey and every link of the review page again.
 - Revision 11: Change with a new address of the same node, of another node and of none, each with an empty access key; the new texts in English and Chinese; all screens and the two-window journey again.
 - Revision 12: turning sharing on shows all addresses; connecting over the local network address; all screens, the failed runs, the two-window journey and the review links again.
