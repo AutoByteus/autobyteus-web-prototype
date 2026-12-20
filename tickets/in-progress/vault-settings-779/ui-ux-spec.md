@@ -153,7 +153,7 @@ Rejected: a separate "Key Vault" page beside API Keys (the same keys in two plac
 
 | What the owner does | What happens |
 | --- | --- |
-| **Save**, or Enter in the field | the key is updated; the dots are back; name, place and "In use" stay; "Anthropic key saved."; the field is left: it asks for a new key only after the next click into it |
+| **Save**, or Enter in the field | the key is updated; the dots are back; name, place and "In use" stay; "Anthropic key saved."; the field is left: it asks for a new key only after the next click into it. Save, Enter and Esc bring the dots back themselves, not by the field's blur event: a window in the background sends none |
 | Esc | what was typed is gone, the dots are back, the field is left |
 | empties the field | Save goes; "Enter new API key" shows until the field is left, then the dots |
 | clicks somewhere else | nothing is saved and nothing is lost: the typed text and Save stay. Opening another provider or tab drops them |

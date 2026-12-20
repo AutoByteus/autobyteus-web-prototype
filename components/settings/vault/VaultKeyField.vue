@@ -54,9 +54,9 @@ const changed = computed(() => Boolean(value.value.trim()) || extraChanged.value
 watch(() => props.label, () => { error.value = '' })
 watch(changed, (now) => { if (!now) error.value = '' })
 
-/** Saved or undone: the field is left, so it shows the dots until it is clicked again. Tab goes on from this row. */
+/** Saved or undone: the field is left, so it shows the dots until it is clicked again. Tab goes on from this row. Not by the blur event: a window in the background sends none. */
 const cell = ref<HTMLElement | null>(null)
-const leave = () => cell.value?.focus()
+const leave = () => { cell.value?.focus(); asking.value = false }
 /** Back to what is saved. */
 const onEsc = (event: KeyboardEvent) => { if (!props.current || testing.value) return; event.stopPropagation(); value.value = ''; extraValue.value = savedExtra.value; error.value = ''; leave() }
 const onEnter = (event: KeyboardEvent) => { if ((event.target as HTMLElement).tagName !== 'INPUT') return; event.preventDefault(); void save() }
