@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 224 texts.
+`vaultSettings.ts`, 218 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -143,12 +143,10 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.state.UNREACHABLE` | Can't reach {{node}} | 无法连接 {{node}} |
 | `settings.vault.state.REFUSED` | {{node}} refused the access key | {{node}} 拒绝了访问密钥 |
 | `settings.vault.state.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
-| `settings.vault.state.NETWORK_REFUSED` | {{node}} refused this node's network | {{node}} 拒绝了此节点的网络 |
 | `settings.vault.help.UNREACHABLE` | Keys already used here work until {{until}} or a restart. It reconnects by itself. If its address changed, change it in Sharing. | 在此用过的密钥可用到 {{until}} 或重启为止。会自动重新连接。如果它的地址变了，请在“共享”中更改。 |
 | `settings.vault.help.UNREACHABLE_AFTER_RESTART` | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
 | `settings.vault.help.REFUSED` | Check the access key. No keys until then. | 请检查访问密钥。在此之前没有密钥。 |
 | `settings.vault.help.SHARING_OFF` | Turn it on there. No keys until then. | 请在那里打开。在此之前没有密钥。 |
-| `settings.vault.help.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `settings.vault.openSharing` | Open Sharing | 打开“共享” |
 | `settings.vault.disconnect` | Disconnect | 断开连接 |
 | `settings.vault.disconnect.question` | Disconnect from {{node}}? | 断开与 {{node}} 的连接？ |
@@ -177,9 +175,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.address.reach.local-network` | For your local network | 用于你的局域网 |
 | `settings.vault.address.reach.private-network` | For your private network | 用于你的私有网络 |
 | `settings.vault.address.reach.https` | For any computer | 用于任何电脑 |
-| `settings.vault.address.allowQuestion` | Allow connections from this network? | 允许来自此网络的连接？ |
-| `settings.vault.address.allowNote` | Fine for home and office networks, not for public Wi-Fi. | 适合家庭和办公室网络，不适合公共 Wi-Fi。 |
-| `settings.vault.address.allow` | Allow | 允许 |
 | `settings.vault.address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
 | `settings.vault.address.only.CONTAINER_CANNOT_TELL` | For other computers, use https:// with this computer's local or private network address and port {{port}}. Docker must publish the port. | 如需供其他电脑使用，请用 https:// 加这台电脑的局域网或私有网络地址和端口 {{port}}。Docker 必须发布该端口。 |
 | `settings.vault.access.title` | Access keys | 访问密钥 |
@@ -227,7 +222,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
 | `settings.vault.connect.error.REFUSED` | {{address}} refused the access key. Check the access key. | {{address}} 拒绝了访问密钥。请检查访问密钥。 |
 | `settings.vault.connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请在那里打开。 |
-| `settings.vault.connect.error.NETWORK_REFUSED` | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `settings.vault.other.lead` | These are never shared. | 这些从不共享。 |
 | `settings.vault.other.none` | No other secrets. | 没有其他机密。 |
 | `settings.vault.other.kind.mcp` | MCP servers | MCP 服务器 |
@@ -265,14 +259,13 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## A run that fails because of a key
 
-`turnFailure.ts`, 23 texts.
+`turnFailure.ts`, 21 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
 | `turnFailure.key.title.NO_KEY_IN_USE` | No {{provider}} key in use | 没有使用中的 {{provider}} 密钥 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | Can’t reach {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused the access key | {{node}} 拒绝了访问密钥 |
-| `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
 | `turnFailure.key.title.SHARING_OFF` | Sharing is off on {{node}} | {{node}} 的共享已关闭 |
 | `turnFailure.key.title.NOT_IN_RANGE` | This node’s access key does not include {{provider}} | 此节点的访问密钥不包含 {{provider}} |
 | `turnFailure.key.title.KEY_REMOVED` | The {{provider}} key “{{label}}” was removed | {{provider}} 密钥“{{label}}”已被移除 |
@@ -287,7 +280,6 @@ Every text this design adds or changes, generated from the reference's own messa
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Choose a key in the Key Vault, then continue. | 请在密钥库中选择一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}} and that its address has not changed, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, then continue. | 请检查访问密钥，然后继续。 |
-| `turnFailure.key.guidance.NETWORK_REFUSED` | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn it on there, then continue. | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Choose another key in the Key Vault, then continue. | 请在密钥库中选择其他密钥，然后继续。 |

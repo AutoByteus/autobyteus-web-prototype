@@ -164,8 +164,6 @@ export function useVault() {
   const setAuth = (runtime: string, auth: Auth) => change(() => { node.value.auth[runtime] = auth })
 
   const setSharing = (on: boolean) => change(() => { node.value.sharing = on })
-  /** The existing setting for the local network this node is on. */
-  const allowLocalNetwork = () => change(() => { node.value.localNetwork = { allowed: true } })
   const createAccessKey = async (input: Pick<AccessKey, 'name' | 'right' | 'keyrings'>): Promise<string | null> => {
     const bytes = Array.from({ length: 43 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789-_'[Math.floor(Math.random() * 58)]).join('')
     const token = `vak_${bytes}.${node.value.mark}`
@@ -209,7 +207,7 @@ export function useVault() {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
     addKey, editKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
-    setSharing, allowLocalNetwork, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
+    setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }
 export type { Right }

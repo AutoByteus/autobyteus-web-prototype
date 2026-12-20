@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 11 (SR-012 to SR-016)
+# Text changes of revisions 5 to 12 (SR-012 to SR-017)
 
-Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 98, deleted 35, new 16. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -50,7 +50,6 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `help.UNREACHABLE_AFTER_RESTART` | This node has no keys until {{node}} answers. It reconnects by itself. | It reconnects by itself. No keys until then. If its address changed, change it in Sharing. | 在 {{node}} 应答之前，此节点没有密钥。它会自动重新连接。 | 会自动重新连接。在此之前没有密钥。如果它的地址变了，请在“共享”中更改。 |
 | `help.REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}. Until then this node has no keys. | Check the access key. No keys until then. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的。在此之前，此节点没有密钥。 | 请检查访问密钥。在此之前没有密钥。 |
 | `help.SHARING_OFF` | Turn it on there, and this node reconnects by itself. Until then it has no keys. | Turn it on there. No keys until then. | 在那里打开后，此节点会自动重新连接。在此之前，它没有密钥。 | 请在那里打开。在此之前没有密钥。 |
-| `help.NETWORK_REFUSED` | Use an address of {{node}} in your private network, such as Tailscale. Until then this node has no keys. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address. No keys until then. | 请使用 {{node}} 在你的私有网络（如 Tailscale）中的地址。在此之前，此节点没有密钥。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。在此之前没有密钥。 |
 | `own.note` | They are not used while this node uses another key vault. | Not used while connected. | 此节点使用其他密钥库时，不会用到它们。 | 连接时不使用。 |
 | `own.noteManage` | Choose keys to copy to {{node}}. They also stay here until you remove them. | Not used while connected. Select the ones to copy to {{node}}. | 选择要复制到 {{node}} 的密钥。它们也会留在这里，直到你移除。 | 连接时不使用。选择要复制到 {{node}} 的密钥。 |
 | `own.notIncluded` | The access key does not include this provider. | Not in the access key | 访问密钥不包含此提供商。 | 不在访问密钥中 |
@@ -86,7 +85,6 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `connect.error.UNREACHABLE` | {{address}} does not answer. Check the address, and that AutoByteus is running there. | {{address}} does not answer. Check the address, and that AutoByteus is running and up to date there. | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行。 | {{address}} 没有应答。请检查地址，并确认那里的 AutoByteus 正在运行且是最新的。 |
 | `connect.error.REFUSED` | {{address}} did not accept the access key. Check the access key, and that AutoByteus is up to date there. | {{address}} refused the access key. Check the access key. | {{address}} 未接受访问密钥。请检查访问密钥，并确认那里的 AutoByteus 是最新的。 | {{address}} 拒绝了访问密钥。请检查访问密钥。 |
 | `connect.error.SHARING_OFF` | Sharing is off on {{address}}. Turn it on there first. | Sharing is off on {{address}}. Turn it on there. | {{address}} 的共享已关闭。请先在那里打开。 | {{address}} 的共享已关闭。请在那里打开。 |
-| `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} refused this node's network. On the other node, open Key Vault → Sharing and click Allow. Or use its private network address. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 | {{address}} 拒绝了此节点的网络。请在另一个节点上打开“密钥库 → 共享”，点击“允许”，或使用它的私有网络地址。 |
 | `other.lead` | What else this node keeps. These are never shared. | These are never shared. | 此节点保存的其他内容。它们从不共享。 | 这些从不共享。 |
 | `other.none` | Nothing else is kept on this node. | No other secrets. | 此节点没有保存其他内容。 | 没有其他机密。 |
 | `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
@@ -102,7 +100,6 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |
 | `turnFailure.key.guidance.VAULT_NOT_REACHABLE` | Check that AutoByteus is running on {{node}}, then continue. | Check that AutoByteus is running on {{node}} and that its address has not changed, then continue. | 请确认 {{node}} 上的 AutoByteus 正在运行，然后继续。 | 请确认 {{node}} 上的 AutoByteus 正在运行，且它的地址没有变，然后继续。 |
 | `turnFailure.key.guidance.ACCESS_KEY_REFUSED` | Check the access key, and that AutoByteus is up to date on {{node}}, then continue. | Check the access key, then continue. | 请检查访问密钥，并确认 {{node}} 上的 AutoByteus 是最新的，然后继续。 | 请检查访问密钥，然后继续。 |
-| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | On {{node}}, open Key Vault → Sharing and click Allow. Or use its private network address in this node’s Key Vault → Sharing. Then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 | 请在 {{node}} 上打开“密钥库 → 共享”，点击“允许”，或在此节点的“密钥库 → 共享”中使用它的私有网络地址，然后继续。 |
 | `turnFailure.key.guidance.SHARING_OFF` | Turn on sharing there, then continue. | Turn it on there, then continue. | 请在那里打开共享，然后继续。 | 请在那里打开，然后继续。 |
 | `turnFailure.key.guidance.NOT_IN_RANGE` | Create an access key on {{node}} that includes {{provider}} and enter it in Settings → Key Vault → Sharing, then continue. | On {{node}}, create an access key that includes {{provider}}. Enter it in Key Vault → Sharing, then continue. | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“设置 → 密钥库 → 共享”中输入，然后继续。 | 请在 {{node}} 上创建包含 {{provider}} 的访问密钥，并在“密钥库 → 共享”中输入，然后继续。 |
 | `turnFailure.key.guidance.KEY_REMOVED` | Use another key in Settings → Key Vault, then continue. | Choose another key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用其他密钥，然后继续。 | 请在密钥库中选择其他密钥，然后继续。 |
@@ -125,6 +122,8 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `searchNone` | No service is active yet. The first one you save is used. | 尚无使用中的服务。将使用你最先保存的那个。 |
 | `geminiOwnSetting` | The mode is a setting of this node only. | 模式只是此节点的设置。 |
 | `searchOwnSetting` | The service is a setting of this node only. | 服务只是此节点的设置。 |
+| `state.NETWORK_REFUSED` | {{node}} refused this node's network | {{node}} 拒绝了此节点的网络 |
+| `help.NETWORK_REFUSED` | Use an address of {{node}} in your private network, such as Tailscale. Until then this node has no keys. | 请使用 {{node}} 在你的私有网络（如 Tailscale）中的地址。在此之前，此节点没有密钥。 |
 | `sharing.source` | Use keys from | 使用密钥来自 |
 | `sharing.own` | This node | 此节点 |
 | `sharing.another` | Another node | 其他节点 |
@@ -142,6 +141,9 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `connect.showSharing` | Show sharing | 查看共享 |
 | `connect.unchanged` | This node still uses its own key vault. | 此节点仍使用自己的密钥库。 |
 | `connect.copyKeys` | Copy keys from this node to {{node}} | 将此节点的密钥复制到 {{node}} |
+| `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
+| `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
+| `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
 
 ## New
 
@@ -158,9 +160,6 @@ Changed 101, deleted 30, new 19. Keys without a prefix belong to `settings.vault
 | `disconnect.note` | This node uses its own keys again. To connect again, you need the access key. | 此节点会重新使用自己的密钥。再次连接需要访问密钥。 |
 | `disconnect.done` | Disconnected from {{node}}. | 已断开与 {{node}} 的连接。 |
 | `address.reach.local-network` | For your local network | 用于你的局域网 |
-| `address.allowQuestion` | Allow connections from this network? | 允许来自此网络的连接？ |
-| `address.allowNote` | Fine for home and office networks, not for public Wi-Fi. | 适合家庭和办公室网络，不适合公共 Wi-Fi。 |
-| `address.allow` | Allow | 允许 |
 | `address.only.NO_NETWORK` | For other computers, connect this computer to a network. | 如需供其他电脑使用，请将这台电脑连接到网络。 |
 | `connect.title` | Connect to another node | 连接到其他节点 |
 | `connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |

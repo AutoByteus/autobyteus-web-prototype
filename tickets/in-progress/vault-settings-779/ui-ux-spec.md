@@ -2,7 +2,7 @@
 
 ## Status And Approval
 
-- Status: `Awaiting approval` (revision 11)
+- Status: `Awaiting approval` (revision 12)
 - Request / ticket: `vault-settings-779` (engineering package `autobyteus-779-vault-server`, Project Task autobyteus-779)
 - Requirements and data contract: revision SR-009
 - IDs: UC-001 to UC-007, UC-009 to UC-011, UC-014, UC-016, messages of UC-008; REQ-001 to REQ-007, REQ-010, REQ-012, REQ-015, REQ-017, REQ-018, and REQ-008's refusals and local network address; AC-001 to AC-005, AC-007 to AC-009, AC-012, AC-015, AC-017
@@ -18,7 +18,7 @@
 | R2-2 | A newly connected node takes the only usable Gemini mode and web-search service; with several the owner chooses (DEC-018) | 11a, 11b, 11c | VIS-079, VIS-080, VIS-087 |
 | R2-3 | Qwen's address and key are tested before saving (DEC-020) | 9b | VIS-081 to VIS-083, VIS-088 |
 | R2-4 | Qwen's base URL may start with `http://` | 9b | VIS-082 |
-| R2-5 | Failed-turn card when the other node refuses this node's network | 36 | VIS-060, VIS-076 |
+| R2-5 | ~~Failed-turn card when the other node refuses this node's network~~: withdrawn in revision 12, sharing accepts every network | | |
 | R2-6 | Agent Runtimes of another node no longer says "Status only."; no choice on a relayed node | 35a, 35b | VIS-058, VIS-084 |
 | R2-7 | No model counts in the provider list | DC-17 | VIS-001 |
 | R2-8 | No dot for Ollama. The gray dot now also says, for screen readers, "keys not known now" or "not included in the access key" | DC-07 | VIS-023 |
@@ -88,10 +88,9 @@ From the founder (2026-12-20). On his phone, about the "Open MCP Servers" part o
 
 From the founder (2026-12-20, SR-016, DEC-027, DEC-028): in the office another computer connects over the local network, without Tailscale, and every connection uses `https`.
 
-- **Sharing** lists the local network address. Until the owner has allowed this network, the row asks for it with **Allow** (rule 30a).
+- **Sharing** lists the local network address.
 - Every address starts with `https://`; any `http://` address is refused (rule 24).
 - The access key is longer, still one text to copy (rule 24a). New refusals: not from the node at this address, and not pasted whole (rule 24b).
-- A refused network now says: click Allow on the other node, or use its private network address.
 
 ### Revision 11
 
@@ -100,6 +99,13 @@ After the Solution Designer's check of revision 10 (2026-12-20):
 - "Can't reach {node}" names a changed address as a possible cause, on the page and in a failed run. Another computer at the address of an existing connection is the same state; "not from the node" exists only while connecting.
 - **Change** with only a new address keeps the saved access key (rule 25).
 - An older AutoByteus answers no `https`, so "up to date" is said where an address does not answer, no longer where an access key is refused.
+
+### Revision 12
+
+From the founder, looking at Sharing (2026-12-20, SR-017, DEC-029): "Why do I have to click allow? Why don't we just automatically show the three?"
+
+- All addresses show at once when sharing is on (rule 30a). The question, its **Allow** and its texts are gone.
+- No node refuses a network any more: that state, the refusal of Connect and the failed run for it are gone. VIS-056, VIS-099 to VIS-101 and VIS-104 are dropped and their numbers are not used again.
 
 ## Repository And Baseline Provenance
 
@@ -226,7 +232,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 28. The gray line takes the place of the control that does not apply. There is no disabled switch and no disabled button.
 29. Sharing is off by default. Turning it off asks first if there are access keys, and at once if there are none. The access keys stay and work again later.
 30. An address is listed only if a connection to it would be accepted. The order is: Docker on the same computer, the same computer, local network, private network, any computer. The line above each says who can use it. If other computers cannot connect, the page says what to do.
-30a. **Local network.** If the owner has not allowed this network yet, its row shows "Allow connections from this network?", "Fine for home and office networks, not for public Wi-Fi." and **Allow** in the place of the address and **Copy**. The question is in the row, so **Allow** is one click, without a second question. It changes the same setting as Phone Setup. Then the address is there, with the focus on its **Copy**. On no local network, and for a node in Docker, there is no such row.
+30a. With sharing on, all addresses are there at once, each with **Copy**. **Enable sharing** is the only permission. Without a local network, and for a node in Docker, there is no local network row.
 31. An access key is made while sharing is on. Its value shows once, in a blue box until **Done**. Leaving the tab or turning sharing off also ends it.
 32. Access keys are listed and removed while sharing is on (DEC-026). Off, none of them works; they come back with the switch.
 
@@ -280,9 +286,7 @@ A node shares, or is connected, or neither; never both. The tab has one screen f
 | Not reachable, after a restart | amber; "It reconnects by itself. No keys until then." | VIS-053 |
 | Access key refused | amber; "Check the access key." | VIS-054 |
 | Sharing turned off there | amber; reconnects by itself when it is on again | VIS-055 |
-| Network refused there | amber; click Allow on the other node, or use its private network address | VIS-056 |
-| Local network not allowed yet | its row asks, with **Allow** | VIS-099 to VIS-101 |
-| Connect refused | red box with the reason: not a full address, not https, does not answer, access key not whole, not from this node, not accepted, sharing off, network not accepted | VIS-039 to VIS-041, VIS-102 to VIS-104 |
+| Connect refused | red box with the reason: not a full address, not https, does not answer, access key not whole, not from this node, not accepted, sharing off | VIS-039 to VIS-041, VIS-102, VIS-103 |
 | Only this computer can connect | "For other computers, connect this computer to a network." | VIS-031 |
 | A node in Docker shares | its two addresses, and how other computers reach it | VIS-032 |
 
@@ -361,8 +365,9 @@ Simulated in the reference (`mock-boundaries.md`, "Key Vault"): the vaults of th
 - Revision 7: leaving a field without typing; paste and Save; Enter; Esc; emptying; a save that fails; typing in one row and clicking into another; Qwen with only a new address, an empty and a wrong one, and both refusals; a new path for Vertex AI Search; adding; the tab order and the names for screen readers; the other node's vault with "Use and manage", and no field with "Use"; 1440, 1280, 1100 and 390 px.
 - Revision 8: every state of the rows again, with the fields keeping their place while typing and adding; Add key in the header with each kind of provider; "In use here" as a menu; all screens, the two-window journey and renaming again; 1440, 1280, 1100 and 390 px.
 - Revision 9: every link of Other secrets, clicked at the edge of its row; hover; names for screen readers; all tabs at 390 and 412 px. Save, Enter and Esc, each twice, then leaving the window and coming back; Qwen; a save that fails; a first key.
-- Revision 10: Allow, then Copy; connecting over the local network address; every refusal of Connect in the form; creating and copying the longer access key at 1440 and 390 px; no network; a node in Docker; all screens, the two-window journey and every link of the review page again.
+- Revision 10: connecting over the local network address; every refusal of Connect in the form; creating and copying the longer access key at 1440 and 390 px; no network; a node in Docker; all screens, the two-window journey and every link of the review page again.
 - Revision 11: Change with a new address of the same node, of another node and of none, each with an empty access key; the new texts in English and Chinese; all screens and the two-window journey again.
+- Revision 12: turning sharing on shows all addresses; connecting over the local network address; all screens, the failed runs, the two-window journey and the review links again.
 - All states in the list below at 1440 px, the main ones at 390 px and in Chinese: no page error, nothing wider than the window.
 
 ## Visual References
@@ -424,7 +429,6 @@ Interim captures for review: `/tmp/vault779/rev5vis/`. The final ones are made a
 | VIS-053 | not reachable after restart | 1440, en | `visual-references/VIS-053-not-reachable-after-restart.png` |
 | VIS-054 | access key refused | 1440, en | `visual-references/VIS-054-access-key-refused.png` |
 | VIS-055 | sharing turned off | 1440, en | `visual-references/VIS-055-sharing-turned-off.png` |
-| VIS-056 | network refused | 1440, en | `visual-references/VIS-056-network-refused.png` |
 | VIS-057 | agent runtimes | 1440, en | `visual-references/VIS-057-agent-runtimes.png` |
 | VIS-058 | agent runtimes no key | 1440, en | `visual-references/VIS-058-agent-runtimes-no-key.png` |
 | VIS-059 | basics without web search | 1440, en | `visual-references/VIS-059-basics-without-web-search.png` |
@@ -467,9 +471,5 @@ Interim captures for review: `/tmp/vault779/rev5vis/`. The final ones are made a
 | VIS-096 | add a key | 1440, en | `visual-references/VIS-096-add-key.png` |
 | VIS-097 | own choice, menu of "In use here" | 1440, en | `visual-references/VIS-097-own-choice-menu.png` |
 | VIS-098 | other secrets on a phone | 390, en | `visual-references/VIS-098-narrow-other-secrets.png` |
-| VIS-099 | local network not allowed yet | 1440, en | `visual-references/VIS-099-local-network-not-allowed.png` |
-| VIS-100 | the same | 1440, zh-CN | `visual-references/VIS-100-zh-local-network-not-allowed.png` |
-| VIS-101 | the same | 390, en | `visual-references/VIS-101-narrow-local-network-not-allowed.png` |
 | VIS-102 | connect: not from this node | 1440, en | `visual-references/VIS-102-connect-wrong-node.png` |
 | VIS-103 | connect: access key not whole | 1440, en | `visual-references/VIS-103-connect-key-incomplete.png` |
-| VIS-104 | connect: network refused | 1440, en | `visual-references/VIS-104-connect-network-refused.png` |
