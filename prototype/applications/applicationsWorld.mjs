@@ -235,19 +235,19 @@ const FIELDS = {
   'signal-desk': [
     { key: 'deskLabel', kind: 'text', label: 'Desk label', maxLength: 24 },
     { key: 'apiKey', kind: 'secret', label: 'Desk API key', required: true },
-    { key: 'archiveKey', kind: 'secret', label: 'Archive key', description: 'Optional key for the synthetic archive.' },
+    { key: 'archiveKey', kind: 'secret', label: 'Archive key (optional)', description: 'Optional key for the synthetic archive.' },
   ],
 }
 
 /** The saved rows each application starts with (a value, or a secret's state). */
-const initialRows = () => ({
+const initialRows = (scenario) => ({
   'sample-app': {},
   'tide-planner': { crewName: { value: 'Harbor crew' }, planningStyle: { value: 'calm' }, serviceToken: { secret: 'NOT_SET' } },
-  'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: 'UNAVAILABLE' } },
+  'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: scenario === 'apps_settings_save_fails' ? 'UNAVAILABLE' : 'NOT_SET' } },
 })
 
-const worldOf = (state) => {
-  if (!state.applicationsWorld) state.applicationsWorld = { rows: initialRows() }
+export const worldOf = (state) => {
+  if (!state.applicationsWorld) state.applicationsWorld = { rows: initialRows(state.scenario) }
   return state.applicationsWorld
 }
 

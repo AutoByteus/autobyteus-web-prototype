@@ -7,7 +7,8 @@
  * integration's own `integration.json`. There is no built-in repository: the page starts empty.
  *
  * Starting states are seeded with the existing `autobyteus.prototype.scenario` key (no visible control):
- * - `populated` (default): nothing imported; the page shows its empty state.
+ * - `populated` (default): nothing imported; the page shows its empty state. Once the Key Vault page was open and lists
+ *   GitHub's token: as `integrations_connected`.
  * - `integrations_connected`: the GitHub repository imported, GitHub connected as @alex-dev.
  * - `integrations_several`: two sources: GitHub (connected) and an ops repository with SSH (needs a token) and Jira
  *   (needs a newer AutoByteus).
@@ -35,6 +36,7 @@
  * the token."; containing `offline` -> "The token could not be checked with GitHub. Try again."; any other
  * non-empty token -> Connected as @alex-dev.
  */
+import { vaultHasIntegration } from '~/prototype/vault/vaultWorld'
 export type IntegrationPhase = 'needs_token' | 'connected' | 'needs_newer'
 
 export interface IntegrationDefinition {
@@ -180,6 +182,8 @@ const build = (scenario: string): IntegrationsWorld => {
     world.sources = [officialSource(scenario.startsWith('integrations_update') ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE')]
     world.state.github = connected(at)
   }
+  // vault-settings-779: GitHub is connected when Key Vault → Others lists its token.
+  if (scenario === 'populated' && vaultHasIntegration('github')) { world.sources = [officialSource()]; world.state.github = connected(at) }
   if (scenario === 'integrations_several') world.sources.push(opsSource())
   if (scenario === 'integrations_local_folder') {
     world.sources = [officialSource(), localSource()]
@@ -194,11 +198,14 @@ const build = (scenario: string): IntegrationsWorld => {
 }
 
 let world: IntegrationsWorld | null = null
+let withVault = false
 
 /** One browser context's state; a scenario change or a reload starts again. */
 export const integrationsWorld = (): IntegrationsWorld => {
   const scenario = scenarioKey()
-  if (!world || world.scenario !== scenario) world = build(scenario)
+  const kept = vaultHasIntegration('github')
+  if (!world || world.scenario !== scenario || (!withVault && kept)) world = build(scenario)
+  withVault = kept
   return world
 }
 

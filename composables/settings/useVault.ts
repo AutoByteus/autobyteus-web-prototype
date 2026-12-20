@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import {
   KEYRINGS, TEST_KEYRINGS, addressProblem, wholeAccessKey, askVault, boundNode, loadWorld, onWorldChange, saveWorld,
-  type AccessKey, type Auth, type Problem, type Right, type VaultKey, type VaultNode,
+  type AccessKey, type Auth, type Problem, type OtherSecret, type Right, type SecretOwner, type VaultKey, type VaultNode,
 } from '~/prototype/vault/vaultWorld'
 
 // vault-settings-779 (design): what Settings → Vault, Agent Runtimes and the failed-turn card read about this window's node. One
@@ -143,6 +143,19 @@ export function useVault() {
     state.busy = true; await pause(1300); state.busy = false
     return /\/\/nowhere\.example\.com/i.test(form.baseUrl ?? '') ? 'address' : form.value?.trim() === 'wrong' ? 'key' : null
   }
+  /**
+   * A new value for one of the node's other secrets. GitHub and a custom provider are asked first; applications and MCP servers are
+   * not. Gives the reason when it is refused; the saved value then stays. Stand-ins: `wrong` is refused, `offline` gets no answer.
+   */
+  const saveSecret = async (owner: SecretOwner, entry: OtherSecret, value: string): Promise<{ saved: boolean; refused?: string }> => {
+    const typed = value.trim()
+    if (owner.kind === 'integration' || owner.kind === 'custom') {
+      state.busy = true; await pause(1300); state.busy = false
+      if (typed === 'wrong') return { saved: false, refused: t(`settings.vault.other.refused.${owner.kind}`, { name: owner.name }) }
+      if (typed === 'offline') return { saved: false, refused: t(`settings.vault.other.noAnswer.${owner.kind}`, { name: owner.name, address: owner.address ? new URL(owner.address).host : '' }) }
+    }
+    return { saved: await change(() => { node.value.other.find((one) => one.kind === owner.kind && one.ownerId === owner.ownerId)!.secrets.find((one) => one.field === entry.field)!.state = 'set' }) }
+  }
   const dropKey = (rings: ReturnType<typeof target>, id: string, keyId: string) => {
     const ring = rings[id]; if (!ring) return
     ring.keys = ring.keys.filter((key) => key.id !== keyId)
@@ -206,7 +219,7 @@ export function useVault() {
   return {
     t, names, node, connection, connected, problem, vaultNode, access, vaultName, canManage, keyringIds, testKeysShown, included, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, editKey, renameKey, testQwen, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    addKey, editKey, renameKey, testQwen, saveSecret, removeKey, useKey, followVault, setGeminiMode, saveVertexProject, setSearchService, setAuth,
     setSharing, createAccessKey, revokeAccessKey, connect, disconnect, checkAgain, copyToVault, removeOwnKey, dateText, timeText,
   }
 }

@@ -212,14 +212,18 @@ const vaultSettingsMessages = {
   "settings.vault.other.none": "No other secrets.",
   "settings.vault.other.kind.mcp": "MCP servers",
   "settings.vault.other.kind.application": "Applications",
-  "settings.vault.other.kind.github": "Integrations",
+  "settings.vault.other.kind.integration": "Integrations",
   "settings.vault.other.kind.claude": "Claude sign-in",
   "settings.vault.other.claudeToken": "Login token",
   "settings.vault.other.kind.custom": "Custom providers",
-  "settings.vault.other.open.mcp": "open MCP Servers",
-  "settings.vault.other.open.application": "open Applications",
-  "settings.vault.other.open.github": "open Integrations",
-  "settings.vault.other.open.custom": "open provider",
+  "settings.vault.other.notSet": "Not set",
+  "settings.vault.other.enterNew": "Enter new value",
+  "settings.vault.other.secretOf": "{{secret}}, {{owner}}",
+  "settings.vault.other.saved": "{{owner}}: {{secret}} saved.",
+  "settings.vault.other.refused.integration": "{{name}} rejected the token.",
+  "settings.vault.other.noAnswer.integration": "The token could not be checked with {{name}}. Try again.",
+  "settings.vault.other.refused.custom": "{{name}} refused the key. Check the key.",
+  "settings.vault.other.noAnswer.custom": "{{address}} does not answer. Try again.",
 } satisfies TranslationCatalog;
 
 export default vaultSettingsMessages;

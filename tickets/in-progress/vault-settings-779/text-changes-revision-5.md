@@ -1,6 +1,6 @@
-# Text changes of revisions 5 to 13 (SR-012 to SR-017)
+# Text changes of revisions 5 to 14 (SR-012 to SR-018)
 
-Changed 99, deleted 35, new 16. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
+Changed 94, deleted 40, new 25. Keys without a prefix belong to `settings.vault.` in `vaultSettings.ts`; `turnFailure.…` is in `turnFailure.ts`. All texts as they are now: `ui-copy.md`.
 
 ## Changed
 
@@ -90,12 +90,7 @@ Changed 99, deleted 35, new 16. Keys without a prefix belong to `settings.vault.
 | `other.none` | Nothing else is kept on this node. | No other secrets. | 此节点没有保存其他内容。 | 没有其他机密。 |
 | `other.kind.mcp` | MCP server | MCP servers | MCP 服务器 | MCP 服务器 |
 | `other.kind.application` | Application | Applications | 应用 | 应用 |
-| `other.kind.github` | Connection for integrations | Integrations | 用于集成的连接 | 集成 |
 | `other.kind.custom` | Custom provider | Custom providers | 自定义提供商 | 自定义提供商 |
-| `other.open.mcp` | Open MCP Servers | open MCP Servers | 打开“MCP 服务器” | 打开“MCP 服务器” |
-| `other.open.application` | Open Applications | open Applications | 打开“应用” | 打开“应用” |
-| `other.open.github` | Open Integrations | open Integrations | 打开“集成” | 打开“集成” |
-| `other.open.custom` | Open provider | open provider | 打开提供商 | 打开提供商 |
 | `turnFailure.key.title.VAULT_NOT_REACHABLE` | {{node}} can’t be reached | Can’t reach {{node}} | 无法连接 {{node}} | 无法连接 {{node}} |
 | `turnFailure.key.title.ACCESS_KEY_REFUSED` | {{node}} refused this node’s access key | {{node}} refused the access key | {{node}} 拒绝了此节点的访问密钥 | {{node}} 拒绝了访问密钥 |
 | `turnFailure.key.guidance.NO_KEY_IN_USE` | Use a key in Settings → Key Vault, then continue. | Choose a key in the Key Vault, then continue. | 请在“设置 → 密钥库”中使用一个密钥，然后继续。 | 请在密钥库中选择一个密钥，然后继续。 |
@@ -143,6 +138,11 @@ Changed 99, deleted 35, new 16. Keys without a prefix belong to `settings.vault.
 | `connect.unchanged` | This node still uses its own key vault. | 此节点仍使用自己的密钥库。 |
 | `connect.copyKeys` | Copy keys from this node to {{node}} | 将此节点的密钥复制到 {{node}} |
 | `connect.error.NETWORK_REFUSED` | {{address}} does not accept this node's network. Use its address in your private network, such as Tailscale. | {{address}} 不接受此节点的网络。请使用它在你的私有网络（如 Tailscale）中的地址。 |
+| `other.kind.github` | Connection for integrations | 用于集成的连接 |
+| `other.open.mcp` | Open MCP Servers | 打开“MCP 服务器” |
+| `other.open.application` | Open Applications | 打开“应用” |
+| `other.open.github` | Open Integrations | 打开“集成” |
+| `other.open.custom` | Open provider | 打开提供商 |
 | `turnFailure.key.title.NETWORK_REFUSED` | {{node}} refused this node’s network | {{node}} 拒绝了此节点的网络 |
 | `turnFailure.key.guidance.NETWORK_REFUSED` | Enter an address of {{node}} in your private network, such as Tailscale, in Settings → Key Vault → Sharing, then continue. | 请在“设置 → 密钥库 → 共享”中输入 {{node}} 在你的私有网络（如 Tailscale）中的地址，然后继续。 |
 
@@ -166,3 +166,12 @@ Changed 99, deleted 35, new 16. Keys without a prefix belong to `settings.vault.
 | `connect.notWhileSharing` | Turn off sharing to connect to another node. | 关闭共享后才能连接到其他节点。 |
 | `connect.error.KEY_INCOMPLETE` | The access key is not complete. Paste all of it. | 访问密钥不完整。请粘贴完整内容。 |
 | `connect.error.WRONG_NODE` | This access key is not from the node at {{address}}. Nothing was sent to it. Check the address and the access key. | 此访问密钥不属于 {{address}} 上的节点。没有向它发送任何内容。请检查地址和访问密钥。 |
+| `other.kind.integration` | Integrations | 集成 |
+| `other.notSet` | Not set | 未设置 |
+| `other.enterNew` | Enter new value | 输入新的值 |
+| `other.secretOf` | {{secret}}, {{owner}} | {{owner}}：{{secret}} |
+| `other.saved` | {{owner}}: {{secret}} saved. | {{owner}}：{{secret}}已保存。 |
+| `other.refused.integration` | {{name}} rejected the token. | {{name}} 拒绝了该令牌。 |
+| `other.noAnswer.integration` | The token could not be checked with {{name}}. Try again. | 无法向 {{name}} 校验该令牌。请重试。 |
+| `other.refused.custom` | {{name}} refused the key. Check the key. | {{name}} 拒绝了该密钥。请检查密钥。 |
+| `other.noAnswer.custom` | {{address}} does not answer. Try again. | {{address}} 没有响应。请重试。 |

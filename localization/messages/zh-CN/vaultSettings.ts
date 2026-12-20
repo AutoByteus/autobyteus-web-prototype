@@ -212,14 +212,18 @@ const vaultSettingsMessages = {
   "settings.vault.other.none": "没有其他机密。",
   "settings.vault.other.kind.mcp": "MCP 服务器",
   "settings.vault.other.kind.application": "应用",
-  "settings.vault.other.kind.github": "集成",
+  "settings.vault.other.kind.integration": "集成",
   "settings.vault.other.kind.claude": "Claude 登录",
   "settings.vault.other.claudeToken": "登录令牌",
   "settings.vault.other.kind.custom": "自定义提供商",
-  "settings.vault.other.open.mcp": "打开“MCP 服务器”",
-  "settings.vault.other.open.application": "打开“应用”",
-  "settings.vault.other.open.github": "打开“集成”",
-  "settings.vault.other.open.custom": "打开提供商",
+  "settings.vault.other.notSet": "未设置",
+  "settings.vault.other.enterNew": "输入新的值",
+  "settings.vault.other.secretOf": "{{owner}}：{{secret}}",
+  "settings.vault.other.saved": "{{owner}}：{{secret}}已保存。",
+  "settings.vault.other.refused.integration": "{{name}} 拒绝了该令牌。",
+  "settings.vault.other.noAnswer.integration": "无法向 {{name}} 校验该令牌。请重试。",
+  "settings.vault.other.refused.custom": "{{name}} 拒绝了该密钥。请检查密钥。",
+  "settings.vault.other.noAnswer.custom": "{{address}} 没有响应。请重试。",
 } satisfies TranslationCatalog;
 
 export default vaultSettingsMessages;

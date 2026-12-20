@@ -14,7 +14,8 @@ import { defineNuxtPlugin } from '#app'
 import { installHostScenario } from '~/prototype/shared/install-host-scenario.js'
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
 import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
-import { applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsRestAnswer, worldOf as applicationsWorldOf } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsIntoVault, vaultIntoApplications, vaultServers } from '~/prototype/vault/vaultWorld'
 import { applicationsSettingsRestAnswer } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
@@ -556,6 +557,14 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     const id = String(args[0] || '')
     store.agentTeamDefinitions = (store.agentTeamDefinitions || []).filter((item: { id?: string }) => item.id !== id)
     return true
+  }
+  if (store.$id === 'toolManagement' && action === 'fetchMcpServers') {
+    // vault-settings-779: the MCP servers whose secrets Key Vault → Others lists; once per page load, so a deleted one stays away.
+    const added = (localFixtureState.vaultServerIds ??= []) as string[]
+    const servers = vaultServers().filter((server) => !added.includes(server.serverId))
+    added.push(...servers.map((server) => server.serverId))
+    if (servers.length) store.mcpServers = [...(store.mcpServers || []), ...servers]
+    return store.mcpServers
   }
   if (store.$id === 'toolManagement' && action === 'configureMcpServer') {
     const input = clone(args[0] || {})
@@ -1115,8 +1124,12 @@ export default defineNuxtPlugin({
         if (fileAnswer) {
           return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(fileAnswer.json), { status: fileAnswer.status, headers: { 'content-type': 'application/json' } })), fileAnswer.delayMs ?? 0))
         }
+        // vault-settings-779: an application's secret has one state, here and in Key Vault → Others.
+        const fixture = currentFixtureState()
+        vaultIntoApplications(applicationsWorldOf(fixture).rows)
         const answer = applicationsRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname,
-          typeof init?.body === 'string' ? JSON.parse(init.body) : null, currentFixtureState())
+          typeof init?.body === 'string' ? JSON.parse(init.body) : null, fixture)
+        if (init?.method === 'PUT') applicationsIntoVault(applicationsWorldOf(fixture).rows)
         if (answer) {
           return Promise.resolve(answer.html !== undefined
             ? new Response(answer.html, { status: answer.status, headers: { 'content-type': 'text/html; charset=utf-8' } })

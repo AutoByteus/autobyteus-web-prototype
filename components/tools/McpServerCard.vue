@@ -1,6 +1,8 @@
 <template>
-  <div 
-    class="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col"
+  <div
+    :id="`mcp-server-${server.serverId}`"
+    tabindex="-1"
+    class="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500"
   >
     <div class="p-4 flex-grow flex flex-col">
       <div class="flex justify-between items-start">

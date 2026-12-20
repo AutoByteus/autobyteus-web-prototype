@@ -24,7 +24,7 @@
         <VaultKeysTab v-else :key="keysKey" :runtime="runtime" :initial="provider" @open-sharing="tab = 'sharing'" />
       </template>
       <VaultSharingTab v-else-if="tab === 'sharing'" />
-      <VaultOtherSecretsTab v-else @open="openSecret" />
+      <VaultOtherSecretsTab v-else />
     </div>
 
     <div v-if="message" class="fixed bottom-4 right-4 z-40 max-w-sm rounded-lg p-4 text-sm shadow-lg" :class="message.type === 'success' ? 'bg-green-100 text-green-800' : message.type === 'warning' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800'" :role="message.type === 'error' ? 'alert' : 'status'" data-testid="vault-toast">{{ message.message }}</div>
@@ -43,7 +43,7 @@ import { secondaryButton } from './vaultStyles'
 
 /**
  * Settings → Key Vault (takes the place of API Keys). API keys: every provider and service with its labelled keys, its models, custom
- * providers. Others: what else this node keeps, read only. Sharing: whose keys this node uses, and sharing its own.
+ * providers. Others: the secrets of this node's applications, MCP servers, integrations and custom providers. Sharing: whose keys this node uses, and sharing its own.
  */
 /** First what the key vault contains, then who uses it. */
 const TABS = ['keys', 'other', 'sharing'] as const
@@ -58,6 +58,5 @@ const keysKey = ref(0)
 watch(() => [route.query.tab, route.query.provider], () => { tab.value = queryTab(); provider.value = String(route.query.provider ?? ''); keysKey.value += 1 })
 const message = computed(() => toast.value ?? runtime.notification.value)
 const move = (index: number, step: number) => { tab.value = TABS[(index + step + TABS.length) % TABS.length]!; document.getElementById(`vault-tab-${tab.value}`)?.focus() }
-const openSecret = (kind: string) => { if (kind === 'custom') tab.value = 'keys' }
 onMounted(() => { void runtime.initialize() })
 </script>

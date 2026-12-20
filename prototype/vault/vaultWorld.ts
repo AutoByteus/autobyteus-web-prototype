@@ -16,7 +16,9 @@ export interface AccessKey { id: string; name: string; right: Right; keyrings: '
 export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 export type Auth = 'sign-in' | 'api-key'
-export interface OtherSecret { id: string; kind: 'mcp' | 'application' | 'github' | 'custom' | 'claude'; name: string; field?: string }
+/** `field`: the owner's own name of it. `label`: as the owner names it; null for an owner's one unnamed secret. */
+export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set' }
+export interface SecretOwner { kind: 'mcp' | 'application' | 'integration' | 'custom' | 'claude'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
 export interface VaultNode {
   id: NodeId; name: string; readable: boolean; keyrings: Keyrings
   geminiMode: string | null; vertexProject: { project: string; location: string } | null; searchService: string | null
@@ -28,7 +30,7 @@ export interface VaultNode {
   noOtherComputers: 'NO_NETWORK' | 'CONTAINER_CANNOT_TELL' | null
   /** Its runtimes' sign-ins come from a relay node. */
   relayed?: boolean
-  other: OtherSecret[]; testKeys: boolean
+  other: SecretOwner[]; testKeys: boolean
 }
 export interface World { form: number; seed: string; serial: number; reachable: boolean; recoversAt: number | null; nodes: Record<NodeId, VaultNode> }
 
@@ -38,7 +40,7 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 2
+const FORM = 3
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
   'connected_use', 'connected_manage', 'connected_some', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'runtimes_api_key',
   'connected_choose', 'relayed', 'claude_sign_in']
@@ -65,10 +67,15 @@ const several = (): Keyrings => ({
   QWEN: ring(0, ['International', '2026-12-15', { baseUrl: QWEN_INTL }], ['Team plan', '2026-12-16', { baseUrl: QWEN_PLAN }]),
   SERPER: ring(0, ['Default', null]), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
 })
-const OTHER: OtherSecret[] = [
-  { id: 'mcp-1', kind: 'mcp', name: 'Harbor Notes', field: 'HARBOR_NOTES_TOKEN' }, { id: 'mcp-2', kind: 'mcp', name: 'Tide Calendar', field: 'Authorization' },
-  { id: 'app-1', kind: 'application', name: 'Signal Desk', field: 'API key' }, { id: 'github', kind: 'github', name: 'GitHub' },
-  { id: 'custom-1', kind: 'custom', name: 'Team Gateway' },
+const secret = (field: string, label: string | null, state: OtherSecret['state'] = 'set'): OtherSecret => ({ field, label, state })
+/** The applications are the ones of prototype/applications/applicationsWorld.mjs, with their secret settings. */
+const OTHER: SecretOwner[] = [
+  { kind: 'mcp', ownerId: 'harbor-notes', name: 'harbor-notes', secrets: [secret('env:HARBOR_NOTES_TOKEN', 'HARBOR_NOTES_TOKEN'), secret('env:HARBOR_NOTES_SIGNING_SECRET', 'HARBOR_NOTES_SIGNING_SECRET')] },
+  { kind: 'mcp', ownerId: 'tide-calendar', name: 'tide-calendar', secrets: [secret('header:Authorization', 'Authorization')] },
+  { kind: 'application', ownerId: 'signal-desk', name: 'Signal Desk', secrets: [secret('apiKey', 'Desk API key'), secret('archiveKey', 'Archive key (optional)', 'not-set')] },
+  { kind: 'application', ownerId: 'tide-planner', name: 'Tide Planner', secrets: [secret('serviceToken', 'Service token', 'not-set')] },
+  { kind: 'integration', ownerId: 'github', name: 'GitHub', secrets: [secret('token', null)] },
+  { kind: 'custom', ownerId: 'custom-team-gateway', name: 'Team Gateway', address: 'https://gateway.example.invalid/v1', secrets: [secret('apiKey', null)] },
 ]
 /** Invented, in the real form: vak_, 43 characters, a dot, 43 characters. */
 const part = (text: string) => text.padEnd(43, '-0')
@@ -118,7 +125,7 @@ const createWorld = (seed: string): World => {
     case 'connected_some': share('use', ['ANTHROPIC', 'OPENAI']); connect(); break
     case 'connected_choose': share(); connect(); docker.geminiMode = null; docker.searchService = null; break
     case 'relayed': docker.relayed = true; break
-    case 'claude_sign_in': mac.other = [...OTHER, { id: 'claude', kind: 'claude', name: '' }]; break
+    case 'claude_sign_in': mac.other = [...OTHER, { kind: 'claude', ownerId: 'claude', name: '', secrets: [secret('loginToken', null)] }]; break
     case 'own_choice': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: vaultKey('robin@example.com').id, label: 'robin@example.com' }; break
     case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
     case 'unreachable': case 'unreachable_recovers': share('manage'); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
@@ -166,3 +173,26 @@ export const askVault = (world: World, address: string, token: string): { proble
   if (!key) return { problem: 'REFUSED' }
   return node.sharing ? { node, right: key.right, range: key.keyrings } : { problem: 'SHARING_OFF' }
 }
+
+// The pages where these secrets are set up show the same state, once the Key Vault page was open (before that they start as they always do).
+const keptOwners = (): SecretOwner[] => {
+  try { const world = JSON.parse(read(WORLD_KEY) || 'null') as World | null; return world?.form === FORM && world.seed === seedOf() ? world.nodes[boundNode()].other : [] } catch { return [] }
+}
+type Rows = Record<string, Record<string, { secret?: string }>>
+const eachApplicationSecret = (owners: SecretOwner[], rows: Rows, act: (secret: OtherSecret, row: { secret?: string }) => void) => {
+  for (const owner of owners) if (owner.kind === 'application') for (const entry of owner.secrets) { const row = rows[owner.ownerId]?.[entry.field]; if (row) act(entry, row) }
+}
+export const vaultIntoApplications = (rows: Rows) => eachApplicationSecret(keptOwners(), rows, (entry, row) => { if (row.secret !== 'UNAVAILABLE') row.secret = entry.state === 'set' ? 'SET' : 'NOT_SET' })
+export const applicationsIntoVault = (rows: Rows) => {
+  if (!keptOwners().length) return
+  const world = loadWorld(); eachApplicationSecret(world.nodes[boundNode()].other, rows, (entry, row) => { if (row.secret !== 'UNAVAILABLE') entry.state = row.secret === 'SET' ? 'set' : 'not-set' }); saveWorld(world)
+}
+export const vaultHasIntegration = (id: string) => keptOwners().some((owner) => owner.kind === 'integration' && owner.ownerId === id)
+/** The MCP servers of the Others tab, as the MCP Servers page lists them. */
+export const vaultServers = () => keptOwners().filter((owner) => owner.kind === 'mcp').map((owner) => {
+  const values = (prefix: string) => Object.fromEntries(owner.secrets.filter((entry) => entry.field.startsWith(prefix)).map((entry) => [entry.label, '••••••••']))
+  const common = { serverId: owner.ownerId, enabled: true, toolNamePrefix: null }
+  return owner.secrets.some((entry) => entry.field.startsWith('env:'))
+    ? { __typename: 'StdioMcpServerConfig', ...common, transportType: 'STDIO', command: 'mock-adapter', args: [owner.ownerId], env: values('env:'), cwd: null }
+    : { __typename: 'StreamableHttpMcpServerConfig', ...common, transportType: 'STREAMABLE_HTTP', url: `https://${owner.ownerId}.example.com/mcp`, token: null, headers: values('header:') }
+})

@@ -12,7 +12,7 @@ Every text this design adds or changes, generated from the reference's own messa
 
 ## Settings → Key Vault
 
-`vaultSettings.ts`, 218 texts.
+`vaultSettings.ts`, 222 texts.
 
 | Key | English | 简体中文 |
 | --- | --- | --- |
@@ -226,14 +226,18 @@ Every text this design adds or changes, generated from the reference's own messa
 | `settings.vault.other.none` | No other secrets. | 没有其他机密。 |
 | `settings.vault.other.kind.mcp` | MCP servers | MCP 服务器 |
 | `settings.vault.other.kind.application` | Applications | 应用 |
-| `settings.vault.other.kind.github` | Integrations | 集成 |
+| `settings.vault.other.kind.integration` | Integrations | 集成 |
 | `settings.vault.other.kind.claude` | Claude sign-in | Claude 登录 |
 | `settings.vault.other.claudeToken` | Login token | 登录令牌 |
 | `settings.vault.other.kind.custom` | Custom providers | 自定义提供商 |
-| `settings.vault.other.open.mcp` | open MCP Servers | 打开“MCP 服务器” |
-| `settings.vault.other.open.application` | open Applications | 打开“应用” |
-| `settings.vault.other.open.github` | open Integrations | 打开“集成” |
-| `settings.vault.other.open.custom` | open provider | 打开提供商 |
+| `settings.vault.other.notSet` | Not set | 未设置 |
+| `settings.vault.other.enterNew` | Enter new value | 输入新的值 |
+| `settings.vault.other.secretOf` | {{secret}}, {{owner}} | {{owner}}：{{secret}} |
+| `settings.vault.other.saved` | {{owner}}: {{secret}} saved. | {{owner}}：{{secret}}已保存。 |
+| `settings.vault.other.refused.integration` | {{name}} rejected the token. | {{name}} 拒绝了该令牌。 |
+| `settings.vault.other.noAnswer.integration` | The token could not be checked with {{name}}. Try again. | 无法向 {{name}} 校验该令牌。请重试。 |
+| `settings.vault.other.refused.custom` | {{name}} refused the key. Check the key. | {{name}} 拒绝了该密钥。请检查密钥。 |
+| `settings.vault.other.noAnswer.custom` | {{address}} does not answer. Try again. | {{address}} 没有响应。请重试。 |
 
 ## Agent Runtimes: Sign-in or API key
 
