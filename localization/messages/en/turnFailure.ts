@@ -7,8 +7,10 @@ const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} usage limit reached',
   'turnFailure.title.other': 'An Error Occurred',
   'turnFailure.resets': 'Resets at {{time}}',
-  // runtime-accounts-498 (design)
-  'turnFailure.account': 'Account “{{label}}”',
+  // runtime-accounts-redesign-498 (design)
+  'turnFailure.signedOut.title': '{{runtime}} is signed out',
+  'turnFailure.signedOut.guidance': 'Sign in again, then continue.',
+  'turnFailure.signedOut.open': 'Open Agent Runtimes',
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',
   'turnFailure.guidance.other': 'Continue to try again, or switch the model.',

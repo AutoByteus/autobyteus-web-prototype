@@ -1134,13 +1134,17 @@ Starting states (local storage, then reload; no visible control):
 
 Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`): `prototype/mobile-runs/mobileRunsFixture.ts` (runs, delegation tree, an opened run's conversation, messages, activity, file texts, peers), `stores/mobileRunTreeStore.ts`. Simulated under the interface: the node's run history and tree, the stream (the activity is seeded when a run opens), the team context behind Messages, the workspace search (Files searches the loaded tree), the peers.
 
-## runtime-accounts-498 (several accounts per runtime, with a manual switch; source pin `37759a4616`)
+## runtime-accounts-redesign-498 (accounts by email, sign-in inside the app; replaces the runtime-accounts-498 states)
 
 - Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
-- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `several`,
-  `signin_ended`, `stale`, `unknown`, `working`. The accounts are kept across reloads; a different seed starts them again.
-  Sign-in that does not finish: `autobyteus.prototype.accountSignIn` = `fails`. Remote windows and the relayed node: see
-  `tickets/done/runtime-accounts-498/ui-ux-spec.md`, "Linked UI Reference Evidence".
-- Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" (usage limit),
-  "Draft the changelog for 1.6" (with `signin_ended`). After Settings → Back to Workspace the example failed runs leave the
-  run tree (as on `personal`); reload `/workspace`.
+- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `none`, `several`,
+  `signed_out`, `unknown`, `working`, `stale` (Codex's other account can't be used: its sign-in ended), `off` (no accounts part).
+  The accounts are kept across reloads; a different state starts them again. To start the same state again, also remove
+  `autobyteus.prototype.runtimeAccounts.worldByEmail`.
+- Sign in / Add account opens a stand-in for the vendor's page in a new tab: choose an account there, or "Make the sign-in fail".
+  Without a tab the sign-in finishes by itself after about 8 seconds. Typing a code in the terminal and Enter finishes it too.
+- Remote windows: `autobyteus.prototype.context` = `electron_external`; with `autobyteus.prototype.scenario` = `runtimes_remote_desktop`
+  sign-in works there; with `autobyteus.prototype.vault` = `relayed` the node is relayed.
+- Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" and "Send the pilot
+  invitation email" (usage limit, with `several`), "Draft the changelog for 1.6" (with `signed_out`). After Settings → Back to
+  Workspace the example failed runs leave the run tree (as on `personal`); reload `/workspace`.

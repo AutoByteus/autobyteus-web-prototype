@@ -50,14 +50,7 @@
         <button type="button" class="rounded-md border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500" data-testid="agent-runtimes-load-retry" @click="state.check()">{{ t('settings.agentRuntimes.retry') }}</button>
       </div>
 
-      <div v-else class="agent-runtimes-list mt-5" data-testid="agent-runtimes-list">
-        <div class="agent-runtimes-columns border-b border-gray-200 pb-2 text-xs font-medium text-gray-500" aria-hidden="true" data-testid="agent-runtimes-columns">
-          <span>{{ t('settings.agentRuntimes.columns.runtime') }}</span>
-          <span>{{ t('settings.agentRuntimes.columns.installed') }}</span>
-          <span>{{ t('settings.agentRuntimes.columns.updates') }}</span>
-          <span>{{ t('settings.agentRuntimes.columns.account') }}</span>
-          <span></span>
-        </div>
+      <div v-else class="mt-3" data-testid="agent-runtimes-list">
         <ul class="divide-y divide-gray-100" :aria-label="t('settings.agentRuntimes.listLabel')">
           <AgentRuntimeRow
             v-for="runtime in runtimes ?? []"
@@ -68,8 +61,6 @@
             @update="state.update(runtime.runtimeKind)"
             @switch-channel="state.switchChannel(runtime.runtimeKind)"
             @use-previous="state.usePrevious(runtime.runtimeKind)"
-            @sign-in="state.signIn(runtime.runtimeKind)"
-            @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
             @announce="(text) => { accountAnnouncement = text; void state.refresh() }"
           />
         </ul>
@@ -138,7 +129,7 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-/** runtime-accounts-498 (design): what an account action did, for the polite live region. */
+/** runtime-accounts-redesign-498 (design): what an account action did, for the polite live region. */
 const accountAnnouncement = ref('')
 const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 
@@ -149,17 +140,3 @@ onMounted(() => {
 })
 onUnmounted(() => { if (clock) clearInterval(clock) })
 </script>
-
-<style scoped>
-/* The list's width (not the viewport's) decides between the table and stacked rows; see AgentRuntimeRow.vue. */
-.agent-runtimes-list { container: agent-runtimes / inline-size; }
-.agent-runtimes-columns { display: none; }
-
-@container agent-runtimes (min-width: 58rem) {
-  .agent-runtimes-columns {
-    display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
-    column-gap: 1.5rem;
-  }
-}
-</style>

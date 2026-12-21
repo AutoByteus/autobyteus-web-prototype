@@ -136,10 +136,12 @@ export interface TurnFailureSegment {
   /** vault-settings-779 (design): the turn failed because of a key (C11); null for every other failure. */
   keyProblem?: TurnFailureKeyProblem | null;
   /**
-   * runtime-accounts-498 (design): the label of the account whose usage limit stopped the turn (`turn_failure.account_label`).
-   * Present only when the runtime has added accounts; "Default" when the default one stopped. The card names it and offers no other.
+   * runtime-accounts-redesign-498 (design): the id of the account a usage limit was reached on. Only the id is kept; its email
+   * is looked up on the node when the card is shown.
    */
-  accountLabel?: string | null;
+  accountId?: string | null;
+  /** The runtime's account in use is signed out: the card says so and opens Agent Runtimes. */
+  signedOut?: boolean;
   /** The launch the turn failed on: the card's runtime name, and where it looks up the reset time. */
   runtimeKind: string;
   llmModelIdentifier: string;
