@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections. Third correction from the founder the same day (DC-03): the question says it straight, with a warning on the way to the API key; approved by the Solution Designer at `23b622e8`
+- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections. Third correction from the founder the same day (DC-03): the question says it straight, with a warning on the way to the API key; approved by the Solution Designer at `23b622e8`. Fourth correction the same day (DC-04): the founder decided that a change also applies to conversations already started; text approved in advance by the Solution Designer
 - Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
 - Contract: autobyteus-779 `data-contract.md` C9
 - Page in the reference: `/settings?section=agent-runtimes` (how to run it, and the starting states, are below)
@@ -73,7 +73,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 | Body, to sign-in | Agents will use your subscription, not your {provider} API key. | 智能体将使用你的订阅，而不是你的 {provider} API 密钥。 |
 | Button, to sign-in | Use sign-in | 改用账户登录 |
 | Warning, only to key, after the body | Every use will be billed to your API key. | 每次使用的费用都会计入你的 API 密钥。 |
-| Both, last paragraph | Conversations you already started don't change. | 已经开始的对话不受影响。 |
+| Both, last paragraph | This also applies to conversations you already started. | 已经开始的对话也会随之切换。 |
 | Saving | Saving… | 保存中… |
 | Failed (`settings.vault.saveFailed`) | Couldn't save. Try again. | 无法保存。请重试。 |
 
@@ -109,7 +109,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Data And What Engineering Must Make True
 
 - **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
-- **E-1:** "Conversations you already started don't change" (a run keeps the sign-in or key it started with) must be true for every runtime, in both directions (this ticket's engineering; confirmed by the Solution Designer). A run that is later switched to another runtime starts a new session there and follows the setting at that moment.
+- **E-1 (DC-04):** "This also applies to conversations you already started" must be true for every runtime, in both directions (this ticket's engineering). It replaces the earlier rule that a run stays on the sign-in or key it started with.
 - **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save (confirmed by the Solution Designer). For the same reason the question does not say whether the runtime is signed in.
 - The action and the main button have the same text in both languages; the reference uses one text for both (`account.useKey`, `account.useSignIn`).
 - Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.
@@ -117,7 +117,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Together With Several Accounts (autobyteus-498, designed, not shipped)
 
 - The action sits under the status line in the same way. "+ Add account" and the account list do not change (VIS-016, VIS-019). This replaces the switch in 498's screens and nothing else.
-- The two changes act differently: choosing another **account** reaches open conversations at their next message (498), while sign-in ↔ API key reaches **new runs only** (888). Each text says its own rule. Both are meant (confirmed by the Solution Designer): 888 changes how use is paid; 498 chooses which account a sign-in uses, and an open conversation on a sign-in still follows that choice.
+- Both changes reach conversations already started (DC-04): choosing another **account** (498: "Open conversations use it from their next message.") and sign-in ↔ API key (888). 888 changes how use is paid; 498 chooses which account a sign-in uses.
 
 ## Visual References
 

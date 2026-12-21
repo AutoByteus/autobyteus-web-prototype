@@ -53,7 +53,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.account.change.signInTitle": "{{name}} 改用账户登录？",
   "settings.agentRuntimes.account.change.signInBody": "智能体将使用你的订阅，而不是你的 {{provider}} API 密钥。",
   "settings.agentRuntimes.account.change.billed": "每次使用的费用都会计入你的 API 密钥。",
-  "settings.agentRuntimes.account.change.existing": "已经开始的对话不受影响。",
+  "settings.agentRuntimes.account.change.existing": "已经开始的对话也会随之切换。",
   "settings.agentRuntimes.account.change.saving": "保存中…",
   "settings.agentRuntimes.account.change.addKey": "要让 {{name}} 使用 API 密钥，请先在密钥库中添加或选择一个。",
   "settings.agentRuntimes.account.change.keyProblem": "解决此问题之前，{{name}} 无法使用 API 密钥。",

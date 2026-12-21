@@ -3,7 +3,7 @@
 - Title: what a runtime uses (own sign-in or API key), and the question before it changes, on Settings → Agent Runtimes
 - Mode: Product Experience Design. Status: `Completed`
 - Requested by: Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, Project Task autobyteus-888, 2026-12-21; approved by him on 2026-12-21 at `292c4c57`, under the founder's standing rule
-- In scope: the Account cell and its confirmation. Non-goals: the other columns, the Key Vault, how runs keep their account
+- In scope: the Account cell and its confirmation. Non-goals: the other columns, the Key Vault, how a running conversation moves to the other account
 
 ## Repository
 
@@ -26,3 +26,4 @@
 - 2026-12-21: DC-01, the founder's wording correction, approved as described by the Solution Designer: "Use API key" and "Use sign-in" without "instead"; texts, spec and VIS-001 to VIS-019 (all but VIS-010, which has no action) updated.
 - 2026-12-21: DC-02, the founder's second correction from the preview: "{provider} API key: {label}" with "Billed to API" at its right on the same row, DeepSeek Harness too; "API key" in the related texts; Account column wider to hold it. All references taken again, VIS-020 to VIS-022 added. Approved by the Solution Designer at `e0d2b76c` without corrections and integrated into `personal`.
 - 2026-12-21: DC-03, the founder's third correction ("Be straightforward"): the question says "Agents will use your OpenAI API key “Work”, not your subscription.", warns "Every use will be billed to your API key." and ends "Conversations you already started don't change."; back to sign-in without a warning. VIS-002, 003, 005, 006, 012, 014 and 015 taken again. Approved by the Solution Designer at `23b622e8` and integrated into `personal`.
+- 2026-12-21: DC-04, the founder's decision that a change also applies to conversations already started: the last line of both questions is "This also applies to conversations you already started."; E-1 and the note on 498 in the spec follow. VIS-002, 003, 005, 006, 012, 014 and 015 taken again. Approved in advance by the Solution Designer; integrated into `personal`.

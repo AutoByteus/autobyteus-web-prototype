@@ -53,7 +53,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.account.change.signInTitle": "Use sign-in for {{name}}?",
   "settings.agentRuntimes.account.change.signInBody": "Agents will use your subscription, not your {{provider}} API key.",
   "settings.agentRuntimes.account.change.billed": "Every use will be billed to your API key.",
-  "settings.agentRuntimes.account.change.existing": "Conversations you already started don't change.",
+  "settings.agentRuntimes.account.change.existing": "This also applies to conversations you already started.",
   "settings.agentRuntimes.account.change.saving": "Saving…",
   "settings.agentRuntimes.account.change.addKey": "To use an API key for {{name}}, add one in the Key Vault or choose one there first.",
   "settings.agentRuntimes.account.change.keyProblem": "{{name}} can't use an API key until this is fixed.",
