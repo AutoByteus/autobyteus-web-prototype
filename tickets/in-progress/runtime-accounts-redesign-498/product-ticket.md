@@ -5,9 +5,10 @@
 - Ticket / request ID: `runtime-accounts-redesign-498` (second design round of `runtime-accounts-498`, Project Task autobyteus-498)
 - Title: Settings → Agent Runtimes: accounts by email, the one in use obvious, sign-in from inside the app
 - Mode: Product Experience Design (existing surface: Settings → Agent Runtimes; the failed-turn card's account line)
-- Status: `Awaiting User Review`
+- Status: `In Progress`
 - Requested by: Solution Designer (run `solution_designer_42db1c23a3f14128a67a190e941600f6`), for the founder, 2026-12-21
-- Approval: the founder tries it on the test site first. No spec and no merge before that.
+- Approval: the founder approved the page on 4598 at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer).
+  The logic (DC-14) is reviewed by the Solution Designer; no merge before that.
 - Replaces from `runtime-accounts-498`: names given by the user, "Default", Rename, the copied command, "Use" buttons in a table.
 
 ## Design & Repository Context
@@ -37,9 +38,10 @@
   in place. Not on the account in use, nor on the user's own sign-in of the vendor's program (removing it would sign him out in his terminal).
 - DC-07 (withdrawn): no usage on this page.
 - DC-08 (withdrawn): no table header. The table is back; only "Account" became "Accounts", and the columns' widths changed.
-- DC-09: the usage-limit card looks up the account's email when it is shown; the conversation keeps only an account id.
-  With one account, or when the account was removed, the card names none.
-- DC-10: the signed-out card says "{runtime} is signed out" and opens Agent Runtimes.
+- DC-09: the cards look up the email when they are shown. The conversation keeps only an opaque key of "this line while it was this account", so
+  a card never names another account: no name, and no reset time, when that key is no longer in the list. With one account no name.
+- DC-10: the signed-out card says "{runtime} is signed out" with the email like the limit card, and opens Agent Runtimes. When agents can go on
+  with the account in use, it says "Agents now use {email}. Continue to use it."
 - DC-11: colour shows the account in use: dot and email in the green of "Up to date", amber when its sign-in ended. The others are grey, with
   Switch (or Sign in), a blue text link. No label; a screen reader hears "In use". Switch swaps the colours in place; the order stays.
 - DC-12: the lines of a cell are a grid as wide as its content (dot | email | Switch or Sign in | trash), so all actions of a cell start at one
@@ -47,6 +49,11 @@
   widths every action is a 44 px target, and an organization without room beside its email goes under it. At 1280 px the Updates column is
   narrower (9.5rem), so a long email fits.
 - DC-13 (app parity): "Use previous version" is gone here too, with its texts and example states; the app removed it (884).
+- DC-14 (logic, 2026-12-21): a line shows the account its program reports now; no sign-in moves between lines. Same account: email and
+  organization, or email alone. Add with a listed account changes nothing and says so. Sign in on a line keeps what the user signed in, also a
+  new or a second same account, with a note. An only account that is signed out shows just Sign in. "Couldn't check" for a sign-in that can't be
+  read. Known lines keep their look while checked. No sign-in beside a change of version. A sign-in runs on the node, whatever windows do.
+  Refusals of Add, Switch and Remove in the place of the note or in the question.
 
 ## Simulated Underneath
 
@@ -70,3 +77,4 @@
   remarks: no right-hand spot, no "In use" label, the account in use in green, no "Use previous version",
   and one plain terminal without texts or frames. Sent for his review again.
 - 2026-12-21: after his next remarks: no usage and no plan, one line per account, Switch as a link and Remove as a trash icon, lined up.
+- 2026-12-21: approved by the founder at `4871e442`. The logic was then reworked case by case after the Solution Designer's review (DC-14).

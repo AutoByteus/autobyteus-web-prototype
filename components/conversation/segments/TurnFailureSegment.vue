@@ -17,7 +17,7 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <!-- runtime-accounts-redesign-498 (design): with several accounts, the email of the one that reached the limit, looked up now; no other account is offered -->
+        <!-- runtime-accounts-redesign-498 (design): with several accounts, the email of the one the turn failed on, looked up now; none when that account is no longer in the list. No other account is offered -->
         <p v-if="resetText || accountText" class="mt-0.5 text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit && !segment.signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
@@ -122,11 +122,10 @@ onMounted(async () => {
   if (!isUsageLimit.value) return;
   resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
 });
-const accountText = computed(() => {
-  const account = isUsageLimit.value ? accountForCard(props.segment.runtimeKind, props.segment.accountId) : null;
-  return account?.email ? [account.email, account.organization].filter(Boolean).join(' · ') : '';
-});
-const resetText = computed(() => isUsageLimit.value && resetAt.value
+/** The account the turn failed on, as the node knows it now. A reset time without it could be another account's. */
+const account = computed(() => accountForCard(props.segment.runtimeKind, props.segment.accountId));
+const accountText = computed(() => isUsageLimit.value || props.segment.signedOut ? account.value.name : '');
+const resetText = computed(() => isUsageLimit.value && resetAt.value && account.value.known
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
 /**
@@ -161,7 +160,7 @@ const title = computed(() => keyProblem.value ? keyTitle.value : props.segment.s
   ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? t('turnFailure.signedOut.guidance') : !isUsageLimit.value
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? (account.value.now ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now }) : t('turnFailure.signedOut.guidance')) : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 

@@ -82,7 +82,7 @@
               </template>
             </div>
             <!-- runtime-accounts-redesign-498: all the runtime's accounts, one under the other -->
-            <AgentRuntimeAccounts v-else-if="accounts" :kind="id" :accounts="accounts" :node-access="nodeAccess" :row="runtime.account.state" @announce="(text) => emit('announce', text)" />
+            <AgentRuntimeAccounts v-else-if="accounts" :kind="id" :accounts="accounts" :node-access="nodeAccess" :row="runtime.account.state" :version-running="isChangingVersion(runtime)" @announce="(text) => emit('announce', text)" />
             <!-- A relayed node: its relay signs in -->
             <span v-else-if="runtime.account.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
               <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
@@ -95,7 +95,7 @@
       </div>
 
       <!-- signing in: the vendor's login command in a terminal, right under the row -->
-      <AgentRuntimeSignIn v-if="signIn" class="agent-runtime-sign-in" :kind="id" :name="name" :sign-in="signIn" :row="runtime.account.state" :on-node="nodeAccess !== 'own'" />
+      <AgentRuntimeSignIn v-if="signIn" class="agent-runtime-sign-in" :kind="id" :name="name" :sign-in="signIn" :on-node="nodeAccess !== 'own'" />
 
       <!-- actions: Update and Switch where this window may change versions -->
       <div class="agent-runtime-actions" :data-testid="`runtime-${id}-actions`">
@@ -112,6 +112,7 @@
           <button
             v-else-if="offersUpdate(runtime)"
             type="button"
+            :disabled="signingIn"
             :class="[primaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-blue-600' : '']"
             :aria-disabled="blocked ? 'true' : undefined"
             :aria-describedby="blocked ? `runtime-${id}-blocked` : undefined"
@@ -166,13 +167,14 @@ import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
 import {
-  canUpdateHere, isBlockedByAgents, isInstalling, isSigningIn, isSwitching, isUpdating,
+  canUpdateHere, isBlockedByAgents, isChangingVersion, isInstalling, isSigningIn, isSwitching, isUpdating,
   newerChannelOf, newestIsSkipped, offersSwitch, offersUpdate, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
 import { primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 import AgentRuntimeAccounts from './AgentRuntimeAccounts.vue'
 import AgentRuntimeSignIn from './AgentRuntimeSignIn.vue'
-import { accountsOf, signInOf } from '~/prototype/runtime-accounts/accountsWorld'
+import { accountsOf } from '~/prototype/runtime-accounts/accountsWorld'
+import { signInOf } from '~/prototype/runtime-accounts/signIns'
 
 const props = defineProps<{ runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
@@ -218,7 +220,8 @@ const versionOperation = computed(() => {
     : null
 })
 const runningText = computed(() => versionOperation.value ? t(OUTCOME_TEXTS[versionOperation.value.kind].running) : '')
-const signingIn = computed(() => isSigningIn(props.runtime))
+/** The node refuses a change of version beside a sign-in, and the other way round. */
+const signingIn = computed(() => isSigningIn(props.runtime) || (signIn.value !== null && signIn.value.state !== 'failed'))
 const blocked = computed(() => isBlockedByAgents(props.runtime))
 const updateLabel = computed(() =>
   updateFailed(props.runtime) ? t('settings.agentRuntimes.update.retry') : t('settings.agentRuntimes.update.action'))
@@ -230,7 +233,7 @@ const rowState = computed(() => {
 })
 
 // A blocked version action stays focusable and announces its reason, but does nothing.
-const onUpdate = () => { if (!blocked.value) emit('update') }
+const onUpdate = () => { if (!blocked.value && !signingIn.value) emit('update') }
 const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-channel') }
 </script>
 

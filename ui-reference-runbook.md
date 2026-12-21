@@ -1137,15 +1137,19 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 ## runtime-accounts-redesign-498 (accounts by email, sign-in inside the app; replaces the runtime-accounts-498 states)
 
 - Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
-- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `none`, `several`,
-  `same_email` (Claude: one email in two organizations), `three` (Claude: a short, a usual and a long email),
-  `signed_out`, `unknown` (no email reported), `working`, `stale` (Codex's other account can't be used: its sign-in ended), `off` (no accounts part).
-  The accounts are kept across reloads; a different state starts them again. To start the same state again, also remove
-  `autobyteus.prototype.runtimeAccounts.accountLines`.
-- Sign in / Add account shows the terminal, then about 2 s later opens a stand-in for the vendor's page in a small window: choose an account there, or "Make the sign-in fail".
-  Where no window can open, the sign-in finishes by itself 8 seconds later. Typing a code in the terminal and Enter finishes it too.
+- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload:
+  - `one` (default), `none`, `one_signed_out`, `several`, `same_email` (Claude: one email in two organizations), `three` (Claude: a short, a
+    usual and a long email), `signed_out` (the account in use), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
+  - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
+    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared: Add, Switch, Remove refused),
+    `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
+  - The accounts are kept across reloads and shared by all windows; a different state starts them again. To start the same state again, also
+    remove `autobyteus.prototype.runtimeAccounts.accountList` and `autobyteus.prototype.runtimeAccounts.signIns`.
+- Sign in / Add account shows the terminal, then about 2 s later opens a stand-in for the vendor's page: choose who logs in there, "Make the
+  sign-in fail", or "Sign in, but it can't be confirmed afterwards". Where no window can open, alex@company.com signs in by itself 8 seconds later.
+  Typing a code in the terminal and Enter does the same. A running sign-in goes on when the page is left, reloaded or closed, for 10 minutes.
 - Remote windows: `autobyteus.prototype.context` = `electron_external`; with `autobyteus.prototype.scenario` = `runtimes_remote_desktop`
   sign-in works there; with `autobyteus.prototype.vault` = `relayed` the node is relayed.
 - Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" and "Send the pilot
-  invitation email" (usage limit, with `several`), "Draft the changelog for 1.6" (with `signed_out`). After Settings → Back to
+  invitation email" (usage limit, with `several`), "Draft the changelog for 1.6" (signed out, with `signed_out`, `one_signed_out` or `account_changed`). After Settings → Back to
   Workspace the example failed runs leave the run tree (as on `personal`); reload `/workspace`.

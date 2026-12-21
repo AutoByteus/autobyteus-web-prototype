@@ -21,8 +21,10 @@
   <p>In the real app, this is the vendor's own page and you log in here. For this test, choose who logs in:</p>
   <button data-email="alex@gmail.com">alex@gmail.com</button>
   <button data-email="alex@company.com">alex@company.com</button>
-  <button data-email="alex.studio@outlook.com">alex.studio@outlook.com</button>
+  <button data-email="alex@studio.example">alex@studio.example</button>
+  <button data-email="alex@gmail.com" data-organization="Northwind" data-only="claude_agent_sdk">alex@gmail.com, organization Northwind</button>
   <button class="quiet" data-event="failed">Make the sign-in fail</button>
+  <button class="quiet" data-email="alex@studio.example" data-unconfirmed="yes">Sign in, but it can't be confirmed afterwards</button>
 </main>
 <script>
   const query = new URLSearchParams(location.search)
@@ -30,8 +32,9 @@
   const channel = new BroadcastChannel('autobyteus.prototype.vendorSignIn')
   document.getElementById('site').textContent = query.get('site')
   channel.postMessage({ kind, event: 'opened' })
+  for (const button of document.querySelectorAll('[data-only]')) if (button.dataset.only !== kind) button.remove()
   for (const button of document.querySelectorAll('button')) button.onclick = () => {
-    channel.postMessage({ kind, event: button.dataset.event || 'signed-in', email: button.dataset.email })
+    channel.postMessage({ kind, event: button.dataset.event || 'signed-in', email: button.dataset.email, organization: button.dataset.organization, unconfirmed: Boolean(button.dataset.unconfirmed) })
     setTimeout(() => window.close(), 100)
   }
 </script>

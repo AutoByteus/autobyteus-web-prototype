@@ -22,7 +22,7 @@
             :class="secondaryButton"
             :disabled="isChecking"
             data-testid="agent-runtimes-check-again"
-            @click="state.check()"
+            @click="() => { void state.check(); void recheckAccounts() }"
           >
             <span v-if="isChecking" class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>
             {{ isChecking ? t('settings.agentRuntimes.checking') : t('settings.agentRuntimes.checkAgain') }}
@@ -85,6 +85,7 @@ import { isRowChecking, useAgentRuntimes, type AgentRuntimeAnnouncement } from '
 import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
+import { recheckAccounts } from '~/prototype/runtime-accounts/accountsWorld'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles'
 

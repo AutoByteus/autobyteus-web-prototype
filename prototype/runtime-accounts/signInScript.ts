@@ -42,7 +42,7 @@ const SCRIPTS: Record<string, SignInScript> = {
 export const signInScriptOf = (kind: string): SignInScript => SCRIPTS[kind]!
 
 const CHANNEL = 'autobyteus.prototype.vendorSignIn'
-/** Opens the page that stands for the vendor's, in a small window beside the terminal. Soon after the user's click, or the browser blocks it. */
+/** Opens the page that stands for the vendor's. Simulated: in the app the program opens the browser, when and how it likes. Soon after the user's click, or the browser blocks it. */
 export const openVendorPage = (kind: string): boolean => {
   const site = new URL(SCRIPTS[kind]!.url).host
   const width = 460
@@ -52,8 +52,6 @@ export const openVendorPage = (kind: string): boolean => {
   return Boolean(window.open(`/prototype-assets/vendor-sign-in.html?kind=${kind}&site=${site}`, `vendor-sign-in-${kind}`, `popup,width=${width},height=${height},left=${left},top=${top}`))
 }
 /** Tells when that page is open and what the user did there. */
-export const listenToVendorPage = (kind: string, on: (event: 'opened' | 'signed-in' | 'failed', email: string) => void): (() => void) => {
-  const channel = new BroadcastChannel(CHANNEL)
-  channel.onmessage = ({ data }) => { if (data?.kind === kind) on(data.event, data.email ?? '') }
-  return () => channel.close()
+export const listenToVendorPage = (on: (kind: string, event: 'opened' | 'signed-in' | 'failed', result: { email: string; organization?: string; unconfirmed?: boolean }) => void) => {
+  new BroadcastChannel(CHANNEL).onmessage = ({ data }) => { if (data?.kind) on(data.kind, data.event, { email: data.email ?? '', organization: data.organization, unconfirmed: data.unconfirmed }) }
 }
