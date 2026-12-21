@@ -33,6 +33,8 @@ export const saveRuntimeAuthSetting = async (variables: { key?: string; value?: 
   const kind = runtimeOfAuthSetting(variables.key)
   const value = String(variables.value ?? '').trim().toLowerCase()
   if (!kind || (value !== 'sign-in' && value !== 'api-key')) return true
+  // The node takes a moment, so that "Saving…" shows (runtime-account-choice-888).
+  await new Promise((resolve) => setTimeout(resolve, 600))
   if (loadWorld().seed === 'save_fails') return false
   return useVault().setAuth(kind, value)
 }

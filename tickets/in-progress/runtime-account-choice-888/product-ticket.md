@@ -1,0 +1,23 @@
+# Product Ticket — runtime-account-choice-888
+
+- Title: what a runtime uses (own sign-in or API key), and the question before it changes, on Settings → Agent Runtimes
+- Mode: Product Experience Design. Status: `Awaiting User Review`
+- Requested by: Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, Project Task autobyteus-888, 2026-12-21; he approves it under the founder's standing rule
+- In scope: the Account cell and its confirmation. Non-goals: the other columns, the Key Vault, how runs keep their account
+
+## Repository
+
+- Design repository `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`)
+- Worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/runtime-account-choice-888`, branch `design/runtime-account-choice-888`, base `4b73aa7c`
+- Source (read only): `autobyteus-workspace-superrepo/autobyteus-web`; page baseline `37759a4616` (`tickets/done/agent-runtimes-baseline-refresh-498/`), no settings file changed up to `673baca1f7`
+- Runtime: dev server on 127.0.0.1:4888, started by this ticket (log `/tmp/rac888/dev.log`)
+- Integration, cleanup: `Pending`
+
+## Delivery
+
+- `ui-ux-spec.md`, `visual-references/` (VIS-001 to VIS-019)
+- Seed added: `autobyteus.prototype.runtimeAccounts=off` (the page without 498's part)
+
+## History
+
+- 2026-12-21: opened; built; every state looked at (1440 and 390 px, en and zh-CN); a "not signed in" line was taken out of the question because the node does not know it while the API key is chosen; sent for review.

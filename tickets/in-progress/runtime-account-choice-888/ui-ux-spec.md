@@ -1,0 +1,142 @@
+# UI/UX Specification — runtime-account-choice-888
+
+## Status And User Confirmation
+
+- Status: `Awaiting approval` by the Solution Designer (for the founder, under his standing rule)
+- Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
+- Contract: autobyteus-779 `data-contract.md` C9
+- Review URL: <http://127.0.0.1:4888/settings?section=agent-runtimes> (starting states below)
+
+## Repository And Baseline Provenance
+
+- Source (read only): `autobyteus-workspace-superrepo/autobyteus-web`, page baseline at `37759a4616`. `origin/personal` at `673baca1f7` changes no file of `components/settings` since then, so the baseline is current.
+- Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; worktree `…/autobyteus-web-design-worktrees/runtime-account-choice-888`, branch `design/runtime-account-choice-888`, base `4b73aa7c`.
+- Changed UI files: `components/settings/agent-runtimes/AgentRuntimeRow.vue`, new `AgentRuntimeAccountChange.vue`, `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts`.
+
+## Problem And Design Rationale
+
+"Sign-in | API key" looked like two tabs. A click on it saved at once and moved new runs to a paid key.
+
+**The design:** the Account cell says in words what the runtime uses now. One text action under it changes that, after a question.
+
+| Uses now | The cell says | The action |
+| --- | --- | --- |
+| Its own sign-in | ● Signed in (or Not signed in, Checking…, Sign-in unknown: all as today) | **Use API key instead** |
+| The API key | ● OpenAI key: Work / Usage is billed to this key. (as today) | **Use sign-in instead** |
+
+- There is nothing to click through: the state is text, and only one thing can be pressed. It names what you would get, and "instead" says that it replaces what is there.
+- The status lines are today's, and read like DeepSeek Harness's "DeepSeek key: Default". Only the switch is gone. With sign-in the row is no taller than today.
+- **Not chosen:**
+  - Radio buttons or a dropdown: they show an unused option in every row and must jump back after Cancel.
+  - A "Change…" button: it does not say to what.
+  - An extra line that explains sign-in in every row: the question explains it at the moment it matters.
+
+## Scope
+
+- In scope: the Account cell of Codex, Claude Agent SDK, Antigravity and Grok Build, and its question.
+- Unchanged: the columns Runtime, Installed and Updates, the row's buttons, DeepSeek Harness, a runtime that is not installed ("–"), and a relayed node.
+
+## Surfaces
+
+### UIS-001 Account cell
+
+- Order: status line, today's second line if there is one, then the action.
+- Action: `linkButton` of `settingsStyles.ts` (text, `text-sm font-medium blue-700`, underlined on hover), `mt-0.5 block`. Below 1024 px it is 44 px high (`max-lg:-mb-2 max-lg:mt-0`).
+- The status line has the row's normal height (2.25rem on the wide layout), so it lines up with "Up to date". The rules `.account-choice …` that made room for the switch go away.
+- API key chosen, no key to use: today's amber reason and **Open Key Vault**, then **Use sign-in instead** (VIS-017).
+- The action is not shown while a sign-in is running, where there is no choice (`auth` is null), or when the runtime is not installed.
+
+### UIS-002 The question
+
+The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Cancel and one main button). Text `text-sm leading-6 gray-600`, 0.5rem between paragraphs.
+
+| | English | 中文 |
+| --- | --- | --- |
+| Action, to key | Use API key instead | 改用 API 密钥 |
+| Title, to key | Use an API key for {name}? | {name} 改用 API 密钥？ |
+| Body, to key | New runs use the {provider} key “{label}” from the Key Vault. Every use is billed to this key. | 新的运行将使用密钥库中的 {provider} 密钥“{label}”，每次使用都计费到此密钥。 |
+| Button, to key | Use API key | 改用 API 密钥 |
+| Action, to sign-in | Use sign-in instead | 改用账户登录 |
+| Title, to sign-in | Use sign-in for {name}? | {name} 改用账户登录？ |
+| Body, to sign-in | New runs use {name}'s own account. Usage goes to that account or its subscription, not to your {provider} key. | 新的运行将使用 {name} 自己的登录账户。用量计入该账户或其订阅，不再计入你的 {provider} 密钥。 |
+| Button, to sign-in | Use sign-in | 改用账户登录 |
+| Both, second paragraph | Existing runs keep what they started with. | 已有的运行保持开始时的方式不变。 |
+| Saving | Saving… | 保存中… |
+| Failed (`settings.vault.saveFailed`) | Couldn't save. Try again. | 无法保存。请重试。 |
+
+**No key can be used** (`auth.keyLabel` is null). The same action opens this instead; nothing can be saved from it:
+
+| | English | 中文 |
+| --- | --- | --- |
+| Title, no key in use | No {provider} key in use (as in the row today) | 没有使用中的 {provider} 密钥 |
+| Body, no key in use | To use an API key for {name}, add one in the Key Vault or choose one there first. | 要让 {name} 使用 API 密钥，请先在密钥库中添加或选择一个。 |
+| Title, vault problem | Today's reason: Can't reach {node} · {node} refused the access key · Sharing is off on {node} | as today |
+| Body, vault problem | {name} can't use an API key until this is fixed. | 解决此问题之前，{name} 无法使用 API 密钥。 |
+| Button | Open Key Vault → `/settings?section=vault&provider={keyring}` (today's link) | 打开密钥库 |
+
+## Interaction And States
+
+| ID | From | Trigger | Result |
+| --- | --- | --- | --- |
+| TR-01 | Row | Action | The question opens. Nothing is saved. Its text stays as it was at opening, also when the page re-reads |
+| TR-02 | Question | Cancel or Esc | Closes, nothing changed, focus back on the action. A click beside the box does nothing (the shared dialog's behavior) |
+| TR-03 | Question | Main button | "Saving…", both buttons off, Esc off |
+| TR-04 | Saving | Saved | The question closes when the row shows the new choice, so the row never shows the old one after a save. Focus on the action, now with the other label |
+| TR-05 | Saving | Failed | The question stays, with "Couldn't save. Try again." in `red-700` (`role="alert"`). Focus on the main button, which tries again. The row is unchanged |
+| TR-06 | Saved, back to sign-in | – | The line says "Checking…" until the runtime's own sign-in has been read, then Signed in / Not signed in / Sign-in unknown (VIS-004) |
+| TR-07 | No key | Open Key Vault | Closes and opens the provider in the Key Vault. The choice is not changed; the user comes back and presses the action again |
+
+## Accessibility And Responsive
+
+- Focus goes to Cancel when the question opens, Tab stays inside, Esc cancels. `ConfirmationModal` has none of this today; the row's question adds it for itself.
+- The action's accessible name is "Use API key instead: Codex App Server".
+- 390 px: the row is stacked as today, with the action under the status. The question has 1rem on both sides (VIS-011, 012, 015, 018).
+- Motion: the shared dialog's fade only.
+
+## Data And What Engineering Must Make True
+
+- **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
+- **E-1:** "Existing runs keep what they started with" must be true for every runtime, in both directions (this ticket's engineering).
+- **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save. For the same reason the question does not say whether the runtime is signed in.
+- Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.
+
+## Together With Several Accounts (autobyteus-498, designed, not shipped)
+
+- The action sits under the status line in the same way. "+ Add account" and the account list do not change (VIS-016, VIS-019). This replaces the switch in 498's screens and nothing else.
+- The two changes act differently: choosing another **account** reaches open conversations at their next message (498), while sign-in ↔ API key reaches **new runs only** (888). Each text says its own rule. The Solution Designer should confirm that both are meant.
+
+## Visual References
+
+The files in `visual-references/`. Runtime versions, key labels, node names and which runtime is installed are illustrative; everything else is the design. Unless it says otherwise, a reference shows the page without 498's part.
+
+| ID | Shows |
+| --- | --- |
+| VIS-001 | Page: sign-in, API key, not signed in, not installed, DeepSeek |
+| VIS-002, 003 | Question to the API key; to sign-in |
+| VIS-004 | Back on sign-in: Antigravity's line is "Checking…" |
+| VIS-005, 006, 007 | Saving; failed save; after the change |
+| VIS-008, 009 | No key in use; vault problem |
+| VIS-010 | Relayed node: no action |
+| VIS-011, 012, 018 | 390 px: page, question, no key |
+| VIS-013, 014, 015 | Chinese: page, question, question at 390 px |
+| VIS-016, 019 | With 498: several accounts; "+ Add account" |
+| VIS-017 | API key chosen but not usable |
+
+## Linked UI Reference Evidence
+
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, `corepack pnpm dev --port 4888` in the worktree.
+- Starting states: set in the browser console with `localStorage.setItem(key, value)`, then reload. `localStorage.clear()` resets.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.runtimeAccounts` | `off`: the page as the app has it now, without 498 (use this for the review); `one` (default) and `several`: with 498 |
+| `autobyteus.prototype.vault` | `several`: keys in use · `runtimes_api_key`: Claude on an API key · `none`: no keys · `save_fails` |
+| Another node's window | `autobyteus.prototype.context` = `electron_external`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.windowEntry` = `remote-docker`; with vault `unreachable_after_restart` or `relayed` |
+| `autobyteus.localization.preference-mode` | `zh-CN` |
+
+- Simulated: the vault, the saves (0.6 s) and the sign-in read after a change (about 1.8 s). All data is invented.
+- Checked in the browser on 2026-12-21: each reference above, and by keyboard: open, Tab around, Esc, focus back, Open Key Vault.
+
+## Open Decisions
+
+None for the founder. For the Solution Designer: E-1, E-2 and the note on 498.

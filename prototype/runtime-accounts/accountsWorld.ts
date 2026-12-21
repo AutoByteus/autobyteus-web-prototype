@@ -6,6 +6,7 @@
  *
  * Starting state (hidden seed, localStorage `autobyteus.prototype.runtimeAccounts`):
  * - absent or `one`: every runtime has only its default account, as today (UC-009).
+ * - `off`: the page without this ticket's layer, as the app is until several accounts ship (runtime-account-choice-888).
  * - `several`: Codex has Default and "Work" (in use, at its weekly limit; the failed-turn card's run stopped on it);
  *   Claude has Default (in use, 2 agents working) and "Personal" (added, not signed in yet). Antigravity has one account.
  * - `signin_ended`: Claude's account in use, "Work", is no longer signed in (UC-008).
@@ -155,6 +156,7 @@ const shown = (entry: RuntimeEntry, item: Stored, defaultState: AccountState): R
 export const accountsOf = (kind: string, defaultState: AccountState): RuntimeAccount[] => {
   void state.revision
   if (!ACCOUNT_RUNTIMES.includes(kind as typeof ACCOUNT_RUNTIMES[number])) return []
+  if (seedOf() === 'off') return []
   const entry = entryOf(kind)
   return entry.accounts.map((item) => shown(entry, item, defaultState))
 }
