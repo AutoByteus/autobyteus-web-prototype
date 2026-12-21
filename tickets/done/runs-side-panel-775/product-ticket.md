@@ -37,12 +37,6 @@
 - Cleanup: dev servers stopped (3775, 3801); ticket worktree removed; branch `design/runs-side-panel-775` deleted locally and on `origin` (it had been pushed for the round 1 review).
 - Round 1 review package: `tickets/in-progress/runs-side-panel-775/review-notes.md`, interim screenshots in `review-screenshots/` (R01–R18).
 
-## Taken Out Of The Design Project (2026-12-21)
-
-- This ticket's left side was taken out of the design project on 2026-12-21 at the founder's request, by commit `3c515ba2` (ticket `team-member-stop-729`, round 3). The design project shows the app's current left side again: one column, menu on top, Workspaces under it, the slider between them.
-- This folder, the spec and the references are kept.
-- Whether 775 itself is dropped is the founder's open decision.
-
 ## Outcome And Handoff
 
 - Next expected action: none for design; the Solution Designer links the spec into the architecture package.

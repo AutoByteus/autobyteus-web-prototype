@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Awaiting User Review` (round 3, the old desktop left side, and round 4, stop the Team to change its settings, with its correction UIR-06..UIR-08; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, references VIS-001..VIS-026, VIS-101..VIS-107, VIS-109..VIS-114)
+- Status: `Completed` (approved: round 1 on 2026-12-15, round 2 on 2026-12-16 at `184c5aab`, rounds 3 and 4 on 2026-12-21 at `bdd06083`; spec `ui-ux-spec.md`, references VIS-001..VIS-026, VIS-101..VIS-107, VIS-109..VIS-114)
 - Related requirements revision: `requirements-doc.md` SR-010 (rounds 1 and 2: SR-003), `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
@@ -27,7 +27,7 @@
 - Runtime isolation: dev server port 3729, owned by this ticket (log `/tmp/tms729/dev.log`)
 - Integration target and result: `personal`, Completed. Design commit 9328e7a5 was pushed to `origin/personal` as a fast-forward from 315a48e2 (`origin/personal` had not advanced), and the canonical checkout was fast-forwarded to it. The served build that was checked is this revision except for the ticket record. This integration record follows as the next commit on `personal`.
 - Cleanup result: Completed. The dev server (pid 63221, port 3729) was stopped. The worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729` (with its ignored `node_modules`) and the local branch `design/team-member-stop-729` were removed; the branch was never pushed.
-- Ticket folder: `tickets/in-progress/team-member-stop-729/` (reopened for round 3)
+- Ticket folder: `tickets/done/team-member-stop-729/`
 
 ## Outcome And Handoff
 
@@ -56,4 +56,5 @@
   - Sample data: a stopped member has no running background task left, so the run tree agrees with the badge.
   - Checked in the browser: a Team with a working member, a Team where nobody works, stop, failed stop, start again (Team changed, member changed, both), a Team copy, the phone and Chinese.
 - Wording from the founder (2026-12-21): the confirming button of "Change all members?" says "Save" / 保存 (DC-20). Pictures retaken: VIS-009, VIS-010, VIS-016, VIS-107, VIS-113. This is not yet his approval of the design.
-- Next expected action: the founder looks at the preview. After approval: integrate into `personal`, move the ticket to `tickets/done/`, serve the preview from the canonical checkout, remove the worktree.
+- Approval of rounds 3 and 4: The founder approved the screens on 2026-12-21, after the "Save" wording: "The rest of UI are okay", told by the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`). This covers rounds 3 and 4 at `bdd06083`.
+- Ticket 775 (`runs-side-panel-775`): this integration takes its left side out of the design project's screens (commit `3c515ba2`). Its folder, spec, references and branch `design/runs-side-panel-775` are unchanged. Whether 775 is dropped is the founder's open decision.

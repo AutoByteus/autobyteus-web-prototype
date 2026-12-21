@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review` for rounds 3 (the desktop left side) and 4 (stop the Team to change its settings). Rounds 1 and 2 were approved; round 4 replaces the parts of them that let a running Team be edited
+- Status: `Approved` (rounds 1 to 4). Round 4 replaces the parts of rounds 1 and 2 that let a running Team be edited
 - Request / ticket: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Related requirements revision ID: `requirements-doc.md` SR-010 (`/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`)
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016; AC-008..AC-014, AC-016..AC-020, AC-022..AC-024; DEC-006, DEC-008, DEC-010, DEC-017
@@ -10,11 +10,12 @@
 - Review URL (round 1, closed at finalization): http://192.168.2.158:3729/workspace and /mobile
 - Explicit user-confirmation reference: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`) approved round 1 (design commit `cb0eeb0b`) in the founder's name on 2026-12-15, under the founder's rule that the Solution Designer approves UI design. He checked it against REQ-002, 006, 007, 009, 010, 011, 012, 013 and 014, and accepted design decisions 1–3 (thinking level in a setting, phone Save returns, DC-08 and DC-09).
 - Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them. The Solution Designer approved round 2 (commit `184c5aab`) on 2026-12-16, with the founder's direction: all five hold, the blue "Running" for a working member and the note on Fast are accepted.
-- Round 3 (2026-12-21): the founder asked for the old desktop left side back in this ticket's UI. The left side is again the app's own (one column, menu on top, Workspaces under it, the draggable slider between them), put back in commit `3c515ba2`. VIS-001..VIS-023 are retaken on it. No behaviour, text or Settings screen of this ticket changed (DC-01..DC-13). The founder looks at the preview before round 3 counts as approved.
+- Round 3 (2026-12-21): the founder asked for the old desktop left side back in this ticket's UI. The left side is again the app's own (one column, menu on top, Workspaces under it, the draggable slider between them), put back in commit `3c515ba2`. VIS-001..VIS-023 are retaken on it. No behaviour, text or Settings screen of this ticket changed (DC-01..DC-13). Approved with round 4 (below).
 - Round 4 (2026-12-21): the founder's rule, "If you want to change the setting on the individual agent, you stop it first. If you want to change the team setting, you stop it first … if you don't stop it, it's grayed out." (DEC-017). It is recorded as DC-14 to DC-16. VIS-108 is withdrawn; VIS-024, VIS-025 and VIS-114 are new. Checked in the browser on 2026-12-21 for a started Team, a Team copy and one member, desktop and phone, in English and Chinese. The Solution Designer reviewed it (`ui-review-sd-round-4.md`): the rule holds on every screen, DC-15 and DC-16 are accepted.
 - Round 4 correction (2026-12-21, UIR-06..UIR-08): the Team's badge uses the members' words and colours (DC-17), the phone's "Thinking" label is grey when locked (DC-18), and the spec says what happens when only members were changed and the Team starts again (DC-19). VIS-026 is new. In this spec, "the Team runs" means that the Team is up; its badge can then say "Running" or "Idle". The Solution Designer reviewed it at `57e0f103`: it passes.
-- Wording (2026-12-21, the founder while looking at the preview): the confirming button says "Save" (保存), "because we're basically saving" (DC-20). VIS-009, 010, 016, 107 and 113 are retaken. His approval of rounds 3 and 4 is still open.
-- Final check date: 2026-12-15; round 2 rechecked 2026-12-16 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
+- Wording (2026-12-21, the founder while looking at the preview): the confirming button says "Save" (保存), "because we're basically saving" (DC-20). VIS-009, 010, 016, 107 and 113 are retaken.
+- **Approval of rounds 3 and 4:** The founder approved the screens on 2026-12-21, after the "Save" wording: "The rest of UI are okay", told by the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`). This covers rounds 3 and 4 at `bdd06083`.
+- Final check date: 2026-12-15; round 2 rechecked 2026-12-16; rounds 3 and 4 rechecked 2026-12-21 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
 
 ## Repository And Baseline Provenance
 
@@ -22,8 +23,8 @@
 - Selected frontend application or product surface: `autobyteus-web`, run Settings: desktop Team/Agent Configuration panel, phone run Settings
 - Pinned source commit or revision: `personal@f16a53a1cc`; the desktop left side is checked against `personal@37759a4616`
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/team-member-stop-729` from `personal@315a48e2` (round 3 from `personal@44d4652f`)
-- UI reference revision or commit: the finalization commit on `personal` that contains this file (round 1 approved at `cb0eeb0b`; the final commit adds only the spec, the references and the ticket record)
-- Ticket folder: `tickets/in-progress/team-member-stop-729/` (back in `tickets/done/` when round 3 is approved)
+- UI reference revision or commit: the finalization commit on `personal` that contains this file (rounds 3 and 4 approved at `bdd06083`; the finalization adds only documents and the move of this folder)
+- Ticket folder: `tickets/done/team-member-stop-729/`
 - Baseline report path: `tickets/done/run-settings-baseline-refresh-820/` (run Settings, source `631ac539d6`) and `tickets/done/phone-run-screen-baseline-refresh-836/` (phone run screen, source `b8485fcf1b`). Between those pins and `f16a53a1cc`, the in-scope files differ only by accepted design changes, source refactors with no visible change, and application-owned read-only runs (out of scope). No refresh was needed.
 
 ## Problem And Design Rationale
