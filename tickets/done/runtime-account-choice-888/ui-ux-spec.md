@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections
+- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections. Third correction from the founder the same day (DC-03): the question says it straight, with a warning on the way to the API key; `Awaiting approval` by the Solution Designer
 - Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
 - Contract: autobyteus-779 `data-contract.md` C9
 - Page in the reference: `/settings?section=agent-runtimes` (how to run it, and the starting states, are below)
@@ -60,19 +60,20 @@ Texts of the key line:
 
 ### UIS-002 The question
 
-The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Cancel and one main button). Text `text-sm leading-6 gray-600`, 0.5rem between paragraphs.
+The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Cancel and one main button). Text `text-sm leading-6 gray-600`, 0.5rem between paragraphs. The warning (DC-03) is a line of its own in `amber-700`, without a box: a 1rem `heroicons:exclamation-triangle-20-solid` in `amber-500`, 0.375rem, then the text. The way back to sign-in has no warning.
 
 | | English | 中文 |
 | --- | --- | --- |
 | Action, to key | Use API key | 改用 API 密钥 |
 | Title, to key | Use an API key for {name}? | {name} 改用 API 密钥？ |
-| Body, to key | New runs use the {provider} API key “{label}” from the Key Vault. Every use is billed to this key. | 新的运行将使用密钥库中的 {provider} API 密钥“{label}”，每次使用都计费到此密钥。 |
+| Body, to key | Agents will use your {provider} API key “{label}”, not your subscription. | 智能体将使用你的 {provider} API 密钥“{label}”，而不是你的订阅。 |
 | Button, to key | Use API key | 改用 API 密钥 |
 | Action, to sign-in | Use sign-in | 改用账户登录 |
 | Title, to sign-in | Use sign-in for {name}? | {name} 改用账户登录？ |
-| Body, to sign-in | New runs use {name}'s own account. Usage goes to that account or its subscription, not to your {provider} API key. | 新的运行将使用 {name} 自己的登录账户。用量计入该账户或其订阅，不再计入你的 {provider} API 密钥。 |
+| Body, to sign-in | Agents will use your subscription, not your {provider} API key. | 智能体将使用你的订阅，而不是你的 {provider} API 密钥。 |
 | Button, to sign-in | Use sign-in | 改用账户登录 |
-| Both, second paragraph | Existing runs keep what they started with. | 已有的运行保持开始时的方式不变。 |
+| Warning, only to key, after the body | Every use will be billed to your API key. | 每次使用的费用都会计入你的 API 密钥。 |
+| Both, last paragraph | Conversations you already started don't change. | 已经开始的对话不受影响。 |
 | Saving | Saving… | 保存中… |
 | Failed (`settings.vault.saveFailed`) | Couldn't save. Try again. | 无法保存。请重试。 |
 
@@ -108,7 +109,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Data And What Engineering Must Make True
 
 - **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
-- **E-1:** "Existing runs keep what they started with" must be true for every runtime, in both directions (this ticket's engineering; confirmed by the Solution Designer). A run that is later switched to another runtime starts a new session there and follows the setting at that moment.
+- **E-1:** "Conversations you already started don't change" (a run keeps the sign-in or key it started with) must be true for every runtime, in both directions (this ticket's engineering; confirmed by the Solution Designer). A run that is later switched to another runtime starts a new session there and follows the setting at that moment.
 - **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save (confirmed by the Solution Designer). For the same reason the question does not say whether the runtime is signed in.
 - The action and the main button have the same text in both languages; the reference uses one text for both (`account.useKey`, `account.useSignIn`).
 - Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.

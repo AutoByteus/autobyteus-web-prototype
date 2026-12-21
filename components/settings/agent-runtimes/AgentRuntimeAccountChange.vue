@@ -8,8 +8,10 @@
       </template>
       <template v-else>
         <p v-if="shown.to === 'api-key'">{{ t('settings.agentRuntimes.account.change.keyBody', { provider: shown.provider, label: shown.keyLabel ?? '' }) }}</p>
-        <p v-else>{{ t('settings.agentRuntimes.account.change.signInBody', { name, provider: shown.provider }) }}</p>
-        <p>{{ t('settings.agentRuntimes.account.change.existingRuns') }}</p>
+        <p v-else>{{ t('settings.agentRuntimes.account.change.signInBody', { provider: shown.provider }) }}</p>
+        <!-- DC-03: only the way to the paid key has a warning -->
+        <p v-if="shown.to === 'api-key'" class="flex items-start gap-1.5 text-amber-700" data-testid="account-change-billed"><Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-1 h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />{{ t('settings.agentRuntimes.account.change.billed') }}</p>
+        <p>{{ t('settings.agentRuntimes.account.change.existing') }}</p>
         <p v-if="failed" role="alert" class="text-red-700" data-testid="account-change-failed">{{ t('settings.vault.saveFailed') }}</p>
       </template>
     </div>
@@ -18,6 +20,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import { useServerSettingsStore } from '~/stores/serverSettings'
 
