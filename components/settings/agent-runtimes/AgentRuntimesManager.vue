@@ -63,9 +63,12 @@
             v-for="runtime in runtimes ?? []"
             :key="runtime.runtimeKind"
             :runtime="runtime"
+            :deep-seek-key="deepSeekKey"
+            @auth-changed="state.refresh()"
             :node-access="nodeAccess"
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
+            @switch-channel="state.switchChannel(runtime.runtimeKind)"
             @use-previous="state.usePrevious(runtime.runtimeKind)"
             @sign-in="state.signIn(runtime.runtimeKind)"
             @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
@@ -79,15 +82,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { isRowChecking, useAgentRuntimes, type AgentRuntimeAnnouncement } from '~/composables/settings/useAgentRuntimes'
+import { keyVaultApi } from '~/services/keyVaultApi'
+import { vaultKeyringId } from '~/types/keyVault'
 import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
-import { pageTitle, secondaryButton } from '~/components/settings/settingsStyles'
+import { pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const { t } = useLocalization()
 const nodeStore = useNodeStore()
@@ -95,6 +100,21 @@ const windowNodeContextStore = useWindowNodeContextStore()
 const state = useAgentRuntimes()
 const { runtimes, loadStatus, signInBrowserAvailable, installMode } = state
 
+
+// Only a non-relayed node offers auth choices. DeepSeek has no choice, so its label comes from the key list.
+const deepSeekKey = ref<string | null>()
+watch([() => windowNodeContextStore.bindingRevision, () => runtimes.value?.some(row => row.auth)
+  && runtimes.value.some(row => row.runtimeKind === 'deepseek_harness' && row.installed)], async ([, needed], _, cleanup) => {
+  deepSeekKey.value = undefined
+  if (!needed) return
+  let active = true
+  cleanup(() => { active = false })
+  try {
+    const page = await keyVaultApi().read()
+    const ring = page.keyrings.find(item => item.id === vaultKeyringId('DEEPSEEK'))
+    if (active) deepSeekKey.value = ring?.keys.find(key => key.id === (ring.choice ?? ring.inUse))?.label ?? null
+  } catch { if (active) deepSeekKey.value = null }
+}, { immediate: true })
 
 // The own node does everything. A remote node signs in when its server can open a browser on its own desktop (the user
 // finishes there, in the Computers tab); otherwise it is status only.
@@ -127,6 +147,8 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'checked': return t('settings.agentRuntimes.announce.checked')
     case 'updated': return t('settings.agentRuntimes.announce.updated', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'updateFailed': return t('settings.agentRuntimes.announce.updateFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'switched': return t('settings.agentRuntimes.announce.switched', { name: agentRuntimeName(item.runtimeKind), version: item.version })
+    case 'switchFailed': return t('settings.agentRuntimes.announce.switchFailed', { name: agentRuntimeName(item.runtimeKind) })
     case 'installed': return t('settings.agentRuntimes.announce.installed', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'installFailed': return t('settings.agentRuntimes.announce.installFailed', { name: agentRuntimeName(item.runtimeKind) })
     case 'goBackFailed': return t('settings.agentRuntimes.announce.goBackFailed', { name: agentRuntimeName(item.runtimeKind) })

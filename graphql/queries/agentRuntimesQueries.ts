@@ -10,10 +10,19 @@ export const AgentRuntimes = gql`
       runtimeKind
       installed
       installedVersion
-      updates { state latestVersion }
+      updates {
+        state
+        latestVersion
+        channel
+        newerChannel { channel version switchCommand }
+      }
       previousVersion
       skippedVersion { version reason }
       account { state }
+      auth {
+        setting choice providerName keyLabel
+        keyProblem { problem keyring label vaultName vaultAddress }
+      }
       signInRoute
       installInstructionsUrl
       runningAgentCount

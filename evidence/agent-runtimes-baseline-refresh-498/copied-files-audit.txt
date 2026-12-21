@@ -1,0 +1,38 @@
+Files changed by agent-runtimes-baseline-refresh-498 against autobyteus-web at 37759a46160b9ca8ccb40b86abb4beb7c92b3217 (git blob ids).
+
+adapted    89c0cb1d757f b70a136fe84d components/settings/AboutSettingsManager.vue
+adapted    c30634b33459 4dfc8115e0be components/settings/AgentPackagesManager.vue
+identical  6f8eeb3b7602 6f8eeb3b7602 components/settings/DisplaySettingsManager.vue
+adapted    076b8874a6bb 28358c4847f5 components/settings/ExtensionsManager.vue
+identical  a48ee5d781cf a48ee5d781cf components/settings/LanguageSettingsManager.vue
+identical  748c9392e229 748c9392e229 components/settings/TokenUsageStatistics.vue
+identical  1d36a3105c2c 1d36a3105c2c components/settings/agent-runtimes/AgentRuntimeRow.vue
+identical  9df78d3f0cb3 9df78d3f0cb3 components/settings/agent-runtimes/AgentRuntimesManager.vue
+identical  8e6d78833db1 8e6d78833db1 components/settings/agent-runtimes/agentRuntimesPresentation.ts
+adapted    1c5f96a947dd 60f26d698ada components/settings/model-routing/ModelRoutingManager.vue
+identical  2c2d86e025ac 2c2d86e025ac components/settings/profile/ProfileSettings.vue
+removed    -            - components/settings/settingsStyles.ts (the source moved it to components/settings/styles/)
+identical  bf5ec49509df bf5ec49509df components/settings/styles/settingsStyles.ts
+identical  1f5e8ac42f8f 1f5e8ac42f8f components/settings/token-usage/TokenUsageModelStatisticsTable.vue
+identical  22f0f7e4175a 22f0f7e4175a components/settings/token-usage/TokenUsageRunDetailsView.vue
+identical  68ed853ae0cd 68ed853ae0cd components/settings/token-usage/TokenUsageTaskStatisticsTable.vue
+adapted    0214338e2358 12b906a15909 components/settings/token-usage/analytics/TokenUsageAnalyticsView.vue
+adapted    9bedfdf550fc 946dbccb21a3 components/settings/vault/VaultManager.vue
+adapted    352505e5e272 59c2cffac0a4 components/settings/vault/vaultStyles.ts
+identical  2e47279a91ff 2e47279a91ff composables/settings/useAgentRuntimes.ts
+identical  5f4584b40821 5f4584b40821 graphql/mutations/agentRuntimesMutations.ts
+identical  e2102b561163 e2102b561163 graphql/queries/agentRuntimesQueries.ts
+identical  040846a8c989 040846a8c989 localization/messages/en/agentRuntimesSettings.ts
+identical  b65d032ce2fe b65d032ce2fe localization/messages/zh-CN/agentRuntimesSettings.ts
+adapted    3c09ff01cd0d 2e39d78dd9e1 pages/settings.vue
+no source  5e43b5bacd77 -            prototype/source-observation/fixtures.mjs
+no source  907fdaa828af -            prototype/source-observation/node-settings-fixtures.mjs
+no source  61b4fee862f2 -            prototype/vault/vaultRuntimeAuth.ts
+adapted    61ee4390ff02 79ba27f1460a services/keyVaultApi.ts
+identical  d29240801c01 d29240801c01 types/agentRuntimes.ts
+identical  c76d60147ad8 c76d60147ad8 types/keyVault.ts
+adapted    9c55324e84ac 6dc896ee1519 utils/apolloClient.ts
+
+Notes
+- "adapted" Settings pages above (About, Agent Packages, Extensions, Model Routing, Token usage analytics, Key Vault, pages/settings.vue): the only change made by this refresh is the import path of the shared styles (`~/components/settings/styles/settingsStyles`); they differ from the source for earlier, accepted reasons.
+- "no source": `prototype/` files are the design's own simulation; `services/keyVaultApi.ts` answers the one vault read the page makes from the simulated vault; `utils/apolloClient.ts` gained the runtime auth, the server-setting save and nothing else.

@@ -11,6 +11,7 @@
  * subscriptions stay inert.
  */
 import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
+import { saveRuntimeAuthSetting, withVaultRuntimeAuth } from '~/prototype/vault/vaultRuntimeAuth'
 import { GITHUB_MUTATIONS } from '~/prototype/source-observation/github-integration-fixtures.mjs'
 import { EMBEDDING_MUTATIONS } from '~/prototype/source-observation/embedding-fixtures.mjs'
 import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SKILL_SOURCE_MUTATIONS } from '~/prototype/source-observation/fixtures.mjs'
@@ -189,6 +190,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const state = fixtureState()
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)
+  // agent-runtimes-baseline-refresh-498: each runtime's Sign-in or API key and its key in use come from the simulated vault.
+  if (name === 'AgentRuntimes') data = withVaultRuntimeAuth(data)
   // run-settings-baseline-refresh-820: the hidden running-copies seed (localStorage `autobyteus.prototype.runningCopies`).
   if (name === 'GetAgentRunCollaboration') data = withRunningCopies(data)
   // The simulated nodes answer after their own delay (prototype/nodes/network-world.mjs).
@@ -295,6 +298,10 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
       window.dispatchEvent(new CustomEvent('prototype-remote-stopped', { detail: { agentRunId: input.agentRunId ?? null, teamRunId: input.teamRunId ?? null } }))
       return { data: structuredClone(remote) }
     }
+  }
+  // agent-runtimes-baseline-refresh-498: choosing Sign-in or API key for a runtime saves a server setting; the vault holds the choice, and may refuse it.
+  if (name === 'UpdateServerSetting' && !(await saveRuntimeAuthSetting(request.variables || {}))) {
+    return settle(name, request, { data: null, errors: [{ message: 'Synthetic server setting save failure.', extensions: { code: 'SETTING_SAVE_FAILED' } }] })
   }
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)

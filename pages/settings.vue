@@ -350,7 +350,7 @@ import {
   SETTINGS_NAVIGATION_MIN_WIDTH,
   useSettingsNavigationResize,
 } from '~/composables/useSettingsNavigationResize';
-import { pageSpace } from '~/components/settings/settingsStyles';
+import { pageSpace } from '~/components/settings/styles/settingsStyles';
 
 definePageMeta({
   layout: 'settings',

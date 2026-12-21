@@ -6,8 +6,9 @@
 // - Notification Center and "Update checks" (autobyteus-209): `GetUpdateNotifications`, `MarkUpdateNotificationsRead`,
 //   `ClearUpdateNotification`, `GetUpdateChecksCapability`, `SetUpdateChecksEnabled`. Updating a package or a skill
 //   source (the source's own existing mutations) marks its notification handled.
-// - Settings → Agent Runtimes (runtime-lifecycle-review; vault-settings-baseline-refresh-779): `AgentRuntimes` and its five mutations. Work moves one step
-//   per read of `AgentRuntimes`, so the observation node and the baseline advance alike.
+// - Settings → Agent Runtimes (runtime-lifecycle-review; vault-settings-baseline-refresh-779; agent-runtimes-baseline-refresh-498): `AgentRuntimes` and its
+//   six mutations (the sixth switches to a newer update channel). Work moves one step per read of `AgentRuntimes`, so the observation node and the
+//   baseline advance alike. A runtime's `auth` (Sign-in or API key and the key in use) is added by `withRuntimeAuth`, from the caller's vault.
 // - update-checks-and-auto-updates (autobyteus-210, design-only): a fourth category (`AGENT_RUNTIME`, the desktop's own node),
 //   automatic outcomes on the notifications (`outcome`), the node's check intervals and automatic-update switches
 //   (`GetUpdateAutomationSettings`, `SetUpdateAutomationSettings`), and a scripted timeline: turning a switch on applies
@@ -21,7 +22,7 @@ const failure = (message, code) => ({ __projectError: { message, extensions: { c
 
 export const NODE_SETTINGS_MUTATIONS = new Set([
   'MarkUpdateNotificationsRead', 'ClearUpdateNotification', 'SetUpdateChecksEnabled', 'SetUpdateCheckInterval', 'SetAutomaticUpdates', 'UpdateAgentPackage',
-  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'UseAgentRuntimePreviousVersion', 'StartAgentRuntimeSignIn', 'CancelAgentRuntimeSignIn',
+  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'SwitchAgentRuntimeChannel', 'UseAgentRuntimePreviousVersion', 'StartAgentRuntimeSignIn', 'CancelAgentRuntimeSignIn',
 ])
 
 // ---------------------------------------------------------------- Notification Center
@@ -75,6 +76,9 @@ const RUNTIME_ORDER = ['codex_app_server', 'claude_agent_sdk', 'antigravity_cli'
 // the user installs them. `runtimes_node_off`: its automatic updates are off, so a missing runtime is not installed.
 const NODE_INSTALL_SCENARIOS = new Set(['runtimes_node', 'runtimes_node_mixed', 'runtimes_node_fails', 'runtimes_node_off'])
 const installsItself = (state) => NODE_INSTALL_SCENARIOS.has(state.scenario)
+// agent-runtimes-baseline-refresh-498: Grok on the stable channel with the unified one newer (`_update`: Grok is also behind its own channel; `_blocked`: agents run;
+// `_fails`: the switch fails; `_unified`: already on the unified channel).
+const CHANNEL_SCENARIOS = new Set(['runtimes_channel', 'runtimes_channel_update', 'runtimes_channel_blocked', 'runtimes_channel_fails', 'runtimes_channel_unified'])
 const SIGN_IN_BROWSER_SCENARIOS = new Set(['runtimes_remote_desktop', 'runtimes_node', 'runtimes_node_mixed'])
 const INSTALL_URL = {
   codex_app_server: 'https://example.invalid/install/codex', claude_agent_sdk: 'https://example.invalid/install/claude',
@@ -95,7 +99,9 @@ const runtime = (kind, fields) => ({
   kind, installed: true, version: null, latest: null, checkFails: false, updateFails: false, account: 'SIGNED_IN', route: 'BROWSER', agents: 0,
   checking: 0, updatesState: 'NOT_CHECKED', accountState: 'UNKNOWN', checkedAt: null, operation: null, signInFails: false,
   // Node installs: the kept previous version, the skipped one, and how an install of a missing runtime ends.
-  previous: null, skipped: null, previousFails: false, installFails: false, ...fields,
+  previous: null, skipped: null, previousFails: false, installFails: false,
+  // agent-runtimes-baseline-refresh-498: the update channel the installed version follows, a newer one the user may switch to, and how the switch ends.
+  channel: null, newerChannel: null, switchFails: false, ...fields,
 })
 const runtimeRows = (scenario) => {
   const rows = [
@@ -149,6 +155,18 @@ const runtimeRows = (scenario) => {
     Object.assign(row('codex_app_server'), { previousFails: true })
     Object.assign(row('claude_agent_sdk'), { updateFails: true })
   }
+  // agent-runtimes-baseline-refresh-498: Grok follows an update channel and may find a newer one (the unified channel).
+  if (CHANNEL_SCENARIOS.has(scenario)) {
+    const unified = { channel: 'unified', version: '1.1.0', switchCommand: `${COMMAND_NAME.grok_build} update --channel unified` }
+    Object.assign(row('grok_build'), { installed: true, version: '1.0.62', latest: '1.0.62', account: 'SIGNED_IN', route: 'BROWSER', channel: 'stable', newerChannel: unified })
+    if (scenario === 'runtimes_channel_update') Object.assign(row('grok_build'), { version: '1.0.60' })
+    if (scenario === 'runtimes_channel_blocked') Object.assign(row('grok_build'), { version: '1.0.60', agents: 2 })
+    if (scenario === 'runtimes_channel_fails') Object.assign(row('grok_build'), { switchFails: true })
+    if (scenario === 'runtimes_channel_unified') Object.assign(row('grok_build'), { version: '1.1.0', latest: '1.1.0', channel: 'unified', newerChannel: null })
+    // The node's periodic check has already read Grok's channel.
+    const grok = row('grok_build')
+    Object.assign(grok, { updatesState: grok.latest !== grok.version ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE', accountState: 'SIGNED_IN', checkedAt: hoursAgo(0.3) })
+  }
   if (scenario === 'runtimes_update_fails') Object.assign(row('claude_agent_sdk'), { updateFails: true })
   if (scenario === 'runtimes_sign_in_fails') Object.assign(row('codex_app_server'), { account: 'SIGNED_OUT', signInFails: true })
   // A remote node whose server can open a browser on its own desktop: Codex is signed out there, and Sign in finishes.
@@ -161,7 +179,7 @@ const newOperation = (kind, command, fromVersion, toVersion) => ({ kind, state: 
 const resolveRow = (item) => {
   item.checking = 0
   item.checkedAt = new Date().toISOString()
-  if (item.checkFails) { item.updatesState = 'CHECK_FAILED'; item.accountState = item.account === 'UNKNOWN' ? 'UNKNOWN' : item.account; return }
+  if (item.checkFails) { item.updatesState = 'CHECK_FAILED'; item.accountState = item.account === 'UNKNOWN' ? 'UNKNOWN' : item.account; item.channel = null; item.newerChannel = null; return }
   item.updatesState = item.latest && item.latest !== item.version ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE'
   item.accountState = item.account
 }
@@ -188,6 +206,14 @@ const advanceRuntimes = (ns) => {
         Object.assign(item, { installed: true, version: item.latest, account: 'SIGNED_OUT', checking: 1 })
         item.operation = { ...operation, state: 'SUCCEEDED', step: null, toVersion: item.latest }
       }
+    } else if (operation.kind === 'SWITCH_CHANNEL') {
+      if (operation.steps <= UPDATE_STEPS.length) { operation.step = UPDATE_STEPS[operation.steps - 1]; continue }
+      if (item.switchFails) item.operation = { ...operation, state: 'FAILED', step: null, error: `${operation.command}: step 3 of 3 failed\nThe installer exited with code 1.\nNothing was changed.` }
+      else {
+        // The vendor command moved Grok to the newer channel; the check that follows reads the new channel and finds nothing newer.
+        Object.assign(item, { version: operation.toVersion, latest: operation.toVersion, channel: item.newerChannel?.channel ?? item.channel, newerChannel: null, updatesState: 'UP_TO_DATE', checkedAt: new Date().toISOString() })
+        item.operation = { ...operation, state: 'SUCCEEDED', step: null }
+      }
     } else if (operation.kind === 'UPDATE') {
       if (operation.steps <= UPDATE_STEPS.length) { operation.step = UPDATE_STEPS[operation.steps - 1]; continue }
       if (item.updateFails && operation.nodeInstall) {
@@ -209,17 +235,51 @@ const advanceRuntimes = (ns) => {
     }
   }
 }
+const channelView = (item) => {
+  const known = item.installed && (item.updatesState === 'UP_TO_DATE' || item.updatesState === 'UPDATE_AVAILABLE') && item.checking === 0
+  return { channel: known ? item.channel : null, newerChannel: known && item.newerChannel ? { __typename: 'AgentRuntimeNewerChannel', ...item.newerChannel } : null }
+}
 const runtimeView = (item) => ({
   __typename: 'AgentRuntime', runtimeKind: item.kind, installed: item.installed, installedVersion: item.installed ? item.version : null,
-  updates: { __typename: 'AgentRuntimeUpdates', state: item.installed ? item.checking > 0 ? 'CHECKING' : item.updatesState : 'NOT_CHECKED', latestVersion: item.installed && item.updatesState === 'UPDATE_AVAILABLE' ? item.latest : null },
+  updates: { __typename: 'AgentRuntimeUpdates', state: item.installed ? item.checking > 0 ? 'CHECKING' : item.updatesState : 'NOT_CHECKED', latestVersion: item.installed && item.updatesState === 'UPDATE_AVAILABLE' ? item.latest : null,
+    ...channelView(item) },
   previousVersion: item.installed ? item.previous : null,
   skippedVersion: item.skipped ? { __typename: 'AgentRuntimeSkippedVersion', version: item.skipped.version, reason: item.skipped.reason } : null,
   account: { __typename: 'AgentRuntimeAccount', state: !item.installed ? 'NOT_APPLICABLE' : item.checking > 0 ? 'CHECKING' : item.accountState },
   signInRoute: item.route, installInstructionsUrl: INSTALL_URL[item.kind], runningAgentCount: item.agents,
   operation: item.operation ? { __typename: 'AgentRuntimeOperation', kind: item.operation.kind, state: item.operation.state, command: item.operation.command, step: item.operation.step,
     fromVersion: item.operation.fromVersion, toVersion: item.operation.toVersion, error: item.operation.error } : null,
-  checkedAt: item.checkedAt,
+  checkedAt: item.checkedAt, auth: null,
 })
+
+// ---------------------------------------------------------------- Sign-in or API key (agent-runtimes-baseline-refresh-498)
+// The node's `auth` of a runtime that has a choice (the server's AgentRuntimeAuth): the setting that holds it, its provider, and the provider's key
+// in use or why there is none. It comes from the caller's vault, so `withRuntimeAuth` takes it from `facts(kind)`: the baseline reads its simulated
+// vault (prototype/vault/vaultRuntimeAuth.ts), the observation node a disposable stand-in. A relayed node has no choice, and DeepSeek Harness never has.
+export const RUNTIME_AUTH = {
+  claude_agent_sdk: { setting: 'AUTOBYTEUS_CLAUDE_AUTH', providerName: 'Anthropic', keyring: 'provider.anthropic.api-key' },
+  codex_app_server: { setting: 'AUTOBYTEUS_CODEX_AUTH', providerName: 'OpenAI', keyring: 'provider.openai.api-key' },
+  grok_build: { setting: 'AUTOBYTEUS_GROK_AUTH', providerName: 'xAI', keyring: 'provider.grok.api-key' },
+  antigravity_cli: { setting: 'AUTOBYTEUS_ANTIGRAVITY_AUTH', providerName: 'Google AI Studio', keyring: 'provider.google.ai-studio.api-key' },
+}
+/** The runtime whose choice a server setting holds, or null. */
+export const runtimeOfAuthSetting = (key) => Object.keys(RUNTIME_AUTH).find(kind => RUNTIME_AUTH[kind].setting === String(key ?? '').trim().toUpperCase()) ?? null
+/** `facts(kind)`: `{ relayed, choice: 'sign-in' | 'api-key', keyLabel: string | null, keyProblem: { problem, label, vaultName, vaultAddress } | null }`. */
+export const withRuntimeAuth = (data, facts) => {
+  if (!Array.isArray(data?.agentRuntimes)) return data
+  return {
+    ...data,
+    agentRuntimes: data.agentRuntimes.map((row) => {
+      const known = RUNTIME_AUTH[row.runtimeKind]
+      const fact = known ? facts(row.runtimeKind) : null
+      if (!known || !fact || fact.relayed) return row
+      return { ...row, auth: {
+        __typename: 'AgentRuntimeAuth', setting: known.setting, choice: fact.choice, providerName: known.providerName, keyLabel: fact.keyLabel,
+        keyProblem: fact.keyProblem ? { __typename: 'AgentRuntimeKeyProblem', keyring: known.keyring, label: null, vaultName: null, vaultAddress: null, ...fact.keyProblem } : null,
+      } }
+    }),
+  }
+}
 
 // ---------------------------------------------------------------- state
 const RUNTIME_NAMES = { codex_app_server: 'Codex', claude_agent_sdk: 'Claude', antigravity_cli: 'Antigravity', grok_build: 'Grok' }
@@ -375,7 +435,7 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
     case 'GetUpdateNotifications': case 'MarkUpdateNotificationsRead': case 'ClearUpdateNotification': case 'GetUpdateChecksCapability': case 'SetUpdateChecksEnabled':
     case 'GetUpdateAutomationSettings': case 'SetUpdateCheckInterval': case 'SetAutomaticUpdates':
     case 'AvailableAgentRuntimes':
-    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'UseAgentRuntimePreviousVersion': case 'StartAgentRuntimeSignIn': case 'CancelAgentRuntimeSignIn':
+    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'SwitchAgentRuntimeChannel': case 'UseAgentRuntimePreviousVersion': case 'StartAgentRuntimeSignIn': case 'CancelAgentRuntimeSignIn':
       return nodeSettingsState(state)
     default: return null
   } })()
@@ -445,6 +505,13 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
         ? { ...newOperation('UPDATE', `install ${COMMAND_NAME[item.kind]} ${item.latest}`, item.version, item.latest), nodeInstall: true }
         : newOperation('UPDATE', UPDATE_COMMAND[item.kind], item.version, item.latest)
       return { updateAgentRuntime: true }
+    }
+    case 'SwitchAgentRuntimeChannel': {
+      const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])
+      // Refused while the runtime's agents run, another operation runs, it is checking or there is no newer channel: nothing starts.
+      if (!item || !item.installed || item.agents > 0 || item.operation?.state === 'RUNNING' || item.checking > 0 || !item.newerChannel) return { switchAgentRuntimeChannel: false }
+      item.operation = newOperation('SWITCH_CHANNEL', item.newerChannel.switchCommand, item.version, item.newerChannel.version)
+      return { switchAgentRuntimeChannel: true }
     }
     case 'UseAgentRuntimePreviousVersion': {
       const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])

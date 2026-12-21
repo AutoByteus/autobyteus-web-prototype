@@ -168,7 +168,7 @@ import { useAppUpdateStore } from '~/stores/appUpdateStore';
 import { getSettingsAppUpdateErrorMessageKey } from '~/utils/appUpdateErrorDisplay';
 import { describeInterval } from '~/utils/updateInterval';
 import UpdateIntervalField from '~/components/settings/UpdateIntervalField.vue';
-import { pageText, pageTitle, primaryButton, secondaryButton } from '~/components/settings/settingsStyles';
+import { pageText, pageTitle, primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const appUpdateStore = useAppUpdateStore();
 const { t } = useLocalization();

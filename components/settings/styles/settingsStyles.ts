@@ -1,4 +1,4 @@
-// vault-settings-779 (design, SR-023): what all settings pages have in common, so that they look like one product.
+// What all settings pages have in common, so that they look like one product.
 const focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 /** Where every page starts beside the menu, and the one right edge they share: the content is at most 72rem wide. */
