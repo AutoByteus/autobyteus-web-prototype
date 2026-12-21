@@ -1,7 +1,8 @@
 <template>
   <!-- runtime-accounts-redesign-498 (design): all accounts of a runtime, in its Accounts cell, each by the email its program
-       reports. One line each, from the cell's left edge: dot, email, plan, then what can be done.
-       The account in use has the table's green (amber once its sign-in ended); every other one is grey. -->
+       reports. One line each, in a grid whose columns are as wide as
+       their content: dot | email | Switch or Sign in | trash. So all actions start shortly after the longest email.
+       The email of the account in use has the table's green (amber once its sign-in ended); every other one is grey. -->
   <section class="ra-accounts text-sm" :aria-label="t('settings.agentRuntimes.accounts.listLabel', { name })" :data-testid="`runtime-${kind}-accounts`">
     <p v-if="waiting" class="ra-line flex items-center gap-2 text-gray-500" role="status">
       <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
@@ -9,12 +10,13 @@
     <!-- Never signed in: one thing to do. A window that can't sign in says so instead. -->
     <p v-else-if="!accounts.length" class="ra-line flex items-center" data-testid="account-none">
       <span v-if="signingIn" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
-      <button v-else-if="signInHere" type="button" :class="smallButton" :aria-label="`${name}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(null)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
+      <button v-else-if="signInHere" type="button" :class="signInButton" :aria-label="`${name}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(null)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
       <span v-else class="flex items-center gap-1.5 text-amber-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
     </p>
 
-    <ul v-if="accounts.length">
-      <li v-for="account in accounts" :key="account.id" :data-testid="`account-${account.email ?? 'unknown'}`" :data-active="account.active ? 'true' : 'false'">
+    <ul v-if="accounts.length" class="ra-list -mx-2">
+      <li v-for="account in accounts" :key="account.id" :data-testid="`account-${account.email ?? 'unknown'}`" :data-active="account.active ? 'true' : 'false'"
+        :class="removing === account.id ? 'col-span-full px-2' : 'ra-line ra-account rounded-md px-2'">
         <!-- Remove asks first -->
         <div v-if="removing === account.id" class="py-1.5 pl-3" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
           <p class="break-words text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { who: nameOf(account, 'this') }) }}</p>
@@ -28,26 +30,24 @@
         </div>
 
         <template v-else>
+          <span class="h-1.5 w-1.5 rounded-full" :class="!account.active ? 'bg-gray-400' : account.signedIn ? 'bg-green-600' : 'bg-amber-500'" aria-hidden="true"></span>
           <!-- Colour shows the account in use; a screen reader hears it -->
-          <div class="ra-line flex flex-wrap items-center gap-x-2 gap-y-1 pl-3">
-            <span class="relative flex min-w-0 max-w-full items-center" :class="!account.active ? 'text-gray-500' : account.signedIn ? 'font-medium text-green-700' : 'font-medium text-amber-700'">
-              <span class="absolute -left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full" :class="!account.active ? 'bg-gray-400' : account.signedIn ? 'bg-green-600' : 'bg-amber-500'" aria-hidden="true"></span>
-              <span v-if="account.active" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
-              <span class="min-w-0 truncate" :title="account.email ?? undefined" data-testid="account-email">{{ account.email ?? t('settings.agentRuntimes.accounts.emailUnknown') }}</span>
-            </span>
-            <span v-if="planOf(account)" class="text-gray-500" data-testid="account-plan">{{ planOf(account) }}</span>
-            <!-- What can be done stays together, also when it moves to the next line under the email -->
-            <span v-if="!account.active || !account.signedIn" class="inline-flex items-center gap-x-2">
-              <template v-if="!account.signedIn">
-                <span v-if="signingIn && signIn?.accountId === account.id" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
-                <button v-else-if="signInHere" type="button" :class="smallButton" :disabled="signingIn" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
-                <span v-else :class="account.active ? 'text-amber-700' : 'text-gray-500'">{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
-              </template>
-              <button v-else-if="!account.active" type="button" :class="smallButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.useAria', { who: nameOf(account, 'this'), name })" data-testid="account-use" @click="use(account)">{{ t('settings.agentRuntimes.accounts.use') }}</button>
-              <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
-              <button v-if="!account.active && !account.own" type="button" class="relative rounded px-1 text-sm text-gray-500 after:absolute after:-inset-y-1.5 after:inset-x-0 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${nameOf(account, 'this')}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
-            </span>
+          <p class="ra-who flex min-w-0 leading-5" :class="!account.active ? 'text-gray-500' : account.signedIn ? 'text-green-700' : 'text-amber-700'">
+            <span v-if="account.active" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
+            <span class="min-w-0 truncate" :class="{ 'font-medium': account.active }" :title="account.email ?? undefined" data-testid="account-email">{{ account.email ?? t('settings.agentRuntimes.accounts.emailUnknown') }}</span>
+            <!-- Only where two accounts have the same email -->
+            <span v-if="tellsApart(account)" class="relative flex-shrink-0" data-testid="account-organization"><span class="absolute left-1" aria-hidden="true">·</span>{{ tellsApart(account) }}</span>
+          </p>
+          <div class="col-start-3 flex items-center whitespace-nowrap pl-4 empty:hidden">
+            <template v-if="!account.signedIn">
+              <span v-if="signingIn && signIn?.accountId === account.id" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
+              <button v-else-if="signInHere" type="button" :class="linkButton" :disabled="signingIn" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
+              <span v-else :class="account.active ? 'text-amber-700' : 'text-gray-500'">{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+            </template>
+            <button v-else-if="!account.active" type="button" :class="linkButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.switchAria', { who: nameOf(account, 'this'), name })" data-testid="account-switch" @click="switchTo(account)">{{ t('settings.agentRuntimes.accounts.switch') }}</button>
           </div>
+          <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
+          <button v-if="!account.active && !account.own" type="button" :class="trashButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" :title="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)"><Icon icon="heroicons:trash" class="h-4 w-4" aria-hidden="true" /></button>
         </template>
       </li>
     </ul>
@@ -68,17 +68,16 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import { dangerButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
+import { dangerButton, linkButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 import { canSignInHere, type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import {
-  clearNote, freshAccount, noteOf, removeAccount, signInOf, startSignIn, useAccount, waitsForReading,
+  clearNote, freshAccount, noteOf, removeAccount, signInOf, startSignIn, switchAccount, waitsForReading,
   type Identity, type RowState, type RuntimeAccount,
 } from '~/prototype/runtime-accounts/accountsWorld'
 
 const props = defineProps<{ kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; row: RowState }>()
 const emit = defineEmits<{ (event: 'announce', text: string): void }>()
-const { t, resolvedLocale } = useLocalization()
-const locale = computed(() => String(resolvedLocale.value || 'en'))
+const { t } = useLocalization()
 const name = computed(() => agentRuntimeName(props.kind))
 const signInHere = computed(() => canSignInHere(props.nodeAccess))
 const waiting = computed(() => waitsForReading(props.kind, props.row))
@@ -87,16 +86,17 @@ const signIn = computed(() => signInOf(props.kind))
 const signingIn = computed(() => signIn.value !== null && signIn.value.state !== 'failed')
 const note = computed(() => noteOf(props.kind))
 const busy = ref(false)
-/** Sign in and Use: the table's white button, low enough for the line of an email. A finger gets more room than it shows. */
-const smallButton = 'relative inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
+/** Never signed in: the only thing in the cell, so a button. A finger gets more room than it shows. */
+const signInButton = 'relative inline-flex h-7 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-2 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
+/** Dark enough to read as a control beside the grey email; red only when pointed at, so Switch stays the line's main action. */
+const trashButton = 'col-start-4 ml-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-700 transition-colors max-lg:h-11 max-lg:w-11 hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 const addButton = 'ra-line relative -ml-2 inline-flex items-center rounded-md pl-5 pr-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 
-/** Two accounts with one email are told apart by their organization. */
-const sharesEmail = (who: Identity) => props.accounts.filter((one) => one.email !== null && one.email === who.email).length > 1
+/** Two accounts with the same email are told apart by their organization, or by the plan where the program reports none. */
+const tellsApart = (who: Identity) => who.email !== null && props.accounts.filter((one) => one.email === who.email).length > 1 ? who.organization ?? who.plan : null
 const nameOf = (who: Identity, unknown: 'this' | 'previous') => who.email === null
   ? t(`settings.agentRuntimes.accounts.${unknown}Account`)
-  : sharesEmail(who) && who.organization ? `${who.email} (${who.organization})` : who.email
-const planOf = (account: RuntimeAccount) => [account.plan, sharesEmail(account) ? account.organization : null].filter(Boolean).join(' · ')
+  : tellsApart(who) ? `${who.email} (${tellsApart(who)})` : who.email
 
 const noteLines = computed(() => {
   const now = note.value
@@ -110,9 +110,9 @@ const noteLines = computed(() => {
   ].filter(Boolean)
 })
 
-const use = async (account: RuntimeAccount) => {
+const switchTo = async (account: RuntimeAccount) => {
   busy.value = true
-  await useAccount(props.kind, account.id, props.row)
+  await switchAccount(props.kind, account.id, props.row)
   busy.value = false
   emit('announce', '')
 }
@@ -144,10 +144,24 @@ const remove = async (account: RuntimeAccount) => {
 </script>
 
 <style scoped>
-/* Stacked: lines a finger can hit. In the table: a short list whose first line is level with the other columns' (2.25rem high). */
-.ra-line { min-height: 2.25rem; padding-top: 0.125rem; padding-bottom: 0.125rem; }
+/* The last column takes what is left, so a question or a band can be as wide as the cell. */
+.ra-list { display: grid; grid-template-columns: auto minmax(0, max-content) auto auto minmax(0, 1fr); }
+.ra-account { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+/* Each part has room for a separator before it. It is cut off at the line's start, so also where the organization wraps. */
+.ra-who { margin-left: -0.375rem; clip-path: inset(0 0 0 0.75rem); }
+.ra-who > :not(.sr-only) { padding-left: 0.75rem; }
+.ra-account:has(:focus-visible) { background-color: theme('colors.gray.50'); }
+@media (hover: hover) { .ra-account:hover { background-color: theme('colors.gray.50'); } }
+
+/* Every line has one height: a finger's, or in the table a short one that starts level with the other columns' first line.
+   Where the cell is narrow, an organization without room beside its email goes under it, in the same height. */
+.ra-line { min-height: 2.75rem; }
+.ra-who { flex-wrap: wrap; }
 @container agent-runtimes (min-width: 58rem) {
-  .ra-accounts { padding-top: 0.25rem; }
-  .ra-line { min-height: 1.75rem; }
+  .ra-who { flex-wrap: nowrap; }
+  @media (min-width: 1024px) {
+    .ra-accounts { padding-top: 0.25rem; }
+    .ra-line { min-height: 1.75rem; }
+  }
 }
 </style>

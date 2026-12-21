@@ -6,8 +6,9 @@
  * Starting state (hidden seed, localStorage `autobyteus.prototype.runtimeAccounts`):
  * - absent or `one`: each signed-in runtime has one account; Antigravity was never signed in.
  * - `none`: no runtime was ever signed in.
- * - `several`: Codex has two accounts, the one in use at its weekly limit (the failed-turn card's run stopped on it); Claude
- *   has two with the same email in different organizations.
+ * - `several`: Codex and Claude have two accounts each; Codex's one in use is at its limit (the failed-turn card's run stopped on it).
+ * - `same_email`: like `several`, but Claude's two have the same email in different organizations.
+ * - `three`: like `several`, but Claude has three accounts, with a short, a usual and a long email.
  * - `signed_out`: the sign-in of the account in use ended: Codex (its only account) and Claude (another one is signed in).
  * - `unknown`: Codex's account in use did not report its email.
  * - `working`: 2 agents are working on Claude's account in use; they finish about 20 s after a switch.
@@ -50,16 +51,27 @@ const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
 const build = (seed: string): Record<string, RuntimeEntry> => {
   const entry = (active: string | null, ...accounts: Stored[]): RuntimeEntry => ({ active, accounts })
   if (seed === 'none') return Object.fromEntries(ACCOUNT_RUNTIMES.map((kind) => [kind, entry(null)]))
-  if (!['several', 'signed_out', 'unknown', 'working', 'stale'].includes(seed)) return {}
+  if (!['several', 'same_email', 'three', 'signed_out', 'unknown', 'working', 'stale'].includes(seed)) return {}
   const codexCompany = account(CODEX_COMPANY, 'alex@company.com', 'Plus', { atLimit: true })
   const codexOwn = account('own', 'alex@gmail.com', 'Pro')
   const world: Record<string, RuntimeEntry> = {
     codex_app_server: entry(CODEX_COMPANY, codexOwn, codexCompany),
     claude_agent_sdk: entry('own',
+      account('own', 'alex@gmail.com', 'Max'),
+      account(CLAUDE_COMPANY, 'alex@company.com', 'Team')),
+  }
+  if (seed === 'same_email') {
+    world.claude_agent_sdk = entry('own',
       account('own', 'alex@gmail.com', 'Max', { organization: 'Personal' }),
-      account(CLAUDE_COMPANY, 'alex@gmail.com', 'Team', { organization: 'Northwind' })),
+      account(CLAUDE_COMPANY, 'alex@gmail.com', 'Team', { organization: 'Northwind' }))
   }
   if (seed === 'stale') codexOwn.endedSinceCheck = true
+  if (seed === 'three') {
+    world.claude_agent_sdk = entry('own',
+      account('own', 'alex@gmail.com', 'Max'),
+      account(CLAUDE_COMPANY, 'alexandra.hoffmann@northwind.example', 'Team'),
+      account('5b0c6f7e-2a41-4d0e-8c55-91d2e7a3b608', 'al@lab.example', 'Pro'))
+  }
   if (seed === 'signed_out') {
     world.codex_app_server = entry('own', account('own', 'alex@gmail.com', 'Pro', { signedIn: false }))
     world.claude_agent_sdk = entry(CLAUDE_COMPANY,
@@ -96,7 +108,7 @@ const state = reactive({
   signIns: {} as Record<string, SignIn>, notes: {} as Record<string, AccountNote | undefined>, fresh: null as { kind: string; id: string } | null,
 })
 /** Kept in localStorage with its seed, so a reload keeps the user's changes; another seed starts again. */
-const WORLD_KEY = 'autobyteus.prototype.runtimeAccounts.accountsByEmail'
+const WORLD_KEY = 'autobyteus.prototype.runtimeAccounts.accountLines'
 const ensure = () => {
   const seed = seedOf()
   if (state.seed === seed) return
@@ -143,7 +155,7 @@ export const freshAccount = (kind: string): string | null => (state.fresh?.kind 
 const identityOf = ({ email, plan, organization }: Identity): Identity => ({ email, plan, organization })
 
 /** The user's own choice of the account in use. False when its sign-in had ended. */
-export const useAccount = async (kind: string, id: string, row: RowState): Promise<boolean> => {
+export const switchAccount = async (kind: string, id: string, row: RowState): Promise<boolean> => {
   clearNote(kind)
   await pause(250)
   const entry = changing(kind, row)
@@ -211,7 +223,7 @@ export const finishSignIn = (kind: string, row: RowState, email: string) => {
 
 /** For the failed-turn card: the conversation keeps only an account's id; its email is looked up on this node when the card is shown. */
 export const limitAccountIdOf = (kind: string): string | null =>
-  kind === 'codex_app_server' && ['several', 'stale'].includes(seedOf()) ? CODEX_COMPANY : null
+  kind === 'codex_app_server' && ['several', 'same_email', 'three', 'stale'].includes(seedOf()) ? CODEX_COMPANY : null
 export const activeAccountIdOf = (kind: string): string | null => entryOf(kind, 'SIGNED_IN').active
 /** Null when the runtime has one account (nothing to tell apart) or the account is no longer there. */
 export const accountForCard = (kind: string, id: string | null | undefined): RuntimeAccount | null => {

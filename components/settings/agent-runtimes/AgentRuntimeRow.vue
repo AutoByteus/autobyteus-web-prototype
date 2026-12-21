@@ -245,7 +245,7 @@ const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-ch
 .agent-runtime-label { width: 5rem; flex-shrink: 0; }
 .agent-runtime-line { display: flex; align-items: center; }
 /* Beside the first account's line. */
-.agent-runtime-label--accounts { display: flex; align-items: center; height: 2.25rem; }
+.agent-runtime-label--accounts { display: flex; align-items: center; height: 2.75rem; }
 .agent-runtime-actions { display: flex; flex-direction: column; gap: 0.5rem; }
 
 @container agent-runtimes (min-width: 58rem) {

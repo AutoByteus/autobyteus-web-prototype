@@ -1138,9 +1138,10 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 
 - Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
 - Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `none`, `several`,
+  `same_email` (Claude: one email in two organizations), `three` (Claude: a short, a usual and a long email),
   `signed_out`, `unknown` (no email reported), `working`, `stale` (Codex's other account can't be used: its sign-in ended), `off` (no accounts part).
   The accounts are kept across reloads; a different state starts them again. To start the same state again, also remove
-  `autobyteus.prototype.runtimeAccounts.accountsByEmail`.
+  `autobyteus.prototype.runtimeAccounts.accountLines`.
 - Sign in / Add account shows the terminal, then about 2 s later opens a stand-in for the vendor's page in a small window: choose an account there, or "Make the sign-in fail".
   Where no window can open, the sign-in finishes by itself 8 seconds later. Typing a code in the terminal and Enter finishes it too.
 - Remote windows: `autobyteus.prototype.context` = `electron_external`; with `autobyteus.prototype.scenario` = `runtimes_remote_desktop`

@@ -20,8 +20,10 @@
 
 ## Design Changes
 
-- DC-01: every runtime lists its accounts in the table's Accounts column, one under the other, also a single one. Email, then plan; the
-  organization only when two accounts share an email. Usage below, always with its reset times; each part keeps its words together.
+- DC-01: every runtime lists its accounts in the table's Accounts column, one line each, also a single one: dot and email, nothing else. No plan
+  and no usage (Model Routing shows usage). Only when two accounts share an email, each gets its organization after it ("alex@gmail.com ·
+  Northwind"), or the plan where the program reports no organization. All lines have one height, also without actions; "+ Add account" is last,
+  its plus under the dots, its text under the emails.
 - DC-02 (replaced by DC-11): check mark and "In use".
 - DC-03: never signed in: only the Sign in button, where the email will be; "Signing in…" while its terminal is open. A window that can't
   sign in says "Not signed in" instead.
@@ -31,16 +33,19 @@
   page opens after the terminal was seen (about 1.5 s after "Opening…"), in a small window. Signed in: it closes by itself. Failed: the
   program's last line stays, and Sign in or Add account is back in the cell; a screen reader hears that it didn't finish.
 - DC-05: adding never switches.
-- DC-06: Remove is quiet text after Use, with a confirmation in place. Not on the account in use, nor on the user's own sign-in of the
-  vendor's program (removing it would sign him out in his terminal).
-- DC-07 (replaced by DC-01): reset time only when little is left.
+- DC-06: Remove is a dark grey trash icon after Switch, red on light red on hover and keyboard focus, named "Remove {email}", with a confirmation
+  in place. Not on the account in use, nor on the user's own sign-in of the vendor's program (removing it would sign him out in his terminal).
+- DC-07 (withdrawn): no usage on this page.
 - DC-08 (withdrawn): no table header. The table is back; only "Account" became "Accounts", and the columns' widths changed.
 - DC-09: the usage-limit card looks up the account's email when it is shown; the conversation keeps only an account id.
   With one account, or when the account was removed, the card names none.
 - DC-10: the signed-out card says "{runtime} is signed out" and opens Agent Runtimes.
 - DC-11: colour shows the account in use: dot and email in the green of "Up to date", amber when its sign-in ended. The others are grey, with
-  Use (or Sign in). No label; a screen reader hears "In use". Use swaps the colours in place; the order stays.
-- DC-12: nothing in the cell is right-aligned: everything about an account starts at the left and stays together.
+  Switch (or Sign in), a blue text link. No label; a screen reader hears "In use". Switch swaps the colours in place; the order stays.
+- DC-12: the lines of a cell are a grid as wide as its content (dot | email | Switch or Sign in | trash), so all actions of a cell start at one
+  place shortly after the longest email, not at the right edge. A line gets a light grey background on hover and keyboard focus. On narrow
+  widths every action is a 44 px target, and an organization without room beside its email goes under it. At 1280 px the Updates column is
+  narrower (9.5rem), so a long email fits.
 - DC-13 (app parity): "Use previous version" is gone here too, with its texts and example states; the app removed it (884).
 
 ## Simulated Underneath
@@ -50,12 +55,13 @@
 
 ## Checked In The Browser (2026-12-21)
 
-- 1440 px: one, several (also right after Use), none, signed out, terminal open (Claude add, Antigravity and Claude sign in), sign-in failed and
-  started again, closed, address clicked, Escape, Remove. Side by side with the old table on 3729.
-- 1280 px: several, Remove, working + switch note, email and usage unknown, terminal (zh-CN), remote windows with and without sign-in, relayed
-  node, node that installs its runtimes, update channel.
-- 390 px: several (en), signed out with the terminal open (zh-CN).
-- Failed-turn card: usage limit.
+- 1440 px: one, several, same email, three, signed out; a line hovered, keyboard focus on the trash icon, after Switch, Remove's question,
+  Sign in with the terminal open, a sign-in found ended by Switch.
+- 1280 px: one, several, three, signed out, email unknown, a remote window that can't sign in, update channel, zh-CN.
+- 390 px: one, several, same email, three (the long email is cut), signed out.
+- Usage-limit card: unchanged, names the account.
+- Before the last changes of the account lines: sign-in failed and started again, closed, address clicked, Escape; relayed node, node that
+  installs its runtimes; zh-CN terminal at 1280 and 390 px.
 
 ## History
 
@@ -63,3 +69,4 @@
 - 2026-12-21: he rejected the layout. Rebuilt on the app's current table (`origin/personal` of the app at `a14b56fc00`), then changed after his
   remarks: no right-hand spot, no "In use" label, the account in use in green, no "Use previous version",
   and one plain terminal without texts or frames. Sent for his review again.
+- 2026-12-21: after his next remarks: no usage and no plan, one line per account, Switch as a link and Remove as a trash icon, lined up.
