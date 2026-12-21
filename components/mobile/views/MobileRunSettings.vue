@@ -189,7 +189,7 @@
           <button type="button" class="h-12 flex-shrink-0 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-800 disabled:opacity-50" :disabled="teamLive.saving.value" data-autofocus data-testid="mobile-team-change-confirm-cancel" @click="teamLive.cancelConfirm()">{{ t('runSettings.liveTeam.confirm.cancel') }}</button>
           <button type="button" class="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-base font-bold text-white disabled:opacity-60" :disabled="teamLive.saving.value" data-testid="mobile-team-change-confirm-confirm" @click="liveConfirm">
             <Icon v-if="teamLive.saving.value" icon="heroicons:arrow-path" class="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            <span class="truncate">{{ t('runSettings.liveTeam.confirm.confirm') }}</span>
+            <span class="truncate">{{ t('runSettings.save.save') }}</span>
           </button>
         </div>
       </template>

@@ -105,7 +105,6 @@ const runSettingsMessages = {
   'runSettings.liveTeam.confirm.leadExcept': 'Every member will use {{setting}}, except {{names}}.',
   'runSettings.liveTeam.confirm.overridden': 'Will lose their own setting',
   'runSettings.liveTeam.confirm.cancel': 'Cancel',
-  'runSettings.liveTeam.confirm.confirm': 'Change all members',
 } satisfies TranslationCatalog;
 
 export default runSettingsMessages;

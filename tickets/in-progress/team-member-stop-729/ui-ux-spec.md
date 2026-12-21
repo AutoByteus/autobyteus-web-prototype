@@ -12,7 +12,8 @@
 - Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them. The Solution Designer approved round 2 (commit `184c5aab`) on 2026-12-16, with the founder's direction: all five hold, the blue "Running" for a working member and the note on Fast are accepted.
 - Round 3 (2026-12-21): the founder asked for the old desktop left side back in this ticket's UI. The left side is again the app's own (one column, menu on top, Workspaces under it, the draggable slider between them), put back in commit `3c515ba2`. VIS-001..VIS-023 are retaken on it. No behaviour, text or Settings screen of this ticket changed (DC-01..DC-13). The founder looks at the preview before round 3 counts as approved.
 - Round 4 (2026-12-21): the founder's rule, "If you want to change the setting on the individual agent, you stop it first. If you want to change the team setting, you stop it first … if you don't stop it, it's grayed out." (DEC-017). It is recorded as DC-14 to DC-16. VIS-108 is withdrawn; VIS-024, VIS-025 and VIS-114 are new. Checked in the browser on 2026-12-21 for a started Team, a Team copy and one member, desktop and phone, in English and Chinese. The Solution Designer reviewed it (`ui-review-sd-round-4.md`): the rule holds on every screen, DC-15 and DC-16 are accepted.
-- Round 4 correction (2026-12-21, UIR-06..UIR-08): the Team's badge uses the members' words and colours (DC-17), the phone's "Thinking" label is grey when locked (DC-18), and the spec says what happens when only members were changed and the Team starts again (DC-19). VIS-026 is new. In this spec, "the Team runs" means that the Team is up; its badge can then say "Running" or "Idle".
+- Round 4 correction (2026-12-21, UIR-06..UIR-08): the Team's badge uses the members' words and colours (DC-17), the phone's "Thinking" label is grey when locked (DC-18), and the spec says what happens when only members were changed and the Team starts again (DC-19). VIS-026 is new. In this spec, "the Team runs" means that the Team is up; its badge can then say "Running" or "Idle". The Solution Designer reviewed it at `57e0f103`: it passes.
+- Wording (2026-12-21, the founder while looking at the preview): the confirming button says "Save" (保存), "because we're basically saving" (DC-20). VIS-009, 010, 016, 107 and 113 are retaken. His approval of rounds 3 and 4 is still open.
 - Final check date: 2026-12-15; round 2 rechecked 2026-12-16 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
 
 ## Repository And Baseline Provenance
@@ -94,7 +95,7 @@
   - Phone switch: `grid-cols-2`, container rounded-xl slate-100 with 4 px padding, buttons 36 px tall.
   - Phone subject row: `min-height 3.75rem`; it keeps its height when the stop goes away. Stop target 44×44 px, icon 20 px.
   - Phone member rows: `min-height 3.25rem`, dot 10 px, dividers slate-100.
-  - Phone sheet: product `MobileBottomSheet`. Footer: Cancel at its own width, 48 px; "Change all members" flex-1, 48 px, rounded-xl.
+  - Phone sheet: product `MobileBottomSheet`. Footer: Cancel at its own width, 48 px; "Save" flex-1, 48 px, rounded-xl.
 - **Typography:** product fonts.
   - Desktop dialog: title 18 px semibold gray-900. Lead 14 px gray-600. Section headings 12 px medium gray-500. Names 14 px medium. Setting 12 px gray-500.
   - Phone: subject name 16 px semibold; subtitle 12 px slate-500. Section heading 12 px uppercase, tracking-wide, slate-500. Member name 15 px medium; line 14 px. Sheet lead 15 px slate-600.
@@ -110,7 +111,7 @@
   - Started again: amber-700 (desktop line), or amber-50 box with amber-200 border and amber-900 text (phone).
   - Confirm button: indigo-600, hover indigo-700 (desktop); blue-600 (phone, the phone's primary).
 - **Surfaces:** unchanged card and Save bar. The dialog and sheet follow their product patterns.
-- **Controls and icons:** heroicons `stop-20-solid`, `user-group`, `exclamation-triangle`(-20-solid), `lock-closed` (product lock line), and `arrow-path` (spinner on "Change all members" while saving).
+- **Controls and icons:** heroicons `stop-20-solid`, `user-group`, `exclamation-triangle`(-20-solid), `lock-closed` (product lock line), and `arrow-path` (spinner on the confirmation's "Save" while saving).
 - **States:**
   - The stop is disabled (opacity 60) while pending, and its icon pulses.
   - Locked rows use the product's locked look.
@@ -168,8 +169,8 @@
    - Title "Change all members?".
    - Lead "Every member will use <setting>." **Rule (b):** when members keep their own setting from the same edit, the lead is "Every member will use <setting>, except <names>."
    - "Will lose their own setting": each member with its current setting.
-   - Buttons [Cancel] [Change all members].
-7. "Change all members": the button shows a spinner and both buttons are disabled. Every member gets its result. **The Team stays stopped; saving never stops anyone.** The bar says "Saved. Every member uses the new settings from its next message."
+   - Buttons [Cancel] [Save]. "Save" is also the button's accessible name (DC-20).
+7. "Save" in the confirmation: the button shows a spinner and both buttons are disabled. Every member gets its result. **The Team stays stopped; saving never stops anyone.** The bar says "Saved. Every member uses the new settings from its next message."
 8. Cancel or Escape closes the confirmation and keeps the edit.
 
 **Members in the Team view (desktop)**
@@ -183,14 +184,14 @@
 - Cancel or Escape stops the remaining saves and keeps their edits. Teams already saved stay saved.
 - If a Team starts again in the middle of the sequence, its confirmation closes, nothing of it is saved, the remaining saves stop, and it follows UXJ-004.
 - **Title:** only when one Save confirms more than one Team, the title names the Team and its place in the sequence: "Change all members of {{team}}? ({{index}} of {{total}})". The count tells apart two copies of the same Team, which have the same name and member names. With a single Team the approved title "Change all members?" stays.
-- Everything else in the dialog stays the same: lead, list, buttons, focus. The layout is VIS-009 / VIS-016 with the longer title, which wraps onto a second line when needed (18 px semibold, no truncation).
+- Everything else in the dialog stays the same: lead, list, buttons ([Cancel] [Save]), focus. The layout is VIS-009 / VIS-016 with the longer title, which wraps onto a second line when needed (18 px semibold, no truncation).
 - **Phone:** not affected. Phone Settings saves one run, so one Team, at a time; its sheet keeps "Change all members?".
 
 **UXJ-004 The Team starts again before Save**
 - **Rule (c):** the same as for a member (UXJ-002 step 3). A message starts the stopped Team while its edit is not saved. The edit and its blue preview stay, the fields lock, and the amber text says "<Team> started again (a message arrived). Stop it to save your changes." Save is off, and the Save bar says only "Unsaved changes" (VIS-024, VIS-114).
 - **Only members were changed (UIR-08, DC-19):** the edit follows the member's rule, also when the Team starts again. Save stays on while every changed member is still stopped. When a changed member started, Save goes off with that member's text, "<member> started again (a message arrived). Stop it to save your changes." If the same Save also holds a Team-level change, the Team's rule above applies.
 - If the confirmation was open, it closes, and focus goes to "Stop <Team>".
-- If the Team starts between "Change all members" and the node's answer, the node refuses, nothing is saved, and the same state shows.
+- If the Team starts between the confirmation's "Save" and the node's answer, the node refuses, nothing is saved, and the same state shows.
 - Stopping the Team again turns Save and the bar's full text back on.
 
 **UXJ-005 Stop the Team**
@@ -207,7 +208,7 @@
 | UIS-002 | Desktop Team Settings ("Team settings") | same, switch | Stop the Team; change every member | Header (Team icon, name, badge, stop); switch; note line; Team card with lock line; applies-to-all note; Members with dots and preview; Save bar | VIS-007, 008, 011..013, 015, 017, 018, 024..026 |
 | UIS-003 | Desktop confirmation | Save in UIS-002 when rule (a) holds | Confirm or cancel | Title, lead, list, buttons | VIS-009, 010, 016 |
 | UIS-004 | Phone Settings (both views) | `/mobile` → Team member → ⋮ → Settings | As UIS-001/002 | Bar; segmented switch; subject row with stop; rows; lock line; notice box; applies-to-all note and Members (Team view); Save | VIS-101..106, 109..112, 114 |
-| UIS-005 | Phone confirmation sheet | Save in UIS-004 Team view when rule (a) holds | Confirm or cancel | Sheet title, lead, list, footer [Cancel] [Change all members] | VIS-107, 113 |
+| UIS-005 | Phone confirmation sheet | Save in UIS-004 Team view when rule (a) holds | Confirm or cancel | Sheet title, lead, list, footer [Cancel] [Save] | VIS-107, 113 |
 
 ## Interaction And State Transitions
 
@@ -219,9 +220,9 @@
 | TR-004 | Member stopped, edited | Member starts (message arrives) | Amber line "… started again …" | Fields locked with the edit; Save off | none | Stop, Cancel |
 | TR-005 | UIS-002/004 Team view, Team stopped | Change runtime, model or thinking | Blue previews, Save bar | Edited | none | Save, Cancel |
 | TR-006 | Edited Team | Save, rule (a) false | "Saving…" | "Saved. Every member …"; Team stopped | Every member saved | — |
-| TR-007 | Edited Team | Save, rule (a) true | Confirmation, focus on Cancel | UIS-003/005 | none | Cancel, Escape, Change all members |
+| TR-007 | Edited Team | Save, rule (a) true | Confirmation, focus on Cancel | UIS-003/005 | none | Cancel, Escape, Save |
 | TR-008 | Confirmation | Cancel or Escape | Closes; focus back to Save | Edited, kept | none | Save, Cancel |
-| TR-009 | Confirmation | Change all members | Spinner; buttons off | "Saved. Every member …"; Team stopped | Every member saved | — |
+| TR-009 | Confirmation | Save | Spinner; buttons off | "Saved. Every member …"; Team stopped | Every member saved | — |
 | TR-010 | Stopped Team, edited (the confirmation may be open) | The Team starts (message arrives) | The confirmation closes; amber line "<Team> started again …" | Fields locked with the edit; Save off | Nothing saved | Stop, Cancel |
 | TR-011 | UIS-002/004 Team running | Tap "Stop <Team>" | "Stopping…" | Team stopped; dots grey; stop gone; fields open | Team stop | Edit, Save |
 | TR-012 | Team stopping | Node refuses | Red line "Couldn't stop <Team> …" | Team running | none | Stop again |
@@ -241,7 +242,7 @@
 | Team view, Team running | Switch | Team header and stop; Team card locked, "Stop <Team> to change its settings."; "(N members)" note; Members | Stop | TR-011 | VIS-007, 015, 105 |
 | Opened member row, member running or idle (desktop) | Open the row | Locked rows; "Stop <member> to change its settings." | — | — | VIS-025 |
 | Team edit preview | TR-005 | Changing member lines in blue-700 | Save, Cancel | Cancel restores | VIS-008, 106, 112 |
-| Confirmation | TR-007 | See UXJ-003 step 6 | Cancel, Change all members | Escape | VIS-009, 010, 016, 107, 113 |
+| Confirmation | TR-007 | See UXJ-003 step 6 | Cancel, Save | Escape | VIS-009, 010, 016, 107, 113 |
 | Team started again | TR-010 | Amber "<Team> started again (a message arrived). Stop it to save your changes."; Save bar "Unsaved changes", Save off | Stop, Cancel | Stop → Save on | VIS-024, 114 |
 | Team saved | TR-006, TR-009 | "Saved. Every member uses the new settings from its next message."; Team Stopped | Edit again | — | VIS-011 |
 | Team stopping / stopped | TR-011 | "Stopping…" (still locked) then "Stopped"; dots grey; no stop; fields open | Edit when stopped | — | VIS-012, 013, 109, 110 |
@@ -279,7 +280,7 @@
 | confirm.leadExcept | Every member will use {{setting}}, except {{names}}. | 除 {{names}} 外，每个成员都将使用 {{setting}}。 |
 | confirm.overridden | Will lose their own setting | 将失去自己的设置 |
 | confirm.cancel | Cancel | 取消 |
-| confirm.confirm | Change all members | 更改所有成员 |
+| the confirming button (the normal Save button's own text; `confirm.confirm` is removed) | Save | 保存 |
 
 - **Removed in round 4** (nobody uses them): "Working now, will be stopped" (`confirm.working`) and "{{names}} started working. Nothing was saved." (`confirm.refused`), in both languages.
 - **Setting text (one everywhere, DC-10):** `<model> · <runtime>`, then `Thinking: <level>` when thinking is on, then the model options that are set (e.g. `Fast`; an option that is off is not named). The same text is used in the member lines (current and blue preview, desktop and phone), the lead and "Will lose their own setting". Desktop member lines then add the grey `· <approval>` (e.g. `· Ask first`). So a Team change that only changes thinking or options still changes the preview. Names are joined with ", ". `{{reason}}` is the node's message (illustrative in the reference: "the node did not answer in time").
@@ -337,7 +338,7 @@ All images are in `visual-references/`. Desktop is 1440×900; phone is 412×915 
 | VIS-006 | TR-004 started again | Desktop | VIS-006-desktop-member-started-again.png | Amber line, locked rows with edit, Save bar "Unsaved changes" with Save off | same |
 | VIS-007 | UXJ-003 Team view, Team running | Desktop | VIS-007-desktop-team-view.png | Team badge "Running" (blue); Team stop; locked model and thinking; lock line text and place; note with count; member dots; Customized; the one setting text (writer "· Thinking: High") | same |
 | VIS-008 | TR-005 preview, Team stopped | Desktop | VIS-008-desktop-team-change-preview.png | Badge "Stopped", no stop; blue head, grey tail; Save bar text | same |
-| VIS-009 | UIS-003 confirmation | Desktop | VIS-009-desktop-confirmation.png | Title, lead, the one list, button order and colours | same |
+| VIS-009 | UIS-003 confirmation | Desktop | VIS-009-desktop-confirmation.png | Title, lead, the one list, buttons [Cancel] [Save], their order and colours | same |
 | VIS-010 | Rule (b) | Desktop | VIS-010-desktop-confirmation-except.png | "…, except reviewer." | same |
 | VIS-011 | TR-009 saved | Desktop | VIS-011-desktop-team-change-saved.png | Team Stopped, every member grey, saved text | same |
 | VIS-012 | TR-011 Team stopping | Desktop | VIS-012-desktop-team-stopping.png | "Stopping…", disabled stop, fields still locked | same |
@@ -361,7 +362,7 @@ All images are in `visual-references/`. Desktop is 1440×900; phone is 412×915 
 | VIS-104 | Failed stop | Phone | VIS-104-phone-stop-failed.png | Red box wording | Reason text |
 | VIS-105 | Team view, Team running | Phone | VIS-105-phone-team-view.png | Team icon with its status dot, "Running", stop, locked rows, lock line, note, Members list | same |
 | VIS-106 | Preview, Team stopped | Phone | VIS-106-phone-team-change-preview.png | "Stopped", no stop, blue lines, Save enabled | same |
-| VIS-107 | UIS-005 sheet | Phone | VIS-107-phone-confirmation.png | Sheet contents (one list), footer layout | same |
+| VIS-107 | UIS-005 sheet | Phone | VIS-107-phone-confirmation.png | Sheet contents (one list), footer layout with [Cancel] [Save] | same |
 | VIS-109 | Team stopping | Phone | VIS-109-phone-team-stopping.png | "Stopping…", disabled stop, still locked | same |
 | VIS-110 | Team stopped | Phone | VIS-110-phone-team-stopped.png | "Stopped", no stop, open rows | same |
 | VIS-111 | Team running, every member stopped | Phone | VIS-111-phone-team-running-all-members-stopped.png | "Idle" (green dot) with "Stop <Team>", grey dots, locked rows, lock line | same |
@@ -384,7 +385,7 @@ Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
 
 ## Implementation Fidelity Boundary
 
-- **Must preserve:** every text above in both languages; the stop's place, size and label rules; rules (a)–(e); the button order (Cancel, then Change all members); focus behaviour; the blue preview split; the status dot colours; header and subject-row heights that do not jump.
+- **Must preserve:** every text above in both languages; the stop's place, size and label rules; rules (a)–(e); the button order (Cancel, then Save); focus behaviour; the blue preview split; the status dot colours; header and subject-row heights that do not jump.
 - **Design changes engineering must build and test:**
   - DC-01: the stop follows the view (desktop and phone).
   - DC-02: the "Stopping…" state and a stable header height.
@@ -405,6 +406,7 @@ Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
   - DC-17 (round 4 correction, UIR-06): the Team's badge uses the members' words and colours, for a started Team and a Team copy, desktop and phone: blue "Running" while a member works, green "Idle" while the Team is up and nobody works, then "Stopping…" and "Stopped". The phone's Team icon has the same status dot (VIS-007, 015, 024..026, 105..107, 109..114).
   - DC-18 (round 4 correction, UIR-07): on the phone, the label of a switch row that cannot be used is grey, like the other rows' labels (VIS-114). It is the shared phone settings row, so it holds wherever a switch is off limits.
   - DC-19 (round 4 correction, UIR-08): when only members were changed in the Team view, Save follows those members, not the Team (UXJ-004).
+  - DC-20 (the founder, 2026-12-21): the confirming button of "Change all members?" says "Save" / 保存, the normal Save button's own text, on desktop and phone, also when one Save confirms several Teams. The title, lead, list, Cancel, focus and behaviour stay (VIS-009, 010, 016, 107, 113).
 - **Reference-only mechanisms:**
   - The design world, the seeds, the scripted timings.
   - The run status store's world override and the phone run bar's world status.

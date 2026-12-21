@@ -8,7 +8,7 @@ What to check (desktop: `/workspace` → prototype-workspace → Product Review 
 2. "Stop <Team>": the fields open.
 3. Change the model: every member shows the result in blue.
 4. Save: the question names only the member that loses its own setting (writer; on the phone code_reviewer).
-5. "Change all members": saved, and the Team stays stopped.
+5. "Save" in the question: saved, and the Team stays stopped.
 6. With the seed `autobyteus.prototype.teamRace` = `on`: change the stopped Team's model and wait 5 s. "<Team> started again…" shows, Save is off; stop the Team again and Save is on.
 
 ### The same thing, two rules

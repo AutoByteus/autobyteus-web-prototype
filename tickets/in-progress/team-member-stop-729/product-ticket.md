@@ -55,4 +55,5 @@
   - Pictures retaken: VIS-007, VIS-015, VIS-024, VIS-025, VIS-105..VIS-107, VIS-109..VIS-114. New: VIS-026. The other round 4 pictures were taken again too and are pixel for pixel the same.
   - Sample data: a stopped member has no running background task left, so the run tree agrees with the badge.
   - Checked in the browser: a Team with a working member, a Team where nobody works, stop, failed stop, start again (Team changed, member changed, both), a Team copy, the phone and Chinese.
+- Wording from the founder (2026-12-21): the confirming button of "Change all members?" says "Save" / 保存 (DC-20). Pictures retaken: VIS-009, VIS-010, VIS-016, VIS-107, VIS-113. This is not yet his approval of the design.
 - Next expected action: the founder looks at the preview. After approval: integrate into `personal`, move the ticket to `tickets/done/`, serve the preview from the canonical checkout, remove the worktree.

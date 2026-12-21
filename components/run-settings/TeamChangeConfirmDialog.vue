@@ -50,7 +50,7 @@
             @click="$emit('confirm')"
           >
             <Icon v-if="busy" icon="heroicons:arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            {{ t('runSettings.liveTeam.confirm.confirm') }}
+            {{ t('runSettings.save.save') }}
           </button>
         </div>
       </div>
