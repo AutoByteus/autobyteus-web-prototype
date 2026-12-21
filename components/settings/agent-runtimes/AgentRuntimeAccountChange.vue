@@ -39,7 +39,7 @@ const title = computed(() => blocked.value ? shown.value.keyReason
   : t(shown.value.to === 'api-key' ? 'settings.agentRuntimes.account.change.keyTitle' : 'settings.agentRuntimes.account.change.signInTitle', { name: props.name }))
 const confirmText = computed(() => blocked.value ? t('settings.agentRuntimes.account.openVault')
   : saving.value ? t('settings.agentRuntimes.account.change.saving')
-    : t(shown.value.to === 'api-key' ? 'settings.agentRuntimes.account.change.keyConfirm' : 'settings.agentRuntimes.account.change.signInConfirm'))
+    : t(shown.value.to === 'api-key' ? 'settings.agentRuntimes.account.useKey' : 'settings.agentRuntimes.account.useSignIn'))
 
 const confirm = async () => {
   if (blocked.value) {

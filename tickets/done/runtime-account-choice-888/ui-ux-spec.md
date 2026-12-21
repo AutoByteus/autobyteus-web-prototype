@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`, no corrections
+- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01)
 - Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
 - Contract: autobyteus-779 `data-contract.md` C9
 - Page in the reference: `/settings?section=agent-runtimes` (how to run it, and the starting states, are below)
@@ -21,10 +21,10 @@
 
 | Uses now | The cell says | The action |
 | --- | --- | --- |
-| Its own sign-in | ● Signed in (or Not signed in, Checking…, Sign-in unknown: all as today) | **Use API key instead** |
-| The API key | ● OpenAI key: Work / Usage is billed to this key. (as today) | **Use sign-in instead** |
+| Its own sign-in | ● Signed in (or Not signed in, Checking…, Sign-in unknown: all as today) | **Use API key** |
+| The API key | ● OpenAI key: Work / Usage is billed to this key. (as today) | **Use sign-in** |
 
-- There is nothing to click through: the state is text, and only one thing can be pressed. It names what you would get, and "instead" says that it replaces what is there.
+- There is nothing to click through: the state is text, and only one thing can be pressed. It names what you would get, in the same words as the main button of the question.
 - The status lines are today's, and read like DeepSeek Harness's "DeepSeek key: Default". Only the switch is gone. With sign-in the row is no taller than today.
 - **Not chosen:**
   - Radio buttons or a dropdown: they show an unused option in every row and must jump back after Cancel.
@@ -43,7 +43,7 @@
 - Order: status line, today's second line if there is one, then the action.
 - Action: `linkButton` of `settingsStyles.ts` (text, `text-sm font-medium blue-700`, underlined on hover), `mt-0.5 block`. Below 1024 px it is 44 px high (`max-lg:-mb-2 max-lg:mt-0`).
 - The status line has the row's normal height (2.25rem on the wide layout), so it lines up with "Up to date". The rules `.account-choice …` that made room for the switch go away.
-- API key chosen, no key to use: today's amber reason and **Open Key Vault**, then **Use sign-in instead** (VIS-017).
+- API key chosen, no key to use: today's amber reason and **Open Key Vault**, then **Use sign-in** (VIS-017).
 - The action is not shown while a sign-in is running, where there is no choice (`auth` is null), or when the runtime is not installed.
 
 ### UIS-002 The question
@@ -52,11 +52,11 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 
 | | English | 中文 |
 | --- | --- | --- |
-| Action, to key | Use API key instead | 改用 API 密钥 |
+| Action, to key | Use API key | 改用 API 密钥 |
 | Title, to key | Use an API key for {name}? | {name} 改用 API 密钥？ |
 | Body, to key | New runs use the {provider} key “{label}” from the Key Vault. Every use is billed to this key. | 新的运行将使用密钥库中的 {provider} 密钥“{label}”，每次使用都计费到此密钥。 |
 | Button, to key | Use API key | 改用 API 密钥 |
-| Action, to sign-in | Use sign-in instead | 改用账户登录 |
+| Action, to sign-in | Use sign-in | 改用账户登录 |
 | Title, to sign-in | Use sign-in for {name}? | {name} 改用账户登录？ |
 | Body, to sign-in | New runs use {name}'s own account. Usage goes to that account or its subscription, not to your {provider} key. | 新的运行将使用 {name} 自己的登录账户。用量计入该账户或其订阅，不再计入你的 {provider} 密钥。 |
 | Button, to sign-in | Use sign-in | 改用账户登录 |
@@ -89,7 +89,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Accessibility And Responsive
 
 - Focus goes to Cancel when the question opens, Tab stays inside, Esc cancels. `ConfirmationModal` has none of this today; the row's question adds it for itself.
-- The action's accessible name is "Use API key instead: Codex App Server".
+- The action's accessible name is "Use API key: Codex App Server".
 - 390 px: the row is stacked as today, with the action under the status. The question has 1rem on both sides (VIS-011, 012, 015, 018).
 - Motion: the shared dialog's fade only.
 
@@ -98,6 +98,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 - **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
 - **E-1:** "Existing runs keep what they started with" must be true for every runtime, in both directions (this ticket's engineering; confirmed by the Solution Designer). A run that is later switched to another runtime starts a new session there and follows the setting at that moment.
 - **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save (confirmed by the Solution Designer). For the same reason the question does not say whether the runtime is signed in.
+- The action and the main button have the same text in both languages; the reference uses one text for both (`account.useKey`, `account.useSignIn`).
 - Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.
 
 ## Together With Several Accounts (autobyteus-498, designed, not shipped)

@@ -282,7 +282,7 @@ const addButton = 'ml-auto inline-flex flex-shrink-0 items-center gap-1 whitespa
 /** runtime-account-choice-888 (design): the change opens a question first (AgentRuntimeAccountChange.vue). */
 const changeButton = ref<HTMLButtonElement | null>(null)
 const askingChange = ref(false)
-const changeLabel = computed(() => t(keyUse.value?.auth === 'api-key' ? 'settings.agentRuntimes.account.useSignInInstead' : 'settings.agentRuntimes.account.useKeyInstead'))
+const changeLabel = computed(() => t(keyUse.value?.auth === 'api-key' ? 'settings.agentRuntimes.account.useSignIn' : 'settings.agentRuntimes.account.useKey'))
 /** With an API key the node does not know the runtime's own sign-in, so after a change back to it the line says Checking until it is read. */
 const readingSignIn = ref(false)
 const onChanged = () => {

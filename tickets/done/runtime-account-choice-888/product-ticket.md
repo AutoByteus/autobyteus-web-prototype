@@ -23,3 +23,4 @@
 
 - 2026-12-21: opened; built; every state looked at (1440 and 390 px, en and zh-CN); a "not signed in" line was taken out of the question because the node does not know it while the API key is chosen; sent for review.
 - 2026-12-21: approved without corrections; ticket moved to `tickets/done/` and integrated into `personal`.
+- 2026-12-21: DC-01, the founder's wording correction, approved as described by the Solution Designer: "Use API key" and "Use sign-in" without "instead"; texts, spec and VIS-001 to VIS-019 (all but VIS-010, which has no action) updated.
