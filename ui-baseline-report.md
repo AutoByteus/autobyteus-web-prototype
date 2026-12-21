@@ -53,6 +53,7 @@ The earlier `runtimes_*` scenarios work as before.
 - Source wins: the accepted Key Vault design (`vault-settings-779`) on this page is now the source's own row, and the page differs from the earlier design in these visible ways: provider names come from the node ("Anthropic", "OpenAI", "xAI", "Google AI Studio", not the Key Vault's list names, so Grok reads "No xAI key in use"); a failed save is the source's "Couldn't save" line under the choice; DeepSeek Harness no longer names a vault problem (it says "No DeepSeek key in use"); Switch and the update channel are new.
 - Kept: the accepted design's Windows own-window sign-in (sign-in line, **Open its screen** opens the Computers tab on the Your AutoByteus tile; `screenshots/windows-open-its-screen-design-only.png`), and the Key Vault page itself (untouched).
 - The failed-turn card's router line stays at its pin, as the ticket says.
+- Later (runtime-account-choice-888, 2026-12-21): the Sign-in / API key choice was removed from the design, with its simulation; `runtimes_api_key` is no longer a starting state.
 
 ### Mock data origin
 

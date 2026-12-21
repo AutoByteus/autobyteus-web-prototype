@@ -11,7 +11,7 @@
  * subscriptions stay inert.
  */
 import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
-import { saveRuntimeAuthSetting, withVaultRuntimeAuth } from '~/prototype/vault/vaultRuntimeAuth'
+import { withVaultRuntimeKey } from '~/prototype/vault/vaultRuntimeKey'
 import { workingOn } from '~/prototype/runtime-accounts/accountsWorld'
 import { GITHUB_MUTATIONS } from '~/prototype/source-observation/github-integration-fixtures.mjs'
 import { EMBEDDING_MUTATIONS } from '~/prototype/source-observation/embedding-fixtures.mjs'
@@ -191,8 +191,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const state = fixtureState()
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)
-  // agent-runtimes-baseline-refresh-498: each runtime's Sign-in or API key and its key in use come from the simulated vault.
-  if (name === 'AgentRuntimes') data = withVaultRuntimeAuth(data)
+  // The key in use of DeepSeek Harness comes from the simulated vault.
+  if (name === 'AgentRuntimes') data = withVaultRuntimeKey(data)
   // runtime-accounts-498 (design): agents working on a runtime's accounts count as its running agents.
   if (name === 'AgentRuntimes' && Array.isArray((data as any)?.agentRuntimes)) {
     data = { ...(data as any), agentRuntimes: (data as any).agentRuntimes.map((row: any) => ({ ...row, runningAgentCount: Math.max(row.runningAgentCount, workingOn(row.runtimeKind)) })) }
@@ -303,10 +303,6 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
       window.dispatchEvent(new CustomEvent('prototype-remote-stopped', { detail: { agentRunId: input.agentRunId ?? null, teamRunId: input.teamRunId ?? null } }))
       return { data: structuredClone(remote) }
     }
-  }
-  // agent-runtimes-baseline-refresh-498: choosing Sign-in or API key for a runtime saves a server setting; the vault holds the choice, and may refuse it.
-  if (name === 'UpdateServerSetting' && !(await saveRuntimeAuthSetting(request.variables || {}))) {
-    return settle(name, request, { data: null, errors: [{ message: 'Synthetic server setting save failure.', extensions: { code: 'SETTING_SAVE_FAILED' } }] })
   }
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)

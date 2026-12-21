@@ -8,7 +8,7 @@
 //   source (the source's own existing mutations) marks its notification handled.
 // - Settings → Agent Runtimes (runtime-lifecycle-review; vault-settings-baseline-refresh-779; agent-runtimes-baseline-refresh-498): `AgentRuntimes` and its
 //   six mutations (the sixth switches to a newer update channel). Work moves one step per read of `AgentRuntimes`, so the observation node and the
-//   baseline advance alike. A runtime's `auth` (Sign-in or API key and the key in use) is added by `withRuntimeAuth`, from the caller's vault.
+//   baseline advance alike. DeepSeek Harness's `key` (the key in use) is added from the simulated vault (prototype/vault/vaultRuntimeKey.ts).
 // - update-checks-and-auto-updates (autobyteus-210, design-only): a fourth category (`AGENT_RUNTIME`, the desktop's own node),
 //   automatic outcomes on the notifications (`outcome`), the node's check intervals and automatic-update switches
 //   (`GetUpdateAutomationSettings`, `SetUpdateAutomationSettings`), and a scripted timeline: turning a switch on applies
@@ -249,37 +249,8 @@ const runtimeView = (item) => ({
   signInRoute: item.route, installInstructionsUrl: INSTALL_URL[item.kind], runningAgentCount: item.agents,
   operation: item.operation ? { __typename: 'AgentRuntimeOperation', kind: item.operation.kind, state: item.operation.state, command: item.operation.command, step: item.operation.step,
     fromVersion: item.operation.fromVersion, toVersion: item.operation.toVersion, error: item.operation.error } : null,
-  checkedAt: item.checkedAt, auth: null,
+  checkedAt: item.checkedAt, key: null,
 })
-
-// ---------------------------------------------------------------- Sign-in or API key (agent-runtimes-baseline-refresh-498)
-// The node's `auth` of a runtime that has a choice (the server's AgentRuntimeAuth): the setting that holds it, its provider, and the provider's key
-// in use or why there is none. It comes from the caller's vault, so `withRuntimeAuth` takes it from `facts(kind)`: the baseline reads its simulated
-// vault (prototype/vault/vaultRuntimeAuth.ts), the observation node a disposable stand-in. A relayed node has no choice, and DeepSeek Harness never has.
-export const RUNTIME_AUTH = {
-  claude_agent_sdk: { setting: 'AUTOBYTEUS_CLAUDE_AUTH', providerName: 'Anthropic', keyring: 'provider.anthropic.api-key' },
-  codex_app_server: { setting: 'AUTOBYTEUS_CODEX_AUTH', providerName: 'OpenAI', keyring: 'provider.openai.api-key' },
-  grok_build: { setting: 'AUTOBYTEUS_GROK_AUTH', providerName: 'xAI', keyring: 'provider.grok.api-key' },
-  antigravity_cli: { setting: 'AUTOBYTEUS_ANTIGRAVITY_AUTH', providerName: 'Google AI Studio', keyring: 'provider.google.ai-studio.api-key' },
-}
-/** The runtime whose choice a server setting holds, or null. */
-export const runtimeOfAuthSetting = (key) => Object.keys(RUNTIME_AUTH).find(kind => RUNTIME_AUTH[kind].setting === String(key ?? '').trim().toUpperCase()) ?? null
-/** `facts(kind)`: `{ relayed, choice: 'sign-in' | 'api-key', keyLabel: string | null, keyProblem: { problem, label, vaultName, vaultAddress } | null }`. */
-export const withRuntimeAuth = (data, facts) => {
-  if (!Array.isArray(data?.agentRuntimes)) return data
-  return {
-    ...data,
-    agentRuntimes: data.agentRuntimes.map((row) => {
-      const known = RUNTIME_AUTH[row.runtimeKind]
-      const fact = known ? facts(row.runtimeKind) : null
-      if (!known || !fact || fact.relayed) return row
-      return { ...row, auth: {
-        __typename: 'AgentRuntimeAuth', setting: known.setting, choice: fact.choice, providerName: known.providerName, keyLabel: fact.keyLabel,
-        keyProblem: fact.keyProblem ? { __typename: 'AgentRuntimeKeyProblem', keyring: known.keyring, label: null, vaultName: null, vaultAddress: null, ...fact.keyProblem } : null,
-      } }
-    }),
-  }
-}
 
 // ---------------------------------------------------------------- state
 const RUNTIME_NAMES = { codex_app_server: 'Codex', claude_agent_sdk: 'Claude', antigravity_cli: 'Antigravity', grok_build: 'Grok' }

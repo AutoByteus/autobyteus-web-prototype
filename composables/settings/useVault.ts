@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import {
   KEYRINGS, TEST_KEYRINGS, addressProblem, wholeAccessKey, askVault, boundNode, loadWorld, onWorldChange, saveWorld,
-  type Auth, type Problem, type OtherSecret, type SecretOwner, type VaultKey, type VaultNode,
+  type Problem, type OtherSecret, type SecretOwner, type VaultKey, type VaultNode,
 } from '~/prototype/vault/vaultWorld'
 
 // vault-settings-779 (design): what Settings → Vault, Agent Runtimes and the failed-turn card read about this window's node. One
@@ -165,7 +165,6 @@ export function useVault() {
   const setGeminiMode = (mode: string) => change(() => { node.value.geminiMode = mode })
   const saveVertexProject = (project: string, location: string) => change(() => { node.value.vertexProject = { project, location }; node.value.geminiMode ??= 'VERTEX_PROJECT' })
   const setSearchService = (id: string) => change(() => { node.value.searchService = id })
-  const setAuth = (runtime: string, auth: Auth) => change(() => { node.value.auth[runtime] = auth })
 
   const setSharing = (on: boolean) => change(() => { node.value.sharing = on })
   const accessKeyTaken = (name: string, except?: string) => node.value.accessKeys.some((key) => key.id !== except && sameLabel(key.name, name))
@@ -213,7 +212,7 @@ export function useVault() {
   return {
     t, names, node, connection, connected, problem, vaultNode, vaultName, keyringIds, testKeysShown, view, keyInUse, keyringName, labelTaken, toast, notify,
     busy: computed(() => state.busy), checking: computed(() => state.checking),
-    addKey, editKey, renameKey, testQwen, saveSecret, removeKey, useKey, setGeminiMode, saveVertexProject, setSearchService, setAuth,
+    addKey, editKey, renameKey, testQwen, saveSecret, removeKey, useKey, setGeminiMode, saveVertexProject, setSearchService,
     setSharing, accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, connect, disconnect, checkAgain, dateText, timeText,
   }
 }

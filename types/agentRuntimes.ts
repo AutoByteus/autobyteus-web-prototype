@@ -55,7 +55,8 @@ export interface AgentRuntime {
   /** Node installs: the version not installed until a newer one appears; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
-  auth?: import('~/generated/graphql').AgentRuntimeAuth | null
+  /** The Key Vault's key of a runtime that calls with one (DeepSeek Harness, not on a relayed node), or why there is none; otherwise null. */
+  key: { label: string | null; problem: { problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF'; vaultName: string | null } | null } | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number

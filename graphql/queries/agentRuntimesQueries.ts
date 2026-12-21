@@ -19,9 +19,9 @@ export const AgentRuntimes = gql`
       previousVersion
       skippedVersion { version reason }
       account { state }
-      auth {
-        setting choice providerName keyLabel
-        keyProblem { problem keyring label vaultName vaultAddress }
+      key {
+        label
+        problem { problem keyring label vaultName vaultAddress }
       }
       signInRoute
       installInstructionsUrl

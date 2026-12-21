@@ -24,6 +24,7 @@
  */
 import { reactive } from 'vue'
 import { RESET_AT } from '~/prototype/turn-failure/turnFailureFixture'
+import { boundNode, loadWorld } from '~/prototype/vault/vaultWorld'
 
 export type AccountState = 'SIGNED_IN' | 'SIGNED_OUT' | 'UNKNOWN' | 'CHECKING'
 export interface UsageLimit { name: string; remainingPercent: number | null; resetsAt: string | null }
@@ -156,7 +157,7 @@ const shown = (entry: RuntimeEntry, item: Stored, defaultState: AccountState): R
 export const accountsOf = (kind: string, defaultState: AccountState): RuntimeAccount[] => {
   void state.revision
   if (!ACCOUNT_RUNTIMES.includes(kind as typeof ACCOUNT_RUNTIMES[number])) return []
-  if (seedOf() === 'off') return []
+  if (seedOf() === 'off' || loadWorld().nodes[boundNode()].relayed) return []
   const entry = entryOf(kind)
   return entry.accounts.map((item) => shown(entry, item, defaultState))
 }

@@ -1,9 +1,9 @@
 # Product Ticket — runtime-account-choice-888
 
-- Title: what a runtime uses (own sign-in or API key), and the question before it changes, on Settings → Agent Runtimes
+- Title: the Account cell on Settings → Agent Runtimes says only whether a runtime is signed in (DC-05; first: the choice between sign-in and API key, with a question)
 - Mode: Product Experience Design. Status: `Completed`
 - Requested by: Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, Project Task autobyteus-888, 2026-12-21; approved by him on 2026-12-21 at `292c4c57`, under the founder's standing rule
-- In scope: the Account cell and its confirmation. Non-goals: the other columns, the Key Vault, how a running conversation moves to the other account
+- In scope: the Account cell. Non-goals: the other columns, the Key Vault, how a running conversation moves to the other account
 
 ## Repository
 
@@ -16,7 +16,7 @@
 
 ## Delivery
 
-- `ui-ux-spec.md`, `visual-references/` (VIS-001 to VIS-022)
+- `ui-ux-spec.md`, `visual-references/` (VIS-001 to VIS-013)
 - Seed added: `autobyteus.prototype.runtimeAccounts=off` (the page without 498's part)
 
 ## History
@@ -28,3 +28,4 @@
 - 2026-12-21: DC-03, the founder's third correction ("Be straightforward"): the question says "Agents will use your OpenAI API key “Work”, not your subscription.", warns "Every use will be billed to your API key." and ends "Conversations you already started don't change."; back to sign-in without a warning. VIS-002, 003, 005, 006, 012, 014 and 015 taken again. Approved by the Solution Designer at `23b622e8` and integrated into `personal`.
 - 2026-12-21: DC-04, the founder's decision that a change also applies to conversations already started: the last line of both questions is "This also applies to conversations you already started."; E-1 and the note on 498 in the spec follow. VIS-002, 003, 005, 006, 012, 014 and 015 taken again. Approved in advance by the Solution Designer; integrated into `personal`.
 - 2026-12-21: E-1 in the spec now says when a started conversation changes over (the Solution Designer's answer: the same rule as 498). The page is unchanged.
+- 2026-12-21: DC-05, the founder's decision to remove the feature ("let's completely remove that feature"): the choice, its question, the key and billing lines of the four runtimes and their simulation are out; the four rows show only the sign-in state, DeepSeek Harness has the app's own key line again, now from the node's `key`. Spec rewritten, all references replaced. The founder's words are the approval; integrated into `personal`.
