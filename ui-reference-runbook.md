@@ -1133,3 +1133,14 @@ Starting states (local storage, then reload; no visible control):
 - Reset: remove `autobyteus.prototype.mobileSeeded`, `autobyteus.remote_access.mobile_session.v1`, `autobyteus.prototype.context` and the scenario key, then reload. "Unpair this phone" shows the pairing screen.
 
 Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`): `prototype/mobile-runs/mobileRunsFixture.ts` (runs, delegation tree, an opened run's conversation, messages, activity, file texts, peers), `stores/mobileRunTreeStore.ts`. Simulated under the interface: the node's run history and tree, the stream (the activity is seeded when a run opens), the team context behind Messages, the workspace search (Files searches the loaded tree), the peers.
+
+## runtime-accounts-498 (several accounts per runtime, with a manual switch; source pin `37759a4616`)
+
+- Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
+- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `several`,
+  `signin_ended`, `stale`, `unknown`, `working`. The accounts are kept across reloads; a different seed starts them again.
+  Sign-in that does not finish: `autobyteus.prototype.accountSignIn` = `fails`. Remote windows and the relayed node: see
+  `tickets/in-progress/runtime-accounts-498/ui-ux-spec.md`, "Linked UI Reference Evidence".
+- Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" (usage limit),
+  "Draft the changelog for 1.6" (with `signin_ended`). After Settings → Back to Workspace the example failed runs leave the
+  run tree (as on `personal`); reload `/workspace`.

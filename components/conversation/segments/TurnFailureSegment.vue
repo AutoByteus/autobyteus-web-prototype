@@ -17,7 +17,8 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <p v-if="resetText" class="mt-0.5 text-sm" data-testid="turn-failure-reset">{{ resetText }}</p>
+        <!-- runtime-accounts-498 (design): the account that reached the limit, before its reset; no other account is offered -->
+        <p v-if="resetText || accountText" class="mt-0.5 text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
@@ -119,6 +120,7 @@ onMounted(async () => {
   if (!isUsageLimit.value) return;
   resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
 });
+const accountText = computed(() => isUsageLimit.value && props.segment.accountLabel ? t('turnFailure.account', { label: props.segment.accountLabel }) : '');
 const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');

@@ -5,6 +5,8 @@ const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} 用量已达上限',
   'turnFailure.title.other': '发生错误',
   'turnFailure.resets': '将于 {{time}} 重置',
+  // runtime-accounts-498 (design)
+  'turnFailure.account': '账号“{{label}}”',
   'turnFailure.guidance.usageLimit': '请切换模型，或在重置后继续。',
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',
   'turnFailure.guidance.other': '点击“继续”重试，或切换模型。',

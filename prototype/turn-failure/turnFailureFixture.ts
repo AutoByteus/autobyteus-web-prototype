@@ -44,7 +44,7 @@ export const isFailureRun = (runId: string | null | undefined): boolean => FAILU
 
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
-  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnFailureKeyProblem }
+  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnFailureKeyProblem; /** runtime-accounts-498: the account the turn failed on (`account_label`). */ accountLabel?: string | null }
   | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string }
 
 /** switch-model-settings-820: a switch also carries the chosen model settings (null: the model's defaults). */

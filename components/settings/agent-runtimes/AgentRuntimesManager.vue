@@ -72,6 +72,7 @@
             @use-previous="state.usePrevious(runtime.runtimeKind)"
             @sign-in="state.signIn(runtime.runtimeKind)"
             @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
+            @announce="(text) => { accountAnnouncement = text; void state.refresh() }"
           />
         </ul>
       </div>
@@ -156,7 +157,9 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-const announcement = computed(() => state.announcements.value.map(announcementText).join(' '))
+/** runtime-accounts-498 (design): what an account action did, for the polite live region. */
+const accountAnnouncement = ref('')
+const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 
 // Opening the page checks every runtime on the node, each on its own.
 onMounted(() => {
