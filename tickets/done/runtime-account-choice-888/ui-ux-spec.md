@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections. Third correction from the founder the same day (DC-03): the question says it straight, with a warning on the way to the API key; `Awaiting approval` by the Solution Designer
+- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`. Correction from the founder the same day, on the approved design ("This is nice, much better now"): the action is without "instead" (DC-01). Second correction from the founder the same day (DC-02): "API key" in the status line, and the billing note at its right; approved by the Solution Designer at `e0d2b76c`, no corrections. Third correction from the founder the same day (DC-03): the question says it straight, with a warning on the way to the API key; approved by the Solution Designer at `23b622e8`
 - Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
 - Contract: autobyteus-779 `data-contract.md` C9
 - Page in the reference: `/settings?section=agent-runtimes` (how to run it, and the starting states, are below)
