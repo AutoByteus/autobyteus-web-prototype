@@ -177,7 +177,7 @@ onUnmounted(() => { if (clock) clearInterval(clock) })
 @container agent-runtimes (min-width: 58rem) {
   .agent-runtimes-columns {
     display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
+    grid-template-columns: 8rem 9rem minmax(0, 1fr) minmax(15rem, 1.2fr) 8rem;
     column-gap: 1.5rem;
   }
 }

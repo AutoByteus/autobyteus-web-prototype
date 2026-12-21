@@ -74,8 +74,11 @@
           <template v-else>
             <div v-if="keyUse?.auth === 'api-key'" :data-testid="`runtime-${id}-signin`">
               <template v-if="keyUse.label">
-                <p class="agent-runtime-line gap-1.5 text-gray-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span><span class="min-w-0 break-words">{{ t('settings.agentRuntimes.account.keyInUse', { provider: keyUse.provider, label: keyUse.label }) }}</span></p>
-                <p v-if="keyUse.choice" class="text-gray-500" :data-testid="`runtime-${id}-billed`">{{ t('settings.agentRuntimes.account.billed') }}</p>
+                <!-- runtime-account-choice-888: the key, and at its right who is billed; the note goes under the key where both do not fit -->
+                <div class="account-key flex items-start gap-1.5 text-gray-700">
+                  <span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span>
+                  <p class="flex min-w-0 flex-wrap gap-x-3"><span class="min-w-0 break-words">{{ t('settings.agentRuntimes.account.keyInUse', { provider: keyUse.provider, label: keyUse.label }) }}</span><span class="whitespace-nowrap text-gray-500" :data-testid="`runtime-${id}-billed`">{{ t('settings.agentRuntimes.account.billed') }}</span></p>
+                </div>
               </template>
               <template v-else>
                 <p class="flex items-start gap-1.5 account-problem text-amber-700"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
@@ -341,7 +344,7 @@ const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
 @container agent-runtimes (min-width: 58rem) {
   .agent-runtime-grid {
     display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
+    grid-template-columns: 8rem 9rem minmax(0, 1fr) minmax(15rem, 1.2fr) 8rem;
     column-gap: 1.5rem;
     align-items: start;
   }
@@ -353,6 +356,7 @@ const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
   }
   .agent-runtime-line { min-height: 2.25rem; }
   .account-problem { padding-top: 0.5rem; }
+  .account-key { min-height: 2.25rem; padding-top: 0.5rem; }
   .agent-runtime-actions { align-items: flex-end; justify-self: end; }
   .agent-runtime-outcome { grid-column: 3 / span 3; }
   .agent-runtime-accounts { grid-column: 2 / -1; }
