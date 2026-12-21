@@ -14,7 +14,7 @@
       <span v-else class="flex items-center gap-1.5 text-amber-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
     </p>
 
-    <ul v-else class="ra-list -mx-2">
+    <ul v-else ref="list" class="ra-list -mx-2">
       <li v-for="account in accounts" :key="account.id" :data-testid="`account-${account.email ?? 'unknown'}`" :data-active="account.active ? 'true' : 'false'"
         :class="removing === account.id ? 'col-span-full px-2' : 'ra-line ra-account rounded-md px-2'">
         <!-- Remove asks first -->
@@ -38,14 +38,12 @@
               account.email ?? t(account.reading === 'unread' ? 'settings.agentRuntimes.accounts.notChecked' : 'settings.agentRuntimes.accounts.emailUnknown') }}</span>
             <!-- Only where two accounts have the same email -->
             <span v-if="tellsApart(account)" class="relative flex-shrink-0" data-testid="account-organization"><span class="absolute left-1" aria-hidden="true">·</span>{{ tellsApart(account) }}</span>
+            <!-- Only on narrow widths, where an email of this cell would be cut beside it -->
+            <span v-if="stateOf(account)" class="ra-state-under flex-shrink-0 whitespace-nowrap" :class="stateOf(account)!.look" :role="stateOf(account)!.role">{{ stateOf(account)!.text }}</span>
           </p>
           <div class="col-start-3 flex items-center whitespace-nowrap pl-4 empty:hidden">
-            <template v-if="account.reading === 'signed_out'">
-              <span v-if="signingIn && signIn?.accountId === account.id" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
-              <button v-else-if="signInHere" type="button" :class="linkButton" :disabled="signingIn || versionRunning" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
-              <span v-else :class="account.active ? 'text-amber-700' : 'text-gray-500'">{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
-            </template>
-            <span v-else-if="account.reading === 'unread' && account.email" class="text-gray-500" data-testid="account-not-checked">{{ t('settings.agentRuntimes.accounts.notChecked') }}</span>
+            <span v-if="stateOf(account)" class="ra-state" :class="stateOf(account)!.look" :role="stateOf(account)!.role" data-testid="account-state">{{ stateOf(account)!.text }}</span>
+            <button v-else-if="account.reading === 'signed_out'" type="button" :class="linkButton" :disabled="signingIn || versionRunning" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
             <button v-else-if="account.reading === 'signed_in' && !account.active" type="button" :class="linkButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.switchAria', { who: nameOf(account, 'this'), name })" data-testid="account-switch" @click="switchTo(account)">{{ t('settings.agentRuntimes.accounts.switch') }}</button>
           </div>
           <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
@@ -67,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { dangerButton, linkButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
@@ -102,6 +100,29 @@ const LOOKS = {
 } as const
 const lookOf = (account: RuntimeAccount): keyof typeof LOOKS => !account.active || (account.reading === 'unread' && !account.email) ? 'other'
   : ({ signed_in: 'used', signed_out: 'ended', unread: 'unread' } as const)[account.reading]
+/** What a line says where it has no action. */
+const stateOf = (account: RuntimeAccount): { text: string; look: string; role?: 'status' } | null => {
+  if (account.reading === 'signed_out' && signingIn.value && signIn.value?.accountId === account.id) return { text: t('settings.agentRuntimes.signIn.signingIn'), look: 'text-gray-500', role: 'status' }
+  if (account.reading === 'signed_out' && !signInHere.value) return { text: t('settings.agentRuntimes.signIn.notSignedIn'), look: account.active ? 'text-amber-700' : 'text-gray-500' }
+  return account.reading === 'unread' && account.email ? { text: t('settings.agentRuntimes.accounts.notChecked'), look: 'text-gray-500' } : null
+}
+/** Would an email be cut beside such a text? Then, on narrow widths, the text goes under its email. */
+const list = ref<HTMLElement | null>(null)
+const fit = () => {
+  const lines = list.value
+  if (!lines) return
+  lines.removeAttribute('data-tight')
+  const cut = [...lines.querySelectorAll('[data-testid="account-email"]')].some((email) => {
+    const text = document.createRange()
+    text.selectNodeContents(email)
+    return text.getBoundingClientRect().right > email.getBoundingClientRect().right + 0.05
+  })
+  lines.toggleAttribute('data-tight', cut && lines.querySelector('.ra-state') !== null)
+}
+const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+watch(list, (now) => { sized?.disconnect(); if (now) { sized?.observe(now); fit() } }, { flush: 'post' })
+watch(() => props.accounts.map((one) => [one.email, one.organization, one.active, stateOf(one)?.text]), fit, { flush: 'post', deep: true })
+onBeforeUnmount(() => sized?.disconnect())
 
 /** Never signed in: the only thing in the cell, so a button. A finger gets more room than it shows. */
 const signInButton = 'relative inline-flex h-7 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-2 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
@@ -184,9 +205,14 @@ const remove = async (account: RuntimeAccount) => {
 @media (hover: hover) { .ra-account:hover { background-color: theme('colors.gray.50'); } }
 
 /* Every line has one height: a finger's, or in the table a short one that starts level with the other columns' first line.
-   Where the cell is narrow, an organization without room beside its email goes under it, in the same height. */
+   Where the cell is narrow, an organization or a state text without room beside its email goes under it, in the same height. */
 .ra-line { min-height: 2.75rem; }
 .ra-who { flex-wrap: wrap; }
+.ra-state-under { display: none; }
+@container agent-runtimes not (min-width: 58rem) {
+  .ra-list[data-tight] .ra-state { display: none; }
+  .ra-list[data-tight] .ra-state-under { display: block; }
+}
 @container agent-runtimes (min-width: 58rem) {
   .ra-who { flex-wrap: nowrap; }
   @media (min-width: 1024px) {

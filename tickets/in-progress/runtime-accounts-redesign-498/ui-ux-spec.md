@@ -10,7 +10,7 @@ failed-turn cards. It replaces the design of `tickets/done/runtime-accounts-498/
 - Related IDs: the reviewed logic L-1 to L-17 with the answers A1–A8 and B1–B2 (all stated below), decisions of the approval message 1–9
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/runtime-accounts-redesign-498`
 - Review URL: <http://127.0.0.1:4598/settings?section=agent-runtimes>
-- User-confirmation reference: the founder on the look at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer, run `solution_designer_42db1c23a3f14128a67a190e941600f6`). Logic reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79`.
+- User-confirmation reference: the founder on the look at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer, run `solution_designer_42db1c23a3f14128a67a190e941600f6`). Logic reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79` and the commits after it.
 - Final check date: 2026-12-21
 
 ## Repository And Baseline Provenance
@@ -19,7 +19,7 @@ failed-turn cards. It replaces the design of `tickets/done/runtime-accounts-498/
 - Product surface: Settings → Agent Runtimes, Accounts column; the failed-turn card in a conversation (window and phone)
 - Pinned source revision: `a14b56fc00`
 - Design base: `personal` @ `fd5fbcb0`
-- UI reference revision: `d2511c79`
+- UI reference revision: the head of the branch
 - Ticket folder: `tickets/in-progress/runtime-accounts-redesign-498/`
 - Baseline report: `ui-baseline-report.md`, with `tickets/done/agent-runtimes-baseline-refresh-498/`. "Use previous version" is removed here as in the app (884).
 
@@ -78,7 +78,7 @@ The cases of the logic review, as designed. "{who}" is the email, with the organ
 | L-15 | What a conversation keeps of the account | An opaque id for "this line while it was this account", never an email. The line gets a new id when its account changes. A card looks up the email when it is shown, and shows none when the id is no longer in the list. |
 | L-16 | Which account a card names | The one the turn failed on, only when the runtime has several accounts. With one account the cards are as before. |
 | L-16 | Reset time on the usage-limit card | Only while the failed account is the one in use; the node reads no other. Otherwise the email alone, and "Switch the model, or continue later." |
-| L-17 | Signed-out card, another account is in use and not signed out | "Agents now use {active}. Continue to use it." In every other case, also when the same account was signed in again: "Sign in again, then continue." The node's last answer can be older than the failure, so the card doesn't say that the account works again. |
+| L-17 | Signed-out card, another account is in use and not signed out | "Agents now use {active}. Continue to use it." When that account has no known email: "Agents now use another account. Continue to use it." In every other case, also when the same account was signed in again: "Sign in again, then continue." The node's last answer can be older than the failure, so the card doesn't say that the account works again. |
 | — | Remove | Never offered on the account in use, nor on the first line. It signs the account out with the vendor's own command. While agents work on it: "Agents are still working on it. Remove it when they finish." |
 | — | Add ends without a sign-in or is cancelled | Nothing stays in the list. No note. |
 
@@ -108,6 +108,7 @@ The cases of the logic review, as designed. "{who}" is the email, with the organ
 
 - **Organization:** only when two lines share an email: "alex@gmail.com · Northwind", in the line's colour, normal weight. Without an organization the email stands alone. A plan is never shown.
 - **A long email** is cut with "…"; the full one is in its tooltip. Text and actions never overlap.
+- **State text in stacked rows:** "Couldn't check", "Signing in…" and "Not signed in" stand beside the email while every email of the cell fits. When one would be cut, the state text goes under its email, in the same 44 px, like an organization. Switch, Sign in and the trash icon stay in their columns. Never in the table (from 58rem).
 
 ### New Or Changed Components
 
@@ -146,7 +147,7 @@ The cases of the logic review, as designed. "{who}" is the email, with the organ
 
 **UXJ-006 Usage limit.** The card names the account and its reset time (VIS-30). After a switch it keeps the email, without a reset time (VIS-38). When the account is no longer in the list it names none (VIS-33). It never offers another account. Continue runs on the account in use; if that one is at its limit too, a new card names it.
 
-**UXJ-007 Signed out.** The card names the account and says "Sign in again, then continue." (VIS-31). **Open Agent Runtimes** opens the page. After a switch it says which account agents use now (VIS-32).
+**UXJ-007 Signed out.** The card names the account and says "Sign in again, then continue." (VIS-31). **Open Agent Runtimes** opens the page. After a switch it says which account agents use now (VIS-32), or "another account" when its email isn't known (VIS-39).
 
 ## Screen And Surface Specification
 
@@ -155,7 +156,7 @@ The cases of the logic review, as designed. "{who}" is the email, with the organ
 | UIS-001 | Agent Runtimes, Accounts column | `/settings?section=agent-runtimes` | See, switch, add, sign in, remove | VIS-01 to VIS-09, VIS-13 to VIS-29, VIS-34 to VIS-37 |
 | UIS-002 | Sign-in terminal | Sign in or Add account on UIS-001 | The vendor's login command | VIS-10 to VIS-12 |
 | UIS-003 | Usage-limit card | The failed turn in a conversation, window and phone | Continue / Switch model | VIS-30, VIS-33, VIS-38 |
-| UIS-004 | Signed-out card | The same | Continue / Switch model / Open Agent Runtimes | VIS-31, VIS-32 |
+| UIS-004 | Signed-out card | The same | Continue / Switch model / Open Agent Runtimes | VIS-31, VIS-32, VIS-39 |
 
 ## Interaction And State Transitions
 
@@ -211,6 +212,7 @@ All texts are plain sentences with no icon. Keys are under `settings.agentRuntim
 | Card, signed out | {runtime} is signed out | {runtime} 已退出登录 |
 | | Sign in again, then continue. | 请重新登录，然后继续。 |
 | | Agents now use {active}. Continue to use it. | 智能体现在使用 {active}。点击“继续”即可使用。 |
+| | Agents now use another account. Continue to use it. | 智能体现在使用另一个账号。点击“继续”即可使用。 |
 | | Open Agent Runtimes | 打开智能体运行时 |
 
 On the cards {who} and {active} read "alex@gmail.com · Northwind" where two accounts share the email. Validation: N/A, there is no form.
@@ -247,7 +249,7 @@ On the cards {who} and {active} read "alex@gmail.com · Northwind" where two acc
 | Remote window, status only | "Not signed in" instead of Sign in; no "+ Add account"; Switch and Remove work | VIS-28 | see the runbook |
 | Relayed node | No accounts: "Signed in" or "Not signed in" as before | VIS-29 | see the runbook |
 | Usage-limit card | L-16 | VIS-30, VIS-33, VIS-38 | `several`, `account_changed`, `several` + Switch |
-| Signed-out card | L-16, L-17 | VIS-31, VIS-32 | `signed_out`, the same + Switch |
+| Signed-out card | L-16, L-17 | VIS-31, VIS-32, VIS-39 | `signed_out`, the same + Switch, `signed_out_unknown` |
 | Line hovered; trash icon focused | | VIS-34, VIS-35 | `several` |
 | Three accounts, a long email | Actions stay in one column; the email is cut at 390 px | VIS-36 | `three` |
 
@@ -258,7 +260,7 @@ A runtime that isn't installed shows "–" as before. DeepSeek Harness keeps its
 | Context | Layout | Interaction |
 | --- | --- | --- |
 | Settings list from 58rem | Table; lines 28 px | Hover shows the line's background |
-| Below 58rem, and 390 px | Stacked rows; "Accounts" stands beside the first line; lines 44 px; an organization without room goes under its email in the same height | Every action is at least 44 × 44 px; the empty cell's Sign in button is 28 px high with a 44 px touch area |
+| Below 58rem, and 390 px | Stacked rows; "Accounts" stands beside the first line; lines 44 px; an organization or a state text without room goes under its email in the same height | Every action is at least 44 × 44 px; the empty cell's Sign in button is 28 px high with a 44 px touch area |
 | Terminal at 390 px | Full width, 8 lines, scrolled to the last text | — |
 | Card on the phone (`/mobile`) | Buttons share the row | No "Open Agent Runtimes": the phone has no Settings page |
 
@@ -335,6 +337,7 @@ Files: `visual-references/VIS-<number>-<name>-<language>-<width>.png` with langu
 | VIS-36 | Three accounts, one long email | `long-email` |
 | VIS-37 | Sign in on a line not confirmed | `line-not-confirmed` |
 | VIS-38 | Usage-limit card after a switch | `card-usage-limit-switched` |
+| VIS-39 | Signed-out card, the account in use has no known email | `card-signed-out-switched-no-email` |
 
 ![Several accounts, 1440 px](visual-references/VIS-02-several-en-1440.png)
 
@@ -364,8 +367,8 @@ Files: `visual-references/VIS-<number>-<name>-<language>-<width>.png` with langu
 
 ## Open Decisions And Risks
 
-- **For the founder's review, 390 px only:** in English, "Couldn't check" or "Signing in…" beside a trash icon leaves the emails little room, so also a short email is cut ("alex@gmail.c…", VIS-08, VIS-10, VIS-21, VIS-37). The approved look was not changed for it.
-- **When the account in use has no email** (Email unknown), the signed-out card can't name it and says "Sign in again, then continue.", also after a switch to it. Rare; no rule covers it.
+- For the founder's review: the state text under the email in stacked rows (VIS-08, VIS-10, VIS-21, VIS-37 at 390 px in English) came after his approval of the look. The table is unchanged.
+- No open decisions.
 
 ## Final Consistency Check
 
@@ -377,5 +380,5 @@ Files: `visual-references/VIS-<number>-<name>-<language>-<width>.png` with langu
 - Every section covers the scope or is marked: `Yes`
 - Recorded values come from the product or the approved change: `Yes`
 - UI reference, screenshots and this specification agree: `Yes`
-- Final visuals are production-quality: `Yes`, with the 390 px point above
+- Final visuals are production-quality: `Yes`
 - Mocked boundaries and unresolved production behavior are explicit: `Yes`

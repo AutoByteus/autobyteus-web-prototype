@@ -160,7 +160,7 @@ const title = computed(() => keyProblem.value ? keyTitle.value : props.segment.s
   ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? (account.value.now ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now }) : t('turnFailure.signedOut.guidance')) : !isUsageLimit.value
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? !account.value.now ? t('turnFailure.signedOut.guidance') : account.value.now.email ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now.email }) : t('turnFailure.signedOut.guidanceOtherUnknown') : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 

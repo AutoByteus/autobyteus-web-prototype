@@ -17,6 +17,7 @@
  * - `same_email`: like `several`, but the two of Claude and of Codex have the same email in different organizations; Codex's private one has none.
  * - `three`: like `several`, but Claude has three accounts, with a short, a usual and a long email.
  * - `signed_out`: the sign-in of the account in use ended: Codex (its only account) and Claude (another one is signed in).
+ * - `signed_out_unknown`: Claude's added account was signed out; the other one is in use now, but its program reports no email.
  * - `other_signed_out`: like `several`, but Claude's added account, not in use, is signed out.
  * - `unknown`: Codex's account in use is signed in, but its program reports no email.
  * - `unreadable`: sign-ins that could not be read: both of Codex, Claude's added one, and Antigravity's, whose email was never read. Check again reads them.
@@ -76,7 +77,7 @@ export const seedOf = (): string => { try { return localStorage.getItem(SEED_KEY
 
 const CODEX_COMPANY = 'a3d4e9b2-1c7f-4e05-9b61-2f8c0d5e7a14'
 const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
-const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'other_signed_out', 'unknown', 'unreadable', 'working', 'stale', 'not_shared', 'fails', 'account_changed']
+const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'stale', 'not_shared', 'fails', 'account_changed']
 
 const build = (seed: string): Record<string, RuntimeEntry> => {
   const codex = (email: string, organization?: string) => reported('codex_app_server', email, organization)
@@ -103,6 +104,7 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
     X.active = 'own'; X.accounts = [{ ...x.own, reading: 'signed_out' }]
     C.active = CLAUDE_COMPANY; c.company.reading = 'signed_out'
   }
+  if (seed === 'signed_out_unknown') { c.own.email = null; c.own.organization = null; c.company.reading = 'signed_out' }
   if (seed === 'other_signed_out') c.company.reading = 'signed_out'
   if (seed === 'unknown') { X.active = 'own'; Object.assign(x.own, { email: null }); x.company.atLimit = false }
   if (seed === 'unreadable') {
@@ -307,15 +309,15 @@ export const finishSignIn = (kind: string, lineId: string | null, result: SignIn
 export const limitKeyOf = (kind: string): string => (kind === 'codex_app_server' && WITH_LISTS.includes(seedOf()) && !['signed_out', 'unknown'].includes(seedOf()) ? CODEX_COMPANY : 'own')
 export const signedOutKeyOf = (kind: string): string | null => {
   if (kind !== 'claude_agent_sdk') return null
-  return seedOf() === 'one_signed_out' ? 'own' : ['signed_out', 'account_changed'].includes(seedOf()) ? CLAUDE_COMPANY : null
+  return seedOf() === 'one_signed_out' ? 'own' : ['signed_out', 'signed_out_unknown', 'account_changed'].includes(seedOf()) ? CLAUDE_COMPANY : null
 }
 export const activeKeyOf = (kind: string): string | null => activeIn(entryOf(kind))?.key ?? null
 /**
  * What a card may say about its account. `inUse`: the runtime still uses it, so the reset time the node reads is its own. `name`:
  * its email, only where the runtime has several accounts and it is still in the list. `now`: the account in use, only when it is
- * another one that isn't signed out. The same account signed in again is not named: the node's last answer can be older than the failure.
+ * another one that isn't signed out; its email is empty when none is known. The same account signed in again is not named: the node's last answer can be older than the failure.
  */
-export const accountForCard = (kind: string, key: string | null | undefined): { inUse: boolean; name: string; now: string } => {
+export const accountForCard = (kind: string, key: string | null | undefined): { inUse: boolean; name: string; now: { email: string } | null } => {
   const accounts = accountsOf(kind) ?? []
   const nameOf = (item: RuntimeAccount | undefined) => {
     if (!item?.email) return ''
@@ -325,7 +327,7 @@ export const accountForCard = (kind: string, key: string | null | undefined): { 
   const item = accounts.find((one) => one.key === key)
   const active = accounts.find((one) => one.active)
   const goesOn = active && active !== item && active.reading !== 'signed_out'
-  return { inUse: item ? item.active : !accountsOf(kind), name: accounts.length > 1 ? nameOf(item) : '', now: goesOn ? nameOf(active) : '' }
+  return { inUse: item ? item.active : !accountsOf(kind), name: accounts.length > 1 ? nameOf(item) : '', now: goesOn ? { email: nameOf(active) } : null }
 }
 export const activeIsExhausted = (kind: string): boolean => activeIn(entryOf(kind))?.atLimit === true
 export const activeIsSignedOut = (kind: string): boolean => activeIn(entryOf(kind))?.reading === 'signed_out'

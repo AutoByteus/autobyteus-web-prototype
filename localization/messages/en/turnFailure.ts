@@ -11,6 +11,7 @@ const turnFailureMessages = {
   'turnFailure.signedOut.title': '{{runtime}} is signed out',
   'turnFailure.signedOut.guidance': 'Sign in again, then continue.',
   'turnFailure.signedOut.guidanceOther': 'Agents now use {{active}}. Continue to use it.',
+  'turnFailure.signedOut.guidanceOtherUnknown': 'Agents now use another account. Continue to use it.',
   'turnFailure.signedOut.open': 'Open Agent Runtimes',
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',

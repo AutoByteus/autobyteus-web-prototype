@@ -10,7 +10,7 @@
 - Approval: the founder approved the page on 4598 at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer).
   The logic (DC-14, DC-15) was reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79`. The founder reviews the page and
   this package; no merge before the Solution Designer confirms it.
-- Specification: `ui-ux-spec.md`; reference images: `visual-references/` (38 states, `VIS-01` to `VIS-38`; English and Chinese; 1440, 1280, 390 px)
+- Specification: `ui-ux-spec.md`; reference images: `visual-references/` (39 states, `VIS-01` to `VIS-39`; English and Chinese; 1440, 1280, 390 px)
 - Replaces from `runtime-accounts-498`: names given by the user, "Default", Rename, the copied command, "Use" buttons in a table.
 
 ## Design & Repository Context
@@ -61,6 +61,9 @@
   sign-in; Add still says "Try again." Sharing of conversations is checked before the terminal opens, never after. No Remove during an install,
   update or channel change. A plan is shown nowhere.
 - DC-16 (2026-12-21): Codex can report an organization too (its workspace; none for a personal account). `same_email` shows it.
+- DC-17 (2026-12-21, stacked rows only): when an email of the cell would be cut, "Couldn't check", "Signing in…" and "Not signed in" go under
+  their email in the same 44 px. The table is unchanged (compared pixel by pixel at 1440 and 1280 px).
+- DC-18 (2026-12-21): the signed-out card says "Agents now use another account. Continue to use it." when that account's email isn't known.
 
 ## Simulated Underneath
 
@@ -74,7 +77,7 @@
 - 1280 px: one, several, three, signed out, email unknown, a remote window that can't sign in, update channel, zh-CN.
 - 390 px: one, several, same email, three (the long email is cut), signed out.
 - Every case of the logic, clicked through once at 1440 px; after the review again L-1 to L-4, L-8, L-11, L-13, L-15 to L-17 and `same_email`.
-- All 215 reference images looked at as contact sheets; no error in the browser console.
+- All 221 reference images looked at as contact sheets; no error in the browser console.
 - Earlier: sign-in failed and started again, closed, address clicked, Escape; relayed node, node that
   installs its runtimes; zh-CN terminal at 1280 and 390 px.
 

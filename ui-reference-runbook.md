@@ -1139,7 +1139,8 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
 - Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload:
   - `one` (default), `none`, `one_signed_out`, `several`, `same_email` (Claude and Codex: one email in two organizations), `three` (Claude: a short, a
-    usual and a long email), `signed_out` (the account in use), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
+    usual and a long email), `signed_out` (the account in use), `signed_out_unknown` (Claude: another one
+    is in use now and reports no email), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
   - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
     Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared with an added account: Add, Codex's Sign in, Claude's Switch and Remove refused),
     `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
