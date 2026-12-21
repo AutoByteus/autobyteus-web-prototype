@@ -5,7 +5,7 @@
 - Ticket / request ID: `runtime-accounts-498` (Project Task autobyteus-498; package `runtime-accounts-498`, SR-003)
 - Title: Several accounts per runtime, with a manual switch, in Settings → Agent Runtimes
 - Mode: Product Experience Design (existing surface: Settings → Agent Runtimes, Account cell; the failed-turn card)
-- Status: `Awaiting User Review` (Solution Designer)
+- Status: `Completed` (approved by the Solution Designer, 2026-12-21)
 - Requested by: Solution Designer (run `solution_designer_42db1c23a3f14128a67a190e941600f6`), for the founder, 2026-12-21
 - Approval: the Solution Designer checks the design against the requirements and approves it (founder's standing rule)
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/`
@@ -29,3 +29,5 @@
 - 2026-12-21: design built in the reference (account list, sign-in step, switch note, card naming); every state walked at
   1440 and 390 px in en and zh-CN; visual review fixes (narrow Remove placement, zh sentence join, shorter label error,
   focus in the remove confirmation); `ui-ux-spec.md` and VIS-001–VIS-026 written; sent for review.
+- 2026-12-21: approved by the Solution Designer at `b6a6b11b` (answers: relayed node keeps today's row; Default fixed;
+  status-only window without Add and sign-in steps). Spec finalized; ticket moved to `tickets/done/`; integrated into `personal`.

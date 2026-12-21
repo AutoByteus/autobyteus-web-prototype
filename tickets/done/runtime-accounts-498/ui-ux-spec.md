@@ -2,14 +2,14 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`
+- Status: `Approved`
 - Request / ticket: Project Task autobyteus-498, package `runtime-accounts-498`: several accounts per runtime, with a manual switch, in Settings → Agent Runtimes
 - Related requirements revision ID: SR-003
 - Related IDs: UC-001–UC-010, REQ-001–REQ-011, AC-001–AC-013, D-2, D-3, DEC-001, DEC-002
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, ticket branch `design/runtime-accounts-498`
 - Review URL: <http://127.0.0.1:4598/settings?section=agent-runtimes> (starting states in "Linked UI Reference Evidence")
-- Explicit user-confirmation reference: pending. The Solution Designer reviews and approves (founder's standing rule)
-- Final check date: 2026-12-21 (review candidate)
+- Explicit user-confirmation reference: approved by the Solution Designer (run `solution_designer_42db1c23a3f14128a67a190e941600f6`, founder's standing rule), 2026-12-21, on `design/runtime-accounts-498` @ `b6a6b11b`; AC-013, UC-010 and the status-only window rule reworded in the requirements to match
+- Final check date: 2026-12-21
 
 ## Repository And Baseline Provenance
 
@@ -17,8 +17,8 @@
 - Selected frontend application or product surface: Settings → Agent Runtimes (the Account cell of each runtime row); the failed-turn card in a conversation
 - Pinned source commit or revision: `37759a4616` (origin/personal)
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
-- UI reference revision or commit: branch `design/runtime-accounts-498`, based on `personal` @ `fd31e984`. The commit is recorded at hand-off.
-- Ticket folder: `tickets/in-progress/runtime-accounts-498/`
+- UI reference revision or commit: approved at `b6a6b11b` (`design/runtime-accounts-498`, based on `personal` @ `fd31e984`); integrated into `personal` (see the ticket record for the merge commit)
+- Ticket folder: `tickets/done/runtime-accounts-498/`
 - Baseline report path: `ui-baseline-report.md`. The Agent Runtimes baseline was refreshed to `37759a4616` by `agent-runtimes-baseline-refresh-498`: accepted, `tickets/done/agent-runtimes-baseline-refresh-498/`.
 
 ## Problem And Design Rationale
@@ -336,7 +336,7 @@
 
 ## Final Visual Reference Inventory
 
-All at `tickets/in-progress/runtime-accounts-498/visual-references/` (moved to `tickets/done/…` on integration). Captured with Chrome for Testing; 1440 px images are 1440×(700–1100) viewport or element captures, 390 px ones are 390×(1800–2400) viewport captures.
+All at `tickets/done/runtime-accounts-498/visual-references/`. Captured with Chrome for Testing; 1440 px images are 1440×(700–1100) viewport or element captures, 390 px ones are 390×(1800–2400) viewport captures.
 
 | Visual ID | Journey / Surface / State | Viewport | Image Path | Requirements-Defining Visible Details | Illustrative Content Or Permitted Variation |
 | --- | --- | --- | --- | --- | --- |
@@ -384,7 +384,7 @@ All at `tickets/in-progress/runtime-accounts-498/visual-references/` (moved to `
   - Remote windows: `autobyteus.prototype.context = 'electron_external'`, with `autobyteus.prototype.scenario = 'runtimes_remote_desktop'` for a desktop that can sign in; without it the window is status only. A relayed node: also `autobyteus.prototype.vault = 'relayed'`.
   - Chinese: `autobyteus.localization.preference-mode = 'zh-CN'`.
   - Cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" (usage limit, Codex) and "Draft the changelog for 1.6" (Claude; with `signin_ended`, the UC-008 message).
-- **Ticket record:** `tickets/in-progress/runtime-accounts-498/product-ticket.md`.
+- **Ticket record:** `tickets/done/runtime-accounts-498/product-ticket.md`.
 - **Mocked boundaries and limitations:**
   - All accounts, usage, commands and paths are invented.
   - Working agents stop 20 s after a switch.
@@ -417,15 +417,18 @@ All at `tickets/in-progress/runtime-accounts-498/visual-references/` (moved to `
 
 ## Open Decisions And Risks
 
-- **AC-013 wording for a relayed node:** the row stays as today, with no accounts line. A relayed row shows no Sign-in / API key choice today, so a line would have nothing to explain. Please confirm this satisfies "the row says accounts are not in use", or say which words you want.
-- **Default can't be renamed:** it keeps the localised "Default" label. Please confirm.
-- **Status-only remote windows:** Use, rename and remove still work; adding and signing in do not. Please confirm.
-- **Risk:** if the server cannot report "agents working on the previous account", the third sentence of the note is dropped. The first two sentences stand alone.
+- Resolved at approval:
+  - **AC-013 / UC-010:** a relayed node keeps today's row, with no account list and no "+ Add account". The requirements are reworded to match.
+  - **Default:** keeps its fixed label ("Default" / 默认) and can't be renamed or removed. Rename on it is refused (`ACCOUNT_IS_DEFAULT`).
+  - **Status-only remote window:** Use, Rename and Remove work; Add and the sign-in steps are hidden. This is now in the requirements.
+  - **Remove:** runs the runtime's own sign-out command before it deletes the account's folder, as the confirmation text says.
+- **Risk:** if the server cannot report "agents working on the previous account", the note's third sentence is dropped. The first two sentences stand alone.
+- **Accepted, out of scope:** after Settings → Back to Workspace the reference's example failed runs leave the run tree. The same happens on `personal`.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `No` (awaiting the Solution Designer)
-- Design repository/root, source pin, and UI reference revision are recorded: `Yes` (commit added at hand-off)
+- User confirmation is recorded: `Yes`
+- Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
 - Every surface and state needed to define the approved experience has an applicable final visual reference: `Yes` (checking spinner and long labels are described, not captured)

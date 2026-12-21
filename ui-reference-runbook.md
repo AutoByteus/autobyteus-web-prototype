@@ -1140,7 +1140,7 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload: `one` (default), `several`,
   `signin_ended`, `stale`, `unknown`, `working`. The accounts are kept across reloads; a different seed starts them again.
   Sign-in that does not finish: `autobyteus.prototype.accountSignIn` = `fails`. Remote windows and the relayed node: see
-  `tickets/in-progress/runtime-accounts-498/ui-ux-spec.md`, "Linked UI Reference Evidence".
+  `tickets/done/runtime-accounts-498/ui-ux-spec.md`, "Linked UI Reference Evidence".
 - Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" (usage limit),
   "Draft the changelog for 1.6" (with `signin_ended`). After Settings → Back to Workspace the example failed runs leave the
   run tree (as on `personal`); reload `/workspace`.
