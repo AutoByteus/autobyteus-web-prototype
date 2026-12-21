@@ -109,7 +109,7 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Data And What Engineering Must Make True
 
 - **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
-- **E-1 (DC-04):** "This also applies to conversations you already started" must be true for every runtime, in both directions (this ticket's engineering). It replaces the earlier rule that a run stays on the sign-in or key it started with.
+- **E-1 (DC-04):** "This also applies to conversations you already started" must be true for every runtime, in both directions (this ticket's engineering). It replaces the earlier rule that a run stays on the sign-in or key it started with. A started conversation changes over at its next message, and an agent that is working finishes that work on the old account first (the same rule as 498; Solution Designer, 2026-12-21).
 - **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save (confirmed by the Solution Designer). For the same reason the question does not say whether the runtime is signed in.
 - The action and the main button have the same text in both languages; the reference uses one text for both (`account.useKey`, `account.useSignIn`).
 - Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.
