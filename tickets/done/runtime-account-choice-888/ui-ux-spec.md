@@ -2,15 +2,15 @@
 
 ## Status And User Confirmation
 
-- Status: `Awaiting approval` by the Solution Designer (for the founder, under his standing rule)
+- Status: `Approved`, 2026-12-21, by the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`) for the founder, under his standing rule; approved at `292c4c57`, no corrections
 - Request: Project Task autobyteus-888, "New Request (urgent)", 2026-12-21; `product-design-request.md` in the 888 ticket folder
 - Contract: autobyteus-779 `data-contract.md` C9
-- Review URL: <http://127.0.0.1:4888/settings?section=agent-runtimes> (starting states below)
+- Page in the reference: `/settings?section=agent-runtimes` (how to run it, and the starting states, are below)
 
 ## Repository And Baseline Provenance
 
 - Source (read only): `autobyteus-workspace-superrepo/autobyteus-web`, page baseline at `37759a4616`. `origin/personal` at `673baca1f7` changes no file of `components/settings` since then, so the baseline is current.
-- Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; worktree `…/autobyteus-web-design-worktrees/runtime-account-choice-888`, branch `design/runtime-account-choice-888`, base `4b73aa7c`.
+- Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`; default branch `personal`; made on `design/runtime-account-choice-888`, base `4b73aa7c`.
 - Changed UI files: `components/settings/agent-runtimes/AgentRuntimeRow.vue`, new `AgentRuntimeAccountChange.vue`, `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts`.
 
 ## Problem And Design Rationale
@@ -96,14 +96,14 @@ The app's shared `ConfirmationModal` (max width 28rem, black 50% behind it, Canc
 ## Data And What Engineering Must Make True
 
 - **No new server data.** Everything comes from `auth` (`setting`, `choice`, `providerName`, `keyLabel`, `keyProblem`).
-- **E-1:** "Existing runs keep what they started with" must be true for every runtime, in both directions (this ticket's engineering).
-- **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save. For the same reason the question does not say whether the runtime is signed in.
+- **E-1:** "Existing runs keep what they started with" must be true for every runtime, in both directions (this ticket's engineering; confirmed by the Solution Designer). A run that is later switched to another runtime starts a new session there and follows the setting at that moment.
+- **E-2 (found in the source):** while a runtime uses the API key, `account.state` is the key's state, not the sign-in's (`AgentRuntimeSignInReader.read` → `statusOf`), and it is only read again at a check. After a change back to sign-in, today's row can therefore say "Signed in" wrongly until Check again. TR-06 needs one new read of that runtime after the save (confirmed by the Solution Designer). For the same reason the question does not say whether the runtime is signed in.
 - Remove the texts `account.sign-in`, `account.api-key` and `account.choice`.
 
 ## Together With Several Accounts (autobyteus-498, designed, not shipped)
 
 - The action sits under the status line in the same way. "+ Add account" and the account list do not change (VIS-016, VIS-019). This replaces the switch in 498's screens and nothing else.
-- The two changes act differently: choosing another **account** reaches open conversations at their next message (498), while sign-in ↔ API key reaches **new runs only** (888). Each text says its own rule. The Solution Designer should confirm that both are meant.
+- The two changes act differently: choosing another **account** reaches open conversations at their next message (498), while sign-in ↔ API key reaches **new runs only** (888). Each text says its own rule. Both are meant (confirmed by the Solution Designer): 888 changes how use is paid; 498 chooses which account a sign-in uses, and an open conversation on a sign-in still follows that choice.
 
 ## Visual References
 
@@ -124,7 +124,7 @@ The files in `visual-references/`. Runtime versions, key labels, node names and 
 
 ## Linked UI Reference Evidence
 
-- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, `corepack pnpm dev --port 4888` in the worktree.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, `corepack pnpm dev --port 4888` in the design repository.
 - Starting states: set in the browser console with `localStorage.setItem(key, value)`, then reload. `localStorage.clear()` resets.
 
 | Key | Values |
@@ -139,4 +139,4 @@ The files in `visual-references/`. Runtime versions, key labels, node names and 
 
 ## Open Decisions
 
-None for the founder. For the Solution Designer: E-1, E-2 and the note on 498.
+None. The Solution Designer answered E-1, E-2 and the note on 498 with the approval.
