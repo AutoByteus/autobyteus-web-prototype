@@ -5,11 +5,11 @@
 - Ticket / request ID: `runtime-accounts-redesign-498` (second design round of `runtime-accounts-498`, Project Task autobyteus-498)
 - Title: Settings → Agent Runtimes: accounts by email, the one in use obvious, sign-in from inside the app
 - Mode: Product Experience Design (existing surface: Settings → Agent Runtimes; the failed-turn card's account line)
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Requested by: Solution Designer (run `solution_designer_42db1c23a3f14128a67a190e941600f6`), for the founder, 2026-12-21
 - Approval: the founder approved the page on 4598 at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer).
-  The logic (DC-14, DC-15) was reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79`. The founder reviews the page and
-  this package; no merge before the Solution Designer confirms it.
+  The logic (DC-14, DC-15) was reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79`. The founder
+  approved the page and the package, 2026-12-21: "that's it. You can send for additional review"; the Solution Designer confirmed `8e8c938d`.
 - Specification: `ui-ux-spec.md`; reference images: `visual-references/` (39 states, `VIS-01` to `VIS-39`; English and Chinese; 1440, 1280, 390 px)
 - Replaces from `runtime-accounts-498`: names given by the user, "Default", Rename, the copied command, "Use" buttons in a table.
 
@@ -90,3 +90,12 @@
 - 2026-12-21: after his next remarks: no usage and no plan, one line per account, Switch as a link and Remove as a trash icon, lined up.
 - 2026-12-21: approved by the founder at `4871e442`. The logic was then reworked case by case after the Solution Designer's review (DC-14).
 - 2026-12-21: the reviewed logic is in (`d2511c79`); specification and reference images written. Waiting for the founder's review.
+- 2026-12-21: his last corrections are in (DC-16 to DC-18, `8e8c938d`). Approved by the founder.
+
+## Integration
+
+- Final check: the journeys clicked through once from the start page through Settings → Agent Runtimes: sign in, add, switch, remove.
+- Integrated into `personal` as a fast-forward from `fd5fbcb0`; no merge commit. The approved revision is `8e8c938d`; the commit that closes
+  this ticket follows it.
+- Cleanup: pending. The page on 4598 is served from the ticket worktree and stays for the implementation to compare with, so the worktree and
+  the branch stay until it is no longer needed.

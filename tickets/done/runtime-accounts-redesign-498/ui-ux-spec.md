@@ -5,12 +5,13 @@ failed-turn cards. It replaces the design of `tickets/done/runtime-accounts-498/
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`. The look is approved and frozen; the founder still reviews the page and this package, then the Solution Designer confirms the merge.
+- Status: `Approved`
 - Request / ticket: Project Task autobyteus-498, `runtime-accounts-redesign-498`
 - Related IDs: the reviewed logic L-1 to L-17 with the answers A1–A8 and B1–B2 (all stated below), decisions of the approval message 1–9
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/runtime-accounts-redesign-498`
 - Review URL: <http://127.0.0.1:4598/settings?section=agent-runtimes>
 - User-confirmation reference: the founder on the look at `4871e442`, 2026-12-21: "right now the UI is perfect." (told by the Solution Designer, run `solution_designer_42db1c23a3f14128a67a190e941600f6`). Logic reviewed by the Solution Designer at `7bda7163`; his changes are in `d2511c79` and the commits after it.
+- Approval of the page and this package: the founder, 2026-12-21: "that's it. You can send for additional review" (told by the Solution Designer, who confirmed `8e8c938d`).
 - Final check date: 2026-12-21
 
 ## Repository And Baseline Provenance
@@ -19,8 +20,8 @@ failed-turn cards. It replaces the design of `tickets/done/runtime-accounts-498/
 - Product surface: Settings → Agent Runtimes, Accounts column; the failed-turn card in a conversation (window and phone)
 - Pinned source revision: `a14b56fc00`
 - Design base: `personal` @ `fd5fbcb0`
-- UI reference revision: the head of the branch
-- Ticket folder: `tickets/in-progress/runtime-accounts-redesign-498/`
+- UI reference revision: `8e8c938d`, integrated into `personal` (see `product-ticket.md`)
+- Ticket folder: `tickets/done/runtime-accounts-redesign-498/`
 - Baseline report: `ui-baseline-report.md`, with `tickets/done/agent-runtimes-baseline-refresh-498/`. "Use previous version" is removed here as in the app (884).
 
 ## Problem And Design Rationale
@@ -367,12 +368,11 @@ Files: `visual-references/VIS-<number>-<name>-<language>-<width>.png` with langu
 
 ## Open Decisions And Risks
 
-- For the founder's review: the state text under the email in stacked rows (VIS-08, VIS-10, VIS-21, VIS-37 at 390 px in English) came after his approval of the look. The table is unchanged.
 - No open decisions.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `Yes` for the look; the founder's review of the page with this package is open
+- User confirmation is recorded: `Yes`
 - Design repository/root, source pin and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
