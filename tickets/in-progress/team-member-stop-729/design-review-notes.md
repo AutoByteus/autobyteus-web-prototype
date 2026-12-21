@@ -52,7 +52,7 @@
 - DC-05 Confirmation (desktop dialog, phone bottom sheet).
 - DC-06 Refused save notices (amber), failed stop note (red).
 - DC-07 Phone "This agent | Team settings" switch, Team subject row and members list.
-- DC-08 Visual-quality fix: in Settings the model menu opens runtimes in place (the chat menu's drill-in) instead of the side flyout, which opened under the runs panel once the Team runtime became changeable.
+- DC-08 Visual-quality fix: in Settings the model menu opens runtimes in place (the chat menu's drill-in) instead of the side flyout, which is cut off at the left column once the Team runtime became changeable.
 - DC-09 Fix: "Reset" on a member's own setting now works (the member card did not pass it on).
 - Fixture: Product Review Team gets a third member, reviewer (stopped), so a stopped member is visible next to running and idle ones.
 
@@ -61,7 +61,7 @@
 - F-1 (DC-09): in the product, the member card in Settings likely shows a "Reset" that does nothing (`RunSubjectCard` does not pass the reset on). Seen in the design source, not checked in a built product.
 - F-2: the phone's status words on the run bar and in the run list ("Running", "Idle", "Stopped", "· in <Team>") are English only in the product. The new Settings subject line uses translated words.
 - F-3: the thinking level words ("Medium", "High") are not translated in zh-CN anywhere in the product; the design keeps them.
-- F-4 (DC-08): the side flyout of the model menu can open under the left runs panel in Settings.
+- F-4 (DC-08): the side flyout of the model menu is cut off at the left column in Settings.
 
 ## Not covered
 

@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Completed` (round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, final references VIS-001..VIS-023, VIS-101..VIS-113)
+- Status: `Awaiting User Review` (round 3, the old desktop left side; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, final references VIS-001..VIS-023, VIS-101..VIS-113)
 - Related requirements revision: `requirements-doc.md` SR-003, `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
@@ -27,7 +27,7 @@
 - Runtime isolation: dev server port 3729, owned by this ticket (log `/tmp/tms729/dev.log`)
 - Integration target and result: `personal`, Completed. Design commit 9328e7a5 was pushed to `origin/personal` as a fast-forward from 315a48e2 (`origin/personal` had not advanced), and the canonical checkout was fast-forwarded to it. The served build that was checked is this revision except for the ticket record. This integration record follows as the next commit on `personal`.
 - Cleanup result: Completed. The dev server (pid 63221, port 3729) was stopped. The worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729` (with its ignored `node_modules`) and the local branch `design/team-member-stop-729` were removed; the branch was never pushed.
-- Ticket folder: `tickets/done/team-member-stop-729/`
+- Ticket folder: `tickets/in-progress/team-member-stop-729/` (reopened for round 3)
 
 ## Outcome And Handoff
 
@@ -38,4 +38,12 @@
 - Round 2 (reopened 2026-12-16): worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729`, branch `design/team-member-stop-729` from `personal@02336c30`; dev server port 3730 (127.0.0.1). Changes DC-10..DC-13 and the Reset references (VIS-021..VIS-023 new; all references recaptured).
 - Round 2 approved by the Solution Designer with the founder's direction, 2026-12-16 (UIR-01..UIR-05 hold; blue member "Running" and the Fast note accepted).
 - Round 2 integration: `184c5aab` fast-forward on `personal` from `02336c30`; this closing commit follows it. Cleanup: the round-2 worktree, branch `design/team-member-stop-729` and its dev server (port 3730) are removed after this commit. The founder's Tailscale share (8449 → canonical checkout on 3729) is left on at his request.
-- Next expected action: none in this team; final commit and paths sent to the Solution Designer.
+- Round 3 (reopened 2026-12-21, founder's request through the Solution Designer): put the old desktop left side back.
+  - Worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/team-member-stop-729`, branch `design/team-member-stop-729` from `personal@44d4652f`.
+  - Restore commit: `3c515ba2`. It undoes the left side of 775 (`2433cfe1..f4ac9961`) as a new commit. The result was compared with the app at source `personal@37759a4616`.
+  - Kept on purpose from 775: its sample data in `plugins/00.prototype-state.client.ts` and `prototype/run-section/runSectionWorld.mjs`. It is run data, not the left side, and later tickets build on it.
+  - Checked in the browser at 1440x900: `/workspace`, a Team's Settings and `/skills` show the one column; the slider drags both ways and keeps its place after a reload; collapse shows the icon strip and the strip opens the column again. Also a 760 px window (icon strip) and Chinese.
+  - VIS-001..VIS-023 retaken under the same names. The phone references are unchanged.
+  - Preview: this worktree on 127.0.0.1:3729, shared at https://normys-macbook-pro.tail0347f8.ts.net:8449.
+  - Other references that still show the 775 left side (not retaken): `model-routing-telemetry-314` VIS-021..VIS-024; `vault-settings-779` VIS-060, VIS-061, VIS-062, VIS-076; and 775's own. Two baseline evidence captures also show it (`d17b-talk-to-router-design` of 314, `windows-open-its-screen-design-only` of 779). The round 1 captures in this ticket's `review-round-1/` show it too; they are history.
+- Next expected action: the founder looks at the preview. After approval: integrate into `personal`, move the ticket to `tickets/done/`, serve the preview from the canonical checkout, remove the worktree.

@@ -2,7 +2,7 @@
 
 ## Status And User Confirmation
 
-- Status: `Approved` (round 2 approved 2026-12-16)
+- Status: `Awaiting User Review` for round 3 (the desktop left side only). Rounds 1 and 2 stay approved (round 2 approved 2026-12-16)
 - Request / ticket: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Related requirements revision ID: `requirements-doc.md` SR-003 (`/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`)
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016; AC-008..AC-014, AC-016..AC-020, AC-022..AC-024; DEC-006, DEC-008, DEC-010
@@ -10,16 +10,17 @@
 - Review URL (round 1, closed at finalization): http://192.168.2.158:3729/workspace and /mobile
 - Explicit user-confirmation reference: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`) approved round 1 (design commit `cb0eeb0b`) in the founder's name on 2026-12-15, under the founder's rule that the Solution Designer approves UI design. He checked it against REQ-002, 006, 007, 009, 010, 011, 012, 013 and 014, and accepted design decisions 1–3 (thinking level in a setting, phone Save returns, DC-08 and DC-09).
 - Round 2 (2026-12-16): the Solution Designer's UI review for the founder (`ui-review-sd-round-2.md`, UIR-01..UIR-05) asked for the changes recorded as DC-10..DC-13; this revision applies them. The Solution Designer approved round 2 (commit `184c5aab`) on 2026-12-16, with the founder's direction: all five hold, the blue "Running" for a working member and the note on Fast are accepted.
+- Round 3 (2026-12-21): the founder asked for the old desktop left side back in this ticket's UI. The left side is again the app's own (one column, menu on top, Workspaces under it, the draggable slider between them), put back in commit `3c515ba2`. VIS-001..VIS-023 are retaken on it. No behaviour, text or Settings screen of this ticket changed (DC-01..DC-13). The founder looks at the preview before round 3 counts as approved.
 - Final check date: 2026-12-15; round 2 rechecked 2026-12-16 (headless Chrome through `/workspace` at 1440×900 and `/mobile` at 412×915, EN and zh-CN)
 
 ## Repository And Baseline Provenance
 
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (read only)
 - Selected frontend application or product surface: `autobyteus-web`, run Settings: desktop Team/Agent Configuration panel, phone run Settings
-- Pinned source commit or revision: `personal@f16a53a1cc`
-- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/team-member-stop-729` from `personal@315a48e2`
+- Pinned source commit or revision: `personal@f16a53a1cc`; the desktop left side is checked against `personal@37759a4616`
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/team-member-stop-729` from `personal@315a48e2` (round 3 from `personal@44d4652f`)
 - UI reference revision or commit: the finalization commit on `personal` that contains this file (round 1 approved at `cb0eeb0b`; the final commit adds only the spec, the references and the ticket record)
-- Ticket folder: `tickets/done/team-member-stop-729/`
+- Ticket folder: `tickets/in-progress/team-member-stop-729/` (back in `tickets/done/` when round 3 is approved)
 - Baseline report path: `tickets/done/run-settings-baseline-refresh-820/` (run Settings, source `631ac539d6`) and `tickets/done/phone-run-screen-baseline-refresh-836/` (phone run screen, source `b8485fcf1b`). Between those pins and `f16a53a1cc`, the in-scope files differ only by accepted design changes, source refactors with no visible change, and application-owned read-only runs (out of scope). No refresh was needed.
 
 ## Problem And Design Rationale
@@ -371,7 +372,7 @@ Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
   - DC-05: the confirmation (desktop dialog, phone sheet).
   - DC-06: the refused-save, started-again and failed-stop notices.
   - DC-07: the phone switch, Team subject row and members list.
-  - DC-08: in Settings, the model menu opens a runtime's models in place (‹ back), not as a side flyout. The flyout could open under the left runs panel (VIS-017, VIS-018). Covers F-4.
+  - DC-08: in Settings, the model menu opens a runtime's models in place (‹ back), not as a side flyout. The side flyout opens to the left there and is cut off at the left column (VIS-017, VIS-018). Covers F-4.
   - DC-09: "Reset" on a member's own setting in Settings returns it to the Team's setting. Today the member card shows a Reset that does nothing (VIS-019, VIS-020, VIS-022, VIS-023). Covers F-1.
   - DC-10 (UIR-01): one setting text wherever a setting is shown (member lines, preview, lead, lists), with thinking and set options; phone member lines wrap (VIS-007, 008, 105, 106).
   - DC-11 (UIR-03): the member header badge says "Running" (blue) only while the member works and "Idle" (green) while it waits; the Team badge stays the emerald "Running" (VIS-001, VIS-021).
@@ -388,6 +389,7 @@ Interim review evidence (round 1) is in `review-round-1/`; it is not normative.
 
 ## Out Of Scope
 
+- The desktop left side. It is the app's own, unchanged: engineering builds nothing there for this ticket.
 - Orgs, application Teams.
 - The composer's Stop and the run list's Team stop.
 - The panel title.
