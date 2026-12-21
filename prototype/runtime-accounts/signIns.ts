@@ -8,7 +8,7 @@
  * the sign-in finishes by itself after about 8 s. After 10 minutes the program is ended.
  */
 import { reactive } from 'vue'
-import { clearNote, finishSignIn, refusesAdd, seedOf, type SignInResult } from './accountsWorld'
+import { clearNote, finishSignIn, refusesSignIn, seedOf, type SignInResult } from './accountsWorld'
 import { listenToVendorPage, openVendorPage, signInScriptOf } from './signInScript'
 
 interface Run {
@@ -97,7 +97,7 @@ export const typeInto = (kind: string, data: string) => {
 }
 export const startSignIn = (kind: string, accountId: string | null, adds: boolean, onNode: boolean) => {
   clearNote(kind)
-  if (adds && refusesAdd(kind)) return
+  if (refusesSignIn(kind, accountId, adds)) return
   const startedAt = Date.now()
   state.runs = { ...read(), [kind]: { accountId, startedAt, typed: '', pageOpen: false } }
   // On another node the page opens in that node's browser.

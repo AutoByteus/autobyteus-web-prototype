@@ -24,7 +24,7 @@
           <p v-if="!wouldLose" class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
           <p v-if="removeRefusal" class="mt-1 text-red-700" role="alert" data-testid="account-refusal">{{ removeRefusal }}</p>
           <div class="mt-2 flex gap-2">
-            <button type="button" :class="dangerButton" :disabled="busy" data-testid="account-remove-yes" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
+            <button type="button" :class="dangerButton" :disabled="busy || versionRunning" data-testid="account-remove-yes" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
             <button type="button" :class="secondaryButton" :disabled="busy" @click="cancelRemoving(account)">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
           </div>
         </div>
@@ -49,7 +49,7 @@
             <button v-else-if="account.reading === 'signed_in' && !account.active" type="button" :class="linkButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.switchAria', { who: nameOf(account, 'this'), name })" data-testid="account-switch" @click="switchTo(account)">{{ t('settings.agentRuntimes.accounts.switch') }}</button>
           </div>
           <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
-          <button v-if="!account.active && !account.own" type="button" :class="trashButton" :disabled="busy || (signingIn && signIn?.accountId === account.id)" :aria-label="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" :title="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)"><Icon icon="heroicons:trash" class="h-4 w-4" aria-hidden="true" /></button>
+          <button v-if="!account.active && !account.own" type="button" :class="trashButton" :disabled="busy || versionRunning || (signingIn && signIn?.accountId === account.id)" :aria-label="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" :title="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)"><Icon icon="heroicons:trash" class="h-4 w-4" aria-hidden="true" /></button>
         </template>
       </li>
     </ul>
@@ -77,7 +77,7 @@ import {
 } from '~/prototype/runtime-accounts/accountsWorld'
 import { signInOf, startSignIn } from '~/prototype/runtime-accounts/signIns'
 
-const props = defineProps<{ kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; row: RowState; /** An update, install or channel change runs: no sign-in beside it. */ versionRunning: boolean }>()
+const props = defineProps<{ kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; row: RowState; /** An update, install or channel change runs: no sign-in and no Remove beside it. */ versionRunning: boolean }>()
 const emit = defineEmits<{ (event: 'announce', text: string): void }>()
 const { t } = useLocalization()
 const name = computed(() => agentRuntimeName(props.kind))
@@ -109,8 +109,8 @@ const signInButton = 'relative inline-flex h-7 flex-shrink-0 items-center whites
 const trashButton = 'col-start-4 ml-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-700 transition-colors max-lg:h-11 max-lg:w-11 enabled:hover:bg-red-50 enabled:hover:text-red-700 focus:outline-none focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 const addButton = 'ra-line relative -ml-2 inline-flex items-center rounded-md pl-5 pr-2 text-sm font-medium text-gray-600 transition-colors enabled:hover:bg-gray-100 enabled:hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 
-/** Two accounts with the same email are told apart by their organization, or by the plan where the program reports none. */
-const tellsApart = (who: Identity) => who.email !== null && props.accounts.filter((one) => one.email === who.email).length > 1 ? who.organization ?? who.plan : null
+/** Two accounts with the same email are told apart by their organization; where the program reports none, the email stands alone. */
+const tellsApart = (who: Identity) => who.email !== null && props.accounts.filter((one) => one.email === who.email).length > 1 ? who.organization : null
 const nameOf = (who: Identity, unknown: 'this' | 'previous') => who.email === null
   ? t(`settings.agentRuntimes.accounts.${unknown}Account`)
   : tellsApart(who) ? `${who.email} (${tellsApart(who)})` : who.email

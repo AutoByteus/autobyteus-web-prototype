@@ -92,6 +92,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.accounts.note.twice": "{{who}} 在列表中出现了两次。",
   "settings.agentRuntimes.accounts.note.signedInAs": "已登录为 {{who}}。",
   "settings.agentRuntimes.accounts.note.unconfirmed": "无法确认登录结果。请重试。",
+  "settings.agentRuntimes.accounts.note.lineUnconfirmed": "无法确认登录结果。请重新检查。",
   "settings.agentRuntimes.accounts.note.notShared": "无法与 {{who}} 共享对话，因此未做任何更改。",
   "settings.agentRuntimes.accounts.note.notAdded": "此账号无法共享你的对话，因此未添加。",
   "settings.agentRuntimes.accounts.note.failed": "操作未成功。请重试。",

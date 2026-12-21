@@ -122,10 +122,10 @@ onMounted(async () => {
   if (!isUsageLimit.value) return;
   resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
 });
-/** The account the turn failed on, as the node knows it now. A reset time without it could be another account's. */
+/** The account the turn failed on, as the node knows it now. The node reads the reset time only for the account in use. */
 const account = computed(() => accountForCard(props.segment.runtimeKind, props.segment.accountId));
 const accountText = computed(() => isUsageLimit.value || props.segment.signedOut ? account.value.name : '');
-const resetText = computed(() => isUsageLimit.value && resetAt.value && account.value.known
+const resetText = computed(() => isUsageLimit.value && resetAt.value && account.value.inUse
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
 /**

@@ -92,6 +92,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.accounts.note.twice": "{{who}} is in the list twice.",
   "settings.agentRuntimes.accounts.note.signedInAs": "Signed in as {{who}}.",
   "settings.agentRuntimes.accounts.note.unconfirmed": "Couldn't confirm the sign-in. Try again.",
+  "settings.agentRuntimes.accounts.note.lineUnconfirmed": "Couldn't confirm the sign-in. Check again.",
   "settings.agentRuntimes.accounts.note.notShared": "Conversations can't be shared with {{who}}, so nothing was changed.",
   "settings.agentRuntimes.accounts.note.notAdded": "This account can't share your conversations, so it wasn't added.",
   "settings.agentRuntimes.accounts.note.failed": "That didn't work. Try again.",

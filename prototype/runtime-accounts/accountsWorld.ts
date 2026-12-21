@@ -1,13 +1,13 @@
 /**
  * runtime-accounts-redesign-498 (design): the node's accounts per runtime (Claude, Codex, Grok, Antigravity), simulated in
- * the browser. Hand-written and illustrative: emails, plans and organizations are invented; nothing is read from a vendor
+ * the browser. Hand-written and illustrative: emails and organizations are invented; nothing is read from a vendor
  * program or a real account.
  *
  * The model:
  * - A line shows the account its program reports now. A sign-in is never moved between lines, and nothing signs in or switches by itself.
  * - The first line is the user's own sign-in of the vendor's program. Sign in with an empty cell signs in there; Add account
  *   always makes a separate sign-in.
- * - Two sign-ins are the same account when email and organization are equal, or the email alone where the program reports no organization.
+ * - Two sign-ins are the same account when email and organization are equal; no organization equals only no organization.
  *
  * Starting state (hidden seed, localStorage `autobyteus.prototype.runtimeAccounts`):
  * - absent or `one`: each signed-in runtime has one account; Antigravity was never signed in.
@@ -22,8 +22,8 @@
  * - `unreadable`: sign-ins that could not be read: both of Codex, Claude's added one, and Antigravity's, whose email was never read. Check again reads them.
  * - `working`: 2 agents are working on Claude's account in use; they finish about 20 s after a switch.
  * - `stale`: like `several`, but since the last check Codex's other account was signed out, and Claude's other one can't be read.
- * - `not_shared`: like `several`, but conversations can't be shared: Codex refuses Add before the terminal opens, Claude after the
- *   sign-in; Claude's added account can't be switched to or removed.
+ * - `not_shared`: like `several`, but conversations can't be shared with an added account. The node checks this before the terminal
+ *   opens: Add is refused, and Sign in on Codex's added line, which is signed out here. Claude's can't be switched to or removed.
  * - `fails`: like `several`, but Switch and Remove fail.
  * - `account_changed`: since the failed turns of the example conversations, the lines they stopped on report another account.
  * - `off`: the page without accounts, as the app is until this ships.
@@ -35,7 +35,7 @@ import { boundNode, loadWorld } from '~/prototype/vault/vaultWorld'
 
 /** What the runtime's own row reports; it stands for a runtime whose accounts nobody changed yet. */
 export type RowState = 'SIGNED_IN' | 'SIGNED_OUT' | 'UNKNOWN' | 'CHECKING' | string
-export interface Identity { email: string | null; plan: string | null; organization: string | null }
+export interface Identity { email: string | null; organization: string | null }
 /** The last answer of the account's program; `unread`: it could not be asked (offline, time-out). */
 export type Reading = 'signed_in' | 'signed_out' | 'unread'
 export interface RuntimeAccount extends Identity {
@@ -51,23 +51,21 @@ export interface RuntimeAccount extends Identity {
 }
 /** `atLimit`: its usage limit is reached; the page doesn't show it, a continued run of the failed-turn card stops on it again. */
 type Stored = Omit<RuntimeAccount, 'active'> & {
-  atLimit?: boolean; notShared?: boolean; /** What a new reading would find. */ next?: Reading; working: number; workingUntil?: number
+  atLimit?: boolean; notShared?: boolean; /** What a new reading would find, and the account it then reports. */ next?: Reading; nextWho?: Identity; working: number; workingUntil?: number
 }
 interface RuntimeEntry { active: string | null; accounts: Stored[] }
 
 export const ACCOUNT_RUNTIMES = ['claude_agent_sdk', 'codex_app_server', 'grok_build', 'antigravity_cli'] as const
 
-/** What a runtime's program reports about a sign-in: Claude an email, a plan and an organization, Codex an email and a plan, the others an email. */
+/** What a runtime's program reports about a sign-in: Claude an email and an organization, the others an email. */
 const reported = (kind: string, email: string, organization?: string): Identity => {
-  const company = Boolean(organization) || email.endsWith('@company.com')
-  if (kind === 'claude_agent_sdk') return { email, plan: company ? 'Team' : 'Max', organization: organization ?? (company ? 'Northwind' : 'Personal') }
-  return { email, plan: kind === 'codex_app_server' ? 'Plus' : null, organization: null }
+  return { email, organization: kind === 'claude_agent_sdk' ? organization ?? (email.endsWith('@company.com') ? 'Northwind' : 'Personal') : null }
 }
-const sameAccount = (a: Identity, b: Identity) => a.email !== null && a.email === b.email && (!a.organization || !b.organization || a.organization === b.organization)
+const sameAccount = (a: Identity, b: Identity) => a.email !== null && a.email === b.email && (a.organization || null) === (b.organization || null)
 
 const account = (id: string, who: Identity, more: Partial<Stored> = {}): Stored =>
   ({ id, key: id, ...who, reading: 'signed_in', own: id === 'own', working: 0, ...more })
-const NOBODY: Identity = { email: null, plan: null, organization: null }
+const NOBODY: Identity = { email: null, organization: null }
 
 const SEED_KEY = 'autobyteus.prototype.runtimeAccounts'
 export const seedOf = (): string => { try { return localStorage.getItem(SEED_KEY) || 'one' } catch { return 'one' } }
@@ -109,7 +107,10 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
   }
   if (seed === 'working') { C.active = CLAUDE_COMPANY; c.company.working = 2 }
   if (seed === 'stale') { x.own.next = 'signed_out'; c.company.next = 'unread' }
-  if (seed === 'not_shared') c.company.notShared = true
+  if (seed === 'not_shared') {
+    c.company.notShared = true
+    X.active = 'own'; Object.assign(x.company, { notShared: true, reading: 'signed_out', atLimit: false })
+  }
   if (seed === 'account_changed') {
     Object.assign(x.company, codex('alex@studio.example'), { key: 'changed-codex', atLimit: false })
     Object.assign(c.company, claude('alex@studio.example'), { key: 'changed-claude' })
@@ -122,7 +123,7 @@ export type AccountNote =
   | { kind: 'switched'; who: Identity; from: Identity; working: boolean }
   | { kind: 'unread'; who: Identity; active: Identity }
   | { kind: 'already' | 'alreadySignedOut' | 'ended' | 'twice' | 'signedInAs' | 'notShared'; who: Identity }
-  | { kind: 'notAdded' | 'unconfirmed' | 'failed' }
+  | { kind: 'notAdded' | 'unconfirmed' | 'lineUnconfirmed' | 'failed' }
 
 const state = reactive({
   seed: '', world: {} as Record<string, RuntimeEntry>, revision: 0, notes: {} as Record<string, AccountNote | undefined>,
@@ -171,19 +172,28 @@ export const accountsOf = (kind: string, row?: RowState): RuntimeAccount[] | nul
   if (!ACCOUNT_RUNTIMES.includes(kind as typeof ACCOUNT_RUNTIMES[number])) return null
   if (seedOf() === 'off' || loadWorld().nodes[boundNode()].relayed) return null
   const entry = entryOf(kind, row)
-  return entry.accounts.map(({ id, key, email, plan, organization, reading, own }) => ({ id, key, email, plan, organization, reading, own, active: entry.active === id }))
+  return entry.accounts.map(({ id, key, email, organization, reading, own }) => ({ id, key, email, organization, reading, own, active: entry.active === id }))
 }
 /** Nothing is known yet: the runtime waits for its first reading. */
 export const waitsForReading = (kind: string, row: RowState): boolean => { ensure(); void state.revision; return !state.world[kind] && lastRow(kind, row) === 'CHECKING' }
+/** The account a line reports from now on; another one than before gets its own key. True when it is another one. */
+const becomes = (line: Stored, now: Identity): boolean => {
+  const changed = line.email !== null && !sameAccount(line, now)
+  if (changed) Object.assign(line, { key: crypto.randomUUID(), atLimit: false })
+  Object.assign(line, now)
+  return changed
+}
 /** The page's Check again also reads the accounts anew. */
 export const recheckAccounts = async () => {
   await pause(1500)
   ensure()
   for (const [kind, entry] of Object.entries(state.world)) for (const item of entry.accounts) {
     if (!item.next) continue
-    if (item.next === 'signed_in' && !item.email) Object.assign(item, reported(kind, 'alex@gmail.com'))
+    if (item.nextWho) becomes(item, item.nextWho)
+    else if (item.next === 'signed_in' && !item.email) Object.assign(item, reported(kind, 'alex@gmail.com'))
     item.reading = item.next
-    delete item.next
+    delete item.next; delete item.nextWho
+    if (state.notes[kind]?.kind === 'lineUnconfirmed') clearNote(kind)
   }
   touch()
 }
@@ -196,7 +206,7 @@ export const workingOn = (kind: string): number => { ensure(); void state.revisi
 export const noteOf = (kind: string): AccountNote | undefined => state.notes[kind]
 export const clearNote = (kind: string) => { state.notes[kind] = undefined }
 const say = (kind: string, note: AccountNote) => { state.notes[kind] = note; touch() }
-const who = ({ email, plan, organization }: Identity): Identity => ({ email, plan, organization })
+const who = ({ email, organization }: Identity): Identity => ({ email, organization })
 /** The line a sign-in just ended on, for the page's live region. */
 export const arrivedOn = (kind: string): string | null => (state.arrived?.kind === kind ? state.arrived.id : null)
 
@@ -237,10 +247,14 @@ export const removeAccount = async (kind: string, id: string): Promise<RemoveAns
   return 'removed'
 }
 
-/** Add account may be refused before the terminal opens: where the new sign-in would be, conversations can't be shared. */
-export const refusesAdd = (kind: string): boolean => {
-  if (seedOf() !== 'not_shared' || kind !== 'codex_app_server') return false
-  say(kind, { kind: 'notAdded' })
+/**
+ * Before the terminal opens the node checks that conversations can be shared where the sign-in would be: a new place for Add
+ * account, an added line's own place. It is not asked again after the sign-in, and never for the user's own sign-in.
+ */
+export const refusesSignIn = (kind: string, lineId: string | null, adds: boolean): boolean => {
+  const line = entryOf(kind).accounts.find((one) => one.id === lineId)
+  if (line ? line.own || !line.notShared : !adds || seedOf() !== 'not_shared') return false
+  say(kind, line ? { kind: 'notShared', who: who(line) } : { kind: 'notAdded' })
   return true
 }
 
@@ -249,25 +263,30 @@ export interface SignInResult { email: string; organization?: string; unconfirme
 /**
  * Sign in on a line: that line is now the account that signed in. Add account: a new line, unless the account is already in the
  * list; then the new sign-in is dropped and nothing changes. Only the first account of a runtime is used at once.
+ * Not confirmed: Add account adds nothing; a line may be signed in, so it is unread until it is checked again.
  */
 export const finishSignIn = (kind: string, lineId: string | null, result: SignInResult) => {
   ensure()
-  if (result.unconfirmed) return say(kind, { kind: 'unconfirmed' })
   const entry = changing(kind)
   const now = reported(kind, result.email, result.organization)
   const line = entry.accounts.find((one) => one.id === lineId)
+  if (result.unconfirmed) {
+    if (!line && entry.accounts.length) return say(kind, { kind: 'unconfirmed' })
+    const unread = { reading: 'unread', next: 'signed_in', nextWho: now } as const
+    if (line) Object.assign(line, unread)
+    else { entry.accounts.push(account('own', NOBODY, unread)); entry.active = 'own' }
+    return say(kind, { kind: 'lineUnconfirmed' })
+  }
   if (line) {
     const twice = entry.accounts.some((one) => one !== line && sameAccount(one, now))
-    const changed = line.email !== null && !sameAccount(line, now)
-    if (changed) Object.assign(line, { key: crypto.randomUUID(), atLimit: false })
-    Object.assign(line, now, { reading: 'signed_in' })
-    delete line.next
+    const changed = becomes(line, now)
+    line.reading = 'signed_in'
+    delete line.next; delete line.nextWho
     state.arrived = { kind, id: line.id }
     return twice ? say(kind, { kind: 'twice', who: now }) : changed ? say(kind, { kind: 'signedInAs', who: now }) : touch()
   }
   const known = entry.accounts.find((one) => sameAccount(one, now))
   if (known) return say(kind, { kind: known.reading === 'signed_out' ? 'alreadySignedOut' : 'already', who: who(known) })
-  if (seedOf() === 'not_shared') return say(kind, { kind: 'notShared', who: now })
   const first = entry.accounts.length === 0
   const added = account(first ? 'own' : crypto.randomUUID(), now)
   added.key = crypto.randomUUID()
@@ -288,20 +307,21 @@ export const signedOutKeyOf = (kind: string): string | null => {
 }
 export const activeKeyOf = (kind: string): string | null => activeIn(entryOf(kind))?.key ?? null
 /**
- * What a card may say about its account. `known`: the account is still in the list. `name`: its email, only where the runtime has
- * several accounts. `now`: the account in use, when the runtime can go on with it.
+ * What a card may say about its account. `inUse`: the runtime still uses it, so the reset time the node reads is its own. `name`:
+ * its email, only where the runtime has several accounts and it is still in the list. `now`: the account in use, only when it is
+ * another one that isn't signed out. The same account signed in again is not named: the node's last answer can be older than the failure.
  */
-export const accountForCard = (kind: string, key: string | null | undefined): { known: boolean; name: string; now: string } => {
+export const accountForCard = (kind: string, key: string | null | undefined): { inUse: boolean; name: string; now: string } => {
   const accounts = accountsOf(kind) ?? []
   const nameOf = (item: RuntimeAccount | undefined) => {
     if (!item?.email) return ''
     const shared = accounts.filter((one) => one.email === item.email).length > 1
-    return [item.email, shared ? item.organization ?? item.plan : null].filter(Boolean).join(' · ')
+    return [item.email, shared ? item.organization : null].filter(Boolean).join(' · ')
   }
   const item = accounts.find((one) => one.key === key)
   const active = accounts.find((one) => one.active)
-  const goesOn = active && (accounts.length > 1 || active !== item) && (active.reading === 'signed_in' || (active.reading === 'unread' && active !== item))
-  return { known: Boolean(item) || !accountsOf(kind), name: accounts.length > 1 ? nameOf(item) : '', now: goesOn ? nameOf(active) : '' }
+  const goesOn = active && active !== item && active.reading !== 'signed_out'
+  return { inUse: item ? item.active : !accountsOf(kind), name: accounts.length > 1 ? nameOf(item) : '', now: goesOn ? nameOf(active) : '' }
 }
 export const activeIsExhausted = (kind: string): boolean => activeIn(entryOf(kind))?.atLimit === true
 export const activeIsSignedOut = (kind: string): boolean => activeIn(entryOf(kind))?.reading === 'signed_out'

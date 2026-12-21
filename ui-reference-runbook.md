@@ -1141,7 +1141,7 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
   - `one` (default), `none`, `one_signed_out`, `several`, `same_email` (Claude: one email in two organizations), `three` (Claude: a short, a
     usual and a long email), `signed_out` (the account in use), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
   - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
-    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared: Add, Switch, Remove refused),
+    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared with an added account: Add, Codex's Sign in, Claude's Switch and Remove refused),
     `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
   - The accounts are kept across reloads and shared by all windows; a different state starts them again. To start the same state again, also
     remove `autobyteus.prototype.runtimeAccounts.accountList` and `autobyteus.prototype.runtimeAccounts.signIns`.
