@@ -150,7 +150,7 @@ onUnmounted(() => { if (clock) clearInterval(clock) })
 .agent-runtimes-columns { display: none; }
 
 /* The header's and the rows' columns: Runtime, Installed, Updates, Accounts, actions. */
-.agent-runtimes-list > * { --agent-runtime-columns: 8rem 5.5rem 11rem minmax(0, 1fr) 7.5rem; }
+.agent-runtimes-list > * { --agent-runtime-columns: 8rem 5.5rem 9.5rem minmax(0, 1fr) 7.5rem; }
 @container agent-runtimes (min-width: 66rem) {
   .agent-runtimes-list > * { --agent-runtime-columns: 10rem 7rem minmax(0, 2fr) minmax(0, 3fr) 7.5rem; }
 }

@@ -1,8 +1,8 @@
 <template>
   <!-- runtime-accounts-redesign-498 (design): all accounts of a runtime, in its Accounts cell, each by the email its program
-       reports. Everything about an account starts at the cell's left edge: dot, email, plan, then what can be done.
+       reports. One line each, from the cell's left edge: dot, email, plan, then what can be done.
        The account in use has the table's green (amber once its sign-in ended); every other one is grey. -->
-  <section class="text-sm" :aria-label="t('settings.agentRuntimes.accounts.listLabel', { name })" :data-testid="`runtime-${kind}-accounts`">
+  <section class="ra-accounts text-sm" :aria-label="t('settings.agentRuntimes.accounts.listLabel', { name })" :data-testid="`runtime-${kind}-accounts`">
     <p v-if="waiting" class="ra-line flex items-center gap-2 text-gray-500" role="status">
       <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
     </p>
@@ -13,10 +13,10 @@
       <span v-else class="flex items-center gap-1.5 text-amber-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
     </p>
 
-    <ul v-if="accounts.length" class="space-y-2">
+    <ul v-if="accounts.length">
       <li v-for="account in accounts" :key="account.id" :data-testid="`account-${account.email ?? 'unknown'}`" :data-active="account.active ? 'true' : 'false'">
         <!-- Remove asks first -->
-        <div v-if="removing === account.id" class="py-1.5" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
+        <div v-if="removing === account.id" class="py-1.5 pl-3" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
           <p class="break-words text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { who: nameOf(account, 'this') }) }}</p>
           <p class="mt-0.5 text-gray-600">{{ t('settings.agentRuntimes.accounts.removeNote', { name }) }}</p>
           <p class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
@@ -45,30 +45,21 @@
               </template>
               <button v-else-if="!account.active" type="button" :class="smallButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.useAria', { who: nameOf(account, 'this'), name })" data-testid="account-use" @click="use(account)">{{ t('settings.agentRuntimes.accounts.use') }}</button>
               <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
-              <button v-if="!account.active && !account.own" type="button" class="relative rounded px-1 text-sm text-gray-500 after:absolute after:-inset-y-2 after:inset-x-0 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${nameOf(account, 'this')}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
+              <button v-if="!account.active && !account.own" type="button" class="relative rounded px-1 text-sm text-gray-500 after:absolute after:-inset-y-1.5 after:inset-x-0 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${nameOf(account, 'this')}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
             </span>
-          </div>
-          <div v-if="account.signedIn" class="-mt-1 pl-3 text-xs leading-5 text-gray-500" data-testid="account-usage">
-            <p v-if="account.usage.state === 'unknown'">{{ t('settings.agentRuntimes.accounts.usageUnknown') }}</p>
-            <p v-for="limit in account.usage.limits" v-else :key="limit.name">
-              <span class="whitespace-nowrap">{{ limit.name }} <span :class="remainingClass(limit.remainingPercent)">{{ limit.remainingPercent === null
-                ? t('settings.modelRouting.runtimesNow.limits.remainingNotReported')
-                : t('settings.modelRouting.runtimesNow.limits.remaining', { percent: limit.remainingPercent }) }}</span></span>{{ ' ' }}
-              <span v-if="limit.resetsAt" class="whitespace-nowrap">· {{ t('settings.modelRouting.runtimesNow.limits.resets', { time: localTime(limit.resetsAt, locale) }) }}</span>
-            </p>
           </div>
         </template>
       </li>
     </ul>
 
     <!-- What the user's last action did -->
-    <div v-if="note" class="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-gray-600" role="status" data-testid="account-note">
-      <Icon icon="heroicons:information-circle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-      <div class="min-w-0 break-words"><p v-for="line in noteLines" :key="line">{{ line }}</p></div>
+    <div v-if="note" class="break-words py-1 pl-3 text-xs leading-5 text-gray-600" role="status" data-testid="account-note">
+      <p v-for="line in noteLines" :key="line">{{ line }}</p>
     </div>
 
+    <!-- Its plus stands under the dots, its text under the emails -->
     <button v-if="accounts.length && signInHere && !signingIn" type="button" :class="addButton" :aria-label="`${t('settings.agentRuntimes.accounts.addAccount')}: ${name}`" data-testid="account-add" @click="start(null)">
-      <Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}
+      <Icon icon="heroicons:plus-20-solid" class="absolute left-1 h-3.5 w-3.5" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}
     </button>
   </section>
 </template>
@@ -78,7 +69,6 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { dangerButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
-import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
 import { canSignInHere, type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import {
   clearNote, freshAccount, noteOf, removeAccount, signInOf, startSignIn, useAccount, waitsForReading,
@@ -98,8 +88,8 @@ const signingIn = computed(() => signIn.value !== null && signIn.value.state !==
 const note = computed(() => noteOf(props.kind))
 const busy = ref(false)
 /** Sign in and Use: the table's white button, low enough for the line of an email. A finger gets more room than it shows. */
-const smallButton = 'relative inline-flex h-7 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-2 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
-const addButton = 'mt-0.5 inline-flex items-center gap-1 rounded-md -ml-1.5 px-1.5 py-1 max-lg:min-h-11 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+const smallButton = 'relative inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
+const addButton = 'ra-line relative -ml-2 inline-flex items-center rounded-md pl-5 pr-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 
 /** Two accounts with one email are told apart by their organization. */
 const sharesEmail = (who: Identity) => props.accounts.filter((one) => one.email !== null && one.email === who.email).length > 1
@@ -107,8 +97,6 @@ const nameOf = (who: Identity, unknown: 'this' | 'previous') => who.email === nu
   ? t(`settings.agentRuntimes.accounts.${unknown}Account`)
   : sharesEmail(who) && who.organization ? `${who.email} (${who.organization})` : who.email
 const planOf = (account: RuntimeAccount) => [account.plan, sharesEmail(account) ? account.organization : null].filter(Boolean).join(' · ')
-const remainingClass = (percent: number | null) =>
-  percent !== null && percent <= 0 ? 'font-medium text-red-700' : percent !== null && percent < 20 ? 'text-amber-700' : ''
 
 const noteLines = computed(() => {
   const now = note.value
@@ -156,6 +144,10 @@ const remove = async (account: RuntimeAccount) => {
 </script>
 
 <style scoped>
-/* As high as the other columns' first line. */
-.ra-line { min-height: 2.25rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+/* Stacked: lines a finger can hit. In the table: a short list whose first line is level with the other columns' (2.25rem high). */
+.ra-line { min-height: 2.25rem; padding-top: 0.125rem; padding-bottom: 0.125rem; }
+@container agent-runtimes (min-width: 58rem) {
+  .ra-accounts { padding-top: 0.25rem; }
+  .ra-line { min-height: 1.75rem; }
+}
 </style>

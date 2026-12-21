@@ -37,14 +37,14 @@
               : t('settings.agentRuntimes.status.upToDate') }}
           </p>
           <p v-else-if="newestIsSkipped(runtime)" class="agent-runtime-line gap-1.5 text-gray-600" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
+            <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
           </p>
           <p v-else-if="runtime.updates.state === 'UPDATE_AVAILABLE'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.updateAvailable', { version: runtime.updates.latestVersion ?? '' }) }}
+            <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.updateAvailable', { version: runtime.updates.latestVersion ?? '' }) }}
           </p>
           <template v-else-if="runtime.updates.state === 'CHECK_FAILED'">
             <p class="agent-runtime-line gap-1.5 text-red-700" :data-testid="`runtime-${id}-status`">
-              <span class="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.checkFailed') }}
+              <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-red-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.checkFailed') }}
             </p>
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-check-failed-note`">{{ t('settings.agentRuntimes.status.checkFailedNote', { name }) }}</p>
           </template>

@@ -78,7 +78,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.accounts.use": "使用",
   "settings.agentRuntimes.accounts.useAria": "让 {{name}} 使用 {{who}}",
   "settings.agentRuntimes.accounts.emailUnknown": "邮箱未知",
-  "settings.agentRuntimes.accounts.usageUnknown": "用量未知",
   "settings.agentRuntimes.accounts.thisAccount": "此账号",
   "settings.agentRuntimes.accounts.previousAccount": "之前的账号",
   "settings.agentRuntimes.accounts.cancelSignIn": "取消登录",
