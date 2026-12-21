@@ -14,7 +14,7 @@
  * - `none`: no runtime was ever signed in.
  * - `one_signed_out`: Codex and Claude have one account each, signed out.
  * - `several`: Codex and Claude have two accounts each; Codex's one in use is at its limit (the failed-turn card's run stopped on it).
- * - `same_email`: like `several`, but Claude's two have the same email in different organizations.
+ * - `same_email`: like `several`, but the two of Claude and of Codex have the same email in different organizations; Codex's private one has none.
  * - `three`: like `several`, but Claude has three accounts, with a short, a usual and a long email.
  * - `signed_out`: the sign-in of the account in use ended: Codex (its only account) and Claude (another one is signed in).
  * - `other_signed_out`: like `several`, but Claude's added account, not in use, is signed out.
@@ -57,9 +57,13 @@ interface RuntimeEntry { active: string | null; accounts: Stored[] }
 
 export const ACCOUNT_RUNTIMES = ['claude_agent_sdk', 'codex_app_server', 'grok_build', 'antigravity_cli'] as const
 
-/** What a runtime's program reports about a sign-in: Claude an email and an organization, the others an email. */
+/**
+ * What a runtime's program reports about a sign-in. Claude: an email and an organization. Codex: an email and, for an account of a
+ * company, its workspace as the organization; none for a personal one. Grok and Antigravity: an email, never an organization.
+ */
 const reported = (kind: string, email: string, organization?: string): Identity => {
-  return { email, organization: kind === 'claude_agent_sdk' ? organization ?? (email.endsWith('@company.com') ? 'Northwind' : 'Personal') : null }
+  if (kind !== 'claude_agent_sdk' && kind !== 'codex_app_server') return { email, organization: null }
+  return { email, organization: organization ?? (email.endsWith('@company.com') ? 'Northwind' : kind === 'claude_agent_sdk' ? 'Personal' : null) }
 }
 const sameAccount = (a: Identity, b: Identity) => a.email !== null && a.email === b.email && (a.organization || null) === (b.organization || null)
 
@@ -75,7 +79,7 @@ const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
 const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'other_signed_out', 'unknown', 'unreadable', 'working', 'stale', 'not_shared', 'fails', 'account_changed']
 
 const build = (seed: string): Record<string, RuntimeEntry> => {
-  const codex = (email: string) => reported('codex_app_server', email)
+  const codex = (email: string, organization?: string) => reported('codex_app_server', email, organization)
   const claude = (email: string, organization?: string) => reported('claude_agent_sdk', email, organization)
   if (seed === 'none') return Object.fromEntries(ACCOUNT_RUNTIMES.map((kind) => [kind, { active: null, accounts: [] }]))
   if (seed === 'one_signed_out') return {
@@ -90,7 +94,7 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
     claude_agent_sdk: { active: 'own', accounts: [c.own, c.company] },
   }
   const { codex_app_server: X, claude_agent_sdk: C } = world as { codex_app_server: RuntimeEntry; claude_agent_sdk: RuntimeEntry }
-  if (seed === 'same_email') Object.assign(c.company, claude('alex@gmail.com', 'Northwind'))
+  if (seed === 'same_email') { Object.assign(c.company, claude('alex@gmail.com', 'Northwind')); Object.assign(x.company, codex('alex@gmail.com', 'Northwind')) }
   if (seed === 'three') {
     Object.assign(c.company, claude('alexandra.hoffmann@northwind.example', 'Northwind'))
     C.accounts.push(account('5b0c6f7e-2a41-4d0e-8c55-91d2e7a3b608', claude('al@lab.example')))

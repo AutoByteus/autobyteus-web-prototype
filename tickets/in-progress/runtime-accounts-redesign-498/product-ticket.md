@@ -60,6 +60,7 @@
 - DC-15 (after the review, 2026-12-21): a sign-in on a line that can't be confirmed leaves "Couldn't check" and "Check again.", not a new
   sign-in; Add still says "Try again." Sharing of conversations is checked before the terminal opens, never after. No Remove during an install,
   update or channel change. A plan is shown nowhere.
+- DC-16 (2026-12-21): Codex can report an organization too (its workspace; none for a personal account). `same_email` shows it.
 
 ## Simulated Underneath
 

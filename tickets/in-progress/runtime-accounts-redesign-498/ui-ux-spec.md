@@ -48,6 +48,7 @@ failed-turn cards. It replaces the design of `tickets/done/runtime-accounts-498/
 - A line shows the account **its program reports now**. A sign-in never moves from one line to another.
 - The **first line** is the user's own sign-in of the vendor's program on that computer. "Sign in" in an empty cell signs in there. "+ Add account" always makes a **separate** sign-in, after it.
 - **The same account** = same email **and** same organization. No organization equals only no organization.
+- **Who reports an organization:** Claude and Codex can. Codex reports the workspace of a company account, and nothing for a personal one. Grok and Antigravity never report one.
 - The first account of a runtime becomes the one in use. Any later one doesn't.
 - The node keeps the last email (and organization, where reported) that the program itself reported, on that computer only.
 - Lines keep their order, also after Switch.
@@ -58,7 +59,7 @@ The cases of the logic review, as designed. "{who}" is the email, with the organ
 
 | ID | Case | What happens |
 | --- | --- | --- |
-| L-1 | Same email, other organization | Two different accounts; both stay, each with its organization on its line. |
+| L-1 | Same email, other organization | Two different accounts; both stay, each with its organization on its line. An account without one shows its email alone. |
 | L-2 | Add ends with an account that is already in the list | The new sign-in is dropped, nothing changes. Note: "{who} is already in the list." If that line is signed out: "{who} is already in the list. Sign in on its line to use it." |
 | L-3 | Sign in on a line ends with another listed account | The line is signed in with that account. Note: "{who} is in the list twice." Two equal lines are accepted. |
 | L-4 | Sign in on a line ends with a new account | The line shows it. Note: "Signed in as {who}." |
@@ -220,7 +221,7 @@ On the cards {who} and {active} read "alex@gmail.com · Northwind" where two acc
 | --- | --- | --- | --- |
 | One account | One green line, "+ Add account" | VIS-01 | `one` |
 | Several | Codex: the second is in use. Claude: the first is | VIS-02 | `several` |
-| Same email twice | Organization after both emails | VIS-03 | `same_email` |
+| Same email twice | Claude: organization after both emails. Codex: the private account has none, so its email stands alone; the other says "· Northwind" | VIS-03 | `same_email` |
 | Never signed in | Only Sign in | VIS-04 | `none` |
 | Signed out, in use | Claude: amber line, Sign in. Codex: only account, so only Sign in | VIS-05 | `signed_out` |
 | Signed out, other | Grey line, Sign in, trash | VIS-06 | `other_signed_out` |
