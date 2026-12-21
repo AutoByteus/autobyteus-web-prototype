@@ -4,14 +4,14 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Awaiting User Review` (round 3, the old desktop left side; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, final references VIS-001..VIS-023, VIS-101..VIS-113)
-- Related requirements revision: `requirements-doc.md` SR-003, `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
+- Status: `Awaiting User Review` (round 3, the old desktop left side, and round 4, stop the Team to change its settings; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, references VIS-001..VIS-025, VIS-101..VIS-107, VIS-109..VIS-114)
+- Related requirements revision: `requirements-doc.md` SR-010 (rounds 1 and 2: SR-003), `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
 - Critical journey / decisions:
   1. "This agent" view: "Stop <member>" stops that member only; a stopped member is changed and saved alone while the Team runs; a running member's fields are locked with a note.
-  2. "Team settings" view: "Stop <Team>" stops the whole Team, shown whenever the Team runs (also with every member stopped).
-  3. A Team runtime / model / thinking change previews on every member; Save confirms only when a member loses its own setting or a working member will be stopped; a member that starts working after the confirmation opened refuses the save and the confirmation returns with its name.
+  2. "Team settings" view: "Stop <Team>" stops the whole Team, shown whenever the Team runs (also with every member stopped). While it runs, its settings are locked (round 4).
+  3. A stopped Team's runtime / model / thinking change previews on every member; Save asks first only when a member loses its own setting, and stops nobody. If the Team starts again before Save, the edit stays, the fields lock and Save is off.
   4. The phone gets the same "This agent | Team settings" switch.
 - Kept: the composer's Stop button, the run list's Team stop, the Settings patterns of autobyteus-820 and 778.
 - Non-goals: Orgs, application Teams, a release or merge.
@@ -46,4 +46,9 @@
   - VIS-001..VIS-023 retaken under the same names. The phone references are unchanged.
   - Preview: this worktree on 127.0.0.1:3729, shared at https://normys-macbook-pro.tail0347f8.ts.net:8449.
   - Other references that still show the 775 left side (not retaken): `model-routing-telemetry-314` VIS-021..VIS-024; `vault-settings-779` VIS-060, VIS-061, VIS-062, VIS-076; and 775's own. Two baseline evidence captures also show it (`d17b-talk-to-router-design` of 314, `windows-open-its-screen-design-only` of 779). The round 1 captures in this ticket's `review-round-1/` show it too; they are history.
+- Round 4 (2026-12-21, `product-design-request-r4.md`, DEC-017): stop the Team to change its settings.
+  - Same worktree and branch, on top of round 3. Changes DC-14 (the rule), DC-15 (an opened locked member row says why) and DC-16 (the Save bar names the members it changes).
+  - Pictures retaken: VIS-007..VIS-013, VIS-015..VIS-018, VIS-105..VIS-107, VIS-109..VIS-113. New: VIS-024, VIS-025, VIS-114. Withdrawn: VIS-108. The member pictures (VIS-001..VIS-006, VIS-014, VIS-019..VIS-023, VIS-101..VIS-104) show nothing that changed.
+  - Checked in the browser: a started Team, a Team copy and one member; confirm, cancel, Escape, save without a question, a Team that starts again, a failed stop; desktop and phone; English and Chinese.
+  - Findings where the same thing follows two rules: `design-review-notes.md`, R4-1..R4-10.
 - Next expected action: the founder looks at the preview. After approval: integrate into `personal`, move the ticket to `tickets/done/`, serve the preview from the canonical checkout, remove the worktree.

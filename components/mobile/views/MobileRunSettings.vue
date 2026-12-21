@@ -57,10 +57,13 @@
         @update:llm-config="livePatch({ llmConfig: $event })"
       />
 
-      <p v-if="teamLive.view.value === 'agent' && teamLive.memberLockNote.value" class="flex items-center gap-1.5 py-2 text-sm leading-5 text-slate-500" role="status" data-testid="mobile-run-settings-locked">
+      <p v-if="teamLive.lockNote.value" class="flex items-center gap-1.5 py-2 text-sm leading-5 text-slate-500" role="status" data-testid="mobile-run-settings-locked">
         <Icon icon="heroicons:lock-closed" class="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-        <span>{{ teamLive.memberLockNote.value }}</span>
+        <span>{{ teamLive.lockNote.value }}</span>
       </p>
+
+      <!-- A failed stop, or an edit whose member or Team started again: right under the rows it is about, in both views. -->
+      <p v-if="liveNotice" class="my-3 rounded-xl border p-3 text-sm" :class="liveNotice.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'" role="alert" data-testid="mobile-run-settings-error">{{ liveNotice.text }}</p>
 
       <template v-if="teamLive.view.value === 'team'">
         <p class="flex items-center gap-1.5 py-2 text-sm leading-5 text-slate-500" data-testid="mobile-live-team-applies-note">
@@ -81,8 +84,6 @@
           </li>
         </ul>
       </template>
-
-      <p v-if="liveNotice" class="mt-3 rounded-xl border p-3 text-sm" :class="liveNotice.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'" role="alert" data-testid="mobile-run-settings-error">{{ liveNotice.text }}</p>
     </div>
 
     <div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
@@ -171,25 +172,12 @@
     >
       <div class="px-4">
         <p class="text-[0.9375rem] leading-6 text-slate-600" data-testid="mobile-team-change-confirm-lead">{{ teamLive.confirmLead.value }}</p>
-        <p v-if="teamLive.confirm.refusedNames.length" class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert" data-testid="mobile-team-change-confirm-refused">
-          <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
-          <span>{{ t('runSettings.liveTeam.confirm.refused', { names: teamLive.confirm.refusedNames.join(', ') }) }}</span>
-        </p>
-        <section v-if="teamLive.confirm.overridden.length" class="mt-4" data-testid="mobile-team-change-confirm-overridden">
+        <section class="mt-4" data-testid="mobile-team-change-confirm-overridden">
           <h3 class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.liveTeam.confirm.overridden') }}</h3>
           <ul class="mt-1">
             <li v-for="entry in teamLive.confirm.overridden" :key="entry.name" class="py-1.5">
               <span class="block truncate text-[0.9375rem] font-medium leading-5 text-slate-900">{{ entry.name }}</span>
               <span class="block truncate text-sm leading-5 text-slate-500">{{ entry.setting }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="teamLive.confirm.working.length" class="mt-4" data-testid="mobile-team-change-confirm-working">
-          <h3 class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.liveTeam.confirm.working') }}</h3>
-          <ul class="mt-1">
-            <li v-for="name in teamLive.confirm.working" :key="name" class="flex items-center gap-2 py-1.5">
-              <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-blue-500" aria-hidden="true" />
-              <span class="min-w-0 truncate text-[0.9375rem] font-medium leading-5 text-slate-900">{{ name }}</span>
             </li>
           </ul>
         </section>
@@ -208,7 +196,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, watch } from 'vue';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
@@ -330,6 +318,12 @@ const stopAction = useRunStopAction(stopSubject, { shell: 'mobile', onStopped: a
 const liveTeamId = computed(() => teamOfAgentRun(props.target.context.state.runId)?.id ?? null);
 const liveMemberId = computed(() => (liveTeamId.value ? props.target.context.state.runId : null));
 const teamLive = useLiveTeamSettings(liveTeamId, liveMemberId);
+// The sheet closes because the Team started again: Save is off, so focus goes to the stop, the next step.
+watch(() => teamLive.confirm.open, async (open) => {
+  if (open || !teamLive.startedAgain.value) return;
+  await nextTick();
+  document.querySelector<HTMLElement>('[data-testid="mobile-live-team-stop"]')?.focus();
+});
 const viewOptions = computed<{ view: LiveTeamView; label: string }[]>(() => [
   { view: 'agent', label: t('runSettings.subject.thisAgent') }, { view: 'team', label: t('runSettings.subject.teamSettings') }]);
 const memberDotClass = (status: string): string => (status === 'stopping' ? 'bg-gray-400 animate-pulse motion-reduce:animate-none' : agentStatusDotClass(status));

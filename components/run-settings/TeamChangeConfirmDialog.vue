@@ -1,6 +1,6 @@
 <template>
-  <!-- team-member-stop-729 (REQ-011, UC-009): before a Team-level change is saved, only when something would be lost: the
-       members whose own setting it replaces, and the members working now that it stops. Escape and Cancel change nothing. -->
+  <!-- team-member-stop-729 (REQ-011, UC-009): before a Team-level change is saved, only when a member would lose its own
+       setting: those members, each with it. Escape and Cancel change nothing. -->
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4" data-test="team-change-confirm-overlay">
       <div
@@ -19,18 +19,7 @@
         <div id="team-change-confirm-body">
           <p class="mt-2 text-sm text-gray-600" data-test="team-change-confirm-lead">{{ lead }}</p>
 
-          <!-- The node found a member working that the list did not name: nothing was saved; the lists are new. -->
-          <p
-            v-if="refusedNames.length"
-            class="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-            role="alert"
-            data-test="team-change-confirm-refused"
-          >
-            <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
-            <span>{{ t('runSettings.liveTeam.confirm.refused', { names: refusedNames.join(', ') }) }}</span>
-          </p>
-
-          <section v-if="overridden.length" class="mt-5" data-test="team-change-confirm-overridden">
+          <section class="mt-5" data-test="team-change-confirm-overridden">
             <h4 class="text-xs font-medium text-gray-500">{{ t('runSettings.liveTeam.confirm.overridden') }}</h4>
             <ul class="mt-2 space-y-2">
               <li v-for="entry in overridden" :key="entry.name" class="flex min-w-0 items-center gap-2.5">
@@ -39,19 +28,6 @@
                   <span class="block truncate text-sm font-medium text-gray-900">{{ entry.name }}</span>
                   <span class="block truncate text-xs text-gray-500">{{ entry.setting }}</span>
                 </span>
-              </li>
-            </ul>
-          </section>
-
-          <section v-if="working.length" class="mt-5" data-test="team-change-confirm-working">
-            <h4 class="text-xs font-medium text-gray-500">{{ t('runSettings.liveTeam.confirm.working') }}</h4>
-            <ul class="mt-2 space-y-2">
-              <li v-for="name in working" :key="name" class="flex min-w-0 items-center gap-2.5">
-                <span class="relative inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.625rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100" aria-hidden="true">
-                  {{ initialsFor(name) }}
-                  <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-white" />
-                </span>
-                <span class="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{{ name }}</span>
               </li>
             </ul>
           </section>
@@ -93,10 +69,6 @@ defineProps<{
   lead: string
   /** Members whose own different setting the change replaces, with that setting in one line. */
   overridden: readonly Readonly<{ name: string; setting: string }>[]
-  /** Members working now that the change stops. */
-  working: readonly string[]
-  /** Members the node found working that the earlier lists did not name (nothing was saved). */
-  refusedNames: readonly string[]
   busy: boolean
 }>()
 defineEmits<{ (e: 'cancel'): void; (e: 'confirm'): void }>()

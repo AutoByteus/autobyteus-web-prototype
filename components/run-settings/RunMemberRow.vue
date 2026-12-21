@@ -152,15 +152,15 @@
         @change="emit('change', node.key, $event)"
         @reset="emit('reset', node.key, $event)"
       />
-      <!-- A running copy's model is locked until it is stopped. -->
+      <!-- A running copy's model is locked until it is stopped; a running Team's member says so by name (team-member-stop-729). -->
       <p
-        v-if="node.delegated?.running"
+        v-if="node.lockNote || node.delegated?.running"
         class="mt-1 flex items-center gap-1.5 text-xs text-gray-500"
         role="status"
         data-test="run-member-stop-hint"
       >
         <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-        <span>{{ $t('runSettings.delegated.stopToChange') }}</span>
+        <span>{{ node.lockNote || $t('runSettings.delegated.stopToChange') }}</span>
       </p>
       <template v-if="node.children.length">
         <p class="mb-1 mt-3 text-[0.6875rem] font-medium uppercase tracking-wide text-gray-400">{{ $t('runSettings.members.title') }}</p>
