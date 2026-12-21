@@ -29,21 +29,24 @@
 
         <template v-else>
           <!-- Colour shows the account in use; a screen reader hears it -->
-          <div class="ra-line flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="flex min-w-0 max-w-full items-center gap-1.5" :class="!account.active ? 'text-gray-500' : account.signedIn ? 'font-medium text-green-700' : 'font-medium text-amber-700'">
-              <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="!account.active ? 'bg-gray-400' : account.signedIn ? 'bg-green-600' : 'bg-amber-500'" aria-hidden="true"></span>
+          <div class="ra-line flex flex-wrap items-center gap-x-2 gap-y-1 pl-3">
+            <span class="relative flex min-w-0 max-w-full items-center" :class="!account.active ? 'text-gray-500' : account.signedIn ? 'font-medium text-green-700' : 'font-medium text-amber-700'">
+              <span class="absolute -left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full" :class="!account.active ? 'bg-gray-400' : account.signedIn ? 'bg-green-600' : 'bg-amber-500'" aria-hidden="true"></span>
               <span v-if="account.active" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
               <span class="min-w-0 truncate" :title="account.email ?? undefined" data-testid="account-email">{{ account.email ?? t('settings.agentRuntimes.accounts.emailUnknown') }}</span>
             </span>
             <span v-if="planOf(account)" class="text-gray-500" data-testid="account-plan">{{ planOf(account) }}</span>
-            <template v-if="!account.signedIn">
-              <span v-if="signingIn && signIn?.accountId === account.id" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
-              <button v-else-if="signInHere" type="button" :class="smallButton" :disabled="signingIn" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
-              <span v-else :class="account.active ? 'text-amber-700' : 'text-gray-500'">{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
-            </template>
-            <button v-else-if="!account.active" type="button" :class="smallButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.useAria', { who: nameOf(account, 'this'), name })" data-testid="account-use" @click="use(account)">{{ t('settings.agentRuntimes.accounts.use') }}</button>
-            <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
-            <button v-if="!account.active && !account.own" type="button" class="relative rounded px-1 text-sm text-gray-500 after:absolute after:-inset-y-2 after:inset-x-0 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${nameOf(account, 'this')}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
+            <!-- What can be done stays together, also when it moves to the next line under the email -->
+            <span v-if="!account.active || !account.signedIn" class="inline-flex items-center gap-x-2">
+              <template v-if="!account.signedIn">
+                <span v-if="signingIn && signIn?.accountId === account.id" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
+                <button v-else-if="signInHere" type="button" :class="smallButton" :disabled="signingIn" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
+                <span v-else :class="account.active ? 'text-amber-700' : 'text-gray-500'">{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+              </template>
+              <button v-else-if="!account.active" type="button" :class="smallButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.useAria', { who: nameOf(account, 'this'), name })" data-testid="account-use" @click="use(account)">{{ t('settings.agentRuntimes.accounts.use') }}</button>
+              <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
+              <button v-if="!account.active && !account.own" type="button" class="relative rounded px-1 text-sm text-gray-500 after:absolute after:-inset-y-2 after:inset-x-0 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${nameOf(account, 'this')}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
+            </span>
           </div>
           <div v-if="account.signedIn" class="-mt-1 pl-3 text-xs leading-5 text-gray-500" data-testid="account-usage">
             <p v-if="account.usage.state === 'unknown'">{{ t('settings.agentRuntimes.accounts.usageUnknown') }}</p>
