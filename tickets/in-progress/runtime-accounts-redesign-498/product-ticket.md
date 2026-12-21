@@ -15,23 +15,33 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`)
 - Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/runtime-accounts-redesign-498`, `design/runtime-accounts-redesign-498`
 - Accepted design base: `fd5fbcb0` (`origin/personal`, 2026-12-21)
-- Baseline: current. The app's page differs from this base only by the approved `runtime-accounts-498` parts.
+- Baseline: the app's page at `a14b56fc00`. This base still had "Use previous version", which the app removed (884); removed here in DC-13.
 - Dev port: 4598 (started by this ticket). The review server on 3729 is not this ticket's and stays as it is.
 
 ## Design Changes
 
-- DC-01: every runtime lists its accounts, also a single one. Email first, then plan; the organization only when two accounts share an email.
-- DC-02: the account in use has a green check, a bold email and "In use". The others have an empty circle; clicking the line uses it.
-- DC-03: never signed in: "Not signed in" and a blue Sign in. The account in use signed out: amber mark, "Signed out" and Sign in.
-- DC-04: Sign in and Add account open a terminal on the page with the vendor's login command running, the same for all four runtimes.
-  One sentence above says what to do; "Open it" and "Copy link" below it. It accepts typing and pasting and closes by itself.
-- DC-05: adding never switches. A note says the new account is signed in and how to use it.
-- DC-06: Remove… is in a small menu of the accounts not in use, with a confirmation.
-- DC-07: usage per account. The reset time is written when less than 20% is left, otherwise it is on hover. Each limit keeps its words together.
-- DC-08: the table header is gone; version and update state are on the runtime's name line.
+- DC-01: every runtime lists its accounts in the table's Accounts column, one under the other, also a single one. Email, then plan; the
+  organization only when two accounts share an email. Usage below, always with its reset times; each part keeps its words together.
+- DC-02 (replaced by DC-11): check mark and "In use".
+- DC-03: never signed in: only the Sign in button, where the email will be; "Signing in…" while its terminal is open. A window that can't
+  sign in says "Not signed in" instead.
+- DC-04: Sign in and Add account push a terminal down right under the runtime's row, with the vendor's login command running, the same for
+  all four runtimes. One soft grey surface in the workspace terminal's type, 8 lines, then it scrolls; no text of ours around it. The address
+  the program prints opens on a click. It accepts typing and pasting; Escape goes to the program. A quiet close icon cancels. The vendor's
+  page opens after the terminal was seen (about 1.5 s after "Opening…"), in a small window. Signed in: it closes by itself. Failed: the
+  program's last line stays, and Sign in or Add account is back in the cell; a screen reader hears that it didn't finish.
+- DC-05: adding never switches.
+- DC-06: Remove is quiet text after Use, with a confirmation in place. Not on the account in use, nor on the user's own sign-in of the
+  vendor's program (removing it would sign him out in his terminal).
+- DC-07 (replaced by DC-01): reset time only when little is left.
+- DC-08 (withdrawn): no table header. The table is back; only "Account" became "Accounts", and the columns' widths changed.
 - DC-09: the usage-limit card looks up the account's email when it is shown; the conversation keeps only an account id.
   With one account, or when the account was removed, the card names none.
 - DC-10: the signed-out card says "{runtime} is signed out" and opens Agent Runtimes.
+- DC-11: colour shows the account in use: dot and email in the green of "Up to date", amber when its sign-in ended. The others are grey, with
+  Use (or Sign in). No label; a screen reader hears "In use". Use swaps the colours in place; the order stays.
+- DC-12: nothing in the cell is right-aligned: everything about an account starts at the left and stays together.
+- DC-13 (app parity): "Use previous version" is gone here too, with its texts and example states; the app removed it (884).
 
 ## Simulated Underneath
 
@@ -40,12 +50,16 @@
 
 ## Checked In The Browser (2026-12-21)
 
-- 1440 px, en: one, several, never signed in, signed out, email and usage unknown, switching while agents work, Remove and its refusal,
-  sign-in finished / failed / cancelled, code typed in, copied link, account already listed, reload, sign-in ended before the click.
-- 1280 px: remote windows (with and without sign-in), relayed node, node that installs its runtimes, update channel, zh-CN.
-- 390 px: working + switch note (en), terminal (zh-CN).
-- Failed-turn cards: usage limit with and without a reset time, signed out, Continue after switching.
+- 1440 px: one, several (also right after Use), none, signed out, terminal open (Claude add, Antigravity and Claude sign in), sign-in failed and
+  started again, closed, address clicked, Escape, Remove. Side by side with the old table on 3729.
+- 1280 px: several, Remove, working + switch note, email and usage unknown, terminal (zh-CN), remote windows with and without sign-in, relayed
+  node, node that installs its runtimes, update channel.
+- 390 px: several (en), signed out with the terminal open (zh-CN).
+- Failed-turn card: usage limit.
 
 ## History
 
-- 2026-12-21: opened after the founder tried the first design; built; sent for his review.
+- 2026-12-21: opened after the founder tried the first design; built; sent for his review at `4b2a1cf5`.
+- 2026-12-21: he rejected the layout. Rebuilt on the app's current table (`origin/personal` of the app at `a14b56fc00`), then changed after his
+  remarks: no right-hand spot, no "In use" label, the account in use in green, no "Use previous version",
+  and one plain terminal without texts or frames. Sent for his review again.

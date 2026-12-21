@@ -14,8 +14,8 @@
  * - `stale`: like `several`, but the sign-in of Codex's other account ended after the page last checked: it can't be used.
  * - `off`: the page without accounts, as the app is until this ships.
  *
- * Signing in, underneath: the vendor's command runs in a terminal (signInScript.ts) and the vendor's page opens in a new
- * browser tab (public/prototype-assets/vendor-sign-in.html stands for it, and says so). Where no tab can open, the sign-in
+ * Signing in, underneath: the vendor's command runs in a terminal (signInScript.ts) and the vendor's page opens in a small
+ * window (public/prototype-assets/vendor-sign-in.html stands for it, and says so). Where no window can open, the sign-in
  * finishes by itself after about 8 s.
  */
 import { reactive } from 'vue'
@@ -34,7 +34,7 @@ export interface RuntimeAccount extends Identity {
   active: boolean
   signedIn: boolean
   usage: AccountUsage
-  /** The user's own sign-in of the vendor's program on this computer: removing it signs his own terminal out too. */
+  /** The user's own sign-in of the vendor's program on this computer: removing it would sign his own terminal out too, so it can't be removed. */
   own: boolean
 }
 type Stored = Omit<RuntimeAccount, 'active'> & { endedSinceCheck?: boolean; working: number; workingUntil?: number }
@@ -104,7 +104,6 @@ export interface SignIn {
 /** What the page says after the user's last action on a runtime. */
 export type AccountNote =
   | { kind: 'switched'; to: Identity; from: Identity; working: boolean }
-  | { kind: 'added'; who: Identity }
   | { kind: 'already'; who: Identity }
   | { kind: 'ended'; who: Identity }
 
@@ -220,7 +219,6 @@ export const finishSignIn = (kind: string, row: RowState, email: string) => {
     const added = account(first ? 'own' : crypto.randomUUID(), email, plan, usage)
     entry.accounts.push(added)
     if (first) entry.active = added.id
-    else state.notes[kind] = { kind: 'added', who: identityOf(added) }
     state.fresh = { kind, id: added.id }
   }
   const fresh = state.fresh

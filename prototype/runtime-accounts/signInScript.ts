@@ -42,10 +42,14 @@ const SCRIPTS: Record<string, SignInScript> = {
 export const signInScriptOf = (kind: string): SignInScript => SCRIPTS[kind]!
 
 const CHANNEL = 'autobyteus.prototype.vendorSignIn'
-/** Opens the page that stands for the vendor's. Called in the user's own click, or the browser would block it. */
+/** Opens the page that stands for the vendor's, in a small window beside the terminal. Soon after the user's click, or the browser blocks it. */
 export const openVendorPage = (kind: string): boolean => {
   const site = new URL(SCRIPTS[kind]!.url).host
-  return Boolean(window.open(`/prototype-assets/vendor-sign-in.html?kind=${kind}&site=${site}`, `vendor-sign-in-${kind}`))
+  const width = 460
+  const height = 520
+  const left = Math.min(window.screenX + window.outerWidth - 60, window.screen.availWidth - width)
+  const top = window.screenY + Math.max(80, window.outerHeight - height)
+  return Boolean(window.open(`/prototype-assets/vendor-sign-in.html?kind=${kind}&site=${site}`, `vendor-sign-in-${kind}`, `popup,width=${width},height=${height},left=${left},top=${top}`))
 }
 /** Tells when that page is open and what the user did there. */
 export const listenToVendorPage = (kind: string, on: (event: 'opened' | 'signed-in' | 'failed', email: string) => void): (() => void) => {

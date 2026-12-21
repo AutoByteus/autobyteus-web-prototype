@@ -22,7 +22,7 @@ const failure = (message, code) => ({ __projectError: { message, extensions: { c
 
 export const NODE_SETTINGS_MUTATIONS = new Set([
   'MarkUpdateNotificationsRead', 'ClearUpdateNotification', 'SetUpdateChecksEnabled', 'SetUpdateCheckInterval', 'SetAutomaticUpdates', 'UpdateAgentPackage',
-  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'SwitchAgentRuntimeChannel', 'UseAgentRuntimePreviousVersion', 'StartAgentRuntimeSignIn', 'CancelAgentRuntimeSignIn',
+  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'SwitchAgentRuntimeChannel', 'StartAgentRuntimeSignIn', 'CancelAgentRuntimeSignIn',
 ])
 
 // ---------------------------------------------------------------- Notification Center
@@ -98,8 +98,8 @@ const SIGN_IN_READS = 3
 const runtime = (kind, fields) => ({
   kind, installed: true, version: null, latest: null, checkFails: false, updateFails: false, account: 'SIGNED_IN', route: 'BROWSER', agents: 0,
   checking: 0, updatesState: 'NOT_CHECKED', accountState: 'UNKNOWN', checkedAt: null, operation: null, signInFails: false,
-  // Node installs: the kept previous version, the skipped one, and how an install of a missing runtime ends.
-  previous: null, skipped: null, previousFails: false, installFails: false,
+  // Node installs: the version Update skips, and how an install of a missing runtime ends.
+  skipped: null, installFails: false,
   // agent-runtimes-baseline-refresh-498: the update channel the installed version follows, a newer one the user may switch to, and how the switch ends.
   channel: null, newerChannel: null, switchFails: false, ...fields,
 })
@@ -138,21 +138,18 @@ const runtimeRows = (scenario) => {
     for (const item of rows) if (item.installed && item.latest) Object.assign(item, { updatesState: item.latest !== item.version ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE', accountState: item.account, checkedAt: hoursAgo(0.3) })
   }
   if (NODE_INSTALL_SCENARIOS.has(scenario)) {
-    Object.assign(row('codex_app_server'), { previous: '0.162.1' })
-    Object.assign(row('claude_agent_sdk'), { previous: '2.1.298' })
-    Object.assign(row('antigravity_cli'), { latest: '1.4.4', skipped: { version: '1.4.4', reason: 'FAILED_CHECK' } })
+    Object.assign(row('antigravity_cli'), { latest: '1.4.4', skipped: { version: '1.4.4' } })
     Object.assign(row('grok_build'), { latest: '1.0.62' })
     Object.assign(row('deepseek_harness'), { account: 'SIGNED_IN' })
   }
   if (scenario === 'runtimes_node_mixed') {
-    Object.assign(row('codex_app_server'), { version: '0.162.1', latest: '0.163.0', previous: '0.163.0', skipped: { version: '0.163.0', reason: 'WENT_BACK' }, agents: 1 })
+    Object.assign(row('codex_app_server'), { version: '0.162.1', latest: '0.163.0', agents: 1 })
     Object.assign(row('claude_agent_sdk'), { agents: 2 })
-    Object.assign(row('antigravity_cli'), { version: '1.4.4', skipped: null, previous: '1.4.3', agents: 3, account: 'SIGNED_IN' })
+    Object.assign(row('antigravity_cli'), { version: '1.4.4', skipped: null, agents: 3, account: 'SIGNED_IN' })
     Object.assign(row('grok_build'), { installFails: true })
     Object.assign(row('deepseek_harness'), { account: 'SIGNED_OUT' })
   }
   if (scenario === 'runtimes_node_fails') {
-    Object.assign(row('codex_app_server'), { previousFails: true })
     Object.assign(row('claude_agent_sdk'), { updateFails: true })
   }
   // agent-runtimes-baseline-refresh-498: Grok follows an update channel and may find a newer one (the unified channel).
@@ -190,16 +187,7 @@ const advanceRuntimes = (ns) => {
     const operation = item.operation
     if (operation?.state !== 'RUNNING') continue
     operation.steps += 1
-    if (operation.kind === 'USE_PREVIOUS') {
-      // The node switches back to its kept copy; the version left is skipped and stays as the previous one.
-      if (operation.steps < 3) continue
-      if (item.previousFails) item.operation = { ...operation, state: 'FAILED', error: `${COMMAND_NAME[item.kind]} ${operation.toVersion} did not start on this node; ${operation.fromVersion} is in use again.` }
-      else {
-        Object.assign(item, { version: operation.toVersion, previous: operation.fromVersion, skipped: { version: operation.fromVersion, reason: 'WENT_BACK' }, latest: item.latest === operation.toVersion ? operation.fromVersion : item.latest })
-        item.operation = { ...operation, state: 'SUCCEEDED' }
-        resolveRow(item)
-      }
-    } else if (operation.kind === 'INSTALL') {
+    if (operation.kind === 'INSTALL') {
       if (operation.steps <= UPDATE_STEPS.length) { operation.step = INSTALL_STEPS[operation.steps - 1]; continue }
       if (item.installFails) item.operation = { ...operation, state: 'FAILED', step: null, error: `${COMMAND_NAME[item.kind]} ${item.latest} did not start on this node; nothing was installed.` }
       else {
@@ -218,12 +206,12 @@ const advanceRuntimes = (ns) => {
       if (operation.steps <= UPDATE_STEPS.length) { operation.step = UPDATE_STEPS[operation.steps - 1]; continue }
       if (item.updateFails && operation.nodeInstall) {
         // The node keeps the version in use and skips the one that did not start.
-        item.skipped = { version: operation.toVersion, reason: 'FAILED_CHECK' }
+        item.skipped = { version: operation.toVersion }
         item.operation = { ...operation, state: 'FAILED', step: null, error: `${COMMAND_NAME[item.kind]} ${operation.toVersion} did not start on this node; ${operation.fromVersion} is in use again.` }
       } else if (item.updateFails) item.operation = { ...operation, state: 'FAILED', step: null, error: failedUpdateOutput(item.kind) }
       else {
         const to = operation.toVersion
-        Object.assign(item, { version: to, updatesState: 'UP_TO_DATE', checkedAt: new Date().toISOString(), ...(operation.nodeInstall ? { previous: operation.fromVersion } : {}) })
+        Object.assign(item, { version: to, updatesState: 'UP_TO_DATE', checkedAt: new Date().toISOString() })
         item.operation = { ...operation, state: 'SUCCEEDED', step: null }
         // autobyteus-210: a successful update from the Notification Center (or a pass) handles the runtime's notification.
         const note = ns.notifications.find(entry => entry.kind === 'AGENT_RUNTIME' && entry.sourceId === item.kind)
@@ -243,8 +231,7 @@ const runtimeView = (item) => ({
   __typename: 'AgentRuntime', runtimeKind: item.kind, installed: item.installed, installedVersion: item.installed ? item.version : null,
   updates: { __typename: 'AgentRuntimeUpdates', state: item.installed ? item.checking > 0 ? 'CHECKING' : item.updatesState : 'NOT_CHECKED', latestVersion: item.installed && item.updatesState === 'UPDATE_AVAILABLE' ? item.latest : null,
     ...channelView(item) },
-  previousVersion: item.installed ? item.previous : null,
-  skippedVersion: item.skipped ? { __typename: 'AgentRuntimeSkippedVersion', version: item.skipped.version, reason: item.skipped.reason } : null,
+  skippedVersion: item.skipped ? { __typename: 'AgentRuntimeSkippedVersion', version: item.skipped.version } : null,
   account: { __typename: 'AgentRuntimeAccount', state: !item.installed ? 'NOT_APPLICABLE' : item.checking > 0 ? 'CHECKING' : item.accountState },
   signInRoute: item.route, installInstructionsUrl: INSTALL_URL[item.kind], runningAgentCount: item.agents,
   operation: item.operation ? { __typename: 'AgentRuntimeOperation', kind: item.operation.kind, state: item.operation.state, command: item.operation.command, step: item.operation.step,
@@ -406,7 +393,7 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
     case 'GetUpdateNotifications': case 'MarkUpdateNotificationsRead': case 'ClearUpdateNotification': case 'GetUpdateChecksCapability': case 'SetUpdateChecksEnabled':
     case 'GetUpdateAutomationSettings': case 'SetUpdateCheckInterval': case 'SetAutomaticUpdates':
     case 'AvailableAgentRuntimes':
-    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'SwitchAgentRuntimeChannel': case 'UseAgentRuntimePreviousVersion': case 'StartAgentRuntimeSignIn': case 'CancelAgentRuntimeSignIn':
+    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'SwitchAgentRuntimeChannel': case 'StartAgentRuntimeSignIn': case 'CancelAgentRuntimeSignIn':
       return nodeSettingsState(state)
     default: return null
   } })()
@@ -483,12 +470,6 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
       if (!item || !item.installed || item.agents > 0 || item.operation?.state === 'RUNNING' || item.checking > 0 || !item.newerChannel) return { switchAgentRuntimeChannel: false }
       item.operation = newOperation('SWITCH_CHANNEL', item.newerChannel.switchCommand, item.version, item.newerChannel.version)
       return { switchAgentRuntimeChannel: true }
-    }
-    case 'UseAgentRuntimePreviousVersion': {
-      const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])
-      if (!item?.installed || !item.previous || item.agents > 0 || item.operation?.state === 'RUNNING') return { useAgentRuntimePreviousVersion: false }
-      item.operation = newOperation('USE_PREVIOUS', `use ${COMMAND_NAME[item.kind]} ${item.previous}`, item.version, item.previous)
-      return { useAgentRuntimePreviousVersion: true }
     }
     case 'StartAgentRuntimeSignIn': {
       const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])

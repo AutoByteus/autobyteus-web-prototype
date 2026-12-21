@@ -57,9 +57,9 @@ export const scenarioCatalog = Object.freeze({
   runtimes_update_fails: 'Populated data where the Claude runtime update fails (Try again fails again).',
   runtimes_sign_in_fails: 'Populated data where Codex is signed out and its browser sign-in does not finish.',
   // vault-settings-baseline-refresh-779: a node that installs its agent runtimes itself (an image node).
-  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: previous versions kept, a skipped version, and a missing runtime it installs.',
-  runtimes_node_mixed: 'The same kind of node where agents run, the user went back from a version, an install fails and DeepSeek Harness has no API key.',
-  runtimes_node_fails: 'The same kind of node where an update and a return to the previous version fail.',
+  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: a skipped version and a missing runtime it installs.',
+  runtimes_node_mixed: 'The same kind of node where agents run, an install fails and DeepSeek Harness has no API key.',
+  runtimes_node_fails: 'The same kind of node where an update fails.',
   runtimes_node_off: 'The same kind of node with automatic agent runtime updates off, so a missing runtime is not installed.',
   // agent-runtimes-baseline-refresh-498 (source 37759a4616): Grok follows an update channel; a newer one (unified) can be switched to.
   runtimes_channel: 'Populated data where Grok is up to date on the stable channel and a newer version is on the unified channel (Switch to 1.1.0; on a remote node, the command to run there).',
