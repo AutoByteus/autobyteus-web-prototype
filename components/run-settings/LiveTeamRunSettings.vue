@@ -1,7 +1,7 @@
 <template>
   <!-- team-member-stop-729: a Team member's Settings (a Team the user started, or a Team copy an agent delegated), as
        ExistingRunSettings shows them, with the stop and the Save of the open view: "This agent" stops and changes that
-       member only; "Team settings" stops the Team and changes every member. Same header, switch, card, rows and Save bar. -->
+       member only; "Team settings" stops the Team and changes every member. Either is stopped to be changed. Same header, switch, card, rows and Save bar. -->
   <div v-if="live.team.value && live.member.value" class="flex min-h-0 flex-1 flex-col" data-test="existing-run-settings" :data-view="live.view.value">
     <div class="flex-1 overflow-y-auto px-4 py-5">
       <div class="mx-auto max-w-2xl">
@@ -44,7 +44,7 @@
           >{{ $t('runSettings.subject.teamSettings') }}</button>
         </div>
 
-        <!-- A failed stop, or a member that started again under unsaved edits. -->
+        <!-- A failed stop, or a member or Team that started again under unsaved edits. -->
         <p
           v-if="note"
           class="-mt-2 mb-4 flex items-center gap-1.5 text-xs"
@@ -62,23 +62,27 @@
           :key="live.member.value.agentRunId"
           :node="subjectNode!"
           :locked="subjectLocks"
-          :lock-note="live.memberLockNote.value"
+          :lock-note="live.lockNote.value"
           drill-in
           @change="live.changeMember(live.member.value!.agentRunId, $event)"
           @reset="live.resetMember(live.member.value!.agentRunId)"
         />
 
-        <!-- Team settings: the Team's card, the note that it reaches every member, and the members with their result. -->
+        <!-- Team settings: the Team's card (locked while the Team runs, with the reason), the note that it reaches every member, and the members with their result. -->
         <template v-else>
           <div class="rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm" data-test="existing-run-root-card">
             <RunSettingsCard
               :values="teamValues"
               :locked="{ workspace: true, approval: true, model: !live.teamEditable.value, thinking: !live.teamEditable.value }"
-              :runtime-locked="false"
+              :runtime-locked="!live.teamEditable.value"
               drill-in
               test-suffix="root"
               @change="live.changeTeam($event)"
             />
+            <p v-if="live.lockNote.value" class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status" data-test="live-team-lock-note">
+              <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              <span>{{ live.lockNote.value }}</span>
+            </p>
           </div>
           <p class="mt-2 flex items-center gap-1.5 text-xs text-gray-500" data-test="live-team-applies-note">
             <Icon icon="heroicons:user-group" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
@@ -121,8 +125,6 @@
       v-if="live.confirm.open"
       :lead="live.confirmLead.value"
       :overridden="live.confirm.overridden"
-      :working="live.confirm.working"
-      :refused-names="live.confirm.refusedNames"
       :busy="live.saving.value"
       @cancel="live.cancelConfirm()"
       @confirm="live.commitTeam()"
@@ -131,7 +133,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, nextTick, toRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { MEMBER_RUN_SETTING_FIELDS, type RunSettingFlags, type RunSettingsValues } from '~/types/runSettings/RunSettings'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
@@ -153,6 +155,13 @@ const props = defineProps<{
 
 const live = useLiveTeamSettings(toRef(props, 'teamId'), toRef(props, 'focusedAgentRunId'))
 
+// The confirmation closes because the Team started again: Save is off, so focus goes to the stop, the next step.
+watch(() => live.confirm.open, async (open) => {
+  if (open || !live.startedAgain.value) return
+  await nextTick()
+  document.querySelector<HTMLElement>('[data-test="live-team-stop"]')?.focus()
+})
+
 const valuesOf = (selection: TeamSelection): RunSettingsValues => ({
   workspace: props.workspace, runtimeKind: selection.runtimeKind, llmModelIdentifier: selection.llmModelIdentifier,
   llmConfig: selection.llmConfig, autoExecuteTools: live.team.value?.autoExecuteTools ?? false,
@@ -163,14 +172,14 @@ const locksFor = (editable: boolean): RunSettingFlags => ({ model: !editable, th
 
 /** A member as a settings row: its values (after Save while edited), its own state, and its locks. */
 const nodeOf = (input: { key: string; name: string; agentRunId: string; coordinator: boolean; values: TeamSelection; ownSetting: boolean;
-  editable: boolean; status?: RunMemberNode['liveStatus']; preview?: boolean }): RunMemberNode => ({
+  editable: boolean; status?: RunMemberNode['liveStatus']; preview?: boolean; lockNote?: string }): RunMemberNode => ({
   key: input.key as RunMemberNode['key'], kind: 'agent', name: input.name, agentRunId: input.agentRunId, isCoordinator: input.coordinator,
   values: valuesOf(input.values), parentValues: teamValues.value, fields: MEMBER_RUN_SETTING_FIELDS,
   customized: { model: input.ownSetting }, customizedOptionKeys: [], modelRequired: false, launchNotes: [],
   // A Team copy's member says where its launch comes from, as today: the Team's ("Team default") or its own.
   // UIR-04: one presentation for both kinds of Team: no source label; only an own setting reads "Customized".
   sourceKey: undefined,
-  locked: locksFor(input.editable), liveStatus: input.status, preview: input.preview, children: [],
+  locked: locksFor(input.editable), liveStatus: input.status, preview: input.preview, lockNote: input.lockNote, children: [],
 })
 const subjectNode = computed(() => {
   const entry = live.member.value, values = live.memberValues.value
@@ -180,7 +189,7 @@ const subjectNode = computed(() => {
 })
 const subjectLocks = computed(() => locksFor(Boolean(live.member.value && live.memberEditable(live.member.value))))
 const memberNodes = computed(() => live.memberRows.value.map((row) => nodeOf({ key: row.entry.key, name: row.entry.name, agentRunId: row.entry.agentRunId,
-  coordinator: row.entry.coordinator, values: row.values, ownSetting: row.ownSetting, editable: row.editable, status: row.status, preview: row.preview })))
+  coordinator: row.entry.coordinator, values: row.values, ownSetting: row.ownSetting, editable: row.editable, status: row.status, preview: row.preview, lockNote: row.lockNote })))
 const agentRunIdOf = (key: string): string => live.team.value?.members.find((entry) => entry.key === key)?.agentRunId ?? ''
 
 const note = computed(() => {

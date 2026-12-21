@@ -1,4 +1,34 @@
-# Design Review Notes: team-member-stop-729 (round 1)
+# Design Review Notes: team-member-stop-729
+
+## Round 4 (2026-12-21): stop it to change it
+
+What to check (desktop: `/workspace` → prototype-workspace → Product Review Team → "Review the pricing page copy" → gear; phone: `/mobile` → Software Engineering Team → ⋮ → Settings):
+
+1. "Team settings" while the Team runs: greyed out, "Stop <Team> to change its settings."
+2. "Stop <Team>": the fields open.
+3. Change the model: every member shows the result in blue.
+4. Save: the question names only the member that loses its own setting (writer; on the phone code_reviewer).
+5. "Save" in the question: saved, and the Team stays stopped.
+6. With the seed `autobyteus.prototype.teamRace` = `on`: change the stopped Team's model and wait 5 s. "<Team> started again…" shows, Save is off; stop the Team again and Save is on.
+
+### The same thing, two rules
+
+Found while walking one member, a started Team and a Team copy, desktop and phone. Nothing here is changed unless it says so.
+
+| # | Same thing | Rule one | Rule two | Suggestion |
+|---|---|---|---|---|
+| R4-1 (fixed, DC-17) | The word "Running" | A member: only while it works; waiting is "Idle" (DC-11) | A Team: whenever it is up, also when all its members are idle or stopped | Give the Team the members' words: "Running" when a member works, else "Idle". The run list already colours the Team this way (REQ-005) |
+| R4-2 (FU-729-09) | "Stop it to change it" for any run | A member and a Team say "Stop <name> to change its settings." | An agent run of its own is greyed out with no reason, desktop and phone; a single-agent copy says "Stop this copy to change its model; its next message resumes it on the new model." | One sentence everywhere: "Stop <name> to change its settings." |
+| R4-3 (FU-729-10) | "Its settings" after the stop | Runtime, model and thinking open | Workspace and Tool approval stay locked, with the same lock icon and no reason | Say that they are fixed for this run, or drop the lock icon on them |
+| R4-4 (FU-729-11) | When a saved change applies | A member and a Team: "from its next message" | Other runs: "when this run resumes" | Use "from its next message" everywhere |
+| R4-5 (FU-729-12) | Reset of a member's own setting | "This agent" (desktop): Reset | The same member's opened row in the Team view, and the phone: no Reset | Offer it in all three |
+| R4-6 (kept) | Changing a member from the Team view | Desktop: its row opens and can be changed when stopped | Phone: the row only shows its setting | Keep; the phone has "This agent" for it. Or let a tap on the row open that member |
+| R4-7 (kept) | Leaving after Save | Desktop stays and says "Saved. …" | Phone returns to the run screen without a word | Accepted in round 1 (decision 2) |
+| R4-8 (FU-729-13) | The value of Fast mode | Editable and off: the row shows "Fast" | Locked and off: it shows "Off" | Show "Off" in both |
+| R4-9 (fixed, DC-15, accepted) | A locked member | "This agent" says why | Its opened row in the Team view said nothing | Same line in both |
+| R4-10 (fixed, DC-16, accepted) | Who a Save changes | "This agent" names the member | The Team view said "every member" even when only one was changed | Names them |
+
+The rest of this file is the round 1 record. Where it lets a running Team be edited, the section above and `ui-ux-spec.md` replace it.
 
 ## How to open it
 
@@ -52,7 +82,7 @@
 - DC-05 Confirmation (desktop dialog, phone bottom sheet).
 - DC-06 Refused save notices (amber), failed stop note (red).
 - DC-07 Phone "This agent | Team settings" switch, Team subject row and members list.
-- DC-08 Visual-quality fix: in Settings the model menu opens runtimes in place (the chat menu's drill-in) instead of the side flyout, which opened under the runs panel once the Team runtime became changeable.
+- DC-08 Visual-quality fix: in Settings the model menu opens runtimes in place (the chat menu's drill-in) instead of the side flyout, which is cut off at the left column once the Team runtime became changeable.
 - DC-09 Fix: "Reset" on a member's own setting now works (the member card did not pass it on).
 - Fixture: Product Review Team gets a third member, reviewer (stopped), so a stopped member is visible next to running and idle ones.
 
@@ -61,7 +91,7 @@
 - F-1 (DC-09): in the product, the member card in Settings likely shows a "Reset" that does nothing (`RunSubjectCard` does not pass the reset on). Seen in the design source, not checked in a built product.
 - F-2: the phone's status words on the run bar and in the run list ("Running", "Idle", "Stopped", "· in <Team>") are English only in the product. The new Settings subject line uses translated words.
 - F-3: the thinking level words ("Medium", "High") are not translated in zh-CN anywhere in the product; the design keeps them.
-- F-4 (DC-08): the side flyout of the model menu can open under the left runs panel in Settings.
+- F-4 (DC-08): the side flyout of the model menu is cut off at the left column in Settings.
 
 ## Not covered
 

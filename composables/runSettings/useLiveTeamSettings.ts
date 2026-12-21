@@ -3,10 +3,11 @@
  * "Team settings" views of a Team the user started or a Team copy. One set of rules for both screens:
  * - "This agent": "Stop <member>" stops that member only; while the member is stopped its runtime, model and thinking
  *   change and are saved for it alone; while it runs its fields are locked and say so (REQ-002, REQ-006).
- * - "Team settings": "Stop <Team>" whenever the Team runs (REQ-007); the Team's runtime, model and thinking change while it
- *   runs or is stopped; the members list shows each member's setting after Save while it is edited (REQ-014); Save asks
- *   first only when a member's own setting is replaced or a working member is stopped (REQ-011), and on a live Team stops
- *   only the working members (REQ-010).
+ * - "Team settings": the same rule for the Team (DEC-017): "Stop <Team>" whenever the Team runs (REQ-007), and its runtime,
+ *   model and thinking are locked and say so until it is stopped (REQ-010); the members list shows each member's setting
+ *   after Save while it is edited (REQ-014); Save asks first only when a member would lose its own setting (REQ-011).
+ * - An edited member or Team that starts again before Save keeps its edit, locks, and Save waits until it is stopped.
+ *   Saving never stops anyone.
  * The node's answers come from the design world (`prototype/team-member-stop/teamStopWorld.ts`).
  */
 import { computed, reactive, ref, watch, type Ref } from 'vue'
@@ -28,8 +29,9 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
   const teamDraft = ref<TeamSelection | null>(null)
   const memberDrafts = reactive<Record<string, TeamSelection>>({})
   const saving = ref(false)
-  const saved = ref<'member' | 'team' | null>(null)
-  const confirm = reactive({ open: false, overridden: [] as { name: string; setting: string }[], working: [] as string[], acknowledged: [] as string[], refusedNames: [] as string[] })
+  /** What the last Save changed: every member, or the named members only. */
+  const saved = ref<'team' | readonly string[] | null>(null)
+  const confirm = reactive({ open: false, overridden: [] as { name: string; setting: string }[] })
 
   const team = computed(() => teamById(teamId.value))
   const member = computed(() => (team.value ? memberOf(team.value, focusedAgentRunId.value) : null))
@@ -46,7 +48,9 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
 
   /** A member's settings change only while it is stopped (or its Team is), and nothing is in flight. */
   const memberEditable = (entry: WorldMember): boolean => entry.status === 'offline' && !entry.stopping && !saving.value
-  const teamEditable = computed(() => Boolean(team.value && !team.value.stopping && !saving.value))
+  /** The Team's settings: the same rule, one level up (DEC-017). */
+  const teamLive = computed(() => Boolean(team.value && (team.value.live || team.value.stopping)))
+  const teamEditable = computed(() => Boolean(team.value && !teamLive.value && !saving.value))
   const memberLive = (entry: WorldMember): boolean => entry.status !== 'offline' || entry.stopping
 
   /** The open view's stop: the member's in "This agent", the Team's in "Team settings"; none when nothing runs. */
@@ -64,9 +68,14 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
       run: () => { saved.value = null; void stopMember(current.id, entry.agentRunId) }, testId: 'live-member-stop' }
   })
   /** The header's status: the member's own in "This agent", the Team's in "Team settings". */
-  // UIR-03: a member reads Running only while it works, Idle while it waits (as on the phone); the Team keeps "Running".
-  const headerStatus = computed<'active' | 'stopped' | 'stopping' | 'running' | 'idle'>(() => {
-    if (view.value === 'team') return team.value?.stopping ? 'stopping' : team.value?.live ? 'active' : 'stopped'
+  // UIR-03, UIR-06: one meaning for a member and a Team: Running (blue) while it works, Idle (green) while it is up and
+  // nobody works. For display only: the lock, its line and the stop follow whether the Team is up (`teamLive`).
+  const headerStatus = computed<'stopped' | 'stopping' | 'running' | 'idle'>(() => {
+    if (view.value === 'team') {
+      const current = team.value
+      if (!current || (!current.live && !current.stopping)) return 'stopped'
+      return current.stopping ? 'stopping' : current.members.some((entry) => entry.status === 'running') ? 'running' : 'idle'
+    }
     const entry = member.value
     return entry?.stopping ? 'stopping' : entry?.status === 'running' ? 'running' : entry?.status === 'idle' ? 'idle' : 'stopped'
   })
@@ -81,10 +90,21 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
   const memberValues = computed<TeamSelection | null>(() => (member.value ? memberDrafts[member.value.agentRunId] ?? member.value.saved : null))
   const memberDirty = computed(() => Boolean(member.value && memberDrafts[member.value.agentRunId]
     && !sameSelection(memberDrafts[member.value.agentRunId]!, member.value.saved)))
-  /** The member started again under the user's unsaved edits (a teammate's message): Save waits until it is stopped. */
-  const memberStartedUnderEdit = computed(() => Boolean(memberDirty.value && member.value && member.value.status !== 'offline'))
-  const memberLockNote = computed(() => (member.value && memberLive(member.value) && !memberStartedUnderEdit.value
-    ? t('runSettings.liveTeam.memberLocked', { name: member.value.name }) : ''))
+  /** The edited member or Team that runs again before Save (a message started it), by name: Save waits until it is stopped. */
+  const startedAgain = computed<string | null>(() => {
+    const current = team.value
+    if (!current) return null
+    if (view.value === 'agent') return memberDirty.value && member.value && memberLive(member.value) ? member.value.name : null
+    if (teamDraft.value) return teamLive.value ? current.name : null
+    // Only members were changed: their own rule. Save waits only when a changed member itself started (UIR-08).
+    return current.members.find((entry) => memberDrafts[entry.agentRunId] && memberLive(entry))?.name ?? null
+  })
+  /** Why the open card is locked: "Stop <name> to change its settings." (not twice, when the edit's own note says it). */
+  const lockNoteOf = (name: string): string => (startedAgain.value === name ? '' : t('runSettings.liveTeam.locked', { name }))
+  const lockNote = computed(() => {
+    if (view.value === 'team') return team.value && teamLive.value ? lockNoteOf(team.value.name) : ''
+    return member.value && memberLive(member.value) ? lockNoteOf(member.value.name) : ''
+  })
 
   const changeSelection = (current: TeamSelection, change: { field: string; choice?: { runtimeKind: string; llmModelIdentifier: string }; llmConfig?: Record<string, unknown> | null }): TeamSelection =>
     change.field === 'model' && change.choice ? { runtimeKind: change.choice.runtimeKind, llmModelIdentifier: change.choice.llmModelIdentifier, llmConfig: null }
@@ -103,7 +123,8 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     if (sameSelection(next, entry.saved)) delete memberDrafts[agentRunId]
     else memberDrafts[agentRunId] = next
     // The race seed: a teammate's message starts this stopped member while the user edits it (DEC-005).
-    if (current.live) raceLater(current.id, agentRunId)
+    // In a stopped Team the message goes to its first member: the changed one, or another (UIR-08).
+    raceLater(current.id, current.live ? agentRunId : current.members[0]?.agentRunId ?? null)
   }
   /** Reset: the member follows its Team's setting again (saved like any member change). */
   const resetMember = (agentRunId: string): void => {
@@ -122,20 +143,28 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     if (!current || !teamEditable.value) return
     saved.value = null
     teamDraft.value = sameSelection(next, current.choice) ? null : next
+    // The race seed: a message starts this stopped Team while the user edits it.
+    raceLater(current.id, current.members[0]?.agentRunId ?? null)
   }
 
   const teamDirty = computed(() => Boolean(teamDraft.value) || Object.keys(memberDrafts).length > 0)
   const dirty = computed(() => (view.value === 'team' ? teamDirty.value : memberDirty.value))
-  const canSave = computed(() => (view.value === 'team' ? teamDirty.value && teamEditable.value
-    : memberDirty.value && Boolean(member.value && memberEditable(member.value))))
+  /** What is edited must be stopped: the Team for its own settings, a member for its own. */
+  const canSave = computed(() => dirty.value && !startedAgain.value && !saving.value)
+  /** The members this Save changes, when it does not change the Team's settings. */
+  const editedNames = computed(() => (view.value === 'agent' ? [member.value?.name ?? '']
+    : (team.value?.members ?? []).filter((entry) => memberDrafts[entry.agentRunId]).map((entry) => entry.name)))
+  const namedText = (one: string, several: string, names: readonly string[]): string =>
+    (names.length > 1 ? t(several, { names: names.join(', ') }) : t(one, { name: names[0] ?? '' }))
   const saveText = computed(() => {
-    if (saved.value && !dirty.value) return saved.value === 'team' ? t('runSettings.liveTeam.savedTeam') : t('runSettings.liveTeam.savedMember', { name: member.value?.name ?? '' })
-    if (view.value === 'team') return t('runSettings.liveTeam.unsavedTeam')
-    // UIR-05: while Save is off because the member started again, the bar says only that the edit is unsaved.
-    return memberStartedUnderEdit.value ? t('runSettings.liveTeam.unsavedOnly') : t('runSettings.liveTeam.unsavedMember', { name: member.value?.name ?? '' })
+    if (saved.value && !dirty.value) return saved.value === 'team' ? t('runSettings.liveTeam.savedTeam')
+      : namedText('runSettings.liveTeam.savedMember', 'runSettings.liveTeam.savedMembers', saved.value)
+    // UIR-05: while Save is off because the edited member or Team started again, the bar says only that the edit is unsaved.
+    if (startedAgain.value) return t('runSettings.liveTeam.unsavedOnly')
+    if (view.value === 'team' && teamDraft.value) return t('runSettings.liveTeam.unsavedTeam')
+    return namedText('runSettings.liveTeam.unsavedMember', 'runSettings.liveTeam.unsavedMembers', editedNames.value)
   })
-  const saveError = computed(() => (view.value === 'agent' && memberStartedUnderEdit.value
-    ? t('runSettings.liveTeam.memberStarted', { name: member.value?.name ?? '' }) : null))
+  const saveError = computed(() => (startedAgain.value ? t('runSettings.liveTeam.startedAgain', { name: startedAgain.value }) : null))
 
   /** "Every member will use …", naming the members changed in the same edit as exceptions. */
   const confirmLead = computed(() => {
@@ -145,36 +174,29 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     return except.length ? t('runSettings.liveTeam.confirm.leadExcept', { setting: settingText(choice), names: except.join(', ') })
       : t('runSettings.liveTeam.confirm.lead', { setting: settingText(choice) })
   })
-  const openConfirm = (refusedNames: string[] = []): void => {
-    const current = plan.value
-    if (!current) return
-    confirm.overridden = current.overridden.map((entry) => ({ name: entry.name, setting: settingText(entry.saved) }))
-    confirm.working = current.working.map((entry) => entry.name)
-    confirm.acknowledged = current.working.map((entry) => entry.agentRunId)
-    confirm.refusedNames = refusedNames
+  const openConfirm = (): void => {
+    confirm.overridden = (plan.value?.overridden ?? []).map((entry) => ({ name: entry.name, setting: settingText(entry.saved) }))
     confirm.open = true
-    // The race seed: a teammate's message starts an idle member while the confirmation is open.
-    const idle = team.value?.members.find((entry) => entry.status === 'idle' && !confirm.acknowledged.includes(entry.agentRunId))
-    if (team.value?.live && idle) raceLater(team.value.id, idle.agentRunId)
   }
+  // The Team started again: there is nothing to confirm until it is stopped; the note says so.
+  watch(startedAgain, (name) => { if (name) confirm.open = false }, { flush: 'sync' })
   const commitTeam = async (): Promise<void> => {
     const current = team.value, choice = teamChoice.value
     if (!current || !choice) return
+    const outcome = teamDraft.value ? 'team' as const : editedNames.value
     saving.value = true
-    const answer = await saveTeam(current.id, choice, { ...memberDrafts }, confirm.acknowledged)
+    const answer = await saveTeam(current.id, choice, { ...memberDrafts })
     saving.value = false
-    if (!answer.ok) { openConfirm(answer.reason === 'working' ? answer.names : []); return }
     confirm.open = false
+    if (!answer.ok) return
     clearDrafts()
-    saved.value = 'team'
+    saved.value = outcome
   }
   const save = async (): Promise<void> => {
     if (!canSave.value || !team.value) return
     if (view.value === 'team') {
-      const current = plan.value
-      if (current && (current.overridden.length || current.working.length)) { openConfirm(); return }
-      confirm.acknowledged = []
-      await commitTeam()
+      if (plan.value?.overridden.length) openConfirm()
+      else await commitTeam()
       return
     }
     const entry = member.value, draft = entry ? memberDrafts[entry.agentRunId] : null
@@ -182,7 +204,7 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     saving.value = true
     const answer = await saveMember(team.value.id, entry.agentRunId, draft)
     saving.value = false
-    if (answer.ok) { delete memberDrafts[entry.agentRunId]; saved.value = 'member' }
+    if (answer.ok) { delete memberDrafts[entry.agentRunId]; saved.value = [entry.name] }
   }
   const cancel = (): void => { if (view.value === 'team') clearDrafts(); else if (member.value) delete memberDrafts[member.value.agentRunId]; saved.value = null }
   const cancelConfirm = (): void => { confirm.open = false }
@@ -194,11 +216,12 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     preview: teamDirty.value && row.changes,
     ownSetting: !sameSelection(row.result, teamChoice.value ?? row.result),
     editable: memberEditable(row.entry),
+    lockNote: memberLive(row.entry) ? lockNoteOf(row.entry.name) : '',
     status: (row.entry.stopping ? 'stopping' : row.entry.status) as 'running' | 'idle' | 'offline' | 'stopping',
   })))
 
   return {
-    view, team, member, stop, headerStatus, stopFailure, memberValues, memberLockNote, memberEditable, teamEditable, teamChoice,
+    view, team, member, stop, headerStatus, stopFailure, memberValues, lockNote, startedAgain, memberEditable, teamEditable, teamChoice,
     memberRows, changeMember, patchMember, resetMember, changeTeam, patchTeam, dirty, canSave, saving, saved, saveText, saveError, save, cancel, confirm, confirmLead,
     commitTeam, cancelConfirm, settingText, summaryText,
   }

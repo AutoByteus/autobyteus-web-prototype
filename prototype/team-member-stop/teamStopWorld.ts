@@ -13,14 +13,14 @@
  * - a member stop ends that member only (it is Stopped after ~1.2 s); the Team stays live;
  * - a Team stop stops the whole Team;
  * - a member Save changes that member only, and only while it is stopped;
- * - a Team Save changes the Team's choice and every member (members changed in the same edit keep their own); on a live
- *   Team the working members are stopped first and the Team stays live;
- * - a Team Save whose confirmation named fewer working members than work now is refused: nothing is saved.
+ * - a Team Save changes the Team's choice and every member (members changed in the same edit keep their own), and only while
+ *   the Team is stopped; if it started again, nothing is saved. A Save never stops anyone.
  *
  * Hidden starting states (localStorage, scenario selection only):
  * - `autobyteus.prototype.teamStop` = `fail`: the first stop of each run is refused by the node (a failed stop);
- * - `autobyteus.prototype.teamRace` = `on`: a teammate's message starts an idle or stopped member a few seconds after
- *   the user opens the Team confirmation or edits a stopped member, so the following Save is refused (DEC-005, REQ-011).
+ * - `autobyteus.prototype.teamRace` = `on`: about 4 s after the user edits a stopped member or a stopped Team, a teammate's
+ *   message starts it again, so Save waits until it is stopped (DEC-005, REQ-010). In a stopped Team the message goes to its
+ *   first member; another changed member stays stopped and can still be saved (UIR-08).
  * Reset: reload the page (the state lives in memory).
  */
 import { reactive } from 'vue'
@@ -184,19 +184,19 @@ export const raceLater = (teamId: string, agentRunId: string | null, ms = 4000):
   window.setTimeout(() => startWorking(teamId, agentRunId), ms)
 }
 
-export type SaveAnswer = { ok: true } | { ok: false; reason: 'member_started'; name: string } | { ok: false; reason: 'working'; names: string[] }
+export type SaveAnswer = { ok: true } | { ok: false; reason: 'started' }
 
 /** A member's own Save: only while it is stopped (the node refuses a member that started again meanwhile). */
 export const saveMember = async (teamId: string, agentRunId: string, selection: TeamSelection): Promise<SaveAnswer> => {
   const team = teamById(teamId), entry = team ? memberOf(team, agentRunId) : null
   await wait(500)
   if (!team || !entry) return { ok: true }
-  if (entry.status !== 'offline' && team.live) return { ok: false, reason: 'member_started', name: entry.name }
+  if (entry.status !== 'offline' && team.live) return { ok: false, reason: 'started' }
   entry.saved = { ...selection }
   return { ok: true }
 }
 
-/** What a Team-level edit would do: each member's resulting setting, and who loses or is stopped. */
+/** What a Team-level edit would do: each member's resulting setting, and who loses its own. */
 export const planTeamChange = (team: WorldTeam, choice: TeamSelection, memberEdits: Readonly<Record<string, TeamSelection>>) => {
   const teamChanged = !sameSelection(team.choice, choice)
   const results = team.members.map((entry) => {
@@ -210,26 +210,16 @@ export const planTeamChange = (team: WorldTeam, choice: TeamSelection, memberEdi
     teamChanged,
     /** Members with their own different setting that this change replaces. */
     overridden: teamChanged ? results.filter((row) => !row.editedHere && hasOwnSetting(team, row.entry) && row.changes).map((row) => row.entry) : [],
-    /** Members working now that this change stops (only those whose setting changes). */
-    working: team.live ? results.filter((row) => row.changes && row.entry.status === 'running').map((row) => row.entry) : [],
   }
 }
 
-/**
- * A Team-level Save. `acknowledged`: the working members the user confirmed; if more work now, nothing is saved.
- * On a live Team the working members (whose setting changes) are stopped first; the Team stays live.
- */
-export const saveTeam = async (teamId: string, choice: TeamSelection, memberEdits: Readonly<Record<string, TeamSelection>>,
-  acknowledged: readonly string[]): Promise<SaveAnswer> => {
+/** The Team view's Save: a changed Team must be stopped, and so must each member changed on its own; otherwise nothing is saved. */
+export const saveTeam = async (teamId: string, choice: TeamSelection, memberEdits: Readonly<Record<string, TeamSelection>>): Promise<SaveAnswer> => {
   const team = teamById(teamId)
   if (!team) return { ok: true }
   await wait(500)
   const plan = planTeamChange(team, choice, memberEdits)
-  const unexpected = plan.working.filter((entry) => !acknowledged.includes(entry.agentRunId))
-  if (unexpected.length) return { ok: false, reason: 'working', names: unexpected.map((entry) => entry.name) }
-  for (const entry of plan.working) entry.stopping = true
-  if (plan.working.length) await wait(1200)
-  for (const entry of plan.working) { entry.stopping = false; entry.status = 'offline' }
+  if (plan.teamChanged ? team.live : plan.results.some((row) => row.editedHere && row.entry.status !== 'offline')) return { ok: false, reason: 'started' }
   team.choice = { ...choice }
   for (const row of plan.results) row.entry.saved = { ...row.result }
   return { ok: true }

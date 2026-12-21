@@ -63,6 +63,8 @@ export interface RunMemberNode {
   liveStatus?: 'running' | 'idle' | 'offline' | 'stopping'
   /** team-member-stop-729 (REQ-014): the row shows the setting it will have after Save, which differs from its saved one. */
   preview?: boolean
+  /** team-member-stop-729: why an opened member of a running Team is locked ("Stop <member> to change its settings."). */
+  lockNote?: string
   children: readonly RunMemberNode[]
 }
 

@@ -1,50 +1,44 @@
 <template>
   <div class="isolate flex h-screen h-[100dvh] flex-col">
     <div class="relative flex flex-1 flex-row overflow-hidden">
-      <!-- runs-side-panel-775: the left side is two columns. The menu is always there (REQ-001): full names, or the icon
-           menu beside the open runs panel and in narrow windows (DEC-002, DEC-005). The runs panel sits beside the menu
-           (docked) or, in a narrow window, opens over the content. -->
-      <template v-if="!isApplicationImmersive">
-        <LeftSidebarStrip v-if="showMenuIcons" :narrow="leftNarrow" />
-        <AppLeftPanel v-else />
+      <div
+        v-if="showLeftDrawerBackdrop"
+        data-test="app-left-drawer-backdrop"
+        class="fixed inset-0 z-40 bg-black/30"
+        :style="leftDrawerBackdropStyle"
+        aria-hidden="true"
+        @click="appLayoutStore.closeMobileMenu()"
+      ></div>
 
-        <template v-if="showRunsDocked">
-          <aside
-            data-test="left-runs-panel"
-            class="flex h-full flex-shrink-0 flex-col bg-white"
-            :style="{ width: `${leftPanelWidth}px` }"
-          >
-            <div class="min-h-0 flex-1 overflow-hidden">
-              <LeftRunsPanel />
-            </div>
-          </aside>
-          <div class="left-panel-drag-handle" data-test="left-runs-panel-resize-handle" @mousedown="initDragLeftPanel"></div>
-        </template>
+      <aside
+        v-if="showLeftPanelSurface"
+        ref="leftDrawerRef"
+        :role="showLeftDrawer ? 'dialog' : 'navigation'"
+        :aria-modal="showLeftDrawer && leftDrawerIsTopmost ? 'true' : undefined"
+        :aria-label="$t('shell.workspaceSurfaces.navigationDrawerTitle')"
+        :tabindex="showLeftDrawer ? -1 : undefined"
+        :data-test="showLeftDrawer ? 'app-left-navigation-drawer' : 'app-left-panel-shell'"
+        :class="leftPanelClasses"
+        :style="leftPanelStyle"
+      >
+        <div class="min-h-0 flex-1 overflow-hidden">
+          <AppLeftPanel />
+        </div>
+      </aside>
 
-        <div
-          v-if="showRunsDrawer"
-          data-test="left-runs-drawer-backdrop"
-          class="fixed inset-y-0 right-0 left-[50px] bg-black/30"
-          :style="{ zIndex: runsDrawerBackdropZIndex }"
-          aria-hidden="true"
-          @click="closeRunsDrawer"
-        ></div>
-        <aside
-          v-if="showRunsDrawer"
-          ref="runsDrawerRef"
-          role="dialog"
-          :aria-modal="runsDrawerIsTopmost ? 'true' : undefined"
-          :aria-label="$t('shell.runsPanel.button')"
-          tabindex="-1"
-          data-test="left-runs-drawer"
-          class="fixed inset-y-0 left-[50px] flex flex-col bg-white shadow-2xl outline-none"
-          :style="{ width: `min(${leftPanelWidth}px, calc(100vw - 50px))`, zIndex: runsDrawerZIndex }"
-        >
-          <div class="min-h-0 flex-1 overflow-hidden">
-            <LeftRunsPanel @run-chosen="closeRunsDrawer" />
-          </div>
-        </aside>
-      </template>
+      <div
+        v-if="showLeftPanelDragHandle"
+        class="left-panel-drag-handle hidden md:block"
+        @mousedown="initDragLeftPanel"
+      ></div>
+
+      <div v-else-if="showLeftStrip">
+        <LeftSidebarStrip
+          :strip-behavior="responsiveWorkspaceShellState.leftPanel.stripBehavior ?? 'consuming'"
+          :strip-activation="responsiveWorkspaceShellState.leftPanel.stripActivation!"
+          @request-redock="redockLeftPanel"
+        />
+      </div>
 
       <main :class="mainContentClasses">
         <slot></slot>
@@ -59,14 +53,12 @@
 <script setup lang="ts">
 import AppLeftPanel from '@/components/AppLeftPanel.vue'
 import LeftSidebarStrip from '~/components/layout/LeftSidebarStrip.vue'
-import LeftRunsPanel from '~/components/layout/LeftRunsPanel.vue'
 import ApplicationFullModeHost from '~/components/applications/fullMode/ApplicationFullModeHost.vue'
 import { computed, provide, ref, watch } from 'vue'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import { useRoute } from 'vue-router'
 import { useLeftPanel } from '~/composables/useLeftPanel'
-import { useRunsPanel } from '~/composables/useRunsPanel'
 import { useAccessibleDrawer } from '~/composables/useAccessibleDrawer'
 import {
   RESPONSIVE_WORKSPACE_SHELL_KEY,
@@ -75,9 +67,8 @@ import {
 
 const appLayoutStore = useAppLayoutStore()
 const route = useRoute()
-const { initDragLeftPanel, leftPanelWidth } = useLeftPanel()
-const { runsPanelOpen, runsDrawerOpen, menuShowsIcons, closeRunsDrawer } = useRunsPanel()
-const runsDrawerRef = ref<HTMLElement | null>(null)
+const { initDragLeftPanel, setLeftPanelVisible } = useLeftPanel()
+const leftDrawerRef = ref<HTMLElement | null>(null)
 const { responsiveWorkspaceShellState } = useResponsiveWorkspaceShell()
 provide(RESPONSIVE_WORKSPACE_SHELL_KEY, responsiveWorkspaceShellState)
 
@@ -89,22 +80,74 @@ const isApplicationImmersive = computed(
     || (applicationRuns.frontId !== null && applicationRuns.fullScreen),
 )
 
-// runs-side-panel-775: one capacity authority decides whether the left side docks; when it cannot (a narrow window),
-// the menu is the icon menu and the runs panel opens over the content (DEC-005).
-const leftNarrow = computed(() => responsiveWorkspaceShellState.value.leftPanel.presentation === 'strip')
-const showMenuIcons = computed(() => leftNarrow.value || menuShowsIcons.value)
-const showRunsDocked = computed(() => !leftNarrow.value && runsPanelOpen.value)
-const showRunsDrawer = computed(() => !isApplicationImmersive.value && leftNarrow.value && runsDrawerOpen.value)
+const isLeftDocked = computed(() => responsiveWorkspaceShellState.value.leftPanel.presentation === 'docked')
+const showLeftDrawer = computed(
+  () => appLayoutStore.isMobileMenuOpen
+    && responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'open-drawer',
+)
+const showLeftPanelSurface = computed(
+  () => !isApplicationImmersive.value && (isLeftDocked.value || showLeftDrawer.value),
+)
+const showLeftDrawerBackdrop = computed(
+  () => !isApplicationImmersive.value && showLeftDrawer.value,
+)
+// Routes that mount WorkspaceToolShell: /workspace and an open chat run.
+const routeShowsToolShell = computed(
+  () => route.path === '/workspace' || (route.path === '/chat' && typeof route.query.id === 'string' && route.query.id.length > 0),
+)
+const leftDrawerBackdropStyle = computed(() => ({
+  zIndex: leftDrawerBackdropZIndex.value,
+  // The workspace right strip is a normal 50px flow item, not an overlay.
+  // Keep that opposite-side opener outside this backdrop's hit-test region
+  // while the left drawer is open.
+  ...(routeShowsToolShell.value && responsiveWorkspaceShellState.value.showRightStrip
+    ? { right: `${responsiveWorkspaceShellState.value.rightPanel.consumedWidth}px` }
+    : {}),
+}))
+const showLeftStrip = computed(
+  () => !isApplicationImmersive.value
+    && !showLeftDrawer.value
+    && responsiveWorkspaceShellState.value.showLeftStrip,
+)
+const showLeftPanelDragHandle = computed(
+  () => !isApplicationImmersive.value && isLeftDocked.value,
+)
 
-const { drawerLayer: runsDrawerLayer } = useAccessibleDrawer({
-  isOpen: showRunsDrawer,
-  drawerRef: runsDrawerRef,
-  onRequestClose: () => closeRunsDrawer(),
-  returnFocusTarget: () => document.querySelector<HTMLElement>('[data-test="workspace-left-navigation-strip"] [data-test="left-menu-runs"]'),
+const getLeftStripFocusTarget = (origin?: HTMLElement | null): HTMLElement | null => {
+  const navKey = origin?.dataset.navKey
+  if (!navKey) {
+    return null
+  }
+
+  const buttons = Array.from(document.querySelectorAll<HTMLElement>('[data-test="workspace-left-navigation-strip"] button'))
+  return buttons.find((button) => button.dataset.navKey === navKey) ?? null
+}
+
+const { drawerLayer: leftDrawerLayer } = useAccessibleDrawer({
+  isOpen: computed(() => showLeftDrawer.value && !isApplicationImmersive.value),
+  drawerRef: leftDrawerRef,
+  onRequestClose: () => appLayoutStore.closeMobileMenu(),
+  returnFocusTarget: getLeftStripFocusTarget,
 })
-const runsDrawerBackdropZIndex = runsDrawerLayer.backdropZIndex
-const runsDrawerZIndex = runsDrawerLayer.drawerZIndex
-const runsDrawerIsTopmost = runsDrawerLayer.isTopmost
+const leftDrawerBackdropZIndex = leftDrawerLayer.backdropZIndex
+const leftDrawerZIndex = leftDrawerLayer.drawerZIndex
+const leftDrawerIsTopmost = leftDrawerLayer.isTopmost
+
+const leftPanelStyle = computed(() => ({
+  width: `${responsiveWorkspaceShellState.value.leftPanel.preferredWidth}px`,
+  ...(showLeftDrawer.value ? { zIndex: leftDrawerZIndex.value } : {}),
+}))
+
+const redockLeftPanel = (): void => {
+  setLeftPanelVisible(true)
+  appLayoutStore.closeMobileMenu()
+}
+
+const leftPanelClasses = computed(() => [
+  'inset-y-0 left-0 z-50 flex h-full flex-shrink-0 flex-col transform bg-white transition-transform duration-300 ease-in-out',
+  isLeftDocked.value ? 'static translate-x-0 shadow' : 'fixed shadow-2xl',
+  showLeftDrawer.value || isLeftDocked.value ? 'translate-x-0' : '-translate-x-full',
+])
 
 const mainContentClasses = computed(() => [
   // Keep the main content shrink-safe; only transient drawers/backdrops use
@@ -117,7 +160,6 @@ watch(
   () => route.fullPath,
   () => {
     appLayoutStore.closeMobileMenu()
-    closeRunsDrawer()
   },
 )
 
@@ -126,15 +168,20 @@ watch(
   (immersive) => {
     if (immersive) {
       appLayoutStore.closeMobileMenu()
-      closeRunsDrawer()
     }
   },
   { immediate: true },
 )
 
-watch(leftNarrow, (narrow) => {
-  if (!narrow) closeRunsDrawer()
-})
+watch(
+  () => responsiveWorkspaceShellState.value.leftPanel.stripActivation,
+  (stripActivation) => {
+    if (stripActivation !== 'open-drawer') {
+      appLayoutStore.closeMobileMenu()
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <style>

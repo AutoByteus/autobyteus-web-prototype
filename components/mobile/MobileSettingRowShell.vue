@@ -4,7 +4,7 @@
        truncates at its end; an empty value is grey; the help line runs under the row, and the node's
        refusal in red in the same place. `kind`: `sheet` (the row is a button that opens its sheet, given as the default
        slot), `switch` (an on/off switch in the row) or `static` (a value shown only, with the `trailing` slot, e.g. a
-       key's lock). -->
+       key's lock). A disabled row's label is grey too, for a switch as for a sheet (team-member-stop-729, UIR-07). -->
   <section class="border-b border-slate-100 bg-white" :data-testid="testId" :aria-label="label">
     <button
       v-if="kind === 'sheet'"
@@ -21,7 +21,7 @@
       <Icon icon="heroicons:chevron-right-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-300" aria-hidden="true" />
     </button>
     <div v-else class="flex min-h-[3.5rem] w-full items-center gap-3 py-2">
-      <span :id="`${testId}-label`" class="setting-row-label text-[0.9375rem] leading-5 text-slate-700" :class="kind === 'switch' ? 'flex-1' : 'flex-[0_1_auto]'">{{ label }}</span>
+      <span :id="`${testId}-label`" class="setting-row-label text-[0.9375rem] leading-5 text-slate-700" :class="[kind === 'switch' ? 'flex-1' : 'flex-[0_1_auto]', kind === 'switch' && disabled ? 'opacity-50' : '']">{{ label }}</span>
       <button
         v-if="kind === 'switch'"
         type="button"
