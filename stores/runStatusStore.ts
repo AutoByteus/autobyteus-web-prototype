@@ -34,6 +34,11 @@ const worldMemberStatus = (agentRunId: string): string | null => {
   return entry ? entry.status : null
 }
 
+/** team-member-stop-729 (design): a stopped member of a designed Team has no running background task left. */
+const worldTasksOf = (agentRunId: string, count: number): number => worldMemberStatus(agentRunId) === 'offline' ? 0 : count
+const worldTeamTasksOf = (teamRunId: string, counts: Record<string, number>): number =>
+  (teamById(teamRunId)?.members ?? []).reduce((sum, entry) => sum + worldTasksOf(entry.agentRunId, counts[entry.agentRunId] ?? 0), 0)
+
 const runKeyOf = (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): string => `${ref.kind}:${ref.runId}`
 
 /**
@@ -68,7 +73,7 @@ export const useRunStatusStore = defineStore('runStatus', {
     /** An agent's open failure (autobyteus-83); false while its run's answer has not come. */
     lastTurnFailedOf: (state) => (agentRunId: string): boolean => state.turnFailed[agentRunId] ?? false,
     /** An agent's running background tasks (autobyteus-448); 0 while its run's answer has not come. */
-    backgroundTasksOf: (state) => (agentRunId: string): number => state.backgroundTasks[agentRunId] ?? 0,
+    backgroundTasksOf: (state) => (agentRunId: string): number => worldTasksOf(agentRunId, state.backgroundTasks[agentRunId] ?? 0),
     /**
      * A tree row's running background tasks, by the ID the row names (as its status): a Team run's own sum (its run
      * state, from its node), an Org's mounted Team the sum of its agents', an agent its own.
@@ -97,7 +102,7 @@ export const useRunStatusStore = defineStore('runStatus', {
       const base = state.runStates[runKeyOf(ref)] ?? null
       const world = ref.kind === 'agent_team' ? worldTeamStatus(ref.runId) : null
       // team-member-stop-729 (design): a designed Team's own status (live: idle unless a member works; stopped: offline).
-      return world ? { answer: 'answered', node: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, ...(base ?? {}), status: world } as RunState : base
+      return world ? { answer: 'answered', node: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, ...(base ?? {}), status: world, backgroundTasksRunning: worldTeamTasksOf(ref.runId, state.backgroundTasks) } as RunState : base
     },
     /** A run runs when any of its own agents does (a Team counts as one unit), by its own answers. */
     isRunLive: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): boolean => (ref.kind === 'agent_team' && worldTeamStatus(ref.runId))

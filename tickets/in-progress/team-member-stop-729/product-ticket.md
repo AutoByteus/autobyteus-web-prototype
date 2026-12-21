@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `team-member-stop-729` (package `team-member-stop-729`, autobyteus-729)
 - Title: In a running Team's Settings, the stop follows the view, and a Team settings change reaches every member
-- Status: `Awaiting User Review` (round 3, the old desktop left side, and round 4, stop the Team to change its settings; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, references VIS-001..VIS-025, VIS-101..VIS-107, VIS-109..VIS-114)
+- Status: `Awaiting User Review` (round 3, the old desktop left side, and round 4, stop the Team to change its settings, with its correction UIR-06..UIR-08; round 1 approved 2026-12-15; round 2, the Solution Designer's UI review UIR-01..UIR-05, approved 2026-12-16 at `184c5aab`; spec `ui-ux-spec.md`, references VIS-001..VIS-026, VIS-101..VIS-107, VIS-109..VIS-114)
 - Related requirements revision: `requirements-doc.md` SR-010 (rounds 1 and 2: SR-003), `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/`
 - Related IDs: REQ-002, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014; AC-008..AC-022; DEC-005..DEC-010
 - Requested by: the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`), for the founder, 2026-12-15
@@ -51,4 +51,8 @@
   - Pictures retaken: VIS-007..VIS-013, VIS-015..VIS-018, VIS-105..VIS-107, VIS-109..VIS-113. New: VIS-024, VIS-025, VIS-114. Withdrawn: VIS-108. The member pictures (VIS-001..VIS-006, VIS-014, VIS-019..VIS-023, VIS-101..VIS-104) show nothing that changed.
   - Checked in the browser: a started Team, a Team copy and one member; confirm, cancel, Escape, save without a question, a Team that starts again, a failed stop; desktop and phone; English and Chinese.
   - Findings where the same thing follows two rules: `design-review-notes.md`, R4-1..R4-10.
+- Round 4 correction (2026-12-21, the Solution Designer's `ui-review-sd-round-4.md`): UIR-06 the Team's badge (DC-17), UIR-07 the phone's Thinking label (DC-18), UIR-08 only members changed (DC-19).
+  - Pictures retaken: VIS-007, VIS-015, VIS-024, VIS-025, VIS-105..VIS-107, VIS-109..VIS-114. New: VIS-026. The other round 4 pictures were taken again too and are pixel for pixel the same.
+  - Sample data: a stopped member has no running background task left, so the run tree agrees with the badge.
+  - Checked in the browser: a Team with a working member, a Team where nobody works, stop, failed stop, start again (Team changed, member changed, both), a Team copy, the phone and Chinese.
 - Next expected action: the founder looks at the preview. After approval: integrate into `personal`, move the ticket to `tickets/done/`, serve the preview from the canonical checkout, remove the worktree.

@@ -68,9 +68,14 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
       run: () => { saved.value = null; void stopMember(current.id, entry.agentRunId) }, testId: 'live-member-stop' }
   })
   /** The header's status: the member's own in "This agent", the Team's in "Team settings". */
-  // UIR-03: a member reads Running only while it works, Idle while it waits (as on the phone); the Team keeps "Running".
-  const headerStatus = computed<'active' | 'stopped' | 'stopping' | 'running' | 'idle'>(() => {
-    if (view.value === 'team') return team.value?.stopping ? 'stopping' : team.value?.live ? 'active' : 'stopped'
+  // UIR-03, UIR-06: one meaning for a member and a Team: Running (blue) while it works, Idle (green) while it is up and
+  // nobody works. For display only: the lock, its line and the stop follow whether the Team is up (`teamLive`).
+  const headerStatus = computed<'stopped' | 'stopping' | 'running' | 'idle'>(() => {
+    if (view.value === 'team') {
+      const current = team.value
+      if (!current || (!current.live && !current.stopping)) return 'stopped'
+      return current.stopping ? 'stopping' : current.members.some((entry) => entry.status === 'running') ? 'running' : 'idle'
+    }
     const entry = member.value
     return entry?.stopping ? 'stopping' : entry?.status === 'running' ? 'running' : entry?.status === 'idle' ? 'idle' : 'stopped'
   })
@@ -91,6 +96,7 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     if (!current) return null
     if (view.value === 'agent') return memberDirty.value && member.value && memberLive(member.value) ? member.value.name : null
     if (teamDraft.value) return teamLive.value ? current.name : null
+    // Only members were changed: their own rule. Save waits only when a changed member itself started (UIR-08).
     return current.members.find((entry) => memberDrafts[entry.agentRunId] && memberLive(entry))?.name ?? null
   })
   /** Why the open card is locked: "Stop <name> to change its settings." (not twice, when the edit's own note says it). */
@@ -117,7 +123,8 @@ export const useLiveTeamSettings = (teamId: Ref<string | null>, focusedAgentRunI
     if (sameSelection(next, entry.saved)) delete memberDrafts[agentRunId]
     else memberDrafts[agentRunId] = next
     // The race seed: a teammate's message starts this stopped member while the user edits it (DEC-005).
-    if (current.live) raceLater(current.id, agentRunId)
+    // In a stopped Team the message goes to its first member: the changed one, or another (UIR-08).
+    raceLater(current.id, current.live ? agentRunId : current.members[0]?.agentRunId ?? null)
   }
   /** Reset: the member follows its Team's setting again (saved like any member change). */
   const resetMember = (agentRunId: string): void => {

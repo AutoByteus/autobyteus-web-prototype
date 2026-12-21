@@ -23,8 +23,10 @@
       </div>
 
       <div class="flex min-h-[3.75rem] items-center gap-2 py-2" data-testid="mobile-run-settings-subject">
-        <span v-if="teamLive.view.value === 'team'" class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600" aria-hidden="true">
+        <span v-if="teamLive.view.value === 'team'" class="relative inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600" aria-hidden="true">
           <Icon icon="heroicons:user-group" class="h-4 w-4" />
+          <!-- UIR-06: the Team's status in the members' colours. -->
+          <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white" :class="liveSubject.dotClass" data-testid="mobile-live-team-status-dot" />
         </span>
         <span v-else class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="liveSubject.dotClass" aria-hidden="true" />
         <span class="min-w-0 flex-1">
@@ -327,12 +329,12 @@ watch(() => teamLive.confirm.open, async (open) => {
 const viewOptions = computed<{ view: LiveTeamView; label: string }[]>(() => [
   { view: 'agent', label: t('runSettings.subject.thisAgent') }, { view: 'team', label: t('runSettings.subject.teamSettings') }]);
 const memberDotClass = (status: string): string => (status === 'stopping' ? 'bg-gray-400 animate-pulse motion-reduce:animate-none' : agentStatusDotClass(status));
-/** The subject line of the open view, in the Settings words (localized): the member ("Running · in <Team>") or the Team ("Running"). */
+/** The subject line of the open view, in the Settings words (localized): the member ("Running · in <Team>") or the Team ("Running" while a member works, else "Idle"). */
 const liveSubject = computed(() => {
   const team = teamLive.team.value, entry = teamLive.member.value;
   if (teamLive.view.value === 'team') {
-    const word = t(`runSettings.memberStatus.${team?.stopping ? 'stopping' : team?.live ? 'running' : 'offline'}`);
-    return { name: team?.name ?? '', subtitle: word, dotClass: '' };
+    const status = teamLive.headerStatus.value === 'stopped' ? 'offline' : teamLive.headerStatus.value;
+    return { name: team?.name ?? '', subtitle: t(`runSettings.memberStatus.${status}`), dotClass: memberDotClass(status) };
   }
   const status = entry?.stopping ? 'stopping' : entry?.status ?? 'offline';
   const word = t(`runSettings.memberStatus.${status}`);

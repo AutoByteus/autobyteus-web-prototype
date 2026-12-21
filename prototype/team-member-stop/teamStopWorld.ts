@@ -19,7 +19,8 @@
  * Hidden starting states (localStorage, scenario selection only):
  * - `autobyteus.prototype.teamStop` = `fail`: the first stop of each run is refused by the node (a failed stop);
  * - `autobyteus.prototype.teamRace` = `on`: about 4 s after the user edits a stopped member or a stopped Team, a teammate's
- *   message starts it again, so Save waits until it is stopped (DEC-005, REQ-010).
+ *   message starts it again, so Save waits until it is stopped (DEC-005, REQ-010). In a stopped Team the message goes to its
+ *   first member; another changed member stays stopped and can still be saved (UIR-08).
  * Reset: reload the page (the state lives in memory).
  */
 import { reactive } from 'vue'
