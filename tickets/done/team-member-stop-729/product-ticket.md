@@ -58,3 +58,6 @@
 - Wording from the founder (2026-12-21): the confirming button of "Change all members?" says "Save" / 保存 (DC-20). Pictures retaken: VIS-009, VIS-010, VIS-016, VIS-107, VIS-113. This is not yet his approval of the design.
 - Approval of rounds 3 and 4: The founder approved the screens on 2026-12-21, after the "Save" wording: "The rest of UI are okay", told by the Solution Designer (run `solution_designer_da498f6a0fcf439e979dd983bf452bb4`). This covers rounds 3 and 4 at `bdd06083`.
 - Ticket 775 (`runs-side-panel-775`): this integration takes its left side out of the design project's screens (commit `3c515ba2`). Its folder, spec, references and branch `design/runs-side-panel-775` are unchanged. Whether 775 is dropped is the founder's open decision.
+- Rounds 3 and 4 integration (2026-12-21): `personal` was fast-forwarded from `44d4652f` to `d5894996` and pushed to `origin/personal`; this closing commit follows it (this record, and a field written twice in the sample status data removed; no visible change).
+- Preview: 127.0.0.1:3729 now runs from the canonical checkout, shared at https://normys-macbook-pro.tail0347f8.ts.net:8449. The worktree and the local branch `design/team-member-stop-729` (never pushed) are removed after this commit.
+- Next expected action: none for design.

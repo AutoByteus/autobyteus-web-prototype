@@ -102,7 +102,7 @@ export const useRunStatusStore = defineStore('runStatus', {
       const base = state.runStates[runKeyOf(ref)] ?? null
       const world = ref.kind === 'agent_team' ? worldTeamStatus(ref.runId) : null
       // team-member-stop-729 (design): a designed Team's own status (live: idle unless a member works; stopped: offline).
-      return world ? { answer: 'answered', node: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, ...(base ?? {}), status: world, backgroundTasksRunning: worldTeamTasksOf(ref.runId, state.backgroundTasks) } as RunState : base
+      return world ? { answer: 'answered', node: null, lastTurnFailed: false, lastActivityAt: null, ...(base ?? {}), status: world, backgroundTasksRunning: worldTeamTasksOf(ref.runId, state.backgroundTasks) } as RunState : base
     },
     /** A run runs when any of its own agents does (a Team counts as one unit), by its own answers. */
     isRunLive: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): boolean => (ref.kind === 'agent_team' && worldTeamStatus(ref.runId))
