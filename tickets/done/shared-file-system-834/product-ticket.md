@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `shared-file-system-834` (package `autobyteus-834-shared-file-system`, Project Task autobyteus-834)
 - Requester: Solution Designer, run `solution_designer_b2b085ced16d45479c46350d19ae49a2`
-- Status: `Awaiting User Review`. The Solution Designer found the design consistent (2026-12-14). For 834 the Task says the founder approves the experience himself, so the Solution Designer is taking the screens and Q1–Q5 to him and will pass on his words. Approval waits for the founder.
+- Status: `Completed`. Approved by the founder through the Solution Designer's check (2026-12-22, at `b61c3b4f`): "if you find No problem, then it's automatically approved from my side as well". Final documents: `ui-ux-spec.md` and `visual-references/` (59 pictures). The spec is the authority where this record's older sections differ.
 - Mode: Product Experience UI/UX Design (evolves the accepted Settings → Extensions baseline; adds one small hint to the composer's workspace menu)
 - Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (UC-001…007, REQ-001…007, DEC-834-01…05)
 - In scope: Settings → Extensions → Shared File System (card and its own page) on a storage computer and on a computer that uses a share; the one administrator step per computer (macOS's own password window; a terminal command on Linux); refusals; Docker and Windows not available; not reachable and back; Stop sharing, Disconnect, Remove; the plain notes; using a share as an agent's workspace. en and zh-CN; 1440 and 390 px.
@@ -14,7 +14,7 @@
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
 - Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/shared-file-system-834` / `design/shared-file-system-834`
-- Accepted design base: `3c327d02` (`origin/personal`, 2026-12-21; merged 2026-12-22). First base: `82677150` (2026-12-14)
+- Accepted design base: `e4da8253` (`origin/personal`, 2026-12-22; merged before the final pictures). Earlier: `dd20807a`, `3c327d02`. First base: `82677150` (2026-12-14)
 - Source (read only): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web`. Extensions baseline: the card, dialogs and page frame of `computers-baseline-refresh-808` (`a8d348cd22`) plus accepted designs 808/792. Checked 2026-12-14 against `origin/personal@b8485fcf1b`: `ExtensionPageFrame.vue` is identical; the other differences in `ExtensionCard.vue`, `ExtensionDialogs.vue`, the store and catalogs are the accepted 808/792 design changes and the source's own implementation of 808 (Computer Engine update steps), which this ticket does not touch. No refresh needed for this scope.
 - Runtime: dev server `127.0.0.1:4834` from this worktree (pid in `/tmp/sfs834/dev.pid`, log `/tmp/sfs834/dev.log`); tailnet review entry `https://normys-macbook-pro.tail0347f8.ts.net:8452` (this ticket's own Serve entry; remove with `tailscale serve --https=8452 off`). Shares state: localStorage `autobyteus.prototype.sharedFsWorld` (reset: remove it, or change `autobyteus.prototype.sharedFs`).
 
@@ -120,3 +120,5 @@ Proposed additions to the extension contract (engineering owns the final form):
 - 2026-12-22 Review round 1 (the founder's decisions and the Solution Designer's findings) built: every item A1–C6. Checked by a scripted click-through at 1440 and 390 px in English and Chinese. Waiting for the Solution Designer's check, then the founder.
 - 2026-12-22 Name before Folder and the five wording decisions built and checked at 1440 and 390 px in English and Chinese, on the Mac with the external disk and in linux-box's window. Waiting for the Solution Designer and the founder.
 - 2026-12-22 The founder left the approval of the screens to the Solution Designer's check. Review round 2 (D1–D4) built and checked at 1440 and 390 px in English and Chinese, with rounds before it again. DC-005 to DC-009 accepted in principle by the Solution Designer.
+- 2026-12-22 Approved at `b61c3b4f`, with Q1, Q2, Q3 and Q5 as drawn. Open and noted in the spec: "goes on by itself" after the macOS permission is given, macOS's own wording, and its asking only once. Newest `personal` merged, every check run again (1440 and 390 px, English and Chinese), 59 pictures taken, spec written.
+- 2026-12-22 Completed: integrated into `personal`. Cleanup pending on purpose: the worktree, the branch, the preview on port 4834 and the tailnet entry 8452 stay until the Solution Designer says the founder is done with the preview.

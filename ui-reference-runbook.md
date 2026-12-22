@@ -1180,3 +1180,13 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - A long node name: set `nodeName` in `autobyteus.remote_access.mobile_session` (an example session, made on the first opening) and reload.
 - Chats: "Send the pilot invitation email (one time)" (usage limit, Codex); "Draft the changelog for 1.6" with `signed_out` (signed out, Claude).
 - Reset: clear the site's local storage and reload.
+
+## shared-file-system-834 (Settings → Extensions → Shared File System)
+
+- This Mac's window: local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.sharedFs` = a starting state; reload; `/settings?section=extensions` → Shared File System → Show settings.
+- Starting states: (none) not installed; `first_time` nobody shares; `installed` nothing shared, no computer set up; `sharing` linux-box shares projects; `connected`; `two_connected`; `unreachable` (back after 20 s); `nearly_full`; `stopped`; `disk_unplugged` (30 s); `mac_disk` this Mac with BigDisk; `mac_disk_sharing`; `mac_disk_unplugged` (30 s); `mac_disk_permission` macOS asks on Share; `mac_disk_not_allowed` (30 s); `folder_permission` macOS asks on Connect; `same_name`; `connect_fails` and `share_fails` (Try again works).
+- After Don't Allow in macOS's question, the reference allows it after about 30 s, as if the user had done it in System Settings.
+- linux-box's window: Nodes → linux-box → Open. Its terminal for the one step: `/computers/terminal` (Paste, Enter, any password, Enter).
+- A node in Docker: context `electron_external`. Windows: `autobyteus.prototype.computerEngine` = `windows`.
+- Workspace menu: a new chat → the workspace button → Shared File System.
+- Reset: remove `autobyteus.prototype.sharedFsWorld`, or change the starting state.
