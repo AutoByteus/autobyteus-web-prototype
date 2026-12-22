@@ -4,13 +4,13 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 ## Status And User Confirmation
 
-- Status: `In Review`: the menu (SR-008) is a trial for the user. Everything else is approved
+- Status: `Approved`
 - Request / ticket: Task autobyteus-902, `phone-account-switch-902`, requirements revision SR-001, UI direction SR-005 and SR-008
 - Related IDs: UC-001, 002, 004 to 008; REQ-001 to 006; AC-001 to 007, AC-009; DEC-002. UC-009, REQ-007 and AC-008 are about the node and have no screen.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/phone-account-switch-902`
 - Review URL, for as long as the review share is on: <https://normys-macbook-pro.tail0347f8.ts.net:8454/> (the user's own devices only). It opens a page of starting states that is not part of the design; the product's own entry is `/mobile`.
-- Approval reference: the Solution Designer, 2026-12-22, for `8ddeb747`, under the user's standing rule that the Solution Designer checks a design's logic and consistency and it is then approved. In this ticket the user also said: "You should review your UI and you should design the UI because you understand the product." The user hasn't said himself that he approves this version.
-- After that approval: Applications and Accounts moved into one menu at the top right of the run list, after a question of the user (SR-008). Approval of the menu: pending
+- Approval reference: the Solution Designer, 2026-12-22, for `8ddeb747`, under the user's standing rule that the Solution Designer checks a design's logic and consistency and it is then approved. In this ticket the user also said: "You should review your UI and you should design the UI because you understand the product." The user hadn't said himself that he approves that version.
+- After that approval: Applications and Accounts moved into one menu at the top right of the run list, after a question of the user (SR-008). Approval of the menu: the user, 2026-12-22, after trying it on his own Android phone: "I think now the UI is great", with two corrections, a larger Accounts icon and three "A" of Text size that differ at a glance. Both are made here; the Solution Designer checks them
 - Also after the approval: three rules follow the technical design (the card during a switch, how long a note stays, one missed reading). Text only, asked for by the Solution Designer
 - Final check: 2026-12-22, after the merge of the refreshed baseline, all journeys in a desktop browser at phone and tablet size
 
@@ -145,7 +145,7 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 The phone's own type, spacing and `slate` greys; the desktop page's colours for accounts. No boxes around runtimes, no icons on lines.
 
 - **Menu button:** three lines (`heroicons:bars-3`, outline), 24 px, `slate-600`, in the 48 px place the three dots had. The rest of the bar is the product's own.
-- **Menu:** the box of before (white, `slate-200` border, radius 12 px, shadow, 288 px wide). Rows at least 48 px high, 16 px side padding, icon 20 px `slate-500`, 12 px gap, text 15 px `slate-800`: the rows of a chat's ⋮. Icons: `squares-2x2` and `user-circle`, solid. Pressed: `slate-100`. Marked: ground `blue-50`, text `blue-700` medium, icon `blue-600`. Then a `slate-200` line and the Text size group, unchanged.
+- **Menu:** the box of before (white, `slate-200` border, radius 12 px, shadow, 288 px wide). Rows at least 48 px high, 16 px side padding, icon `slate-500` centred in a slot 24 px wide, 12 px gap, text 15 px `slate-800`. Icons, solid: `squares-2x2` 20 px, `user-circle` 24 px. A circle fills less of its square than the four tiles, so it is larger to look the same size. Slot and icons grow with the text size. Pressed: `slate-100`. Marked: ground `blue-50`, text `blue-700` medium, icon `blue-600`. Then a `slate-200` line and the Text size group as before, with one change: the three "A" are 14, 20 and 28 px (before: 16, 19 and 22), fixed at every text size, same weight, centred in buttons of the same size. What the steps do to the text doesn't change.
 - **Bar:** 48 px, as on Applications. ←, "Accounts" 16 px semibold, the node's name below in 12 px `slate-500`. Right: the refresh icon, 24 px in a 48 px target; it turns while checking. It is hidden while the node can't be reached.
 - **Runtime:** heading 16 px semibold `slate-900`, 16 px side padding, 12 px above and below each runtime.
 - **Line:** at least 44 px, 16 px side padding, 10 px above and below. Dot 8 px, 10 px gap, email 16 px, line height 24 px. Pressed: `slate-100`.
@@ -318,6 +318,7 @@ Only the turning icon and the pulsing grey bars while loading. Screens change as
 | DC-10 | Withdrawn: the desktop page's delivered texts are part of the refreshed baseline |
 | DC-11 | Phone card buttons don't break inside a label |
 | DC-12 | The run list's bar: Applications and Accounts in one menu with Text size; three lines instead of three dots; read aloud as "Menu" (before: "On this phone"). The button for Applications is gone |
+| DC-13 | Text size: the three "A" are 14, 20 and 28 px |
 
 ## Data, Contract, And Mock Boundaries
 
@@ -386,8 +387,8 @@ Sign-in, add and remove on the phone; usage and plan; proposing an account; othe
 
 ## Open Decisions And Risks
 
-- The menu: the user and the Solution Designer still talk about it. The user saw `9095bafe` and wanted Accounts global like Applications; the Solution Designer then decided the UI (`ui-direction.md`, SR-005, SR-008).
+- No open decision. The user saw `9095bafe` and wanted Accounts global like Applications; the Solution Designer then decided the UI (`ui-direction.md`, SR-005, SR-008), and the user tried it on his phone.
 - In Chinese the row says 应用程序 while the Applications screen itself is English only today; that screen isn't part of this ticket.
-- Not tried on a real phone by the designer.
+- The user tried the version before the two corrections on an Android phone. Not tried on an iPhone.
 - At 360 px and Largest text a computer's name shows about 15 characters ("Studio Mac in th…").
 - DC-7 changes the desktop's card too, as proposed in the request.
