@@ -37,7 +37,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-import { SETUP_COMMAND, isSetUp, setupRunOn } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
+import { SETUP_COMMAND, SHARED_ROOT, isSetUp, setupRunOn } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
 
 definePageMeta({ layout: false })
 useHead({ title: 'alex@linux-box: ~' })
@@ -84,10 +84,10 @@ async function enter() {
 }
 async function run() {
   const out = isSetUp('linux')
-    ? ['Shared File System: /Volumes/autobyteus-shared is already set up for alex. Nothing to do.']
+    ? [`Shared File System: ${SHARED_ROOT} is already set up for alex. Nothing to do.`]
     : [
         'Shared File System: setting up shared folders for alex',
-        'Created /Volumes/autobyteus-shared (owner alex)',
+        `Created ${SHARED_ROOT} (owner alex)`,
         'Allowed alex to attach shared folders there',
         'Done. Shared File System won’t ask for the password again on this computer.',
       ]

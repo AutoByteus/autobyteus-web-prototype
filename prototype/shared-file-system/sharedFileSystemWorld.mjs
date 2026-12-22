@@ -8,13 +8,15 @@
 // `autobyteus.prototype.sharedFs` (see SEEDS); changing it starts the shares again. Reset: remove both keys.
 //
 // The two actors outside AutoByteus are drawn as their own surfaces, never as review controls:
-//   - the macOS password window (plugins/sfs-macos-prompt.client.ts) on this computer, the Mac;
+//   - macOS's own windows (plugins/sfs-macos-prompt.client.ts) on this computer, the Mac: the password, and the question whether
+//     AutoByteus may use an external disk or a folder from another computer. After Don't Allow, macOS doesn't ask again: the user
+//     allows it in System Settings, which happens here by itself after about 30 seconds;
 //   - a terminal on linux-box (pages/computers/terminal.vue), where the one setup command is run.
 
 export const SFS = 'shared-file-system'
 export const SFS_WORLD_KEY = 'autobyteus.prototype.sharedFsWorld'
 export const SFS_SEED_KEY = 'autobyteus.prototype.sharedFs'
-export const SHARED_ROOT = '/Volumes/autobyteus-shared'
+export const SHARED_ROOT = '/Volumes/autobyteus-files'
 export const SETUP_COMMAND = 'sudo sh ~/.autobyteus/extensions/shared-file-system/setup-once.sh'
 
 const TB = 1e12
@@ -59,12 +61,20 @@ const PROJECTS = { name: 'projects', folder: '/mnt/bigdisk/projects', disk: 'big
  *   disk_unplugged — connected to "projects", and linux-box's bigdisk is not there (back after about 30 seconds);
  *   mac_disk — this Mac has a big external disk (BigDisk, 4 TB); nothing shared from it yet; no computer set up;
  *   mac_disk_sharing — this Mac shares a folder of BigDisk as "projects"; linux-box is connected to it;
- *   mac_disk_unplugged — the same, and BigDisk is unplugged (back after about 30 seconds).
+ *   mac_disk_unplugged — the same, and BigDisk is unplugged (back after about 30 seconds);
+ *   mac_disk_permission — this Mac (set up) has BigDisk; Share on it makes macOS ask whether AutoByteus may use the disk;
+ *   mac_disk_not_allowed — this Mac shares a folder of BigDisk, and macOS doesn't let AutoByteus use the disk any more (allowed
+ *     again after about 30 seconds);
+ *   folder_permission — linux-box shares "projects"; Connect makes this Mac's macOS ask about the folder;
+ *   same_name — this computer uses "projects" from linux-box, and Office Mac shares a "projects" too: Connect fails;
+ *   connect_fails — linux-box shares "projects"; the first Connect fails, Try again works;
+ *   share_fails — this Mac (set up) has BigDisk; the first Share fails, Try again works.
  */
 export const SEEDS = ['', 'installed', 'first_time', 'sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected',
-  'stopped', 'disk_unplugged', 'mac_disk', 'mac_disk_sharing', 'mac_disk_unplugged']
-const LINUX_SHARES = ['sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected', 'disk_unplugged']
-const MAC_CONNECTED = LINUX_SHARES.slice(1)
+  'stopped', 'disk_unplugged', 'mac_disk', 'mac_disk_sharing', 'mac_disk_unplugged', 'mac_disk_permission', 'mac_disk_not_allowed',
+  'folder_permission', 'same_name', 'connect_fails', 'share_fails']
+const LINUX_SHARES = ['sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected', 'disk_unplugged', 'same_name', 'folder_permission', 'connect_fails']
+const MAC_CONNECTED = LINUX_SHARES.slice(1, 7)
 
 const now = () => Date.now()
 const fresh = (seed) => {
@@ -73,11 +83,15 @@ const fresh = (seed) => {
     connections: {}, // clientKey → { shareId → { state, until } }
     reach: { office: { down: true } },
     pending: {}, // nodeKey → { action, share?, input?, kind, state }
-    prompt: null, // { nodeKey } while the macOS password window is open
+    prompt: null, // { nodeKey, kind: 'password' | 'disk' | 'folder' } while one of macOS's own windows is open
     freeOverride: {},
     off: {}, // nodeKey → true while the extension is turned off there
     missing: {}, // nodeKey → { mount, until? }: a disk that is not there now
     extraDisks: {}, // nodeKey → disks besides the computer's own
+    allow: {}, // nodeKey (a Mac) → { disk | folder → { state: 'ask' | 'no', until? } }: what macOS lets AutoByteus use; absent: allowed
+    failNext: {}, // nodeKey → 'share' | 'connect': the next one fails for a reason of its own
+    failed: {}, // nodeKey → { share?: { error, …, name, folder }, connect?: { shareId → { error } } }
+    log: {}, // nodeKey → lines for View log
   }
   if (seed !== '') { s.installed.home = true; s.installed.linux = true }
   if (seed === 'first_time') { s.shares = {}; s.installed.office = false }
@@ -91,12 +105,19 @@ const fresh = (seed) => {
   if (seed === 'two_connected') { s.reach.office = { down: false }; s.connections.home['office:photos'] = { state: 'connected', since: '2026-12-10T09:00:00.000Z' } }
   if (seed === 'stopped') { s.setup.home = true; s.setup.linux = true; s.connections.home = { 'linux:projects': { state: 'ended' } } }
   if (seed === 'disk_unplugged') s.missing.linux = { mount: '/mnt/bigdisk', until: now() + 30_000 }
-  if (seed.startsWith('mac_disk')) s.extraDisks.home = [BIG_DISK]
-  if (['mac_disk_sharing', 'mac_disk_unplugged'].includes(seed)) {
+  if (seed.startsWith('mac_disk') || seed === 'share_fails') s.extraDisks.home = [BIG_DISK]
+  if (['mac_disk_sharing', 'mac_disk_unplugged', 'mac_disk_not_allowed'].includes(seed)) {
     s.setup.home = true; s.setup.linux = true; s.shares.home = { ...MAC_PROJECTS }
     s.connections.linux = { 'home:projects': { state: 'connected', since: '2026-12-20T09:05:00.000Z' } }
   }
   if (seed === 'mac_disk_unplugged') s.missing.home = { mount: BIG_DISK.mount, until: now() + 30_000 }
+  if (['mac_disk_permission', 'folder_permission', 'connect_fails', 'share_fails'].includes(seed)) s.setup.home = true
+  if (seed === 'mac_disk_permission') s.allow.home = { disk: { state: 'ask' } }
+  if (seed === 'mac_disk_not_allowed') s.allow.home = { disk: { state: 'no', until: now() + 30_000 } }
+  if (seed === 'folder_permission') s.allow.home = { folder: { state: 'ask' } }
+  if (seed === 'same_name') { s.reach.office = { down: false }; s.shares.office = { ...OFFICE_PHOTOS, name: 'projects', folder: '/Users/alex/Projects' } }
+  if (seed === 'connect_fails') s.failNext.home = 'connect'
+  if (seed === 'share_fails') s.failNext.home = 'share'
   return s
 }
 
@@ -107,7 +128,7 @@ export const readWorld = () => {
   const seed = (ls?.getItem(SFS_SEED_KEY) ?? '') || ''
   let s = null
   try { s = ls ? JSON.parse(ls.getItem(SFS_WORLD_KEY) || 'null') : memory } catch { s = null }
-  if (!s || s.seed !== seed || !s.off || !s.missing) { s = fresh(seed); writeWorld(s) }
+  if (!s || s.seed !== seed || !s.off || !s.missing || !s.allow) { s = fresh(seed); writeWorld(s) }
   return s
 }
 export const writeWorld = (s) => {
@@ -127,6 +148,22 @@ const diskOf = (key, folder, s) => {
 }
 /** The disk of this computer's share is not there: nothing is served, and nothing is made in its place on the system disk. */
 const diskGone = (s, key) => Boolean(s.shares[key] && s.missing[key] && diskOf(key, s.shares[key].folder, s).mount === s.missing[key].mount)
+/** What macOS lets AutoByteus use on that Mac: 'yes', 'ask' (it asks at the first use) or 'no'. */
+const allowed = (s, key, what) => s.allow[key]?.[what]?.state ?? 'yes'
+const onExternalDisk = (s, key, folder) => (s.extraDisks[key] ?? []).some((d) => d.mount === diskOf(key, folder, s).mount)
+/** macOS doesn't let AutoByteus use the disk of this computer's share. */
+const diskRefused = (s, key) => Boolean(s.shares[key] && allowed(s, key, 'disk') === 'no' && onExternalDisk(s, key, s.shares[key].folder))
+const logLine = (s, key, line) => { (s.log[key] ??= []).push(`${new Date().toISOString()} ${line}`) }
+const failShare = (s, key, share, reason, line) => { delete s.pending[key]; (s.failed[key] ??= {}).share = { ...reason, name: share.name, folder: share.typed }; logLine(s, key, `share ${share.name} failed: ${line}`) }
+/** Why this computer cannot connect a share of that name: it already uses the name. */
+const nameConflict = (s, key, id) => {
+  const [, name] = id.split(':')
+  if (s.shares[key]?.name === name) return { error: 'nameShared' }
+  const other = Object.entries(s.connections[key] ?? {}).find(([x, c]) => x !== id && ['connected', 'connecting'].includes(c.state) && x.split(':')[1] === name)
+  return other ? { error: 'nameUsed', node: COMPUTERS[other[0].split(':')[0]].name } : null
+}
+/** A name that is free again: Connect is offered as before. */
+const forgetConflicts = (s, key) => { const failed = s.failed[key]?.connect ?? {}; for (const id of Object.keys(failed)) if (failed[id].error !== 'other' && !nameConflict(s, key, id)) delete failed[id] }
 /** The computers that were connected keep a line saying the share ended, until the user dismisses it. */
 const endShareOf = (s, key) => {
   for (const conns of Object.values(s.connections)) for (const id of Object.keys(conns)) if (id.startsWith(`${key}:`)) conns[id] = { state: 'ended' }
@@ -134,15 +171,28 @@ const endShareOf = (s, key) => {
 const tick = (s) => {
   for (const [key, m] of Object.entries(s.missing)) if (m.until && now() >= m.until) delete s.missing[key]
   for (const [key, r] of Object.entries(s.reach)) if (r.down && r.until && now() >= r.until) s.reach[key] = { down: false }
-  for (const conns of Object.values(s.connections)) for (const c of Object.values(conns)) if (c.state === 'connecting' && now() >= c.until) { c.state = 'connected'; c.since = new Date().toISOString(); delete c.until }
+  for (const rules of Object.values(s.allow)) for (const [what, r] of Object.entries(rules)) if (r.until && now() >= r.until) delete rules[what]
+  for (const [key, conns] of Object.entries(s.connections)) for (const [id, c] of Object.entries(conns)) if (c.state === 'connecting' && c.until && now() >= c.until) {
+    delete c.until
+    if (s.failNext[key] === 'connect') {
+      delete s.failNext[key]; delete conns[id]
+      ;((s.failed[key] ??= {}).connect ??= {})[id] = { error: 'other' }
+      logLine(s, key, `connect ${id.split(':')[1]} from ${COMPUTERS[id.split(':')[0]].name} failed: mount: timed out`)
+    } else if (allowed(s, key, 'folder') === 'ask') s.prompt = { nodeKey: key, kind: 'folder' }
+    else { c.state = 'connected'; c.since = new Date().toISOString() }
+  }
   for (const [key, p] of Object.entries(s.pending)) {
-    if (p.state === 'sharing' && now() >= p.until) {
+    if (p.state === 'sharing' && p.until && now() >= p.until) {
+      const external = onExternalDisk(s, key, p.share.folder)
+      if (external && allowed(s, key, 'disk') === 'ask') { delete p.until; s.prompt = { nodeKey: key, kind: 'disk' }; continue }
+      if (external && allowed(s, key, 'disk') === 'no') { failShare(s, key, p.share, { error: 'notAllowed', disk: p.share.disk }, `macOS does not let AutoByteus use ${p.share.disk}`); continue }
+      if (s.failNext[key] === 'share') { delete s.failNext[key]; failShare(s, key, p.share, { error: 'other' }, 'the file server did not start'); continue }
       s.shares[key] = { ...p.share, since: new Date().toISOString() }; delete s.pending[key]
       // Shared again under the same name: the line that said it ended is over.
       for (const conns of Object.values(s.connections)) if (conns[`${key}:${p.share.name}`]?.state === 'ended') delete conns[`${key}:${p.share.name}`]
     }
     if (p.state === 'stopping' && now() >= p.until) {
-      delete s.shares[key]; delete s.pending[key]
+      delete s.shares[key]; delete s.pending[key]; forgetConflicts(s, key)
       endShareOf(s, key)
     }
     if (p.state === 'waitingSetup' && s.setup[key]) continueAfterSetup(s, key)
@@ -156,8 +206,12 @@ const continueAfterSetup = (s, key) => {
 }
 const reachable = (s, key) => !s.reach[key]?.down
 
-/** Why a share of `host` cannot be used now: its computer, its extension or its disk; null when it can. */
-const problemOf = (s, host) => (!reachable(s, host) ? 'unreachable' : s.off[host] ? 'off' : diskGone(s, host) ? 'disk' : null)
+/**
+ * Why a share of `host` cannot be used now: its computer, its extension, its disk, or macOS there; for a computer that is
+ * connected to it (`client`) also its own macOS. Null when it can.
+ */
+const problemOf = (s, host, client = null) => (!reachable(s, host) ? 'unreachable' : s.off[host] ? 'off' : diskGone(s, host) ? 'disk' : diskRefused(s, host) ? 'notAllowedThere'
+  : client && allowed(s, client, 'folder') === 'no' ? 'notAllowed' : null)
 /** The shares of the owner's other nodes, as this node sees them, and those that ended while this node used them. */
 const sharesSeenBy = (s, key) => [...Object.entries(s.connections[key] ?? {}).filter(([, c]) => c.state === 'ended').map(([id]) => {
   const [host, name] = id.split(':')
@@ -166,13 +220,14 @@ const sharesSeenBy = (s, key) => [...Object.entries(s.connections[key] ?? {}).fi
   const id = `${host}:${share.name}`
   const disk = diskOf(host, share.folder, s)
   const conn = s.connections[key]?.[id] ?? null
-  const problem = problemOf(s, host)
+  const problem = problemOf(s, host, conn?.state === 'connected' ? key : null)
   const up = !problem
   return {
     id, name: share.name, node: COMPUTERS[host].name, nodeOs: COMPUTERS[host].os, reachable: up, problem, disk: share.disk,
     free: up ? disk.free : null, size: disk.size, nearlyFull: up && disk.free / disk.size < 0.05,
     path: `${SHARED_ROOT}/${share.name}`,
     connection: conn ? conn.state : null,
+    failed: conn ? null : s.failed[key]?.connect?.[id] ?? null,
     waiting: s.pending[key]?.shareId === id ? s.pending[key].state : null,
   }
 })]
@@ -188,7 +243,7 @@ export const status = (nodeId, N) => {
     if (share) {
       const disk = diskOf(key, share.folder, s)
       mine = {
-        ...share, path: `${SHARED_ROOT}/${share.name}`, disk: disk.label, mount: disk.mount, diskMissing: diskGone(s, key), free: disk.free, size: disk.size, nearlyFull: !diskGone(s, key) && disk.free / disk.size < 0.05,
+        ...share, path: `${SHARED_ROOT}/${share.name}`, disk: disk.label, mount: disk.mount, diskMissing: diskGone(s, key), notAllowed: !diskGone(s, key) && diskRefused(s, key), free: disk.free, size: disk.size, nearlyFull: !diskGone(s, key) && !diskRefused(s, key) && disk.free / disk.size < 0.05,
         connected: Object.entries(s.connections).filter(([client, conns]) => conns[`${key}:${share.name}`]?.state === 'connected' && reachable(s, client)).map(([client]) => COMPUTERS[client].name),
       }
     }
@@ -196,6 +251,7 @@ export const status = (nodeId, N) => {
       node: c.name, os: c.os, setUp: Boolean(s.setup[key]), sharedRoot: SHARED_ROOT,
       disks: disksNow(key, s).map((d) => ({ label: d.label, mount: d.mount, free: d.free, size: d.size })),
       share: mine,
+      shareFailed: s.failed[key]?.share ?? null,
       pending: pending ? { action: pending.action, state: pending.state, shareId: pending.shareId ?? null, folder: pending.share?.folder ?? null, name: pending.share?.name ?? null, command: c.os === 'linux' ? SETUP_COMMAND : null, canceled: Boolean(pending.canceled) } : null,
       others: sharesSeenBy(s, key),
     }
@@ -211,9 +267,12 @@ export const cardStatus = (nodeId, N) => {
   const say = (ready, message, zh) => ({ ready, message, zh, ...turnOffOf(s) })
   if (readWorld().off[nodeKeyOf(nodeId, N)]) return { ready: false, message: 'While it is off, nothing is shared or connected.', zh: '关闭期间，不共享也不连接任何文件夹。', turnOff: null, turnOffZh: null }
   if (s.share?.diskMissing) return say(false, `${s.share.name} can’t be used: ${s.share.disk} isn’t connected.`, `${s.share.name} 无法使用：${s.share.disk} 未连接。`)
+  if (s.share?.notAllowed) return say(false, `${s.share.name} can’t be used: macOS doesn’t let AutoByteus use ${s.share.disk}.`, `${s.share.name} 无法使用：macOS 不允许 AutoByteus 使用 ${s.share.disk}。`)
   const lost = s.others.find((o) => o.connection === 'connected' && o.problem)
   if (lost) {
     if (lost.problem === 'disk') return say(false, `${lost.name} on ${lost.node} can’t be used: its disk isn’t connected.`, `无法使用 ${lost.node} 上的 ${lost.name}：它的磁盘未连接。`)
+    if (lost.problem === 'notAllowed') return say(false, `${lost.name} on ${lost.node} can’t be used: macOS doesn’t let AutoByteus use it.`, `无法使用 ${lost.node} 上的 ${lost.name}：macOS 不允许 AutoByteus 使用它。`)
+    if (lost.problem === 'notAllowedThere') return say(false, `${lost.name} on ${lost.node} can’t be used: macOS there doesn’t let AutoByteus use its disk.`, `无法使用 ${lost.node} 上的 ${lost.name}：那里的 macOS 不允许 AutoByteus 使用它的磁盘。`)
     if (lost.problem === 'off') return say(false, `${lost.name} on ${lost.node} can’t be used: Shared File System is off there.`, `无法使用 ${lost.node} 上的 ${lost.name}：那里的共享文件系统已关闭。`)
     return say(false, `${lost.name} on ${lost.node} can’t be reached.`, `无法访问 ${lost.node} 上的 ${lost.name}。`)
   }
@@ -293,8 +352,9 @@ export const action = (nodeId, N, name, input) => {
       const f = checkFolder(key, input?.folder, s)
       const nameError = checkName(s, key, input?.name)
       if (f.error || nameError) return ok({ refused: { ...(nameError && { name: nameError }), ...(f.error && { folder: f }) } }, 200)
-      const share = { name: String(input.name).trim(), folder: f.path, disk: diskOf(key, f.path, s).label }
-      if (!s.setup[key]) { s.pending[key] = { action: 'share', state: 'waitingSetup', share, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key } }
+      if (s.failed[key]) delete s.failed[key].share
+      const share = { name: String(input.name).trim(), folder: f.path, disk: diskOf(key, f.path, s).label, typed: String(input.folder).trim() }
+      if (!s.setup[key]) { s.pending[key] = { action: 'share', state: 'waitingSetup', share, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key, kind: 'password' } }
       else s.pending[key] = { action: 'share', state: 'sharing', share, until: now() + 1400 }
       return null
     })
@@ -303,17 +363,21 @@ export const action = (nodeId, N, name, input) => {
   if (name === 'connect') {
     change((s) => {
       const id = String(input?.share || '')
-      if (!s.setup[key]) { s.pending[key] = { action: 'connect', state: 'waitingSetup', shareId: id, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key } }
+      const failed = (s.failed[key] ??= {}).connect ??= {}
+      const conflict = nameConflict(s, key, id)
+      if (conflict) { failed[id] = conflict; return }
+      delete failed[id]
+      if (!s.setup[key]) { s.pending[key] = { action: 'connect', state: 'waitingSetup', shareId: id, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key, kind: 'password' } }
       else (s.connections[key] ??= {})[id] = { state: 'connecting', until: now() + 1600 }
     })
     return ok(status(nodeId, N), 300)
   }
   if (name === 'tryAgain') {
-    change((s) => { const p = s.pending[key]; if (p) { p.canceled = false; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key } } })
+    change((s) => { const p = s.pending[key]; if (p) { p.canceled = false; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key, kind: 'password' } } })
     return ok(status(nodeId, N), 200)
   }
   if (name === 'cancel') { change((s) => { delete s.pending[key]; if (s.prompt?.nodeKey === key) s.prompt = null }); return ok(status(nodeId, N), 150) }
-  if (name === 'disconnect') { change((s) => { delete s.connections[key]?.[String(input?.share || '')] }); return ok(status(nodeId, N), 700) }
+  if (name === 'disconnect') { change((s) => { delete s.connections[key]?.[String(input?.share || '')]; forgetConflicts(s, key) }); return ok(status(nodeId, N), 700) }
   if (name === 'dismiss') { change((s) => { const id = String(input?.share || ''); if (s.connections[key]?.[id]?.state === 'ended') delete s.connections[key][id] }); return ok(status(nodeId, N), 100) }
   if (name === 'stopSharing') { change((s) => { if (s.shares[key]) s.pending[key] = { action: 'stop', state: 'stopping', until: now() + 1200 } }); return ok(status(nodeId, N), 300) }
   return refused(`Unknown action ${name}.`, 'UNKNOWN_ACTION')
@@ -323,7 +387,7 @@ export const action = (nodeId, N, name, input) => {
 export const removeFrom = (nodeId, N) => change((s) => {
   const key = nodeKeyOf(nodeId, N)
   if (!key) return
-  delete s.shares[key]; delete s.connections[key]; delete s.pending[key]; delete s.off[key]; s.installed[key] = false
+  delete s.shares[key]; delete s.connections[key]; delete s.pending[key]; delete s.off[key]; delete s.failed[key]; s.installed[key] = false; if (s.prompt?.nodeKey === key) s.prompt = null
   endShareOf(s, key)
 })
 /** The card's switch: off, nothing of this node is shared or mounted; on, both go on as they were. */
@@ -332,21 +396,29 @@ export const setEnabled = (nodeId, N, enabled) => change((s) => {
   if (!key) return
   if (!enabled) { s.off[key] = true; delete s.pending[key]; if (s.prompt?.nodeKey === key) s.prompt = null; return }
   delete s.off[key]
-  for (const c of Object.values(s.connections[key] ?? {})) if (c.state === 'connected') { c.state = 'connecting'; c.until = now() + 1600 }
+  for (const c of Object.values(s.connections[key] ?? {})) if (['connected', 'connecting'].includes(c.state)) { c.state = 'connecting'; c.until = now() + 1600 }
 })
 export const enabledOn = (nodeId, N) => !readWorld().off[nodeKeyOf(nodeId, N)]
 export const installedOn = (nodeId, N) => { const key = nodeKeyOf(nodeId, N); return key ? Boolean(readWorld().installed[key]) : false }
 export const setInstalled = (nodeId, N) => change((s) => { const key = nodeKeyOf(nodeId, N); if (key) s.installed[key] = true })
 
 // ---------------------------------------------------------------- the actors outside AutoByteus
-/** The macOS password window answers (OK with a password, or Cancel). */
+/** One of macOS's windows answers: the password (OK with a password, or Cancel), or the question (Allow, or Don't Allow). */
 export const answerPrompt = (accepted) => change((s) => {
-  const key = s.prompt?.nodeKey
+  const key = s.prompt?.nodeKey; const kind = s.prompt?.kind
   s.prompt = null
+  if (key && (kind === 'disk' || kind === 'folder')) {
+    // After Don't Allow the user allows it in System Settings: simulated, after about 30 seconds.
+    if (accepted) delete s.allow[key][kind]; else s.allow[key][kind] = { state: 'no', until: now() + 30_000 }
+    if (kind === 'disk') { if (s.pending[key]) s.pending[key].until = now() + 600 } else for (const c of Object.values(s.connections[key] ?? {})) if (c.state === 'connecting' && !c.until) c.until = now() + 600
+    return
+  }
   if (!key || !s.pending[key]) return
   if (accepted) { s.setup[key] = true; continueAfterSetup(s, key) } else s.pending[key].canceled = true
 })
-export const promptOpenFor = () => readWorld().prompt?.nodeKey ?? null
+export const openPrompt = () => readWorld().prompt ?? null
+/** What this node's part wrote to its log (View log). */
+export const logOf = (nodeId, N) => readWorld().log[nodeKeyOf(nodeId, N)] ?? []
 /** The setup command finished in a terminal on that computer. */
 export const setupRunOn = (key) => change((s) => { s.setup[key] = true; if (s.pending[key]?.state === 'waitingSetup') continueAfterSetup(s, key) })
 export const isSetUp = (key) => Boolean(readWorld().setup[key])
@@ -363,10 +435,10 @@ export const workspaceShares = (key = windowComputer()) => {
   if (!key) return []
   const s = change((w) => { tick(w); return w })
   if (!s.installed[key] || s.off[key]) return []
-  const own = s.shares[key] ? [{ name: s.shares[key].name, own: true, node: COMPUTERS[key].name, path: `${SHARED_ROOT}/${s.shares[key].name}`, problem: diskGone(s, key) ? 'disk' : null }] : []
+  const own = s.shares[key] ? [{ name: s.shares[key].name, own: true, node: COMPUTERS[key].name, path: `${SHARED_ROOT}/${s.shares[key].name}`, problem: diskGone(s, key) ? 'disk' : diskRefused(s, key) ? 'notAllowed' : null }] : []
   return [...own, ...Object.entries(s.connections[key] ?? {}).filter(([, c]) => c.state === 'connected').map(([id]) => {
     const [host, name] = id.split(':')
-    return { name, own: false, node: COMPUTERS[host]?.name ?? host, path: `${SHARED_ROOT}/${name}`, problem: problemOf(s, host) }
+    return { name, own: false, node: COMPUTERS[host]?.name ?? host, path: `${SHARED_ROOT}/${name}`, problem: problemOf(s, host, key) }
   })]
 }
 /** The disks the Mac's own folder window lists beside its system disk (only the simulated window asks). */

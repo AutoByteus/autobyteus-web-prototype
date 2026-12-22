@@ -36,6 +36,8 @@ const chatMessages = {
   'chat.workspace.sharedOff': '{{node}} 上的共享文件系统已关闭',
   'chat.workspace.sharedDiskMissing': '它的磁盘未连接到 {{node}}',
   'chat.workspace.sharedDiskMissingHere': '它的磁盘未连接到这台电脑',
+  'chat.workspace.sharedNotAllowed': 'macOS 不允许 AutoByteus 使用它',
+  'chat.workspace.sharedNotAllowedThere': '{{node}} 上的 macOS 不允许 AutoByteus 使用它的磁盘',
   'chat.workspace.openAnotherFolder': '打开其他文件夹…',
   'chat.workspace.browse': '浏览…',
   'chat.workspace.openingPicker': '正在打开…',

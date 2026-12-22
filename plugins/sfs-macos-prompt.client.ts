@@ -1,8 +1,8 @@
-// shared-file-system-834 (design): the macOS password window that the Shared File System's one setup step opens on this
-// computer (the Mac). NOT product UI: the operating system's own window, drawn here so the step can be walked; AutoByteus
-// never sees the password. It appears while the extension waits for it (prototype/shared-file-system/sharedFileSystemWorld.mjs)
+// shared-file-system-834 (design): macOS's own windows on this computer (the Mac): the password for the Shared File System's one
+// setup step, and the question whether AutoByteus may use an external disk or a folder from another computer. NOT product UI:
+// the operating system's windows, drawn here so the steps can be walked; AutoByteus never sees the password. One appears while the extension waits for it (prototype/shared-file-system/sharedFileSystemWorld.mjs)
 // and only in this computer's own window (a window on another node has its own computer and screen).
-import { answerPrompt, promptOpenFor } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
+import { SHARED_ROOT, answerPrompt, openPrompt } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
 
 const CSS = `
 .sfs-mac{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:center;padding-top:18vh;pointer-events:none}
@@ -27,23 +27,33 @@ export default defineNuxtPlugin(() => {
   const ownWindow = () => { try { return localStorage.getItem('autobyteus.prototype.context') === 'electron_internal' } catch { return false } }
   let el: HTMLElement | null = null
   const close = () => { el?.remove(); el = null }
-  const open = () => {
+  const open = (kind: 'password' | 'disk' | 'folder') => {
     if (!document.getElementById('sfs-mac-css')) { const st = document.createElement('style'); st.id = 'sfs-mac-css'; st.textContent = CSS; document.head.appendChild(st) }
     el = document.createElement('div')
     el.className = 'sfs-mac'
-    el.setAttribute('data-testid', 'macos-password-window')
-    el.innerHTML = `<div class="sfs-mac-win" role="dialog" aria-modal="true" aria-labelledby="sfs-mac-title">
+    el.dataset.kind = kind
+    el.setAttribute('data-testid', kind === 'password' ? 'macos-password-window' : 'macos-permission-window')
+    el.innerHTML = kind === 'password' ? `<div class="sfs-mac-win" role="dialog" aria-modal="true" aria-labelledby="sfs-mac-title">
       <div class="sfs-mac-icon"><img src="/autobyteus-icon.svg" alt="">${LOCK}</div>
       <p id="sfs-mac-title" class="sfs-mac-title">AutoByteus wants to make changes.</p>
-      <p class="sfs-mac-text">Shared File System wants to create /Volumes/autobyteus-shared for your shared folders. Enter your password to allow this.</p>
+      <p class="sfs-mac-text">Shared File System wants to create ${SHARED_ROOT} for your shared folders. Enter your password to allow this.</p>
       <input type="text" value="Alex" aria-label="User Name">
       <input type="password" placeholder="Password" aria-label="Password" data-testid="macos-password">
       <div class="sfs-mac-btns"><button type="button" class="sfs-mac-cancel" data-testid="macos-cancel">Cancel</button><button type="button" class="sfs-mac-ok" data-testid="macos-ok" disabled>OK</button></div></div>`
+      : `<div class="sfs-mac-win" role="alertdialog" aria-modal="true" aria-labelledby="sfs-mac-title">
+      <div class="sfs-mac-icon"><img src="/autobyteus-icon.svg" alt=""></div>
+      <p id="sfs-mac-title" class="sfs-mac-title">“AutoByteus” would like to access files on a ${kind === 'disk' ? 'removable' : 'network'} volume.</p>
+      <div class="sfs-mac-btns"><button type="button" class="sfs-mac-cancel" data-testid="macos-dont-allow">Don’t Allow</button><button type="button" class="sfs-mac-cancel" data-testid="macos-allow">Allow</button></div></div>`
     document.body.appendChild(el)
+    const answer = (accepted: boolean) => { close(); answerPrompt(accepted) }
+    if (kind !== 'password') {
+      el.querySelector('[data-testid=macos-dont-allow]')!.addEventListener('click', () => answer(false))
+      el.querySelector('[data-testid=macos-allow]')!.addEventListener('click', () => answer(true))
+      return
+    }
     const pw = el.querySelector<HTMLInputElement>('input[type=password]')!
     const okBtn = el.querySelector<HTMLButtonElement>('.sfs-mac-ok')!
     pw.addEventListener('input', () => { okBtn.disabled = !pw.value })
-    const answer = (accepted: boolean) => { close(); answerPrompt(accepted) }
     okBtn.addEventListener('click', () => answer(true))
     el.querySelector('.sfs-mac-cancel')!.addEventListener('click', () => answer(false))
     el.addEventListener('keydown', (e) => {
@@ -53,8 +63,9 @@ export default defineNuxtPlugin(() => {
     setTimeout(() => pw.focus(), 50)
   }
   setInterval(() => {
-    const wanted = ownWindow() && promptOpenFor() === 'home'
-    if (wanted && !el) open()
-    if (!wanted && el) close()
+    const prompt = ownWindow() ? openPrompt() : null
+    const wanted = prompt?.nodeKey === 'home' ? prompt.kind : null
+    if (el && el.dataset.kind !== wanted) close()
+    if (wanted && !el) open(wanted)
   }, 300)
 })

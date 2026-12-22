@@ -327,6 +327,8 @@ const filteredUserWorkspaces = computed(() => filterWorkspaceOptions(
 const sharedFolders = ref(workspaceShares())
 watch(popover.open, (open) => { if (open) sharedFolders.value = workspaceShares() })
 const sharedLine = (item: ReturnType<typeof workspaceShares>[number]) => (item.problem === 'disk' ? t(item.own ? 'chat.workspace.sharedDiskMissingHere' : 'chat.workspace.sharedDiskMissing', { node: item.node })
+  : item.problem === 'notAllowed' ? t('chat.workspace.sharedNotAllowed')
+  : item.problem === 'notAllowedThere' ? t('chat.workspace.sharedNotAllowedThere', { node: item.node })
   : item.problem === 'off' ? t('chat.workspace.sharedOff', { node: item.node })
   : item.problem ? t('chat.workspace.sharedNotReachable', { node: item.node })
   : item.own ? t('chat.workspace.sharedFromHere', { path: item.path }) : t('chat.workspace.sharedFrom', { node: item.node, path: item.path }))

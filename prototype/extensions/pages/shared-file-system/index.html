@@ -70,7 +70,7 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .disk:hover{background:#f9fafb;border-color:#d1d5db}
 .disk b{font-weight:500;color:#111827}
 .notes{display:flex;flex-direction:column;gap:4px;max-width:640px}
-@media (max-width: 560px){.share{flex-direction:column;gap:8px}.share .acts{min-height:0}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dt{font-size:12px;line-height:16px}.facts dd+dt{margin-top:8px}}
+@media (max-width: 560px){.share{flex-direction:column;gap:8px}.share .acts{min-height:0}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dt{font-size:12px;line-height:16px}.facts dd+dt{margin-top:8px}#sfs-name-msg{min-height:32px}}
 </style>
 </head>
 <body>
@@ -133,6 +133,16 @@ const refusal = (r) => ({
   nameTaken: () => L(`${esc(r.node)} already shares a folder named ${esc(r.name)}. Choose another name.`, `${esc(r.node)} 已经共享了一个名为 ${esc(r.name)} 的文件夹。请换一个名称。`),
 }[r.error]?.() ?? esc(r.error));
 
+/** Where macOS's own refusal is changed (its words in each language). */
+const allowWhere = () => L('System Settings → Privacy & Security → Files and Folders → AutoByteus', '“系统设置” → “隐私与安全性” → “文件和文件夹” → AutoByteus');
+const onMac = () => (OWN ? 'macOS' : L(`macOS on ${esc(s.node)}`, `${esc(s.node)} 上的 macOS`));
+/** Why Share or Connect failed: one reason, said where it was pressed; the same button says Try again. */
+const failure = (f, name) => ({
+  notAllowed: () => L(`${onMac()} doesn’t let AutoByteus use ${esc(f.disk)}. Allow it in ${allowWhere()}.`, `${onMac()} 不允许 AutoByteus 使用 ${esc(f.disk)}。请在${allowWhere()} 中允许。`),
+  nameUsed: () => L(`${OWN ? me().replace('this', 'This') : esc(me())} already uses a folder named ${esc(name)}, from ${esc(f.node)}. Disconnect that one to free the name.`, `${zhMe().trimStart()}已经在使用 ${esc(f.node)} 共享的同名文件夹 ${esc(name)}。断开它即可腾出这个名称。`),
+  nameShared: () => L(`${OWN ? me().replace('this', 'This') : esc(me())} shares a folder named ${esc(name)} itself. Stop sharing it to free the name.`, `${zhMe().trimStart()}自己也共享了一个名为 ${esc(name)} 的文件夹。停止共享它即可腾出这个名称。`),
+}[f.error]?.() ?? L('It didn’t work. View log has the details.', '没有成功。“查看日志”中有详细信息。'));
+
 // ---------------------------------------------------------------- state
 const $ = (id) => document.getElementById(id);
 const othersEl = $('others'); const mineEl = $('mine');
@@ -193,6 +203,8 @@ function stepBox(p) {
 const lostText = (o) => {
   const node = esc(o.node);
   if (o.problem === 'disk') return [L('Disk not connected', '磁盘未连接'), L(`Agents working in it get errors until ${esc(o.disk)} is connected to ${node} again; it goes on by itself.`, `在 ${esc(o.disk)} 重新连接到 ${node} 之前，在其中工作的智能体会收到错误；它会自动继续。`)];
+  if (o.problem === 'notAllowed') return [L('Not allowed by macOS', 'macOS 不允许'), L(`Agents working in it get errors until you allow it in ${allowWhere()}${OWN ? '' : ` on ${esc(s.node)}`}; it goes on by itself.`, `在你于${OWN ? '' : ` ${esc(s.node)} 的`}${allowWhere()} 中允许之前，在其中工作的智能体会收到错误；它会自动继续。`)];
+  if (o.problem === 'notAllowedThere') return [L('Not allowed by macOS', 'macOS 不允许'), L(`Agents working in it get errors until macOS on ${node} lets AutoByteus use ${esc(o.disk)}; it goes on by itself.`, `在 ${node} 上的 macOS 允许 AutoByteus 使用 ${esc(o.disk)} 之前，在其中工作的智能体会收到错误；它会自动继续。`)];
   if (o.problem === 'off') return [L('Not reachable', '无法访问'), L(`Agents working in it get errors until Shared File System is on again on ${node}; it reconnects by itself.`, `在 ${node} 重新打开共享文件系统之前，在其中工作的智能体会收到错误；它会自动重新连接。`)];
   return [L('Not reachable', '无法访问'), L(`Agents working in it get errors until ${node} is back; it reconnects by itself.`, `在 ${node} 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。`)];
 };
@@ -219,10 +231,11 @@ function renderOthers() {
     } else if (o.connection === 'connecting') {
       lines = o.reachable ? free : `<span class="sub">${node}</span>`; acts = `<span class="row muted"><span class="spin"></span>${L('Connecting…', '正在连接…')}</span>`;
     } else if (!o.reachable) {
-      lines = `<span class="sub">${node} · ${o.problem === 'disk' ? L('its disk isn’t connected', '它的磁盘未连接') : o.problem === 'off' ? L('Shared File System is off there', '那里的共享文件系统已关闭') : L('not reachable', '无法访问')}</span>`;
+      lines = `<span class="sub">${node} · ${o.problem === 'disk' ? L('its disk isn’t connected', '它的磁盘未连接') : o.problem === 'notAllowedThere' ? L('macOS there doesn’t let AutoByteus use its disk', '那里的 macOS 不允许 AutoByteus 使用它的磁盘') : o.problem === 'off' ? L('Shared File System is off there', '那里的共享文件系统已关闭') : L('not reachable', '无法访问')}</span>`;
     } else {
       lines = free;
-      acts = waiting ? '' : `<button class="secondary small" data-act="connect" data-id="${id}" ${s.pending ? 'disabled' : ''} data-testid="sfs-connect-${id}">${L('Connect', '连接')}</button>`;
+      acts = waiting ? '' : `<button class="secondary small" data-act="connect" data-id="${id}" ${s.pending ? 'disabled' : ''} data-testid="sfs-connect-${id}">${o.failed ? L('Try again', '重试') : L('Connect', '连接')}</button>`;
+      if (o.failed && !waiting) lines += `<span class="error" role="status" style="margin-top:2px;max-width:640px" data-testid="sfs-connect-failed">${failure(o.failed, o.name)}</span>`;
     }
     if (o.nearlyFull && o.connection === 'connected') extra = `<div class="extra"><div class="alert"><span>${L(`${node}’s disk is nearly full: ${size(o.free)} left. When it is full, saving in ${esc(o.name)} fails on every computer.`, `${node} 的磁盘快满了：只剩 ${size(o.free)}。满了之后，在每台电脑上向 ${esc(o.name)} 保存都会失败。`)}</span></div></div>`;
     if (waiting) extra = `<div class="extra">${stepBox(s.pending)}</div>`;
@@ -230,7 +243,7 @@ function renderOthers() {
     return `<li class="share-item" data-testid="sfs-share-${id}"><div class="share"><div class="main"><span><span class="name">${esc(o.name)}</span>${pill}</span>${lines}</div><div class="acts">${acts}</div></div>${extra}</li>`;
   });
   othersEl.innerHTML = `<h3>${L('Shared from other computers', '其他电脑共享的文件夹')}</h3>${rows.length ? `<ul class="shares" data-testid="sfs-shares">${rows.join('')}</ul>`
-    : `<div data-testid="sfs-none" style="margin-top:4px;max-width:640px"><p class="muted">${L('No other computer shares a folder yet.', '还没有其他电脑共享文件夹。')}</p><p class="hint" style="margin-top:4px">${L('To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If it isn’t one of your nodes yet, add it under Nodes first.', '要使用另一台电脑上的文件夹，请在那台电脑上共享它：设置 → 扩展 → 共享文件系统。如果它还不是你的节点，请先在“节点”中添加它。')}</p></div>`}`;
+    : `<div data-testid="sfs-none" style="margin-top:4px;max-width:640px"><p class="muted">${L('No other computer shares a folder yet.', '还没有其他电脑共享文件夹。')}</p><p class="hint" style="margin-top:4px">${L('To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first.', '要使用另一台电脑上的文件夹，请在那台电脑上共享它：设置 → 扩展 → 共享文件系统。如果那台电脑还没有与这台电脑配对，请先在“节点”中将它们配对。')}</p></div>`}`;
 }
 
 // ---------------------------------------------------------------- Shared from this computer (in another computer's window: from that one, by name)
@@ -252,16 +265,17 @@ function renderSharing(stopping) {
   const gone = m.diskMissing ? `<div class="alert" style="margin:8px 0 12px;max-width:640px" data-testid="sfs-disk-missing"><span>${s.os === 'mac'
     ? L(`Connect ${disk} to ${here} again. The shared folder is on it, so no computer can use it until then. Sharing goes on by itself.`, `请将 ${disk} 重新连接到${zhMe().trimEnd()}。共享的文件夹在这个磁盘上，在此之前所有电脑都无法使用它。连接后共享会自动继续。`)
     : L(`Mount ${disk} at ${esc(m.mount)} again. The shared folder is on it, so no computer can use it until then. Sharing goes on by itself.`, `请将 ${disk} 重新挂载到 ${esc(m.mount)}。共享的文件夹在这个磁盘上，在此之前所有电脑都无法使用它。挂载后共享会自动继续。`)}</span></div>` : '';
+  const refused = m.notAllowed ? `<div class="alert" style="margin:8px 0 12px;max-width:640px" data-testid="sfs-not-allowed"><span>${failure({ error: 'notAllowed', disk: m.disk })}${L(' The shared folder is on it, so no computer can use it until then. Sharing goes on by itself.', '共享的文件夹在这个磁盘上，在此之前所有电脑都无法使用它。允许后共享会自动继续。')}</span></div>` : '';
   const nearly = m.nearlyFull ? `<div class="alert" style="margin-top:8px"><span>${L(`${disk} is nearly full: ${size(m.free)} left. When it is full, saving in ${name} fails on every computer.`, `${disk} 快满了：只剩 ${size(m.free)}。满了之后，在每台电脑上向 ${name} 保存都会失败。`)}</span></div>` : '';
   const others = m.connected.map(esc);
   const confirm = ui.confirmStop && !stopping ? `<div class="step" style="margin-top:12px"><b>${L(`Stop sharing ${name}?`, `停止共享 ${name}？`)}</b><p>${others.length ? L(`${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} disconnected. Agents working in it get errors. `, `${others.join('、')} 会断开连接。在其中工作的智能体会收到错误。`) : ''}${L(`The files stay in ${pathOf(m.folder)}.`, `文件保留在 ${pathOf(m.folder)}。`)}</p><div class="row gap16"><button class="secondary small" data-act="stop">${L('Stop sharing', '停止共享')}</button><button class="link quiet" data-act="keep">${L('Cancel', '取消')}</button></div></div>` : '';
-  const awake = m.diskMissing ? '' : `<p class="muted" style="margin-top:12px;max-width:640px" data-testid="sfs-keep-awake">${s.os === 'mac'
+  const awake = m.diskMissing || m.notAllowed ? '' : `<p class="muted" style="margin-top:12px;max-width:640px" data-testid="sfs-keep-awake">${s.os === 'mac'
     ? L(`Keep ${here} awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.`, `请让${zhMe()}保持唤醒并打开 AutoByteus：它睡眠或 AutoByteus 关闭时，你的其他电脑无法访问这个文件夹。`)
     : L(`Keep ${here} on with AutoByteus running: while it is off, your other computers can’t reach this folder.`, `请让${zhMe()}保持开机并运行 AutoByteus：它关机时，你的其他电脑无法访问这个文件夹。`)}</p>`;
-  mineEl.innerHTML = `<div data-testid="sfs-sharing">${MINE()}${gone}${nearly}
+  mineEl.innerHTML = `<div data-testid="sfs-sharing">${MINE()}${gone}${refused}${nearly}
     <dl class="facts"><dt>${L('Name', '名称')}</dt><dd style="font-weight:600">${name}</dd>
     <dt>${L('Folder', '文件夹')}</dt><dd class="mono">${pathOf(m.folder)}</dd>
-    <dt>${L('Free space', '可用空间')}</dt><dd>${m.diskMissing ? `<span class="muted">${L('Unknown until the disk is back', '磁盘恢复后才能知道')}</span>` : L(`${size(m.free)} free of ${size(m.size)} on ${disk}`, `${disk} 上可用 ${size(m.free)}（共 ${size(m.size)}）`)}</dd>
+    <dt>${L('Free space', '可用空间')}</dt><dd>${m.diskMissing ? `<span class="muted">${L('Unknown until the disk is back', '磁盘恢复后才能知道')}</span>` : m.notAllowed ? `<span class="muted">${L('Unknown until macOS allows it', 'macOS 允许后才能知道')}</span>` : L(`${size(m.free)} free of ${size(m.size)} on ${disk}`, `${disk} 上可用 ${size(m.free)}（共 ${size(m.size)}）`)}</dd>
     <dt>${L('Path on your computers', '在你的电脑上的路径')}</dt><dd class="mono">${pathOf(m.path)}</dd>
     <dt>${L('Connected computers', '已连接的电脑')}</dt><dd>${others.length ? others.join(', ') : `<span class="muted">${L('No computer yet', '还没有电脑')}</span>`}</dd></dl>
     ${awake}${confirm}
@@ -277,8 +291,11 @@ function makeForm() {
       <div class="pick"><input id="sfs-folder" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${s.os === 'linux' ? '/mnt/disk/folder' : '/Users/you/folder'}" aria-describedby="sfs-folder-msg">${OWN ? `<button type="button" class="secondary" data-act="browse" data-testid="sfs-browse">${L('Browse…', '浏览…')}</button>` : ''}</div>
       <div class="disks" id="sfs-disks"></div>
       <p id="sfs-folder-msg" class="hint" role="status"></p></div>
+    <p id="sfs-share-failed" class="error" role="status" style="max-width:640px" data-testid="sfs-share-failed" hidden></p>
     <div><button type="button" class="primary" data-act="share" data-testid="sfs-share">${L('Share', '共享')}</button></div></div>`;
   const folder = $('sfs-folder'); const name = $('sfs-name');
+  // A page opened again after a Share that failed shows what was typed.
+  if (s.shareFailed && !form.folder && !form.name) form = { ...NO_FORM, folder: s.shareFailed.folder, name: s.shareFailed.name, nameTouched: true };
   folder.value = form.folder; name.value = form.name;
   folder.addEventListener('input', () => { setFolder(folder.value); });
   folder.addEventListener('blur', (event) => { if (!event.relatedTarget?.closest?.('[data-disk],[data-act]')) checkFolder(); });
@@ -310,6 +327,10 @@ function renderForm() {
   show($('sfs-name'), $('sfs-name-msg'), form.nameNote, name ? L(`Your other computers see it at ${pathOf(`${s.sharedRoot}/${name}`)}.`, `你的其他电脑会在 ${pathOf(`${s.sharedRoot}/${name}`)} 看到它。`)
     // Said from the start, so the Folder below doesn't move when the first letter there fills in the name.
     : L(`Your other computers see it under ${pathOf(s.sharedRoot)}.`, `你的其他电脑会在 ${pathOf(s.sharedRoot)} 下看到它。`));
+  // The last Share failed: said until something is changed or tried again.
+  const f = s.shareFailed; const failed = f && f.name === name && f.folder === form.folder.trim() && !form.nameNote && !form.folderNote?.error ? f : null;
+  $('sfs-share-failed').hidden = !failed; $('sfs-share-failed').innerHTML = failed ? failure(failed) : '';
+  document.querySelector('[data-act=share]').textContent = failed ? L('Try again', '重试') : L('Share', '共享');
   document.querySelector('[data-act=share]').disabled = Boolean(s.pending) || ui.busy;
 }
 async function checkFolder(known) {

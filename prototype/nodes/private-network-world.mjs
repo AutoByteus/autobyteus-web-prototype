@@ -907,7 +907,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     tickRequests(nodeId)
     switch (operationName) {
       case 'GetExtensions': return done({ data: { extensions: listOf(nodeId) } }, variables.refreshCatalog ? 500 : 150)
-      case 'GetExtensionLog': return done({ data: { extensionLog: [...(ensureNode(nodeId), logs[nodeId][variables.id] ?? [])].slice(-200) } })
+      case 'GetExtensionLog': return done({ data: { extensionLog: [...(ensureNode(nodeId), logs[nodeId][variables.id] ?? []), ...(variables.id === SHARED_FS ? sharedFs.logOf(nodeId, N) : [])].slice(-200) } })
       case 'InstallExtension': return done(lifecycle(nodeId, variables.id, 'install'), 300)
       case 'UpdateExtension': return done(lifecycle(nodeId, variables.id, 'update'), 300)
       case 'RemoveExtension': return done(lifecycle(nodeId, variables.id, 'remove'), 1200)

@@ -37,6 +37,8 @@ const chatMessages = {
   'chat.workspace.sharedOff': 'Shared File System is off on {{node}}',
   'chat.workspace.sharedDiskMissing': 'Its disk isn’t connected to {{node}}',
   'chat.workspace.sharedDiskMissingHere': 'Its disk isn’t connected to this computer',
+  'chat.workspace.sharedNotAllowed': 'macOS doesn’t let AutoByteus use it',
+  'chat.workspace.sharedNotAllowedThere': 'macOS on {{node}} doesn’t let AutoByteus use its disk',
   'chat.workspace.openAnotherFolder': 'Open another folder…',
   'chat.workspace.browse': 'Browse…',
   'chat.workspace.openingPicker': 'Opening…',
