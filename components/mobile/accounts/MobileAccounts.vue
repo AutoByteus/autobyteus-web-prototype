@@ -35,7 +35,8 @@
           :pending="state.pending[runtime.kind] ?? null" :note="state.notes[runtime.kind] ?? null"
           @switch="asking = { kind: runtime.kind, id: $event.id }"
         />
-        <p class="mx-4 mt-2 border-t border-slate-200 pt-4 text-sm leading-5 text-slate-500" data-testid="mobile-accounts-on-computer">{{ t('mobile.accounts.onComputer') }}</p>
+        <!-- Not on a relayed node: there the relay signs in -->
+        <p v-if="!relayed" class="mx-4 mt-2 border-t border-slate-200 pt-4 text-sm leading-5 text-slate-500" data-testid="mobile-accounts-on-computer">{{ t('mobile.accounts.onComputer') }}</p>
       </div>
     </div>
 
@@ -65,6 +66,7 @@ const { state, runtimes, accessOff } = usePhoneAccounts();
 const stop = startReading();
 onBeforeUnmount(stop);
 
+const relayed = computed(() => runtimes.value.length > 0 && runtimes.value.every((one) => ['signed_in', 'signed_out', 'sign_in_unknown'].includes(one.shows)));
 const asking = ref<{ kind: string; id: string } | null>(null);
 const question = computed(() => {
   const runtime = runtimes.value.find((one) => one.kind === asking.value?.kind);

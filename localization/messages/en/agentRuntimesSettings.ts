@@ -95,8 +95,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.accounts.note.signedInAs": "Signed in as {{who}}.",
   "settings.agentRuntimes.accounts.note.unconfirmed": "Couldn't confirm the sign-in. Try again.",
   "settings.agentRuntimes.accounts.note.lineUnconfirmed": "Couldn't confirm the sign-in. Check again.",
-  "settings.agentRuntimes.accounts.note.notShared": "Conversations can't be shared with {{who}}, so nothing was changed.",
-  "settings.agentRuntimes.accounts.note.notAdded": "This account can't share your conversations, so it wasn't added.",
   "settings.agentRuntimes.accounts.note.failed": "That didn't work. Try again.",
   "settings.agentRuntimes.accounts.note.unread": "Couldn't check {{who}}. Agents still use {{active}}.",
   "settings.agentRuntimes.accounts.note.ended": "{{who}} was signed out. Sign in to use it.",
@@ -106,7 +104,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.accounts.removeNote": "AutoByteus signs it out of {{name}}.",
   "settings.agentRuntimes.accounts.removeKeeps": "Your conversations stay.",
   "settings.agentRuntimes.accounts.removeWorking": "An agent still runs on it and could not be stopped. Stop it, then remove the account.",
-  "settings.agentRuntimes.accounts.removeNotShared": "Conversations on {{who}} aren't shared, so removing it could lose them. Nothing was changed.",
   "settings.agentRuntimes.accounts.announceSignedIn": "{{who}} is signed in.",
   "settings.agentRuntimes.accounts.removed": "{{who}} removed.",
 } satisfies TranslationCatalog;

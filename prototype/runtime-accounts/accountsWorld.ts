@@ -26,8 +26,6 @@
  * - `phone`: like `several`, with agents running: 2 on Codex, none of them at work; 3 on Claude, 2 of them at work. Antigravity was
  *   never signed in. The phone (`/mobile`) starts with it.
  * - `stale`: like `several`, but since the last check Codex's other account was signed out, and Claude's other one can't be read.
- * - `not_shared`: like `several`, but conversations can't be shared with an added account. The node checks this before the terminal
- *   opens: Add is refused, and Sign in on Codex's added line, which is signed out here. Claude's can't be switched to or removed.
  * - `fails`: like `several`, but Switch and Remove fail.
  * - `account_changed`: since the failed turns of the example conversations, the lines they stopped on report another account.
  * - `off`: the page without accounts, as the app is until this ships.
@@ -55,7 +53,7 @@ export interface RuntimeAccount extends Identity {
 }
 /** `atLimit`: its usage limit is reached; the page doesn't show it, a continued run of the failed-turn card stops on it again. */
 type Stored = Omit<RuntimeAccount, 'active'> & {
-  atLimit?: boolean; notShared?: boolean; /** What a new reading would find, and the account it then reports. */ next?: Reading; nextWho?: Identity; working: number
+  atLimit?: boolean; /** What a new reading would find, and the account it then reports. */ next?: Reading; nextWho?: Identity; working: number
 }
 interface RuntimeEntry { active: string | null; accounts: Stored[]; /** Agents running on the node (idle or at work); what the node counts before a switch. */ running?: number; /** Agents that can't be stopped. */ stuck?: number }
 
@@ -80,7 +78,7 @@ export const seedOf = (): string => { try { return localStorage.getItem(SEED_KEY
 
 const CODEX_COMPANY = 'a3d4e9b2-1c7f-4e05-9b61-2f8c0d5e7a14'
 const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
-const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'not_stopped', 'phone', 'stale', 'not_shared', 'fails', 'account_changed']
+const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'not_stopped', 'phone', 'stale', 'fails', 'account_changed']
 
 const build = (seed: string): Record<string, RuntimeEntry> => {
   const codex = (email: string, organization?: string) => reported('codex_app_server', email, organization)
@@ -117,10 +115,6 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
   if (seed === 'working' || seed === 'not_stopped') { C.active = CLAUDE_COMPANY; c.company.working = 2; C.running = 2; if (seed === 'not_stopped') C.stuck = 1 }
   if (seed === 'phone') { X.running = 2; C.running = 3; c.own.working = 2; world.antigravity_cli = { active: null, accounts: [] } }
   if (seed === 'stale') { x.own.next = 'signed_out'; c.company.next = 'unread' }
-  if (seed === 'not_shared') {
-    c.company.notShared = true
-    X.active = 'own'; Object.assign(x.company, { notShared: true, reading: 'signed_out', atLimit: false })
-  }
   if (seed === 'account_changed') {
     Object.assign(x.company, codex('alex@studio.example'), { key: 'changed-codex', atLimit: false })
     Object.assign(c.company, claude('alex@studio.example'), { key: 'changed-claude' })
@@ -132,8 +126,8 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
 export type AccountNote =
   | { kind: 'switched'; who: Identity; from: Identity; workingStopped: number; notStopped: number }
   | { kind: 'unread'; who: Identity; active: Identity }
-  | { kind: 'already' | 'alreadySignedOut' | 'ended' | 'twice' | 'signedInAs' | 'notShared'; who: Identity }
-  | { kind: 'notAdded' | 'unconfirmed' | 'lineUnconfirmed' | 'failed' }
+  | { kind: 'already' | 'alreadySignedOut' | 'ended' | 'twice' | 'signedInAs'; who: Identity }
+  | { kind: 'unconfirmed' | 'lineUnconfirmed' | 'failed' }
 
 const state = reactive({
   seed: '', world: {} as Record<string, RuntimeEntry>, revision: 0, notes: {} as Record<string, AccountNote | undefined>,
@@ -220,7 +214,7 @@ export const arrivedOn = (kind: string): string | null => (state.arrived?.kind =
 
 export type SwitchAnswer =
   | { code: null; who: Identity; from: Identity; workingStopped: number; notStopped: number }
-  | { code: 'ended' | 'unread' | 'notShared' | 'failed'; who: Identity; from: Identity }
+  | { code: 'ended' | 'unread' | 'failed'; who: Identity; from: Identity }
 /**
  * What the node does with a switch: it checks the chosen sign-in, writes the choice, then stops the runtime's running agents
  * (as the app does since autobyteus-498). `null`: no such account.
@@ -238,7 +232,6 @@ export const useAccountOnNode = (kind: string, id: string): SwitchAnswer | null 
     touch()
     return { code: item.reading === 'signed_out' ? 'ended' : 'unread', ...names }
   }
-  if (item.notShared) return { code: 'notShared', ...names }
   entry.active = id
   const working = entry.accounts.reduce((sum, one) => sum + one.working, 0)
   const notStopped = entry.stuck ?? 0
@@ -257,7 +250,7 @@ export const switchAccount = async (kind: string, id: string): Promise<void> => 
   say(kind, answer.code === 'unread' ? { kind: 'unread', who: answer.who, active: answer.from } : answer.code === 'failed' ? { kind: 'failed' } : { kind: answer.code, who: answer.who })
 }
 
-export type RemoveAnswer = 'removed' | 'working' | 'not_shared' | 'failed'
+export type RemoveAnswer = 'removed' | 'working' | 'failed'
 /** Remove signs the account out with the vendor's own command. */
 export const removeAccount = async (kind: string, id: string): Promise<RemoveAnswer> => {
   clearNote(kind)
@@ -265,22 +258,10 @@ export const removeAccount = async (kind: string, id: string): Promise<RemoveAns
   const entry = changing(kind)
   const item = entry.accounts.find((one) => one.id === id)
   if (seedOf() === 'fails') return 'failed'
-  if (item?.notShared) return 'not_shared'
   if (item && item.working > 0 && entry.stuck) return 'working'
   entry.accounts = entry.accounts.filter((one) => one.id !== id)
   touch()
   return 'removed'
-}
-
-/**
- * Before the terminal opens the node checks that conversations can be shared where the sign-in would be: a new place for Add
- * account, an added line's own place. It is not asked again after the sign-in, and never for the user's own sign-in.
- */
-export const refusesSignIn = (kind: string, lineId: string | null, adds: boolean): boolean => {
-  const line = entryOf(kind).accounts.find((one) => one.id === lineId)
-  if (line ? line.own || !line.notShared : !adds || seedOf() !== 'not_shared') return false
-  say(kind, line ? { kind: 'notShared', who: who(line) } : { kind: 'notAdded' })
-  return true
 }
 
 /** How a program's login ended, when it ended signed in; `unconfirmed`: the sign-in could not be read afterwards. */

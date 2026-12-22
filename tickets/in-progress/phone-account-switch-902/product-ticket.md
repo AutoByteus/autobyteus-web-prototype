@@ -22,7 +22,7 @@
 - Accepted baseline revision: `personal` @ `3c327d02`
 - Baseline report: `ui-baseline-report.md`. No bootstrap needed: the touched phone files differ from the source in comments and known design variants only; the changed account texts are brought in (DC-10)
 - Integration target and result: `personal`; `Pending` (after approval)
-- Runtime isolation record: production build of this worktree on `127.0.0.1:4904`, review entry on `127.0.0.1:4903`, Tailscale Serve entry `8454` (tailnet only)
+- Runtime isolation record: a copy of this worktree's production build in `/tmp/pas902/share` on `127.0.0.1:4904`, review entry on `127.0.0.1:4903`, Tailscale Serve entry `8454` (tailnet only)
 - Cleanup result: `Pending`
 - Ticket folder: `tickets/in-progress/phone-account-switch-902/`
 
@@ -30,7 +30,7 @@
 
 - UI/UX specification: `ui-ux-spec.md`
 - Runnable UI reference entry point: `/mobile`; review: <https://normys-macbook-pro.tail0347f8.ts.net:8454/>
-- Visual-reference directory: `visual-references/` (VIS-01 to VIS-36, review captures)
+- Visual-reference directory: `visual-references/` (VIS-01 to VIS-41, review captures)
 - Supporting: `ui-reference-runbook.md`, section phone-account-switch-902
 - Checked in the browser: all seven journeys at 390 × 844; lists at 360 × 740; Largest text; tablet 1180 × 820 and 820 × 1180; Chinese; airplane mode, leaving and reloading during a switch, on the build; the demo, a chat on another node, the desktop page and both desktop cards. The page of starting states exists only in the review share
 - User-confirmation reference: pending
@@ -39,6 +39,7 @@
 
 ## Outcome And Handoff
 
+- Review: the Solution Designer checked `12f4116f` on 2026-12-22 (structure, answers and texts stay; six corrections, done). The user is asked to look at the shared page
 - Remaining product decisions: the approval
 - Next expected action: the Solution Designer checks it and shows it to the user
 - Return context: result to the Solution Designer by run id

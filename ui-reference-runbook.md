@@ -1142,7 +1142,7 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
     usual and a long email), `signed_out` (the account in use), `signed_out_unknown` (Claude: another one
     is in use now and reports no email), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
   - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
-    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared with an added account: Add, Codex's Sign in, Claude's Switch and Remove refused),
+    Claude's), `working` (agents work on Claude's account in use),
     `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
   - The accounts are kept across reloads and shared by all windows; a different state starts them again. To start the same state again, also
     remove `autobyteus.prototype.runtimeAccounts.accountList` and `autobyteus.prototype.runtimeAccounts.signIns`.
@@ -1158,8 +1158,9 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 ## phone-account-switch-902 (the phone's Accounts screen)
 
 - Phone page: <http://127.0.0.1:4902/mobile> (`corepack pnpm dev --port 4902`). Tap the node's name › Accounts, or a chat's ⋮ › Accounts.
-- The phone starts with `autobyteus.prototype.runtimeAccounts` = `phone`: two accounts of Codex and of Claude, agents running on both. The other states of runtime-accounts-redesign-498 work here too; new: `not_stopped` (one of Claude's agents can't be stopped).
-- How the next switches end, `autobyteus.prototype.phoneSwitch`: absent (after about 2 s), `slow` (10 s), `busy` (refused), `lost_done` and `lost_not_done` (the connection drops for 12 s; the node switched, or never got it), `lost_late` (the node switches some seconds after the connection is back), `lost_short`, `lost_stays` (a minute).
+- The phone starts with `autobyteus.prototype.runtimeAccounts` = `phone`: two accounts of Codex and of Claude, agents running on both. The other states of runtime-accounts-redesign-498 work here too (its `not_shared` is gone, as in the app); new: `not_stopped` (one of Claude's agents can't be stopped).
+- How the next switches end, `autobyteus.prototype.phoneSwitch`: absent (after about 2 s), `slow` (10 s), `busy` (refused), `lost_done` and `lost_not_done` (the connection drops for 12 s; the node switched, or never got it), `lost_late` (the connection is back while the node is still busy with the change), `lost_short`, `lost_stays` (a minute).
+- What the node can say, `autobyteus.prototype.phoneList`: absent (accounts), `first_check` (the node just started and has checked nothing; Grok turns out not to be installed; starts again with a reload), `unreadable` (the node can't read its accounts), `relayed` (only signed in or not), `no_sign_in` (Codex needs none).
 - The phone's or the browser's own offline mode works as well. Use a build for that (`npx nuxt build`, then `node .output/server/index.mjs`; stop the dev server first), because the dev server's page reloads when it was away.
 - Node away: `autobyteus.prototype.scenario` = `mobile_runs_node_offline` or `mobile_phone_access_off`.
 - Chats: "Send the pilot invitation email (one time)" (usage limit, Codex); "Draft the changelog for 1.6" with `signed_out` (signed out, Claude).

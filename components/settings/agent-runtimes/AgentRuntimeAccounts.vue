@@ -21,7 +21,7 @@
         <div v-if="removing === account.id" class="py-1.5 pl-3" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
           <p class="break-words text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { who: nameOf(account, 'this') }) }}</p>
           <p class="mt-0.5 text-gray-600">{{ t('settings.agentRuntimes.accounts.removeNote', { name }) }}</p>
-          <p v-if="!wouldLose" class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
+          <p class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
           <p v-if="removeRefusal" class="mt-1 text-red-700" role="alert" data-testid="account-refusal">{{ removeRefusal }}</p>
           <div class="mt-2 flex gap-2">
             <button type="button" :class="dangerButton" :disabled="busy || versionRunning" data-testid="account-remove-yes" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
@@ -164,7 +164,7 @@ const switchTo = async (account: RuntimeAccount) => {
 }
 const start = (accountId: string | null) => {
   removing.value = null
-  startSignIn(props.kind, accountId, !accountId && props.accounts.length > 0, props.nodeAccess !== 'own')
+  startSignIn(props.kind, accountId, props.nodeAccess !== 'own')
 }
 /** A finished sign-in is announced with its email; a note speaks for itself. */
 watch(signIn, (now, before) => {
@@ -174,11 +174,9 @@ watch(signIn, (now, before) => {
 
 const removing = ref<string | null>(null)
 const removeRefusal = ref('')
-/** Its conversations aren't shared: then the question must not say that they stay. */
-const wouldLose = ref(false)
 /** Focus moves into the confirmation, and back to the account's Remove when it is cancelled. */
 const focusOn = async (selector: string) => { await nextTick(); document.querySelector<HTMLElement>(`[data-testid="runtime-${props.kind}-accounts"] ${selector}`)?.focus() }
-const startRemoving = (account: RuntimeAccount) => { clearNote(props.kind); removeRefusal.value = ''; wouldLose.value = false; removing.value = account.id; void focusOn('[data-testid="account-remove-yes"]') }
+const startRemoving = (account: RuntimeAccount) => { clearNote(props.kind); removeRefusal.value = ''; removing.value = account.id; void focusOn('[data-testid="account-remove-yes"]') }
 const cancelRemoving = (account: RuntimeAccount) => { removing.value = null; void focusOn(`[data-testid="account-remove"][data-account="${account.id}"]`) }
 const remove = async (account: RuntimeAccount) => {
   const who = nameOf(account, 'this')
@@ -186,10 +184,8 @@ const remove = async (account: RuntimeAccount) => {
   removeRefusal.value = ''
   const answer = await removeAccount(props.kind, account.id)
   busy.value = false
-  wouldLose.value = answer === 'not_shared'
   if (answer !== 'removed') {
-    removeRefusal.value = answer === 'working' ? t('settings.agentRuntimes.accounts.removeWorking')
-      : answer === 'not_shared' ? t('settings.agentRuntimes.accounts.removeNotShared', { who }) : t('settings.agentRuntimes.accounts.note.failed')
+    removeRefusal.value = answer === 'working' ? t('settings.agentRuntimes.accounts.removeWorking') : t('settings.agentRuntimes.accounts.note.failed')
     return
   }
   removing.value = null
