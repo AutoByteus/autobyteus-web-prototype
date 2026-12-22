@@ -1,5 +1,5 @@
-// vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → API Keys, as one small in-memory
-// state per caller: the providers and which have a key, their models, the Gemini and Qwen setups and custom providers.
+// vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → Key Vault's providers, as one small in-memory
+// state per caller: the providers, their models and custom providers. (Keys, the Gemini mode and web search: prototype/vault/vaultNode.ts.)
 // The baseline (utils/apolloClient.ts) and the disposable comparison node both answer from here. Nothing is contacted and no key
 // is kept: a save only remembers that the provider has one. Provider names are the app's own; every model, address and count is
 // invented.
@@ -7,13 +7,13 @@
 // Starting states (hidden seed, localStorage `autobyteus.prototype.providerKeys`):
 //   populated (default) · none (no keys, no custom provider) · partial (Ollama answers in part, LM Studio shows its last models)
 //   load_fails (the first read fails; Retry works) · save_fails (every save, test, reload and removal fails)
-//   qwen_repair (a Qwen save needs a repair) · slow (the first reads take 4 s, changes 2.5 s)
+//   slow (the first reads take 4 s, changes 2.5 s)
 
 export const PROVIDER_KEYS_SEED_KEY = 'autobyteus.prototype.providerKeys'
-const SEEDS = new Set(['populated', 'none', 'partial', 'load_fails', 'save_fails', 'qwen_repair', 'slow'])
-const QUERIES = ['GetProviderCredentialSettings', 'GetProviderModelCatalogSnapshots', 'GetGeminiSetupConfig', 'GetQwenSetupStatus']
-const MUTATIONS = ['SaveProviderApiKey', 'SaveQwenConfiguration', 'EnsureProviderModelCatalog', 'ReloadProviderModelCatalog', 'ProbeCustomProvider',
-  'CreateCustomProvider', 'DeleteCustomProvider', 'SaveGeminiAiStudio', 'SaveGeminiVertexExpress', 'SaveGeminiVertexProject', 'UseGeminiMode']
+const SEEDS = new Set(['populated', 'none', 'partial', 'load_fails', 'save_fails', 'slow'])
+const QUERIES = ['GetProviderCredentialSettings', 'GetProviderModelCatalogSnapshots', 'GetGeminiSetupConfig', 'ActiveSearchProvider']
+const MUTATIONS = ['ReplaceCustomProviderKey', 'EnsureProviderModelCatalog', 'ReloadProviderModelCatalog', 'ProbeCustomProvider',
+  'CreateCustomProvider', 'DeleteCustomProvider', 'SaveGeminiVertexProject', 'UseGeminiMode', 'UseSearchProvider']
 const OPERATIONS = new Set([...QUERIES, ...MUTATIONS])
 export const isProviderKeysOperation = (name) => OPERATIONS.has(name)
 
@@ -61,8 +61,6 @@ export const createProviderKeysWorld = (seed) => {
     discovered: name === 'partial'
       ? { OLLAMA: { state: 'PARTIAL', models: LOCAL_MODELS.OLLAMA }, LMSTUDIO: { state: 'STALE_ERROR', models: LOCAL_MODELS.LMSTUDIO }, 'custom-team-gateway': { state: 'READY', models: GATEWAY_MODELS } }
       : { OLLAMA: { state: 'IDLE', models: [] }, LMSTUDIO: { state: 'IDLE', models: [] }, 'custom-team-gateway': { state: 'READY', models: GATEWAY_MODELS } },
-    gemini: { activeMode: none ? null : 'AI_STUDIO', aiStudioConfigured: !none, vertexExpressConfigured: false, vertexProject: none ? null : { project: 'sample-project', location: 'europe-west4' } },
-    qwen: { effectiveBaseUrl: 'https://qwen.example.invalid/compatible-mode/v1', endpointSource: 'DEFAULT' },
   }
 }
 
@@ -77,8 +75,6 @@ const snapshotOf = (world, provider) => {
   }
 }
 const credentialOf = (world, id) => ({ __typename: 'ProviderCredentialSettingObject', provider: world.providers.find(entry => entry.id === id), apiKeyConfigured: world.configured.has(id) })
-const geminiOf = (world) => ({ __typename: 'GeminiSetupStateObject', ...world.gemini, vertexProject: world.gemini.vertexProject && { __typename: 'GeminiVertexProjectObject', ...world.gemini.vertexProject } })
-const qwenOf = (world) => ({ __typename: 'QwenSetupStatusObject', ...world.qwen })
 const failure = (message, code) => ({ __projectError: { message, ...(code ? { extensions: { code } } : {}) } })
 
 const discover = (world, provider) => {
@@ -93,36 +89,23 @@ const discover = (world, provider) => {
 export const providerKeysDelayMs = (name, world) => {
   if (QUERIES.includes(name)) return world.seed === 'slow' ? 4000 : 60
   if (world.seed === 'slow') return 2500
-  return name === 'SaveQwenConfiguration' || name === 'ProbeCustomProvider' || name.endsWith('ProviderModelCatalog') ? 900 : 350
+  return name === 'ReplaceCustomProviderKey' ? 1300 : name === 'ProbeCustomProvider' || name.endsWith('ProviderModelCatalog') ? 900 : 350
 }
 
 export const providerKeysAnswer = (name, variables, world) => {
   const fails = world.seed === 'save_fails'
   const providerOf = (id) => world.providers.find(entry => entry.id === id)
-  const gemini = (key, option, values, activate) => {
-    if (fails) return failure('The key could not be saved on this node.')
-    Object.assign(world.gemini, values, activate || !world.gemini.activeMode ? { activeMode: option } : {})
-    world.configured.add('GEMINI')
-    return { [key]: { __typename: 'GeminiConfigurationCommandResult', setup: geminiOf(world), credentialSetting: credentialOf(world, 'GEMINI') } }
-  }
   switch (name) {
     case 'GetProviderCredentialSettings':
       world.reads += 1
       if (world.seed === 'load_fails' && world.reads === 1) return failure('This node could not read its provider keys.')
       return { providerCredentialSettings: world.providers.map(entry => credentialOf(world, entry.id)) }
     case 'GetProviderModelCatalogSnapshots': return { providerModelCatalogSnapshots: world.providers.map(entry => snapshotOf(world, entry)) }
-    case 'GetGeminiSetupConfig': return { getGeminiSetupConfig: geminiOf(world) }
-    case 'GetQwenSetupStatus': return { qwenSetupStatus: qwenOf(world) }
-    case 'SaveProviderApiKey':
+    case 'ReplaceCustomProviderKey':
       if (fails) return failure('The key could not be saved on this node.')
-      world.configured.add(variables.providerId)
-      return { saveProviderApiKey: credentialOf(world, variables.providerId) }
-    case 'SaveQwenConfiguration':
-      if (fails) return failure('The Qwen endpoint refused the key.', 'QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED')
-      if (world.seed === 'qwen_repair') return failure('The Qwen configuration is incomplete.', 'QWEN_CONFIGURATION_REPAIR_REQUIRED')
-      world.qwen = { effectiveBaseUrl: variables.input.baseUrl, endpointSource: 'CONFIGURED' }
-      world.configured.add('QWEN')
-      return { saveQwenConfiguration: { __typename: 'QwenConfigurationCommandResult', setup: qwenOf(world), credentialSetting: credentialOf(world, 'QWEN') } }
+      if (variables.apiKey === 'wrong') return failure('The provider refused this key.', 'CUSTOM_PROVIDER_KEY_REFUSED')
+      if (variables.apiKey === 'offline') return failure('The provider did not answer.', 'CUSTOM_PROVIDER_NO_ANSWER')
+      return { replaceCustomProviderKey: credentialOf(world, variables.providerId) }
     case 'EnsureProviderModelCatalog': return { ensureProviderModelCatalog: discover(world, providerOf(variables.providerId)) }
     case 'ReloadProviderModelCatalog':
       if (fails) return failure('MODEL_CATALOG_REQUEST_FAILED')
@@ -142,10 +125,6 @@ export const providerKeysAnswer = (name, variables, world) => {
       if (fails) return failure('The custom provider could not be removed.')
       world.providers = world.providers.filter(entry => entry.id !== variables.providerId)
       return { deleteCustomProvider: { __typename: 'DeleteCustomProviderResult', providerId: variables.providerId, deleted: true } }
-    case 'SaveGeminiAiStudio': return gemini('saveGeminiAiStudio', 'AI_STUDIO', { aiStudioConfigured: true }, variables.activateAfterSave)
-    case 'SaveGeminiVertexExpress': return gemini('saveGeminiVertexExpress', 'VERTEX_EXPRESS', { vertexExpressConfigured: true }, variables.activateAfterSave)
-    case 'SaveGeminiVertexProject': return gemini('saveGeminiVertexProject', 'VERTEX_PROJECT', { vertexProject: { project: variables.project, location: variables.location } }, variables.activateAfterSave)
-    case 'UseGeminiMode': return gemini('useGeminiMode', variables.mode, {}, true)
     default: return undefined
   }
 }

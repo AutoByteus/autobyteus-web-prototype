@@ -277,12 +277,22 @@ presentation code run unchanged; only what sits under them is simulated:
 
 The pinned source runs for comparison against `prototype/source-observation/mock-node.mjs`, which uses the same fixtures and the same world.
 
+## Agent Runtimes' accounts, the Token tab and Token Statistics (token-area-baseline-refresh-687, source `c13b29eb61`)
+
+The pages are the app's own files; only what the node would answer is simulated.
+
+| Production capability | Visible experience preserved | Local implementation | Intentionally absent |
+| --- | --- | --- | --- |
+| The accounts of a runtime: list, Switch, Remove, Add account, sign in again, what a check finds | Every line, note, refusal and outcome of the page, in every window of this browser | `prototype/runtime-accounts/accountsWorld.ts` (the accounts), `accountsNode.ts` (the page's requests) | The vendors' programs, real accounts, stopping agents |
+| Signing in in the app's terminal | The terminal, the login page opening, done, cancelled and failed outcomes | `signIns.ts` and `signInScript.ts`: a scripted terminal behind the app's own WebSocket client; a vendor's address opens the stand-in page `public/prototype-assets/vendor-sign-in.html`, never the vendor | A shell, any vendor page, any credential |
+| A run's token usage and what it costs | Every number, note and unavailable state of the Token tab | Invented summaries in `prototype/shared/token-usage-fixture.js` | Metering, price lists |
+
 ## Model Routing (delegated-runtime-model-routing)
 
 | Production capability | Visible experience preserved | Local implementation | Intentionally absent |
 | --- | --- | --- | --- |
 | The node's Model Routing switch, Auto-approve, the router's time limit, the router's launch (runtime, model, model settings), status and its problem (`modelRoutingStatus` and five mutations), as the page at `d3474a7b99` reads and sets them | Switch, status strip, Auto-approve row, time limit, Configuration (the app's standard Runtime/Model menu), Talk to the router, save failures | `prototype/model-routing/modelRoutingWorld.mjs` answers them through `utils/apolloClient.ts`; settings live in the page's memory (a reload resets), the starting seed is hidden (`autobyteus.prototype.modelRouting`) | Server settings, persistence, validation of the launch, the router agent |
-| Decision records and statistics (`modelRoutingDecisions` by Task with paging and the Model Router / Not routed filter, `modelRoutingStatistics` by period) | Decisions (groups, delegations, launch rows, skipped layers, router failures, Show more), Overview (periods, sources bar, kinds, models), links to runs | The same module, derived from invented delegations in `modelRoutingData.ts`; the page's numbers are counted from those records (no server rules) | Recording at delegation time, the decision log files |
+| The router's requests (`modelRoutingRequests`, with paging and the filters) | Decisions (requests by day, their answers, failures and launch rows, Show more), links to runs | The same module, from invented requests in `routerActivity.mjs` and delegations in `modelRoutingData.ts` (no server rules) | Recording at delegation time, the decision log files |
 | The router's own run | Its conversation (requests, tool cards, a rejected answer, teaching), Internal mark and strip | A stored run `run-model-router` answered through `withModelRouting` in the mock GraphQL layer | A live router, its tools, the 60 s limit |
 | A routed copy's recorded source | Settings rows: "Model Router · kind", reason, View decision, remote copies with their node | Rows are overlaid from the decision records (`routingRows.ts`); the recorded origin stays a valid existing one. The product records `model_router` with its reason and task kind | The contract change itself |
 | `delegate_task` result lines | Activity → Result text | `delegationResult` in `modelRoutingFixture.ts` | The tool |
@@ -299,9 +309,9 @@ The pinned source runs for comparison against `prototype/source-observation/mock
 
 | Production capability | Visible experience preserved | Local implementation | Intentionally absent |
 | --- | --- | --- | --- |
-| A node's vault: labelled keys, the key in use, Qwen's address, Gemini's mode, the web-search service | Every form, menu, message and refusal of the page | `prototype/vault/vaultWorld.ts` (both nodes' vaults, kept in localStorage without any value), read through `composables/settings/useVault.ts` | The encrypted file, any key value |
+| A node's vault: labelled keys, the key in use, Qwen's address, Gemini's mode, the web-search service | Every form, menu, message and refusal of the page | `prototype/vault/vaultWorld.ts` (both nodes' vaults, kept in localStorage without any value), read by the app's own page through `prototype/vault/vaultNode.ts`, which answers its `/rest/vault` requests | The encrypted file, any key value |
 | The node's other secrets, and where they are set up | Every named secret with its field, its check and refusals; the same state on the application's page, MCP Servers and Integrations | `other` in the same world, only "set" or "not set"; `vaultIntoApplications`, `vaultServers` and `vaultHasIntegration` in `vaultWorld.ts` give it to those pages. Removing a token on Integrations or a server on MCP Servers does not change Others | The owners' services, any value |
 | Sharing between nodes: addresses, access keys and who used them last, connection, its refusals | All states on both nodes' windows, live between two tabs of this browser | The same world; the other window follows through the browser's storage event | Network, hashing, the use log |
-| Sign-in or API key per agent runtime | The choice, the key in use, its reasons | `auth` in the same world; the rest of the row from the baseline's fixtures | Starting a runtime with a key |
+| The key DeepSeek Harness runs with | The key in use, or why there is none | `prototype/vault/vaultRuntimeKey.ts`, from the same world | Starting a runtime with a key |
 | A run that fails because of a key | The card of each of the seven problems | `prototype/turn-failure/turnFailureFixture.ts` (`run-tf-key-0001`) | Real provider calls |
 | Trying a new custom provider | Its models, or no answer: `nowhere.example.com` and the key `wrong` are refused | `prototype/provider-keys/providerKeysWorld.mjs` | Any request to an address |

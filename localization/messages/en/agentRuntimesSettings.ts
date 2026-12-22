@@ -53,6 +53,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.signIn.notApplicable": "Not applicable",
   "settings.agentRuntimes.signIn.action": "Sign in",
   "settings.agentRuntimes.signIn.signingIn": "Signing in…",
+  "settings.agentRuntimes.signIn.failed": "Sign-in didn't finish. Try again.",
   "settings.agentRuntimes.signIn.cancel": "Cancel",
   "settings.agentRuntimes.update.action": "Update",
   "settings.agentRuntimes.update.updating": "Updating…",
@@ -71,7 +72,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.announce.installed": "{{name}} {{version}} installed.",
   "settings.agentRuntimes.announce.installFailed": "{{name}} install failed.",
   "settings.agentRuntimes.announce.signedIn": "{{name}} is signed in.",
-  // runtime-accounts-redesign-498 (design): the accounts of a runtime, by email, and the sign-in terminal.
   "settings.agentRuntimes.accounts.addAccount": "Add account",
   "settings.agentRuntimes.accounts.listLabel": "{{name}} accounts",
   "settings.agentRuntimes.accounts.inUse": "In use",

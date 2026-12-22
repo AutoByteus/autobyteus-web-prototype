@@ -12,6 +12,10 @@ export const DELETE_SERVER_SETTING = gql`
   }
 `
 
+export const USE_SEARCH_PROVIDER = gql`
+  mutation UseSearchProvider($provider: String!) { useSearchProvider(provider: $provider) }
+`
+
 export const SET_SEARCH_CONFIG = gql`
   mutation SetSearchConfig(
     $provider: String!

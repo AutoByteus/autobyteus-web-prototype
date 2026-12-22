@@ -7,8 +7,9 @@
 //   `ClearUpdateNotification`, `GetUpdateChecksCapability`, `SetUpdateChecksEnabled`. Updating a package or a skill
 //   source (the source's own existing mutations) marks its notification handled.
 // - Settings → Agent Runtimes (runtime-lifecycle-review; vault-settings-baseline-refresh-779; agent-runtimes-baseline-refresh-498): `AgentRuntimes` and its
-//   six mutations (the sixth switches to a newer update channel). Work moves one step per read of `AgentRuntimes`, so the observation node and the
-//   baseline advance alike. DeepSeek Harness's `key` (the key in use) is added from the simulated vault (prototype/vault/vaultRuntimeKey.ts).
+//   three version mutations. Work moves one step per read of `AgentRuntimes`, so the observation node and the baseline advance alike.
+//   DeepSeek Harness's `key` (the key in use) is added from the simulated vault (prototype/vault/vaultRuntimeKey.ts), the accounts and their
+//   sign-ins from prototype/runtime-accounts/accountsNode.ts; a row here only says whether its own sign-in is signed in.
 // - update-checks-and-auto-updates (autobyteus-210, design-only): a fourth category (`AGENT_RUNTIME`, the desktop's own node),
 //   automatic outcomes on the notifications (`outcome`), the node's check intervals and automatic-update switches
 //   (`GetUpdateAutomationSettings`, `SetUpdateAutomationSettings`), and a scripted timeline: turning a switch on applies
@@ -22,7 +23,7 @@ const failure = (message, code) => ({ __projectError: { message, extensions: { c
 
 export const NODE_SETTINGS_MUTATIONS = new Set([
   'MarkUpdateNotificationsRead', 'ClearUpdateNotification', 'SetUpdateChecksEnabled', 'SetUpdateCheckInterval', 'SetAutomaticUpdates', 'UpdateAgentPackage',
-  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'SwitchAgentRuntimeChannel', 'StartAgentRuntimeSignIn', 'CancelAgentRuntimeSignIn',
+  'CheckAgentRuntimes', 'UpdateAgentRuntime', 'SwitchAgentRuntimeChannel',
 ])
 
 // ---------------------------------------------------------------- Notification Center
@@ -94,10 +95,9 @@ const UPDATE_STEPS = ['Resolving the latest version', 'Downloading the update', 
 const INSTALL_STEPS = ['Reading the newest version', 'Downloading the package', 'Checking that it starts']
 // Reads a check needs before a runtime's answer arrives (the vendor sources answer one by one).
 const CHECK_READS = { codex_app_server: 1, claude_agent_sdk: 2, antigravity_cli: 2, grok_build: 2, deepseek_harness: 1 }
-const SIGN_IN_READS = 3
 const runtime = (kind, fields) => ({
   kind, installed: true, version: null, latest: null, checkFails: false, updateFails: false, account: 'SIGNED_IN', route: 'BROWSER', agents: 0,
-  checking: 0, updatesState: 'NOT_CHECKED', accountState: 'UNKNOWN', checkedAt: null, operation: null, signInFails: false,
+  checking: 0, updatesState: 'NOT_CHECKED', accountState: 'CHECKING', checkedAt: null, operation: null,
   // Node installs: the version Update skips, and how an install of a missing runtime ends.
   skipped: null, installFails: false,
   // agent-runtimes-baseline-refresh-498: the update channel the installed version follows, a newer one the user may switch to, and how the switch ends.
@@ -165,7 +165,7 @@ const runtimeRows = (scenario) => {
     Object.assign(grok, { updatesState: grok.latest !== grok.version ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE', accountState: 'SIGNED_IN', checkedAt: hoursAgo(0.3) })
   }
   if (scenario === 'runtimes_update_fails') Object.assign(row('claude_agent_sdk'), { updateFails: true })
-  if (scenario === 'runtimes_sign_in_fails') Object.assign(row('codex_app_server'), { account: 'SIGNED_OUT', signInFails: true })
+  if (scenario === 'runtimes_sign_in_fails') Object.assign(row('codex_app_server'), { account: 'SIGNED_OUT' })
   // A remote node whose server can open a browser on its own desktop: Codex is signed out there, and Sign in finishes.
   if (scenario === 'runtimes_remote_desktop') Object.assign(row('codex_app_server'), { account: 'SIGNED_OUT' })
   return rows
@@ -217,9 +217,6 @@ const advanceRuntimes = (ns) => {
         const note = ns.notifications.find(entry => entry.kind === 'AGENT_RUNTIME' && entry.sourceId === item.kind)
         if (note && note.state === 'WAITING') Object.assign(note, { state: 'HANDLED', read: true, outcome: operation.automatic ? 'AUTO_UPDATED' : null, handledRevision: to, handledAt: new Date().toISOString() })
       }
-    } else if (operation.steps >= (ns.runtimes.signInReads ?? SIGN_IN_READS)) {
-      if (item.signInFails) item.operation = { kind: 'SIGN_IN', state: 'DID_NOT_FINISH', command: null, step: null, fromVersion: null, toVersion: null, error: null, steps: 0 }
-      else { item.account = 'SIGNED_IN'; item.accountState = 'SIGNED_IN'; item.operation = null }
     }
   }
 }
@@ -232,11 +229,12 @@ const runtimeView = (item) => ({
   updates: { __typename: 'AgentRuntimeUpdates', state: item.installed ? item.checking > 0 ? 'CHECKING' : item.updatesState : 'NOT_CHECKED', latestVersion: item.installed && item.updatesState === 'UPDATE_AVAILABLE' ? item.latest : null,
     ...channelView(item) },
   skippedVersion: item.skipped ? { __typename: 'AgentRuntimeSkippedVersion', version: item.skipped.version } : null,
-  account: { __typename: 'AgentRuntimeAccount', state: !item.installed ? 'NOT_APPLICABLE' : item.checking > 0 ? 'CHECKING' : item.accountState },
+  // A known sign-in keeps its state while it is checked again.
+  accountsMode: 'STATE_ONLY', accounts: [{ __typename: 'AgentRuntimeAccount', id: 'default', own: true, active: true, state: item.installed ? item.accountState : 'NOT_APPLICABLE', email: null, organization: null }],
   signInRoute: item.route, installInstructionsUrl: INSTALL_URL[item.kind], runningAgentCount: item.agents,
-  operation: item.operation ? { __typename: 'AgentRuntimeOperation', kind: item.operation.kind, state: item.operation.state, command: item.operation.command, step: item.operation.step,
+  operation: item.operation ? { __typename: 'AgentRuntimeOperation', kind: item.operation.kind, accountId: null, state: item.operation.state, outcome: null, outcomeAccountId: null, command: item.operation.command, step: item.operation.step,
     fromVersion: item.operation.fromVersion, toVersion: item.operation.toVersion, error: item.operation.error } : null,
-  checkedAt: item.checkedAt, key: null,
+  checkInProgress: item.checking > 0, checkedAt: item.checkedAt, key: null,
 })
 
 // ---------------------------------------------------------------- state
@@ -262,13 +260,11 @@ const nodeSettingsState = (state) => {
   if (state.nodeSettings) return state.nodeSettings
   const scenario = state.scenario
   const runtimes = { rows: runtimeRows(scenario), reads: 0 }
-  // windows-own-desktop-792 (design, DEC-018): in the Windows app (its frame answers this key) Codex is not signed in yet,
-  // and its sign-in, finished by the user in Your AutoByteus's browser, takes longer than on the Mac.
+  // windows-own-desktop-792 (design, DEC-018): in the Windows app (its frame answers this key) Codex is not signed in yet.
   const windows = typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.computerEngine') === 'windows'
   if (windows) {
     const codex = runtimes.rows.find(item => item.kind === 'codex_app_server')
     if (codex) Object.assign(codex, { account: 'SIGNED_OUT', accountState: 'SIGNED_OUT' })
-    runtimes.signInReads = 8
   }
   const sources = scenario === 'updates_many' ? manyNotifications() : scenario === 'updates_auto_on' ? outcomeNotifications()
     : scenario === 'updates_outcomes_only' ? [outcomeNotifications()[0]]
@@ -393,7 +389,7 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
     case 'GetUpdateNotifications': case 'MarkUpdateNotificationsRead': case 'ClearUpdateNotification': case 'GetUpdateChecksCapability': case 'SetUpdateChecksEnabled':
     case 'GetUpdateAutomationSettings': case 'SetUpdateCheckInterval': case 'SetAutomaticUpdates':
     case 'AvailableAgentRuntimes':
-    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'SwitchAgentRuntimeChannel': case 'StartAgentRuntimeSignIn': case 'CancelAgentRuntimeSignIn':
+    case 'AgentRuntimes': case 'CheckAgentRuntimes': case 'UpdateAgentRuntime': case 'SwitchAgentRuntimeChannel':
       return nodeSettingsState(state)
     default: return null
   } })()
@@ -433,6 +429,8 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
     case 'AvailableAgentRuntimes': {
       // Settings → Model Routing → "Agent runtimes now" (autobyteus-303): what can run on this node now, read live.
       ns.availableReads = (ns.availableReads ?? 0) + 1
+      // The reading takes a moment, so the page shows that it is checking.
+      state.lastDelayMs = 450
       if (state.scenario === 'routing_load_failed' && ns.availableReads === 1) return failure('Synthetic available agent runtimes read failure.', 'AVAILABLE_AGENT_RUNTIMES_FAILED')
       if (state.scenario === 'routing_check_fails' && ns.availableReads > 1) return failure('Synthetic available agent runtimes read failure.', 'AVAILABLE_AGENT_RUNTIMES_FAILED')
       return { availableAgentRuntimes: availableRuntimesReport(state.scenario) }
@@ -471,18 +469,6 @@ export const nodeSettingsOperation = (operationName, variables, state) => {
       item.operation = newOperation('SWITCH_CHANNEL', item.newerChannel.switchCommand, item.version, item.newerChannel.version)
       return { switchAgentRuntimeChannel: true }
     }
-    case 'StartAgentRuntimeSignIn': {
-      const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])
-      if (!item || !item.installed || item.operation?.state === 'RUNNING' || item.route !== 'BROWSER') return { startAgentRuntimeSignIn: false }
-      item.operation = { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null, steps: 0 }
-      return { startAgentRuntimeSignIn: true }
-    }
-    case 'CancelAgentRuntimeSignIn': {
-      const item = ns.runtimes.rows.find(row => row.kind === variables[RUNTIME_ID])
-      if (item?.operation?.kind === 'SIGN_IN' && item.operation.state === 'RUNNING') item.operation = null
-      return { cancelAgentRuntimeSignIn: true }
-    }
-
     default: return undefined
   }
 }

@@ -7,7 +7,7 @@
     </div>
     <div ref="cell" class="min-w-0 focus:outline-none" tabindex="-1" @keydown.enter="onEnter">
       <VaultSecretInput
-        v-model="value" :disabled="testing" :placeholder="!isSet ? t('settings.vault.other.notSet') : asking ? t('settings.vault.other.enterNew') : ''"
+        v-model="value" :disabled="busy || testing" :placeholder="!isSet ? t('settings.vault.other.notSet') : asking ? t('settings.vault.other.enterNew') : ''"
         :label="t('settings.vault.other.secretOf', { secret: name, owner: owner.name })" :description="isSet ? t('settings.vault.savedHidden') : undefined" :dots="isSet && !asking" testid="vault-secret-input"
         @focus="asking = true" @blur="asking = false" @update:model-value="error = ''; asking = true"
       />
@@ -24,8 +24,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
-import type { OtherSecret, SecretOwner } from '~/prototype/vault/vaultWorld'
+import { useVault } from '~/stores/keyVaultStore'
+import type { OtherSecret, SecretOwner } from '~/types/keyVault'
 import VaultSecretInput from './VaultSecretInput.vue'
 import { primaryButton } from './vaultStyles'
 

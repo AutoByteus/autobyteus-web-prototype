@@ -7,4 +7,6 @@ export * from "./remote-task-execution-dtos.js";
 export * from './accepted-input-identity.js';
 export * from './agent-runtime-names.js';
 export * from './tool-summary-argument-keys.js';
+export * from './continue-turn-dtos.js';
+export * from './switchable-models.js';
 //# sourceMappingURL=index.d.ts.map

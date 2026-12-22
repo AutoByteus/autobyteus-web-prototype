@@ -14,6 +14,10 @@ export const GET_SERVER_SETTINGS = gql`
   }
 `
 
+export const ACTIVE_SEARCH_PROVIDER = gql`
+  query ActiveSearchProvider { activeSearchProvider }
+`
+
 export const GET_SEARCH_CONFIG = gql`
   query GetSearchConfig {
     getSearchConfig {

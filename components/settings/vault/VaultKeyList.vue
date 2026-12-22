@@ -2,13 +2,13 @@
   <section class="vault-keys" :data-testid="`vault-keys-${keyring}`" :aria-label="t('settings.vault.keysOf', { provider: name })">
     <!-- The vault's keys are not known now, or this access key does not cover them -->
     <p v-if="ring.unknown" class="text-sm text-gray-600" data-testid="vault-keys-unknown">{{ t('settings.vault.unknown') }}</p>
-    <p v-else-if="!ring.keys.length && connected" class="text-sm text-gray-600" data-testid="vault-keys-none">{{ problem ? t('settings.vault.noKeyOffline', { node: vaultName, provider: name }) : t('settings.vault.noKeyUseOnly', { node: vaultName, provider: name }) }}</p>
-    <template v-else-if="!ring.keys.length">
+    <p v-else-if="!ring.keys.length && connected && !ring.choiceRemoved" class="text-sm text-gray-600" data-testid="vault-keys-none">{{ problem ? t('settings.vault.noKeyOffline', { node: vaultName, provider: name }) : t('settings.vault.noKeyUseOnly', { node: vaultName, provider: name }) }}</p>
+    <template v-else-if="!ring.keys.length && !connected">
       <div class="vault-rows"><div class="vault-row"><VaultKeyNewRow :key="`first-${keyring}`" :keyring="keyring" :initial-label="t('settings.vault.defaultLabel')" :cancellable="false" @saved="added" /></div></div>
     </template>
 
     <template v-else>
-      <p v-if="ring.choiceRemoved" class="mb-3" :class="amberBox" role="status" data-testid="vault-choice-removed">{{ ring.choiceRemoved.label ? t('settings.vault.choiceRemoved', { label: ring.choiceRemoved.label, node: vaultName }) : t('settings.vault.choiceRemovedUnknown', { node: vaultName }) }}</p>
+      <p v-if="ring.choiceRemoved" class="mb-3" :class="amberBox" role="status" data-testid="vault-choice-removed">{{ t('settings.vault.choiceRemovedUnknown', { node: vaultName }) }}</p>
       <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
       <ul class="vault-rows" :class="connected ? 'divide-y divide-gray-100' : ''">
@@ -52,9 +52,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import { useSettingsLayout } from '~/composables/settings/useSettingsBar'
-import type { VaultKey } from '~/prototype/vault/vaultWorld'
+import type { VaultKey } from '~/types/keyVault'
 import VaultKeyField from './VaultKeyField.vue'
 import VaultKeyNewRow from './VaultKeyNewRow.vue'
 import VaultName from './VaultName.vue'

@@ -22,8 +22,10 @@
  * - `no_sign_in`: Codex works with another provider that needs no sign-in.
  */
 import { computed, reactive } from 'vue'
-import { accountsOf, recheckAccounts, runningOn, seedOf, useAccountOnNode, type Identity, type RuntimeAccount } from '~/prototype/runtime-accounts/accountsWorld'
-import { signInOf } from '~/prototype/runtime-accounts/signIns'
+import { useAccount } from '~/prototype/runtime-accounts/accountsNode'
+import { accountRows, modeOf, recheckAccounts, runningOn, type AccountRow, type Identity } from '~/prototype/runtime-accounts/accountsWorld'
+import { operationOf } from '~/prototype/runtime-accounts/signIns'
+import { forgetNodeRuntimeReading } from '~/services/runContinuation/nodeRuntimeReading'
 import { loseConnectionFor, nodeAnswers, phoneAccessOff } from './phoneConnection'
 
 /** The desktop page's order. */
@@ -31,7 +33,7 @@ const RUNTIMES = ['codex_app_server', 'claude_agent_sdk', 'antigravity_cli', 'gr
 
 /** `accounts`: the lines. Else the runtime has one line without an account: not checked yet, not readable, a relayed runtime's sign-in, or none needed. */
 export type RuntimeShows = 'accounts' | 'checking' | 'unreadable' | 'signed_in' | 'signed_out' | 'sign_in_unknown' | 'not_needed'
-export interface PhoneRuntime { kind: string; shows: RuntimeShows; /** No check has ended since the node started: emails from before, without their state. */ unchecked: boolean; accounts: RuntimeAccount[]; running: number; /** The line a sign-in on the computer runs on. */ signingInOn: string | null }
+export interface PhoneRuntime { kind: string; shows: RuntimeShows; /** No check has ended since the node started: emails from before, without their state. */ unchecked: boolean; accounts: AccountRow[]; running: number; /** The line a sign-in on the computer runs on. */ signingInOn: string | null }
 /** `switching`: sent, no answer yet. `unknown`: the answer was lost; only a new reading of the node settles it. */
 export interface PendingSwitch { id: string; who: Identity; from: Identity; phase: 'switching' | 'unknown' }
 export type PhoneNote =
@@ -45,8 +47,14 @@ const state = reactive({
   checking: false,
   pending: {} as Record<string, PendingSwitch | undefined>,
   notes: {} as Record<string, PhoneNote | undefined>,
+  /** The account in use when the note was written: another one, and the note goes. */
+  noteOn: {} as Record<string, string | undefined>,
   /** Runtimes whose first check since the node's start hasn't ended. */
   unchecked: {} as Record<string, boolean | undefined>,
+  /** The node was read again: the screen shows what it said then. */
+  readings: 0,
+  /** Switches that ended: a failed turn's card on this phone then reads the accounts again. */
+  ended: 0,
 })
 /** Runtimes whose accounts the node is changing now; it says so in its list. */
 const changing = new Set<string>()
@@ -55,8 +63,18 @@ const stored = (key: string): string => { try { return localStorage.getItem(`aut
 const identity = ({ email, organization }: Identity): Identity => ({ email, organization })
 const NOBODY: Identity = { email: null, organization: null }
 
-const accounts = (kind: string): RuntimeAccount[] => accountsOf(kind, kind === 'antigravity_cli' && seedOf() !== 'unreadable' ? 'SIGNED_OUT' : 'SIGNED_IN') ?? []
+/** Antigravity was never signed in on the example node. */
+const accounts = (kind: string): AccountRow[] => accountRows(kind, kind === 'antigravity_cli' ? 'SIGNED_OUT' : 'SIGNED_IN')
 const activeOf = (kind: string) => accounts(kind).find((one) => one.active)
+
+/** A switch is over: its line is free again, and what the cards read before it is out of date. */
+const over = (kind: string): void => {
+  state.pending[kind] = undefined
+  state.noteOn[kind] = activeOf(kind)?.id
+  state.readings++
+  forgetNodeRuntimeReading()
+  state.ended++
+}
 
 /** A lost answer, once the node is no longer busy with the change: what it uses now, and nothing about a failure. */
 const settle = (kind: string): void => {
@@ -64,7 +82,7 @@ const settle = (kind: string): void => {
   if (lost?.phase !== 'unknown' || changing.has(kind)) return
   const active = activeOf(kind)
   state.notes[kind] = active?.id === lost.id ? { kind: 'switchedAnswerLost', who: lost.who, from: lost.from } : { kind: 'answerLost', active: identity(active ?? NOBODY) }
-  state.pending[kind] = undefined
+  over(kind)
 }
 
 let missed = 0
@@ -76,9 +94,16 @@ const read = (): void => {
   if (nodeAnswers() && !phoneAccessOff()) {
     missed = 0
     state.link = 'ready'
-    for (const kind of RUNTIMES) settle(kind)
+    state.readings++
+    for (const kind of RUNTIMES) {
+      settle(kind)
+      // Another account came into use since, for example by a switch on the computer: a note never contradicts the list.
+      if (state.notes[kind] && state.noteOn[kind] !== activeOf(kind)?.id) state.notes[kind] = undefined
+    }
   } else if (++missed >= 2 || state.link !== 'ready') state.link = 'unreachable'
 }
+/** After opening the screen, or back from the background, an old list must not stand there: one missed reading is enough. */
+const readFirst = (): void => { missed = 1; read(); schedule() }
 const schedule = (): void => {
   if (timer) clearTimeout(timer)
   timer = readers || waiting() ? setTimeout(() => { read(); schedule() }, 3000) : null
@@ -100,14 +125,16 @@ export const startReading = (): (() => void) => {
   // A list from an earlier visit is not shown as current.
   if (readers === 1 && !Object.values(state.pending).some(Boolean)) state.link = 'loading'
   if (!started && stored('phoneList') === 'first_check') for (const kind of RUNTIMES) state.unchecked[kind] ??= true
-  void pause(500).then(() => { read(); schedule(); void checkOnOpening() })
-  return () => { readers--; if (!readers) for (const kind of RUNTIMES) if (!state.pending[kind]) state.notes[kind] = undefined }
+  void pause(500).then(() => { readFirst(); void checkOnOpening() })
+  const back = () => { if (document.visibilityState === 'visible') readFirst() }
+  document.addEventListener('visibilitychange', back)
+  return () => { document.removeEventListener('visibilitychange', back); readers--; if (!readers) for (const kind of RUNTIMES) if (!state.pending[kind]) state.notes[kind] = undefined }
 }
 /** The bar's Check again: the node also reads every sign-in anew. On a node that doesn't answer: Retry. */
 export const checkAgain = async (): Promise<void> => {
   if (state.checking) return
   state.checking = true
-  if (state.link === 'ready' && nodeAnswers()) await recheckAccounts()
+  if (state.link === 'ready' && nodeAnswers()) { await pause(1500); recheckAccounts() }
   else await pause(900)
   state.checking = false
   read()
@@ -127,7 +154,7 @@ export const switchOnPhone = async (kind: string, id: string): Promise<void> => 
   // The node: it does what it received, whether or not the phone hears of it.
   const received = nodeAnswers() && how !== 'lost_not_done'
   if (received && how !== 'busy') changing.add(kind)
-  const answer = received && how !== 'busy' ? pause(takes).then(() => { changing.delete(kind); return useAccountOnNode(kind, id) }) : null
+  const answer = received && how !== 'busy' ? pause(takes).then(() => { changing.delete(kind); return useAccount(kind, id) }) : null
   if (how.startsWith('lost')) setTimeout(() => loseConnectionFor({ lost_short: 1500, lost_late: 4000, lost_stays: 60_000 }[how] ?? 12_000), 1000)
   // The phone: it waits for the answer as long as the connection holds.
   let lost = !nodeAnswers()
@@ -138,12 +165,12 @@ export const switchOnPhone = async (kind: string, id: string): Promise<void> => 
     schedule()
     return
   }
-  const result = how === 'busy' ? { code: 'busy' as const, ...names } : await answer
-  state.pending[kind] = undefined
+  const result = how === 'busy' ? { code: 'busy' } : await answer
+  over(kind)
   if (!result) return
-  if (result.code === null) state.notes[kind] = { kind: 'switched', who: result.who, from: result.from, notStopped: result.notStopped }
-  else if (result.code === 'unread') state.notes[kind] = { kind: 'unread', who: result.who, active: result.from }
-  else state.notes[kind] = { kind: result.code, who: result.who }
+  if (result.code === null) state.notes[kind] = { kind: 'switched', ...names, notStopped: ('agentsNotStopped' in result && result.agentsNotStopped) || 0 }
+  else if (result.code === 'ACCOUNT_SIGN_IN_UNREADABLE') state.notes[kind] = { kind: 'unread', who: names.who, active: names.from }
+  else state.notes[kind] = { kind: result.code === 'busy' ? 'busy' : result.code === 'ACCOUNT_NOT_SIGNED_IN' ? 'ended' : 'failed', who: names.who }
 }
 
 /** What the relay of a relayed node says. */
@@ -152,13 +179,14 @@ const RELAYED = { codex_app_server: 'signed_in', claude_agent_sdk: 'signed_in', 
 export const usePhoneAccounts = () => ({
   state,
   runtimes: computed<PhoneRuntime[]>(() => RUNTIMES.filter((kind) => !(kind === 'grok_build' && stored('phoneList') === 'first_check' && !state.unchecked[kind])).map((kind) => {
-    const signIn = signInOf(kind)
+    void state.readings
+    const signIn = operationOf(kind)
     const list = stored('phoneList')
     const unchecked = state.unchecked[kind] === true
-    const shows: RuntimeShows = list === 'unreadable' ? 'unreadable' : list === 'relayed' ? RELAYED[kind]
+    const shows: RuntimeShows = list === 'unreadable' || modeOf(kind) === 'UNREADABLE' ? 'unreadable' : list === 'relayed' ? RELAYED[kind]
       : list === 'no_sign_in' && kind === 'codex_app_server' ? 'not_needed'
       : unchecked && (kind === 'grok_build' || !accounts(kind).some((one) => one.email)) ? 'checking' : 'accounts'
-    return { kind, shows, unchecked, accounts: shows === 'accounts' ? accounts(kind) : [], running: runningOn(kind), signingInOn: signIn && signIn.state !== 'failed' ? signIn.accountId ?? null : null }
+    return { kind, shows, unchecked, accounts: shows === 'accounts' ? accounts(kind) : [], running: runningOn(kind), signingInOn: signIn?.state === 'RUNNING' ? signIn.accountId : null }
   })),
   accessOff: computed(() => { void state.link; return phoneAccessOff() }),
 })

@@ -4,7 +4,7 @@
     <div class="flex flex-1 items-stretch gap-6">
       <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
 
-      <div v-if="!stacked || opened" id="vault-entry" class="min-w-0 flex-1 focus:outline-none lg:sticky lg:top-5 lg:self-start" tabindex="-1">
+      <div v-if="!stacked || opened" id="vault-entry" :key="selected" class="min-w-0 flex-1 focus:outline-none lg:sticky lg:top-5 lg:self-start" tabindex="-1">
         <!-- With the bar the name is there, and the actions are where their things are: Add key below the keys, Reload Models beside Models -->
         <h3 v-if="bar" class="sr-only">{{ selectedName }}</h3>
         <div v-else class="flex min-h-11 flex-wrap items-center justify-between gap-3">
@@ -19,15 +19,15 @@
 
         <div :class="bar ? '' : 'pt-3'" data-testid="vault-detail">
           <VaultNewProvider
-            v-if="summary?.isDraft" :draft="runtime.customProviderDraft" :result="runtime.customProviderProbeResult.value" :changed="runtime.isCustomProviderProbeStale.value" :error="runtime.customProviderError.value"
+            v-if="summary?.isDraft" :draft="runtime.customProviderDraft" :result="runtime.customProviderProbeResult.value" :error="runtime.customProviderError.value"
             :probing="runtime.isProbingCustomProvider.value" :saving="runtime.isSavingCustomProvider.value" :can-probe="runtime.canProbeCustomProvider.value" :can-save="runtime.canSaveCustomProvider.value"
             @update:draft="runtime.updateCustomProviderDraft" @probe="runtime.probeCustomProviderDraft" @save="saveCustom"
           />
           <template v-else-if="summary?.isCustom">
             <p class="break-all text-sm text-gray-600" data-testid="custom-provider-address">{{ summary.baseUrl }}</p>
+            <p v-if="connected || node.sharing" class="mt-4 text-xs text-gray-500">{{ t('settings.vault.customStays') }}</p>
             <!-- Its one key: no label, no Add key, no Use. It belongs to this node, also while that is connected. -->
             <div class="vault-secrets mt-4"><VaultSecretRow :key="summary.id" :owner="customOwner!" :secret="customOwner!.secrets[0]!" /></div>
-            <p v-if="connected || node.sharing" class="mt-4 text-xs text-gray-500">{{ t('settings.vault.customStays') }}</p>
           </template>
           <VaultOptionKeys v-else-if="selected === 'GEMINI'" kind="gemini" :name="selectedName" />
           <VaultOptionKeys v-else-if="selected === 'WEB_SEARCH'" kind="search" :name="selectedName" />
@@ -52,18 +52,18 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import { useVaultEntry } from '~/composables/settings/useVaultEntry'
 import type { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import ProviderModelSection from '~/components/settings/providerApiKey/ProviderModelSection.vue'
-import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultKeyList from './VaultKeyList.vue'
 import VaultNewProvider from './VaultNewProvider.vue'
 import VaultOptionKeys from './VaultOptionKeys.vue'
 import VaultReloadModels from './VaultReloadModels.vue'
 import VaultSecretRow from './VaultSecretRow.vue'
+import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultSideMenu from './VaultSideMenu.vue'
-import type { SecretOwner } from '~/prototype/vault/vaultWorld'
+import type { SecretOwner } from '~/types/keyVault'
 import type { Dot } from './vaultMenu'
 import { linkButton, secondaryButton } from './vaultStyles'
 
@@ -101,12 +101,15 @@ const resolve = (id: string) => nameOf(id) ? id : SERVICES.includes(id) ? 'WEB_S
 const { bar, stacked, opened, selected, select, gone, become } = useVaultEntry({ tab: 'keys', param: 'provider', resolve, first: firstId, name: (id) => nameOf(id) ?? '', element: (id) => `vault-provider-${id}` })
 const summary = computed(() => props.runtime.allProvidersWithModels.value.find((item) => item.id === selected.value) ?? null)
 /** A custom provider can't be saved without a key, so there always is one. */
-const customOwner = computed<SecretOwner | null>(() => summary.value?.isCustom ? { kind: 'custom', ownerId: summary.value.id, name: summary.value.name, address: summary.value.baseUrl ?? '', secrets: [{ field: 'apiKey', label: null, state: 'set', required: false }] } : null)
+const customOwner = computed<SecretOwner | null>(() => summary.value?.isCustom ? { kind: 'custom', ownerId: summary.value.id, name: summary.value.label, address: summary.value.baseUrl ?? '', secrets: [{ field: 'apiKey', label: null, state: 'set', required: false }] } : null)
 const isProvider = computed(() => summary.value !== null)
 const isCustom = computed(() => Boolean(summary.value?.isCustom && !summary.value.isDraft))
 const canReload = computed(() => isProvider.value && props.runtime.canReloadSelectedProvider.value)
 const selectedName = computed(() => nameOf(selected.value) ?? '')
-watch(selected, (id) => { if (props.runtime.allProvidersWithModels.value.some((item) => item.id === id)) void props.runtime.selectProvider(id) }, { immediate: true })
+watch(selected, (id, before) => {
+  if (before && id !== before) props.runtime.resetCustomProviderDraft()
+  if (props.runtime.allProvidersWithModels.value.some((item) => item.id === id)) void props.runtime.selectProvider(id)
+}, { immediate: true })
 const saveCustom = async () => { await props.runtime.saveCustomProviderDraft(); const id = props.runtime.selectedProviderId.value; if (id && id !== selected.value) become(id) }
 const removeCustom = async () => { await props.runtime.deleteCustomProvider(selected.value); if (!summary.value) gone() }
 </script>

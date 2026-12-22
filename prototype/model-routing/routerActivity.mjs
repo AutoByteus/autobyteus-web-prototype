@@ -3,8 +3,8 @@
  *
  * Shapes follow autobyteus-314 design-spec SR-007 § Data Contract B and C: one `RouterRequestRecord` per request
  * (`outcome`, `outcomeReason {code, detail}`, `routerRunId`, a usage limit's `subject.from`), joined by `requestId` to the existing records
- * (`SwitchProposalRecord`, `SwitchRecord`, `RoutingDecisionRecord`), and the status's `lastFailedRequest`. The page's list
- * is computed here from those records, as the node would answer it. There is no backend.
+ * (`SwitchProposalRecord`, `SwitchRecord`, `RoutingDecisionRecord`), and the status's `lastFailedRequest`. The Decisions
+ * list shows these requests as they are. There is no backend.
  *
  * Everything is invented and illustrative: agents, models, details, reasons, times and counts. A `detail` is only what
  * the occurrence knows beyond its code (a runtime's own text, a time-limit step), or null.
@@ -160,26 +160,6 @@ export const cancelledByRouterChange = (launch, now) => ({
   agents: [{ agent: 'researcher', agentDefinitionId: 'researcher' }], subject: { kind: 'usage_limit', from: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'prototype-opus' } },
   outcome: 'cancelled', choices: [], outcomeReason: { code: 'ROUTER_CHANGED', detail: null }, routerRunId: ROUTER_RUN,
 })
-
-// ------------------------------------------------------------------------------------------------- the page's list
-/**
- * One row of Decisions per router request, read from the request record alone (SR-008: no joins). Newest first;
- * `kind` and `outcome` filter before paging. Start subject (SR-010): `{kind: "start", taskKey | null, taskTitle, target}`;
- * the count "(n)" is `agents.length` when above 1.
- */
-export const decisionEntriesOf = (records, { kind = '', outcome = '' } = {}) => records.requests
-  .map((request) => ({
-    id: request.requestId, at: request.endedAt, kind: request.kind, outcome: request.outcome,
-    routerLaunch: request.routerLaunch, durationMs: Date.parse(request.endedAt) - Date.parse(request.openedAt),
-    outcomeReason: request.outcomeReason, routerRunId: request.routerRunId,
-    who: request.kind === 'start' ? request.subject.target : request.agents[0]?.agent ?? '',
-    agentCount: request.agents.length,
-    task: request.kind === 'start' ? { key: request.subject.taskKey ?? null, title: request.subject.taskTitle } : null,
-    usageFrom: request.kind === 'usage_limit' ? request.subject.from : null,
-    choices: request.choices,
-  }))
-  .sort((left, right) => right.at.localeCompare(left.at))
-  .filter((entry) => (!kind || entry.kind === kind) && (!outcome || entry.outcome === outcome))
 
 /**
  * The status's `lastFailedRequest` (contract C, D-16): the newest request of any launch, ignoring cancelled ones and

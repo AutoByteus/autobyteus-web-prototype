@@ -20,17 +20,17 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import type { CustomLlmProviderDraftInput, CustomLlmProviderProbeResult } from '~/stores/llmProviderConfig'
 import VaultSecretInput from './VaultSecretInput.vue'
 import { field, primaryButton } from './vaultStyles'
 
-const props = defineProps<{ draft: CustomLlmProviderDraftInput; result: CustomLlmProviderProbeResult | null; changed: boolean; error: string | null; probing: boolean; saving: boolean; canProbe: boolean; canSave: boolean }>()
+const props = defineProps<{ draft: CustomLlmProviderDraftInput; result: CustomLlmProviderProbeResult | null; error: string | null; probing: boolean; saving: boolean; canProbe: boolean; canSave: boolean }>()
 const emit = defineEmits<{ (event: 'update:draft', value: CustomLlmProviderDraftInput): void; (event: 'probe' | 'save'): void }>()
 const { t } = useVault()
 const working = computed(() => props.probing || props.saving)
 /** The models of what is in the fields now; after a change they must be loaded again. */
-const loaded = computed(() => props.result && !props.changed ? props.result : null)
+const loaded = computed(() => props.result)
 const label = computed(() => t(loaded.value ? 'settings.vault.save' : 'settings.vault.newProvider.load'))
 const change = (name: keyof CustomLlmProviderDraftInput, value: string) => emit('update:draft', { ...props.draft, [name]: value })
 const submit = () => { if (working.value) return; if (loaded.value) { if (props.canSave) emit('save') } else if (props.canProbe) emit('probe') }

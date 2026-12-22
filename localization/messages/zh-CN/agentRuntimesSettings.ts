@@ -53,6 +53,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.signIn.notApplicable": "不适用",
   "settings.agentRuntimes.signIn.action": "登录",
   "settings.agentRuntimes.signIn.signingIn": "登录中…",
+  "settings.agentRuntimes.signIn.failed": "登录未完成。请重试。",
   "settings.agentRuntimes.signIn.cancel": "取消",
   "settings.agentRuntimes.update.action": "更新",
   "settings.agentRuntimes.update.updating": "更新中…",
@@ -71,7 +72,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.announce.installed": "{{name}} {{version}} 已安装。",
   "settings.agentRuntimes.announce.installFailed": "{{name}} 安装失败。",
   "settings.agentRuntimes.announce.signedIn": "{{name}} 已登录。",
-  // runtime-accounts-redesign-498 (design): the accounts of a runtime, by email, and the sign-in terminal.
   "settings.agentRuntimes.accounts.addAccount": "添加账号",
   "settings.agentRuntimes.accounts.listLabel": "{{name}} 账号",
   "settings.agentRuntimes.accounts.inUse": "使用中",

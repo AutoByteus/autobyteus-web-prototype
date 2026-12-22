@@ -24,9 +24,9 @@
         >
           <span class="mt-2 h-2 w-2 self-start rounded-full" :class="LOOKS[look(account)].dot" aria-hidden="true" />
           <span class="min-w-0">
-            <span v-if="account.active && !unknown" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
-            <span class="block [overflow-wrap:anywhere]" :class="[LOOKS[look(account)].text, account.active && !unknown ? 'font-medium' : '']">{{ emailOf(account) }}<span v-if="organizationOf(account)" class="font-normal"> · {{ organizationOf(account) }}</span></span>
-            <span v-if="signInText(account)" class="block text-sm leading-5" :class="account.active && account.reading === 'signed_out' ? 'text-amber-700' : 'text-slate-500'">{{ signInText(account) }}</span>
+            <span v-if="account.active && !unknown && !neverSignedIn(account)" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
+            <span class="block [overflow-wrap:anywhere]" :class="[LOOKS[look(account)].text, account.active && !unknown && !neverSignedIn(account) ? 'font-medium' : '']">{{ emailOf(account) }}<span v-if="organizationOf(account)" class="font-normal"> · {{ organizationOf(account) }}</span></span>
+            <span v-if="signInText(account)" class="block text-sm leading-5" :class="account.active && account.state === 'SIGNED_OUT' ? 'text-amber-700' : 'text-slate-500'">{{ signInText(account) }}</span>
           </span>
           <span v-if="pending?.phase === 'switching' && pending.id === account.id" class="flex items-center gap-1.5 whitespace-nowrap pl-4 text-slate-500" role="status">
             <Icon icon="heroicons:arrow-path-20-solid" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{{ t('mobile.accounts.switching') }}
@@ -50,12 +50,12 @@ import { computed, useId } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import { useLocalization } from '~/composables/useLocalization';
-import type { Identity, RuntimeAccount } from '~/prototype/runtime-accounts/accountsWorld';
+import type { AccountRow, Identity } from '~/prototype/runtime-accounts/accountsWorld';
 import type { PendingSwitch, PhoneNote, PhoneRuntime } from '~/prototype/phone-accounts/phoneAccountsWorld';
 import { accountNameOf, sharedEmailOrganization } from './accountNames';
 
 const props = defineProps<{ runtime: PhoneRuntime; pending: PendingSwitch | null; note: PhoneNote | null }>();
-defineEmits<{ (event: 'switch', account: RuntimeAccount): void }>();
+defineEmits<{ (event: 'switch', account: AccountRow): void }>();
 const { t } = useLocalization();
 const titleId = `mobile-accounts-title-${useId()}`;
 const name = computed(() => agentRuntimeName(props.runtime.kind));
@@ -79,21 +79,21 @@ const bare = computed(() => ({
   sign_in_unknown: { dot: 'bg-slate-400', text: 'text-slate-500', says: t('settings.agentRuntimes.signIn.unknown') },
   not_needed: { dot: '', text: 'text-slate-400', says: t('settings.agentRuntimes.signIn.notApplicable') },
 })[props.runtime.shows]);
-const look = (account: RuntimeAccount): keyof typeof LOOKS => unknown.value ? 'unread'
+const look = (account: AccountRow): keyof typeof LOOKS => unknown.value ? 'unread'
   : props.runtime.unchecked ? (account.active ? 'unread' : 'other')
-  : !account.active || neverSignedIn(account) || (account.reading === 'unread' && !account.email) ? 'other'
-  : ({ signed_in: 'used', signed_out: 'ended', unread: 'unread' } as const)[account.reading];
-const canSwitch = (account: RuntimeAccount): boolean => !props.pending && !props.runtime.unchecked && !account.active && account.reading === 'signed_in' && props.runtime.signingInOn !== account.id;
+  : !account.active || neverSignedIn(account) || (account.state === 'UNKNOWN' && !account.email) ? 'other'
+  : account.state === 'SIGNED_IN' ? 'used' : account.state === 'SIGNED_OUT' ? 'ended' : 'unread';
+const canSwitch = (account: AccountRow): boolean => !props.pending && !props.runtime.unchecked && !account.active && account.state === 'SIGNED_IN' && props.runtime.signingInOn !== account.id;
 
 const organizationOf = (who: Identity) => sharedEmailOrganization(props.runtime.accounts, who);
 const nameOf = (who: Identity, unknownName: 'this' | 'previous' = 'this') => accountNameOf(props.runtime.accounts, who, t(`settings.agentRuntimes.accounts.${unknownName}Account`));
 /** Never signed in: the node lists the user's own sign-in without an email. */
-const neverSignedIn = (account: RuntimeAccount) => !account.email && account.reading === 'signed_out';
-const emailOf = (account: RuntimeAccount) => account.email ?? t(props.runtime.unchecked ? 'settings.agentRuntimes.checking' : neverSignedIn(account) ? 'settings.agentRuntimes.signIn.notSignedIn' : account.reading === 'unread' ? 'settings.agentRuntimes.accounts.notChecked' : 'settings.agentRuntimes.accounts.emailUnknown');
+const neverSignedIn = (account: AccountRow) => !account.email && account.state === 'SIGNED_OUT';
+const emailOf = (account: AccountRow) => account.email ?? t(props.runtime.unchecked ? 'settings.agentRuntimes.checking' : neverSignedIn(account) ? 'settings.agentRuntimes.signIn.notSignedIn' : account.state === 'UNKNOWN' ? 'settings.agentRuntimes.accounts.notChecked' : 'settings.agentRuntimes.accounts.emailUnknown');
 /** Signing in is on the computer, so a line only says that it is needed. */
-const signInText = (account: RuntimeAccount): string => props.runtime.unchecked ? '' : props.runtime.signingInOn === account.id ? t('settings.agentRuntimes.signIn.signingIn')
-  : account.reading === 'signed_out' && account.email ? t('settings.agentRuntimes.signIn.notSignedIn')
-  : account.reading === 'unread' && account.email ? t('settings.agentRuntimes.accounts.notChecked') : '';
+const signInText = (account: AccountRow): string => props.runtime.unchecked ? '' : props.runtime.signingInOn === account.id ? t('settings.agentRuntimes.signIn.signingIn')
+  : account.state === 'SIGNED_OUT' && account.email ? t('settings.agentRuntimes.signIn.notSignedIn')
+  : account.state === 'UNKNOWN' && account.email ? t('settings.agentRuntimes.accounts.notChecked') : '';
 
 const lines = computed<string[]>(() => {
   if (unknown.value) return [t('mobile.accounts.note.checking')];

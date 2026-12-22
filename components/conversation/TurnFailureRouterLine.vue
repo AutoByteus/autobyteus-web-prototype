@@ -1,55 +1,38 @@
 <template>
-  <!-- model-routing-telemetry-314 (SR-009): one short line on the failed turn's card, the router's progress. It changes by
-       itself (events); nothing waits on it. No router state: no line. -->
-  <div v-if="kind" class="mt-2 text-sm" role="status" aria-live="polite" :data-router-state="kind" data-testid="turn-failure-router">
-    <p class="flex items-start gap-1.5">
-      <Icon
-        :icon="ICON[kind]"
-        class="mt-0.5 h-4 w-4 flex-shrink-0"
-        :class="[kind === 'asking' ? 'animate-spin motion-reduce:animate-none text-gray-500 dark:text-gray-400' : kind === 'failed' ? 'text-amber-500' : 'text-gray-500 dark:text-gray-400']"
-        aria-hidden="true"
-      />
-      <span class="min-w-0 break-words text-gray-800 dark:text-gray-100">
-        <template v-if="kind === 'asking'">{{ t('turnFailure.router.asking') }}</template>
-        <template v-else-if="kind === 'answered'">
-          <span>{{ t('turnFailure.router.suggests') }}</span><span v-if="launch" class="whitespace-nowrap"><span class="mx-1 inline-block h-2.5 w-2.5 rounded-[3px] align-[-1px]" :style="{ backgroundColor: runtimeColor(launch.runtimeKind) }" aria-hidden="true"></span><span class="font-medium" data-testid="turn-failure-router-model">{{ model }}</span></span>
+  <div aria-live="polite">
+    <div v-if="asking || failure || suggestion" class="mt-2 flex items-start gap-1.5 text-sm" data-testid="turn-failure-router">
+      <Icon :icon="asking ? 'heroicons:arrow-path' : failure ? 'heroicons:exclamation-triangle-solid' : 'heroicons:sparkles-solid'"
+        class="mt-0.5 size-4 shrink-0" :class="[failure ? 'text-amber-500' : 'text-gray-500', { 'animate-spin motion-reduce:animate-none': asking }]" aria-hidden="true" />
+      <div class="min-w-0 text-gray-800 dark:text-gray-100">
+        <p v-if="asking">{{ t('turnFailure.router.asking') }}</p>
+        <template v-else-if="failure">
+          <p class="truncate font-medium text-amber-800 dark:text-amber-400" :title="failure.short">{{ t('turnFailure.router.failed', { reason: failure.short }) }}</p>
+          <p v-if="failure.extra" :title="failure.extra" class="truncate text-xs text-gray-600 dark:text-gray-300">{{ failure.extra }}</p>
         </template>
-        <span v-else class="font-medium text-amber-800 dark:text-amber-300" data-testid="turn-failure-router-failure">{{ t('turnFailure.router.failed', { reason: short }) }}</span>
-      </span>
-    </p>
-    <!-- The second line: the router's one-sentence reason, or the failure's detail (one line; full text on hover). Neutral
-         text: a suggestion is good news on this card; only a failure takes the warning colour. -->
-    <p v-if="kind === 'answered' && reason" class="ml-[1.375rem] mt-0.5 break-words text-xs text-gray-600 dark:text-gray-300" data-testid="turn-failure-router-reason">{{ reason }}</p>
-    <p v-if="kind === 'failed' && extra" class="ml-[1.375rem] mt-0.5 truncate text-xs text-gray-600 dark:text-gray-300" :title="extra" data-testid="turn-failure-router-detail">{{ extra }}</p>
+        <template v-else-if="suggestion">
+          <p class="break-words">{{ t('turnFailure.router.suggests') }}
+            <span class="mr-1 inline-block size-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(suggestion.runtimeKind) }" />
+            <strong class="font-medium">{{ names.modelLabel(suggestion.runtimeKind, suggestion.llmModelIdentifier) }}</strong>
+          </p>
+          <p v-if="reading?.reason" class="break-words text-xs text-gray-600 dark:text-gray-300">{{ reading.reason }}</p>
+        </template>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Icon } from '@iconify/vue';
-import { useLocalization } from '~/composables/useLocalization';
-import { failureExtra, failureShort, runtimeColor } from '~/components/settings/model-routing/modelRoutingPresentation';
-import { useModelRoutingNames } from '~/components/settings/model-routing/modelRoutingNames';
-import type { SwitchProposalState } from '~/services/runContinuation/switchProposalReading';
+import { computed } from 'vue'
+import { Icon } from '@iconify/vue'
+import { useLocalization } from '~/composables/useLocalization'
+import type { SwitchProposalReading } from '~/types/modelRouting'
+import { failureWords, runtimeColor } from '~/components/settings/model-routing/modelRoutingPresentation'
+import { useModelRoutingNames } from '~/components/settings/model-routing/modelRoutingNames'
 
-const props = defineProps<{ state: SwitchProposalState | null }>();
-const { t } = useLocalization();
-
-const ICON = { asking: 'heroicons:arrow-path', answered: 'heroicons:sparkles-20-solid', failed: 'heroicons:exclamation-triangle-20-solid' } as const;
-
-/** asking | answered | failed; '' = no router state (a revision-0 read: routing off, or the server restarted). */
-const kind = computed<'' | keyof typeof ICON>(() => {
-  const state = props.state;
-  if (!state || state.revision === 0) return '';
-  if (state.status === 'asking') return 'asking';
-  if (state.routerFailure) return 'failed';
-  return state.proposedBy === 'model_router' ? 'answered' : '';
-});
-const launch = computed(() => props.state?.proposal ?? null);
-const names = useModelRoutingNames(() => (launch.value ? [launch.value.runtimeKind] : []));
-const model = computed(() => (launch.value ? names.modelLabel(launch.value.runtimeKind, launch.value.llmModelIdentifier) : ''));
-const reason = computed(() => props.state?.reason?.trim() ?? '');
-// The same failure words as the Decisions page (messages are cut to 300 characters by the server).
-const short = computed(() => (props.state?.routerFailure ? failureShort(props.state.routerFailure, t) : ''));
-const extra = computed(() => (props.state?.routerFailure ? failureExtra(props.state.routerFailure, t) : ''));
+const props = defineProps<{ reading?: SwitchProposalReading }>()
+const { t, resolvedLocale } = useLocalization()
+const asking = computed(() => props.reading?.status === 'asking')
+const failure = computed(() => props.reading?.routerFailure ? failureWords(props.reading.routerFailure, t, resolvedLocale.value || 'en') : null)
+const suggestion = computed(() => props.reading?.proposedBy === 'model_router' ? props.reading.proposal : null)
+const names = useModelRoutingNames(() => suggestion.value ? [suggestion.value.runtimeKind] : [])
 </script>

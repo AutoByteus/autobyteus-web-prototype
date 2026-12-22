@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import VaultCopy from './VaultCopy.vue'
 import VaultName from './VaultName.vue'
 import { dangerButton, linkButton, primaryButton, secondaryButton } from './vaultStyles'

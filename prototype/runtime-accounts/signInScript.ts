@@ -51,6 +51,16 @@ export const openVendorPage = (kind: string): boolean => {
   const top = window.screenY + Math.max(80, window.outerHeight - height)
   return Boolean(window.open(`/prototype-assets/vendor-sign-in.html?kind=${kind}&site=${site}`, `vendor-sign-in-${kind}`, `popup,width=${width},height=${height},left=${left},top=${top}`))
 }
+/** The address in the terminal opens the same page on a click: the vendor's site is never contacted. */
+export const catchVendorLinks = () => {
+  const open = window.open.bind(window)
+  window.open = (url?: string | URL, ...rest: any[]) => {
+    const kind = Object.keys(SCRIPTS).find((one) => SCRIPTS[one]!.url === String(url ?? ''))
+    if (!kind) return open(url, ...rest)
+    openVendorPage(kind)
+    return null
+  }
+}
 /** Tells when that page is open and what the user did there. */
 export const listenToVendorPage = (on: (kind: string, event: 'opened' | 'signed-in' | 'failed', result: { email: string; organization?: string; unconfirmed?: boolean }) => void) => {
   new BroadcastChannel(CHANNEL).onmessage = ({ data }) => { if (data?.kind) on(data.kind, data.event, { email: data.email ?? '', organization: data.organization, unconfirmed: data.unconfirmed }) }

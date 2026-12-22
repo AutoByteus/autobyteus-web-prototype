@@ -4,8 +4,6 @@ import type { TranslationCatalog } from '../../runtime/types';
 const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} 用量已达上限',
   'turnFailure.title.other': '发生错误',
-  'turnFailure.resets': '将于 {{time}} 重置',
-  // runtime-accounts-redesign-498 (design)
   'turnFailure.signedOut.title': '{{runtime}} 已退出登录',
   'turnFailure.signedOut.guidance': '请重新登录，然后继续。',
   // phone-account-switch-902 (design): signing in is on the computer.
@@ -14,6 +12,7 @@ const turnFailureMessages = {
   'turnFailure.signedOut.guidanceOther': '智能体现在使用 {{active}}。点击“继续”即可使用。',
   'turnFailure.signedOut.guidanceOtherUnknown': '智能体现在使用另一个账号。点击“继续”即可使用。',
   'turnFailure.signedOut.open': '打开智能体运行时',
+  'turnFailure.resets': '将于 {{time}} 重置',
   'turnFailure.guidance.usageLimit': '请切换模型，或在重置后继续。',
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',
   'turnFailure.guidance.other': '点击“继续”重试，或切换模型。',
@@ -60,12 +59,19 @@ const turnFailureMessages = {
   'turnFailure.picker.submitting': '正在切换…',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
-  // model-routing-telemetry-314 (SR-009): the router's progress on the card, one short line.
-  'turnFailure.router.asking': '路由器正在选择模型…',
-  'turnFailure.router.suggests': '路由器建议',
-  'turnFailure.router.failed': '路由器失败：{{reason}}',
+  'turnFailure.switchNotice.change': '已从 {{from}} 切换到 {{to}}。',
+  'turnFailure.switchNotice.reset': '{{runtime}} 的用量额度将于 {{time}}（本地时间）重置。',
+  'turnFailure.switchNotice.reached': '{{runtime}} 的用量已达上限。',
+  'turnFailure.switchNotice.routerReason': '由模型路由器选择：{{reason}}',
+  'turnFailure.switchNotice.router': '由模型路由器选择。',
+  'turnFailure.switchNotice.history': '根据此智能体的历史记录选择。',
+  'turnFailure.switchNotice.node': '从此节点可用的模型中选择。',
+  'turnFailure.switchNotice.thinking': '思考强度 {{value}}',
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',
+  "turnFailure.router.asking": "路由器正在选择模型…",
+  "turnFailure.router.suggests": "路由器建议",
+  "turnFailure.router.failed": "路由器失败：{{reason}}",
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

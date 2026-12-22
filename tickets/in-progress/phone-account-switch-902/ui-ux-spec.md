@@ -4,22 +4,23 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`
+- Status: `Approved`
 - Request / ticket: Task autobyteus-902, `phone-account-switch-902`, requirements revision SR-001, UI direction SR-005
 - Related IDs: UC-001, 002, 004 to 008; REQ-001 to 006; AC-001 to 007, AC-009; DEC-002. UC-009, REQ-007 and AC-008 are about the node and have no screen.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/phone-account-switch-902`
-- Review URL: <https://normys-macbook-pro.tail0347f8.ts.net:8454/> (the user's own devices only). It opens a page of starting states that is not part of the design; the product's own entry is `/mobile`.
-- User-confirmation reference: pending
-- Final check date: pending
+- Review URL, for as long as the review share is on: <https://normys-macbook-pro.tail0347f8.ts.net:8454/> (the user's own devices only). It opens a page of starting states that is not part of the design; the product's own entry is `/mobile`.
+- Approval reference: the Solution Designer, 2026-12-22, for `8ddeb747`, under the user's standing rule that the Solution Designer checks a design's logic and consistency and it is then approved. In this ticket the user also said: "You should review your UI and you should design the UI because you understand the product." The user hasn't said himself that he approves this version.
+- After the approval: three rules follow the technical design (the card during a switch, how long a note stays, one missed reading). Text only, asked for by the Solution Designer
+- Final check: 2026-12-22, after the merge of the refreshed baseline, all journeys in a desktop browser at phone and tablet size
 
 ## Repository And Baseline Provenance
 
 - Source repository: `autobyteus-workspace-superrepo/autobyteus-web` (read only)
 - Product surface: the phone page in the browser and in both apps; the failed-turn card (phone and window)
 - Pinned source revision: `2adb47d78c`
-- Design base: `personal` @ `3c327d02`
-- Ticket folder: `tickets/in-progress/phone-account-switch-902/`
-- Baseline report: `ui-baseline-report.md` with later accepted designs, mainly `tickets/done/runtime-accounts-redesign-498/`. The phone files this change touches differ from the source in comments and known design variants only. The delivered account texts of the desktop page differed and are brought in here (DC-10).
+- Design base: `personal` @ `3c327d02`; merged with `dd20807a` (baseline refreshed to source `c13b29eb61`, which has the shipped accounts of autobyteus-498) before the final check
+- Ticket folder: `tickets/done/phone-account-switch-902/`
+- Baseline report: `ui-baseline-report.md` with later accepted designs, mainly `tickets/done/runtime-accounts-redesign-498/`. The phone files this change touches differ from the source in comments and known design variants only. The desktop page, its texts and the failed-turn cards are the refreshed baseline's; this design adds DC-7 to DC-9 to the cards.
 
 ## The Seven Questions
 
@@ -110,15 +111,15 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 - "Switching…" with a turning icon on the chosen line. The runtime's other Switch words are gone, the colours stay. Other runtimes can be switched meanwhile.
 - Leaving the screen doesn't stop a switch. Coming back shows it still running, or its note.
-- The note says from when agents use the account, in the desktop's words. Only when it applies follow: agents that could not be stopped, and for Claude Agent SDK the MCP sentence. It doesn't repeat that agents were stopped; the question said so. It stays until the next switch of that runtime or until the screen is left.
+- The note says from when agents use the account, in the desktop's words. Only when it applies follow: agents that could not be stopped, and for Claude Agent SDK the MCP sentence. It doesn't repeat that agents were stopped; the question said so. It stays until the next switch of that runtime, until the screen is left, or until another account comes into use, for example by a switch on the computer. A note never contradicts the list.
 
 **A lost answer** ("lost": the connection broke, or no answer came in the time the phone waits)
 
 - The runtime's lines all turn neutral, without Switch: "The connection was lost. Checking which account is in use…"
-- The phone reads the node again. While the node says that this change still runs, nothing changes on the phone, also when the connection is back. After two missed readings (about 6 s) the whole screen says "Can't reach {node}." and that the result isn't known yet.
+- The phone reads the node again. While the node says that this change still runs, nothing changes on the phone, also when the connection is back. After two missed readings (about 6 s) the whole screen says "Can't reach {node}." and that the result isn't known yet. One missed reading is enough on the first reading after opening the screen and after the app comes back from the background.
 - When the node answers and the change is over:
   - the chosen account is in use: the same note as after any switch;
-  - another one is in use: "The connection was lost. Agents use {active} now." It doesn't say why: the switch may never have reached the node, or was refused. This note is final.
+  - another one is in use: "The connection was lost. Agents use {active} now." It doesn't say why: the switch may never have reached the node, or was refused.
 - After the app was closed, the list is simply read afresh. The same goes for a change another device started: the phone shows what the node uses now, and a Switch pressed while such a change runs is refused as busy.
 
 **Reading the node**
@@ -128,9 +129,9 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 **The cards**
 
-- Limit card and signed-out card, phone and window: when another account than the failed one is in use and isn't signed out, the guidance is "Agents now use {active}. Continue to use it." ("another account" when its email isn't known).
+- Limit card and signed-out card, phone and window: when another account than the failed one is in use and isn't signed out, the guidance is "Agents now use {active}. Continue to use it." ("another account" when its email isn't known). As the card's account line, {active} has its organization where two accounts share the email.
 - That sentence belongs to Continue. A card without the button (an older one, or a run this device can't continue) shows no guidance in this case.
-- While a switch from this phone has no answer, the card keeps what it said before.
+- While a switch from this phone isn't finished, the card says what the node says. When the switch ends, the card is read again and keeps its text until the new reading is there.
 - **Open Accounts** stands only on the phone's signed-out card, and only until another account is in use. Like Continue it stands only on a card this device can continue: the latest failed turn of a chat on the paired node, never of a chat on another node. The limit card never has it.
 
 ## Visual Language
@@ -225,7 +226,7 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 | TR-007 | Switching | The node refused | — | Colours unchanged, reason |
 | TR-008 | Switching | The answer is lost | Neutral lines, "Checking which account is in use…" | TR-009 or TR-010 |
 | TR-009 | Unknown | The node answers and the change is over | — | The account in use, note |
-| TR-010 | Unknown, or list | Two readings missed | — | Not reachable |
+| TR-010 | Unknown, or list | Two readings missed; one is enough on the first reading after opening the screen and after the app comes back from the background | — | Not reachable |
 | TR-011 | Not reachable | Retry, or the node answers | "Checking…" on the button | List, with a note after a lost answer |
 | TR-012 | List | Check again | The icon turns, lines keep their look | Lines as read now |
 | TR-013 | Accounts | Back or ← | — | The run list; opened from a signed-out card: that chat |
@@ -305,7 +306,7 @@ Only the turning icon and the pulsing grey bars while loading. Screens change as
 | DC-7 | Limit card, phone and window: "Agents now use … Continue to use it." once another account is in use |
 | DC-8 | Signed-out card on the phone: new sentence, Open Accounts |
 | DC-9 | Both cards: no such sentence on a card without Continue |
-| DC-10 | Parity: the desktop page's notes after a switch and its refused Remove have the app's delivered texts; the case "conversations can't be shared" is gone from page and texts, as in the app |
+| DC-10 | Withdrawn: the desktop page's delivered texts are part of the refreshed baseline |
 | DC-11 | Phone card buttons don't break inside a label |
 | DC-12 | Run list's header: button Accounts; its icon buttons are 44 px wide without gaps (Applications and ⋮ too), the node's picture stays 32 px with larger text |
 
@@ -318,7 +319,7 @@ All accounts, runs and numbers are invented. The reference reads no real account
 | Accounts and switch | A local list shared with the reference's desktop page; a switch takes about 2 s | The node's existing list and switch |
 | First check | Only with `first_check`, about 4 to 6 s; otherwise the check on opening finds nothing new | A check of every sign-in |
 | Lost answer | A scripted break, or the phone's own airplane mode | Any broken or timed-out request |
-| Card during an unanswered switch | It falls back to the text of before any switch | It keeps what it said before |
+| Card during an unanswered switch | It keeps the text of before the switch | It says what the node says; when the switch ends it is read again and keeps its text until the new reading is there |
 | Grok Build | Signed in on the phone's example, "Not installed" on the desktop page's | Both show the node's truth |
 
 **For the solution design** (what the design needs from it):
@@ -331,14 +332,14 @@ All accounts, runs and numbers are invented. The reference reads no real account
 
 ## Visual Reference Inventory
 
-Review captures from the reference; they become normative with the approval. All in `visual-references/`, 390 × 844 unless the name or the table says otherwise. Every name, email, chat, number and time in them is illustrative.
+Final captures, taken again after the approval and the merge of the refreshed baseline; normative. All in `visual-references/`, 390 × 844 unless the name or the table says otherwise. Every name, email, chat, number and time in them is illustrative.
 
 | Visual ID | State | How to see it |
 | --- | --- | --- |
 | VIS-01 | Run list with the button | start |
 | VIS-02 | Accounts | start |
 | VIS-03, 04, 05 | Question, switching, switched | start, Claude |
-| VIS-06 | An agent could not be stopped | `runtimeAccounts` = `not_stopped`, Claude |
+| VIS-06 | An agent could not be stopped | `runtimeAccounts` = `not_stopped_one`, Claude |
 | VIS-07, 09, 10 | Limit card, card after the switch, continued | start, "Send the pilot invitation email (one time)" |
 | VIS-11, 12, 13 | Answer lost, not known yet, it had switched | `phoneSwitch` = `lost_done` |
 | VIS-14 | It had not switched | `phoneSwitch` = `lost_not_done` |
@@ -372,6 +373,7 @@ Sign-in, add and remove on the phone; usage and plan; proposing an account; othe
 
 ## Open Decisions And Risks
 
-- The user's approval. He saw `9095bafe` and wanted Accounts global like Applications. The Solution Designer then decided the UI (`ui-direction.md`, SR-005); it is built here as written.
+- No open decision. The user saw `9095bafe` and wanted Accounts global like Applications. The Solution Designer then decided the UI (`ui-direction.md`, SR-005) and approved it as built. He tells the user that he can look at it; a wish of the user would reopen the design.
+- Not tried on a real phone by the designer.
 - At 360 px and Largest text about 9 to 10 characters of the node's name are left ("Embedded …", "Studio Mac …"). Before this change, with two buttons, it was 7 ("Embedde…").
 - DC-7 changes the desktop's card too, as proposed in the request.

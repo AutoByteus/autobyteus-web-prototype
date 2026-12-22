@@ -153,7 +153,7 @@ Selected with `autobyteus.prototype.scenario` (and `autobyteus.prototype.context
 | Scenario | What it seeds |
 | --- | --- |
 | `routing_empty`, `routing_load_failed`, `routing_check_fails`, `routing_unknown` | Settings → Model Routing: no runtime; the first read fails (Check again then works); Check again fails after a good read; limits and models unknown and no API provider |
-| `routing_off`, `routing_fresh`, `routing_on_empty`, `routing_not_set`, `routing_blocked` | Settings → Model Routing (source `d3474a7b99`): the earlier names for the seeds `off`, `fresh`, `on_empty`, `not_set`, `blocked` of the hidden key `autobyteus.prototype.modelRouting` (all seventeen seeds are in the runbook, `model-routing-baseline-refresh-314`) |
+| `routing_off`, `routing_fresh`, `routing_on_empty`, `routing_not_set`, `routing_blocked` | Settings → Model Routing (source `d3474a7b99`): the earlier names for the seeds `off`, `fresh`, `on_empty`, `not_set`, `blocked` of the hidden key `autobyteus.prototype.modelRouting` (all sixteen seeds are in the runbook, `model-routing-baseline-refresh-314`) |
 | `runtimes_remote_desktop` | Agent Runtimes of a remote node whose server can open a browser on its own desktop (Codex signed out; Sign in finishes) |
 | `runtimes_channel`, `runtimes_channel_update`, `runtimes_channel_blocked`, `runtimes_channel_fails`, `runtimes_channel_unified` | Agent Runtimes (source `37759a4616`): Grok follows the stable update channel and a newer version is on the unified channel ("Version 1.1.0 is on the unified channel." and **Switch to 1.1.0**; on a remote node the command to run there). `_update`: Grok is also behind its own channel (Update and Switch both offered); `_blocked`: that with two agents running; `_fails`: Switch fails and keeps the version; `_unified`: already on the unified channel ("Up to date on the unified channel") |
 | `settings_save_fails` | Saving a server setting fails (the switches in Server Settings → Basics show their error) |
@@ -244,13 +244,24 @@ Set the key in the browser console, then reload; remove it to reset.
 
 Every run, copy, model and message is invented.
 
+## Starting states of token-area-baseline-refresh-687 (source `c13b29eb61`)
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.switchNotice` | `all`: Workspace → Research Assistant → "Rename the export helpers" shows every wording of the automatic-switch notice (without it: one) |
+| `autobyteus.prototype.turnFailureRouter` | `asking` · `answered` · `failed` · `none`: every usage-limit card in one state of the router's line (without it: live) |
+| `autobyteus.prototype.scenario` (Settings → Token Statistics) | `token_cache_zero` (cache hit rate 0) · `token_cache_not_reported` · `token_cache_unknown`; also `error`, `empty` and the earlier `token_*` names |
+| `autobyteus.prototype.runtimeAccounts` (Settings → Agent Runtimes and the failed-turn card) | `one` (default) · `none` · `one_signed_out` · `several` · `same_email` · `three` · `signed_out` · `signed_out_unknown` · `other_signed_out` · `unknown` · `unreadable` · `working` · `not_stopped_one` · `not_stopped` · `stale` · `fails` · `account_changed` · `own_only` · `list_unreadable`; each is described in the runbook, `runtime-accounts-redesign-498` |
+
+Removed with this refresh, because the app has no such state: Model Routing `stats_error`, provider keys `qwen_repair`, runtime accounts `not_shared` and `off`.
+
 ## Starting states of vault-settings-779 (Settings → Key Vault, the DeepSeek key on Agent Runtimes, runs that fail because of a key)
 
 Set the key in the browser console, then reload. What you change on the page is kept in `autobyteus.prototype.vaultWorld`, one world for every window of this browser; setting another starting state begins a new world. Reset: `localStorage.clear()`, reload.
 
 | Key | Values |
 | --- | --- |
-| `autobyteus.prototype.vault`, this Mac's window | (none) or `after_update` (each key saved before is labelled "Default" and in use) · `none` (no key yet) · `several` · `no_key_in_use` · `sharing` (with three access keys) · `sharing_this_computer_only` (on no network) · `test_keys` (the test keys' group) · `unreadable` · `save_fails` · `claude_sign_in` (a stored Claude login token under Others). In Others, for GitHub and Team Gateway: the value `wrong` is refused, `offline` gets no answer. Once this page was open, Signal Desk, Tide Planner, MCP Servers and Integrations show the same secrets |
+| `autobyteus.prototype.vault`, this Mac's window | (none) or `after_update` (each key saved before is labelled "Default" and in use) · `none` (no key yet) · `several` · `no_key_in_use` · `sharing` (with three access keys) · `sharing_this_computer_only` (on no network) · `test_keys` (the test keys' group) · `unreadable` · `save_fails` · `claude_sign_in` (a stored Claude login token under Others) · `slow` (reads and saves take seconds, for the loading and busy texts) · `read_fails`, `sharing_fails`, `others_fail` (the first read of the page, of Sharing or of Others fails; Retry works). In Others, for GitHub and Team Gateway: the value `wrong` is refused, `offline` gets no answer. Once this page was open, Signal Desk, Tide Planner, MCP Servers and Integrations show the same secrets |
 | `autobyteus.prototype.vault`, the Docker node's window | `connected` · `own_choice` · `own_choice_removed` · `unreachable` · `unreachable_recovers` (after 8 seconds) · `unreachable_after_restart` · `refused` · `sharing_off` · `connected_choose` (no Gemini mode and no web-search service, several have keys) · `relayed` (its sign-ins come from a relay node) |
 | The Docker node's window | Nodes → Open on the Docker node (with `autobyteus.prototype.context` = `electron_internal` and `autobyteus.prototype.scenario` = `nodes_user`), or directly: `autobyteus.prototype.context` = `electron_external`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.windowEntry` = `remote-docker` |
 | `autobyteus.prototype.keyFailure` | Which failure is the last one, with its buttons, in Workspace → Research Assistant → "Compare the two supplier offers": `NO_KEY_IN_USE` (default) · `VAULT_NOT_REACHABLE` · `ACCESS_KEY_REFUSED` · `SHARING_OFF` · `KEY_REMOVED` · `KEY_REJECTED_BY_PROVIDER` |
@@ -265,7 +276,7 @@ Set the key in the browser console, then reload; remove it to reset.
 | Key | Values |
 | --- | --- |
 | `autobyteus.prototype.scenario` (Agent Runtimes, and Basics' Update checks) | `runtimes_node` (the node installs its runtimes itself: previous versions, a skipped version, a missing runtime it installs) · `runtimes_node_mixed` (agents running, went back from a version, an install failed, DeepSeek Harness without an API key) · `runtimes_node_fails` (Update and Use previous version fail) · `runtimes_node_off` (automatic runtime updates off). Add context `electron_external` for a node on another computer. The earlier `runtimes_*` names still apply. · `runtimes_channel` (Grok on the stable channel with the unified one newer: Switch to 1.1.0), `runtimes_channel_update`, `runtimes_channel_blocked`, `runtimes_channel_fails`, `runtimes_channel_unified`. The key of DeepSeek Harness comes from the Key Vault's start (`autobyteus.prototype.vault`): `none` has no key, `relayed` (a node window) shows no key line. |
-| `autobyteus.prototype.providerKeys` (the providers and models of Key Vault, API Keys before vault-settings-779) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `qwen_repair` · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
+| `autobyteus.prototype.providerKeys` (the providers and models of Key Vault, API Keys before vault-settings-779) | (none) or `populated` · `none` (no key saved) · `partial` (Ollama partly read, LM Studio's list is an older one) · `load_fails` (the first read fails, Retry works) · `save_fails` (saves, probes and reloads are refused) · `slow` (reads take 4 s, changes 2.5 s). Scenario `empty` reads as `none`, `error` as `load_fails`. |
 | `autobyteus.prototype.managedComputers` = `windows` with context `electron_internal` | The Windows app's own window: Agent Runtimes' sign-in finishes in Your AutoByteus's browser. Add `autobyteus.prototype.computers` = `node_desktop` so Open its screen shows its tile. |
 
 Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, every version and time is invented.

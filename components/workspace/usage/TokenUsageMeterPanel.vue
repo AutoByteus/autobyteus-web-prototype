@@ -59,7 +59,7 @@
 
           <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));">
             <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-test="gross-input-card">
-              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalMetricTooltip')">{{ $t('shell.tokenUsage.grossInput') }}</p>
+              <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalMetricTooltip')">{{ $t('shell.tokenUsage.grossInput') }}</p>
               <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-950" :title="formatTokenDetail(primarySummary.grossInputTokens)">
                 {{ formatCompactInteger(primarySummary.grossInputTokens) }}
                 <span class="text-xs font-medium text-slate-500">{{ $t('shell.tokenUsage.tokensLabel') }}</span>
@@ -69,7 +69,7 @@
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-test="output-card">
-              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalMetricTooltip')">{{ $t('shell.tokenUsage.output') }}</p>
+              <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalMetricTooltip')">{{ $t('shell.tokenUsage.output') }}</p>
               <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-950" :title="formatTokenDetail(primarySummary.outputTokens)">
                 {{ formatCompactInteger(primarySummary.outputTokens) }}
                 <span class="text-xs font-medium text-slate-500">{{ $t('shell.tokenUsage.tokensLabel') }}</span>
@@ -81,7 +81,7 @@
             </article>
 
             <article class="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 shadow-sm" data-test="total-estimate-card">
-              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalEstimateTooltip')">{{ $t('shell.tokenUsage.totalEstimate') }}</p>
+              <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500" :title="t('shell.tokenUsage.runTotalEstimateTooltip')">{{ $t('shell.tokenUsage.totalEstimate') }}</p>
               <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-950" :title="formatTokenDetail(primarySummary.totalTokens)">
                 {{ formatCompactInteger(primarySummary.totalTokens) }}
                 <span class="text-xs font-medium text-slate-500">{{ $t('shell.tokenUsage.tokensLabel') }}</span>
@@ -114,11 +114,13 @@
                 <dd class="min-w-0 truncate font-medium text-slate-800" :title="primarySummary.latestSelectedRawModelId">{{ primarySummary.latestSelectedRawModelId }}</dd>
               </template>
               <dt class="text-slate-500">{{ trimLabel($t('shell.tokenUsage.runtime')) }}</dt>
-              <dd class="min-w-0 truncate text-slate-800" :title="primarySummary.latestRuntimeKind || t('shell.tokenUsage.unknown')">{{ primarySummary.latestRuntimeKind || t('shell.tokenUsage.unknown') }}</dd>
+              <dd class="min-w-0 truncate text-slate-800" :title="runtimeName">{{ runtimeName }}</dd>
               <dt class="text-slate-500">{{ $t('shell.tokenUsage.priceStatus') }}</dt>
               <dd><span :class="statusClass(primarySummary.apiCostStatus)">{{ formatStatus(primarySummary.apiCostStatus) }}</span></dd>
-              <dt class="text-slate-500">{{ $t('shell.tokenUsage.usageReports') }}</dt>
-              <dd class="tabular-nums text-slate-800" :title="t('shell.tokenUsage.usageReportsTooltip')">{{ t('shell.tokenUsage.usageReportsValue', { count: formatInteger(primarySummary.usageReportCount) }) }}</dd>
+              <template v-if="primarySummary.usageReportCount > 0">
+                <dt class="text-slate-500">{{ $t('shell.tokenUsage.usageReports') }}</dt>
+                <dd class="tabular-nums text-slate-800" :title="t('shell.tokenUsage.usageReportsTooltip')">{{ t('shell.tokenUsage.usageReportsValue', { count: formatInteger(primarySummary.usageReportCount) }) }}</dd>
+              </template>
               <template v-if="primarySummary.missingPriceDimensions.length > 0">
                 <dt class="text-slate-500">{{ $t('shell.tokenUsage.missingPriceDimensions') }}</dt>
                 <dd class="text-slate-800">{{ primarySummary.missingPriceDimensions.join(', ') }}</dd>
@@ -226,6 +228,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TokenUsageThroughputCard from '~/components/workspace/usage/TokenUsageThroughputCard.vue';
 import TeamTokenUsageSummary from '~/components/workspace/usage/TeamTokenUsageSummary.vue';
 import { createTokenUsageFormatter } from '~/components/workspace/usage/tokenUsageFormatting';
@@ -263,6 +266,11 @@ const {
 } = useTokenUsageWorkspaceScope();
 
 const meterStore = useTokenUsageMeterStore();
+/** The run's runtime by its name (autobyteus-320); "Unknown" when the reading names none. */
+const runtimeName = computed(() => {
+  const kind = primarySummary.value?.latestRuntimeKind;
+  return kind ? agentRuntimeName(kind) : t('shell.tokenUsage.unknown');
+});
 /**
  * D-13: after a completed compaction on a runtime whose new size arrives only with its next call,
  * the previous reading stays, muted, with a note. The card's run (the host for a standalone

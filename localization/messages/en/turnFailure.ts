@@ -6,8 +6,6 @@ const turnFailureMessages = {
   // The card (REQ-003)
   'turnFailure.title.usageLimit': '{{runtime}} usage limit reached',
   'turnFailure.title.other': 'An Error Occurred',
-  'turnFailure.resets': 'Resets at {{time}}',
-  // runtime-accounts-redesign-498 (design)
   'turnFailure.signedOut.title': '{{runtime}} is signed out',
   'turnFailure.signedOut.guidance': 'Sign in again, then continue.',
   // phone-account-switch-902 (design): signing in is on the computer.
@@ -16,6 +14,7 @@ const turnFailureMessages = {
   'turnFailure.signedOut.guidanceOther': 'Agents now use {{active}}. Continue to use it.',
   'turnFailure.signedOut.guidanceOtherUnknown': 'Agents now use another account. Continue to use it.',
   'turnFailure.signedOut.open': 'Open Agent Runtimes',
+  'turnFailure.resets': 'Resets at {{time}}',
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',
   'turnFailure.guidance.other': 'Continue to try again, or switch the model.',
@@ -66,12 +65,19 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': 'Models by runtime',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
-  // model-routing-telemetry-314 (SR-009): the router's progress on the card, one short line.
-  'turnFailure.router.asking': 'Router is choosing a model…',
-  'turnFailure.router.suggests': 'Router suggests',
-  'turnFailure.router.failed': 'Router failed: {{reason}}',
+  'turnFailure.switchNotice.change': 'Switched from {{from}} to {{to}}.',
+  'turnFailure.switchNotice.reset': '{{runtime}}’s usage limit resets {{time}} (local time).',
+  'turnFailure.switchNotice.reached': '{{runtime}}’s usage limit was reached.',
+  'turnFailure.switchNotice.routerReason': 'Chosen by the Model Router: {{reason}}',
+  'turnFailure.switchNotice.router': 'Chosen by the Model Router.',
+  'turnFailure.switchNotice.history': 'Chosen from this agent’s history.',
+  'turnFailure.switchNotice.node': "Chosen from this node's usable models.",
+  'turnFailure.switchNotice.thinking': 'thinking {{value}}',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
+  "turnFailure.router.asking": "Router is choosing a model…",
+  "turnFailure.router.suggests": "Router suggests",
+  "turnFailure.router.failed": "Router failed: {{reason}}",
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

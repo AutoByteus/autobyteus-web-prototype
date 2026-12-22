@@ -12,7 +12,7 @@
 import { reactive } from 'vue'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
-import type { TurnFailureKeyProblem } from '~/types/segments'
+import type { TurnKeyProblem } from '~/types/segments'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 
@@ -44,8 +44,8 @@ export const isFailureRun = (runId: string | null | undefined): boolean => FAILU
 
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
-  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnFailureKeyProblem; /** runtime-accounts-redesign-498: the id of the account the turn failed on. */ accountId?: string | null }
-  | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string }
+  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnKeyProblem; /** The identity of the account the turn failed on. */ accountIdentityId?: string | null }
+  | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string; /** An automatic switch's facts, as the node sends them with its notice. */ details?: Record<string, unknown> }
 
 /** switch-model-settings-820: a switch also carries the chosen model settings (null: the model's defaults). */
 export type Launch = { runtimeKind: string; model: string; llmConfig?: Record<string, unknown> | null }
@@ -93,6 +93,8 @@ const INVITE_REQUEST = 'Send the pilot invitation email to the pilot list once. 
 export const FAILED_TURN_CONTINUE_SENDER_ID = 'system.failed_turn_continue'
 export const RUNTIME_SWITCH_SENDER_ID = 'system.runtime_handover'
 
+export const USAGE_LIMIT_SENDER_ID = 'system.usage_limit'
+
 /**
  * The text the agent gets and the row shows (server side, continue-notice.ts). One plain sentence, the product's existing
  * continue text (Model Routing's `CONTINUE_TEXT`, here reworded by the user, RI-7): the new agent reads the hand-over (work journal) in front of it when the
@@ -103,12 +105,40 @@ export const continueNoticeText = (): string => CONTINUE_TEXT
 
 const LINUX_VAULT = { name: 'linux-box', address: 'https://100.88.12.60:29695' }
 /** Each failure, then its continue. While this node used linux-box's keys, and then its own vault again. */
-const KEY_PROBLEMS: TurnFailureKeyProblem[] = [
-  { problem: 'ACCESS_KEY_REFUSED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
-  { problem: 'SHARING_OFF', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'VAULT_NOT_REACHABLE', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT },
-  { problem: 'KEY_REMOVED', keyring: 'ANTHROPIC', label: 'Work', vault: LINUX_VAULT }, { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'ANTHROPIC', label: 'Work', vault: null },
-  { problem: 'NO_KEY_IN_USE', keyring: 'ANTHROPIC', label: null, vault: null },
+const KEY_PROBLEMS: TurnKeyProblem[] = [
+  { problem: 'ACCESS_KEY_REFUSED', keyring: 'provider.anthropic.api-key', label: 'Work', vault: LINUX_VAULT },
+  { problem: 'SHARING_OFF', keyring: 'provider.anthropic.api-key', label: 'Work', vault: LINUX_VAULT }, { problem: 'VAULT_NOT_REACHABLE', keyring: 'provider.anthropic.api-key', label: 'Work', vault: LINUX_VAULT },
+  { problem: 'KEY_REMOVED', keyring: 'provider.anthropic.api-key', label: 'Work', vault: LINUX_VAULT }, { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'provider.anthropic.api-key', label: 'Work', vault: null },
+  { problem: 'NO_KEY_IN_USE', keyring: 'provider.anthropic.api-key', label: null, vault: null },
 ]
+
+/**
+ * token-area-baseline-refresh-687: Model Routing's automatic switch at a usage limit, as its notice row. "Rename the export
+ * helpers" shows the first one; `autobyteus.prototype.switchNotice` = `all` shows every wording (each way of choosing, the
+ * reset time known and not, model settings, and a notice of an older node without facts). Everything is invented.
+ */
+type SwitchFacts = { from: Launch; to: Launch; resetAt: string | null; chosenBy: 'model_router' | 'agent_history' | 'node_fallback'; reason: string | null; old?: boolean }
+const NOTICE_RESET_AT = new Date(Math.ceil((Date.now() + 26 * 3_600_000) / 300_000) * 300_000).toISOString()
+const SWITCHES: SwitchFacts[] = [
+  { from: { runtimeKind: 'claude_agent_sdk', model: 'claude-sonnet-4.5' }, to: { runtimeKind: 'codex_app_server', model: 'gpt-5.6-sol', llmConfig: { reasoning_effort: 'high' } }, resetAt: NOTICE_RESET_AT, chosenBy: 'model_router', reason: 'Codex has most of its weekly limit left and suits refactoring.' },
+  { from: { runtimeKind: 'codex_app_server', model: 'gpt-5.6-sol' }, to: { runtimeKind: 'claude_agent_sdk', model: 'claude-sonnet-4.5' }, resetAt: null, chosenBy: 'model_router', reason: null },
+  { from: { runtimeKind: 'claude_agent_sdk', model: 'claude-sonnet-4.5' }, to: { runtimeKind: 'codex_app_server', model: 'gpt-5.6-mini', llmConfig: { thinking_enabled: true, reasoning_effort: 'low', service_tier: 'fast' } }, resetAt: NOTICE_RESET_AT, chosenBy: 'agent_history', reason: null },
+  { from: { runtimeKind: 'codex_app_server', model: 'gpt-5.6-mini' }, to: { runtimeKind: 'autobyteus', model: 'mock/gpt-prototype', llmConfig: { thinking_enabled: false } }, resetAt: null, chosenBy: 'node_fallback', reason: null },
+  { from: { runtimeKind: 'autobyteus', model: 'mock/gpt-prototype' }, to: { runtimeKind: 'codex_app_server', model: 'gpt-5.6-sol' }, resetAt: null, chosenBy: 'model_router', reason: 'Codex is usable again.', old: true },
+]
+const switchNotice = (facts: SwitchFacts, ts: number): Entry => {
+  const side = ({ runtimeKind, model }: Launch) => ({ runtimeKind, llmModelIdentifier: model })
+  const chosen = facts.chosenBy === 'model_router' ? `Chosen by the Model Router${facts.reason ? `: ${facts.reason.replace(/\.$/, '')}` : ''}.` : facts.chosenBy === 'node_fallback' ? 'Chosen by the node.' : 'Chosen from this agent\'s history.'
+  return {
+    kind: 'notice', senderId: USAGE_LIMIT_SENDER_ID, ts,
+    content: `${runtimeKindToLabel(facts.from.runtimeKind)} usage limit reached \u2014 switched to ${runtimeKindToLabel(facts.to.runtimeKind)} (${facts.to.model}). ${chosen}\n\nContinue the task where it was left off.`,
+    ...(facts.old ? {} : { details: { kind: 'runtime_switch', from: side(facts.from), to: { ...side(facts.to), llmConfig: facts.to.llmConfig ?? {} }, resetAt: facts.resetAt, chosenBy: facts.chosenBy, reason: facts.reason } }),
+  }
+}
+const switchNotices = (minutesAgo: number): Entry[] => {
+  const all = typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.switchNotice') === 'all'
+  return SWITCHES.slice(0, all ? undefined : 1).map((facts, index) => switchNotice(facts, ago(minutesAgo - index * 0.1)))
+}
 
 export const RUNS: readonly ExampleRun[] = [
   {
@@ -156,6 +186,7 @@ export const RUNS: readonly ExampleRun[] = [
     suggestion: { runtimeKind: CLAUDE, model: 'claude-sonnet-4.5' },
     transcript: [
       { kind: 'message', role: 'user', content: 'Rename the export helpers to the new naming scheme and update the imports.', ts: ago(70) },
+      ...switchNotices(69.8),
       { kind: 'failure', turnId: 'turn-tf-again-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(69) },
       { kind: 'notice', senderId: FAILED_TURN_CONTINUE_SENDER_ID, ts: ago(24), content: continueNoticeText() },
       { kind: 'failure', turnId: 'turn-tf-again-2', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(19) },
@@ -171,7 +202,7 @@ export const RUNS: readonly ExampleRun[] = [
   },
 ]
 /** The problem in `autobyteus.prototype.keyFailure` comes last, so its card is the open one, with its buttons. */
-const lastKeyProblem = (problems: TurnFailureKeyProblem[]): TurnFailureKeyProblem[] => {
+const lastKeyProblem = (problems: TurnKeyProblem[]): TurnKeyProblem[] => {
   const last = typeof localStorage === 'undefined' ? null : localStorage.getItem('autobyteus.prototype.keyFailure')
   return [...problems.filter(({ problem }) => problem !== last), ...problems.filter(({ problem }) => problem === last)]
 }
