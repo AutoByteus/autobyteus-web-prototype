@@ -1171,7 +1171,7 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 
 ## phone-account-switch-902 (the phone's Accounts screen)
 
-- Phone page: <http://127.0.0.1:4902/mobile> (`corepack pnpm dev --port 4902`). Accounts is the person at the top of the run list, between Applications and ⋮.
+- Phone page: <http://127.0.0.1:4902/mobile> (`corepack pnpm dev --port 4902`). The menu at the top right of the run list › Accounts.
 - The phone starts with `autobyteus.prototype.runtimeAccounts` = `phone`: two accounts of Codex and of Claude, agents running on both. The other states of Agent Runtimes work here too, for example `not_stopped_one` (one of Claude's agents can't be stopped).
 - How the next switches end, `autobyteus.prototype.phoneSwitch`: absent (after about 2 s), `slow` (10 s), `busy` (refused), `lost_done` and `lost_not_done` (the connection drops for 12 s; the node switched, or never got it), `lost_late` (the connection is back while the node is still busy with the change), `lost_short`, `lost_stays` (a minute).
 - What the node can say, `autobyteus.prototype.phoneList`: absent (accounts), `first_check` (the node just started and has checked nothing; Grok turns out not to be installed; starts again with a reload), `unreadable` (the node can't read its accounts), `relayed` (only signed in or not), `no_sign_in` (Codex needs none).

@@ -1,30 +1,47 @@
 <template>
-  <!-- The run list's ⋮ (autobyteus-525 DEC-001): the menu of the phone's own preferences; "On this phone" is only its
-       accessible name (autobyteus-534 DEC-002). Text size is its first group, with its own header; a later Language
-       group joins below it with its own header (autobyteus-509). A step applies at once to every phone screen and the
-       menu stays open so the change can be seen. The buttons keep 44 px tap targets at every step. -->
+  <!-- The run list's menu, three lines because it holds places to go; the ⋮ of a chat is about that chat. First the paired node's places, Applications and Accounts (phone-account-switch-902),
+       each a row with its icon and its name; more can join them. Then this phone's own Text size (autobyteus-525), a group with
+       its own header; a later Language group joins below it (autobyteus-509). A text size applies at once to every phone
+       screen and the menu stays open so the change can be seen. The buttons keep 44 px tap targets at every step. -->
   <div class="relative flex-shrink-0">
     <button
       ref="buttonRef"
       type="button"
-      class="flex h-12 min-h-[44px] w-[44px] items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="flex h-12 min-h-[44px] w-12 min-w-[44px] items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       :aria-label="t('mobile.onThisPhone.title')"
       aria-haspopup="menu"
       :aria-expanded="open"
       data-testid="mobile-on-this-phone-button"
       @click="open = !open"
     >
-      <svg viewBox="0 0 20 20" class="h-6 w-6" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="10" cy="16" r="1.6" /></svg>
+      <Icon icon="heroicons:bars-3" class="h-6 w-6" aria-hidden="true" />
     </button>
     <template v-if="open">
       <button type="button" class="fixed inset-0 z-20 cursor-default" tabindex="-1" :aria-label="t('mobile.onThisPhone.close')" @click="open = false" />
       <div
-        class="absolute right-0 top-12 z-30 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+        class="absolute right-0 top-12 z-30 max-h-[calc(100dvh-4rem)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
         role="menu"
         :aria-label="t('mobile.onThisPhone.title')"
         data-testid="mobile-on-this-phone-menu"
         @keydown.esc="close"
       >
+        <template v-if="places.length">
+          <button
+            v-for="place in places"
+            :key="place"
+            type="button"
+            role="menuitem"
+            class="flex min-h-[3rem] w-full items-center gap-3 px-4 py-2 text-left text-[0.9375rem] focus:outline-none"
+            :class="shown === place ? 'bg-blue-50 font-medium text-blue-700 focus-visible:bg-blue-100' : 'text-slate-800 active:bg-slate-100 focus-visible:bg-slate-100'"
+            :aria-current="shown === place ? 'page' : undefined"
+            :data-testid="`mobile-menu-${place}`"
+            @click="choose(place)"
+          >
+            <Icon :icon="PLACES[place].icon" class="h-5 w-5 flex-shrink-0" :class="shown === place ? 'text-blue-600' : 'text-slate-500'" aria-hidden="true" />
+            {{ t(PLACES[place].label) }}
+          </button>
+          <div class="my-1 border-t border-slate-200" role="separator" />
+        </template>
         <div class="px-4 pb-3 pt-3" role="group" :aria-label="t('mobile.onThisPhone.textSize')" data-testid="mobile-text-size">
           <p class="mb-2 text-sm font-semibold text-slate-900" data-testid="mobile-text-size-header">{{ t('mobile.onThisPhone.textSize') }}</p>
           <div class="grid grid-cols-3 gap-1.5">
@@ -48,20 +65,34 @@
   </div>
 </template>
 
+<script lang="ts">
+/** The paired node's places in the menu. */
+export type MobileMenuPlace = 'applications' | 'accounts';
+</script>
+
 <script setup lang="ts">
+import { Icon } from '@iconify/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { PHONE_TEXT_SIZE_STEPS } from '~/display/fontSize/phoneTextSizeSteps';
 import { useAppFontSizeStore } from '~/stores/appFontSizeStore';
 
+/** `shown`: the place that is open beside the list (a tablet's two panes). */
+withDefaults(defineProps<{ places?: readonly MobileMenuPlace[]; shown?: MobileMenuPlace | null }>(), { places: () => [], shown: null });
+const emit = defineEmits<{ (event: 'open-place', place: MobileMenuPlace): void }>();
+const PLACES = {
+  applications: { label: 'shell.navigation.applications', icon: 'heroicons:squares-2x2-20-solid' },
+  accounts: { label: 'mobile.accounts.title', icon: 'heroicons:user-circle-20-solid' },
+} as const;
 const { t } = useLocalization();
 const appFontSize = useAppFontSizeStore();
 const current = computed(() => appFontSize.phoneTextSizeStep);
 const open = ref(false);
 const buttonRef = ref<HTMLButtonElement | null>(null);
-// Opened: the focus goes to the chosen step.
+// Opened: the focus goes to the first entry; without one to the chosen step.
 watch(open, (value) => {
-  if (value) void nextTick(() => document.querySelector<HTMLElement>('[data-testid="mobile-on-this-phone-menu"] [aria-pressed="true"]')?.focus());
+  if (value) void nextTick(() => document.querySelector<HTMLElement>('[data-testid="mobile-on-this-phone-menu"] :is([role="menuitem"], [aria-pressed="true"])')?.focus());
 });
+const choose = (place: MobileMenuPlace): void => { open.value = false; emit('open-place', place); };
 const close = (): void => { open.value = false; buttonRef.value?.focus(); };
 </script>
