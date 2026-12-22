@@ -41,8 +41,9 @@ import { Icon } from '@iconify/vue';
 import type { MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useLocalization } from '~/composables/useLocalization';
 
-const props = defineProps<{ showMessages: boolean; showDesktop: boolean }>();
-const emit = defineEmits<{ (event: 'open-view', view: MobileView): void }>();
+/** `showAccounts` (phone-account-switch-902): the paired node's accounts, for every run on that node; not in the demo. */
+const props = defineProps<{ showMessages: boolean; showDesktop: boolean; showAccounts: boolean }>();
+const emit = defineEmits<{ (event: 'open-view', view: MobileView): void; (event: 'open-accounts'): void }>();
 
 const VIEWS: readonly { id: MobileView; label: string; icon: string }[] = [
   { id: 'artifacts', label: 'Artifacts', icon: 'heroicons:document-text-20-solid' },
@@ -56,11 +57,12 @@ const { t } = useLocalization();
  *  every run (autobyteus-522, autobyteus-534). */
 const views = computed(() => [
   ...VIEWS.filter((view) => !((view.id === 'messages' && !props.showMessages) || (view.id === 'desktop' && !props.showDesktop))),
+  ...(props.showAccounts ? [{ id: 'accounts' as const, label: t('mobile.accounts.title'), icon: 'heroicons:user-circle-20-solid' }] : []),
   { id: 'settings' as const, label: t('mobile.settings.menuEntry'), icon: 'heroicons:cog-6-tooth-20-solid' },
 ]);
 const open = ref(false);
 const buttonRef = ref<HTMLButtonElement | null>(null);
 watch(open, (value) => { if (value) void nextTick(() => document.querySelector<HTMLElement>('[data-testid="mobile-run-menu"] [role="menuitem"]')?.focus()); });
 const close = (): void => { open.value = false; buttonRef.value?.focus(); };
-const choose = (view: MobileView): void => { open.value = false; emit('open-view', view); };
+const choose = (view: MobileView | 'accounts'): void => { open.value = false; if (view === 'accounts') emit('open-accounts'); else emit('open-view', view); };
 </script>

@@ -148,7 +148,10 @@ const noteLines = computed(() => {
   const from = nameOf(now.from, 'previous')
   return [
     t(text, { who }),
-    now.working ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
+    // app parity (phone-account-switch-902): agents that still run there replace the sentence about the stopped ones.
+    now.notStopped === 1 ? t('settings.agentRuntimes.accounts.note.notStopped.one', { who: from })
+      : now.notStopped > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count: now.notStopped })
+      : now.workingStopped > 0 ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
     props.kind === 'claude_agent_sdk' ? t('settings.agentRuntimes.accounts.note.mcp', { who: from }) : '',
   ].filter(Boolean)
 })

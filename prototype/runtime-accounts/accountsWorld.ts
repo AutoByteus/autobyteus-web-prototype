@@ -21,7 +21,10 @@
  * - `other_signed_out`: like `several`, but Claude's added account, not in use, is signed out.
  * - `unknown`: Codex's account in use is signed in, but its program reports no email.
  * - `unreadable`: sign-ins that could not be read: both of Codex, Claude's added one, and Antigravity's, whose email was never read. Check again reads them.
- * - `working`: 2 agents are working on Claude's account in use; they finish about 20 s after a switch.
+ * - `working`: 2 agents are working on Claude's account in use; a switch stops them.
+ * - `not_stopped`: like `working`, but one of the two can't be stopped.
+ * - `phone`: like `several`, with agents running: 2 on Codex, none of them at work; 3 on Claude, 2 of them at work. Antigravity was
+ *   never signed in. The phone (`/mobile`) starts with it.
  * - `stale`: like `several`, but since the last check Codex's other account was signed out, and Claude's other one can't be read.
  * - `not_shared`: like `several`, but conversations can't be shared with an added account. The node checks this before the terminal
  *   opens: Add is refused, and Sign in on Codex's added line, which is signed out here. Claude's can't be switched to or removed.
@@ -52,9 +55,9 @@ export interface RuntimeAccount extends Identity {
 }
 /** `atLimit`: its usage limit is reached; the page doesn't show it, a continued run of the failed-turn card stops on it again. */
 type Stored = Omit<RuntimeAccount, 'active'> & {
-  atLimit?: boolean; notShared?: boolean; /** What a new reading would find, and the account it then reports. */ next?: Reading; nextWho?: Identity; working: number; workingUntil?: number
+  atLimit?: boolean; notShared?: boolean; /** What a new reading would find, and the account it then reports. */ next?: Reading; nextWho?: Identity; working: number
 }
-interface RuntimeEntry { active: string | null; accounts: Stored[] }
+interface RuntimeEntry { active: string | null; accounts: Stored[]; /** Agents running on the node (idle or at work); what the node counts before a switch. */ running?: number; /** Agents that can't be stopped. */ stuck?: number }
 
 export const ACCOUNT_RUNTIMES = ['claude_agent_sdk', 'codex_app_server', 'grok_build', 'antigravity_cli'] as const
 
@@ -77,7 +80,7 @@ export const seedOf = (): string => { try { return localStorage.getItem(SEED_KEY
 
 const CODEX_COMPANY = 'a3d4e9b2-1c7f-4e05-9b61-2f8c0d5e7a14'
 const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
-const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'stale', 'not_shared', 'fails', 'account_changed']
+const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'not_stopped', 'phone', 'stale', 'not_shared', 'fails', 'account_changed']
 
 const build = (seed: string): Record<string, RuntimeEntry> => {
   const codex = (email: string, organization?: string) => reported('codex_app_server', email, organization)
@@ -111,7 +114,8 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
     for (const item of [x.own, x.company, c.company]) Object.assign(item, { reading: 'unread', next: 'signed_in' })
     world.antigravity_cli = { active: 'own', accounts: [account('own', NOBODY, { reading: 'unread', next: 'signed_in' })] }
   }
-  if (seed === 'working') { C.active = CLAUDE_COMPANY; c.company.working = 2 }
+  if (seed === 'working' || seed === 'not_stopped') { C.active = CLAUDE_COMPANY; c.company.working = 2; C.running = 2; if (seed === 'not_stopped') C.stuck = 1 }
+  if (seed === 'phone') { X.running = 2; C.running = 3; c.own.working = 2; world.antigravity_cli = { active: null, accounts: [] } }
   if (seed === 'stale') { x.own.next = 'signed_out'; c.company.next = 'unread' }
   if (seed === 'not_shared') {
     c.company.notShared = true
@@ -126,7 +130,7 @@ const build = (seed: string): Record<string, RuntimeEntry> => {
 
 /** What the page says after the user's last action on a runtime. */
 export type AccountNote =
-  | { kind: 'switched'; who: Identity; from: Identity; working: boolean }
+  | { kind: 'switched'; who: Identity; from: Identity; workingStopped: number; notStopped: number }
   | { kind: 'unread'; who: Identity; active: Identity }
   | { kind: 'already' | 'alreadySignedOut' | 'ended' | 'twice' | 'signedInAs' | 'notShared'; who: Identity }
   | { kind: 'notAdded' | 'unconfirmed' | 'lineUnconfirmed' | 'failed' }
@@ -204,10 +208,8 @@ export const recheckAccounts = async () => {
   touch()
 }
 
-const workingNow = (item: Stored) => (item.workingUntil && Date.now() > item.workingUntil ? 0 : item.working)
-
-/** Agents now working on the runtime (all accounts). */
-export const workingOn = (kind: string): number => { ensure(); void state.revision; return state.world[kind]?.accounts.reduce((sum, item) => sum + workingNow(item), 0) ?? 0 }
+/** Agents running on the runtime, idle or at work: the count the node gives before a switch. */
+export const runningOn = (kind: string): number => { ensure(); void state.revision; return state.world[kind]?.running ?? 0 }
 
 export const noteOf = (kind: string): AccountNote | undefined => state.notes[kind]
 export const clearNote = (kind: string) => { state.notes[kind] = undefined }
@@ -216,26 +218,43 @@ const who = ({ email, organization }: Identity): Identity => ({ email, organizat
 /** The line a sign-in just ended on, for the page's live region. */
 export const arrivedOn = (kind: string): string | null => (state.arrived?.kind === kind ? state.arrived.id : null)
 
-/** The user's own choice of the account in use. */
-export const switchAccount = async (kind: string, id: string): Promise<void> => {
-  clearNote(kind)
-  await pause(250)
+export type SwitchAnswer =
+  | { code: null; who: Identity; from: Identity; workingStopped: number; notStopped: number }
+  | { code: 'ended' | 'unread' | 'notShared' | 'failed'; who: Identity; from: Identity }
+/**
+ * What the node does with a switch: it checks the chosen sign-in, writes the choice, then stops the runtime's running agents
+ * (as the app does since autobyteus-498). `null`: no such account.
+ */
+export const useAccountOnNode = (kind: string, id: string): SwitchAnswer | null => {
   const entry = changing(kind)
   const item = entry.accounts.find((one) => one.id === id)
   const before = activeIn(entry)
-  if (!item) return
-  if (seedOf() === 'fails') return say(kind, { kind: 'failed' })
+  if (!item) return null
+  const names = { who: who(item), from: who(before ?? NOBODY) }
+  if (seedOf() === 'fails') return { code: 'failed', ...names }
   if (item.next && item.next !== 'signed_in') {
     item.reading = item.next
     delete item.next
-    return say(kind, item.reading === 'signed_out' ? { kind: 'ended', who: who(item) } : { kind: 'unread', who: who(item), active: who(before ?? NOBODY) })
+    touch()
+    return { code: item.reading === 'signed_out' ? 'ended' : 'unread', ...names }
   }
-  if (item.notShared) return say(kind, { kind: 'notShared', who: who(item) })
+  if (item.notShared) return { code: 'notShared', ...names }
   entry.active = id
-  if (!before) return touch()
-  const working = workingNow(before) > 0
-  if (working) { before.workingUntil = Date.now() + 20_000; setTimeout(() => { before.working = 0; touch() }, 20_000) }
-  say(kind, { kind: 'switched', who: who(item), from: who(before), working })
+  const working = entry.accounts.reduce((sum, one) => sum + one.working, 0)
+  const notStopped = entry.stuck ?? 0
+  for (const one of entry.accounts) one.working = 0
+  entry.running = notStopped
+  touch()
+  return { code: null, ...names, workingStopped: Math.max(0, working - notStopped), notStopped }
+}
+/** The user's own choice of the account in use, on the desktop's page. */
+export const switchAccount = async (kind: string, id: string): Promise<void> => {
+  clearNote(kind)
+  await pause(250)
+  const answer = useAccountOnNode(kind, id)
+  if (!answer) return
+  if (answer.code === null) return say(kind, { kind: 'switched', who: answer.who, from: answer.from, workingStopped: answer.workingStopped, notStopped: answer.notStopped })
+  say(kind, answer.code === 'unread' ? { kind: 'unread', who: answer.who, active: answer.from } : answer.code === 'failed' ? { kind: 'failed' } : { kind: answer.code, who: answer.who })
 }
 
 export type RemoveAnswer = 'removed' | 'working' | 'not_shared' | 'failed'
@@ -247,7 +266,7 @@ export const removeAccount = async (kind: string, id: string): Promise<RemoveAns
   const item = entry.accounts.find((one) => one.id === id)
   if (seedOf() === 'fails') return 'failed'
   if (item?.notShared) return 'not_shared'
-  if (item && workingNow(item) > 0) return 'working'
+  if (item && item.working > 0 && entry.stuck) return 'working'
   entry.accounts = entry.accounts.filter((one) => one.id !== id)
   touch()
   return 'removed'

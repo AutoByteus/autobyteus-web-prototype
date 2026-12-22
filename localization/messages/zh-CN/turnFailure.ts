@@ -8,6 +8,9 @@ const turnFailureMessages = {
   // runtime-accounts-redesign-498 (design)
   'turnFailure.signedOut.title': '{{runtime}} 已退出登录',
   'turnFailure.signedOut.guidance': '请重新登录，然后继续。',
+  // phone-account-switch-902 (design): signing in is on the computer.
+  'turnFailure.signedOut.guidancePhone': '请在电脑上重新登录，然后继续。',
+  'turnFailure.signedOut.openAccounts': '打开账号',
   'turnFailure.signedOut.guidanceOther': '智能体现在使用 {{active}}。点击“继续”即可使用。',
   'turnFailure.signedOut.guidanceOtherUnknown': '智能体现在使用另一个账号。点击“继续”即可使用。',
   'turnFailure.signedOut.open': '打开智能体运行时',

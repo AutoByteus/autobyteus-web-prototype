@@ -38,6 +38,13 @@
       @open="navigation.openApplication($event)"
       @open-connection="showConnection = true"
     />
+    <!-- phone-account-switch-902: the node's accounts, from the node sheet or a chat's ⋮. -->
+    <MobileAccounts
+      v-if="navigation.screen.value === 'accounts'"
+      :node-name="nodeName"
+      :runtime-kind="navigation.accountsRuntimeKind.value"
+      @back="navigation.back()"
+    />
     <MobileApplicationScreen
       v-if="keptApplicationId"
       v-show="navigation.screen.value === 'app'"
@@ -78,6 +85,7 @@
       @close="showConnection = false"
       @check="checkStatus()"
       @unpair="openUnpairConfirm"
+      @open-accounts="openAccounts"
       @leave-demo="leaveIosDemo()"
     />
     <MobileUnpairConfirm v-if="showUnpairConfirm" @cancel="showUnpairConfirm = false" @confirm="unpairPhone" />
@@ -98,6 +106,7 @@ import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileConnectionSheet from '~/components/mobile/connection/MobileConnectionSheet.vue';
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
+import MobileAccounts from '~/components/mobile/accounts/MobileAccounts.vue';
 import MobileApplications from '~/components/mobile/applications/MobileApplications.vue';
 import MobileApplicationScreen from '~/components/mobile/applications/MobileApplicationScreen.vue';
 import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
@@ -250,6 +259,11 @@ watch([() => navigation.screen.value, viewTarget, restoring], ([screen, target, 
  */
 /** applications-on-phone-781: the header's Applications on every paired node; not in the iOS demo (DEC-010). */
 const applicationsOffered = !demo;
+/** phone-account-switch-902: from the node sheet, which closes. */
+function openAccounts(): void {
+  showConnection.value = false;
+  void navigation.openAccounts();
+}
 /**
  * The kept page (DEC-012, as the desktop's 732 kept page): the last application opened stays as it was left while the
  * phone shows another screen, so opening it again shows it as it was. Opening another application replaces it.
@@ -285,6 +299,7 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-file-viewer'],
 .mobile-split [data-testid='mobile-team-reference-viewer'],
 .mobile-split [data-testid='mobile-applications'],
+.mobile-split [data-testid='mobile-accounts'],
 .mobile-split [data-testid='mobile-application-screen'],
 .mobile-split [data-testid='mobile-application-configure'] { left: 380px; }
 /* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead).

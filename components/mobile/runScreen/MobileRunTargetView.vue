@@ -14,7 +14,7 @@
           </span>
         </span>
       </div>
-      <MobileRunMenu :show-messages="showMessages" :show-desktop="showDesktop" @open-view="$emit('open-view', $event)" />
+      <MobileRunMenu :show-messages="showMessages" :show-desktop="showDesktop" :show-accounts="showAccounts" @open-view="$emit('open-view', $event)" @open-accounts="navigation.openAccounts(target.context.config.runtimeKind)" />
     </header>
 
     <WorkspaceRecoveryNotice v-if="recoveryNotice" class="flex-shrink-0" :message="recoveryNotice" data-testid="mobile-run-recovery-notice" />
@@ -50,6 +50,8 @@ import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout'
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
 import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue';
+import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+import { isIosDemo } from '~/prototype/ios-demo/iosDemo';
 import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
@@ -97,4 +99,7 @@ const showMessages = computed(() => 'collaborationMessages' in props.target);
 /** The paired node's desktop, for a run on that node only: a remote run's screen is on another node (DEC-S3-2). */
 const { availability: desktopAvailability } = useNodeDesktopAvailability();
 const showDesktop = computed(() => desktopAvailability.value === 'available' && !remote.value);
+/** phone-account-switch-902: a run on another node uses that node's accounts, which this phone can't change. */
+const navigation = useMobileNavigation();
+const showAccounts = computed(() => !remote.value && !isIosDemo());
 </script>

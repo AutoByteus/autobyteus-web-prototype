@@ -21,7 +21,7 @@
         <p v-if="resetText || accountText" class="mt-0.5 text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit && !segment.signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
-        <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
+        <p v-if="guidance" class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
         <TurnFailureRouterLine v-if="open && isUsageLimit" :state="proposal" />
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
@@ -49,6 +49,8 @@
           </TurnFailureButton>
           <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
           <TurnFailureButton v-if="segment.signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
+          <!-- phone-account-switch-902: the phone's own place for accounts, until agents use another one. Never on the usage-limit card. -->
+          <TurnFailureButton v-if="segment.signedOut && !account.now && onPhone && !isIosDemo()" variant="secondary" data-testid="turn-failure-open-accounts" @click="navigation.openAccounts(segment.runtimeKind)">{{ t('turnFailure.signedOut.openAccounts') }}</TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
@@ -87,7 +89,10 @@ import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segm
 import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
+import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+import { isIosDemo } from '~/prototype/ios-demo/iosDemo';
 import { accountForCard } from '~/prototype/runtime-accounts/accountsWorld';
+import { usePhoneAccounts } from '~/prototype/phone-accounts/phoneAccountsWorld';
 import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
 import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
@@ -122,8 +127,13 @@ onMounted(async () => {
   if (!isUsageLimit.value) return;
   resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
 });
+const onPhone = useRoute().path.startsWith('/mobile');
 /** The account the turn failed on, as the node knows it now. The node reads the reset time only for the account in use. */
-const account = computed(() => accountForCard(props.segment.runtimeKind, props.segment.accountId));
+const account = computed(() => {
+  const read = accountForCard(props.segment.runtimeKind, props.segment.accountId);
+  // phone-account-switch-902: while a switch from this phone has no answer, the card keeps what was known before it.
+  return onPhone && usePhoneAccounts().state.pending[props.segment.runtimeKind] ? { ...read, inUse: true, now: null } : read;
+});
 const accountText = computed(() => isUsageLimit.value || props.segment.signedOut ? account.value.name : '');
 const resetText = computed(() => isUsageLimit.value && resetAt.value && account.value.inUse
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
@@ -133,7 +143,7 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value && account.
  * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
-const onPhone = useRoute().path.startsWith('/mobile');
+const navigation = useMobileNavigation();
 const keyNames = computed(() => ({
   provider: keyProblem.value ? t(`settings.vault.keyring.${keyProblem.value.keyring}`) : '', label: keyProblem.value?.label ?? '', node: keyProblem.value?.vault?.name ?? '',
 }));
@@ -160,7 +170,15 @@ const title = computed(() => keyProblem.value ? keyTitle.value : props.segment.s
   ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? !account.value.now ? t('turnFailure.signedOut.guidance') : account.value.now.email ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now.email }) : t('turnFailure.signedOut.guidanceOtherUnknown') : !isUsageLimit.value
+/**
+ * phone-account-switch-902: once agents use another account than the one the turn failed on (and that one isn't signed out), both
+ * cards say so, because Continue now uses it. The sentence belongs to Continue: a card without it says nothing here.
+ */
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value)
+  : (isUsageLimit.value || props.segment.signedOut) && account.value.now ? !open.value ? ''
+    : account.value.now.email ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now.email }) : t('turnFailure.signedOut.guidanceOtherUnknown')
+  : props.segment.signedOut ? t(onPhone ? 'turnFailure.signedOut.guidancePhone' : 'turnFailure.signedOut.guidance')
+  : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 
