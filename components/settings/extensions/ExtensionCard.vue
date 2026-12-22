@@ -92,7 +92,7 @@
         >
           <!-- start() is running (REQ-012): Voice Input loads its speech model; dictation is not blocked -->
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
-          <span lang="en">{{ shownMessage }}</span>
+          <span :lang="statusText.lang">{{ shownMessage }}</span>
         </p>
         <!-- shared-folders-808 (design): a notice core shows for this extension (the Computer Engine's update steps). -->
         <slot name="notice" />
@@ -185,7 +185,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, extensionStatusOf, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
@@ -203,6 +203,8 @@ function toggle(): void {
   const otherOn = props.item.provides === PRIVATE_NETWORK_ROLE && !props.item.enabled
     && store.networkProviders.some((other) => other.id !== props.item.id && other.state === 'installed' && other.enabled === true);
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
+  // shared-file-system-834 (design, DC-007): it asks first when turning it off stops something now.
+  if (props.item.enabled && props.item.turnOffWarning) { store.turnOffFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
 }
 
@@ -233,12 +235,14 @@ const shownVersion = computed(() => props.item.installedVersion ?? props.item.ca
 const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
+// shared-file-system-834 (design, DC-006): the extension's status line in the app's language when it has one.
+const statusText = computed(() => extensionStatusOf(props.item, String(resolvedLocale.value ?? 'en')));
 const shownMessage = computed(() => {
   // voice-input-providers-853 (design): Voice Input's open settings show its status, with progress and what to do, so the
   // card does not say it a second time; when it is off the card says nothing about where recordings go. A failed update
   // is not that status and stays.
   if (props.item.id === 'voice-input' && (open.value || !props.item.enabled) && !props.item.message?.startsWith('Update to ')) return '';
-  const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
+  const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? statusText.value.message ?? '' : '';
   return store.justInstalled[props.item.id] && props.item.starting ? `${t('extensions.card.installedAndOn')} ${message}`.trim() : message;
 });
 

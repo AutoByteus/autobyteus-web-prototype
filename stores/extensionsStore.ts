@@ -33,6 +33,8 @@ interface ExtensionsStoreState {
   logFor: string | null;
   logLines: string[];
   removeFor: string | null;
+  /** shared-file-system-834 (design, DC-007): the extension whose switch asks before turning it off. */
+  turnOffFor: string | null;
   pageOpen: boolean;
   bindingRevision: number;
 }
@@ -61,6 +63,7 @@ export const useExtensionsStore = defineStore('extensions', {
     logFor: null,
     logLines: [],
     removeFor: null,
+    turnOffFor: null,
     pageOpen: false,
     bindingRevision: -1,
   }),

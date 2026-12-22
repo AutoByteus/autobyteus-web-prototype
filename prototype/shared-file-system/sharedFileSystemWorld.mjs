@@ -29,9 +29,11 @@ export const COMPUTERS = {
   office: { name: 'Office Mac', os: 'mac', home: '/Users/alex', disks: [{ label: 'Macintosh HD', mount: '/', size: 2 * TB, free: 1.1 * TB }] },
 }
 /** Folders that exist on each computer (any other folder under a disk is made when it is shared). */
+/** The founder's own case: a big external disk on this Mac (only in the `mac_disk…` states). */
+const BIG_DISK = { label: 'BigDisk', mount: '/Volumes/BigDisk', size: 4 * TB, free: 3.1 * TB, folders: ['Big Disk Backup', 'Movies', 'Projects'] }
 const EXISTING = {
   linux: ['/mnt/bigdisk/projects', '/mnt/bigdisk/media', '/home/alex/projects', '/home/alex/Documents'],
-  home: ['/Users/alex/Documents', '/Users/alex/Projects'],
+  home: ['/Users/alex/Documents', '/Users/alex/Projects', ...BIG_DISK.folders.map((name) => `${BIG_DISK.mount}/${name}`)],
   office: ['/Users/alex/Pictures/Archive'],
 }
 const SYSTEM = ['/etc', '/usr', '/bin', '/sbin', '/var', '/opt', '/boot', '/proc', '/sys', '/dev', '/lib', '/lib64', '/root', '/run',
@@ -40,6 +42,7 @@ const SYSTEM = ['/etc', '/usr', '/bin', '/sbin', '/var', '/opt', '/boot', '/proc
 const CREDENTIALS = ['.ssh', '.gnupg', '.aws', '.kube', '.docker', '.config/gh', '.netrc', 'Library/Keychains', '.autobyteus']
 
 const OFFICE_PHOTOS = { name: 'photos', folder: '/Users/alex/Pictures/Archive', disk: 'Macintosh HD', since: '2026-12-02T10:00:00.000Z' }
+const MAC_PROJECTS = { name: 'projects', folder: '/Volumes/BigDisk/Projects', disk: 'BigDisk', since: '2026-12-20T09:00:00.000Z' }
 const PROJECTS = { name: 'projects', folder: '/mnt/bigdisk/projects', disk: 'bigdisk', since: '2026-12-14T08:00:00.000Z' }
 
 /**
@@ -51,9 +54,17 @@ const PROJECTS = { name: 'projects', folder: '/mnt/bigdisk/projects', disk: 'big
  *   connected — this computer set up and connected to "projects";
  *   unreachable — connected, and linux-box cannot be reached (it is back after about 20 seconds);
  *   nearly_full — connected; bigdisk has 96 GB left;
- *   two_connected — connected to "projects" and to Office Mac's "photos" (Office Mac on).
+ *   two_connected — connected to "projects" and to Office Mac's "photos" (Office Mac on);
+ *   stopped — this computer was connected to "projects"; linux-box stopped sharing it just now;
+ *   disk_unplugged — connected to "projects", and linux-box's bigdisk is not there (back after about 30 seconds);
+ *   mac_disk — this Mac has a big external disk (BigDisk, 4 TB); nothing shared from it yet; no computer set up;
+ *   mac_disk_sharing — this Mac shares a folder of BigDisk as "projects"; linux-box is connected to it;
+ *   mac_disk_unplugged — the same, and BigDisk is unplugged (back after about 30 seconds).
  */
-export const SEEDS = ['', 'installed', 'first_time', 'sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected']
+export const SEEDS = ['', 'installed', 'first_time', 'sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected',
+  'stopped', 'disk_unplugged', 'mac_disk', 'mac_disk_sharing', 'mac_disk_unplugged']
+const LINUX_SHARES = ['sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected', 'disk_unplugged']
+const MAC_CONNECTED = LINUX_SHARES.slice(1)
 
 const now = () => Date.now()
 const fresh = (seed) => {
@@ -64,17 +75,28 @@ const fresh = (seed) => {
     pending: {}, // nodeKey → { action, share?, input?, kind, state }
     prompt: null, // { nodeKey } while the macOS password window is open
     freeOverride: {},
+    off: {}, // nodeKey → true while the extension is turned off there
+    missing: {}, // nodeKey → { mount, until? }: a disk that is not there now
+    extraDisks: {}, // nodeKey → disks besides the computer's own
   }
   if (seed !== '') { s.installed.home = true; s.installed.linux = true }
   if (seed === 'first_time') { s.shares = {}; s.installed.office = false }
-  if (['sharing', 'connected', 'unreachable', 'nearly_full', 'two_connected'].includes(seed)) { s.setup.linux = true; s.shares.linux = { ...PROJECTS } }
-  if (['connected', 'unreachable', 'nearly_full', 'two_connected'].includes(seed)) {
+  if (LINUX_SHARES.includes(seed)) { s.setup.linux = true; s.shares.linux = { ...PROJECTS } }
+  if (MAC_CONNECTED.includes(seed)) {
     s.setup.home = true
     s.connections.home = { 'linux:projects': { state: 'connected', since: '2026-12-14T08:10:00.000Z' } }
   }
   if (seed === 'unreachable') s.reach.linux = { down: true, until: now() + 20_000 }
   if (seed === 'nearly_full') s.freeOverride.linux = { '/mnt/bigdisk': 96 * GB }
   if (seed === 'two_connected') { s.reach.office = { down: false }; s.connections.home['office:photos'] = { state: 'connected', since: '2026-12-10T09:00:00.000Z' } }
+  if (seed === 'stopped') { s.setup.home = true; s.setup.linux = true; s.connections.home = { 'linux:projects': { state: 'ended' } } }
+  if (seed === 'disk_unplugged') s.missing.linux = { mount: '/mnt/bigdisk', until: now() + 30_000 }
+  if (seed.startsWith('mac_disk')) s.extraDisks.home = [BIG_DISK]
+  if (['mac_disk_sharing', 'mac_disk_unplugged'].includes(seed)) {
+    s.setup.home = true; s.setup.linux = true; s.shares.home = { ...MAC_PROJECTS }
+    s.connections.linux = { 'home:projects': { state: 'connected', since: '2026-12-20T09:05:00.000Z' } }
+  }
+  if (seed === 'mac_disk_unplugged') s.missing.home = { mount: BIG_DISK.mount, until: now() + 30_000 }
   return s
 }
 
@@ -85,7 +107,7 @@ export const readWorld = () => {
   const seed = (ls?.getItem(SFS_SEED_KEY) ?? '') || ''
   let s = null
   try { s = ls ? JSON.parse(ls.getItem(SFS_WORLD_KEY) || 'null') : memory } catch { s = null }
-  if (!s || s.seed !== seed) { s = fresh(seed); writeWorld(s) }
+  if (!s || s.seed !== seed || !s.off || !s.missing) { s = fresh(seed); writeWorld(s) }
   return s
 }
 export const writeWorld = (s) => {
@@ -96,18 +118,32 @@ const change = (fn) => { const s = readWorld(); const out = fn(s); writeWorld(s)
 
 // ---------------------------------------------------------------- facts
 export const nodeKeyOf = (nodeId, N) => (nodeId === N.E ? 'home' : nodeId === N.LINUX ? 'linux' : nodeId === N.OFFICE ? 'office' : null)
+/** Every disk this computer is known to have, also one that is not there now. */
+const knownDisks = (key, s) => [...COMPUTERS[key].disks, ...(s.extraDisks[key] ?? [])].map((d) => ({ ...d, free: s.freeOverride[key]?.[d.mount] ?? d.free }))
+const disksNow = (key, s) => knownDisks(key, s).filter((d) => d.mount !== s.missing[key]?.mount)
 const diskOf = (key, folder, s) => {
-  const disks = COMPUTERS[key].disks.map((d) => ({ ...d, free: s.freeOverride[key]?.[d.mount] ?? d.free }))
+  const disks = knownDisks(key, s)
   return disks.filter((d) => folder === d.mount || folder.startsWith(d.mount === '/' ? '/' : `${d.mount}/`)).sort((a, b) => b.mount.length - a.mount.length)[0]
 }
+/** The disk of this computer's share is not there: nothing is served, and nothing is made in its place on the system disk. */
+const diskGone = (s, key) => Boolean(s.shares[key] && s.missing[key] && diskOf(key, s.shares[key].folder, s).mount === s.missing[key].mount)
+/** The computers that were connected keep a line saying the share ended, until the user dismisses it. */
+const endShareOf = (s, key) => {
+  for (const conns of Object.values(s.connections)) for (const id of Object.keys(conns)) if (id.startsWith(`${key}:`)) conns[id] = { state: 'ended' }
+}
 const tick = (s) => {
+  for (const [key, m] of Object.entries(s.missing)) if (m.until && now() >= m.until) delete s.missing[key]
   for (const [key, r] of Object.entries(s.reach)) if (r.down && r.until && now() >= r.until) s.reach[key] = { down: false }
   for (const conns of Object.values(s.connections)) for (const c of Object.values(conns)) if (c.state === 'connecting' && now() >= c.until) { c.state = 'connected'; c.since = new Date().toISOString(); delete c.until }
   for (const [key, p] of Object.entries(s.pending)) {
-    if (p.state === 'sharing' && now() >= p.until) { s.shares[key] = { ...p.share, since: new Date().toISOString() }; delete s.pending[key] }
+    if (p.state === 'sharing' && now() >= p.until) {
+      s.shares[key] = { ...p.share, since: new Date().toISOString() }; delete s.pending[key]
+      // Shared again under the same name: the line that said it ended is over.
+      for (const conns of Object.values(s.connections)) if (conns[`${key}:${p.share.name}`]?.state === 'ended') delete conns[`${key}:${p.share.name}`]
+    }
     if (p.state === 'stopping' && now() >= p.until) {
       delete s.shares[key]; delete s.pending[key]
-      for (const conns of Object.values(s.connections)) for (const id of Object.keys(conns)) if (id.startsWith(`${key}:`)) delete conns[id]
+      endShareOf(s, key)
     }
     if (p.state === 'waitingSetup' && s.setup[key]) continueAfterSetup(s, key)
   }
@@ -120,20 +156,26 @@ const continueAfterSetup = (s, key) => {
 }
 const reachable = (s, key) => !s.reach[key]?.down
 
-/** The shares of the owner's other nodes, as this node sees them. */
-const sharesSeenBy = (s, key) => Object.entries(s.shares).filter(([host]) => host !== key).map(([host, share]) => {
+/** Why a share of `host` cannot be used now: its computer, its extension or its disk; null when it can. */
+const problemOf = (s, host) => (!reachable(s, host) ? 'unreachable' : s.off[host] ? 'off' : diskGone(s, host) ? 'disk' : null)
+/** The shares of the owner's other nodes, as this node sees them, and those that ended while this node used them. */
+const sharesSeenBy = (s, key) => [...Object.entries(s.connections[key] ?? {}).filter(([, c]) => c.state === 'ended').map(([id]) => {
+  const [host, name] = id.split(':')
+  return { id, name, node: COMPUTERS[host].name, connection: 'ended', problem: null, reachable: false, free: null, size: null, nearlyFull: false, path: null, disk: null }
+}), ...Object.entries(s.shares).filter(([host]) => host !== key).map(([host, share]) => {
   const id = `${host}:${share.name}`
   const disk = diskOf(host, share.folder, s)
   const conn = s.connections[key]?.[id] ?? null
-  const up = reachable(s, host)
+  const problem = problemOf(s, host)
+  const up = !problem
   return {
-    id, name: share.name, node: COMPUTERS[host].name, nodeOs: COMPUTERS[host].os, reachable: up,
+    id, name: share.name, node: COMPUTERS[host].name, nodeOs: COMPUTERS[host].os, reachable: up, problem, disk: share.disk,
     free: up ? disk.free : null, size: disk.size, nearlyFull: up && disk.free / disk.size < 0.05,
     path: `${SHARED_ROOT}/${share.name}`,
     connection: conn ? conn.state : null,
     waiting: s.pending[key]?.shareId === id ? s.pending[key].state : null,
   }
-})
+})]
 
 export const status = (nodeId, N) => {
   const key = nodeKeyOf(nodeId, N)
@@ -146,13 +188,13 @@ export const status = (nodeId, N) => {
     if (share) {
       const disk = diskOf(key, share.folder, s)
       mine = {
-        ...share, path: `${SHARED_ROOT}/${share.name}`, disk: disk.label, free: disk.free, size: disk.size, nearlyFull: disk.free / disk.size < 0.05,
+        ...share, path: `${SHARED_ROOT}/${share.name}`, disk: disk.label, mount: disk.mount, diskMissing: diskGone(s, key), free: disk.free, size: disk.size, nearlyFull: !diskGone(s, key) && disk.free / disk.size < 0.05,
         connected: Object.entries(s.connections).filter(([client, conns]) => conns[`${key}:${share.name}`]?.state === 'connected' && reachable(s, client)).map(([client]) => COMPUTERS[client].name),
       }
     }
     return {
       node: c.name, os: c.os, setUp: Boolean(s.setup[key]), sharedRoot: SHARED_ROOT,
-      disks: c.disks.map((d) => ({ label: d.label, mount: d.mount, free: s.freeOverride[key]?.[d.mount] ?? d.free, size: d.size })),
+      disks: disksNow(key, s).map((d) => ({ label: d.label, mount: d.mount, free: d.free, size: d.size })),
       share: mine,
       pending: pending ? { action: pending.action, state: pending.state, shareId: pending.shareId ?? null, folder: pending.share?.folder ?? null, name: pending.share?.name ?? null, command: c.os === 'linux' ? SETUP_COMMAND : null, canceled: Boolean(pending.canceled) } : null,
       others: sharesSeenBy(s, key),
@@ -160,17 +202,41 @@ export const status = (nodeId, N) => {
   })
 }
 
-/** The card's status line (the extension's server part says it, in English). */
+/**
+ * The card's status line, and what the user is told before turning the extension off (null: nothing would stop). The extension
+ * says both in English with its own translations, like its name and description, so the card shows them in the app's language.
+ */
 export const cardStatus = (nodeId, N) => {
   const s = status(nodeId, N)
+  const say = (ready, message, zh) => ({ ready, message, zh, ...turnOffOf(s) })
+  if (readWorld().off[nodeKeyOf(nodeId, N)]) return { ready: false, message: 'While it is off, nothing is shared or connected on this node.', zh: '关闭期间，此节点上不共享也不连接任何文件夹。', turnOff: null, turnOffZh: null }
+  if (s.share?.diskMissing) return say(false, `${s.share.name} can’t be used: ${s.share.disk} isn’t connected.`, `${s.share.name} 无法使用：${s.share.disk} 未连接。`)
+  const lost = s.others.find((o) => o.connection === 'connected' && o.problem)
+  if (lost) {
+    if (lost.problem === 'disk') return say(false, `${lost.name} on ${lost.node} can’t be used: its disk isn’t connected.`, `无法使用 ${lost.node} 上的 ${lost.name}：它的磁盘未连接。`)
+    if (lost.problem === 'off') return say(false, `${lost.name} on ${lost.node} can’t be used: Shared File System is off there.`, `无法使用 ${lost.node} 上的 ${lost.name}：那里的共享文件系统已关闭。`)
+    return say(false, `${lost.name} on ${lost.node} can’t be reached.`, `无法访问 ${lost.node} 上的 ${lost.name}。`)
+  }
+  const connecting = s.others.find((o) => o.connection === 'connecting')
+  if (connecting) return say(true, `Connecting to ${connecting.name} on ${connecting.node}…`, `正在连接 ${connecting.node} 上的 ${connecting.name}…`)
+  const ended = s.others.find((o) => o.connection === 'ended')
+  if (ended) return say(true, `${ended.node} stopped sharing ${ended.name}.`, `${ended.node} 已停止共享 ${ended.name}。`)
   const connected = s.others.filter((o) => o.connection === 'connected')
-  const lost = connected.filter((o) => !o.reachable)
-  if (lost.length) return { ready: false, message: `${lost[0].name} on ${lost[0].node} can’t be reached. Agents working in it get errors until it is back.` }
-  const parts = []
-  if (s.share) parts.push(`Sharing ${s.share.name} with your nodes`)
-  if (connected.length === 1) parts.push(`Connected to ${connected[0].name} on ${connected[0].node}`)
-  if (connected.length > 1) parts.push(`Connected to ${connected.length} shares`)
-  return { ready: true, message: parts.length ? `${parts.join('. ')}.` : 'Not sharing or connected yet.' }
+  const en = []; const zh = []
+  if (s.share) { en.push(`Sharing ${s.share.name} with your nodes`); zh.push(`正在与你的节点共享 ${s.share.name}`) }
+  if (connected.length === 1) { en.push(`Connected to ${connected[0].name} on ${connected[0].node}`); zh.push(`已连接 ${connected[0].node} 上的 ${connected[0].name}`) }
+  if (connected.length > 1) { en.push(`Connected to ${connected.length} shares`); zh.push(`已连接 ${connected.length} 个共享`) }
+  return en.length ? say(true, `${en.join('. ')}.`, `${zh.join('。')}。`) : say(true, 'Not sharing or connected yet.', '还没有共享或连接。')
+}
+const turnOffOf = (s) => {
+  const connected = s.others.filter((o) => ['connected', 'connecting'].includes(o.connection)).map((o) => o.name)
+  if (!s.share && !connected.length) return { turnOff: null, turnOffZh: null }
+  const en = [s.share && `stops sharing ${s.share.name}`, connected.length && `disconnects from ${connected.join(' and ')}`].filter(Boolean).join(' and ')
+  const zh = [s.share && `停止共享 ${s.share.name}`, connected.length && `断开 ${connected.join('、')}`].filter(Boolean).join('并')
+  return {
+    turnOff: `${s.node} ${en}. Agents working in ${(s.share ? 1 : 0) + connected.length > 1 ? 'those folders' : 'that folder'} get errors until you turn it on again. The files stay where they are.`,
+    turnOffZh: `${s.node} 会${zh}。在你重新打开之前，在其中工作的智能体会收到错误。文件保持原样。`,
+  }
 }
 
 // ---------------------------------------------------------------- choosing a folder
@@ -181,32 +247,35 @@ const norm = (p, home) => {
   if (path.length > 1) path = path.replace(/\/$/, '')
   return path
 }
-export const checkFolder = (key, folder) => {
+/** What a disk's folder would be under, when that disk is not there: `/Volumes/<disk>` (Mac), `/mnt/<disk>`, `/media/<disk>`. */
+const mountPointOf = (os, path) => (os === 'mac' ? path.match(/^\/Volumes\/[^/]+/) : path.match(/^\/(?:mnt|media)\/[^/]+/))?.[0] ?? null
+/** The answer names the reason with its values (`error`, …): the page writes the sentence, in the app's language. */
+export const checkFolder = (key, folder, s = readWorld()) => {
   const c = COMPUTERS[key]
   const path = norm(folder, c.home)
-  if (!path) return { error: 'Enter the folder to share.' }
-  if (!path.startsWith('/')) return { error: 'Enter the full path, starting with /.' }
-  const disk = c.disks.find((d) => d.mount === path)
-  if (path === SHARED_ROOT || path.startsWith(`${SHARED_ROOT}/`)) return { path, error: `${SHARED_ROOT} is where shared folders appear. Choose another folder.` }
-  if (path === '/') return { path, error: '/ is the whole system disk. Choose a folder of your own.' }
-  if (disk) return { path, error: `${path} is a whole disk. Choose a folder on it, for example ${path}/shared.` }
-  if (SYSTEM.some((root) => path === root || path.startsWith(`${root}/`))) return { path, error: `${path} is a system folder. Choose a folder of your own.` }
+  if (!path) return { error: 'empty' }
+  if (!path.startsWith('/')) return { error: 'notAbsolute' }
+  const disks = disksNow(key, s)
+  if (path === SHARED_ROOT || path.startsWith(`${SHARED_ROOT}/`)) return { path, error: 'sharedRoot' }
+  if (path === '/') return { path, error: 'systemDisk' }
+  if (disks.some((d) => d.mount === path)) return { path, error: 'wholeDisk', example: `${path}/shared` }
+  const mount = mountPointOf(c.os, path)
+  // Never made on the system disk in place of a disk that is not there.
+  if (mount && !disks.some((d) => d.mount === mount)) return { path, error: 'noDisk', mount }
+  if (SYSTEM.some((root) => path === root || path.startsWith(`${root}/`))) return { path, error: 'system' }
   const creds = CREDENTIALS.map((rel) => `${c.home}/${rel}`)
-  const inside = creds.find((cred) => path === cred || path.startsWith(`${cred}/`))
-  if (inside) return { path, error: `${path} holds keys or passwords. It can’t be shared.` }
+  if (creds.some((cred) => path === cred || path.startsWith(`${cred}/`))) return { path, error: 'keys' }
   const holds = creds.find((cred) => cred.startsWith(`${path}/`))
-  if (holds) return { path, error: `${path} contains your keys and passwords (${holds.replace(`${c.home}/`, '~/')}). Choose a folder inside it that doesn’t.` }
-  if (!c.disks.some((d) => d.mount !== '/' && path.startsWith(`${d.mount}/`)) && !path.startsWith(`${c.home}/`)) return { path, error: `${c.name} can’t write to ${path}. Choose a folder in your home folder or on a disk.` }
-  const exists = (EXISTING[key] ?? []).includes(path)
-  return { path, exists, suggestedName: path.split('/').pop().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) }
+  if (holds) return { path, error: 'containsKeys', holds: holds.replace(`${c.home}/`, '~/') }
+  if (!mount && !path.startsWith(`${c.home}/`)) return { path, error: 'notWritable' }
+  return { path, exists: (EXISTING[key] ?? []).includes(path) }
 }
 const checkName = (s, key, name) => {
   const n = String(name || '').trim()
-  if (!n) return 'Enter a name.'
-  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(n)) return 'Use lowercase letters, digits, - and _ (up to 40).'
+  if (!n) return { error: 'nameEmpty' }
+  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(n)) return { error: 'nameLetters' }
   const taken = Object.entries(s.shares).find(([host, share]) => host !== key && share.name === n)
-  if (taken) return `${COMPUTERS[taken[0]].name} already shares a folder named ${n}. Choose another name.`
-  return null
+  return taken ? { error: 'nameTaken', node: COMPUTERS[taken[0]].name, name: n } : null
 }
 
 // ---------------------------------------------------------------- actions (the page calls them)
@@ -221,10 +290,10 @@ export const action = (nodeId, N, name, input) => {
   if (name === 'share') {
     const res = change((s) => {
       if (s.shares[key]) return refused('This computer already shares a folder. Stop sharing it first.', 'ALREADY_SHARING')
-      const f = checkFolder(key, input?.folder)
-      if (f.error) return refused(f.error, 'FOLDER_REFUSED', 'folder')
+      const f = checkFolder(key, input?.folder, s)
+      if (f.error) return ok({ refused: 'folder', ...f }, 200)
       const nameError = checkName(s, key, input?.name)
-      if (nameError) return refused(nameError, 'NAME_REFUSED', 'name')
+      if (nameError) return ok({ refused: 'name', ...nameError }, 200)
       const share = { name: String(input.name).trim(), folder: f.path, disk: diskOf(key, f.path, s).label }
       if (!s.setup[key]) { s.pending[key] = { action: 'share', state: 'waitingSetup', share, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key } }
       else s.pending[key] = { action: 'share', state: 'sharing', share, until: now() + 1400 }
@@ -246,6 +315,7 @@ export const action = (nodeId, N, name, input) => {
   }
   if (name === 'cancel') { change((s) => { delete s.pending[key]; if (s.prompt?.nodeKey === key) s.prompt = null }); return ok(status(nodeId, N), 150) }
   if (name === 'disconnect') { change((s) => { delete s.connections[key]?.[String(input?.share || '')] }); return ok(status(nodeId, N), 700) }
+  if (name === 'dismiss') { change((s) => { const id = String(input?.share || ''); if (s.connections[key]?.[id]?.state === 'ended') delete s.connections[key][id] }); return ok(status(nodeId, N), 100) }
   if (name === 'stopSharing') { change((s) => { if (s.shares[key]) s.pending[key] = { action: 'stop', state: 'stopping', until: now() + 1200 } }); return ok(status(nodeId, N), 300) }
   return refused(`Unknown action ${name}.`, 'UNKNOWN_ACTION')
 }
@@ -254,9 +324,18 @@ export const action = (nodeId, N, name, input) => {
 export const removeFrom = (nodeId, N) => change((s) => {
   const key = nodeKeyOf(nodeId, N)
   if (!key) return
-  delete s.shares[key]; delete s.connections[key]; delete s.pending[key]; s.installed[key] = false
-  for (const conns of Object.values(s.connections)) for (const id of Object.keys(conns)) if (id.startsWith(`${key}:`)) delete conns[id]
+  delete s.shares[key]; delete s.connections[key]; delete s.pending[key]; delete s.off[key]; s.installed[key] = false
+  endShareOf(s, key)
 })
+/** The card's switch: off, nothing of this node is shared or mounted; on, both go on as they were. */
+export const setEnabled = (nodeId, N, enabled) => change((s) => {
+  const key = nodeKeyOf(nodeId, N)
+  if (!key) return
+  if (!enabled) { s.off[key] = true; delete s.pending[key]; if (s.prompt?.nodeKey === key) s.prompt = null; return }
+  delete s.off[key]
+  for (const c of Object.values(s.connections[key] ?? {})) if (c.state === 'connected') { c.state = 'connecting'; c.until = now() + 1600 }
+})
+export const enabledOn = (nodeId, N) => !readWorld().off[nodeKeyOf(nodeId, N)]
 export const installedOn = (nodeId, N) => { const key = nodeKeyOf(nodeId, N); return key ? Boolean(readWorld().installed[key]) : false }
 export const setInstalled = (nodeId, N) => change((s) => { const key = nodeKeyOf(nodeId, N); if (key) s.installed[key] = true })
 
@@ -273,11 +352,23 @@ export const promptOpenFor = () => readWorld().prompt?.nodeKey ?? null
 export const setupRunOn = (key) => change((s) => { s.setup[key] = true; if (s.pending[key]?.state === 'waitingSetup') continueAfterSetup(s, key) })
 export const isSetUp = (key) => Boolean(readWorld().setup[key])
 
-/** The connected shares of this computer's node, for the workspace menu. */
-export const connectedShares = (key = 'home') => {
-  const s = readWorld()
-  return Object.entries(s.connections[key] ?? {}).filter(([, c]) => c.state === 'connected').map(([id]) => {
-    const [host, name] = id.split(':')
-    return { name, node: COMPUTERS[host]?.name ?? host, path: `${SHARED_ROOT}/${name}`, reachable: reachable(s, host) }
-  })
+/** The computer whose node this window works on ('home' this computer, 'linux'); null for a node in Docker or Windows. */
+export const windowComputer = () => {
+  const ls = storage()
+  if (!ls) return null
+  if (ls.getItem('autobyteus.prototype.context') !== 'electron_external') return ls.getItem('autobyteus.prototype.computerEngine') === 'windows' ? null : 'home'
+  return ls.getItem('autobyteus.prototype.windowEntry') === 'remote-linux-box' ? 'linux' : null
 }
+/** What the workspace menu of that computer offers: the folder it shares itself (same path) and the shares it is connected to. */
+export const workspaceShares = (key = windowComputer()) => {
+  if (!key) return []
+  const s = change((w) => { tick(w); return w })
+  if (!s.installed[key] || s.off[key]) return []
+  const own = s.shares[key] ? [{ name: s.shares[key].name, own: true, node: COMPUTERS[key].name, path: `${SHARED_ROOT}/${s.shares[key].name}`, problem: diskGone(s, key) ? 'disk' : null }] : []
+  return [...own, ...Object.entries(s.connections[key] ?? {}).filter(([, c]) => c.state === 'connected').map(([id]) => {
+    const [host, name] = id.split(':')
+    return { name, own: false, node: COMPUTERS[host]?.name ?? host, path: `${SHARED_ROOT}/${name}`, problem: problemOf(s, host) }
+  })]
+}
+/** The disks the Mac's own folder window lists beside its system disk (only the simulated window asks). */
+export const pickerDisks = () => { const s = readWorld(); return (s.extraDisks.home ?? []).filter((d) => d.mount !== s.missing.home?.mount) }

@@ -83,6 +83,8 @@ const extensionsMessages = {
   'extensions.card.updateNeedsNewerApp': '{{version}} needs a newer AutoByteus',
   'extensions.card.installedAndOn': 'Installed and on.',
   // shared-file-system-834 (design)
+  'extensions.turnOff.title': 'Turn off {{name}}?',
+  'extensions.turnOff.confirm': 'Turn off',
   'extensions.remove.text.shared-file-system': 'This deletes Shared File System from {{node}}. It stops sharing and disconnects first; agents working in those folders get errors. The files stay on the computer that shares them, and the one-time setup stays.',
   'extensions.remove.text.general': 'This deletes {{name}} from {{node}} with everything it installed and its settings.',
   'extensions.voice.systemDefaultShort': 'System default',

@@ -285,7 +285,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (isEmbedded && engineSeed === 'failed') engine.failure = 'Could not download Ubuntu 26.04: the download stopped before it finished. Nothing was changed; install again to retry.'
     if (runsInContainer(nodeId)) engine = record() // no virtual machine runs on a node in Docker
     // shared-file-system-834 (design): installed where its world says (this computer's node, linux-box, Office Mac).
-    const sfs = !runsInContainer(nodeId) && sharedFs.installedOn(nodeId, N) ? record({ version: '1.0.0', enabled: true }) : record()
+    const sfs = !runsInContainer(nodeId) && !platformOf(nodeId).startsWith('win32') && sharedFs.installedOn(nodeId, N) ? record({ version: '1.0.0', enabled: sharedFs.enabledOn(nodeId, N) }) : record()
     extensionsOf[nodeId] = { [VOICE]: voice, [COMPUTER_ENGINE]: engine, [TAILSCALE]: network, [OWN_VPN]: ownVpn, [SHARED_FS]: sfs }
     logs[nodeId] = {
       [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
@@ -607,12 +607,15 @@ export const attachPrivateNetwork = (world, options = {}) => {
     else if (entry.id === COMPUTER_ENGINE) status = { ready: true, message: engineSeed === 'running' && rec.installed.enabled ? ENGINE_TEXT.running : ENGINE_TEXT.stopped }
     else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
     // shared-file-system-834 (design): its server part's line: sharing, connected, or a share that can't be reached.
-    else if (entry.id === SHARED_FS) status = rec.installed.enabled ? sharedFs.cardStatus(nodeId, N) : { ready: false, message: 'Shared File System is installed but turned off on this node.' }
+    else if (entry.id === SHARED_FS) status = sharedFs.cardStatus(nodeId, N)
     else if (!rec.installed.enabled) status = { ready: false, message: NET_TEXT.off }
     else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
     const newer = compare(entry.version, rec.installed.version) > 0 && entry.platforms.includes(platform)
     return {
       ...base, state: 'installed', enabled: rec.installed.enabled, ready: status.ready, message: rec.updateFailure ?? status.message, starting,
+      // shared-file-system-834 (design, DC-006, DC-007): the status line in other languages, and what turning it off stops.
+      turnOffWarning: status.turnOff ?? null,
+      statusTranslations: status.zh && !rec.updateFailure ? { 'zh-CN': { message: status.zh, turnOffWarning: status.turnOffZh ?? null } } : null,
       update: !newer ? 'none' : supported(entry) ? 'available' : 'needsNewerAutoByteus',
     }
   }
@@ -666,6 +669,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const taken = enabled && PROVIDERS.includes(id) ? PROVIDERS.find((other) => other !== id && ensureNode(nodeId)[other].installed?.enabled) : null
       if (taken) return extensionError(`${providerNameOf(taken)} already provides this node’s private network. Switch providers instead.`, 'EXTENSION_ROLE_TAKEN')
       rec.installed = { ...rec.installed, enabled }
+      if (id === SHARED_FS) sharedFs.setEnabled(nodeId, N, enabled)
       log(nodeId, id, enabled ? 'turned on' : 'turned off')
       if (enabled) {
         // voice-input-providers-853 (design): only the built-in server has something to load when turned on.

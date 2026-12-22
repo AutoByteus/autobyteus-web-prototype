@@ -1088,10 +1088,10 @@ export default defineNuxtPlugin({
         enumerable: iframeSrc.enumerable,
         get(this: HTMLIFrameElement) { return iframeSrc.get!.call(this) },
         set(this: HTMLIFrameElement, value: string) {
-          // voice-input-providers-853: Voice Input's page offers Copy. A `data:` document is not a secure context, so it
+          // voice-input-providers-853, shared-file-system-834: Voice Input's and Shared File System's pages offer Copy. A `data:` document is not a secure context, so it
           // would have no clipboard, unlike the page the node serves; `srcdoc` has one, in the same sandboxed frame.
           const src = pageFrameSrc(value)
-          if (src !== value && /\/rest\/extensions\/voice-input\/ui\/index\.html$/.test(String(value))) {
+          if (src !== value && /\/rest\/extensions\/(voice-input|shared-file-system)\/ui\/index\.html$/.test(String(value))) {
             this.srcdoc = decodeURIComponent(src.slice(src.indexOf(',') + 1))
             return
           }

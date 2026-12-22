@@ -19,7 +19,8 @@ input{font:inherit;font-size:14px;color:#111827;background:#fff;border:1px solid
 input.invalid{border-color:#fca5a5}
 .mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:18px}
 input.mono{font-size:13px}
-input:focus,button:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+input:focus{outline:2px solid #3b82f6;outline-offset:-1px}
 button{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 16px;cursor:pointer;border:1px solid transparent;transition:background-color .15s}
 button:disabled{cursor:not-allowed;opacity:.6}
 .primary{background:#2563eb;color:#fff}
@@ -29,7 +30,6 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .small{padding:5px 12px}
 .link{background:none;border:0;padding:0;color:#1d4ed8;font-size:14px;font-weight:500}
 .link:hover{color:#1e40af;text-decoration:underline}
-.link.danger{color:#b91c1c}.link.danger:hover{color:#991b1b}
 .link.quiet{color:#4b5563}.link.quiet:hover{color:#111827}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .gap16{gap:16px}
@@ -38,8 +38,10 @@ button:disabled{cursor:not-allowed;opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.spin{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}}
 .divider{height:1px;background:#e5e7eb;border:0;margin:0}
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin-top:8px;font-size:14px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:8px 0 0;font-size:14px}
 .facts dt{color:#6b7280}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* A path breaks between its folders; only a folder name longer than the line breaks inside. */
+.seg{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .alert{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#78350f;font-size:14px;line-height:1.5}
 .alert b{color:#78350f}
 .step{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;font-size:14px;line-height:1.5;color:#374151}
@@ -59,271 +61,313 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pill.ok{background:#ecfdf5;color:#047857}
 .pill.warn{background:#fffbeb;color:#b45309}
-.pill.off{background:#f3f4f6;color:#6b7280}
+.pill.off{background:#f3f4f6;color:#4b5563}
 .disks{display:flex;flex-wrap:wrap;gap:6px}
+.disks:empty{display:none}
+.pick{display:flex;gap:8px;max-width:560px}.pick input{flex:1;min-width:0;max-width:none}.pick button{flex-shrink:0;padding:7px 14px}
+[hidden]{display:none!important}
 .disk{font-size:12px;line-height:16px;padding:4px 10px;border-radius:9999px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-weight:400}
 .disk:hover{background:#f9fafb;border-color:#d1d5db}
 .disk b{font-weight:500;color:#111827}
 .notes{display:flex;flex-direction:column;gap:4px;max-width:640px}
-@media (max-width: 560px){.share{flex-direction:column;gap:8px}.share .acts{min-height:0}}
+@media (max-width: 560px){.share{flex-direction:column;gap:8px}.share .acts{min-height:0}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dt{font-size:12px;line-height:16px}.facts dd+dt{margin-top:8px}}
 </style>
 </head>
 <body>
 <!-- shared-file-system-834 (design): Shared File System's own page (shared-file-system/ui/index.html in its package). The
      design's; every value comes from the extension's actions (simulated in prototype/shared-file-system/). -->
-<div id="root" class="stack"><p class="muted"><span class="spin"></span> Loading…</p></div>
+<div id="off" class="muted" data-testid="sfs-off"><span class="spin"></span></div>
+<div id="main" class="stack" hidden><div id="others"></div><hr class="divider"><div id="mine"></div><hr class="divider"><div id="notes" class="notes"></div></div>
 <script>
+// ---------------------------------------------------------------- the bridge to AutoByteus (contract §5)
 let seq = 0; const pending = {};
-function call(name, input) {
-  return new Promise((resolve, reject) => {
-    const id = String(++seq); pending[id] = { resolve, reject };
-    parent.postMessage({ id, call: name, input: input ?? null }, '*');
-  });
-}
+const ask = (message) => new Promise((resolve, reject) => {
+  const id = String(++seq); pending[id] = { resolve, reject };
+  parent.postMessage({ id, ...message }, '*');
+});
+const call = (name, input) => ask({ call: name, input: input ?? null });
+// The app's language, and whether this window is the own window of the computer the page is about (sent when the page loads).
+let ZH = false; let OWN = false;
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
-  const m = event.data || {}; const p = pending[m.id]; if (!p) return; delete pending[m.id];
-  m.ok ? p.resolve(m.output) : p.reject(new Error(m.error || 'The extension did not answer.'));
+  const m = event.data || {};
+  if (typeof m.locale === 'string') {
+    ZH = m.locale === 'zh-CN'; OWN = m.ownComputer === true; document.documentElement.lang = m.locale;
+    keepFields(); mineEl.innerHTML = ''; if (s) render(); else if (off) showOff(off); return;
+  }
+  const p = pending[m.id]; if (!p) return; delete pending[m.id];
+  m.ok ? p.resolve(m.output) : p.reject(Object.assign(new Error(m.error || ''), { code: m.code }));
 });
-// The page tells its frame how tall it is (contract §5): no id, no reply.
 const tellHeight = () => parent.postMessage({ resize: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } }, '*');
 new ResizeObserver(tellHeight).observe(document.documentElement);
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// The app's language, sent once by AutoByteus when the page loads (contract §5): the page shows its own texts in it.
-let LOCALE = 'en'; let ZH = {}; let ZH_PATTERNS = [];
-const tr = (text) => {
-  const key = text.trim(); if (!key) return null;
-  if (ZH[key]) return text.replace(key, ZH[key]);
-  for (const [re, to] of ZH_PATTERNS) if (re.test(key)) return text.replace(key, key.replace(re, to));
-  return null;
-};
-function localize(el) {
-  if (LOCALE !== 'zh-CN') return;
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
-  for (const n of nodes) { const v = tr(n.nodeValue); if (v !== null) n.nodeValue = v; }
-  for (const i of el.querySelectorAll('input[placeholder]')) { const v = tr(i.placeholder); if (v !== null) i.placeholder = v; }
-}
-new MutationObserver(() => localize(document.body)).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-addEventListener('message', (event) => {
-  if (event.source !== parent || !event.data || typeof event.data.locale !== 'string') return;
-  LOCALE = event.data.locale; document.documentElement.lang = LOCALE; localize(document.body);
-});
-ZH = {
-  'Loading…': '正在加载…', 'Shares on your nodes': '你的节点上的共享', 'Connect': '连接', 'Connecting…': '正在连接…', 'Disconnect': '断开连接',
-  'Copy path': '复制路径', 'Copied': '已复制', 'Copy': '复制', 'Connected': '已连接', 'Not reachable': '无法访问', 'Cancel': '取消', 'Try again': '重试',
-  'None of your nodes shares a folder yet.': '你的节点还没有共享任何文件夹。',
-  'To share one, open Shared File System on the computer with the disk (Settings → Extensions) and choose Share a folder. If that computer isn’t one of your nodes yet, add it under Nodes first.': '要共享一个文件夹，请在有这块磁盘的电脑上打开共享文件系统（设置 → 扩展），然后选择“共享一个文件夹”。如果那台电脑还不是你的节点，请先在“节点”中添加它。',
-  'Keep this Mac awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.': '请让这台 Mac 保持唤醒并打开 AutoByteus：它睡眠或 AutoByteus 关闭时，你的其他电脑无法访问这个文件夹。',
-  'Shared from this computer': '从这台电脑共享', 'Share a folder…': '共享一个文件夹…', 'Folder': '文件夹', 'Name': '名称', 'Share': '共享', 'Sharing…': '正在共享…',
-  'Free space': '可用空间', 'Path on your computers': '在你的电脑上的路径', 'Connected nodes': '已连接的节点', 'No node yet': '还没有节点',
-  'Stop sharing': '停止共享', 'Stopping…': '正在停止…',
-  'The first Share or Connect on this computer asks for the administrator password once.': '在这台电脑上第一次共享或连接时，需要输入一次管理员密码。',
-  'Disconnecting…': '正在断开…', 'Continues by itself when it’s done.': '完成后会自动继续。',
-  'Waiting for the password in the macOS window…': '正在等待你在 macOS 窗口中输入密码…',
-  'The password window was closed. Nothing was changed.': '密码窗口已关闭。没有做任何更改。',
-  'If two computers save the same file at the same moment, the last save wins.': '如果两台电脑在同一时刻保存同一个文件，以最后保存的为准。',
-  'Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.': '在同一个家庭或办公室网络中效果最好。通过互联网时，在这里保存大量小文件或使用 git 可能需要几分钟；大文件没有问题。',
-  'Enter the folder to share.': '请输入要共享的文件夹。', 'Enter the full path, starting with /.': '请输入以 / 开头的完整路径。',
-  'Enter a name.': '请输入名称。', 'Use lowercase letters, digits, - and _ (up to 40).': '请使用小写字母、数字、- 和 _（最多 40 个）。',
-  '/ is the whole system disk. Choose a folder of your own.': '/ 是整个系统磁盘。请选择你自己的文件夹。',
-  'Agents working in it get errors; the files stay where they are.': '在其中工作的智能体会收到错误；文件保持原样。',
-};
-ZH_PATTERNS = [
-  [/^Sharing (.+)$/, '正在共享 $1'],
-  [/^Keep (.+) on with AutoByteus running: while it is off, your other computers can’t reach this folder\.$/, '请让 $1 保持开机并运行 AutoByteus：它关机时，你的其他电脑无法访问这个文件夹。'],
-  [/^(.+) free of (.+) on (.+)$/, '$3 上可用 $1（共 $2）'],
-  [/^(.+) · (.+) free$/, '$1 · 可用 $2'],
-  [/^(.+) · not reachable$/, '$1 · 无法访问'],
-  [/^One step first on (.+)$/, '先在 $1 上完成一步'],
-  [/^Your other computers see it at (.+)\.$/, '你的其他电脑会在 $1 看到它。'],
-  [/^Shared folders go in (.+), the same place on all your computers\. Making it needs the administrator password, once\. macOS asks for it in its own window on that computer; AutoByteus never sees it\.$/, '共享文件夹位于 $1，在你所有电脑上的位置都相同。创建它需要输入一次管理员密码。macOS 会在那台电脑上用它自己的窗口询问；AutoByteus 永远看不到密码。'],
-  [/^Shared folders go in (.+), the same place on all your computers\. Making it needs the administrator password, once\. Run this in a terminal on (.+); it asks for the password there:$/, '共享文件夹位于 $1，在你所有电脑上的位置都相同。创建它需要输入一次管理员密码。请在 $2 的终端中运行下面的命令；它会在那里询问密码：'],
-  [/^(.+) can’t be reached\. Agents working in it get errors until it is back; it reconnects by itself\.$/, '无法访问 $1。在它恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。'],
-  [/^(.+) is nearly full: (.+) left\. When it is full, saving in (.+) fails on every computer\.$/, '$1 快满了：只剩 $2。满了之后，在每台电脑上向 $3 保存都会失败。'],
-  [/^Stop sharing (.+)\?$/, '停止共享 $1？'],
-  [/^Disconnect (.+)\?$/, '断开 $1？'],
-  [/^(.+) (?:is|are) disconnected\. Agents working in it there get errors\. The files stay in (.+)\.$/, '$1 会断开连接。在那里工作的智能体会收到错误。文件保留在 $2。'],
-  [/^The files stay in (.+)\.$/, '文件保留在 $1。'],
-  [/^The files stay on (.+)\. Agents working in it here get errors\.$/, '文件保留在 $1 上。在这里工作的智能体会收到错误。'],
-  [/^(.+) is a whole disk\. Choose a folder on it, for example (.+)\.$/, '$1 是整个磁盘。请选择其中的一个文件夹，例如 $2。'],
-  [/^(.+) is a system folder\. Choose a folder of your own\.$/, '$1 是系统文件夹。请选择你自己的文件夹。'],
-  [/^(.+) holds keys or passwords\. It can’t be shared\.$/, '$1 存放着密钥或密码，不能共享。'],
-  [/^(.+) contains your keys and passwords \((.+)\)\. Choose a folder inside it that doesn’t\.$/, '$1 包含你的密钥和密码（$2）。请选择其中不包含它们的文件夹。'],
-  [/^(.+) can’t write to (.+)\. Choose a folder in your home folder or on a disk\.$/, '$1 无法写入 $2。请选择你的主文件夹中或某个磁盘上的文件夹。'],
-  [/^(.+) is where shared folders appear\. Choose another folder\.$/, '$1 是共享文件夹出现的位置。请选择其他文件夹。'],
-  [/^(.+) already shares a folder named (.+)\. Choose another name\.$/, '$1 已经共享了一个名为 $2 的文件夹。请换一个名称。'],
-  [/^New folder: (.+) makes it when you share\.$/, '新文件夹：共享时 $1 会创建它。'],
-  [/^Connected at (.+)$/, '已连接，位于 $1'],
-];
 
-// ---------------------------------------------------------------- formatting
+// ---------------------------------------------------------------- words
+const L = (en, zh) => (ZH ? zh : en);
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** A path breaks between its folders, never inside a name that fits the line. */
+const pathOf = (p) => esc(p).split(/(?<=\/)(?=.)/).map((part) => `<span class="seg">${part}</span>`).join('');
 const size = (bytes) => {
   if (bytes == null) return '';
   const tb = bytes / 1e12; if (tb >= 1) return `${tb >= 10 ? Math.round(tb) : Math.round(tb * 10) / 10} TB`;
   return `${Math.round(bytes / 1e9)} GB`;
 };
+/** The computer this page is about: "this Mac" in its own window, else its node's name. */
+const me = () => (!OWN ? s.node : s.os === 'mac' ? L('this Mac', '这台 Mac') : L('this computer', '这台电脑'));
+/** The same between Chinese words: a space beside Latin letters. */
+const zhMe = () => (!OWN ? ` ${esc(s.node)} ` : s.os === 'mac' ? '这台 Mac ' : '这台电脑');
+const slug = (folder) => folder.replace(/\/+$/, '').split('/').pop().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^[-_]+|-+$/g, '').slice(0, 40);
+/** Why a folder or a name is refused: the extension answers the reason, the page says it. */
+const refusal = (r) => ({
+  empty: () => L('Enter the folder to share.', '请输入要共享的文件夹。'),
+  notAbsolute: () => L('Enter the full path, starting with /.', '请输入以 / 开头的完整路径。'),
+  sharedRoot: () => L(`${pathOf(s.sharedRoot)} is where shared folders appear. Choose another folder.`, `${pathOf(s.sharedRoot)} 是共享文件夹出现的位置。请选择其他文件夹。`),
+  systemDisk: () => L('/ is the whole system disk. Choose a folder of your own.', '/ 是整个系统磁盘。请选择你自己的文件夹。'),
+  wholeDisk: () => L(`${pathOf(r.path)} is a whole disk. Choose a folder on it, for example ${pathOf(r.example)}.`, `${pathOf(r.path)} 是整个磁盘。请选择其中的一个文件夹，例如 ${pathOf(r.example)}。`),
+  noDisk: () => L(`No disk is connected at ${pathOf(r.mount)}. Connect it first, then share a folder on it.`, `${pathOf(r.mount)} 处没有连接磁盘。请先连接磁盘，再共享其中的文件夹。`),
+  system: () => L(`${pathOf(r.path)} is a system folder. Choose a folder of your own.`, `${pathOf(r.path)} 是系统文件夹。请选择你自己的文件夹。`),
+  keys: () => L(`${pathOf(r.path)} holds keys or passwords. It can’t be shared.`, `${pathOf(r.path)} 存放着密钥或密码，不能共享。`),
+  containsKeys: () => L(`${pathOf(r.path)} contains your keys and passwords (${pathOf(r.holds)}). Choose a folder inside it that doesn’t.`, `${pathOf(r.path)} 包含你的密钥和密码（${pathOf(r.holds)}）。请选择其中不包含它们的文件夹。`),
+  notWritable: () => L(`AutoByteus can’t write to ${pathOf(r.path)}. Choose a folder in your home folder or on a disk.`, `AutoByteus 无法写入 ${pathOf(r.path)}。请选择你的主文件夹中或某个磁盘上的文件夹。`),
+  nameEmpty: () => L('Enter a name.', '请输入名称。'),
+  nameLetters: () => L('Use lowercase letters, digits, - and _ (up to 40).', '请使用小写字母、数字、- 和 _（最多 40 个）。'),
+  nameTaken: () => L(`${esc(r.node)} already shares a folder named ${esc(r.name)}. Choose another name.`, `${esc(r.node)} 已经共享了一个名为 ${esc(r.name)} 的文件夹。请换一个名称。`),
+}[r.error]?.() ?? esc(r.error));
 
 // ---------------------------------------------------------------- state
-const root = document.getElementById('root');
-root.innerHTML = '<div id="others"></div><hr class="divider"><div id="mine"></div><hr class="divider"><div id="notes" class="notes"></div>';
-const othersEl = document.getElementById('others');
-const mineEl = document.getElementById('mine');
-document.getElementById('notes').innerHTML = '<p class="hint">If two computers save the same file at the same moment, the last save wins.</p><p class="hint">Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.</p>';
+const $ = (id) => document.getElementById(id);
+const othersEl = $('others'); const mineEl = $('mine');
+let s = null; let lastJson = ''; let off = null;
+const NO_FORM = { folder: '', name: '', nameTouched: false, folderNote: null, nameNote: null };
+let form = { ...NO_FORM };
+let ui = { busy: false, confirmStop: false, confirmDisconnect: null, copied: null, notCopied: null };
 
-let s = null; let lastJson = '';
-let ui = { form: false, folder: '', name: '', nameTouched: false, folderError: '', nameError: '', folderInfo: '', busy: '', confirmStop: false, confirmDisconnect: null, copied: null, copiedCmd: false };
-
-async function refresh() {
-  try { s = await call('status'); } catch (e) { root.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
-  const json = JSON.stringify(s);
-  if (json !== lastJson) { lastJson = json; renderOthers(); renderMine(); }
+/** Off, or no answer: one plain line, and the page goes on by itself. What was typed stays. */
+function showOff(reason) {
+  off = reason; s = null; lastJson = '';
+  $('main').hidden = true; $('off').hidden = false;
+  $('off').textContent = reason === 'EXTENSION_OFF'
+    ? L('Turn on Shared File System to share a folder or connect to one.', '打开共享文件系统后，即可共享文件夹或连接到共享文件夹。')
+    : L('Shared File System doesn’t answer. Trying again…', '共享文件系统没有响应。正在重试…');
 }
-const busyNow = () => s && (s.pending || s.others.some((o) => o.connection === 'connecting' || (o.connection === 'connected' && !o.reachable)));
-async function loop() { await refresh(); setTimeout(loop, busyNow() ? 800 : 2500); }
+async function refresh(force) {
+  let next;
+  try { next = await call('status'); } catch (error) { return showOff(error.code || 'NO_ANSWER'); }
+  const json = JSON.stringify(next);
+  if (json === lastJson && !force) return;
+  const changed = lastJson !== '' && json !== lastJson;
+  s = next; lastJson = json; off = null;
+  $('off').hidden = true; $('main').hidden = false;
+  render();
+  // The card above says the same thing at the same time (contract §5 `statusChanged`).
+  if (changed) parent.postMessage({ statusChanged: true }, '*');
+}
+async function loop() { await refresh(); setTimeout(loop, 900); }
+function render() { renderOthers(); renderMine(); renderNotes(); }
+function renderNotes() {
+  const lines = [
+    !s.setUp && L(OWN ? `The first Share or Connect asks for ${me()}’s administrator password, once.` : `The first Share or Connect asks for the administrator password of ${me()}, once.`, `第一次共享或连接时，需要输入一次${zhMe()}的管理员密码。`),
+    L('If two computers save the same file at the same moment, the last save wins.', '如果两台电脑在同一时刻保存同一个文件，以最后保存的为准。'),
+    L('Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.', '在同一个家庭或办公室网络中效果最好。通过互联网时，在这里保存大量小文件或使用 git 可能需要几分钟；大文件没有问题。'),
+  ].filter(Boolean);
+  $('notes').innerHTML = lines.map((line) => `<p class="hint">${esc(line)}</p>`).join('');
+}
 
-// ---------------------------------------------------------------- the one setup step (macOS window or a terminal command)
+// ---------------------------------------------------------------- the one setup step (macOS's own window or a terminal command)
+const copyLabel = (id, label) => (ui.copied === id ? L('Copied', '已复制') : label);
+const notCopied = (id) => (ui.notCopied === id ? `<span class="error" role="status" data-testid="sfs-not-copied">${L('Not copied. The text is selected: copy it yourself.', '没有复制成功。文字已选中，请自行复制。')}</span>` : '');
 function stepBox(p) {
-  const where = esc(s.node);
-  const intro = `Shared folders go in ${esc(s.sharedRoot)}, the same place on all your computers. Making it needs the administrator password, once.`;
+  const where = esc(me());
+  const root = `<span class="seg">${esc(s.sharedRoot)}</span>`;
+  const cancel = `<button class="link quiet" data-act="cancel">${L('Cancel', '取消')}</button>`;
+  const waiting = (text) => `<div class="row gap16"><span class="row" style="flex-wrap:nowrap"><span class="spin"></span><span>${text}</span></span>${cancel}</div>`;
+  const title = `<b>${L(`One step first on ${where}`, `先在${zhMe()}上完成一步`)}</b>`;
+  const intro = L(`Shared folders go in ${root}, the same place on all your computers. Making it needs the administrator password, once.`, `共享文件夹位于 ${root}，在你所有电脑上的位置都相同。创建它需要输入一次管理员密码。`);
   if (s.os === 'mac') {
-    return `<div class="step" data-testid="sfs-setup-step"><b>One step first on ${where}</b><p>${intro} macOS asks for it in its own window on that computer; AutoByteus never sees it.</p>
+    return `<div class="step" data-testid="sfs-setup-step">${title}<p>${intro} ${OWN ? L('macOS asks for it in its own window; AutoByteus never sees it.', 'macOS 会用它自己的窗口询问；AutoByteus 永远看不到密码。') : L(`macOS asks for it in its own window on ${where}; AutoByteus never sees it.`, `macOS 会在 ${where} 上用它自己的窗口询问；AutoByteus 永远看不到密码。`)}</p>
       ${p.canceled
-        ? `<p class="error" style="font-size:14px;line-height:20px">The password window was closed. Nothing was changed.</p><div class="row gap16"><button class="secondary small" data-act="tryAgain">Try again</button><button class="link quiet" data-act="cancel">Cancel</button></div>`
-        : `<div class="row gap16"><span class="row"><span class="spin"></span><span>Waiting for the password in the macOS window…</span></span><button class="link quiet" data-act="cancel">Cancel</button></div>`}</div>`;
+        ? `<p class="error" style="font-size:14px;line-height:20px">${L('The password window was closed. Nothing was changed.', '密码窗口已关闭。没有做任何更改。')}</p><div class="row gap16"><button class="secondary small" data-act="tryAgain">${L('Try again', '重试')}</button>${cancel}</div>`
+        : waiting(L('Waiting for the password in the macOS window…', '正在等待你在 macOS 窗口中输入密码…'))}</div>`;
   }
-  return `<div class="step" data-testid="sfs-setup-step"><b>One step first on ${where}</b><p>${intro} Run this in a terminal on ${where}; it asks for the password there:</p>
-    <div class="cmd"><code data-testid="sfs-setup-command">${esc(p.command)}</code><button class="secondary small" data-act="copyCmd" data-testid="sfs-setup-copy">${ui.copiedCmd ? 'Copied' : 'Copy'}</button></div>
-    <div class="row gap16"><span class="row"><span class="spin"></span><span>Continues by itself when it’s done.</span></span><button class="link quiet" data-act="cancel">Cancel</button></div></div>`;
+  return `<div class="step" data-testid="sfs-setup-step">${title}<p>${intro} ${L(`Run this in a terminal on ${where}; it asks for the password there:`, `请在${zhMe()}的终端中运行下面的命令；它会在那里询问密码：`)}</p>
+    <div class="cmd"><code id="copy-cmd" data-testid="sfs-setup-command">${esc(p.command)}</code><button class="secondary small" data-act="copy" data-id="cmd" data-testid="sfs-setup-copy">${copyLabel('cmd', L('Copy', '复制'))}</button></div>${notCopied('cmd')}
+    ${waiting(L('Continues by itself when it’s done.', '完成后会自动继续。'))}</div>`;
 }
 
-// ---------------------------------------------------------------- Shares on your nodes
+// ---------------------------------------------------------------- Shared from other computers
+/** A connected share that can't be used now: why, and that it goes on by itself. The card above says it is lost; here in full. */
+const lostText = (o) => {
+  const node = esc(o.node);
+  if (o.problem === 'disk') return [L('Disk not connected', '磁盘未连接'), L(`Agents working in it get errors until ${esc(o.disk)} is connected to ${node} again; it goes on by itself.`, `在 ${esc(o.disk)} 重新连接到 ${node} 之前，在其中工作的智能体会收到错误；它会自动继续。`)];
+  if (o.problem === 'off') return [L('Not reachable', '无法访问'), L(`Agents working in it get errors until Shared File System is on again on ${node}; it reconnects by itself.`, `在 ${node} 重新打开共享文件系统之前，在其中工作的智能体会收到错误；它会自动重新连接。`)];
+  return [L('Not reachable', '无法访问'), L(`Agents working in it get errors until ${node} is back; it reconnects by itself.`, `在 ${node} 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。`)];
+};
 function renderOthers() {
-  const rank = (o) => (o.connection ? 0 : o.reachable ? 1 : 2);
+  const rank = (o) => (o.connection === 'ended' ? 0 : o.connection ? 1 : o.reachable ? 2 : 3);
   const rows = s.others.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).map((o) => {
-    const conn = o.connection;
+    const id = esc(o.id); const node = esc(o.node);
     const waiting = s.pending && s.pending.action === 'connect' && s.pending.shareId === o.id;
+    const free = `<span class="sub">${node} · ${L(`${size(o.free)} free`, `可用 ${size(o.free)}`)}</span>`;
+    const path = `<span class="path mono" id="copy-${id}">${pathOf(o.path)}</span>`;
+    const disconnect = `<button class="link quiet" data-act="askDisconnect" data-id="${id}">${L('Disconnect', '断开连接')}</button>`;
     let pill = ''; let lines = ''; let acts = ''; let extra = '';
-    if (conn === 'connected' && o.reachable) {
-      pill = '<span class="pill ok">Connected</span>';
-      lines = `<span class="path mono">${esc(o.path)}</span><span class="sub">${esc(o.node)} · ${size(o.free)} free</span>`;
-      acts = `<button class="link quiet" data-act="copyPath" data-id="${esc(o.id)}">${ui.copied === o.id ? 'Copied' : 'Copy path'}</button><button class="link quiet" data-act="askDisconnect" data-id="${esc(o.id)}">Disconnect</button>`;
-    } else if (conn === 'connected') {
-      pill = '<span class="pill warn">Not reachable</span>';
-      lines = `<span class="path mono">${esc(o.path)}</span><span class="sub">${esc(o.node)} can’t be reached. Agents working in it get errors until it is back; it reconnects by itself.</span>`;
-      acts = `<button class="link quiet" data-act="askDisconnect" data-id="${esc(o.id)}">Disconnect</button>`;
-    } else if (conn === 'connecting') {
-      lines = `<span class="sub">${esc(o.node)} · ${size(o.free)} free</span>`;
-      acts = '<span class="row muted"><span class="spin"></span>Connecting…</span>';
+    if (o.connection === 'ended') {
+      pill = `<span class="pill off">${L('No longer shared', '不再共享')}</span>`;
+      lines = `<span class="sub">${L(`${node} · agents working in it get errors`, `${node} · 在其中工作的智能体会收到错误`)}</span>`;
+      acts = `<button class="link quiet" data-act="dismiss" data-id="${id}">${L('Dismiss', '知道了')}</button>`;
+    } else if (o.connection === 'connected' && o.reachable) {
+      pill = `<span class="pill ok">${L('Connected', '已连接')}</span>`;
+      lines = path + notCopied(o.id) + free;
+      acts = `<button class="link quiet" data-act="copy" data-id="${id}">${copyLabel(o.id, L('Copy path', '复制路径'))}</button>${disconnect}`;
+    } else if (o.connection === 'connected') {
+      const [label, text] = lostText(o);
+      pill = `<span class="pill warn">${label}</span>`; lines = `${path}<span class="sub">${text}</span>`; acts = disconnect;
+    } else if (o.connection === 'connecting') {
+      lines = o.reachable ? free : `<span class="sub">${node}</span>`; acts = `<span class="row muted"><span class="spin"></span>${L('Connecting…', '正在连接…')}</span>`;
     } else if (!o.reachable) {
-      lines = `<span class="sub">${esc(o.node)} · not reachable</span>`;
+      lines = `<span class="sub">${node} · ${o.problem === 'disk' ? L('its disk isn’t connected', '它的磁盘未连接') : o.problem === 'off' ? L('Shared File System is off there', '那里的共享文件系统已关闭') : L('not reachable', '无法访问')}</span>`;
     } else {
-      lines = `<span class="sub">${esc(o.node)} · ${size(o.free)} free</span>`;
-      acts = waiting ? '' : `<button class="secondary small" data-act="connect" data-id="${esc(o.id)}" ${s.pending ? 'disabled' : ''} data-testid="sfs-connect-${esc(o.id)}">Connect</button>`;
+      lines = free;
+      acts = waiting ? '' : `<button class="secondary small" data-act="connect" data-id="${id}" ${s.pending ? 'disabled' : ''} data-testid="sfs-connect-${id}">${L('Connect', '连接')}</button>`;
     }
-    if (o.nearlyFull && conn === 'connected' && o.reachable) extra = `<div class="extra"><div class="alert"><span>${esc(o.node)}’s disk is nearly full: ${size(o.free)} left. When it is full, saving in ${esc(o.name)} fails on every computer.</span></div></div>`;
+    if (o.nearlyFull && o.connection === 'connected') extra = `<div class="extra"><div class="alert"><span>${L(`${node}’s disk is nearly full: ${size(o.free)} left. When it is full, saving in ${esc(o.name)} fails on every computer.`, `${node} 的磁盘快满了：只剩 ${size(o.free)}。满了之后，在每台电脑上向 ${esc(o.name)} 保存都会失败。`)}</span></div></div>`;
     if (waiting) extra = `<div class="extra">${stepBox(s.pending)}</div>`;
-    if (ui.confirmDisconnect === o.id) extra = `<div class="extra"><div class="step"><b>Disconnect ${esc(o.name)}?</b><p>The files stay on ${esc(o.node)}. Agents working in it here get errors.</p><div class="row gap16"><button class="secondary small" data-act="disconnect" data-id="${esc(o.id)}">${ui.busy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}</button><button class="link quiet" data-act="keep">Cancel</button></div></div></div>`;
-    return `<li class="share-item" data-testid="sfs-share-${esc(o.id)}"><div class="share"><div class="main"><span><span class="name">${esc(o.name)}</span>${pill}</span>${lines}</div><div class="acts">${acts}</div></div>${extra}</li>`;
+    if (ui.confirmDisconnect === o.id && o.connection === 'connected') extra = `<div class="extra"><div class="step"><b>${L(`Disconnect ${esc(o.name)}?`, `断开 ${esc(o.name)}？`)}</b><p>${L(`The files stay on ${node}. Agents working in it here get errors.`, `文件保留在 ${node} 上。在这里工作的智能体会收到错误。`)}</p><div class="row gap16"><button class="secondary small" data-act="disconnect" data-id="${id}">${ui.busy ? L('Disconnecting…', '正在断开…') : L('Disconnect', '断开连接')}</button><button class="link quiet" data-act="keep">${L('Cancel', '取消')}</button></div></div></div>`;
+    return `<li class="share-item" data-testid="sfs-share-${id}"><div class="share"><div class="main"><span><span class="name">${esc(o.name)}</span>${pill}</span>${lines}</div><div class="acts">${acts}</div></div>${extra}</li>`;
   });
-  const hintSetup = !s.setUp && !s.pending && s.others.some((o) => o.reachable && !o.connection) ? '<p class="hint" style="margin-top:8px">The first Share or Connect on this computer asks for the administrator password once.</p>' : '';
-  othersEl.innerHTML = `<h3>Shares on your nodes</h3>${rows.length ? `<ul class="shares" data-testid="sfs-shares">${rows.join('')}</ul>` : '<div data-testid="sfs-none" style="margin-top:4px"><p class="muted">None of your nodes shares a folder yet.</p><p class="hint" style="margin-top:4px;max-width:640px">To share one, open Shared File System on the computer with the disk (Settings → Extensions) and choose Share a folder. If that computer isn’t one of your nodes yet, add it under Nodes first.</p></div>'}${hintSetup}`;
+  othersEl.innerHTML = `<h3>${L('Shared from other computers', '其他电脑共享的文件夹')}</h3>${rows.length ? `<ul class="shares" data-testid="sfs-shares">${rows.join('')}</ul>`
+    : `<div data-testid="sfs-none" style="margin-top:4px;max-width:640px"><p class="muted">${L('No other computer shares a folder yet.', '还没有其他电脑共享文件夹。')}</p><p class="hint" style="margin-top:4px">${L('To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If it isn’t one of your nodes yet, add it under Nodes first.', '要使用另一台电脑上的文件夹，请在那台电脑上共享它：设置 → 扩展 → 共享文件系统。如果它还不是你的节点，请先在“节点”中添加它。')}</p></div>`}`;
 }
 
 // ---------------------------------------------------------------- Shared from this computer
+const MINE = () => `<h3>${L('Shared from this computer', '这台电脑共享的文件夹')}</h3>`;
 function renderMine() {
-  if (s.share) {
-    const m = s.share;
-    const nearly = m.nearlyFull ? `<div class="alert" style="margin-top:8px"><span>${esc(m.disk)} is nearly full: ${size(m.free)} left. When it is full, saving in ${esc(m.name)} fails on every computer.</span></div>` : '';
-    const stopping = s.pending && s.pending.action === 'stop';
-    const confirm = ui.confirmStop && !stopping ? `<div class="step" style="margin-top:12px"><b>Stop sharing ${esc(m.name)}?</b><p>${m.connected.length ? `${esc(m.connected.join(', '))} ${m.connected.length > 1 ? 'are' : 'is'} disconnected. Agents working in it there get errors. ` : ''}The files stay in ${esc(m.folder)}.</p><div class="row gap16"><button class="secondary small" data-act="stop">Stop sharing</button><button class="link quiet" data-act="keep">Cancel</button></div></div>` : '';
-    mineEl.innerHTML = `<div data-testid="sfs-sharing"><h3>Sharing ${esc(m.name)}</h3>${nearly}
-      <dl class="facts"><dt>Folder</dt><dd class="mono">${esc(m.folder)}</dd>
-      <dt>Free space</dt><dd>${size(m.free)} free of ${size(m.size)} on ${esc(m.disk)}</dd>
-      <dt>Path on your computers</dt><dd class="mono">${esc(m.path)}</dd>
-      <dt>Connected nodes</dt><dd>${m.connected.length ? esc(m.connected.join(', ')) : '<span class="muted">No node yet</span>'}</dd></dl>
-      <p class="muted" style="margin-top:12px;max-width:640px" data-testid="sfs-keep-awake">${s.os === 'mac' ? 'Keep this Mac awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.' : `Keep ${esc(s.node)} on with AutoByteus running: while it is off, your other computers can’t reach this folder.`}</p>
-      ${confirm}
-      ${ui.confirmStop ? '' : `<div style="margin-top:12px">${stopping ? '<span class="row muted"><span class="spin"></span>Stopping…</span>' : '<button class="link" data-act="askStop" data-testid="sfs-stop">Stop sharing</button>'}</div>`}</div>`;
+  const p = s.pending;
+  if (s.share) { form = { ...NO_FORM }; renderSharing(p && p.action === 'stop'); return; }
+  ui.confirmStop = false;
+  if (p && p.action === 'share') {
+    keepFields();
+    mineEl.innerHTML = `${MINE()}<div style="margin-top:8px">${p.state === 'waitingSetup' ? stepBox(p) : `<p class="row muted"><span class="spin"></span>${L('Sharing…', '正在共享…')}</p>`}</div>`;
     return;
   }
-  ui.confirmStop = false;
-  const p = s.pending && s.pending.action === 'share' ? s.pending : null;
-  if (p && p.state === 'waitingSetup') { mineEl.innerHTML = `<h3>Shared from this computer</h3><div style="margin-top:8px">${stepBox(p)}</div>`; return; }
-  if (p && p.state === 'sharing') { mineEl.innerHTML = `<h3>Shared from this computer</h3><p class="row muted" style="margin-top:8px"><span class="spin"></span>Sharing…</p>`; return; }
-  if (!ui.form) { mineEl.innerHTML = `<h3>Shared from this computer</h3><div style="margin-top:8px"><button class="secondary" data-act="openForm" data-testid="sfs-open-form" ${s.pending ? 'disabled' : ''}>Share a folder…</button></div>`; return; }
-  if (document.getElementById('sfs-form')) { renderFormMessages(); return; }
-  const disks = s.disks.filter((d) => d.mount !== '/' || s.disks.length === 1).map((d) => `<button type="button" class="disk" data-disk="${esc(d.mount)}"><b>${esc(d.label)}</b> <span class="mono">${esc(d.mount)}</span> · ${size(d.free)} free</button>`).join('');
-  mineEl.innerHTML = `<div id="sfs-form" class="stack" style="gap:16px" data-testid="sfs-form"><h3>Shared from this computer</h3>
-    <div class="field"><label class="label" for="sfs-folder">Folder</label>
-      <input id="sfs-folder" class="mono" autocomplete="off" spellcheck="false" placeholder="${s.os === 'linux' ? '/mnt/disk/folder' : '/Users/you/folder'}" value="${esc(ui.folder)}" aria-describedby="sfs-folder-msg">
-      <div class="disks">${disks}</div>
-      <p id="sfs-folder-msg" class="hint"></p></div>
-    <div class="field"><label class="label" for="sfs-name">Name</label>
-      <input id="sfs-name" autocomplete="off" spellcheck="false" style="max-width:240px" value="${esc(ui.name)}" aria-describedby="sfs-name-msg">
-      <p id="sfs-name-msg" class="hint"></p></div>
-    <div class="row gap16"><button type="button" class="primary" data-act="share" data-testid="sfs-share">Share</button><button type="button" class="link quiet" data-act="closeForm">Cancel</button></div>
-    ${s.setUp ? '' : '<p class="hint">The first Share or Connect on this computer asks for the administrator password once.</p>'}</div>`;
-  const folder = document.getElementById('sfs-folder'); const name = document.getElementById('sfs-name');
-  folder.addEventListener('input', () => { ui.folder = folder.value; ui.folderError = ''; ui.folderInfo = ''; renderFormMessages(); });
-  folder.addEventListener('blur', () => checkFolder());
-  name.addEventListener('input', () => { ui.name = name.value; ui.nameTouched = true; ui.nameError = ''; renderFormMessages(); });
-  for (const b of mineEl.querySelectorAll('[data-disk]')) b.addEventListener('click', () => { ui.folder = `${b.dataset.disk}/`; folder.value = ui.folder; ui.folderError = ''; ui.folderInfo = ''; renderFormMessages(); folder.focus(); });
+  if (!$('sfs-form')) makeForm();
+  renderForm();
+}
+function renderSharing(stopping) {
+  const m = s.share; const name = esc(m.name); const disk = esc(m.disk); const here = esc(me());
+  const gone = m.diskMissing ? `<div class="alert" style="margin:8px 0 12px;max-width:640px" data-testid="sfs-disk-missing"><span>${s.os === 'mac'
+    ? L(`Connect ${disk} to ${here} again. The shared folder is on it, so no computer can use it until then. Sharing goes on by itself.`, `请将 ${disk} 重新连接到${zhMe().trimEnd()}。共享的文件夹在这个磁盘上，在此之前所有电脑都无法使用它。连接后共享会自动继续。`)
+    : L(`Mount ${disk} at ${esc(m.mount)} again. The shared folder is on it, so no computer can use it until then. Sharing goes on by itself.`, `请将 ${disk} 重新挂载到 ${esc(m.mount)}。共享的文件夹在这个磁盘上，在此之前所有电脑都无法使用它。挂载后共享会自动继续。`)}</span></div>` : '';
+  const nearly = m.nearlyFull ? `<div class="alert" style="margin-top:8px"><span>${L(`${disk} is nearly full: ${size(m.free)} left. When it is full, saving in ${name} fails on every computer.`, `${disk} 快满了：只剩 ${size(m.free)}。满了之后，在每台电脑上向 ${name} 保存都会失败。`)}</span></div>` : '';
+  const others = m.connected.map(esc);
+  const confirm = ui.confirmStop && !stopping ? `<div class="step" style="margin-top:12px"><b>${L(`Stop sharing ${name}?`, `停止共享 ${name}？`)}</b><p>${others.length ? L(`${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} disconnected. Agents working in it get errors. `, `${others.join('、')} 会断开连接。在其中工作的智能体会收到错误。`) : ''}${L(`The files stay in ${pathOf(m.folder)}.`, `文件保留在 ${pathOf(m.folder)}。`)}</p><div class="row gap16"><button class="secondary small" data-act="stop">${L('Stop sharing', '停止共享')}</button><button class="link quiet" data-act="keep">${L('Cancel', '取消')}</button></div></div>` : '';
+  const awake = m.diskMissing ? '' : `<p class="muted" style="margin-top:12px;max-width:640px" data-testid="sfs-keep-awake">${s.os === 'mac'
+    ? L(`Keep ${here} awake with AutoByteus open: while it sleeps or AutoByteus is closed, your other computers can’t reach this folder.`, `请让${zhMe()}保持唤醒并打开 AutoByteus：它睡眠或 AutoByteus 关闭时，你的其他电脑无法访问这个文件夹。`)
+    : L(`Keep ${here} on with AutoByteus running: while it is off, your other computers can’t reach this folder.`, `请让${zhMe()}保持开机并运行 AutoByteus：它关机时，你的其他电脑无法访问这个文件夹。`)}</p>`;
+  mineEl.innerHTML = `<div data-testid="sfs-sharing">${MINE()}${gone}${nearly}
+    <dl class="facts"><dt>${L('Name', '名称')}</dt><dd style="font-weight:600">${name}</dd>
+    <dt>${L('Folder', '文件夹')}</dt><dd class="mono">${pathOf(m.folder)}</dd>
+    <dt>${L('Free space', '可用空间')}</dt><dd>${m.diskMissing ? `<span class="muted">${L('Unknown until the disk is back', '磁盘恢复后才能知道')}</span>` : L(`${size(m.free)} free of ${size(m.size)} on ${disk}`, `${disk} 上可用 ${size(m.free)}（共 ${size(m.size)}）`)}</dd>
+    <dt>${L('Path on your computers', '在你的电脑上的路径')}</dt><dd class="mono">${pathOf(m.path)}</dd>
+    <dt>${L('Connected nodes', '已连接的节点')}</dt><dd>${others.length ? others.join(', ') : `<span class="muted">${L('No node yet', '还没有节点')}</span>`}</dd></dl>
+    ${awake}${confirm}
+    ${ui.confirmStop ? '' : `<div style="margin-top:12px">${stopping ? `<span class="row muted"><span class="spin"></span>${L('Stopping…', '正在停止…')}</span>` : `<button class="link" data-act="askStop" data-testid="sfs-stop">${L('Stop sharing', '停止共享')}</button>`}</div>`}</div>`;
+}
+function keepFields() { const f = $('sfs-folder'); if (f) { form.folder = f.value; form.name = $('sfs-name').value; } }
+function makeForm() {
+  mineEl.innerHTML = `<div id="sfs-form" class="stack" style="gap:16px" data-testid="sfs-form">${MINE()}
+    <div class="field"><label class="label" for="sfs-folder">${L('Folder', '文件夹')}</label>
+      <div class="pick"><input id="sfs-folder" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${s.os === 'linux' ? '/mnt/disk/folder' : '/Users/you/folder'}" aria-describedby="sfs-folder-msg">${OWN ? `<button type="button" class="secondary" data-act="browse" data-testid="sfs-browse">${L('Browse…', '浏览…')}</button>` : ''}</div>
+      <div class="disks" id="sfs-disks"></div>
+      <p id="sfs-folder-msg" class="hint" role="status"></p></div>
+    <div class="field"><label class="label" for="sfs-name">${L('Name', '名称')}</label>
+      <input id="sfs-name" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:240px" aria-describedby="sfs-name-msg">
+      <p id="sfs-name-msg" class="hint" role="status"></p></div>
+    <div><button type="button" class="primary" data-act="share" data-testid="sfs-share">${L('Share', '共享')}</button></div></div>`;
+  const folder = $('sfs-folder'); const name = $('sfs-name');
+  folder.value = form.folder; name.value = form.name;
+  folder.addEventListener('input', () => { setFolder(folder.value); });
+  folder.addEventListener('blur', (event) => { if (!event.relatedTarget?.closest?.('[data-disk],[data-act]')) checkFolder(); });
+  // The name follows the folder until the user writes his own; an emptied name follows it again.
+  name.addEventListener('input', () => { form.name = name.value; form.nameTouched = name.value !== ''; form.nameNote = null; renderForm(); });
+  name.addEventListener('blur', () => { if (!form.nameTouched) setFolder(form.folder, form.folderNote); });
   // The frame is sandboxed without forms: Enter in a field shares, as a form would.
   for (const i of [folder, name]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); share(); } });
-  renderFormMessages();
-  folder.focus();
 }
-function renderFormMessages() {
-  const f = document.getElementById('sfs-folder-msg'); const n = document.getElementById('sfs-name-msg'); if (!f || !n) return;
-  const folder = document.getElementById('sfs-folder'); const name = document.getElementById('sfs-name');
-  f.className = ui.folderError ? 'error' : 'hint'; f.textContent = ui.folderError || ui.folderInfo || '';
-  f.hidden = !f.textContent;
-  folder.classList.toggle('invalid', Boolean(ui.folderError)); folder.setAttribute('aria-invalid', ui.folderError ? 'true' : 'false');
-  n.className = ui.nameError ? 'error' : 'hint'; n.textContent = ui.nameError || (ui.name.trim() ? `Your other computers see it at ${s.sharedRoot}/${ui.name.trim()}.` : '');
-  n.hidden = !n.textContent;
-  name.classList.toggle('invalid', Boolean(ui.nameError)); name.setAttribute('aria-invalid', ui.nameError ? 'true' : 'false');
-  tellHeight();
+function setFolder(value, note = null) {
+  form.folder = value; form.folderNote = note;
+  if ($('sfs-folder').value !== value) $('sfs-folder').value = value;
+  if (!form.nameTouched) { form.name = slug(value); form.nameNote = null; $('sfs-name').value = form.name; }
+  renderForm();
 }
-async function checkFolder() {
-  if (!ui.folder.trim()) return null;
-  const r = await call('checkFolder', { folder: ui.folder });
-  ui.folderError = r.error || '';
-  ui.folderInfo = !r.error && !r.exists ? `New folder: ${s.node} makes it when you share.` : '';
-  if (!r.error && !ui.nameTouched && r.suggestedName) { ui.name = r.suggestedName; const n = document.getElementById('sfs-name'); if (n) n.value = ui.name; }
-  renderFormMessages();
+function renderForm() {
+  // A disk's button fills in a folder on it that can be shared; the system disk has none (a whole disk is refused).
+  $('sfs-disks').innerHTML = s.disks.filter((d) => d.mount !== '/').map((d) => `<button type="button" class="disk" data-disk="${esc(d.mount)}"><b>${esc(d.label)}</b> · ${L(`${size(d.free)} free`, `可用 ${size(d.free)}`)}</button>`).join('');
+  const show = (field, msg, note, hint) => {
+    msg.className = note ? 'error' : 'hint'; msg.innerHTML = note ? refusal(note) : hint; msg.hidden = !msg.textContent;
+    field.classList.toggle('invalid', Boolean(note)); field.setAttribute('aria-invalid', note ? 'true' : 'false');
+  };
+  const n = form.folderNote;
+  show($('sfs-folder'), $('sfs-folder-msg'), n?.error ? n : null, n && !n.error && !n.exists ? L(`New folder: ${esc(me())} makes it when you share.`, `新文件夹：共享时${zhMe()}会创建它。`) : '');
+  const name = form.name.trim();
+  show($('sfs-name'), $('sfs-name-msg'), form.nameNote, name ? L(`Your other computers see it at ${pathOf(`${s.sharedRoot}/${name}`)}.`, `你的其他电脑会在 ${pathOf(`${s.sharedRoot}/${name}`)} 看到它。`) : '');
+  document.querySelector('[data-act=share]').disabled = Boolean(s.pending) || ui.busy;
+}
+async function checkFolder(known) {
+  const asked = form.folder; if (!asked.trim()) return null;
+  let r; try { r = await call('checkFolder', { folder: asked }); } catch { return null; }
+  if (form.folder !== asked || !$('sfs-form')) return null;
+  form.folderNote = known && !r.error ? { ...r, exists: true } : r; renderForm();
   return r;
 }
 async function share() {
-  const r = ui.folder.trim() ? await checkFolder() : (ui.folderError = 'Enter the folder to share.', renderFormMessages(), null);
-  if (!r || r.error) { document.getElementById('sfs-folder')?.focus(); return; }
+  if (ui.busy || s.pending) return;
+  ui.busy = true; renderForm();
   try {
-    await call('share', { folder: ui.folder, name: ui.name });
-    ui = { ...ui, form: false, folder: '', name: '', nameTouched: false, folderError: '', nameError: '', folderInfo: '' };
-    lastJson = ''; await refresh();
-  } catch (e) { ui.nameError = e.message; renderFormMessages(); document.getElementById('sfs-name')?.focus(); }
+    const r = await call('share', { folder: form.folder, name: form.name });
+    if (r.refused === 'name') { form.folderNote = null; form.nameNote = r; } else if (r.refused) form.folderNote = r;
+    ui.busy = false;
+    if (r.refused) { renderForm(); $(r.refused === 'name' ? 'sfs-name' : 'sfs-folder').focus(); return; }
+    await refresh(true);
+  } catch (error) { ui.busy = false; showOff(error.code || 'NO_ANSWER'); }
 }
 
 // ---------------------------------------------------------------- actions
-root.addEventListener('click', async (event) => {
+/** "Copied" only when it was; otherwise the text is selected and the page says so. */
+async function copy(id) {
+  const text = id === 'cmd' ? s.pending?.command : s.others.find((o) => o.id === id)?.path;
+  const redraw = () => { if (!s) return; if (id === 'cmd' && s.pending?.action === 'share') renderMine(); else renderOthers(); };
+  let done = false;
+  try { await navigator.clipboard.writeText(text ?? ''); done = true; } catch { /* the browser refused */ }
+  ui.copied = done ? id : null; ui.notCopied = done ? null : id; redraw();
+  if (done) setTimeout(() => { ui.copied = null; redraw(); }, 1600);
+  else { const el = $(`copy-${id}`); if (el) getSelection().selectAllChildren(el); }
+}
+document.addEventListener('mousedown', (event) => { if (event.target.closest('[data-disk],[data-act=browse]')) event.preventDefault(); });
+document.addEventListener('click', async (event) => {
+  const chip = event.target.closest('[data-disk]');
+  if (chip) {
+    const at = chip.dataset.disk.length + 1; setFolder(`${chip.dataset.disk}/shared`);
+    $('sfs-folder').focus(); $('sfs-folder').setSelectionRange(at, at + 6); checkFolder(); return;
+  }
   const b = event.target.closest('[data-act]'); if (!b || b.disabled) return;
   const act = b.dataset.act; const id = b.dataset.id;
-  const redraw = async () => { lastJson = ''; await refresh(); };
-  if (act === 'connect') { await call('connect', { share: id }); return redraw(); }
-  if (act === 'tryAgain') { await call('tryAgain'); return redraw(); }
-  if (act === 'cancel') { await call('cancel'); return redraw(); }
-  if (act === 'copyCmd') { navigator.clipboard?.writeText(s.pending?.command ?? '').catch(() => {}); try { localStorage.setItem('autobyteus.prototype.hostClipboard', s.pending?.command ?? ''); } catch {} ui.copiedCmd = true; renderOthers(); renderMineStep(); setTimeout(() => { ui.copiedCmd = false; renderOthers(); renderMineStep(); }, 1600); return; }
-  if (act === 'copyPath') { const o = s.others.find((x) => x.id === id); navigator.clipboard?.writeText(o?.path ?? '').catch(() => {}); ui.copied = id; renderOthers(); setTimeout(() => { ui.copied = null; renderOthers(); }, 1600); return; }
-  if (act === 'askDisconnect') { ui.confirmDisconnect = id; return renderOthers(); }
-  if (act === 'disconnect') { ui.busy = 'disconnect'; renderOthers(); await call('disconnect', { share: id }); ui.busy = ''; ui.confirmDisconnect = null; return redraw(); }
-  if (act === 'keep') { ui.confirmDisconnect = null; ui.confirmStop = false; renderOthers(); return renderMine(); }
-  if (act === 'askStop') { ui.confirmStop = true; return renderMine(); }
-  if (act === 'stop') { ui.confirmStop = false; await call('stopSharing'); return redraw(); }
+  const run = async (name, input) => { try { await call(name, input); } catch (error) { showOff(error.code || 'NO_ANSWER'); return; } await refresh(true); };
+  const focusCancel = () => document.querySelector('[data-act=keep]')?.focus();
+  if (act === 'connect') return run('connect', { share: id });
+  if (act === 'tryAgain' || act === 'cancel') return run(act);
+  if (act === 'dismiss') return run('dismiss', { share: id });
+  if (act === 'copy') return copy(id);
+  if (act === 'askDisconnect') { ui.confirmDisconnect = id; renderOthers(); return focusCancel(); }
+  if (act === 'disconnect') { ui.busy = true; renderOthers(); await run('disconnect', { share: id }); ui.busy = false; ui.confirmDisconnect = null; if (s) render(); return; }
+  if (act === 'keep') { ui.confirmDisconnect = null; ui.confirmStop = false; return render(); }
+  if (act === 'askStop') { ui.confirmStop = true; renderMine(); return focusCancel(); }
+  if (act === 'stop') { ui.confirmStop = false; return run('stopSharing'); }
   if (act === 'share') return share();
-  if (act === 'openForm') { ui.form = true; return renderMine(); }
-  if (act === 'closeForm') { ui = { ...ui, form: false, folder: '', name: '', nameTouched: false, folderError: '', nameError: '', folderInfo: '' }; return renderMine(); }
+  if (act === 'browse') {
+    const { path } = await ask({ pickFolder: true });
+    if (path && $('sfs-form')) { setFolder(path); await checkFolder(true); }
+  }
 });
-// The page's own copy works in a sandboxed frame only through the host's clipboard; the design keeps the text for the terminal too.
-function renderMineStep() { if (s.pending && s.pending.action === 'share') renderMine(); }
 loop();
 </script>
 </body>

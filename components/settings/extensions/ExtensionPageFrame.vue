@@ -15,11 +15,17 @@
       <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" />
       {{ t('extensions.page.loading') }}
     </p>
+    <!-- shared-file-system-834 (design, DC-005): the system's own folder window (Electron's folder dialog), drawn by the design's
+         stand-in; not a proposed AutoByteus dialog. -->
+    <SystemFolderPicker v-if="picking" @result="picked" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
+import SystemFolderPicker from '~/components/settings/sharedFolders/osStandIns/SystemFolderPicker.vue';
+import { usePickerDisks } from '~/prototype/shared-folders/sharedFoldersWorld';
+import { pickerDisks } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs';
 import { useLocalization } from '~/composables/useLocalization';
 import { connectExtensionPage } from '~/services/extensions/extensionPageBridge';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -40,10 +46,19 @@ const height = ref(120);
 const sized = ref(false);
 const src = computed(() => `${deriveNodeEndpoints(windowNode.nodeBaseUrl).rest}/extensions/${encodeURIComponent(props.extensionId)}/ui/index.html`);
 
+// shared-file-system-834 (design, DC-005): the folder window opens for a page only in the computer's own window.
+const picking = ref(false);
+let settlePick: ((path: string | null) => void) | null = null;
+const picked = (path: string | null) => { picking.value = false; usePickerDisks(null); settlePick?.(path); settlePick = null; };
+const pickFolder = () => new Promise<string | null>((resolve) => { settlePick?.(null); usePickerDisks(pickerDisks()); settlePick = resolve; picking.value = true; });
+
 const bridge = connectExtensionPage({
   extensionId: props.extensionId,
   frame: () => frame.value,
   call: (action, input) => store.callAction(props.extensionId, action, input),
+  ownComputer: () => windowNode.isEmbeddedWindow,
+  pickFolder,
+  statusChanged: () => { void store.refresh(); },
   resize: (next) => { height.value = next; sized.value = true; },
   // Contract §5 `openUrl` (autobyteus-661): the desktop's main process opens it; a browser window opens a new tab.
   openUrl: (url) => {

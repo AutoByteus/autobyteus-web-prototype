@@ -122,6 +122,19 @@ export let pickerPlaces = [
   { label: 'Macintosh HD', path: '/', icon: 'heroicons:circle-stack' },
 ]
 
+const PLACES = pickerPlaces
+const VOLUMES = tree['/Volumes']!
+/** shared-file-system-834 (design): the folder window that Shared File System's page opens lists the external disks of that
+ *  world's Mac; null puts this world's own disks back. */
+export function usePickerDisks(disks: { label: string; mount: string; folders: string[] }[] | null): void {
+  if (windowsPaths) return
+  if (!disks) { pickerPlaces = PLACES; tree['/Volumes'] = VOLUMES; return }
+  tree['/Volumes'] = { folders: disks.map((disk) => disk.label), files: [] }
+  for (const disk of disks) tree[disk.mount] ??= { folders: [...disk.folders], files: [] }
+  const system = PLACES.length - 1
+  pickerPlaces = [...PLACES.slice(0, system).filter((place) => !place.path.startsWith('/Volumes/')), ...disks.map((disk) => ({ label: disk.label, path: disk.mount, icon: 'heroicons:server' })), PLACES[system]!]
+}
+
 export type Refusal = 'home' | 'containsHome' | 'credentials' | 'library' | 'appData' | 'system' | 'insideShared'
 
 const CREDENTIAL_NAMES = new Set(['.ssh', '.aws', '.gnupg', '.claude', '.codex', '.grok', '.docker', '.kube', '.config'])

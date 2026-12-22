@@ -5,6 +5,12 @@
  * sets the frame's height, clamped to 48–2000 px; the app's language is sent once, as `{ locale }`, when the page loads.
  * `{ openUrl }` (no id, no reply; autobyteus-661) opens an `https:` link in the owner's browser, at most one per
  * extension every 3 seconds; the link is never logged.
+ *
+ * shared-file-system-834 (design, proposed additions to contract §5):
+ * - with the language the page also learns whether this window is that computer's own: `{ locale, ownComputer }` (DC-005);
+ * - `{ id, pickFolder: true }` opens this computer's folder window, only there; the answer is `{ path }`, null when closed (DC-005);
+ * - `{ statusChanged: true }` (no id, no reply): the card reads the extension's status at once, not at its next turn (DC-008);
+ * - a refused call also carries its `code`, so the page can say it in its own words (DC-009).
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
@@ -36,13 +42,17 @@ export const connectExtensionPage = (input: Readonly<{
   resize: (height: number) => void
   /** Opens a checked link in the owner's browser (the desktop's main process, or a new browser tab). */
   openUrl: (url: string) => void
+  /** shared-file-system-834: this window is the own window of the computer the node runs on. */
+  ownComputer?: () => boolean
+  pickFolder?: () => Promise<string | null>
+  statusChanged?: () => void
   now?: () => number
 }>): ExtensionPageBridge => {
   const now = input.now ?? Date.now
   const onMessage = async (event: MessageEvent): Promise<void> => {
     const page = input.frame()?.contentWindow
     if (!page || event.source !== page) return
-    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown } | null
+    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown } | null
     if (!message || typeof message !== 'object') return
     if (message.id === undefined && message.openUrl !== undefined) {
       if (!isOpenableExtensionPageUrl(message.openUrl)) {
@@ -58,6 +68,12 @@ export const connectExtensionPage = (input: Readonly<{
       input.openUrl(message.openUrl)
       return
     }
+    if (message.id === undefined && message.statusChanged) { input.statusChanged?.(); return }
+    if (typeof message.id === 'string' && message.pickFolder) {
+      const path = input.ownComputer?.() && input.pickFolder ? await input.pickFolder() : null
+      page.postMessage({ id: message.id, ok: true, output: { path } }, '*')
+      return
+    }
     if (message.id === undefined && message.resize) {
       const height = Number(message.resize.height)
       if (Number.isFinite(height) && height > 0) {
@@ -70,12 +86,12 @@ export const connectExtensionPage = (input: Readonly<{
       const output = await input.call(message.call, message.input ?? null)
       page.postMessage({ id: message.id, ok: true, output: JSON.parse(JSON.stringify(output ?? null)) }, '*')
     } catch (cause) {
-      page.postMessage({ id: message.id, ok: false, error: cause instanceof Error ? cause.message : String(cause) }, '*')
+      page.postMessage({ id: message.id, ok: false, error: cause instanceof Error ? cause.message : String(cause), code: (cause as { code?: unknown } | null)?.code ?? null }, '*')
     }
   }
   window.addEventListener('message', onMessage)
   return Object.freeze({
-    pageLoaded: (locale: string) => input.frame()?.contentWindow?.postMessage({ locale }, '*'),
+    pageLoaded: (locale: string) => input.frame()?.contentWindow?.postMessage({ locale, ownComputer: input.ownComputer?.() ?? false }, '*'),
     dispose: () => window.removeEventListener('message', onMessage),
   })
 }

@@ -21,7 +21,7 @@
 ## Review
 
 - Review URL: `http://127.0.0.1:4834/settings?section=extensions` (phone/tailnet: `https://normys-macbook-pro.tail0347f8.ts.net:8452/settings?section=extensions`). A desktop window on this computer's node: localStorage `autobyteus.prototype.context = electron_internal`, `autobyteus.prototype.scenario = nodes_user`, then reload. Open the Shared File System card → Show settings. An agent's browser tab: wait about 20 s after opening; the dev server renders late in a hidden tab.
-- Starting states (`autobyteus.prototype.sharedFs`, then reload): (none) installed nowhere · `first_time` (installed; no node shares anything: the empty list) · `installed` (this computer's node and linux-box; nothing shared; no computer set up) · `sharing` (linux-box shares projects; this computer not set up) · `connected` · `unreachable` (linux-box off; back after about 20 s) · `nearly_full` (bigdisk 96 GB left) · `two_connected`.
+- Starting states (`autobyteus.prototype.sharedFs`, then reload): (none) installed nowhere · `first_time` (installed; no node shares anything: the empty list) · `installed` (this computer's node and linux-box; nothing shared; no computer set up) · `sharing` (linux-box shares projects; this computer not set up) · `connected` · `unreachable` (linux-box off; back after about 20 s) · `nearly_full` (bigdisk 96 GB left) · `two_connected` · `stopped` (linux-box stopped sharing while this computer was connected) · `disk_unplugged` (connected; linux-box's bigdisk is not there; back after about 30 s) · `mac_disk` (this Mac with the external BigDisk, 4 TB; nothing shared from it) · `mac_disk_sharing` (this Mac shares BigDisk/Projects; linux-box connected) · `mac_disk_unplugged` (the same, BigDisk unplugged; back after about 30 s).
 - linux-box's window: Nodes → linux-box → Open (opens a tab of its own, linux-box's AutoByteus), then Settings → Extensions. Its terminal (for the one Linux step): `/computers/terminal` in another tab (Paste, Enter, any password, Enter).
 - A node in Docker: `autobyteus.prototype.context = electron_external` (Docker 8001's window). Windows: `autobyteus.prototype.computerEngine = windows`.
 - Workspace use: a new chat's composer → workspace chip → "Shared File System" group (in `connected`).
@@ -59,11 +59,29 @@
 - Q4 (D10) The 4-second read of the Extensions list is a change to the shared page, used by every extension. (2026-12-22: now part of the accepted baseline through voice-input-providers-853; nothing left to decide.)
 - Q5 On a Mac seen through another node's window (e.g. Office Mac's window), the password window opens on that Mac's screen; the text says "macOS asks for it in its own window on that computer". Confirm that is acceptable for the first version (no remote step).
 
+## Review round 1 (2026-12-22; `product-design-review-1.md` in the Solution Designer's ticket)
+
+Replaces the older wording of the journeys and D1, D7, D9, D10 above where they differ.
+
+- A1 The Folder, Name and Share fields are on the page from the start. A2 Headings "Shared from other computers" / "Shared from this computer" (zh 其他电脑共享的文件夹 / 这台电脑共享的文件夹), the same before and after sharing; the share's name is the first detail. A3 "No other computer shares a folder yet." with the guidance line.
+- B1 No button for the system disk. An external disk's button fills in a folder that can be shared (`<disk>/shared`, the last part selected to type over). B2 BigDisk on this Mac. B3 Storage side: what to do and that sharing goes on by itself; connected side: "Disk not connected"; a path under a disk that is not there is refused ("No disk is connected at /Volumes/BigDisk. …"). B4 The page recovers after Off and On and keeps what was typed. B5 The switch asks first when something is shared or connected; while off, one plain line on the page and nothing in the workspace menu. B6 The computer's own share is in its workspace menu ("This computer · /Volumes/autobyteus-shared/<name>"), also in linux-box's window. B7 "No longer shared" row until Dismiss; the card says "linux-box stopped sharing projects." B8 "Copied" only when it was; else "Not copied. The text is selected: copy it yourself."
+- C1 Browse… in the computer's own window only. C2 "this Mac" / "this computer" there, the node's name elsewhere. C3 The card says what is lost, the row what it means; no sentence twice. C4 The card is read again at once when the page's status changes. C5 The status line is translated. C6 Paths break only between folders; on a phone each detail has its own line.
+- Also: the one-time password hint moved to the notes at the foot (it was shown twice with the form always open); a storage computer whose extension is off is told apart from an unreachable one; Windows shows Not available with every starting state.
+
+Proposed additions to the extension contract (engineering owns the final form):
+
+- DC-005 Page message `{ id, pickFolder: true }` → `{ path }` (null when closed): AutoByteus opens this computer's folder window, only in its own window; the page learns `ownComputer` with its `locale`.
+- DC-006 `statusTranslations` beside the English status line, like `translations` for the name; English when a language is missing.
+- DC-007 `turnOffWarning` (translated the same way): the extension says what turning it off stops now; the card's switch asks first when there is one.
+- DC-008 Page message `{ statusChanged: true }`: the card reads the status at once instead of at its next 4-second turn.
+- DC-009 A refused page call carries its `code`, so the page says it in its own words. Folder and name refusals are answered as a reason with values; the page writes the sentence.
+
 ## Findings
 
 - F1 The extension page frame is sandboxed without forms: a `<form>` submit never fires in it. The page uses plain buttons and Enter on its fields. Engineering should do the same for Shared File System's page.
 - F2 The cards' status lines are not refreshed after an extension page's action (source `extensionsStore.callAction`); see D10.
-- F3 The card's status line is the extension's English text in every language (as Your VPN and Tailscale today); the page itself is localized.
+- F3 The card's status line is the extension's English text in every language (Your VPN and Tailscale today). Solved for Shared File System by DC-006; the others can use the same field.
+- F4 A page served as a `data:` document has no clipboard, and the page said "Copied" anyway. The reference now serves it like Voice Input's (`srcdoc`), and the page reports what happened.
 
 ## Simulation (no backend; every value invented)
 
@@ -79,3 +97,4 @@
 - 2026-12-15 Solution Designer, from the proofs: Q3 proven (Linux recovers at once, a Mac within about 30 s), so "reconnects by itself" stays; the distance note strengthened (above). Still waiting for the founder.
 - 2026-12-16 Solution Designer's G1 (keep the storage computer on) and G2 (the empty list says what to do) added as wording/state only (journeys 7–8, seed `first_time`); checked at 1440 and 390 px, Mac, Linux and zh. Still waiting for the founder.
 - 2026-12-22 The founder found the baseline old: `origin/personal` `3c327d02` merged (121 commits). Conflicts resolved: the baseline's own node-window plugin (853), window binding and 4 s card refresh replace this ticket's equal versions; Shared File System's parts of the extensions world stay. What the baseline changed on these screens: the card fills the new settings layout (up to 72rem), Remove is red, the phone has the slim Settings bar, linux-box's window opens on Agents instead of the chat. No design change was needed. Checked with a click-through of every journey and starting state, at 1440 and 390 px. Still waiting for the founder; his findings come separately.
+- 2026-12-22 Review round 1 (the founder's decisions and the Solution Designer's findings) built: every item A1–C6. Checked by a scripted click-through at 1440 and 390 px in English and Chinese. Waiting for the Solution Designer's check, then the founder.

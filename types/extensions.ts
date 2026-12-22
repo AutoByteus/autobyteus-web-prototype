@@ -37,6 +37,13 @@ export interface ExtensionItem {
    * command for it (the Computer Engine on Linux without QEMU, autobyteus-800); the card shows it with Copy.
    */
   hostCommand?: string | null
+  /**
+   * shared-file-system-834 (design, proposed fields): `statusTranslations` is the status line in other languages, from the
+   * extension, as `translations` is for its name (DC-006). `turnOffWarning` is what turning it off stops now; the switch asks
+   * first when there is one (DC-007).
+   */
+  turnOffWarning?: string | null
+  statusTranslations?: Record<string, { message: string; turnOffWarning: string | null }> | null
 }
 
 export interface ExtensionList {
@@ -44,6 +51,12 @@ export interface ExtensionList {
   /** The node's `<os>-<cpu>`. */
   platform: string
   extensions: ExtensionItem[]
+}
+
+/** The status line and the warning in the app's language; English when the extension has no text in it. */
+export const extensionStatusOf = (item: ExtensionItem, locale: string) => {
+  const translated = item.statusTranslations?.[locale]
+  return translated ? { ...translated, lang: locale } : { message: item.message, turnOffWarning: item.turnOffWarning ?? null, lang: 'en' }
 }
 
 /** The name and description the card shows in the app's language (contract §1, DEC-015). */

@@ -32,7 +32,11 @@ const chatMessages = {
   // shared-file-system-834 (design)
   'chat.workspace.sharedFileSystem': 'Shared File System',
   'chat.workspace.sharedFrom': '{{node}} · {{path}}',
+  'chat.workspace.sharedFromHere': 'This computer · {{path}}',
   'chat.workspace.sharedNotReachable': '{{node}} can’t be reached',
+  'chat.workspace.sharedOff': 'Shared File System is off on {{node}}',
+  'chat.workspace.sharedDiskMissing': 'Its disk isn’t connected to {{node}}',
+  'chat.workspace.sharedDiskMissingHere': 'Its disk isn’t connected to this computer',
   'chat.workspace.openAnotherFolder': 'Open another folder…',
   'chat.workspace.browse': 'Browse…',
   'chat.workspace.openingPicker': 'Opening…',

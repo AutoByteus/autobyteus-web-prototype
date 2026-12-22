@@ -136,7 +136,7 @@
           </button>
         </template>
 
-        <!-- shared-file-system-834 (design, DC-004): the shares this node is connected to (Shared File System), one click to
+        <!-- shared-file-system-834 (design, DC-004): the folder this node shares and the shares it is connected to (Shared File System), one click to
              work in one. A share already used as a workspace is listed above, under Your workspaces, only. -->
         <template v-if="filteredSharedFolders.length">
           <h4 class="px-3 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400" data-test="chat-workspace-shared-heading">{{ t('chat.workspace.sharedFileSystem') }}</h4>
@@ -154,7 +154,7 @@
             <Icon icon="heroicons:folder" class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-gray-900">{{ item.name }}</span>
-              <span class="block truncate text-xs text-gray-500">{{ item.reachable ? t('chat.workspace.sharedFrom', { node: item.node, path: item.path }) : t('chat.workspace.sharedNotReachable', { node: item.node }) }}</span>
+              <span class="block truncate text-xs text-gray-500">{{ sharedLine(item) }}</span>
             </span>
           </button>
         </template>
@@ -225,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-import { connectedShares } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
+import { workspaceShares } from '~/prototype/shared-file-system/sharedFileSystemWorld.mjs'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useAnchoredPopover } from '~/composables/popover/useAnchoredPopover'
@@ -322,9 +322,14 @@ const filteredUserWorkspaces = computed(() => filterWorkspaceOptions(
   userWorkspaces.value.map((workspace) => ({ name: workspace.name, path: workspace.absolutePath ?? '', workspace })),
   query.value,
 ).map((option) => option.workspace))
-// shared-file-system-834 (design, DC-004): this window's node's connected shares (the extension reports them; simulated).
-const sharedFolders = ref(nodeContext.isEmbeddedWindow ? connectedShares('home') : [])
-watch(popover.open, (open) => { if (open) sharedFolders.value = nodeContext.isEmbeddedWindow ? connectedShares('home') : [] })
+// shared-file-system-834 (design, DC-004): this window's node's own share and its connected shares (the extension reports them;
+// simulated); none while the extension is off.
+const sharedFolders = ref(workspaceShares())
+watch(popover.open, (open) => { if (open) sharedFolders.value = workspaceShares() })
+const sharedLine = (item: ReturnType<typeof workspaceShares>[number]) => (item.problem === 'disk' ? t(item.own ? 'chat.workspace.sharedDiskMissingHere' : 'chat.workspace.sharedDiskMissing', { node: item.node })
+  : item.problem === 'off' ? t('chat.workspace.sharedOff', { node: item.node })
+  : item.problem ? t('chat.workspace.sharedNotReachable', { node: item.node })
+  : item.own ? t('chat.workspace.sharedFromHere', { path: item.path }) : t('chat.workspace.sharedFrom', { node: item.node, path: item.path }))
 const filteredSharedFolders = computed(() => filterWorkspaceOptions(
   sharedFolders.value
     .filter((share) => !workspaceStore.findWorkspaceInfoByRootPath(share.path) && share.path !== pendingFolder.value)

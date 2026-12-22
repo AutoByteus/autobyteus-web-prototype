@@ -40,6 +40,18 @@
       </div>
     </div>
 
+    <!-- shared-file-system-834 (design, DC-007): turning off an extension that is in use asks first, with the extension's own text. -->
+    <div v-if="turnOffItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="extension-turn-off-overlay" @click.self="store.turnOffFor = null" @keydown.esc="store.turnOffFor = null">
+      <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="extension-turn-off-title" aria-describedby="extension-turn-off-text" data-testid="extension-turn-off-dialog">
+        <h3 id="extension-turn-off-title" class="text-lg font-semibold text-gray-900">{{ t('extensions.turnOff.title', { name: nameOf(turnOffItem) }) }}</h3>
+        <p id="extension-turn-off-text" class="mt-2 text-sm leading-6 text-gray-600">{{ extensionStatusOf(turnOffItem, String(resolvedLocale ?? 'en')).turnOffWarning }}</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button ref="turnOffCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="extension-turn-off-cancel" @click="store.turnOffFor = null">{{ t('extensions.dialog.cancel') }}</button>
+          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="extension-turn-off-confirm" @click="turnOff(turnOffItem.id)">{{ t('extensions.turnOff.confirm') }}</button>
+        </div>
+      </div>
+    </div>
+
     <!-- shared-folders-808 (design, flow 5.9): the Computer Engine's Update asks first. -->
     <div v-if="computers.updateAsk && engineItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="engine-update-overlay" @click.self="computers.updateAsk = false" @keydown.esc="computers.updateAsk = false">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="engine-update-title" data-testid="engine-update-dialog">
@@ -59,7 +71,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
-import { extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { extensionStatusOf, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 
 /** The log of one extension (V11) and the Remove confirmation (V10), for the extensions of this window's node. */
@@ -73,6 +85,9 @@ const removeCancel = ref<HTMLButtonElement | null>(null);
 const nameOf = (item: ExtensionItem): string => extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name;
 const logItem = computed(() => (store.logFor ? store.itemOf(store.logFor) : null));
 const removeItem = computed(() => (store.removeFor ? store.itemOf(store.removeFor) : null));
+const turnOffCancel = ref<HTMLButtonElement | null>(null);
+const turnOffItem = computed(() => { const item = store.turnOffFor ? store.itemOf(store.turnOffFor) : null; return item?.enabled && item.turnOffWarning ? item : null; });
+const turnOff = (id: string) => { store.turnOffFor = null; void store.setEnabled(id, false); };
 const nodeName = computed(() => props.nodeName);
 const computers = useManagedComputersStore();
 const engineItem = computed(() => store.itemOf('computer-engine'));
@@ -86,6 +101,7 @@ const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
   : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
 
 watch(() => store.logFor, async (value) => { copied.value = false; if (value) { await nextTick(); logClose.value?.focus(); } });
+watch(() => store.turnOffFor, async (value) => { if (value) { await nextTick(); turnOffCancel.value?.focus(); } });
 watch(() => store.removeFor, async (value) => { if (value) { await nextTick(); removeCancel.value?.focus(); } });
 
 async function copyLog(): Promise<void> {
