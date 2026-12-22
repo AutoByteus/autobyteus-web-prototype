@@ -67,9 +67,9 @@ const CATALOG = [
   // shared-file-system-834 (design): one folder of one of your computers, used from your others (autobyteus-834).
   {
     id: SHARED_FS, name: 'Shared File System', version: '1.0.0', offeredOn: 'every-node', provides: null,
-    description: 'Use one folder across your computers. A folder one of your nodes shares appears on your others as an ordinary folder, at the same path on each, so agents can work in it. Only your own nodes; never opened to the internet. Asks for the administrator password once on each computer.',
+    description: 'Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer.',
     platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'],
-    translations: { 'zh-CN': { name: '共享文件系统', description: '在你的多台电脑之间使用同一个文件夹。你的一个节点共享的文件夹会作为普通文件夹出现在你的其他节点上，每台电脑上的路径都相同，智能体可以在其中工作。仅限你自己的节点；永远不会暴露到互联网。每台电脑需要输入一次管理员密码。' } },
+    translations: { 'zh-CN': { name: '共享文件系统', description: '在你所有的电脑上使用同一个文件夹，每台电脑上的路径都相同，智能体可以在其中工作。只有你自己的电脑可以使用它；它永远不会暴露到互联网。每台电脑需要输入一次管理员密码。' } },
   },
   {
     id: TAILSCALE, name: 'Tailscale', version: '1.1.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,

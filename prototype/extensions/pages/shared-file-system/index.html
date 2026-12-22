@@ -164,12 +164,7 @@ async function refresh(force) {
 async function loop() { await refresh(); setTimeout(loop, 900); }
 function render() { renderOthers(); renderMine(); renderNotes(); }
 function renderNotes() {
-  const lines = [
-    !s.setUp && L(OWN ? `The first Share or Connect asks for ${me()}’s administrator password, once.` : `The first Share or Connect asks for the administrator password of ${me()}, once.`, `第一次共享或连接时，需要输入一次${zhMe()}的管理员密码。`),
-    L('If two computers save the same file at the same moment, the last save wins.', '如果两台电脑在同一时刻保存同一个文件，以最后保存的为准。'),
-    L('Works best on the same home or office network. Over the internet, saving many small files or using git here can take minutes; large files are fine.', '在同一个家庭或办公室网络中效果最好。通过互联网时，在这里保存大量小文件或使用 git 可能需要几分钟；大文件没有问题。'),
-  ].filter(Boolean);
-  $('notes').innerHTML = lines.map((line) => `<p class="hint">${esc(line)}</p>`).join('');
+  $('notes').innerHTML = `<p class="hint">${L('Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins.', '最好在同一个网络中使用：通过互联网时，git 和大量小文件会很慢。如果两台电脑同时保存同一个文件，以最后保存的为准。')}</p>`;
 }
 
 // ---------------------------------------------------------------- the one setup step (macOS's own window or a terminal command)
@@ -238,8 +233,8 @@ function renderOthers() {
     : `<div data-testid="sfs-none" style="margin-top:4px;max-width:640px"><p class="muted">${L('No other computer shares a folder yet.', '还没有其他电脑共享文件夹。')}</p><p class="hint" style="margin-top:4px">${L('To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If it isn’t one of your nodes yet, add it under Nodes first.', '要使用另一台电脑上的文件夹，请在那台电脑上共享它：设置 → 扩展 → 共享文件系统。如果它还不是你的节点，请先在“节点”中添加它。')}</p></div>`}`;
 }
 
-// ---------------------------------------------------------------- Shared from this computer
-const MINE = () => `<h3>${L('Shared from this computer', '这台电脑共享的文件夹')}</h3>`;
+// ---------------------------------------------------------------- Shared from this computer (in another computer's window: from that one, by name)
+const MINE = () => `<h3>${OWN ? L('Shared from this computer', '这台电脑共享的文件夹') : L(`Shared from ${esc(s.node)}`, `${esc(s.node)} 共享的文件夹`)}</h3>`;
 function renderMine() {
   const p = s.pending;
   if (s.share) { form = { ...NO_FORM }; renderSharing(p && p.action === 'stop'); return; }
@@ -268,20 +263,20 @@ function renderSharing(stopping) {
     <dt>${L('Folder', '文件夹')}</dt><dd class="mono">${pathOf(m.folder)}</dd>
     <dt>${L('Free space', '可用空间')}</dt><dd>${m.diskMissing ? `<span class="muted">${L('Unknown until the disk is back', '磁盘恢复后才能知道')}</span>` : L(`${size(m.free)} free of ${size(m.size)} on ${disk}`, `${disk} 上可用 ${size(m.free)}（共 ${size(m.size)}）`)}</dd>
     <dt>${L('Path on your computers', '在你的电脑上的路径')}</dt><dd class="mono">${pathOf(m.path)}</dd>
-    <dt>${L('Connected nodes', '已连接的节点')}</dt><dd>${others.length ? others.join(', ') : `<span class="muted">${L('No node yet', '还没有节点')}</span>`}</dd></dl>
+    <dt>${L('Connected computers', '已连接的电脑')}</dt><dd>${others.length ? others.join(', ') : `<span class="muted">${L('No computer yet', '还没有电脑')}</span>`}</dd></dl>
     ${awake}${confirm}
     ${ui.confirmStop ? '' : `<div style="margin-top:12px">${stopping ? `<span class="row muted"><span class="spin"></span>${L('Stopping…', '正在停止…')}</span>` : `<button class="link" data-act="askStop" data-testid="sfs-stop">${L('Stop sharing', '停止共享')}</button>`}</div>`}</div>`;
 }
 function keepFields() { const f = $('sfs-folder'); if (f) { form.folder = f.value; form.name = $('sfs-name').value; } }
 function makeForm() {
   mineEl.innerHTML = `<div id="sfs-form" class="stack" style="gap:16px" data-testid="sfs-form">${MINE()}
+    <div class="field"><label class="label" for="sfs-name">${L('Name', '名称')}</label>
+      <input id="sfs-name" placeholder="projects" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:240px" aria-describedby="sfs-name-msg">
+      <p id="sfs-name-msg" class="hint" role="status"></p></div>
     <div class="field"><label class="label" for="sfs-folder">${L('Folder', '文件夹')}</label>
       <div class="pick"><input id="sfs-folder" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${s.os === 'linux' ? '/mnt/disk/folder' : '/Users/you/folder'}" aria-describedby="sfs-folder-msg">${OWN ? `<button type="button" class="secondary" data-act="browse" data-testid="sfs-browse">${L('Browse…', '浏览…')}</button>` : ''}</div>
       <div class="disks" id="sfs-disks"></div>
       <p id="sfs-folder-msg" class="hint" role="status"></p></div>
-    <div class="field"><label class="label" for="sfs-name">${L('Name', '名称')}</label>
-      <input id="sfs-name" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:240px" aria-describedby="sfs-name-msg">
-      <p id="sfs-name-msg" class="hint" role="status"></p></div>
     <div><button type="button" class="primary" data-act="share" data-testid="sfs-share">${L('Share', '共享')}</button></div></div>`;
   const folder = $('sfs-folder'); const name = $('sfs-name');
   folder.value = form.folder; name.value = form.name;
@@ -290,13 +285,16 @@ function makeForm() {
   // The name follows the folder until the user writes his own; an emptied name follows it again.
   name.addEventListener('input', () => { form.name = name.value; form.nameTouched = name.value !== ''; form.nameNote = null; renderForm(); });
   name.addEventListener('blur', () => { if (!form.nameTouched) setFolder(form.folder, form.folderNote); });
-  // The frame is sandboxed without forms: Enter in a field shares, as a form would.
-  for (const i of [folder, name]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); share(); } });
+  // The frame is sandboxed without forms: Enter shares, as a form would; in Name it goes on to a Folder still empty.
+  for (const i of [name, folder]) i.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault(); if (i === name && !folder.value.trim()) folder.focus(); else share();
+  });
 }
 function setFolder(value, note = null) {
   form.folder = value; form.folderNote = note;
   if ($('sfs-folder').value !== value) $('sfs-folder').value = value;
-  if (!form.nameTouched) { form.name = slug(value); form.nameNote = null; $('sfs-name').value = form.name; }
+  if (!form.nameTouched) { form.name = slug(value); if (form.name) form.nameNote = null; $('sfs-name').value = form.name; }
   renderForm();
 }
 function renderForm() {
@@ -309,7 +307,9 @@ function renderForm() {
   const n = form.folderNote;
   show($('sfs-folder'), $('sfs-folder-msg'), n?.error ? n : null, n && !n.error && !n.exists ? L(`New folder: ${esc(me())} makes it when you share.`, `新文件夹：共享时${zhMe()}会创建它。`) : '');
   const name = form.name.trim();
-  show($('sfs-name'), $('sfs-name-msg'), form.nameNote, name ? L(`Your other computers see it at ${pathOf(`${s.sharedRoot}/${name}`)}.`, `你的其他电脑会在 ${pathOf(`${s.sharedRoot}/${name}`)} 看到它。`) : '');
+  show($('sfs-name'), $('sfs-name-msg'), form.nameNote, name ? L(`Your other computers see it at ${pathOf(`${s.sharedRoot}/${name}`)}.`, `你的其他电脑会在 ${pathOf(`${s.sharedRoot}/${name}`)} 看到它。`)
+    // Said from the start, so the Folder below doesn't move when the first letter there fills in the name.
+    : L(`Your other computers see it under ${pathOf(s.sharedRoot)}.`, `你的其他电脑会在 ${pathOf(s.sharedRoot)} 下看到它。`));
   document.querySelector('[data-act=share]').disabled = Boolean(s.pending) || ui.busy;
 }
 async function checkFolder(known) {
@@ -324,9 +324,9 @@ async function share() {
   ui.busy = true; renderForm();
   try {
     const r = await call('share', { folder: form.folder, name: form.name });
-    if (r.refused === 'name') { form.folderNote = null; form.nameNote = r; } else if (r.refused) form.folderNote = r;
     ui.busy = false;
-    if (r.refused) { renderForm(); $(r.refused === 'name' ? 'sfs-name' : 'sfs-folder').focus(); return; }
+    // Everything that is wrong is said at once; the first field with a problem gets the focus.
+    if (r.refused) { form.nameNote = r.refused.name ?? null; form.folderNote = r.refused.folder ?? null; renderForm(); $(form.nameNote ? 'sfs-name' : 'sfs-folder').focus(); return; }
     await refresh(true);
   } catch (error) { ui.busy = false; showOff(error.code || 'NO_ANSWER'); }
 }

@@ -209,7 +209,7 @@ export const status = (nodeId, N) => {
 export const cardStatus = (nodeId, N) => {
   const s = status(nodeId, N)
   const say = (ready, message, zh) => ({ ready, message, zh, ...turnOffOf(s) })
-  if (readWorld().off[nodeKeyOf(nodeId, N)]) return { ready: false, message: 'While it is off, nothing is shared or connected on this node.', zh: '关闭期间，此节点上不共享也不连接任何文件夹。', turnOff: null, turnOffZh: null }
+  if (readWorld().off[nodeKeyOf(nodeId, N)]) return { ready: false, message: 'While it is off, nothing is shared or connected.', zh: '关闭期间，不共享也不连接任何文件夹。', turnOff: null, turnOffZh: null }
   if (s.share?.diskMissing) return say(false, `${s.share.name} can’t be used: ${s.share.disk} isn’t connected.`, `${s.share.name} 无法使用：${s.share.disk} 未连接。`)
   const lost = s.others.find((o) => o.connection === 'connected' && o.problem)
   if (lost) {
@@ -223,7 +223,7 @@ export const cardStatus = (nodeId, N) => {
   if (ended) return say(true, `${ended.node} stopped sharing ${ended.name}.`, `${ended.node} 已停止共享 ${ended.name}。`)
   const connected = s.others.filter((o) => o.connection === 'connected')
   const en = []; const zh = []
-  if (s.share) { en.push(`Sharing ${s.share.name} with your nodes`); zh.push(`正在与你的节点共享 ${s.share.name}`) }
+  if (s.share) { en.push(`Sharing ${s.share.name} with your other computers`); zh.push(`正在与你的其他电脑共享 ${s.share.name}`) }
   if (connected.length === 1) { en.push(`Connected to ${connected[0].name} on ${connected[0].node}`); zh.push(`已连接 ${connected[0].node} 上的 ${connected[0].name}`) }
   if (connected.length > 1) { en.push(`Connected to ${connected.length} shares`); zh.push(`已连接 ${connected.length} 个共享`) }
   return en.length ? say(true, `${en.join('. ')}.`, `${zh.join('。')}。`) : say(true, 'Not sharing or connected yet.', '还没有共享或连接。')
@@ -284,16 +284,15 @@ const refused = (message, code, field = null) => ({ status: 400, json: { code, m
 
 export const action = (nodeId, N, name, input) => {
   const key = nodeKeyOf(nodeId, N)
-  if (!key) return refused('Shared File System is not available on this node.', 'NOT_AVAILABLE')
+  if (!key) return refused('Shared File System is not available on this computer.', 'NOT_AVAILABLE')
   if (name === 'status') return ok(status(nodeId, N), 150)
   if (name === 'checkFolder') return ok(checkFolder(key, input?.folder), 120)
   if (name === 'share') {
     const res = change((s) => {
       if (s.shares[key]) return refused('This computer already shares a folder. Stop sharing it first.', 'ALREADY_SHARING')
       const f = checkFolder(key, input?.folder, s)
-      if (f.error) return ok({ refused: 'folder', ...f }, 200)
       const nameError = checkName(s, key, input?.name)
-      if (nameError) return ok({ refused: 'name', ...nameError }, 200)
+      if (f.error || nameError) return ok({ refused: { ...(nameError && { name: nameError }), ...(f.error && { folder: f }) } }, 200)
       const share = { name: String(input.name).trim(), folder: f.path, disk: diskOf(key, f.path, s).label }
       if (!s.setup[key]) { s.pending[key] = { action: 'share', state: 'waitingSetup', share, kind: COMPUTERS[key].os }; if (COMPUTERS[key].os === 'mac') s.prompt = { nodeKey: key } }
       else s.pending[key] = { action: 'share', state: 'sharing', share, until: now() + 1400 }

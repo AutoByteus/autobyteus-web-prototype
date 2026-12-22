@@ -68,6 +68,18 @@ Replaces the older wording of the journeys and D1, D7, D9, D10 above where they 
 - C1 Browse… in the computer's own window only. C2 "this Mac" / "this computer" there, the node's name elsewhere. C3 The card says what is lost, the row what it means; no sentence twice. C4 The card is read again at once when the page's status changes. C5 The status line is translated. C6 Paths break only between folders; on a phone each detail has its own line.
 - Also: the one-time password hint moved to the notes at the foot (it was shown twice with the form always open); a storage computer whose extension is off is told apart from an unreachable one; Windows shows Not available with every starting state.
 
+### Step after round 1 (2026-12-22: the founder's order of the fields; the Solution Designer's five wording decisions)
+
+Replaces round 1 and the journeys above where they differ.
+
+- The form's order is Name, Folder (Browse…, disk buttons), Share, as in the details after sharing. Name has the placeholder "projects". A name the user typed is never replaced; an empty one is filled from the folder. The line "Your other computers see it at …" stays with Name; while Name is empty it says "Your other computers see it under /Volumes/autobyteus-shared.", so the Folder field doesn't move while its first letter fills in the name.
+- Enter in Name goes on to a Folder still empty, otherwise it shares. Share says everything that is wrong at once and focuses the first field with a problem; the extension's `share` answers `refused: { name?, folder? }`.
+- In another computer's window the second heading is "Shared from linux-box" (zh "linux-box 共享的文件夹").
+- The administrator password is said in the card's description only, and in the one-time step itself when it comes. The hint at the foot is gone.
+- One note at the foot: "Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins."
+- "Computers", not "nodes", on the card and its page. Exceptions: the sentence that points to the Nodes page; the app's own Remove and Turn off questions and its "Not available" texts.
+- The card's description is shorter; the off line is "While it is off, nothing is shared or connected."
+
 Proposed additions to the extension contract (engineering owns the final form):
 
 - DC-005 Page message `{ id, pickFolder: true }` → `{ path }` (null when closed): AutoByteus opens this computer's folder window, only in its own window; the page learns `ownComputer` with its `locale`.
@@ -98,3 +110,4 @@ Proposed additions to the extension contract (engineering owns the final form):
 - 2026-12-16 Solution Designer's G1 (keep the storage computer on) and G2 (the empty list says what to do) added as wording/state only (journeys 7–8, seed `first_time`); checked at 1440 and 390 px, Mac, Linux and zh. Still waiting for the founder.
 - 2026-12-22 The founder found the baseline old: `origin/personal` `3c327d02` merged (121 commits). Conflicts resolved: the baseline's own node-window plugin (853), window binding and 4 s card refresh replace this ticket's equal versions; Shared File System's parts of the extensions world stay. What the baseline changed on these screens: the card fills the new settings layout (up to 72rem), Remove is red, the phone has the slim Settings bar, linux-box's window opens on Agents instead of the chat. No design change was needed. Checked with a click-through of every journey and starting state, at 1440 and 390 px. Still waiting for the founder; his findings come separately.
 - 2026-12-22 Review round 1 (the founder's decisions and the Solution Designer's findings) built: every item A1–C6. Checked by a scripted click-through at 1440 and 390 px in English and Chinese. Waiting for the Solution Designer's check, then the founder.
+- 2026-12-22 Name before Folder and the five wording decisions built and checked at 1440 and 390 px in English and Chinese, on the Mac with the external disk and in linux-box's window. Waiting for the Solution Designer and the founder.
