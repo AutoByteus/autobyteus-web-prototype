@@ -16,7 +16,9 @@
       </div>
     </div>
 
-    <div v-if="!node.readable" class="pt-2" :class="pageSides" role="alert" data-testid="vault-unreadable">
+    <div v-if="checking && !node.readable" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.loading') }}</div>
+    <button v-else-if="node.unavailable" type="button" class="m-4 self-start" :class="secondaryButton" data-testid="vault-retry" @click="checkAgain">{{ t('settings.vault.retry') }}</button>
+    <div v-else-if="!node.readable" class="pt-2" :class="pageSides" role="alert" data-testid="vault-unreadable">
      <div class="rounded-lg border border-red-200 bg-red-50 p-5">
       <h3 class="font-medium text-red-900">{{ t('settings.vault.unreadable') }}</h3>
       <p class="mt-1 text-sm text-red-700">{{ t('settings.vault.unreadableReason') }}</p>
@@ -26,9 +28,16 @@
     <div v-else id="vault-panel" role="tabpanel" :aria-labelledby="`vault-tab-${tab}`" class="flex flex-1 flex-col overflow-auto pb-6 pt-5 md:pb-8" :class="[pageSides, step ? 'max-lg:pt-3' : '']">
       <template v-if="tab === 'keys'">
         <div v-if="runtime.loading.value" class="flex items-center justify-center gap-3 py-8" role="status"><div class="h-7 w-7 animate-spin rounded-full border-b-2 border-blue-600"></div><span class="text-sm text-gray-600">{{ t('settings.vault.loading') }}</span></div>
+        <button v-else-if="runtime.credentialError.value" type="button" class="self-start" :class="secondaryButton" @click="runtime.initialize">{{ t('settings.vault.retry') }}</button>
         <VaultKeysTab v-else :runtime="runtime" @open-sharing="choose('sharing')" />
       </template>
-      <VaultSharingTab v-else-if="tab === 'sharing'" />
+      <template v-else-if="tab === 'sharing'">
+        <VaultSharingTab v-if="node.sharingReady" />
+        <p v-else-if="loadingSharing" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.checking') }}</p>
+        <button v-else type="button" class="self-start" :class="secondaryButton" @click="readSharing">{{ t('settings.vault.retry') }}</button>
+      </template>
+      <p v-else-if="loadingOthers" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.checking') }}</p>
+      <button v-else-if="othersFailed" type="button" class="self-start" :class="secondaryButton" @click="readOthers">{{ t('settings.vault.retry') }}</button>
       <VaultOtherSecretsTab v-else />
     </div>
 
@@ -41,36 +50,36 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { useSettingsBar, useSettingsLayout } from '~/composables/settings/useSettingsBar'
-import { useVault } from '~/composables/settings/useVault'
+import { provideKeyVault } from '~/stores/keyVaultStore'
 import { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
+import VaultSharingTab from './VaultSharingTab.vue'
 import VaultKeysTab from './VaultKeysTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
-import VaultSharingTab from './VaultSharingTab.vue'
 import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
-/**
- * Settings → Key Vault (takes the place of API Keys). API keys: every provider and service with its labelled keys, its models, custom
- * providers. Others: the secrets of this node's applications, MCP servers, integrations and custom providers. Sharing: whose keys this node uses, and sharing its own.
- */
-/** First what the key vault contains, then who uses it. */
 const TABS = ['keys', 'other', 'sharing'] as const
 type Tab = typeof TABS[number]
 const route = useRoute()
 const router = useRouter()
 const { step } = useSettingsBar()
 const { bar, stacked } = useSettingsLayout()
-const { t, node, toast, checking, checkAgain } = useVault()
+const { t, node, toast, checking, checkAgain, loadingSharing, readSharing, loadingOthers, othersFailed, readOthers } = provideKeyVault()
 const runtime = useProviderApiKeySectionRuntime()
 const queryTab = () => (TABS as readonly string[]).includes(String(route.query.tab)) ? route.query.tab as Tab : 'keys'
 const tab = ref<Tab>(queryTab())
 watch(() => [route.query.tab, route.query.provider, route.query.owner], () => { if (route.path === '/settings') tab.value = queryTab() })
 /** Stacked, the address follows the tab, so that Back from an entry leads to the list it was opened from. */
 const choose = (id: Tab) => { tab.value = id; if (stacked.value) void router.replace({ path: '/settings', query: { section: 'vault', ...(id === 'keys' ? {} : { tab: id }) } }) }
+watch([tab, () => node.value.readable], ([id, readable]) => {
+  if (readable && (id === 'sharing' || !node.value.sharingReady)) void readSharing()
+  if (readable && id === 'other') void readOthers()
+  if (id !== 'keys') runtime.resetCustomProviderDraft()
+})
 const message = computed(() => toast.value ?? runtime.notification.value)
 const move = (index: number, by: number) => { choose(TABS[(index + by + TABS.length) % TABS.length]!); document.getElementById(`vault-tab-${tab.value}`)?.focus() }
 /** The keyboard opened over the page: the field that is typed in stays in sight, with its button. */
 const showField = () => { const at = document.activeElement; if (stacked.value && at instanceof HTMLInputElement && at.closest('#vault-panel')) at.scrollIntoView({ block: 'center' }) }
-onMounted(() => { void runtime.initialize(); window.visualViewport?.addEventListener('resize', showField) })
+onMounted(() => { void checkAgain(); void runtime.initialize(); window.visualViewport?.addEventListener('resize', showField) })
 onBeforeUnmount(() => window.visualViewport?.removeEventListener('resize', showField))
 </script>

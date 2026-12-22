@@ -10,6 +10,7 @@
       :inert="controlsDisabled || undefined"
       :aria-disabled="controlsDisabled ? 'true' : undefined"
       :aria-label="t('settings.modelRouting.setup.router.model')"
+      :aria-describedby="switchedOff ? 'model-routing-turn-on-first' : undefined"
       role="group"
       data-testid="model-routing-router-row"
     >
@@ -39,11 +40,14 @@
         @update="controls.selectModelConfig(applyModelOption(controls.llmConfig.value, option.key, $event))"
       />
     </div>
-    <!-- model-routing-telemetry-314 (design, D-9): the router's launch is changing (open requests are cancelled, the run switches). -->
-    <p v-if="switching" class="mt-2 flex items-center gap-2 text-sm text-gray-600" role="status" data-testid="model-routing-router-switching">
-      <span class="h-3 w-3 flex-shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ switching }}
-    </p>
 
+    <p v-if="switchedOff" id="model-routing-turn-on-first" class="mt-2 text-sm text-gray-500">
+      {{ t('settings.modelRouting.setup.router.turnOnFirst') }}
+    </p>
+    <p v-if="pending" class="mt-2 flex items-center gap-2 text-sm text-gray-600" role="status">
+      <span class="size-3.5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600 motion-reduce:animate-none" aria-hidden="true" />
+      {{ switching }}
+    </p>
     <div class="mt-6">
       <button
         type="button"
@@ -65,22 +69,31 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatModelOptionControl from '~/components/chat/ChatModelOptionControl.vue'
 import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { applyModelOption, buildModelOptions } from '~/utils/runSettings/modelOptions'
+import { useModelRoutingNames } from './modelRoutingNames'
 import { useModelRouterLaunchControls } from './modelRouterLaunchControls'
 
-const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean; switching?: string }>()
+const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean; pending?: ModelRouterLaunch | null }>()
 const emit = defineEmits<{
   (event: 'choose-launch', launch: ModelRouterLaunch): void
   (event: 'open-agent'): void
 }>()
 const { t } = useLocalization()
 
+const names = useModelRoutingNames(() => props.pending ? [props.pending.runtimeKind] : [])
+const switching = computed(() => {
+  const next = props.pending
+  const last = props.status?.routerLaunch
+  if (!next || next.runtimeKind === last?.runtimeKind && next.llmModelIdentifier === last.llmModelIdentifier) {
+    return t('settings.modelRouting.setup.router.applying')
+  }
+  return t('settings.modelRouting.setup.router.switching', { model: names.modelWithRuntimeText(next.runtimeKind, next.llmModelIdentifier) })
+})
 const enabled = computed(() => props.status?.enabled ?? false)
-/**
- * The router's launch can be chosen unless the switch is off (autobyteus-771: "on but not configured" is effectively off,
- * and choosing the router's runtime and model is what turns it on).
- */
-const controlsDisabled = computed(() => !props.status || props.status.reasonCode === 'OFF' || props.saving)
-const controls = useModelRouterLaunchControls(toRef(props, 'status'), (launch) => emit('choose-launch', launch))
+const switchedOff = computed(() => props.status?.reasonCode === 'OFF')
+const controlsDisabled = computed(() => !props.status || switchedOff.value || props.saving)
+const controls = useModelRouterLaunchControls(toRef(props, 'status'), (launch) => {
+  if (!controlsDisabled.value) emit('choose-launch', launch)
+})
 const modelOptions = computed(() => buildModelOptions(controls.thinkingSchema.value, controls.llmConfig.value, {
   default: t('chat.modelOption.default'),
   on: t('chat.modelOption.on'),

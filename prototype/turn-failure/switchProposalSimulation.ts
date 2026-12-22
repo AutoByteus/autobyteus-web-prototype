@@ -1,10 +1,11 @@
 /**
- * model-routing-telemetry-314 (SR-009, Contract F): the router's progress on a failed usage-limit turn, simulated beneath
- * the card. Hand-written and illustrative; nothing runs.
+ * model-routing-telemetry-314 (SR-009, Contract F), token-area-baseline-refresh-687: the router's progress on a failed
+ * usage-limit turn, simulated beneath the source's card. Hand-written and illustrative; nothing runs.
  *
- * The server keeps one state per open failed turn and publishes each change as `SWITCH_PROPOSAL_UPDATED` (at most two:
- * asking, then ready). A screen that opens late reads `switchProposal(root, agentRunId, turnId)` once; with no state the
- * read answers ready + the history pick, revision 0. The card keeps the highest revision.
+ * The server keeps one state per open failed turn and publishes each change on the run's stream (at most two: asking, then
+ * ready). A card that opens reads `switchProposal(root, agentRunId, turnId)` once (utils/apolloClient.ts answers it from
+ * here); with no state the read answers ready + the history pick, revision 0. The changes reach the open card through
+ * `onSwitchProposalUpdated` (turnFailureSimulation.ts puts them on the card, as the stream's handler does).
  *
  * Here the router "starts" when a usage-limit card is first read in this page (so the reviewer sees it happen), and answers
  * after a few seconds. Reloading the page starts the example again, like the rest of the turn-failure example.
@@ -12,21 +13,10 @@
  * Seed `autobyteus.prototype.turnFailureRouter` (localStorage) freezes every usage-limit card in one state:
  *   live (default) | asking | answered | failed | none
  */
-import { reactive } from 'vue'
-import { AUTOBYTEUS, CLAUDE, MEMBER_RUN_ID, PHONE_RUN_PREFIX, AGAIN_RUN_ID, EMPTY_RUN_ID, LIMIT_RUN_ID, runOf, type Launch } from './turnFailureFixture'
+import type { SwitchProposalReading } from '~/types/modelRouting'
+import { AUTOBYTEUS, CLAUDE, MEMBER_RUN_ID, PHONE_RUN_PREFIX, AGAIN_RUN_ID, EMPTY_RUN_ID, LIMIT_RUN_ID, isFailureRun, runOf, transcriptOf, type Launch } from './turnFailureFixture'
 
-export type SwitchProposalLaunch = { runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }
-export type SwitchProposalState = {
-  turnId: string
-  status: 'asking' | 'ready'
-  askUntil: string | null
-  proposal: SwitchProposalLaunch | null
-  proposedBy: 'model_router' | 'agent_history' | 'node_fallback' | null
-  reason: string | null
-  routerFailure: { code: string; detail: string | null } | null
-  revision: number
-}
-
+type SwitchProposalLaunch = { runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }
 type Scenario =
   | { kind: 'none' }
   | { kind: 'answered'; afterMs: number; proposal: Launch; reason: string }
@@ -76,40 +66,48 @@ const historyOf = (runId: string) => ({
   reason: runOf(runId)?.suggestion ? `${runOf(runId)?.agentName ?? 'Research Assistant'}'s most used` : null,
 })
 
-const server = reactive({ states: {} as Record<string, SwitchProposalState> })
-type Listener = (agentRunId: string, state: SwitchProposalState) => void
+const states = new Map<string, SwitchProposalReading>()
+const askedAt = new Map<string, number>()
+type Listener = (agentRunId: string, turnId: string, state: SwitchProposalReading) => void
 const listeners = new Set<Listener>()
-const publish = (agentRunId: string, state: SwitchProposalState) => {
-  server.states[state.turnId] = state
-  const copy = JSON.parse(JSON.stringify(state)) as SwitchProposalState
-  listeners.forEach((listener) => listener(agentRunId, copy))
+const publish = (agentRunId: string, turnId: string, state: SwitchProposalReading) => {
+  states.set(turnId, state)
+  listeners.forEach((listener) => listener(agentRunId, turnId, { ...state }))
 }
 
 /** Stands in for the server starting the router when the turn failed. */
 const start = (agentRunId: string, turnId: string) => {
   const scenario = scenarioOf(agentRunId)
-  if (scenario.kind === 'none' || server.states[turnId]) return
+  if (scenario.kind === 'none' || states.has(turnId)) return
   const history = historyOf(agentRunId)
-  publish(agentRunId, {
-    turnId, status: 'asking', askUntil: new Date(Date.now() + ASK_LIMIT_MS).toISOString(),
-    ...history, routerFailure: null, revision: 1,
-  })
-  const settle = () => publish(agentRunId, scenario.kind === 'answered'
-    ? { turnId, status: 'ready', askUntil: null, proposal: launchOf(scenario.proposal), proposedBy: 'model_router', reason: scenario.reason, routerFailure: null, revision: 2 }
-    : { turnId, status: 'ready', askUntil: null, ...history, routerFailure: scenario.failure, revision: 2 })
-  if (scenario.afterMs === 0) settle()
-  else if (Number.isFinite(scenario.afterMs)) setTimeout(settle, scenario.afterMs)
+  askedAt.set(turnId, Date.now())
+  const settled: SwitchProposalReading = scenario.kind === 'answered'
+    ? { status: 'ready', askMsLeft: null, proposal: launchOf(scenario.proposal), proposedBy: 'model_router', reason: scenario.reason, routerFailure: null, revision: 2 }
+    : { status: 'ready', askMsLeft: null, ...history, routerFailure: scenario.failure, revision: 2 }
+  if (scenario.afterMs === 0) { states.set(turnId, settled); return }
+  states.set(turnId, { status: 'asking', askMsLeft: ASK_LIMIT_MS, ...history, routerFailure: null, revision: 1 })
+  if (Number.isFinite(scenario.afterMs)) setTimeout(() => publish(agentRunId, turnId, settled), scenario.afterMs)
 }
 
-/** `switchProposal(root, agentRunId, turnId)`: the current state, or ready + the history pick at revision 0. */
-export const readSwitchProposal = (agentRunId: string, turnId: string): SwitchProposalState => {
-  start(agentRunId, turnId)
-  const state = server.states[turnId]
-  if (state) return JSON.parse(JSON.stringify(state))
-  return { turnId, status: 'ready', askUntil: null, ...historyOf(agentRunId), routerFailure: null, revision: 0 }
+/** The card's state now, for a conversation that is rendered again; undefined before the card read it. */
+export const switchProposalOf = (turnId: string): SwitchProposalReading | undefined => {
+  const state = states.get(turnId)
+  return state ? { ...state } : undefined
 }
 
-/** The run's event stream, `SWITCH_PROPOSAL_UPDATED` only. Returns the unsubscribe. */
+/** `SwitchProposal(root, agentRunId, turnId)`: the current state, or ready + the history pick at revision 0. */
+export const switchProposalAnswer = (variables: Record<string, any>) => {
+  const { agentRunId, turnId } = variables
+  const failure = isFailureRun(agentRunId) ? transcriptOf(agentRunId).find((entry) => entry.kind === 'failure' && entry.turnId === turnId) : null
+  if (!failure || failure.kind !== 'failure') return { switchProposal: null }
+  // The router is asked for a usage limit only; any other failure has the agent's history.
+  if (failure.errorKind === 'usage_limit') start(agentRunId, turnId)
+  const state = states.get(turnId) ?? { status: 'ready' as const, askMsLeft: null, ...historyOf(agentRunId), routerFailure: null, revision: 0 }
+  const askMsLeft = state.status === 'asking' ? Math.max(0, ASK_LIMIT_MS - (Date.now() - (askedAt.get(turnId) ?? Date.now()))) : null
+  return { switchProposal: { ...state, status: state.status.toUpperCase(), askMsLeft } }
+}
+
+/** The run's event stream, the switch proposal's changes only. Returns the unsubscribe. */
 export const onSwitchProposalUpdated = (listener: Listener): (() => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)

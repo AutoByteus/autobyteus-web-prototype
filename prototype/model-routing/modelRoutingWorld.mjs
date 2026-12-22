@@ -1,8 +1,8 @@
 /**
- * model-routing-baseline-refresh-314 (source d3474a7b99): the node's answers to Settings → Model Routing, as plain functions.
+ * model-routing-baseline-refresh-314, token-area-baseline-refresh-687 (source c13b29eb61): the node's answers to Settings →
+ * Model Routing, as plain functions.
  *
- * The page (copied from the source) reads three JSON values (`modelRoutingStatus`, `modelRoutingDecisions`,
- * `modelRoutingStatistics`) and sets five things (`setModelRoutingEnabled`, `setModelRoutingAutoApprove`,
+ * The page (copied from the source) reads two JSON values (`modelRoutingStatus`, `modelRoutingRequests`) and sets five things (`setModelRoutingEnabled`, `setModelRoutingAutoApprove`,
  * `setModelRoutingTimeLimit`, `setModelRouterLaunch`, `openModelRouterAgent`). There is no backend: this file only returns
  * invented fixture data, in the shapes the page reads, and keeps the few settings in the memory of the page (a reload resets).
  *
@@ -19,13 +19,13 @@
  *   signed_out     the router's runtime is signed out              model_missing  the runtime no longer offers the model
  *   runtime_missing  the router's runtime is not on this node      unreadable     this node's runtimes could not be read
  *   status_error   the first status read fails                     save_fails     every change is refused with a message
- *   decisions_error  the first Decisions read fails                stats_error    the first Overview read fails
+ *   decisions_error  the first Decisions read fails
  *   peer           a peer node's window: what other nodes delegated to it
  *   fast_off / fast_on   the router's model is a Codex model with the "Fast mode" model setting, off / on
  */
 import { ANCHOR_MS, incomingDelegations, scenarioFor } from './modelRoutingData.ts'
 // model-routing-telemetry-314 (design): every router request and what followed.
-import { cancelledByRouterChange, decisionEntriesOf, lastFailedOf, routerRecordsOf } from './routerActivity.mjs'
+import { cancelledByRouterChange, lastFailedOf, routerRecordsOf } from './routerActivity.mjs'
 
 export const ROUTER_RUN_ID = 'run-model-router'
 const MINUTE = 60_000
@@ -48,8 +48,7 @@ const SEEDS = {
   runtime_missing: { switchOn: true, launch: { runtimeKind: 'deepseek_harness', llmModelIdentifier: 'prototype-deep', llmConfig: null }, history: 'populated' },
   unreadable: { switchOn: true, launch: CLAUDE, history: 'populated', unreadable: true },
   status_error: { switchOn: true, launch: CLAUDE, history: 'populated', failFirst: 'modelRoutingStatus' },
-  decisions_error: { switchOn: true, launch: CLAUDE, history: 'populated', failFirst: 'modelRoutingDecisions' },
-  stats_error: { switchOn: true, launch: CLAUDE, history: 'populated', failFirst: 'modelRoutingStatistics' },
+  decisions_error: { switchOn: true, launch: CLAUDE, history: 'populated', failFirst: 'modelRoutingRequests' },
   save_fails: { switchOn: true, launch: CLAUDE, history: 'populated', saveFails: 'Synthetic save failure: the node did not accept the change.' },
   peer: { switchOn: true, launch: CLAUDE, history: 'routing_on_empty', peer: true },
   fast_off: { switchOn: true, launch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.6-sol', llmConfig: { reasoning_effort: 'high' } }, history: 'populated' },
@@ -118,71 +117,6 @@ const recordsOf = (seed) => {
     .sort((left, right) => left.recordedAt.localeCompare(right.recordedAt))
 }
 
-const delegationKey = (record) => `${record.recordedAt}\u0000${record.delegatingRunId ?? record.fromNode ?? ''}\u0000${record.copyAddress}`
-const taskGroupKey = (record) => (record.taskId ? `task:${record.taskId}` : `delegation:${delegationKey(record)}`)
-const matches = (record, filter) => !filter || (filter === 'router') === (record.source === 'model_router')
-
-const taskGroups = (records, { before, limit, source }) => {
-  const groups = new Map()
-  for (const record of records.filter((item) => matches(item, source))) {
-    const key = taskGroupKey(record)
-    const entry = groups.get(key) ?? { group: { taskId: record.taskId, taskKey: record.taskKey, projectId: record.projectId, taskTitle: record.taskTitle }, delegations: new Map() }
-    groups.set(key, entry)
-    const list = entry.delegations.get(delegationKey(record)) ?? []
-    list.push(record)
-    entry.delegations.set(delegationKey(record), list)
-  }
-  const ordered = [...groups.values()].map(({ group, delegations }) => {
-    const list = [...delegations.values()].map((agents) => {
-      const first = agents[0]
-      return { recordedAt: first.recordedAt, delegatingRunId: first.delegatingRunId, delegatingAgentName: first.delegatingAgentName,
-        fromNode: first.fromNode, copyAddress: first.copyAddress, copyKind: first.copyKind, records: agents }
-    }).sort((left, right) => right.recordedAt.localeCompare(left.recordedAt))
-    return { ...group, latestAt: list[0].recordedAt, delegations: list }
-  }).sort((left, right) => right.latestAt.localeCompare(left.latestAt))
-  const after = before ? ordered.filter((group) => group.latestAt < before) : ordered
-  return { groups: after.slice(0, Math.max(0, limit)), totalTasks: ordered.length }
-}
-
-// ---------------------------------------------------------------------------------------------------- statistics
-const PERIOD_DAYS = { DAYS_7: 7, DAYS_30: 30, ALL: null }
-const byCountThenName = (name) => (left, right) => right.count - left.count || name(left).localeCompare(name(right))
-const groupOf = (records) => {
-  const runtimes = new Map()
-  const models = new Map()
-  for (const record of records) {
-    runtimes.set(record.runtimeKind, (runtimes.get(record.runtimeKind) ?? 0) + 1)
-    const key = `${record.runtimeKind}\u0000${record.llmModelIdentifier}`
-    const model = models.get(key)
-    models.set(key, { runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier, count: (model?.count ?? 0) + 1 })
-  }
-  return {
-    count: records.length,
-    runtimes: [...runtimes].map(([runtimeKind, count]) => ({ runtimeKind, count })).sort(byCountThenName((item) => item.runtimeKind)),
-    models: [...models.values()].sort(byCountThenName((item) => `${item.runtimeKind}/${item.llmModelIdentifier}`)),
-  }
-}
-const statisticsOf = (records, period) => {
-  const days = PERIOD_DAYS[period]
-  const since = days === null ? null : recordAnchor() - days * 86_400_000
-  const inPeriod = records.filter((record) => since === null || Date.parse(record.recordedAt) >= since)
-  const sources = { model_router: 0, agent_default: 0, team_default: 0, agent_history: 0, node_fallback: 0, inherited: 0 }
-  for (const record of inPeriod) sources[record.source] += 1
-  const kinds = new Map()
-  for (const record of inPeriod.filter((item) => item.source === 'model_router' && item.taskKind)) {
-    const key = record.taskKind.trim().toLowerCase()
-    kinds.set(key, { label: record.taskKind.trim(), records: [...(kinds.get(key)?.records ?? []), record] })
-  }
-  return {
-    period: days ?? 'all',
-    totalAgents: inPeriod.length,
-    sources,
-    taskKinds: [...kinds.values()].map(({ label, records: list }) => ({ taskKind: label, ...groupOf(list) })).sort(byCountThenName((item) => item.taskKind)),
-    notRouted: groupOf(inPeriod.filter((record) => record.source !== 'model_router')),
-    routerFailures: inPeriod.filter((record) => record.routerFailure !== null).length,
-  }
-}
-
 // -------------------------------------------------------------------------------------------------------- status
 const RUNTIME_NAMES = { codex_app_server: 'Codex', claude_agent_sdk: 'Claude Agent SDK', antigravity_cli: 'Antigravity', grok_build: 'Grok', autobyteus: 'AutoByteus', deepseek_harness: 'DeepSeek' }
 
@@ -211,10 +145,10 @@ const inactiveReason = (launch, store, report) => {
 export const statusOf = (store, report) => {
   const base = { timeLimitMinutes: store.timeLimitMinutes, routerLaunch: store.launch ? { ...store.launch } : null, agentRunId: store.agentRunId }
   if (!store.switchOn) {
-    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'OFF', reasonParams: {}, reasonText: 'Model Routing is off', lastFailedRequest: null }
+    return { enabled: false, autoApprove: store.autoApprove, ...base, active: false, reasonCode: 'OFF', reasonParams: {}, reasonText: 'Model Routing is off', lastFailedRequest: null }
   }
   if (!store.launch) {
-    return { enabled: false, autoApprove: false, ...base, active: false, reasonCode: 'ROUTER_NOT_SET', reasonParams: {}, reasonText: 'the router has no runtime/model', lastFailedRequest: null }
+    return { enabled: false, autoApprove: store.autoApprove, ...base, active: false, reasonCode: 'ROUTER_NOT_SET', reasonParams: {}, reasonText: 'the router has no runtime/model', lastFailedRequest: null }
   }
   const inactive = inactiveReason(store.launch, store, report)
   // model-routing-telemetry-314 (contract C): `lastFailedRequest` only while no live-read reason applies; `active`,
@@ -244,13 +178,12 @@ const routerRecordsNow = (store) => {
   return store.routerRecords
 }
 
-export const MODEL_ROUTING_QUERIES = new Set(['ModelRoutingStatus', 'ModelRoutingDecisions', 'ModelRoutingStatistics', 'ModelRoutingRequests'])
+export const MODEL_ROUTING_QUERIES = new Set(['ModelRoutingStatus', 'ModelRoutingRequests'])
 export const MODEL_ROUTING_MUTATIONS = new Set(['SetModelRoutingEnabled', 'SetModelRoutingAutoApprove', 'SetModelRoutingTimeLimit', 'SetModelRouterLaunch', 'OpenModelRouterAgent'])
 export const isModelRoutingOperation = (name) => MODEL_ROUTING_QUERIES.has(name) || MODEL_ROUTING_MUTATIONS.has(name)
 
 const failure = (message, code) => ({ __projectError: { message, extensions: { code } } })
-const FIELD_OF = { ModelRoutingStatus: 'modelRoutingStatus', ModelRoutingDecisions: 'modelRoutingDecisions', ModelRoutingStatistics: 'modelRoutingStatistics', ModelRoutingRequests: 'modelRoutingDecisions' }
-const SOURCE_FILTERS = { ROUTER: 'router', NOT_ROUTER: 'not_router' }
+const FIELD_OF = { ModelRoutingStatus: 'modelRoutingStatus', ModelRoutingRequests: 'modelRoutingRequests' }
 
 /**
  * The answer to one operation, as GraphQL data; `{ __projectError }` for a refused one. `readReport()` is the node's reading of
@@ -266,19 +199,12 @@ export const modelRoutingAnswer = (name, variables, store, readReport) => {
   switch (name) {
     case 'ModelRoutingStatus': return { modelRoutingStatus: statusOf(store, readReport()) }
     case 'ModelRoutingRequests': {
-      // SR-011: a cursor page, no totals. `before` is the previous page's opaque `nextBefore`; null at the end.
-      const entries = decisionEntriesOf(store.routerRecords, { kind: variables.kind ?? '', outcome: variables.outcome ?? '' })
-      const after = variables.before ? entries.findIndex((entry) => entry.id === atob(variables.before)) + 1 : 0
-      const requests = entries.slice(after, after + variables.limit)
-      const nextBefore = after + variables.limit < entries.length && requests.length ? btoa(requests[requests.length - 1].id) : null
-      return { modelRoutingRequests: { requests, nextBefore } }
-    }
-    case 'ModelRoutingDecisions': {
-      const source = variables.source ? SOURCE_FILTERS[variables.source] ?? null : null
-      return { modelRoutingDecisions: taskGroups(store.records, { before: variables.before ?? null, limit: variables.limit, source }) }
-    }
-    case 'ModelRoutingStatistics': {
-      return { modelRoutingStatistics: statisticsOf(store.records, variables.period) }
+      // A cursor page of closed requests, newest first, no totals. `before` is the previous page's opaque `nextBefore`; null at the end.
+      const matching = store.routerRecords.requests.filter((request) => (!variables.kind || request.kind === variables.kind) && (!variables.outcome || request.outcome === variables.outcome))
+      const after = variables.before ? matching.findIndex((request) => request.requestId === atob(variables.before)) + 1 : 0
+      const page = matching.slice(after, after + variables.limit)
+      const nextBefore = after + variables.limit < matching.length && page.length ? btoa(page[page.length - 1].requestId) : null
+      return { modelRoutingRequests: { requests: page.map(({ routerLaunch: _routerLaunch, ...request }) => request), nextBefore } }
     }
     default: break
   }

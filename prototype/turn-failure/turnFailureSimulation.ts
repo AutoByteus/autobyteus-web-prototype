@@ -21,7 +21,9 @@ import {
   FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, handoverText, changed, continueNoticeText, continuedReply,
   failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
-import { activeIsExhausted, activeIsSignedOut, activeKeyOf, limitKeyOf, signedOutKeyOf } from '~/prototype/runtime-accounts/accountsWorld'
+import { activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
+import { onSwitchProposalUpdated, switchProposalOf } from './switchProposalSimulation'
+import { applySwitchProposal } from '~/services/runContinuation/switchProposalState'
 import { onSwitchElsewhere, reportSwitch, sameRunIds, type SwitchReport } from './switchElsewhere'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
 import { useExistingRunConfigStore as usePhoneRunConfigStore } from '~/prototype/mobile-runs/mobileRunSettingsStore'
@@ -32,19 +34,19 @@ const now = () => Date.now() / 1000
 
 // --- Rendering an example run into its open view ------------------------------------------------------
 
-/** runtime-accounts-redesign-498 (design): the turn stopped because its account was signed out; the key of that account, or null. */
-const signedOutKey = (entry: Entry): string | null => entry.kind === 'failure' && !entry.errorKind && !entry.keyProblem
-  && signedOutKeyOf(entry.runtimeKind) ? entry.accountId ?? signedOutKeyOf(entry.runtimeKind) : null
+/** The turn stopped because its account was signed out: the identity of that account, or null. */
+const signedOutIdentity = (entry: Entry): string | null => entry.kind === 'failure' && !entry.errorKind && !entry.keyProblem
+  && signedOutIdentityOf(entry.runtimeKind) ? entry.accountIdentityId ?? signedOutIdentityOf(entry.runtimeKind) : null
 
 const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   const timestamp = new Date(entry.ts * 1000)
   if (entry.kind === 'message' && entry.role === 'user') return { type: 'user', text: entry.content, timestamp, contextFilePaths: [] }
   if (entry.kind === 'message') return { type: 'ai', text: entry.content, timestamp, isComplete: true, segments: [{ type: 'text', content: entry.content }] }
-  if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null }] }
+  if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null, ...(entry.details ? { details: entry.details } : {}) }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
-    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, signedOut: signedOutKey(entry) !== null, errorKind: entry.errorKind, keyProblem: entry.keyProblem ?? null,
-      accountId: entry.errorKind === 'usage_limit' ? entry.accountId ?? limitKeyOf(entry.runtimeKind) : signedOutKey(entry), runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
+    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: signedOutIdentity(entry) ? 'RUNTIME_NOT_SIGNED_IN' : entry.code, message: entry.message, errorKind: entry.errorKind, keyProblem: entry.keyProblem, switchProposal: switchProposalOf(entry.turnId),
+      accountIdentityId: (entry.errorKind === 'usage_limit' ? entry.accountIdentityId ?? limitIdentityOf(entry.runtimeKind) : signedOutIdentity(entry)) ?? undefined, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
       // The source card's state (autobyteus-83): a Continue in flight, the last answer that changed nothing, this failure's continue taken.
       pending: failureState.pending[entry.turnId] ?? null,
       refusal: failureState.refusal[entry.turnId] ? { outcome: failureState.refusal[entry.turnId]!.outcome, reason: failureState.refusal[entry.turnId]!.reason } : null,
@@ -192,12 +194,12 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
   // is at its limit or signed out, the turn stops again and the new card names that account (UC-006).
   const runtimeKind = (failureState.launch[runId] ?? runOf(runId)?.launch)?.runtimeKind ?? ''
   const exhausted = activeIsExhausted(runtimeKind)
-  if (!switchTo && (exhausted || (signedOutKeyOf(runtimeKind) && activeIsSignedOut(runtimeKind)))) {
+  if (!switchTo && (exhausted || (signedOutIdentityOf(runtimeKind) && activeIsSignedOut(runtimeKind)))) {
     const show = (status: string) => { const context = activeContextOf(runId); if (context) renderRun(runId, context, status) }
     show(AgentStatus.Initializing ?? 'initializing'); await pause(650); show(AgentStatus.Running); await pause(1200)
     const failed = runOf(runId)?.transcript.find((entry) => entry.kind === 'failure') as Extract<Entry, { kind: 'failure' }> | undefined
     addEntries(runId, [{ kind: 'failure', turnId: `turn-ra-${Date.now()}`, code: failed?.code ?? 'TURN_FAILED', message: failed?.message ?? '', errorKind: exhausted ? 'usage_limit' : null, runtimeKind,
-      model: failed?.model ?? '', ts: now(), accountId: activeKeyOf(runtimeKind) }])
+      model: failed?.model ?? '', ts: now(), accountIdentityId: activeIdentityOf(runtimeKind) }])
     failureState.live[runId] = false
     show(AgentStatus.Error)
     return
@@ -260,6 +262,12 @@ const applySwitchElsewhere = (report: SwitchReport) => {
 
 export const installTurnFailureSimulation = (): void => {
   onSwitchElsewhere(applySwitchElsewhere)
+  // The stream's handler: a change of the switch proposal goes to its card in the open conversation.
+  onSwitchProposalUpdated((runId, turnId, state) => {
+    const segments = (activeContextOf(runId)?.state.conversation?.messages ?? []).flatMap((message: any) => message.segments ?? [])
+    const card = segments.find((segment: any) => segment.type === 'turn_failure' && segment.turnId === turnId)
+    if (card) applySwitchProposal(card, state)
+  })
   // The source card's two store calls (autobyteus-83): whether the shown run takes a Continue, and the Continue itself.
   const activeStore: any = useActiveContextStore()
   activeStore.canContinueFailedTurn = (runId: string): boolean => {

@@ -14,7 +14,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useVault, type ConnectProblem } from '~/composables/settings/useVault'
+import type { ConnectProblem } from '~/types/keyVault'
+import { useVault } from '~/stores/keyVaultStore'
 import VaultSecretInput from './VaultSecretInput.vue'
 import { field, primaryButton, secondaryButton } from './vaultStyles'
 

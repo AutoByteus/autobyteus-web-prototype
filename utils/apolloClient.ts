@@ -12,14 +12,16 @@
  */
 import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
 import { withVaultRuntimeKey } from '~/prototype/vault/vaultRuntimeKey'
-import { workingOn } from '~/prototype/runtime-accounts/accountsWorld'
+import { runtimeAccountsAnswer, withAccountIdentity, withRuntimeAccounts } from '~/prototype/runtime-accounts/accountsNode'
+import { useActiveContextStore } from '~/stores/activeContextStore'
 import { GITHUB_MUTATIONS } from '~/prototype/source-observation/github-integration-fixtures.mjs'
 import { EMBEDDING_MUTATIONS } from '~/prototype/source-observation/embedding-fixtures.mjs'
 import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SKILL_SOURCE_MUTATIONS } from '~/prototype/source-observation/fixtures.mjs'
 import { recordTeamLaunch, withLaunchedTeam } from '~/prototype/run-settings/launchedTeamFixture'
 import { recordOrgLaunch, recordOrgTermination, withLaunchedOrg } from '~/prototype/run-settings/launchedOrgFixture'
 import { withAgentReconnect } from '~/prototype/agent-reconnect/agentReconnectFixture'
-import { withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
+import { isFailureRun, readingOf, withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
+import { switchProposalAnswer } from '~/prototype/turn-failure/switchProposalSimulation'
 import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shared/design-only-layers'
 // memory-baseline-refresh-554 (origin/personal@8430d9ef12): the Memory page's synthetic world, its lists and the memory node
 // beneath the source's memory search, index and Work Journal stores.
@@ -73,7 +75,9 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
  */
 const PRIVATE_NETWORK_MUTATIONS = ['InstallExtension', 'UpdateExtension', 'RemoveExtension', 'SetExtensionEnabled', 'SetNodeVisibility',
   'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode']
-const REJECTING_OPERATIONS = new Set([...MODEL_ROUTING_QUERIES, ...MODEL_ROUTING_MUTATIONS, 'GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS])
+const REJECTING_OPERATIONS = new Set([...MODEL_ROUTING_QUERIES, ...MODEL_ROUTING_MUTATIONS, 'GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS,
+  // Settings → Token Statistics → Runs reads both of these at once and shows the first refusal.
+  'GetTokenUsageTaskStatisticsInPeriod', 'GetUsageStatisticsInPeriod'])
 const settle = (name: string | null | undefined, request: OperationRequest, result: { data: any, errors?: any[] }) => {
   if (!name || !REJECTING_OPERATIONS.has(name) || !result.errors?.length || request.errorPolicy === 'all') return result
   throw Object.assign(new Error(result.errors.map((error: any) => error.message).join('\n')), { graphQLErrors: result.errors })
@@ -161,17 +165,37 @@ export const currentFixtureState = (): Record<string, any> => fixtureState()
 // focus moves exactly as in the source (3fb98d2, f7fcf90).
 const nextTask = () => new Promise<void>(done => setTimeout(done, 0))
 
+/** token-area-baseline-refresh-687: the accounts of the node's agent runtimes (prototype/runtime-accounts/accountsNode.ts). */
+const answerRuntimeAccounts = async (name: string, variables?: Record<string, unknown>) => {
+  const answer = runtimeAccountsAnswer(name, variables || {}, localScenario())
+  if (!answer) return null
+  await new Promise<void>(done => setTimeout(done, answer.delayMs))
+  return { data: structuredClone(answer.data) }
+}
+
 const resolveLocally = async (request: OperationRequest = {}) => {
   const name = queryOperationNameOf(request.query)
   if (!name) return { data: {} }
   await nextTask()
   if (answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
+  const accountsAnswer = await answerRuntimeAccounts(name, request.variables)
+  if (accountsAnswer) return accountsAnswer
+  // An open example run with a failed turn has its own reading of the node: when its model runs again (prototype/turn-failure/turnFailureFixture.ts).
+  if (name === 'AvailableAgentRuntimes' && !window.location.pathname.startsWith('/settings')) {
+    const runId = (useActiveContextStore().activeAgentContext as any)?.state?.runId
+    if (isFailureRun(runId)) {
+      await new Promise<void>(done => setTimeout(done, 450))
+      return { data: { availableAgentRuntimes: withAccountIdentity(readingOf(runId)) } }
+    }
+  }
   // model-routing-baseline-refresh-314: Settings → Model Routing's reads (the node's answer after a short wait, like a network read).
   if (MODEL_ROUTING_QUERIES.has(name)) {
     await new Promise<void>(done => setTimeout(done, 80))
     const answer: any = answerModelRouting(name, request.variables || {})
     return settle(name, request, answer?.__projectError ? { data: null, errors: [answer.__projectError] } : { data: structuredClone(answer) })
   }
+  // token-area-baseline-refresh-687: a failed turn's switch proposal (prototype/turn-failure/switchProposalSimulation.ts).
+  if (name === 'SwitchProposal') return { data: structuredClone(switchProposalAnswer(request.variables || {})) }
   // Mirror the observation node's deterministic failure/latency scenarios.
   const scenario = localScenario()
   if (scenario === 'loading') await new Promise(done => setTimeout(done, 1500))
@@ -188,17 +212,15 @@ const resolveLocally = async (request: OperationRequest = {}) => {
     await new Promise<void>(done => setTimeout(done, 120))
     return memoryOperation(name, request.variables || {}, scenario)
   }
-  if (scenario === 'error') return { data: null, errors: [{ message: 'Synthetic recoverable GraphQL failure.' }] }
-  if (scenario === 'permission_denied') return { data: null, errors: [{ message: 'Synthetic permission denied.' }] }
+  if (scenario === 'error') return settle(name, request, { data: null, errors: [{ message: 'Synthetic recoverable GraphQL failure.' }] })
+  if (scenario === 'permission_denied') return settle(name, request, { data: null, errors: [{ message: 'Synthetic permission denied.' }] })
   const state = fixtureState()
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)
   // The key in use of DeepSeek Harness comes from the simulated vault.
   if (name === 'AgentRuntimes') data = withVaultRuntimeKey(data)
-  // runtime-accounts-498 (design): agents working on a runtime's accounts count as its running agents.
-  if (name === 'AgentRuntimes' && Array.isArray((data as any)?.agentRuntimes)) {
-    data = { ...(data as any), agentRuntimes: (data as any).agentRuntimes.map((row: any) => ({ ...row, runningAgentCount: Math.max(row.runningAgentCount, workingOn(row.runtimeKind)) })) }
-  }
+  // The runtimes' accounts and sign-ins, and whose limits a runtime's report read (prototype/runtime-accounts/accountsNode.ts).
+  if (name === 'AgentRuntimes') data = withRuntimeAccounts(data)
   // run-settings-baseline-refresh-820: the hidden running-copies seed (localStorage `autobyteus.prototype.runningCopies`).
   if (name === 'GetAgentRunCollaboration') data = withRunningCopies(data)
   // The simulated nodes answer after their own delay (prototype/nodes/network-world.mjs).
@@ -276,6 +298,8 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
     return memoryOperation(name, request.variables || {}, localScenario())
   }
   if (name && answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
+  const accountsAnswer = name && await answerRuntimeAccounts(name, request.variables)
+  if (accountsAnswer) return accountsAnswer
   if (!name || !LOCAL_MUTATIONS.has(name)) return { data: {} }
   // WEB-BASELINE-REFRESH-010: a mutation answers after a network-like delay (longer than a rendering frame),
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.

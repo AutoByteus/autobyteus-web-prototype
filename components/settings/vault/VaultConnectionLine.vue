@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import { secondaryButton } from './vaultStyles'
 
 const emit = defineEmits<{ (event: 'open-sharing'): void }>()
@@ -28,7 +28,7 @@ const help = computed(() => {
   if (!problem.value) return ''
   if (problem.value !== 'UNREACHABLE') return t(`settings.vault.help.${problem.value}`, { node: vaultName.value })
   const last = connection.value!.lastReachedAt
-  const kind = last && connection.value!.held ? 'UNREACHABLE' : 'UNREACHABLE_AFTER_RESTART'
+  const kind = last && Date.parse(last) + 24 * 3600_000 > Date.now() ? 'UNREACHABLE' : 'UNREACHABLE_AFTER_RESTART'
   /** On the tab Sharing, Change is right beside this text. */
   return t(`settings.vault.help.${kind}${slots.default ? '.here' : ''}`, { until: last ? timeText(Date.parse(last) + 24 * 3600_000) : '' })
 })

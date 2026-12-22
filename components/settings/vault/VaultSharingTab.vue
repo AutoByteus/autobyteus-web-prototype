@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import VaultAccessKeys from './VaultAccessKeys.vue'
 import VaultConnectForm from './VaultConnectForm.vue'
 import VaultConnectionLine from './VaultConnectionLine.vue'
@@ -68,7 +68,7 @@ import VaultCopy from './VaultCopy.vue'
 import { amberBox, dangerButton, secondaryButton } from './vaultStyles'
 
 /** One screen per state (DEC-024): neither, sharing, or connected. Never two of them at once. */
-const { t, node, connected, problem, vaultNode, vaultName, busy, names, view, setSharing, disconnect, notify } = useVault()
+const { t, node, connected, problem, connection, vaultName, busy, names, setSharing, disconnect, notify } = useVault()
 const connecting = ref(false)
 const confirming = ref(false)
 const leaving = ref(false)
@@ -76,7 +76,7 @@ watch([connected, () => node.value.sharing], () => { connecting.value = false; c
 
 const port = computed(() => new URL(node.value.addresses[0]?.address ?? 'http://localhost:8001').port)
 /** Providers this node has its own key for, but gets none from the other node. */
-const missing = computed(() => problem.value || !vaultNode.value ? [] : Object.keys(node.value.keyrings).filter((id) => node.value.keyrings[id]!.inUse && !view(id).inUse && !view(id).choiceRemoved))
+const missing = computed(() => problem.value ? [] : connection.value?.ownKeysUnused ?? [])
 /** Asks only when another node may be connected. */
 const toggle = () => { if (!node.value.sharing) void setSharing(true); else if (node.value.accessKeys.some((key) => key.lastUse)) confirming.value = true; else void setSharing(false) }
 const turnOff = () => setSharing(false)

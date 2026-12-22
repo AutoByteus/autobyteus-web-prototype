@@ -70,7 +70,7 @@
       <div class="agent-runtime-cell text-sm" :data-testid="`runtime-${id}-account`">
         <span class="agent-runtime-label text-xs text-gray-400" :class="{ 'agent-runtime-label--accounts': accounts && runtime.installed }">{{ t('settings.agentRuntimes.columns.accounts') }}</span>
         <div class="min-w-0 flex-1">
-          <span v-if="!runtime.installed || (!keyUse && runtime.account.state === 'NOT_APPLICABLE')" class="agent-runtime-line text-gray-400" :data-testid="`runtime-${id}-signin`"><span aria-hidden="true">–</span><span class="sr-only">{{ t('settings.agentRuntimes.signIn.notApplicable') }}</span></span>
+          <span v-if="!runtime.installed || (!keyUse && activeState === 'NOT_APPLICABLE')" class="agent-runtime-line text-gray-400" :data-testid="`runtime-${id}-signin`"><span aria-hidden="true">–</span><span class="sr-only">{{ t('settings.agentRuntimes.signIn.notApplicable') }}</span></span>
           <template v-else>
             <div v-if="keyUse" :data-testid="`runtime-${id}-signin`">
               <template v-if="keyUse.label">
@@ -81,21 +81,21 @@
                 <NuxtLink to="/settings?section=vault&provider=DEEPSEEK" :class="[secondaryButton, 'mt-2']" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
               </template>
             </div>
-            <!-- runtime-accounts-redesign-498: all the runtime's accounts, one under the other -->
-            <AgentRuntimeAccounts v-else-if="accounts" :kind="id" :accounts="accounts" :node-access="nodeAccess" :row="runtime.account.state" :version-running="isChangingVersion(runtime)" @announce="(text) => emit('announce', text)" />
+            <!-- all the runtime's accounts, one under the other -->
+            <AgentRuntimeAccounts v-else-if="accounts" :kind="id" :accounts="accounts" :node-access="nodeAccess" :operation="runtime.operation" :mode="runtime.accountsMode" :actions="accountActions" :checking="checking" @starting="focusLogin = true" :version-running="isChangingVersion(runtime)" @announce="(text) => emit('announce', text)" />
             <!-- A relayed node: its relay signs in -->
-            <span v-else-if="runtime.account.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
+            <span v-else-if="activeState === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
               <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
             </span>
-            <span v-else-if="runtime.account.state === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}</span>
-            <span v-else-if="runtime.account.state === 'SIGNED_OUT'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+            <span v-else-if="activeState === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}</span>
+            <span v-else-if="activeState === 'SIGNED_OUT'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
             <span v-else class="agent-runtime-line text-gray-500" :data-testid="`runtime-${id}-signin`">{{ t('settings.agentRuntimes.signIn.unknown') }}</span>
           </template>
         </div>
       </div>
 
       <!-- signing in: the vendor's login command in a terminal, right under the row -->
-      <AgentRuntimeSignIn v-if="signIn" class="agent-runtime-sign-in" :kind="id" :name="name" :sign-in="signIn" :on-node="nodeAccess !== 'own'" />
+      <AgentRuntimeSignIn v-if="signIn" class="agent-runtime-sign-in" :kind="id" :name="name" :sign-in="signIn" :autofocus="focusLogin" @end="accountActions.end(id)" :on-node="nodeAccess !== 'own'" />
 
       <!-- actions: Update and Switch where this window may change versions -->
       <div class="agent-runtime-actions" :data-testid="`runtime-${id}-actions`">
@@ -162,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
@@ -173,10 +173,9 @@ import {
 import { primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 import AgentRuntimeAccounts from './AgentRuntimeAccounts.vue'
 import AgentRuntimeSignIn from './AgentRuntimeSignIn.vue'
-import { accountsOf } from '~/prototype/runtime-accounts/accountsWorld'
-import { signInOf } from '~/prototype/runtime-accounts/signIns'
+import type { RuntimeAccountActions } from '~/composables/settings/useAgentRuntimes'
 
-const props = defineProps<{ runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
+const props = defineProps<{ accountActions: RuntimeAccountActions; checking: boolean; runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
   (event: 'update'): void; (event: 'switch-channel'): void; (event: 'announce', text: string): void
 }>()
@@ -207,8 +206,14 @@ const keyUse = computed(() => {
   return { provider, reason, label }
 })
 /** The runtime's accounts; null on a relayed node (its relay signs in) and for DeepSeek Harness (it uses a key). */
-const accounts = computed(() => accountsOf(id.value, props.runtime.account.state))
-const signIn = computed(() => signInOf(id.value))
+const accounts = computed(() => props.runtime.accountsMode === 'STATE_ONLY' ? null : props.runtime.accounts)
+const activeState = computed(() => props.runtime.accounts.find(a => a.active)?.state)
+const signIn = computed(() => {
+  const operation = props.runtime.operation
+  return operation?.kind === 'SIGN_IN' && operation.state !== 'FINISHED' ? operation : null
+})
+const focusLogin = ref(false)
+watch(signIn, now => { if (!now) focusLogin.value = false })
 const updating = computed(() => isUpdating(props.runtime))
 const installing = computed(() => isInstalling(props.runtime))
 const updatesHere = computed(() => canUpdateHere(props.nodeAccess, props.installMode))
@@ -221,7 +226,7 @@ const versionOperation = computed(() => {
 })
 const runningText = computed(() => versionOperation.value ? t(OUTCOME_TEXTS[versionOperation.value.kind].running) : '')
 /** The node refuses a change of version beside a sign-in, and the other way round. */
-const signingIn = computed(() => isSigningIn(props.runtime) || (signIn.value !== null && signIn.value.state !== 'failed'))
+const signingIn = computed(() => isSigningIn(props.runtime))
 const blocked = computed(() => isBlockedByAgents(props.runtime))
 const updateLabel = computed(() =>
   updateFailed(props.runtime) ? t('settings.agentRuntimes.update.retry') : t('settings.agentRuntimes.update.action'))

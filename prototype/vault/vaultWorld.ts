@@ -17,7 +17,7 @@ export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 /** `field`: the owner's own name of it. `label`: as the owner names it; null for an owner's one unnamed secret. */
 export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set'; /** An application can't start without it. */ required: boolean }
-export interface SecretOwner { kind: 'mcp' | 'application' | 'integration' | 'custom' | 'claude'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
+export interface SecretOwner { kind: 'mcp-server' | 'application' | 'integration' | 'custom' | 'claude-sign-in'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
 export interface VaultNode {
   id: NodeId; name: string; readable: boolean; keyrings: Keyrings
   geminiMode: string | null; vertexProject: { project: string; location: string } | null; searchService: string | null
@@ -38,10 +38,10 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 6
+const FORM = 7
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
   'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off',
-  'connected_choose', 'relayed', 'claude_sign_in']
+  'connected_choose', 'relayed', 'claude_sign_in', 'slow', 'read_fails', 'sharing_fails', 'others_fail']
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
 let made = 0
@@ -68,8 +68,8 @@ const several = (): Keyrings => ({
 const secret = (field: string, label: string | null, state: OtherSecret['state'] = 'set', required = false): OtherSecret => ({ field, label, state, required })
 /** The applications are the ones of prototype/applications/applicationsWorld.mjs, with their secret settings. */
 const OTHER: SecretOwner[] = [
-  { kind: 'mcp', ownerId: 'harbor-notes', name: 'harbor-notes', secrets: [secret('env:HARBOR_NOTES_TOKEN', 'HARBOR_NOTES_TOKEN'), secret('env:HARBOR_NOTES_SIGNING_SECRET', 'HARBOR_NOTES_SIGNING_SECRET')] },
-  { kind: 'mcp', ownerId: 'tide-calendar', name: 'tide-calendar', secrets: [secret('header:Authorization', 'Authorization')] },
+  { kind: 'mcp-server', ownerId: 'harbor-notes', name: 'harbor-notes', secrets: [secret('env:HARBOR_NOTES_TOKEN', 'HARBOR_NOTES_TOKEN'), secret('env:HARBOR_NOTES_SIGNING_SECRET', 'HARBOR_NOTES_SIGNING_SECRET')] },
+  { kind: 'mcp-server', ownerId: 'tide-calendar', name: 'tide-calendar', secrets: [secret('header:Authorization', 'Authorization')] },
   { kind: 'application', ownerId: 'signal-desk', name: 'Signal Desk', secrets: [secret('apiKey', 'Desk API key', 'set', true), secret('archiveKey', 'Archive key (optional)', 'not-set')] },
   { kind: 'application', ownerId: 'tide-planner', name: 'Tide Planner', secrets: [secret('serviceToken', 'Service token', 'not-set', true)] },
   { kind: 'integration', ownerId: 'github', name: 'GitHub', secrets: [secret('token', null)] },
@@ -119,7 +119,7 @@ const createWorld = (seed: string): World => {
     case 'connected': share(); connect(); break
     case 'connected_choose': share(); connect(); docker.geminiMode = null; docker.searchService = null; break
     case 'relayed': docker.relayed = true; break
-    case 'claude_sign_in': mac.other = [...OTHER, { kind: 'claude', ownerId: 'claude', name: '', secrets: [secret('loginToken', null)] }]; break
+    case 'claude_sign_in': mac.other = [...OTHER, { kind: 'claude-sign-in', ownerId: 'claude', name: 'Claude', secrets: [secret('loginToken', null)] }]; break
     case 'own_choice': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: vaultKey('robin@example.com').id, label: 'robin@example.com' }; break
     case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
     case 'unreachable': case 'unreachable_recovers': share(); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
@@ -138,10 +138,6 @@ export const loadWorld = (): World => {
   const world = createWorld(seedOf()); saveWorld(world); return world
 }
 export const saveWorld = (world: World) => { try { localStorage.setItem(WORLD_KEY, JSON.stringify(world)) } catch { /* memory only */ } }
-export const onWorldChange = (listener: () => void) => {
-  const handler = (event: StorageEvent) => { if (event.key === WORLD_KEY) listener() }
-  window.addEventListener('storage', handler); return () => window.removeEventListener('storage', handler)
-}
 /** The node of this window (the same keys the other simulated pages read). */
 export const boundNode = (): NodeId => read('autobyteus.prototype.context') !== 'electron_external' ? 'mac' : read('autobyteus.prototype.windowEntry') === 'remote-linux-box' ? 'linux' : 'docker'
 
@@ -183,7 +179,7 @@ export const applicationsIntoVault = (rows: Rows) => {
 }
 export const vaultHasIntegration = (id: string) => keptOwners().some((owner) => owner.kind === 'integration' && owner.ownerId === id)
 /** The MCP servers of the Others tab, as the MCP Servers page lists them. */
-export const vaultServers = () => keptOwners().filter((owner) => owner.kind === 'mcp').map((owner) => {
+export const vaultServers = () => keptOwners().filter((owner) => owner.kind === 'mcp-server').map((owner) => {
   const values = (prefix: string) => Object.fromEntries(owner.secrets.filter((entry) => entry.field.startsWith(prefix)).map((entry) => [entry.label, '••••••••']))
   const common = { serverId: owner.ownerId, enabled: true, toolNamePrefix: null }
   return owner.secrets.some((entry) => entry.field.startsWith('env:'))

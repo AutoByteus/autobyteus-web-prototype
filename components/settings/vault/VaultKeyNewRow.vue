@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
+import { useVault } from '~/stores/keyVaultStore'
 import VaultKeyField from './VaultKeyField.vue'
 import { field, linkButton } from './vaultStyles'
 

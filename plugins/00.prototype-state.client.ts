@@ -15,6 +15,7 @@ import { installHostScenario } from '~/prototype/shared/install-host-scenario.js
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
 import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
 import { applicationsRestAnswer, worldOf as applicationsWorldOf } from '~/prototype/applications/applicationsWorld.mjs'
+import { vaultRestAnswer } from '~/prototype/vault/vaultNode'
 import { applicationsIntoVault, vaultIntoApplications, vaultServers } from '~/prototype/vault/vaultWorld'
 import { applicationsSettingsRestAnswer } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
@@ -39,6 +40,7 @@ import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
 import { isMemorySearchVoice, memorySearchVoice } from '~/prototype/memory-search/memorySearchVoice'
 import axios from 'axios'
+import { attachToSignIn, signInKindOf } from '~/prototype/runtime-accounts/signIns'
 import { liveStreamFrames } from '~/prototype/source-observation/live-streams.mjs'
 // remote-runs-in-tree (design-only): the live stream of a run that delegated copies to another node.
 import { demoFileText, demoFolderTree, demoImageFor, demoModelNames, demoReplyFrames, isDemoImage, isIosDemo, rememberDemoAttachment } from '~/prototype/ios-demo/iosDemo'
@@ -83,7 +85,8 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability'])
+// token-area-baseline-refresh-687: Token Statistics asks for its range, filters and state (the token_* scenarios) as the source does.
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -140,8 +143,6 @@ const localActions: Record<string, Set<string>> = {
   mobileWork: new Set(['selectContext', 'setActiveTab', 'requestRunSetup', 'consumeRunSetupIntent', 'requestFilePreview', 'consumeFilePreviewRequest', 'addDraftContextAttachment', 'removeDraftContextAttachment', 'clearDraftContextAttachments', 'consumeDraftContextAttachments', 'getPendingTeamRunAttachments', 'hasPendingTeamRunAttachments', 'addPendingTeamRunAttachment', 'moveDraftAttachmentsToPendingTeamRun', 'removePendingTeamRunAttachment', 'clearPendingTeamRunAttachments', 'consumePendingTeamRunAttachments', 'rememberFocusedTeamMember', 'getRememberedFocusedTeamMember', 'updateFocusedTeamMember', 'clearContext']),
   memoryExplorerStore: new Set(['setSelectedSourceByKey', 'setHomeTab', 'setSelectedAgentFromRoute', 'setSelectedTeamFromRoute', 'setAgentsSearch', 'setTeamsSearch', 'setAgentRunsSearch', 'setTeamRunsSearch', 'changeAgentRunsPage', 'changeTeamRunsPage', 'changeHomePage', 'resetPagesForSourceChange', 'clearSelections']),
   memoryInspectorStore: new Set(['setActiveTab', 'setRawTraceLimit', 'setRawTraceFileName', 'buildVariables', 'clear']),
-  tokenUsageAnalytics: new Set(['setPreset', 'clearFilters', 'fetch']),
-  tokenUsageRunStatistics: new Set(['fetchStatistics']),
   mediaLibrary: new Set(['setCategory', 'changePage']),
   // Synchronous catalog reads and local projection helpers used directly by
   // current source presentation (for example the media default-model card).
@@ -1108,6 +1109,11 @@ export default defineNuxtPlugin({
       if (computersAnswer) {
         return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(computersAnswer.json), { status: computersAnswer.status, headers: { 'content-type': 'application/json' } })), computersAnswer.delayMs))
       }
+      // token-area-baseline-refresh-687: Settings → Key Vault asks the node over REST (prototype/vault/vaultNode.ts).
+      const vaultAnswer = vaultRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname, typeof init?.body === 'string' ? JSON.parse(init.body) : null)
+      if (vaultAnswer) {
+        return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(vaultAnswer.json), { status: vaultAnswer.status, headers: { 'content-type': 'application/json' } })), vaultAnswer.delayMs))
+      }
       // The phone's own credential check and status check answer by the scenario (prototype/mobile-runs/mobileNodeRest.ts).
       if (resolved.origin === window.location.origin) {
         try {
@@ -1198,6 +1204,9 @@ export default defineNuxtPlugin({
         if (new URL(this.url, window.location.href).pathname === '/ws/node-desktop') this.playNodeDesktop()
         // computers-baseline-refresh-808: a computer's screen (the Computers tab): its invented picture, or the node's close.
         if (new URL(this.url, window.location.href).pathname === '/ws/computer-desktop') this.playComputerDesktop()
+        // token-area-baseline-refresh-687: the terminal of a runtime's sign-in (Settings → Agent Runtimes).
+        const signInKind = signInKindOf(this.url)
+        if (signInKind) this.signIn = attachToSignIn(signInKind, (frame) => this.emit(frame))
         const liveFrames = liveStreamFrames(localFixtureState, this.url)
         if (liveFrames) setTimeout(() => { for (const frame of liveFrames) this.emit(frame) }, 20)
         // remote-runs-in-tree: the delegating node streams the copies on another node like its own.
@@ -1210,6 +1219,7 @@ export default defineNuxtPlugin({
           void this.playLaunchedTeamStream(runId)
         }
       }
+      private signIn: ReturnType<typeof attachToSignIn> | null = null
       private rfb: ((data: Uint8Array) => void) | null = null
       private playNodeDesktop(): void {
         if (localStorage.getItem('autobyteus.prototype.scenario') === 'mobile_node_desktop_busy') {
@@ -1303,6 +1313,7 @@ export default defineNuxtPlugin({
         }
       }
       send(data: string | ArrayBufferLike | Blob | ArrayBufferView): void {
+        if (this.signIn) { this.signIn.receive(String(data)); return }
         if (this.rfb && typeof data !== 'string') {
           this.rfb(data instanceof ArrayBuffer ? new Uint8Array(data) : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(0))
           return
@@ -1363,6 +1374,7 @@ export default defineNuxtPlugin({
         // A socket reports its close on a later turn, as a browser's does (ios-demo-mode-279 A-08: noVNC starts its
         // disconnect timer after close() returns, so a close reported inside close() left "Disconnection timed out.").
         this.readyState = PrototypeWebSocket.CLOSING
+        this.signIn?.stop()
         setTimeout(() => {
           this.readyState = PrototypeWebSocket.CLOSED
           const event = new CloseEvent('close', { code: 1000, reason: 'prototype' })
