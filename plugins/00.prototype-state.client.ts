@@ -610,6 +610,8 @@ export default defineNuxtPlugin({
     if ((window.location.pathname === '/mobile' || window.location.pathname === '/android') && !localStorage.getItem('autobyteus.prototype.mobileSeeded')) {
       localStorage.setItem('autobyteus.prototype.mobileSeeded', '1')
       if (!localStorage.getItem(CONTEXT_KEY)) localStorage.setItem(CONTEXT_KEY, 'paired')
+      // phone-account-switch-902 (design): the phone's example starts with several accounts and agents running on them.
+      if (!localStorage.getItem('autobyteus.prototype.runtimeAccounts')) localStorage.setItem('autobyteus.prototype.runtimeAccounts', 'phone')
       if (!localStorage.getItem('autobyteus.remote_access.mobile_session') && localStorage.getItem(CONTEXT_KEY) === 'paired') {
         const now = '2026-11-06T08:00:00.000Z'
         localStorage.setItem('autobyteus.remote_access.mobile_session', JSON.stringify({

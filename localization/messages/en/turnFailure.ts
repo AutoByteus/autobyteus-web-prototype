@@ -8,6 +8,9 @@ const turnFailureMessages = {
   'turnFailure.title.other': 'An Error Occurred',
   'turnFailure.signedOut.title': '{{runtime}} is signed out',
   'turnFailure.signedOut.guidance': 'Sign in again, then continue.',
+  // phone-account-switch-902 (design): signing in is on the computer.
+  'turnFailure.signedOut.guidancePhone': 'Sign in again on your computer, then continue.',
+  'turnFailure.signedOut.openAccounts': 'Open Accounts',
   'turnFailure.signedOut.guidanceOther': 'Agents now use {{active}}. Continue to use it.',
   'turnFailure.signedOut.guidanceOtherUnknown': 'Agents now use another account. Continue to use it.',
   'turnFailure.signedOut.open': 'Open Agent Runtimes',

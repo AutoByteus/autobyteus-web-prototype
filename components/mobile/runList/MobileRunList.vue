@@ -26,22 +26,13 @@
         </span>
         <Icon icon="heroicons:chevron-down-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
       </button>
-      <!-- applications-on-phone-781: Applications, the node's installed applications (not in the demo,
-           DEC-010; there is no Applications-off case, DEC-011). The desktop navigation's Applications icon; in the iPad's panes it stays marked while
-           Applications or an application fills the right pane. -->
-      <button
-        v-if="applications"
-        type="button"
-        class="ml-auto flex h-12 min-h-[44px] w-12 min-w-[44px] flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        :class="applicationsOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-600 active:bg-slate-100'"
-        aria-label="Applications"
-        :aria-current="applicationsOpen ? 'page' : undefined"
-        data-testid="mobile-applications-button"
-        @click="$emit('open-applications')"
-      >
-        <Icon icon="heroicons:squares-2x2" class="h-6 w-6" aria-hidden="true" />
-      </button>
-      <MobileOnThisPhoneMenu :class="applications ? '' : 'ml-auto'" />
+      <!-- phone-account-switch-902: the phone's menu: the node's Applications and Accounts, then this phone's Text size. In the demo only Text size. -->
+      <MobileOnThisPhoneMenu
+        class="ml-auto"
+        :places="demo ? [] : ['applications', 'accounts']"
+        :shown="placeShown"
+        @open-place="$emit('open-place', $event)"
+      />
     </header>
 
     <div v-if="!connected" class="flex flex-shrink-0 items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert" data-testid="mobile-node-offline-banner" :data-connection="connection">
@@ -125,7 +116,7 @@ export type MobileRunListConnection = 'connected' | 'unreachable' | 'phone_acces
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileUnsupportedFeatureNotice from '~/components/mobile/MobileUnsupportedFeatureNotice.vue';
-import MobileOnThisPhoneMenu from '~/components/mobile/runList/MobileOnThisPhoneMenu.vue';
+import MobileOnThisPhoneMenu, { type MobileMenuPlace } from '~/components/mobile/runList/MobileOnThisPhoneMenu.vue';
 import MobileRunRow from '~/components/mobile/runList/MobileRunRow.vue';
 import { useMobileRunOpening } from '~/composables/mobile/useMobileRunOpening';
 import type { useMobileRunTree } from '~/composables/mobile/useMobileRunTree';
@@ -141,12 +132,11 @@ const props = defineProps<{
   notice?: string | null;
   /** ios-demo-mode-279: the iOS app's demo (sample data on the phone, nothing connected). */
   demo?: boolean;
-  /** applications-on-phone-781: the header offers Applications; it is open in the iPad's right pane. */
-  applications?: boolean;
-  applicationsOpen?: boolean;
+  /** phone-account-switch-902: the menu's place that is open in the iPad's right pane. */
+  placeShown?: MobileMenuPlace | null;
 }>();
 /** `retry`: the read failed; the shell checks the node again (status, history and the 401 rule). */
-defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void; (event: 'open-applications'): void }>();
+defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void; (event: 'open-place', place: MobileMenuPlace): void }>();
 
 const runHistoryStore = useRunHistoryStore();
 const runList = useRunListStore();

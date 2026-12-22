@@ -22,12 +22,11 @@
       :connection="connection"
       :notice="notice"
       :demo="demo"
-      :applications="applicationsOffered"
-      :applications-open="split && applicationsOpen"
+      :place-shown="!split ? null : applicationsOpen ? 'applications' : navigation.screen.value === 'accounts' ? 'accounts' : null"
       @open-connection="showConnection = true"
       @new-run="navigation.openNewRun()"
       @retry="checkStatus()"
-      @open-applications="openApplications"
+      @open-place="$event === 'applications' ? openApplications() : navigation.openAccounts()"
     />
     <!-- applications-on-phone-781: Applications and an open application, screens like the run's views (UC-001, UC-002). -->
     <MobileApplications
@@ -37,6 +36,12 @@
       @back="navigation.back()"
       @open="navigation.openApplication($event)"
       @open-connection="showConnection = true"
+    />
+    <!-- phone-account-switch-902: the node's accounts, from the run list's menu or a chat's signed-out card. -->
+    <MobileAccounts
+      v-if="navigation.screen.value === 'accounts'"
+      :node-name="nodeName"
+      @back="navigation.back()"
     />
     <MobileApplicationScreen
       v-if="keptApplicationId"
@@ -98,6 +103,7 @@ import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileConnectionSheet from '~/components/mobile/connection/MobileConnectionSheet.vue';
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
+import MobileAccounts from '~/components/mobile/accounts/MobileAccounts.vue';
 import MobileApplications from '~/components/mobile/applications/MobileApplications.vue';
 import MobileApplicationScreen from '~/components/mobile/applications/MobileApplicationScreen.vue';
 import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
@@ -248,8 +254,6 @@ watch([() => navigation.screen.value, viewTarget, restoring], ([screen, target, 
  * Create run: the new run's conversation, for its first message, in place of New run. The route names the draft's row
  * (`agent:temp-…`) until the first send promotes it; then it names the node's run (DS-006b).
  */
-/** applications-on-phone-781: the header's Applications on every paired node; not in the iOS demo (DEC-010). */
-const applicationsOffered = !demo;
 /**
  * The kept page (DEC-012, as the desktop's 732 kept page): the last application opened stays as it was left while the
  * phone shows another screen, so opening it again shows it as it was. Opening another application replaces it.
@@ -285,10 +289,13 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-file-viewer'],
 .mobile-split [data-testid='mobile-team-reference-viewer'],
 .mobile-split [data-testid='mobile-applications'],
+.mobile-split [data-testid='mobile-accounts'],
 .mobile-split [data-testid='mobile-application-screen'],
 .mobile-split [data-testid='mobile-application-configure'] { left: 380px; }
-/* applications-on-phone-781: beside the list, Applications needs no ← (its header button is marked instead).
+/* applications-on-phone-781, phone-account-switch-902: beside the list, Applications and Accounts need no ← (their entry in the list's menu is marked instead).
    The run screen leaves out its own ← beside the list (the source's run components, autobyteus-279). */
-.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-back'] { display: none; }
-.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-title'] { padding-left: 12px; }
+.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-back'],
+.mobile-split [data-testid='mobile-accounts'] [data-testid='mobile-screen-back'] { display: none; }
+.mobile-split [data-testid='mobile-applications'] [data-testid='mobile-screen-title'],
+.mobile-split [data-testid='mobile-accounts-heading'] { padding-left: 12px; }
 </style>

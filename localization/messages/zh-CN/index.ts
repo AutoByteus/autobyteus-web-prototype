@@ -47,6 +47,7 @@ import turnFailureMessages from './turnFailure';
 import personalSettingsMessages from './personalSettings';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
+import mobileAccountsMessages from './mobileAccounts';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
 import applicationsPageMessages from './applicationsPage';
@@ -107,6 +108,7 @@ const zhCnMessages: TranslationCatalog = {
   ...personalSettingsMessages,
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,
+  ...mobileAccountsMessages,
   ...voiceInputMessages,
   ...extensionsMessages,
   ...applicationsPageMessages,

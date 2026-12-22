@@ -23,6 +23,8 @@
  * - `unknown`: Codex's account in use is signed in, but its program reports no email.
  * - `unreadable`: sign-ins that could not be read: both of Codex, Claude's added one, and Antigravity's, whose email was never read. Check again reads them.
  * - `working`: 2 agents are working on Claude's account in use; a switch stops them.
+ * - `phone` (phone-account-switch-902): like `several`, with agents running: 2 on Codex, none of them at work; 3 on Claude, 2 of them
+ *   at work. The phone (`/mobile`) starts with it.
  * - `not_stopped_one`, `not_stopped`: like `working`, but 1 or 2 agents go on after the switch; that account can't be removed until they stop.
  * - `stale`: like `several`, but since the last check Codex's other account was signed out, and Claude's other one can't be read.
  * - `fails`: like `several`, but every action on an account fails.
@@ -48,7 +50,8 @@ interface Line extends Identity {
   next?: Reading
   working?: number
 }
-export interface Entry { active: string; accounts: Line[] }
+/** `running`: agents running on the runtime, idle ones too; without it, only those at work are known. */
+export interface Entry { active: string; accounts: Line[]; running?: number }
 /** One account as the page's request gets it. */
 export interface AccountRow extends Identity { __typename: 'AgentRuntimeAccount'; id: string; own: boolean; active: boolean; state: AccountState }
 
@@ -72,7 +75,7 @@ export const seedOf = (): string => { try { return localStorage.getItem(SEED_KEY
 
 const CODEX_COMPANY = 'a3d4e9b2-1c7f-4e05-9b61-2f8c0d5e7a14'
 const CLAUDE_COMPANY = '301f1777-6f1f-4188-9b3e-0a4add7b7738'
-const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'not_stopped_one', 'not_stopped', 'stale', 'fails', 'account_changed']
+const WITH_LISTS = ['several', 'same_email', 'three', 'signed_out', 'signed_out_unknown', 'other_signed_out', 'unknown', 'unreadable', 'working', 'not_stopped_one', 'not_stopped', 'phone', 'stale', 'fails', 'account_changed']
 
 const build = (seed: string): Record<string, Entry> => {
   const codex = (email: string, organization?: string) => reported('codex_app_server', email, organization)
@@ -105,6 +108,7 @@ const build = (seed: string): Record<string, Entry> => {
     world.antigravity_cli = { active: 'default', accounts: [line('default', NOBODY, { state: 'UNKNOWN', next: 'SIGNED_IN' })] }
   }
   if (['working', 'not_stopped_one', 'not_stopped'].includes(seed)) { C.active = CLAUDE_COMPANY; c.company.working = 2 }
+  if (seed === 'phone') { X.running = 2; C.running = 3; c.own.working = 2 }
   if (seed === 'stale') { x.own.next = 'SIGNED_OUT'; c.company.next = 'UNKNOWN' }
   if (seed === 'account_changed') {
     Object.assign(x.company, codex('alex@studio.example'), { identityId: 'changed-codex', atLimit: false })
@@ -178,6 +182,9 @@ export const recheckAccounts = () => {
 
 /** Agents now working on the runtime (all accounts). */
 export const workingOn = (kind: string): number => keepsAccounts(kind) ? world()[kind]?.accounts.reduce((sum, item) => sum + (item.working ?? 0), 0) ?? 0 : 0
+
+/** Agents running on the runtime, idle or at work: what a switch stops, and the count the phone names before it. */
+export const runningOn = (kind: string): number => keepsAccounts(kind) ? Math.max(world()[kind]?.running ?? 0, workingOn(kind)) : 0
 
 // --- The failed-turn cards -------------------------------------------------------------------------------
 // A conversation keeps only the identity of the account a turn failed on. Its email is looked up when the card is shown.

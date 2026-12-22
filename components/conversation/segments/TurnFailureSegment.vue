@@ -20,7 +20,7 @@
         <p v-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit && !signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
-        <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
+        <p v-if="guidance" class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <TurnFailureRouterLine v-if="open && isUsageLimit" :reading="segment.switchProposal" />
 
@@ -49,6 +49,8 @@
           </TurnFailureButton>
           <TurnFailureButton v-if="signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
           <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
+          <!-- phone-account-switch-902: the phone's own place for accounts, until agents use another one. Never on the usage-limit card. -->
+          <TurnFailureButton v-if="signedOut && !now && onPhone && !isIosDemo()" variant="secondary" data-testid="turn-failure-open-accounts" @click="navigation.openAccounts()">{{ t('turnFailure.signedOut.openAccounts') }}</TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
@@ -90,6 +92,9 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
 import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
+import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+import { isIosDemo } from '~/prototype/ios-demo/iosDemo';
+import { usePhoneAccounts } from '~/prototype/phone-accounts/phoneAccountsWorld';
 import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 const props = defineProps<{
@@ -126,17 +131,25 @@ const accountText = computed(() => {
   return list.length > 1 && props.segment.accountIdentityId
     ? nameOfIdentity(list, list.find(a => a.identityId === props.segment.accountIdentityId)) : '';
 });
+const onPhone = useRoute().path.startsWith('/mobile');
+const navigation = useMobileNavigation();
+const phone = usePhoneAccounts().state;
 const now = computed(() => {
+  // phone-account-switch-902: while a switch from this phone has no answer, the card keeps what was known before it.
+  if (onPhone && phone.pending[props.segment.runtimeKind]) return null;
   const id = props.segment.accountIdentityId;
   return id && identities.value.length > 1
     ? identities.value.find(a => a.active && a.identityId !== id && !a.signedOut) : null;
 });
-watch(() => [isUsageLimit.value, signedOut.value, props.segment.accountIdentityId, props.segment.runtimeKind] as const,
-  async ([limited, out, id, kind], _, cleanup) => {
+watch(() => [isUsageLimit.value, signedOut.value, props.segment.accountIdentityId, props.segment.runtimeKind, phone.ended] as const,
+  async ([limited, out, id, kind, ended], before, cleanup) => {
     let current = true;
     cleanup(() => { current = false; });
-    identities.value = [];
-    resetAt.value = null;
+    // phone-account-switch-902: read again after a switch from this phone, the card keeps its text until the new reading is there.
+    if (!before || before[4] === ended) {
+      identities.value = [];
+      resetAt.value = null;
+    }
     if (!limited && !out) return;
     const model = props.segment.llmModelIdentifier;
     let report = limited ? await readNodeRuntimes() : null;
@@ -146,7 +159,7 @@ watch(() => [isUsageLimit.value, signedOut.value, props.segment.accountIdentityI
     const list = kind === 'autobyteus' || kind === 'deepseek_harness' ? [] : await readAccountIdentities(kind);
     if (!current) return;
     identities.value = list ?? [];
-    if (!limited || (!list && !id)) return;
+    if (!limited || (!list && !id)) { resetAt.value = null; return; }
     resetAt.value = resetOf(report, kind, model, id, list?.length) ?? null;
   }, { immediate: true });
 const resetText = computed(() => isUsageLimit.value && resetAt.value
@@ -158,7 +171,6 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
 const openRuntimes = () => { void navigateTo('/settings?section=agent-runtimes'); };
-const onPhone = useRoute().path.startsWith('/mobile');
 const keyNames = computed(() => ({
   provider: keyProblem.value ? t(`settings.vault.keyring.${vaultOption(keyProblem.value.keyring)}`) : '', label: keyProblem.value?.label ?? '', node: keyProblem.value?.vault?.name ?? '',
 }));
@@ -184,10 +196,14 @@ const title = computed(() => keyProblem.value ? keyTitle.value : signedOut.value
   ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
+/**
+ * phone-account-switch-902: once agents use another account than the one the turn failed on (and that one isn't signed out), both
+ * cards say so, because Continue now uses it. The sentence belongs to Continue: a card without it says nothing here.
+ */
 const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value)
-  : signedOut.value ? !now.value ? t('turnFailure.signedOut.guidance')
-    : now.value.email ? t('turnFailure.signedOut.guidanceOther', { active: nameOfIdentity(identities.value, now.value) })
-      : t('turnFailure.signedOut.guidanceOtherUnknown')
+  : (isUsageLimit.value || signedOut.value) && now.value ? !open.value ? ''
+    : now.value.email ? t('turnFailure.signedOut.guidanceOther', { active: nameOfIdentity(identities.value, now.value) }) : t('turnFailure.signedOut.guidanceOtherUnknown')
+  : signedOut.value ? t(onPhone ? 'turnFailure.signedOut.guidancePhone' : 'turnFailure.signedOut.guidance')
   : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));

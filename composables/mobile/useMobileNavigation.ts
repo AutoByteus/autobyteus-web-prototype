@@ -3,11 +3,11 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 
 /** The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. */
 /** applications-on-phone-781: `applications` (the node's installed applications) and `app` (one open, `app=<id>`). */
-export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app';
+export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app' | 'accounts';
 /** `settings`: the open run's runtime and model (autobyteus-458). */
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
-const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app'];
+const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app', 'accounts'];
 /** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
 const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
@@ -83,7 +83,7 @@ export function useMobileNavigation() {
       : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: one(route.query.app) }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
-      : screen.value === 'applications' ? { ...subjectKeys() }
+      : screen.value === 'applications' || screen.value === 'accounts' ? { ...subjectKeys() }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
         : screen.value === 'run' || screen.value === 'new' ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
@@ -129,6 +129,8 @@ export function useMobileNavigation() {
   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
   /** applications-on-phone-781: Applications from the run list's header; an application from Applications. */
   const openApplications = () => push({ ...subjectKeys(), screen: 'applications' });
+  /** phone-account-switch-902: Accounts, opened and left like Applications; from a chat's signed-out card Back returns to the chat. */
+  const openAccounts = () => (screen.value === 'accounts' ? Promise.resolve() : push({ ...subjectKeys(), screen: 'accounts' }));
   const openApplication = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id });
   const openApplicationConfigure = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id, configure: '1' });
   /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
@@ -144,7 +146,7 @@ export function useMobileNavigation() {
     push({ ...subjectKeys(), screen: 'messages', message: input.messageId, reference: input.referenceId });
 
   return {
-    screen, openRowKey, openApplicationId, openApplications, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+    screen, openRowKey, openApplicationId, openApplications, openAccounts, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen,
   };

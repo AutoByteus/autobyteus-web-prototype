@@ -3,7 +3,7 @@
  * accounts, in the shapes the app reads. The accounts are accountsWorld.ts, the sign-ins signIns.ts; the rows' versions and updates come
  * from prototype/source-observation/node-settings-fixtures.mjs. Nothing is signed in, contacted or stored outside this browser.
  */
-import { accountRows, activeIdentityOf, change, identitiesOf, keepsAccounts, modeOf, recheckAccounts, seedOf, workingOn } from './accountsWorld'
+import { accountRows, activeIdentityOf, change, identitiesOf, keepsAccounts, modeOf, recheckAccounts, runningOn, seedOf } from './accountsWorld'
 import { clearFinishedSignIn, endSignIn, operationOf, startSignIn } from './signIns'
 
 const FAILED = 'ACCOUNT_ACTION_FAILED'
@@ -11,7 +11,7 @@ const FAILED = 'ACCOUNT_ACTION_FAILED'
 /** The page checks when it opens; only a later check (Check again) finds what the starting state says a new reading would find. */
 let checks = 0
 
-/** An `AgentRuntimes` answer with each runtime's accounts, its running or finished sign-in, and the agents that work on its accounts. */
+/** An `AgentRuntimes` answer with each runtime's accounts, its running or finished sign-in, and its running agents. */
 export const withRuntimeAccounts = (data: any): any => !Array.isArray(data?.agentRuntimes) ? data : {
   ...data,
   agentRuntimes: data.agentRuntimes.map((row: any) => {
@@ -20,7 +20,7 @@ export const withRuntimeAccounts = (data: any): any => !Array.isArray(data?.agen
     const signIn = operationOf(kind)
     return {
       ...row, accountsMode: modeOf(kind), accounts: accountRows(kind, row.accounts[0].state), operation: row.operation ?? signIn,
-      runningAgentCount: Math.max(row.runningAgentCount, workingOn(kind)),
+      runningAgentCount: Math.max(row.runningAgentCount, runningOn(kind)),
     }
   }),
 }
@@ -33,7 +33,8 @@ export const withAccountIdentity = (report: any): any => !Array.isArray(report?.
   }),
 }
 
-const use = (kind: string, id: string) => change(kind, (entry) => {
+/** What the node does with a switch, from the desktop's page or from the phone. */
+export const useAccount = (kind: string, id: string): { code: string | null; workingAgentsStopped?: number; agentsNotStopped?: number } => change(kind, (entry) => {
   const item = entry.accounts.find((one) => one.id === id)
   const before = entry.accounts.find((one) => one.id === entry.active)
   if (!item || seedOf() === 'fails') return { code: FAILED }
@@ -44,6 +45,7 @@ const use = (kind: string, id: string) => change(kind, (entry) => {
   const working = before?.working ?? 0
   const notStopped = Math.min(working, seedOf() === 'not_stopped' ? 2 : seedOf() === 'not_stopped_one' ? 1 : 0)
   if (before) before.working = notStopped
+  if (entry.running !== undefined) entry.running = notStopped
   return { code: null, workingAgentsStopped: working - notStopped, agentsNotStopped: notStopped }
 })
 const remove = (kind: string, id: string) => change(kind, (entry) => {
@@ -59,7 +61,7 @@ export const runtimeAccountsAnswer = (name: string, variables: Record<string, an
   const { runtimeKind: kind, accountId: id } = variables
   switch (name) {
     case 'AgentRuntimeAccountIdentities': return { data: { agentRuntimeAccountIdentities: identitiesOf(kind) }, delayMs: 60 }
-    case 'UseAgentRuntimeAccount': return { data: { useAgentRuntimeAccount: { ...RESULT, workingAgentsStopped: null, agentsNotStopped: null, ...use(kind, id) } }, delayMs: 700 }
+    case 'UseAgentRuntimeAccount': return { data: { useAgentRuntimeAccount: { ...RESULT, workingAgentsStopped: null, agentsNotStopped: null, ...useAccount(kind, id) } }, delayMs: 700 }
     case 'RemoveAgentRuntimeAccount': return { data: { removeAgentRuntimeAccount: { ...RESULT, ...remove(kind, id) } }, delayMs: 450 }
     case 'AddAgentRuntimeAccount':
     case 'StartAgentRuntimeSignIn': {

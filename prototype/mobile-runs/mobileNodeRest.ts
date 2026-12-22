@@ -8,6 +8,7 @@
  * - `mobile_phone_access_off`: the node answers that Phone Access is off ("Phone access off");
  * - `mobile_session_revoked`: the node no longer accepts the phone's credential (the pairing screen).
  */
+import { nodeAnswers } from '~/prototype/phone-accounts/phoneConnection'
 import { DEMO_IMAGE_SVG, demoFileText, demoImageFor, isDemoImage, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 
 const json = (status: number, body: unknown): Response =>
@@ -41,6 +42,8 @@ export const mobileNodeResponse = (url: URL, init?: RequestInit): Response | nul
   const isStatus = url.pathname === '/rest/remote-access/status'
   const isCredentialCheck = url.pathname === '/graphql' && String(init?.body ?? '').includes('PhoneCredentialCheck')
   if (!isStatus && !isCredentialCheck) return null
+  // phone-account-switch-902 (design): a phone without a connection (airplane mode) doesn't reach its node either.
+  if (!nodeAnswers()) throw new TypeError('Failed to fetch')
   switch (scenario()) {
     case 'mobile_runs_node_offline': throw new TypeError('Failed to fetch')
     case 'mobile_phone_access_off':
