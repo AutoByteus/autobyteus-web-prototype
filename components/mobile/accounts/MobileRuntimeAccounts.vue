@@ -38,7 +38,7 @@
       </li>
     </ul>
 
-    <!-- What the last switch did, in the place of the desktop's note -->
+    <!-- What the last switch did, in the place of the desktop's note. Not again that agents were stopped: the question said it. -->
     <div v-if="lines.length" class="break-words pb-1 pl-[2.125rem] pr-4 pt-1 text-sm leading-5 text-slate-600" role="status" :data-testid="`mobile-accounts-note-${runtime.kind}`">
       <p v-for="line in lines" :key="line" class="[&+p]:mt-1">{{ line }}</p>
     </div>
@@ -106,12 +106,11 @@ const lines = computed<string[]>(() => {
       return [
         t('settings.agentRuntimes.accounts.note.switched', { who: nameOf(note.who) }),
         note.notStopped === 1 ? t('settings.agentRuntimes.accounts.note.notStopped.one', { who: from })
-          : note.notStopped > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count: note.notStopped })
-          : note.workingStopped > 0 ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
+          : note.notStopped > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count: note.notStopped }) : '',
         mcp(note.from),
       ].filter(Boolean);
     }
-    case 'switchedAnswerLost': return [t('settings.agentRuntimes.accounts.note.switched', { who: nameOf(note.who) }), t('mobile.accounts.note.ifWorking'), mcp(note.from)].filter(Boolean);
+    case 'switchedAnswerLost': return [t('settings.agentRuntimes.accounts.note.switched', { who: nameOf(note.who) }), mcp(note.from)].filter(Boolean);
     case 'answerLost': return [t('mobile.accounts.note.answerLost', { active: nameOf(note.active, 'previous') })];
     case 'ended': return [t('mobile.accounts.note.ended', { who: nameOf(note.who) })];
     case 'unread': return [t('settings.agentRuntimes.accounts.note.unread', { who: nameOf(note.who), active: nameOf(note.active, 'previous') })];

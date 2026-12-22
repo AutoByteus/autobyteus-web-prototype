@@ -9,7 +9,7 @@ export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desk
 
 const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app', 'accounts'];
 /** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure', 'runtime'] as const;
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -56,8 +56,6 @@ export function useMobileNavigation() {
   const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
   /** DEC-016: the open application's Configure, an entry above it (`configure=1`), so Back closes it first. */
   const applicationConfigureOpen = computed(() => screen.value === 'app' && one(route.query.configure) === '1');
-  /** phone-account-switch-902: the chat's runtime when Accounts was opened from a chat. */
-  const accountsRuntimeKind = computed(() => (screen.value === 'accounts' ? one(route.query.runtime) || null : null));
   const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
   const openReference = computed(() => {
     if (screen.value !== 'messages') return null;
@@ -85,8 +83,7 @@ export function useMobileNavigation() {
       : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: one(route.query.app) }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
-      : screen.value === 'accounts' ? (accountsRuntimeKind.value ? { ...subjectKeys(), screen: 'run' } : { ...subjectKeys() })
-      : screen.value === 'applications' ? { ...subjectKeys() }
+      : screen.value === 'applications' || screen.value === 'accounts' ? { ...subjectKeys() }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
         : screen.value === 'run' || screen.value === 'new' ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
@@ -130,10 +127,10 @@ export function useMobileNavigation() {
 
   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
-  /** phone-account-switch-902: the node's accounts, over the run list or over a chat; Back returns to where it was opened. */
-  const openAccounts = (runtimeKind?: string | null) => (screen.value === 'accounts' ? Promise.resolve() : push({ ...subjectKeys(), screen: 'accounts', ...(runtimeKind ? { runtime: runtimeKind } : {}) }));
   /** applications-on-phone-781: Applications from the run list's header; an application from Applications. */
   const openApplications = () => push({ ...subjectKeys(), screen: 'applications' });
+  /** phone-account-switch-902: Accounts, opened and left like Applications; from a chat's signed-out card Back returns to the chat. */
+  const openAccounts = () => (screen.value === 'accounts' ? Promise.resolve() : push({ ...subjectKeys(), screen: 'accounts' }));
   const openApplication = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id });
   const openApplicationConfigure = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id, configure: '1' });
   /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
@@ -149,7 +146,7 @@ export function useMobileNavigation() {
     push({ ...subjectKeys(), screen: 'messages', message: input.messageId, reference: input.referenceId });
 
   return {
-    screen, accountsRuntimeKind, openAccounts, openRowKey, openApplicationId, openApplications, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+    screen, openRowKey, openApplicationId, openApplications, openAccounts, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen,
   };

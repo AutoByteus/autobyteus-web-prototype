@@ -3,20 +3,22 @@
        (autobyteus-525), the not-reachable banner, the unsupported-route notice, your runs with their delegated work, the
        fold and the round "+". -->
   <section class="fixed inset-0 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-run-list">
-    <header class="flex h-14 flex-shrink-0 items-center gap-1 border-b border-slate-200 bg-white pl-2 pr-1">
+    <header class="flex h-14 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-2 pr-1">
+      <!-- phone-account-switch-902: with three icons beside it the name needs the room: the icons are 44 px wide and the picture
+           32 px at every text size, so at 360 px and Largest text the name still shows about 10 characters. -->
       <button
         type="button"
-        class="flex h-12 min-w-0 items-center gap-2.5 rounded-xl pl-2 pr-3 text-left active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="mr-auto flex h-12 min-w-0 items-center gap-2 rounded-xl pl-1.5 pr-1.5 text-left active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         aria-haspopup="dialog"
         :aria-label="demo ? 'Demo, sample data. About the demo' : `${nodeName}, ${connectionLabel}. Connection`"
         data-testid="mobile-node-button"
         @click="$emit('open-connection')"
       >
         <!-- ios-demo-mode-279: in the demo the node button names the demo; it has no connection state. -->
-        <span v-if="demo" class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600" data-testid="mobile-demo-avatar">
+        <span v-if="demo" class="flex h-[32px] w-[32px] flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600" data-testid="mobile-demo-avatar">
           <Icon icon="heroicons:sparkles-20-solid" class="h-5 w-5" aria-hidden="true" />
         </span>
-        <span v-else class="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+        <span v-else class="relative flex h-[32px] w-[32px] flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <Icon icon="heroicons:computer-desktop-20-solid" class="h-5 w-5" aria-hidden="true" />
           <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white" :class="connected ? 'bg-green-500' : 'bg-amber-500'" data-testid="mobile-connection-dot" />
         </span>
@@ -32,7 +34,7 @@
       <button
         v-if="applications"
         type="button"
-        class="ml-auto flex h-12 min-h-[44px] w-12 min-w-[44px] flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="flex h-12 min-h-[44px] w-[44px] flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         :class="applicationsOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-600 active:bg-slate-100'"
         aria-label="Applications"
         :aria-current="applicationsOpen ? 'page' : undefined"
@@ -41,7 +43,20 @@
       >
         <Icon icon="heroicons:squares-2x2" class="h-6 w-6" aria-hidden="true" />
       </button>
-      <MobileOnThisPhoneMenu :class="applications ? '' : 'ml-auto'" />
+      <!-- phone-account-switch-902: the node's accounts, global like Applications and marked in the same way. Not in the demo. -->
+      <button
+        v-if="accounts"
+        type="button"
+        class="flex h-12 min-h-[44px] w-[44px] flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :class="accountsOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-600 active:bg-slate-100'"
+        :aria-label="t('mobile.accounts.title')"
+        :aria-current="accountsOpen ? 'page' : undefined"
+        data-testid="mobile-accounts-button"
+        @click="$emit('open-accounts')"
+      >
+        <Icon icon="heroicons:user-circle" class="h-6 w-6" aria-hidden="true" />
+      </button>
+      <MobileOnThisPhoneMenu />
     </header>
 
     <div v-if="!connected" class="flex flex-shrink-0 items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert" data-testid="mobile-node-offline-banner" :data-connection="connection">
@@ -125,6 +140,7 @@ export type MobileRunListConnection = 'connected' | 'unreachable' | 'phone_acces
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileUnsupportedFeatureNotice from '~/components/mobile/MobileUnsupportedFeatureNotice.vue';
+import { useLocalization } from '~/composables/useLocalization';
 import MobileOnThisPhoneMenu from '~/components/mobile/runList/MobileOnThisPhoneMenu.vue';
 import MobileRunRow from '~/components/mobile/runList/MobileRunRow.vue';
 import { useMobileRunOpening } from '~/composables/mobile/useMobileRunOpening';
@@ -144,9 +160,13 @@ const props = defineProps<{
   /** applications-on-phone-781: the header offers Applications; it is open in the iPad's right pane. */
   applications?: boolean;
   applicationsOpen?: boolean;
+  /** phone-account-switch-902: the header offers Accounts; it is open in the iPad's right pane. */
+  accounts?: boolean;
+  accountsOpen?: boolean;
 }>();
 /** `retry`: the read failed; the shell checks the node again (status, history and the 401 rule). */
-defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void; (event: 'open-applications'): void }>();
+defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void; (event: 'open-applications'): void; (event: 'open-accounts'): void }>();
+const { t } = useLocalization();
 
 const runHistoryStore = useRunHistoryStore();
 const runList = useRunListStore();

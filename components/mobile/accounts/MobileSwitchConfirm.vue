@@ -10,8 +10,8 @@
       >
         <h2 id="mobile-switch-title" class="text-xl font-bold leading-7 text-slate-950 [overflow-wrap:anywhere]" data-testid="mobile-switch-title">{{ t('mobile.accounts.switchQuestion', { name, who }) }}</h2>
         <div id="mobile-switch-text" class="mt-2 space-y-1.5 text-[0.9375rem] leading-6 text-slate-600">
-          <p>{{ t('mobile.accounts.effect', { name, node: nodeName }) }}</p>
-          <p data-testid="mobile-switch-running">{{ running === 0 ? t('mobile.accounts.running.none') : running === 1 ? t('mobile.accounts.running.one') : t('mobile.accounts.running.other', { count: running }) }}</p>
+          <p>{{ t('mobile.accounts.effect', { node: nodeName }) }}</p>
+          <p v-if="running" data-testid="mobile-switch-running">{{ running === 1 ? t('mobile.accounts.running.one') : t('mobile.accounts.running.other', { count: running }) }}</p>
         </div>
         <div class="mt-5 grid grid-cols-2 gap-3">
           <button ref="cancelButton" type="button" class="h-12 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="mobile-switch-cancel" @click="$emit('cancel')">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
@@ -26,7 +26,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 
-/** `running`: this runtime's agents running on the node, as last read. The node does not say before a switch how many are at work. */
+/** `running`: this runtime's agents running on the node, as last read, idle ones too: a switch stops all of them. */
 defineProps<{ name: string; who: string; nodeName: string; running: number }>();
 defineEmits<{ (event: 'cancel'): void; (event: 'confirm'): void }>();
 const { t } = useLocalization();

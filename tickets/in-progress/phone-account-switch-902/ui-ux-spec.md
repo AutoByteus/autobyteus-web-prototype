@@ -5,7 +5,7 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 ## Status And User Confirmation
 
 - Status: `Ready for User Review`
-- Request / ticket: Task autobyteus-902, `phone-account-switch-902`, requirements revision SR-001
+- Request / ticket: Task autobyteus-902, `phone-account-switch-902`, requirements revision SR-001, UI direction SR-005
 - Related IDs: UC-001, 002, 004 to 008; REQ-001 to 006; AC-001 to 007, AC-009; DEC-002. UC-009, REQ-007 and AC-008 are about the node and have no screen.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/phone-account-switch-902`
 - Review URL: <https://normys-macbook-pro.tail0347f8.ts.net:8454/> (the user's own devices only). It opens a page of starting states that is not part of the design; the product's own entry is `/mobile`.
@@ -23,9 +23,9 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 ## The Seven Questions
 
-1. **Where the accounts live.** On a screen of their own, **Accounts**, always there. From the run list: tap the node's name, first row **Accounts**. From a chat: ⋮ › **Accounts**. Back returns to where it was opened.
-2. **How node, provider and "every agent" are clear.** The node's name stands under the title, each runtime's name above its accounts. The question before a switch says it in one sentence: "Every Claude Agent SDK agent on Embedded Node will use this account."
-3. **How he learns that agents stop.** The phone always asks before a switch and says how many agents of that runtime run now. Always, not only when agents run: the number can be some seconds old, he often can't see those agents, and one rule is easier than two.
+1. **Where the accounts live.** On a screen of their own, **Accounts**, opened with a button at the top of the run list, between Applications and ⋮. They belong to the computer, as applications do, so they look, open and close like Applications, and nothing about them depends on a chat.
+2. **How node, provider and "every agent" are clear.** The node's name stands under the title, each runtime's name above its accounts. The question before a switch names the runtime and the account, then says: "All its agents on Embedded Node will use it."
+3. **How he learns that agents stop.** The phone always asks before a switch and says how many running agents will stop, and how they go on: "3 running agents will stop. Send them a message to continue." It asks also when none runs, then without that line: he often can't see the agents, the number can be some seconds old, and one rule is easier than two.
 4. **While the result is unknown.** No account of that runtime is shown as in use, and the phone says that it is checking. If the node stays away, it says that it isn't known yet whether the runtime switched. When the node answers and is no longer busy with the change, the account in use is shown, with a note.
 5. **Signing in is on the computer.** One quiet line at the end of the screen: "Sign in and add accounts in AutoByteus on your computer." No button that can't work.
 6. **The limit card after a switch.** As proposed: "Agents now use {email}. Continue to use it.", on the desktop too. Before a switch it is unchanged and offers no account and no way to the accounts.
@@ -34,11 +34,11 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 ## Problem And Design Rationale
 
 - **Problem:** he is away with only his phone, an account is at its limit or signed out, and another account is ready on the computer.
-- **The place is ordinary, not a rescue.** It is in the node's sheet because accounts belong to the node, and in every chat's menu because that is where he is when a chat stops. It is there whether or not a limit was reached (DEC-002).
+- **One place, seen at once.** The user, about an earlier version: "the accounts are global, just like applications". So the button stands beside Applications, whether or not a limit was reached (DEC-002).
 - **The question before the switch** is the one thing the phone does and the desktop doesn't. On the desktop he sees his agents.
 - **Truth before comfort:** colours move only when the node has answered. A lost answer is neither success nor failure.
 - **Considered and left out:**
-  - An icon in the run list's header: the header is full at 360 px, and accounts are changed rarely.
+  - A row in the node's sheet and an entry in a chat's ⋮ (both in earlier versions). The sheet is about the connection, a chat's menu is for that chat, and one place is enough.
   - The run list's ⋮: it holds this phone's own settings, not the node's.
   - A link on the limit card: excluded by DEC-002.
   - Asking only when agents run: see question 3.
@@ -58,15 +58,22 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 | --- | --- | --- |
 | REQ-001, AC-001 | Accounts by email, organization only for two equal emails, account in use, sign-in state; node's name | UIS-002; VIS-02, 18 to 24, 27, 28, 37 to 41 |
 | REQ-002 | Only the user's own Switch changes an account | UXJ-001, UIS-003 |
-| REQ-003, AC-002 | Node, provider and effect before the switch; the desktop's words after | UIS-003; VIS-03, 05, 06 |
+| REQ-003, AC-002 | Node, provider and effect before the switch; the desktop's words after | UIS-003; VIS-03, 05, 06, 46 |
 | REQ-004, AC-003 | A refusal gives its reason, the account in use stays | UXJ-004; VIS-15, 16, 17 |
 | REQ-004, AC-004 | A lost answer is neither success nor failure | UXJ-005; VIS-11 to 14 |
-| REQ-005, AC-005 | From a stopped chat to the accounts and back to the same chat | UXJ-002, 003; VIS-07 to 10, 25, 26 |
+| REQ-005, AC-005 | From a stopped chat to the accounts and back to the same chat | UXJ-002, 003; VIS-07, 01, 02, 09, 10, 25, 26 |
 | AC-006 | No Switch without another signed-in account; where to sign in | VIS-18 to 20 |
 | REQ-006, AC-007 | The node's own choice, read again on every opening | Rules, "Reading the node" |
-| AC-009 | 360 px, tablet, Largest text, 44 px, Back | VIS-29 to 33 |
+| AC-009 | 360 px, tablet, Largest text, 44 px, Back | VIS-29 to 33, 42 to 45, 47, 48 |
 
 ## Rules
+
+**The button at the top of the run list**
+
+- Always there for a paired node, also while the node can't be reached. The screen then says why there is no list.
+- Not in the demo: it has no real accounts. Applications are left out there too.
+- On a tablet with two panes it is marked while Accounts is open beside the list, exactly as Applications is. Opening Applications or a chat takes the mark away.
+- The three icons keep their width at every text size. The node's name takes the rest and is cut with "…"; its full name stands in the sheet it opens and, unless very long, under the title of Accounts.
 
 **The list**
 
@@ -95,22 +102,22 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 
 **The question**
 
-- Shown before every switch. It names the runtime, the account, the node, and how many agents of the runtime run now.
-- The number is the last one read. It counts running agents, idle ones too; the node doesn't say how many are at work. So the text says what happens to those at work, not how many.
+- Shown before every switch. The title names the runtime and the account. Then one short sentence a line: the node, and how many running agents will stop. None running: no second line.
+- The number is the last one read. It counts every running agent of the runtime, idle ones too, because a switch stops all of them.
 - Cancel, a tap outside and Escape close it, nothing changes. Back leaves the screen without a switch, as with the phone's other sheets. The question goes away when the node can no longer be reached.
 
 **The switch**
 
 - "Switching…" with a turning icon on the chosen line. The runtime's other Switch words are gone, the colours stay. Other runtimes can be switched meanwhile.
 - Leaving the screen doesn't stop a switch. Coming back shows it still running, or its note.
-- The note says what the node answered, in the desktop's words. It stays until the next switch of that runtime or until the screen is left.
+- The note says from when agents use the account, in the desktop's words. Only when it applies follow: agents that could not be stopped, and for Claude Agent SDK the MCP sentence. It doesn't repeat that agents were stopped; the question said so. It stays until the next switch of that runtime or until the screen is left.
 
 **A lost answer** ("lost": the connection broke, or no answer came in the time the phone waits)
 
 - The runtime's lines all turn neutral, without Switch: "The connection was lost. Checking which account is in use…"
 - The phone reads the node again. While the node says that this change still runs, nothing changes on the phone, also when the connection is back. After two missed readings (about 6 s) the whole screen says "Can't reach {node}." and that the result isn't known yet.
 - When the node answers and the change is over:
-  - the chosen account is in use: the note of a success, plus "If an agent was at work, send it a message to continue.", because the numbers were in the lost answer (for Claude Agent SDK then the MCP sentence, as always);
+  - the chosen account is in use: the same note as after any switch;
   - another one is in use: "The connection was lost. Agents use {active} now." It doesn't say why: the switch may never have reached the node, or was refused. This note is final.
 - After the app was closed, the list is simply read afresh. The same goes for a change another device started: the phone shows what the node uses now, and a Switch pressed while such a change runs is refused as busy.
 
@@ -126,15 +133,11 @@ Accounts on the phone: which account each runtime of the paired node uses, and a
 - While a switch from this phone has no answer, the card keeps what it said before.
 - **Open Accounts** stands only on the phone's signed-out card, and only until another account is in use. Like Continue it stands only on a card this device can continue: the latest failed turn of a chat on the paired node, never of a chat on another node. The limit card never has it.
 
-**Where Accounts isn't shown**
-
-- In the menu of a chat that runs on another node: it uses that node's accounts, which this phone can't change.
-- In the demo: it has no real accounts. Applications are left out there too.
-
 ## Visual Language
 
 The phone's own type, spacing and `slate` greys; the desktop page's colours for accounts. No boxes around runtimes, no icons on lines.
 
+- **Run list's header:** height as before. The picture of the node is 32 px at every text size, 8 px before the name. Three buttons, each 44 px wide without gaps, 48 px high and higher with the text size. Icons in `slate-600`, drawn as outlines: Applications, Accounts (a person in a circle, `heroicons:user-circle`, 24 px, larger with the text size), ⋮. Marked: round `blue-50` ground, icon `blue-700`.
 - **Bar:** 48 px, as on Applications. ←, "Accounts" 16 px semibold, the node's name below in 12 px `slate-500`. Right: the refresh icon, 24 px in a 48 px target; it turns while checking. It is hidden while the node can't be reached.
 - **Runtime:** heading 16 px semibold `slate-900`, 16 px side padding, 12 px above and below each runtime.
 - **Line:** at least 44 px, 16 px side padding, 10 px above and below. Dot 8 px, 10 px gap, email 16 px, line height 24 px. Pressed: `slate-100`.
@@ -158,7 +161,6 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 
 - **Question:** the phone's confirmation sheet. Backdrop `slate-950` at 40%, white, top corners 24 px, padding 20 px. Title 20 px bold `slate-950`, text 15 px `slate-600`, line height 24 px. Two equal buttons, 48 px high, radius 12 px, 12 px apart: Cancel (white, `slate-300` border) and Switch (`blue-600`, white text). From 768 px wide a 512 px card, 24 px above the bottom edge, all corners 24 px. It lies above both panes.
 - **Not reachable:** centred, 96 px from the top: warning icon 32 px `slate-400`, 16 px semibold, 14 px `slate-500`, Retry 48 px high.
-- **Node sheet row:** at least 56 px. Person icon 20 px `slate-500`, "Accounts" 16 px medium, below it 13 px `slate-500`, chevron. First row, above Switch node (apps only).
 - **Card buttons on the phone:** share a row and are never broken inside a label. A button that doesn't fit takes the next row in full width.
 
 ### New Or Changed Components
@@ -168,10 +170,9 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 | Accounts screen | Bar, runtimes, closing line, not reachable | `components/mobile/accounts/MobileAccounts.vue` |
 | A runtime's accounts | Lines, switching, note | `components/mobile/accounts/MobileRuntimeAccounts.vue` |
 | Question | Before a switch | `components/mobile/accounts/MobileSwitchConfirm.vue` |
-| Node sheet | Row Accounts | `components/mobile/connection/MobileConnectionSheet.vue` |
-| Chat menu | Entry Accounts, before Settings | `components/mobile/runScreen/MobileRunMenu.vue` |
+| Run list's header | Button Accounts, room for the name | `components/mobile/runList/MobileRunList.vue`, `MobileOnThisPhoneMenu.vue` |
 | Failed-turn card | Guidance, Open Accounts | `components/conversation/segments/TurnFailureSegment.vue` |
-| Navigation | Screen `accounts` | `composables/mobile/useMobileNavigation.ts` |
+| Navigation, two panes | Screen `accounts`, opened and left like `applications` | `composables/mobile/useMobileNavigation.ts`, `components/mobile/MobilePairedShell.vue` |
 
 ## Journey Inventory
 
@@ -187,11 +188,11 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 
 ## Journey Details
 
-**UXJ-001 See and switch.** Tap the node's name (VIS-01), **Accounts** (VIS-02). Right after the node started: VIS-37, then VIS-38. Tap a line with Switch: the question (VIS-03). **Switch**: "Switching…" (VIS-04), then the note (VIS-05). An agent that could not be stopped is named by number (VIS-06). Back returns to the run list.
+**UXJ-001 See and switch.** Tap the person at the top (VIS-01): **Accounts** (VIS-02). Right after the node started: VIS-37, then VIS-38. Tap a line with Switch: the question (VIS-03). **Switch**: "Switching…" (VIS-04), then the note (VIS-05). An agent that could not be stopped is named by number (VIS-06). Back returns to the run list.
 
-**UXJ-002 From a limit.** The card names the account and its reset time (VIS-07). ⋮ › **Accounts** (VIS-08) opens the same screen, scrolled so that this chat's runtime is in view; nothing is marked. After the switch, Back returns to the chat. The card now says "Agents now use {active}. Continue to use it." (VIS-09). **Continue** (VIS-10). If that account is at its limit too, a new card names it.
+**UXJ-002 From a limit.** The card names the account and its reset time (VIS-07). ← to the run list (VIS-01), Accounts (VIS-02), switch (VIS-03, 05), ←, open the chat again. The card now says "Agents now use {active}. Continue to use it." (VIS-09). **Continue** (VIS-10). If that account is at its limit too, a new card names it.
 
-**UXJ-003 From a signed-out account.** The card says where to sign in and has **Open Accounts** (VIS-25). After the switch and Back it says which account agents use, and the button is gone (VIS-26).
+**UXJ-003 From a signed-out account.** The card says where to sign in and has **Open Accounts** (VIS-25), which opens the same plain screen. After the switch, Back returns to the chat. The card says which account agents use, and the button is gone (VIS-26).
 
 **UXJ-004 Refused.** Signed out meanwhile, and couldn't be checked: VIS-15; the line shows it too. Busy: VIS-16. Any other failure: VIS-17. No agent was stopped.
 
@@ -205,10 +206,9 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 
 | Surface | Name | Route / Entry | Purpose And Primary Action | Visual ID |
 | --- | --- | --- | --- | --- |
-| UIS-001 | Node sheet | `/mobile`, the node's name | Way to Accounts | VIS-01 |
-| UIS-002 | Accounts | `/mobile?screen=accounts`; from a chat with the chat's keys and `runtime=<kind>` | See and switch | VIS-02, 04 to 06, 11 to 24, 27 to 30, 32, 35, 37 to 41 |
-| UIS-003 | Question | A line with Switch | Switch / Cancel | VIS-03, 31, 33, 34 |
-| UIS-004 | Chat menu | ⋮ in a chat | Way to Accounts | VIS-08 |
+| UIS-001 | Run list's header | `/mobile` | Way to Accounts | VIS-01, 42 to 45, 47, 48 |
+| UIS-002 | Accounts | `/mobile?screen=accounts`; from a signed-out card with the chat's keys, as Applications | See and switch | VIS-02, 04 to 06, 11 to 24, 27 to 30, 32, 35, 37 to 41 |
+| UIS-003 | Question | A line with Switch | Switch / Cancel | VIS-03, 31, 33, 34, 46 |
 | UIS-005 | Limit card | The failed turn | Continue / Switch model | VIS-07, 09, 10, 36 |
 | UIS-006 | Signed-out card | The failed turn | Continue / Switch model / Open Accounts | VIS-25, 26 |
 
@@ -216,8 +216,8 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 
 | ID | From State | Trigger | Immediate Feedback | Resulting State |
 | --- | --- | --- | --- | --- |
-| TR-001 | Run list | Node's name › Accounts | Sheet closes, screen opens | Grey bars, then the list; a check runs (TR-015) |
-| TR-002 | Chat | ⋮ › Accounts, or Open Accounts | Screen opens | List, this chat's runtime in view |
+| TR-001 | Run list | Accounts | Screen opens; two panes: the button is marked | Grey bars, then the list; a check runs (TR-015) |
+| TR-002 | Signed-out card | Open Accounts | Screen opens | As TR-001 |
 | TR-003 | List | Tap a line with Switch | Question | TR-004 or TR-005 |
 | TR-004 | Question | Switch | Question closes, "Switching…" | TR-006 to TR-008 |
 | TR-005 | Question | Cancel, outside, Escape | Question closes | As before |
@@ -228,34 +228,33 @@ The phone's own type, spacing and `slate` greys; the desktop page's colours for 
 | TR-010 | Unknown, or list | Two readings missed | — | Not reachable |
 | TR-011 | Not reachable | Retry, or the node answers | "Checking…" on the button | List, with a note after a lost answer |
 | TR-012 | List | Check again | The icon turns, lines keep their look | Lines as read now |
-| TR-013 | Accounts | Back or ← | — | Where it was opened: run list or the same chat |
+| TR-013 | Accounts | Back or ← | — | The run list; opened from a signed-out card: that chat |
+| TR-016 | Accounts, two panes | Applications, or a chat in the list | The mark moves or goes | That pane |
 | TR-014 | Card, before | Another account came into use | — | "Agents now use …"; Open Accounts gone |
 | TR-015 | List, not checked yet | A runtime's check ends | — | Its colours and Switch; not installed: gone |
 
 ## Content, Labels, And Feedback
 
-New texts, in English and Chinese. Texts marked "desktop" are the desktop page's own keys (`settings.agentRuntimes.*`). The node sheet, the bar of a chat and other parts of these screens that are English only today stay so.
+New texts, in English and Chinese. Texts marked "desktop" are the desktop page's own keys (`settings.agentRuntimes.*`). Parts of these screens that are English only today stay so.
 
 | Where | English | 中文 |
 | --- | --- | --- |
-| Title, menu, row | Accounts | 账号 |
-| Below the row | Codex, Claude, Antigravity, Grok | Codex、Claude、Antigravity、Grok |
+| Title; name of the button, read aloud | Accounts | 账号 |
 | Question | Switch {name} to {who}? | 将 {name} 切换到 {who}？ |
-| | Every {name} agent on {node} will use this account. | {node} 上的所有 {name} 智能体都将使用此账号。 |
-| … none running | None is running now. | 现在没有正在运行的智能体。 |
-| … one | 1 is running now. If it is at work, it stops and goes on with your next message. | 现在有 1 个在运行。如果它正在工作，它会停止，并在你发送下一条消息后继续。 |
-| … more | {count} are running now. Those at work stop and go on with your next message. | 现在有 {count} 个在运行。正在工作的会停止，并在你发送下一条消息后继续。 |
+| | All its agents on {node} will use it. | 它在 {node} 上的智能体都将使用此账号。 |
+| … none running | (no second line) | （无第二行） |
+| … one | 1 running agent will stop. Send it a message to continue. | 1 个运行中的智能体会停止。发消息即可继续。 |
+| … more | {count} running agents will stop. Send them a message to continue. | {count} 个运行中的智能体会停止。发消息即可继续。 |
 | Buttons (desktop) | Cancel · Switch | 取消 · 切换 |
 | Line | Switching… | 切换中… |
 | Line (desktop) | Checking… · Not signed in · Couldn't check · Signing in… · Email unknown | 检查中… · 未登录 · 无法检查 · 登录中… · 邮箱未知 |
 | Relayed (desktop) | Signed in · Not signed in · Sign-in unknown | 已登录 · 未登录 · 登录状态未知 |
 | No sign-in needed (desktop) | – (read aloud: Not applicable) | –（朗读：不适用） |
 | After a switch (desktop) | Agents use {who} from their next message. | 智能体从下一条消息起使用 {who}。 |
-| … agents stopped (desktop) | Agents working on {from} were stopped. Send a message to continue. | 正在 {from} 上工作的智能体已停止。发送消息即可继续。 |
 | … not stopped (desktop) | 1 agent could not be stopped and still uses {from}. Stop it, then continue. / {count} agents could not be stopped and still use {from}. Stop them, then continue. | 1 个智能体未能停止，仍在使用 {from}。请先停止它们，再继续。 / {count} 个智能体未能停止，仍在使用 {from}。请先停止它们，再继续。 |
 | … Claude Agent SDK (desktop) | MCP servers you added in Claude Code stay with {from}. | 你在 Claude Code 中添加的 MCP 服务器仍属于 {from}。 |
 | Answer lost | The connection was lost. Checking which account is in use… | 连接已中断。正在检查当前使用的账号… |
-| … switched | (desktop's sentence, then) If an agent was at work, send it a message to continue. | 如果有智能体当时正在工作，请向它发送消息以继续。 |
+| … switched | As after a switch | 与切换后相同 |
 | … another one in use | The connection was lost. Agents use {active} now. | 连接曾中断。智能体现在使用 {active}。 |
 | Refused: signed out | {who} was signed out. Sign in on your computer to use it. | {who} 已退出登录。请在电脑上登录后再使用。 |
 | Refused: not checked (desktop) | Couldn't check {who}. Agents still use {active}. | 无法检查 {who}。智能体仍使用 {active}。 |
@@ -276,14 +275,15 @@ In the note {who} reads "alex@gmail.com (Northwind)" where two accounts share th
 
 | Context | Layout |
 | --- | --- |
-| 360 to 767 px | One screen at a time; nothing scrolls sideways; a long email wraps (VIS-29) |
+| 360 to 767 px | One screen at a time; nothing scrolls sideways; a long email wraps (VIS-29). The header at 390 and 360 px, Standard and Largest: VIS-01, 42, 43, 44; a long name: VIS-45 |
 | Large, Largest text | Everything grows with it, also targets; the question scrolls inside when taller than 85% of the screen (VIS-30, 31) |
-| Tablet, two panes | Accounts fills the right pane, the run list stays; ← is kept, because it leads back to the chat (VIS-32, 33) |
+| Tablet, two panes | As Applications: fills the right pane beside the run list, no ←, the button is marked (VIS-32, 33, 47, 48). A chat that was open stays marked in the list; a tap on it returns to it |
 | Tablet, one pane | As a phone; the question is a card |
-| Browser tab, iOS app, Android app | The same. In the apps Switch node follows Accounts in the sheet |
+| Browser tab, iOS app, Android app | The same |
 
 ## Accessibility And Keyboard Behavior
 
+- The button in the header is named "Accounts"; while marked it is read as the current page.
 - A line's button is named "Switch {name} to {who}"; the line in use is read as "In use: {email}". Colour is never the only sign: only other accounts have Switch, and states have words.
 - The question is an alert dialog: focus starts on **Cancel** and returns to the line; Escape cancels.
 - "Switching…" and notes are status messages; "Can't reach …" is an alert.
@@ -298,8 +298,7 @@ Only the turning icon and the pulsing grey bars while loading. Screens change as
 | ID | Change |
 | --- | --- |
 | DC-1 | New screen Accounts |
-| DC-2 | Node sheet: row Accounts; the list of rows now exists in a browser tab too |
-| DC-3 | Chat menu: Accounts before Settings, for chats on the paired node |
+| DC-2, DC-3 | Withdrawn (a row in the node sheet, an entry in the chat menu) |
 | DC-4 | A question before every switch on the phone. The desktop still asks nothing |
 | DC-5 | A lost answer is settled by reading the node |
 | DC-6 | Refusal "was signed out" on the phone: "Sign in on your computer to use it." |
@@ -308,6 +307,7 @@ Only the turning icon and the pulsing grey bars while loading. Screens change as
 | DC-9 | Both cards: no such sentence on a card without Continue |
 | DC-10 | Parity: the desktop page's notes after a switch and its refused Remove have the app's delivered texts; the case "conversations can't be shared" is gone from page and texts, as in the app |
 | DC-11 | Phone card buttons don't break inside a label |
+| DC-12 | Run list's header: button Accounts; its icon buttons are 44 px wide without gaps (Applications and ⋮ too), the node's picture stays 32 px with larger text |
 
 ## Data, Contract, And Mock Boundaries
 
@@ -324,7 +324,7 @@ All accounts, runs and numbers are invented. The reference reads no real account
 **For the solution design** (what the design needs from it):
 
 1. The list must say per runtime whether an account change runs now. The design relies on it (Solution Designer, 2026-12-22: it is added).
-2. How many agents were stopped or could not be stopped is only in the switch's answer. After a lost answer the phone can say it only in general ("If an agent was at work …"), and an agent that could not be stopped isn't mentioned.
+2. How many agents were stopped or could not be stopped is only in the switch's answer. After a lost answer an agent that could not be stopped isn't mentioned.
 3. The list must also let the phone tell "not installed" and "not checked yet" apart, for the first check.
 4. The card's reading of the accounts is kept for 30 s and forgotten only after a successful answer. It must also be forgotten after a lost one, and the open card must be read again when a switch from this phone ends; otherwise he comes back to an old card.
 5. Continue pressed while the switch still runs isn't blocked. The Solution Designer: a message to an agent that is just starting is delivered once, on the new account.
@@ -335,11 +335,11 @@ Review captures from the reference; they become normative with the approval. All
 
 | Visual ID | State | How to see it |
 | --- | --- | --- |
-| VIS-01 | Node sheet | start |
+| VIS-01 | Run list with the button | start |
 | VIS-02 | Accounts | start |
-| VIS-03, 04, 05 | Question, switching, switched with agents stopped | start, Claude |
+| VIS-03, 04, 05 | Question, switching, switched | start, Claude |
 | VIS-06 | An agent could not be stopped | `runtimeAccounts` = `not_stopped`, Claude |
-| VIS-07, 08, 09, 10 | Limit card, chat menu, card after the switch, continued | start, "Send the pilot invitation email (one time)" |
+| VIS-07, 09, 10 | Limit card, card after the switch, continued | start, "Send the pilot invitation email (one time)" |
 | VIS-11, 12, 13 | Answer lost, not known yet, it had switched | `phoneSwitch` = `lost_done` |
 | VIS-14 | It had not switched | `phoneSwitch` = `lost_not_done` |
 | VIS-15 | Refused: signed out (Codex), not checked (Claude) | `runtimeAccounts` = `stale` |
@@ -348,12 +348,17 @@ Review captures from the reference; they become normative with the approval. All
 | VIS-18 to VIS-24 | One account; none; the only one signed out; signed out with another one; same email; email unknown; not checked | the name's last part |
 | VIS-25, 26 | Signed-out card, before and after a switch | `runtimeAccounts` = `signed_out`, "Draft the changelog for 1.6" |
 | VIS-27, 28 | Node not reachable; Phone access off | `scenario` = `mobile_runs_node_offline`, `mobile_phone_access_off` |
-| VIS-29, 30, 31 | 360 × 740: long email; Largest text; question | `runtimeAccounts` = `three` |
+| VIS-29, 30 | 360 × 740: long email; Largest text | `runtimeAccounts` = `three` |
+| VIS-31 | 360 × 740, Largest: question with a long node name | see the runbook |
 | VIS-32, 33 | 1180 × 820: two panes; question | start |
 | VIS-34, 35 | Chinese | start |
 | VIS-36 | 1280 × 860: limit card in the window after a switch | `runtimeAccounts` = `account_changed` |
 | VIS-37, 38 | Just started: first check running; Codex checked | `phoneList` = `first_check` |
 | VIS-39, 40, 41 | Accounts not readable; relayed; Codex needs no sign-in | `phoneList` = `unreadable`, `relayed`, `no_sign_in` |
+| VIS-42 | 390 × 844, Largest: run list | `textSize` = `largest` |
+| VIS-43, 44, 45 | 360 × 740: run list, Standard; Largest; Largest with a long node name | `textSize`; the name: see the runbook |
+| VIS-46 | Question, none running | start, switch Claude, then switch back |
+| VIS-47, 48 | 1180 × 820: Applications; a chat after Accounts | start |
 
 Keys and commands: `ui-reference-runbook.md`, section phone-account-switch-902.
 
@@ -367,5 +372,6 @@ Sign-in, add and remove on the phone; usage and plan; proposing an account; othe
 
 ## Open Decisions And Risks
 
-- The user's approval. The Solution Designer reviewed logic and texts at `12f4116f`; his six corrections are in this version.
+- The user's approval. He saw `9095bafe` and wanted Accounts global like Applications. The Solution Designer then decided the UI (`ui-direction.md`, SR-005); it is built here as written.
+- At 360 px and Largest text about 9 to 10 characters of the node's name are left ("Embedded …", "Studio Mac …"). Before this change, with two buttons, it was 7 ("Embedde…").
 - DC-7 changes the desktop's card too, as proposed in the request.

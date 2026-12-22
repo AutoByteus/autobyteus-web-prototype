@@ -44,20 +44,9 @@
         <p class="mt-1 text-xs">{{ diagnostic.recoveryAction }}</p>
       </div>
 
-      <ul class="mt-2 divide-y divide-slate-100 border-y border-slate-100" data-testid="mobile-node-actions">
-        <!-- phone-account-switch-902: the node's accounts have a place of their own that is always here. -->
+      <!-- Only in the Android app: a browser tab has no node list to switch in. -->
+      <ul v-if="shell" class="mt-2 border-y border-slate-100" data-testid="mobile-node-actions">
         <li>
-          <button type="button" class="flex min-h-[3.5rem] w-full items-center gap-3 text-left active:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500" data-testid="mobile-open-accounts" @click="$emit('open-accounts')">
-            <Icon icon="heroicons:user-circle-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-500" aria-hidden="true" />
-            <span class="min-w-0 flex-1">
-              <span class="block text-base font-medium leading-5 text-slate-900">{{ t('mobile.accounts.title') }}</span>
-              <span class="block text-[0.8125rem] leading-5 text-slate-500">{{ t('mobile.accounts.runtimes') }}</span>
-            </span>
-            <Icon icon="heroicons:chevron-right-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-400" aria-hidden="true" />
-          </button>
-        </li>
-        <!-- Only in the apps: a browser tab has no node list to switch in. -->
-        <li v-if="shell">
           <button type="button" class="flex min-h-[3.5rem] w-full items-center gap-3 text-left active:bg-slate-50" data-testid="mobile-switch-node" @click="shell.bridge.showNodeList()">
             <Icon icon="heroicons:arrows-right-left-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-500" aria-hidden="true" />
             <span class="min-w-0 flex-1">
@@ -81,7 +70,6 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { onMounted, ref } from 'vue';
-import { useLocalization } from '~/composables/useLocalization';
 import MobileBottomSheet from '~/components/mobile/MobileBottomSheet.vue';
 import type { MobileConnectionDiagnostic } from '~/types/remoteAccess';
 import { getShellBridge, type ShellBridge } from '~/utils/remoteAccess/shellBridge';
@@ -93,8 +81,7 @@ defineProps<{
   diagnostic: MobileConnectionDiagnostic | null;
   demo?: boolean;
 }>();
-defineEmits<{ (event: 'close'): void; (event: 'check'): void; (event: 'unpair'): void; (event: 'leave-demo'): void; (event: 'open-accounts'): void }>();
-const { t } = useLocalization();
+defineEmits<{ (event: 'close'): void; (event: 'check'): void; (event: 'unpair'): void; (event: 'leave-demo'): void }>();
 
 /** The Android app's bridge and its node count, when the page runs in the app. */
 const shell = ref<{ bridge: ShellBridge; nodeCount: number } | null>(null);

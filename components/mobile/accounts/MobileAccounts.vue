@@ -4,7 +4,7 @@
   <section class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-accounts">
     <MobileScreenBar :back-label="t('mobile.accounts.back')" @back="$emit('back')">
       <template #title>
-        <div class="min-w-0 flex-1 px-2">
+        <div class="min-w-0 flex-1 px-2" data-testid="mobile-accounts-heading">
           <h1 class="truncate text-base font-semibold leading-5 text-slate-900" data-testid="mobile-screen-title">{{ t('mobile.accounts.title') }}</h1>
           <p class="truncate text-xs leading-4 text-slate-500" data-testid="mobile-accounts-node">{{ nodeName }}</p>
         </div>
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
@@ -58,8 +58,7 @@ import { accountNameOf } from './accountNames';
 import { useLocalization } from '~/composables/useLocalization';
 import { checkAgain, startReading, switchOnPhone, usePhoneAccounts } from '~/prototype/phone-accounts/phoneAccountsWorld';
 
-/** `runtimeKind`: the open chat's runtime when the screen was opened from a chat; its accounts are then in view. */
-const props = defineProps<{ nodeName: string; runtimeKind: string | null }>();
+const props = defineProps<{ nodeName: string }>();
 defineEmits<{ (event: 'back'): void }>();
 const { t } = useLocalization();
 const { state, runtimes, accessOff } = usePhoneAccounts();
@@ -83,11 +82,5 @@ const unknownSwitches = computed(() => runtimes.value.flatMap((runtime) => {
   return pending?.phase === 'unknown' ? [t('mobile.accounts.notKnown', { name: agentRuntimeName(runtime.kind), who: accountNameOf(runtime.accounts, pending.who, t('settings.agentRuntimes.accounts.thisAccount')), node: props.nodeName })] : [];
 }));
 
-const reveal = (): void => { if (props.runtimeKind) void nextTick(() => document.querySelector(`[data-testid="mobile-accounts-${props.runtimeKind}"]`)?.scrollIntoView({ block: 'nearest' })); };
-onMounted(reveal);
-let revealed = false;
-watch(() => state.link, (link) => {
-  if (link === 'unreachable') asking.value = null;
-  if (link === 'ready' && !revealed) { revealed = true; reveal(); }
-});
+watch(() => state.link, (link) => { if (link === 'unreachable') asking.value = null; });
 </script>

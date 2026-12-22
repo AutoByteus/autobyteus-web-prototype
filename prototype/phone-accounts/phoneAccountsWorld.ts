@@ -35,7 +35,7 @@ export interface PhoneRuntime { kind: string; shows: RuntimeShows; /** No check 
 /** `switching`: sent, no answer yet. `unknown`: the answer was lost; only a new reading of the node settles it. */
 export interface PendingSwitch { id: string; who: Identity; from: Identity; phase: 'switching' | 'unknown' }
 export type PhoneNote =
-  | { kind: 'switched'; who: Identity; from: Identity; workingStopped: number; notStopped: number }
+  | { kind: 'switched'; who: Identity; from: Identity; notStopped: number }
   | { kind: 'switchedAnswerLost'; who: Identity; from: Identity }
   | { kind: 'answerLost'; active: Identity }
   | { kind: 'ended'; who: Identity } | { kind: 'unread'; who: Identity; active: Identity } | { kind: 'busy' | 'failed'; who: Identity }
@@ -141,7 +141,7 @@ export const switchOnPhone = async (kind: string, id: string): Promise<void> => 
   const result = how === 'busy' ? { code: 'busy' as const, ...names } : await answer
   state.pending[kind] = undefined
   if (!result) return
-  if (result.code === null) state.notes[kind] = { kind: 'switched', who: result.who, from: result.from, workingStopped: result.workingStopped, notStopped: result.notStopped }
+  if (result.code === null) state.notes[kind] = { kind: 'switched', who: result.who, from: result.from, notStopped: result.notStopped }
   else if (result.code === 'unread') state.notes[kind] = { kind: 'unread', who: result.who, active: result.from }
   else state.notes[kind] = { kind: result.code, who: result.who }
 }

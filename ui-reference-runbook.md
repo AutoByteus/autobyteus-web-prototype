@@ -1157,11 +1157,12 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 
 ## phone-account-switch-902 (the phone's Accounts screen)
 
-- Phone page: <http://127.0.0.1:4902/mobile> (`corepack pnpm dev --port 4902`). Tap the node's name › Accounts, or a chat's ⋮ › Accounts.
+- Phone page: <http://127.0.0.1:4902/mobile> (`corepack pnpm dev --port 4902`). Accounts is the person at the top of the run list, between Applications and ⋮.
 - The phone starts with `autobyteus.prototype.runtimeAccounts` = `phone`: two accounts of Codex and of Claude, agents running on both. The other states of runtime-accounts-redesign-498 work here too (its `not_shared` is gone, as in the app); new: `not_stopped` (one of Claude's agents can't be stopped).
 - How the next switches end, `autobyteus.prototype.phoneSwitch`: absent (after about 2 s), `slow` (10 s), `busy` (refused), `lost_done` and `lost_not_done` (the connection drops for 12 s; the node switched, or never got it), `lost_late` (the connection is back while the node is still busy with the change), `lost_short`, `lost_stays` (a minute).
 - What the node can say, `autobyteus.prototype.phoneList`: absent (accounts), `first_check` (the node just started and has checked nothing; Grok turns out not to be installed; starts again with a reload), `unreadable` (the node can't read its accounts), `relayed` (only signed in or not), `no_sign_in` (Codex needs none).
 - The phone's or the browser's own offline mode works as well. Use a build for that (`npx nuxt build`, then `node .output/server/index.mjs`; stop the dev server first), because the dev server's page reloads when it was away.
 - Node away: `autobyteus.prototype.scenario` = `mobile_runs_node_offline` or `mobile_phone_access_off`.
+- A long node name: set `nodeName` in `autobyteus.remote_access.mobile_session` (an example session, made on the first opening) and reload.
 - Chats: "Send the pilot invitation email (one time)" (usage limit, Codex); "Draft the changelog for 1.6" with `signed_out` (signed out, Claude).
 - Reset: clear the site's local storage and reload.

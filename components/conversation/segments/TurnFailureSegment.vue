@@ -50,7 +50,7 @@
           <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
           <TurnFailureButton v-if="segment.signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
           <!-- phone-account-switch-902: the phone's own place for accounts, until agents use another one. Never on the usage-limit card. -->
-          <TurnFailureButton v-if="segment.signedOut && !account.now && onPhone && !isIosDemo()" variant="secondary" data-testid="turn-failure-open-accounts" @click="navigation.openAccounts(segment.runtimeKind)">{{ t('turnFailure.signedOut.openAccounts') }}</TurnFailureButton>
+          <TurnFailureButton v-if="segment.signedOut && !account.now && onPhone && !isIosDemo()" variant="secondary" data-testid="turn-failure-open-accounts" @click="navigation.openAccounts()">{{ t('turnFailure.signedOut.openAccounts') }}</TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">

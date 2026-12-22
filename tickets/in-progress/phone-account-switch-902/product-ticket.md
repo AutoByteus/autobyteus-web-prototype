@@ -6,10 +6,10 @@
 - Title: Switch provider accounts from the phone
 - Mode: Product Experience Design (existing surface: the phone page, the failed-turn card)
 - Status: `Awaiting User Review`
-- Related requirements revision: SR-001 (Draft, approved together with this design)
+- Related requirements revision: SR-001 (Draft, approved together with this design); UI direction SR-005
 - Related IDs: UC-001 to 008, REQ-001 to 006, AC-001 to 007, AC-009, DEC-002
 - Critical journey: a chat stopped at a limit → Accounts → switch → the same chat → Continue
-- In scope: Accounts on the phone, the ways to it, both failed-turn cards
+- In scope: Accounts on the phone, the button to it, both failed-turn cards
 - Non-goals: sign-in, add, remove; usage; a proposed account; other nodes
 
 ## Design & Repository Context
@@ -30,16 +30,16 @@
 
 - UI/UX specification: `ui-ux-spec.md`
 - Runnable UI reference entry point: `/mobile`; review: <https://normys-macbook-pro.tail0347f8.ts.net:8454/>
-- Visual-reference directory: `visual-references/` (VIS-01 to VIS-41, review captures)
+- Visual-reference directory: `visual-references/` (VIS-01 to VIS-48, without VIS-08, review captures)
 - Supporting: `ui-reference-runbook.md`, section phone-account-switch-902
-- Checked in the browser: all seven journeys at 390 × 844; lists at 360 × 740; Largest text; tablet 1180 × 820 and 820 × 1180; Chinese; airplane mode, leaving and reloading during a switch, on the build; the demo, a chat on another node, the desktop page and both desktop cards. The page of starting states exists only in the review share
+- Checked in the browser: all seven journeys at 390 × 844; lists at 360 × 740; Largest text; tablet 1180 × 820 and 820 × 1180; Chinese; airplane mode, leaving and reloading during a switch, on the build; the header at 390 and 360 px in all text sizes; the four walks of the UI direction; the demo, a chat on another node, the desktop page and both desktop cards. The page of starting states exists only in the review share
 - User-confirmation reference: pending
 - Data: every account, chat and number is invented for the reference; no real account was read
 - Mocked boundaries and limitations: the specification's "Data, Contract, And Mock Boundaries"; not tried on a real phone by the designer
 
 ## Outcome And Handoff
 
-- Review: the Solution Designer checked `12f4116f` on 2026-12-22 (structure, answers and texts stay; six corrections, done). The user is asked to look at the shared page
+- Review: the Solution Designer checked `12f4116f` on 2026-12-22 (six corrections, done in `9095bafe`). The user saw `9095bafe` and wanted Accounts global like Applications; the Solution Designer decided the UI (SR-005), built as written
 - Remaining product decisions: the approval
 - Next expected action: the Solution Designer checks it and shows it to the user
 - Return context: result to the Solution Designer by run id

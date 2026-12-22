@@ -7,7 +7,7 @@
     <button
       ref="buttonRef"
       type="button"
-      class="flex h-12 min-h-[44px] w-12 min-w-[44px] items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="flex h-12 min-h-[44px] w-[44px] items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       :aria-label="t('mobile.onThisPhone.title')"
       aria-haspopup="menu"
       :aria-expanded="open"
