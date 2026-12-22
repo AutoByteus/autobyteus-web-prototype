@@ -31,6 +31,9 @@ export const scenarioCatalog = Object.freeze({
   token_unavailable: 'Token Statistics range predates analytics tracking and cannot be reconstructed.',
   token_mixed_currency: 'Token Statistics contains exact rows in currencies that cannot be combined.',
   token_local: 'Token Statistics contains only local usage with no API bill.',
+  token_cache_zero: 'Token Statistics reports a cache hit rate of zero.',
+  token_cache_not_reported: 'Token Statistics has no reported cache use.',
+  token_cache_unknown: 'Token Statistics does not know the cache state.',
   agy_runtime: 'Populated data where the Antigravity runtime is also available (its auto-approve control is locked on).',
   // package-clone-auto-update-457: an agent made by hand in the app's own storage, next to the package and built-in ones.
   personal_settings: 'Populated data with one more agent, made by hand in the app\'s own storage (it has no personal-settings base).',
@@ -1287,6 +1290,8 @@ function baseOperationFixture(operationName, variables = {}, state) {
     rootTeamRunId: variables.teamRunId || teamRun.teamRunId,
     agentDefinitionId: teamRun.members[0].agentDefinitionId,
   })
+  // An Org member's usage belongs to its own run; it has no Team root.
+  const orgMemberTokenSummary = createTokenUsageSummary({ runId: variables.agentRunId || 'org-member-analyst-001' })
   const requestedFolderPath = String(variables.folderPath || '').replace(/^\/+|\/+$/g, '')
   const folderChildren = requestedFolderPath === 'docs'
     ? {
@@ -1522,7 +1527,7 @@ function baseOperationFixture(operationName, variables = {}, state) {
     ListAgentTeamRunsWithMemory: { listAgentTeamRunsWithMemory: paged(c.empty ? [] : [{ ...teamRun, memory: memoryFlags, memberTargets: teamRun.members.map(member => ({ memberAddress: member.memberAddress, displayName: member.memberName, agentRunId: member.agentRunId, agentDefinitionId: member.agentDefinitionId, lastUpdatedAt: fixedNow, memory: memoryFlags })) }]) },
     GetAgentRunMemoryView: { getAgentRunMemoryView: runMemoryView }, GetTeamMemberRunMemoryView: { getTeamMemberRunMemoryView: runMemoryView },
     GetAgentOrgMemberRunMemoryView: { getAgentOrgMemberRunMemoryView: runMemoryView },
-    GetAgentOrgMemberTokenUsageSummary: { getAgentOrgMemberTokenUsageSummary: teamMemberTokenSummary },
+    GetAgentOrgMemberTokenUsageSummary: { getAgentOrgMemberTokenUsageSummary: orgMemberTokenSummary },
     GetAgentRunTokenUsageSummary: { getAgentRunTokenUsageSummary: agentTokenSummary },
     // 4dee901: a standalone run's usage including its collaborators and task copies.
     GetStandaloneRunTokenUsageSummary: { getStandaloneRunTokenUsageSummary: agentTokenSummary }, GetTeamRunTokenUsageSummary: { getTeamRunTokenUsageSummary: teamTokenSummary }, GetTeamMemberTokenUsageSummary: { getTeamMemberTokenUsageSummary: teamMemberTokenSummary },

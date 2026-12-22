@@ -22,7 +22,7 @@
             :class="secondaryButton"
             :disabled="isChecking"
             data-testid="agent-runtimes-check-again"
-            @click="() => { void state.check(); void recheckAccounts() }"
+            @click="state.check()"
           >
             <span v-if="isChecking" class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>
             {{ isChecking ? t('settings.agentRuntimes.checking') : t('settings.agentRuntimes.checkAgain') }}
@@ -67,7 +67,9 @@
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
             @switch-channel="state.switchChannel(runtime.runtimeKind)"
-            @announce="(text) => { accountAnnouncement = text; void state.refresh() }"
+            :checking="state.requestingCheck.value"
+            :account-actions="state.accountActions"
+            @announce="(text) => { accountAnnouncement = text }"
           />
         </ul>
       </div>
@@ -85,7 +87,6 @@ import { isRowChecking, useAgentRuntimes, type AgentRuntimeAnnouncement } from '
 import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
-import { recheckAccounts } from '~/prototype/runtime-accounts/accountsWorld'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
@@ -133,7 +134,7 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-/** runtime-accounts-redesign-498 (design): what an account action did, for the polite live region. */
+/** What an account action did, for the polite live region. */
 const accountAnnouncement = ref('')
 const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 

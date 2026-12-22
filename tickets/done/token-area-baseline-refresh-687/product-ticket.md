@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `token-area-baseline-refresh-687` (baseline ticket for the design ticket `token-area-687`, Project Task autobyteus-687, package `token-area-per-provider`).
 - Title: Scoped baseline refresh of the token, key and limit surfaces to `origin/personal` `c13b29eb61` (first asked for `37759a4616`, then `4f85e08da4`).
-- Status: `Baseline Needed`
+- Status: `Completed` (accepted by the Product UI/UX Designer 2026-12-22)
 - Why (git and file check, 2026-12-21): the design repository's copies differ from the source at `37759a4616` in UI code on every surface the design ticket changes. Engineering shipped the Key Vault (autobyteus-779) and the automatic-switch notice (autobyteus-771) on 2026-12-20, after the design repository's last refresh.
   - Settings → Key Vault: all of `components/settings/vault/*` differ (source adds loading, retry and "checking" states for the page, Sharing and Others; the "choice removed" text; store moved to `stores/keyVaultStore.ts`).
   - Conversation, failed-turn card: `TurnFailureSegment.vue`, `TurnFailureRouterLine.vue` (different structure of the router line), `TurnFailureSwitchPicker.vue`, `turnFailure.ts` messages; the source has the automatic-switch notice (`segments/runtimeSwitchNotice.ts`, `SystemTaskNotificationSegment.vue`, `turnFailure.switchNotice.*`) that the design repository lacks.
@@ -27,5 +27,7 @@
 - Source (read only): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (`origin/personal`, 2026-12-22, version 1.5.20-beta.8). Moved from `37759a4616` and `4f85e08da4`: `git diff` is empty for Key Vault, Model Routing, Token tab and Token Statistics; the failed-turn card and Agent Runtimes changed with autobyteus-498. The checkout on disk was at `13c0022855` when this was written, without 498: read the files from the pinned commit
 - Baseline report: `ui-baseline-report.md` (new section expected at the top)
 - Dev port: 4687 (design ticket will use 4688)
-- Product acceptance: pending
-- Integration: pending. Cleanup: pending.
+- Product acceptance (2026-12-22): accepted. Checked: every component of the six surfaces is identical to the pin (own comparison with `git show`); the example data is invented (searched the new and changed fixtures for real names, addresses, keys and paths); the six surfaces looked at in the browser at 1440 px, the failed-turn card also in zh-CN. The Bootstrapper's 1,835 comparisons were not repeated.
+- Accepted gaps: the Token tab with an Org member open was checked in the copy only (same component as an agent's); a page error from chat to Settings that was there before; type errors.
+- App text to report to Engineering: zh-CN "LLM" is translated as 法学硕士 ("Master of Laws") in `settings.generated.ts`, `ProviderAPIKeyManager.llm_models` and `TokenUsageStatistics.llm_model`. The second is a heading of Token Statistics and is corrected in the design ticket.
+- Integration: `Completed`, fast-forward to `personal`. Cleanup: worktree and branch removed after integration.

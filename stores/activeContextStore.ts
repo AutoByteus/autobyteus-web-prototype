@@ -19,6 +19,7 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 import { hasSendableDraft, resolveAgentPrimaryAction } from '~/services/runSubmission/agentPrimaryAction';
 import { useAgentOrgContextsStore } from './agentOrgContextsStore';
 import { useAgentRunCollaborationStore } from './agentRunCollaborationStore';
+import type { RunRoot } from '~/services/runContinuation/switchProposalReading';
 import type {
   ActiveAgentWorkspaceTarget,
   TeamWorkspaceContextView,
@@ -186,6 +187,19 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     return metadata;
   };
 
+  // The binding that supplies Continue also names the run being read. A task's enclosing view
+  // (an Agent, Team or Org) is not the delegated run's execution root.
+  const activeRunRoot = computed<RunRoot | null>(() => {
+    const subject = activeWorkspaceTarget.value?.browse;
+    if (!subject) return null;
+    switch (subject.kind) {
+      case 'run': return { kind: 'agent', runId: subject.runId };
+      case 'teamMember': return { kind: 'agent_team', runId: subject.teamRunId };
+      case 'agentOrgMember': return { kind: 'agent_org', runId: subject.orgRunId };
+      case 'peerRun': return null;
+    }
+  });
+
   const activeAgentContext = computed<AgentContext | null>(() => {
     return activeWorkspaceTarget.value?.context ?? null;
   });
@@ -313,6 +327,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   return {
     activeAgentContext,
     activeWorkspaceTarget,
+    activeRunRoot,
     resolveWorkspaceMetadataForTarget,
     submissionPending,
     currentStatus,

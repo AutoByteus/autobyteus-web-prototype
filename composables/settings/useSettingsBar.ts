@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, type Ref } from 'vue';
 
 /**
- * vault-settings-779 (design): Settings on narrow screens (REQ-020). Below 768 px one slim bar names the page (pages/settings.vue).
+ * Settings on narrow screens (REQ-020). Below 768 px one slim bar names the page (pages/settings.vue).
  * A page that has opened one of its own entries gives the bar that step: its names, and the way back up.
  */
 export interface SettingsBarStep { parent: string; current: string; up: () => void }

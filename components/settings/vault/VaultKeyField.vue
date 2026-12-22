@@ -4,11 +4,11 @@
   <div ref="cell" class="vault-value min-w-0 focus:outline-none" tabindex="-1" data-testid="vault-field" @keydown.esc="onEsc" @keydown.enter="onEnter">
     <div class="space-y-2">
       <VaultSecretInput
-        v-model="value" :disabled="testing" :placeholder="current && !asking ? '' : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
+        v-model="value" :disabled="busy || testing" :placeholder="current && !asking ? '' : t(`settings.vault.${current ? 'enterNew' : 'enter'}${isToken ? 'Token' : 'Key'}`)"
         :label="nameOf(isToken ? 'token' : 'apiKey')" :description="current ? t('settings.vault.savedHidden') : undefined" :dots="Boolean(current) && !asking" testid="vault-key-input"
         @focus="asking = true" @blur="asking = false" @update:model-value="error = ''; asking = true"
       />
-      <input v-if="extra" v-model="extraValue" type="text" :disabled="testing" spellcheck="false" :class="field" :aria-label="nameOf(extra)" :placeholder="`${t(`settings.vault.${extra}`)}: ${extra === 'baseUrl' ? 'https://…' : 'projects/…/servingConfigs/…'}`" data-testid="vault-extra-input" @input="error = ''" />
+      <input v-if="extra" v-model="extraValue" type="text" :disabled="busy || testing" spellcheck="false" :class="field" :aria-label="nameOf(extra)" :placeholder="`${t(`settings.vault.${extra}`)}: ${extra === 'baseUrl' ? 'https://…' : 'projects/…/servingConfigs/…'}`" data-testid="vault-extra-input" @input="error = ''" />
     </div>
     <p v-if="testing" class="mt-1.5 text-sm text-gray-600" role="status" data-testid="vault-testing">{{ t('settings.vault.testing') }}</p>
     <p v-else-if="error" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="vault-form-error">{{ error }}</p>
@@ -23,8 +23,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useVault } from '~/composables/settings/useVault'
-import type { VaultKey } from '~/prototype/vault/vaultWorld'
+import { useVault } from '~/stores/keyVaultStore'
+import type { VaultKey } from '~/types/keyVault'
 import VaultSecretInput from './VaultSecretInput.vue'
 import { field, primaryButton } from './vaultStyles'
 
@@ -34,7 +34,7 @@ import { field, primaryButton } from './vaultStyles'
  */
 const props = defineProps<{ keyring: string; current?: VaultKey; /** The name typed for a new key. */ label?: string }>()
 const emit = defineEmits<{ (event: 'saved'): void }>()
-const { t, busy, addKey, editKey, labelTaken, keyringName, testQwen } = useVault()
+const { t, busy, saveKey, labelTaken, keyringName } = useVault()
 
 /** Alibaba gives address and key together; a serving config path names the key's Google Cloud project. */
 const extra = computed(() => props.keyring === 'QWEN' ? 'baseUrl' as const : props.keyring === 'VERTEX_AI_SEARCH' ? 'servingConfig' as const : null)
@@ -73,12 +73,15 @@ const problem = () => {
 const save = async () => {
   if (busy.value || (props.current && !changed.value)) return
   error.value = problem(); if (error.value) return
-  const form = { label: props.current?.label ?? props.label, value: value.value, ...(extra.value ? { [extra.value]: extraValue.value } : {}) }
-  if (props.keyring === 'QWEN') {
-    testing.value = true; const refused = await testQwen(form); testing.value = false
-    if (refused) { error.value = t(`settings.vault.qwenTest.${refused}`, { address: new URL(extraValue.value.trim()).host }); return }
+  const form = {
+    ...(!props.current && { label: props.label?.trim() }),
+    ...(value.value.trim() && { value: value.value.trim() }),
+    ...(extra.value && extraChanged.value && { [extra.value]: extraValue.value.trim() }),
   }
-  if (!await (props.current ? editKey(props.keyring, props.current.id, form) : addKey(props.keyring, form))) return
+  testing.value = props.keyring === 'QWEN'
+  const result = await saveKey(props.keyring, props.current?.id, form, extraValue.value.trim())
+  testing.value = false
+  if (!result.saved) { error.value = result.error; return }
   value.value = ''; emit('saved')
   if (props.current) leave()
 }

@@ -1,6 +1,87 @@
 # UI Baseline Report
 
-## Scoped refresh `agent-runtimes-baseline-refresh-498` (read this first)
+## Scoped refresh `token-area-baseline-refresh-687` (read this first)
+
+**Settings → Key Vault, Agent Runtimes, Model Routing and Token Statistics, the Token tab (agent, Team, Org), and in a conversation the failed-turn card, the router's line, the Switch model picker and the automatic-switch notice now reflect `autobyteus-web` at `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (1.5.20-beta.8), in English and zh-CN, at 1440 and 390 px width.** Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `token-area-687` (autobyteus-687). Ticket: `tickets/done/token-area-baseline-refresh-687/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then starts the design ticket from it.
+- Know before accepting:
+  1. Everything of `runtime-accounts-redesign-498` that the app also has is now the app's own file, on Agent Runtimes and on the failed-turn card. The design's own versions are gone, as the ticket's last scope decision says.
+  2. With an Org **member** open, the Token tab was checked in the copy only (see Known gaps).
+  3. The app's Chinese text for "LLM models" on a custom provider reads `法学硕士模型` ("Master of Laws models"). It is the app's own text and is copied as it is; it looks like a translation slip worth reporting to Engineering.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/token-area-baseline-refresh-687` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/token-area-baseline-refresh-687`, dedicated to this ticket.
+- Accepted design base: `3c327d02979dc18a8d489e728a86470f076d5a40` (still the newest `origin/personal` on 2026-12-22); worktree `HEAD` is the Designer's `74837051`.
+- Source: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `c13b29eb61`, read only, through a `git archive` export (the checkout on disk is at another commit and was not moved). On 2026-12-22 `origin/personal` is one commit further (`2adb47d78c`); that commit changes nothing in `autobyteus-web`.
+- Run (verified in this worktree):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4687
+  ```
+  Review URLs: `http://127.0.0.1:4687/settings?section=vault`, `?section=agent-runtimes`, `?section=model-routing`, `?section=token-usage`, and `http://127.0.0.1:4687/workspace`. The first load after a clean start can be blank while Vite prepares dependencies; reload. Reset: `localStorage.clear()`, reload.
+- Starting states: `prototype-scenarios.md` (section of this ticket and the two vault sections) and `ui-reference-runbook.md` (first section). They are hidden keys, with no control in the UI.
+
+### What changed
+
+- **Copied byte-identical from the source: 86 files** (`evidence/token-area-baseline-refresh-687/copied-files-audit.txt`): every component, composable, store, type, GraphQL document and message file of the surfaces above.
+- **Merged by hand**, because each also serves accepted design-only work: `stores/activeContextStore.ts`, `stores/llmProviderConfig.ts`, `localization/messages/zh-CN/settings.generated.ts`, `graphql/{queries,mutations}/server_settings_*.ts`.
+- **Contracts:** `vendor/autobyteus-agent-presentation-contracts` gained the source's `continue-turn-dtos` and `switchable-models`; nothing else in it changed.
+- **Simulation beneath the pages:** `prototype/vault/vaultNode.ts` (answers the Key Vault page's requests), `prototype/runtime-accounts/{accountsWorld,accountsNode,signIns}.ts` (accounts, and the sign-in terminal), `prototype/model-routing/*` (requests, filters), `prototype/turn-failure/*`, `prototype/provider-keys/*`, `prototype/source-observation/*`, with hooks in `utils/apolloClient.ts` and `plugins/00.prototype-state.client.ts`.
+- **Example data corrected:** an Org member's token usage was answered as a Team's, so its Token tab said "temporarily unavailable"; a failed read on Token Statistics → Runs showed its message twice, where the app shows it once.
+- **Removed, no longer used:** `composables/settings/useVault.ts`, `components/settings/providerApiKey/providerApiKeyGeminiActions.ts`.
+
+### Reconciliation with accepted design changes
+
+- Source wins (the app now implements them): `vault-settings-779`, `model-routing-telemetry-314`, `runtime-account-choice-888`, `runtime-accounts-redesign-498`, and the failed turn's card, account line, "Open Agent Runtimes" and router line. What the example pages do follows the app's texts too: a switch stops the agents that work on the account, a sign-in never changes the account in use, and what can't be stopped or removed says so.
+- Starting states dropped because the app has no such state: `runtimeAccounts` = `not_shared`, `off`; `modelRouting` = `stats_error`; `providerKeys` = `qwen_repair`.
+- Kept, no source equivalent: the Windows app's own window on Agent Runtimes and its Computers tab, Your AutoByteus, run Settings' design-only parts, the phone designs, and every surface outside this scope.
+- Not taken, out of scope: the app's other changes since beta.7 (the phone's Team member settings and terminal, among others). The Org run's new live connection is one of them.
+
+### Mock data origin
+
+Every email, organization, account, key label, provider setup, usage number, cost, decision, time and node is invented in the design's own fixture files; model names are examples from the baseline's own catalog. Nothing was read or copied from a real node, vault, account, vendor or usage log. No typed key is kept. Sign-in never reaches a vendor: its address opens a stand-in page. In the checks the pages made no request outside their own address.
+
+### Inventory and results
+
+Method: the pinned source (served from the export against the observation node, with a disposable adapter that gives it the same invented data) and the design copy side by side in headless Chrome. Every element of the surface was compared: tag, classes, box, own text, value, colours, font, aria state, test id. Per state: `evidence/token-area-baseline-refresh-687/results.txt`.
+
+**1,818 of 1,835 states identical**, each at 1440 or 390 px, in English or zh-CN.
+
+| Surface | States covered | Identical |
+| --- | --- | --- |
+| Settings → Key Vault: API keys, Others, Sharing | Every tab, form, menu, refusal, busy and failed read; both nodes' windows; custom providers | 700 of 700 |
+| Settings → Agent Runtimes | Account lists, Switch, Remove, Add account and its terminal, sign in again, checks, failures, remote and relayed windows, update channels, the DeepSeek Harness key line with each reason | 396 of 396 |
+| Settings → Model Routing: Configuration, Decisions, Runtimes | Every starting state, filters, opened requests, switching the router, the time limit, save and read failures | 264 of 272 |
+| Settings → Token Statistics: overview, Runs, By model | Ranges, loading, failed, empty, partial, unavailable, currencies, local, cache states | 184 of 184 |
+| Token tab: agent, Team, Org | Costs, cache states, over the window, compacted, loading, failed, details open | 92 of 95 |
+| Conversation: failed-turn card, router's line, Switch model picker, automatic-switch notice | Every card, account line, refusal, switch outcome and notice wording | 182 of 188 |
+
+The 17 others:
+
+- Model Routing, 8: with the router's model menu open, AutoByteus shows its number of models, 2, in the copy. The comparison node has not read that list, so the app shows no number there. Sample data only.
+- Token tab, 3: an Org member (see Known gaps).
+- Conversation at 390 px, 6: the position of a hidden element without size; nothing visible differs.
+
+Pixels: all pairs of screenshots were compared too. Where the panels are the same, what is left is noise of a few pixels, the random part of a newly made sample access key, a screenshot taken a moment earlier on one side, a different scroll position, or sample conversation text outside the Token panel.
+
+Walked through in the copy: signed out → Continue stops again → **Open Agent Runtimes** → Switch → "Agents now use …" on the card → Continue works; a usage limit with a second account; **Add account** through the terminal and the stand-in page, kept after a reload; the phone's card, without **Open Agent Runtimes**. Looked at once, without page errors: Notifications, the workspace Terminal, an application's settings, MCP Servers, Integrations, Basics, Chat, Agent Runtimes in the Windows app's own window, the phone's run list.
+
+### Known gaps
+
+- **Token tab of an Org member:** the app opens a stopped Org's member over a new live connection that the comparison's node does not have, so the app's side could not be opened there. The tab itself is the same byte-identical component compared for an agent's run; in the copy it shows the member's numbers. The Org run without a member open was compared and is identical.
+- Before this refresh as well: going from a chat to Settings logs one page error (`Cannot assign to read only property 'kind'`). Nothing visible breaks; the store involved was not changed here.
+- Not compared: the app shell around the panels, left navigation, and the pages reached by links that are out of scope.
+- A type check of the copy reports errors in some of the changed files (the copy's own answering client is typed more narrowly than the app's, and older design files). They were not cleaned up: the pages run, and the copied files are the app's own.
+- No tests or check scripts were added; the comparison harness is disposable and lives outside the repository (`~/.cache/ui-baseline/token-687/`).
+
+## Scoped refresh `agent-runtimes-baseline-refresh-498`
 
 **Settings → Agent Runtimes (`/settings?section=agent-runtimes`) now reflects `autobyteus-web` at `37759a46160b9ca8ccb40b86abb4beb7c92b3217`, in English and zh-CN, at 1440 and 390 px width.** Only the states the changed files affect were compared: the update channel name, the newer channel hint and Switch, and the Sign-in / API key choice with its save failure; the rest of the page got one load-and-look pass. Every other surface keeps its pin.
 

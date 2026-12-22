@@ -26,7 +26,7 @@ const messages = {
   'settings.components.settings.ProviderAPIKeyManager.audio_models': '音频模型',
   'settings.components.settings.ProviderAPIKeyManager.image_models': '图像模型',
   'settings.components.settings.ProviderAPIKeyManager.video_models': '视频模型',
-  'settings.components.settings.ProviderAPIKeyManager.llm_models': '大语言模型',
+  'settings.components.settings.ProviderAPIKeyManager.llm_models': '法学硕士模型',
   'settings.components.settings.ProviderAPIKeyManager.no_models_found': '未找到型号',
   'settings.components.settings.ProviderAPIKeyManager.reload_all_models': '重新加载所有模型',
   'settings.components.settings.ProviderAPIKeyManager.reload_models': '重新加载模型',

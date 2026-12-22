@@ -78,6 +78,8 @@ export interface SystemTaskNotificationSegment {
    * its block's (autobyteus-688 C-5: a notice of no turn is its own unit).
    */
   turnId?: string | null;
+  /** Opaque display data for this notice, absent on older frames. */
+  details?: Record<string, unknown>;
   /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
   preface?: string;
 }
@@ -113,36 +115,28 @@ export interface ErrorSegment {
 export type TurnFailureRefusalOutcome =
   | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
 
-/** `label`: null when not known. `vault`: the other node's vault; null is this node's own. */
-export interface TurnFailureKeyProblem {
+/**
+ * A turn that ended with an error and without an answer (autobyteus-83): one card per failed turn, at the turn, with what to
+ * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
+ * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
+ */
+export interface TurnKeyProblem {
   problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
   keyring: string;
   label: string | null;
   vault: { name: string; address: string } | null;
 }
 
-/**
- * A turn that ended with an error and without an answer (autobyteus-83): one card per failed turn, at the turn, with what to
- * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
- * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
- */
 export interface TurnFailureSegment {
+  accountIdentityId?: string;
+  keyProblem?: TurnKeyProblem;
+  switchProposal?: import('~/types/modelRouting').SwitchProposalReading;
   type: 'turn_failure';
   turnId: string;
   code: string;
   message: string;
   /** `usage_limit` when the runtime says it is a usage limit; the card's title and guidance follow it. */
   errorKind: 'usage_limit' | null;
-  /** vault-settings-779 (design): the turn failed because of a key (C11); null for every other failure. */
-  keyProblem?: TurnFailureKeyProblem | null;
-  /**
-   * runtime-accounts-redesign-498 (design): an opaque key for "this line of the runtime's accounts while it was this account", of the
-   * account a usage limit or an ended sign-in stopped. The node gives a line a new key when its account changes, so the card can
-   * never name the wrong one. The email is looked up on the node when the card is shown.
-   */
-  accountId?: string | null;
-  /** The turn stopped because its account was signed out: the card says so and opens Agent Runtimes. */
-  signedOut?: boolean;
   /** The launch the turn failed on: the card's runtime name, and where it looks up the reset time. */
   runtimeKind: string;
   llmModelIdentifier: string;

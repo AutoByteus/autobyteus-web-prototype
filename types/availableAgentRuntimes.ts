@@ -24,11 +24,14 @@ export interface AvailableModel {
   id: string
   name: string
   contextTokens?: number
+  /** Present on focused runtime reports. */
+  settings?: Array<{ name: string; type: string; values?: unknown[]; default?: unknown; minimum?: number; maximum?: number; description?: string }>
   blocked?: ModelBlock
 }
 
 export interface ExternalAgentRuntimeEntry {
-  runtime: 'codex_app_server' | 'claude_agent_sdk' | 'antigravity_cli' | 'grok_build'
+  accountIdentityId?: string
+  runtime: 'codex_app_server' | 'claude_agent_sdk' | 'antigravity_cli' | 'grok_build' | 'deepseek_harness'
   name: string
   signIn?: 'not checked'
   limits: UsageLimitView[] | 'not reported' | UnknownText

@@ -36,14 +36,16 @@ export function useVaultEntry(options: { tab: 'keys' | 'other'; param: 'provider
   const become = (id: string) => { beside.value = id; if (stacked.value) void router.replace({ ...list(), query: { ...list().query, [options.param]: id }, state: { vaultList: true } }); };
 
   /** Beside the details a link can name an entry low in the list: it comes into view. */
-  const showLinked = async () => { await nextTick(); if (asked.value && !stacked.value) document.querySelector(`[data-testid="${options.element(asked.value)}"]`)?.scrollIntoView({ block: 'nearest' }); };
+  const entry = (id: string) => Array.from(document.querySelectorAll<HTMLElement>('#vault-panel [data-testid]'))
+    .find(el => el.dataset.testid === options.element(id));
+  const showLinked = async () => { await nextTick(); if (asked.value && !stacked.value) entry(asked.value)?.scrollIntoView({ block: 'nearest' }); };
   onMounted(showLinked);
   watch(asked, (id) => { if (id) { beside.value = id; chosen = true; void showLinked(); } });
   // A link straight to an entry, or a window that became narrow: puts the list before it.
   watch([asked, stacked], async ([id, now], [, was]) => {
     if (!now) return;
     if (was === false && chosen && id !== beside.value) await open(beside.value);
-    else if (id && !window.history.state?.vaultList) await open(id);
+    else if (id && !window.history.state?.vaultList) await open(String(route.query[options.param]));
   }, { immediate: true });
 
   watch(opened, async (now, was) => {
@@ -53,7 +55,7 @@ export function useVaultEntry(options: { tab: 'keys' | 'other'; param: 'provider
     if (now) places[options.tab] = panel.scrollTop;
     await nextTick();
     panel.scrollTop = now ? 0 : places[options.tab] ?? 0;
-    (now ? document.getElementById('vault-entry') : document.querySelector<HTMLElement>(`[data-testid="${options.element(last)}"]`))?.focus({ preventScroll: true });
+    (now ? document.getElementById('vault-entry') : entry(last))?.focus({ preventScroll: true });
   });
   watchEffect(() => { step.value = opened.value ? { parent: t('settings.vault.title'), current: options.name(selected.value), up } : null; });
   onBeforeUnmount(() => { step.value = null; });
