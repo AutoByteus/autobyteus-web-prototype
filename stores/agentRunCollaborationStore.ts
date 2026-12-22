@@ -235,6 +235,33 @@ export const useAgentRunCollaborationStore = defineStore('agentRunCollaboration'
   }
   const selectedChild = (hostRunId: string): string | null => selection[hostRunId] ?? null
 
+  // run-section-baseline-refresh-775: what the copied run section (2102e534b9) asks of a run's tree rows (the server's
+  // rows, `runTreeStore`): their folds, the selected row, and the stored view read once for a listed run. A delegated
+  // row selects its agent under the run, as this view's children were selected.
+  const toggledRows = shallowReactive<Record<string, readonly string[]>>({})
+  const treeRowKeys = shallowReactive<Record<string, string | null>>({})
+  const isTeamTreeRow = (row: { kind: string }): boolean => row.kind === 'team' || row.kind === 'peer_team' || row.kind === 'org_team'
+  const isTreeRowExpanded = (runId: string, row: { key: string; kind: string }): boolean =>
+    isTeamTreeRow(row) === (toggledRows[runId] ?? []).includes(row.key)
+  const toggleTreeRow = (runId: string, key: string): void => {
+    const current = toggledRows[runId] ?? []
+    toggledRows[runId] = Object.freeze(current.includes(key) ? current.filter((candidate) => candidate !== key) : [...current, key])
+  }
+  const ensureStoredView = (runId: string, hasCollaboration: boolean): void => {
+    if (hasCollaboration && !contextFor(runId)) void inspect(runId)
+  }
+  const selectStandaloneRun = (runId: string): void => { selection[runId] = null; treeRowKeys[runId] = null }
+  const selectTreeRow = (runId: string, row: { key: string; openTarget: { runKind: string; runId: string; agentRunId: string; nodeId?: string } | null }): boolean => {
+    const target = row.openTarget
+    if (!target || target.runKind === 'agent_org') return false
+    if (!target.nodeId && target.runKind === 'agent' && target.runId === runId) { selectStandaloneRun(runId); return true }
+    selection[runId] = target.agentRunId
+    treeRowKeys[runId] = row.key
+    if (contextFor(runId)?.isListed(target.agentRunId)) ensureChildHydrated(runId, target.agentRunId)
+    return true
+  }
+  const selectedRowKey = (runId: string): string | null => (selection[runId] ? treeRowKeys[runId] ?? null : null)
+
   // Publication never changes disclosure: new Teams are closed until explicitly revealed.
   const isTaskTeamExpanded = (hostRunId: string, teamRunId: string) => (expandedTeams[hostRunId] ?? []).includes(teamRunId)
   const toggleTaskTeam = (hostRunId: string, teamRunId: string) => {
@@ -339,5 +366,6 @@ export const useAgentRunCollaborationStore = defineStore('agentRunCollaboration'
   return {
     contexts, errors, contextFor, syncHost, inspect, attach, release, beginHostTermination,
     selectChild, selectedChild, isTaskTeamExpanded, toggleTaskTeam, taskRows, hostMessagesView, childTargetFor, submit,
+    isTreeRowExpanded, toggleTreeRow, ensureStoredView, selectStandaloneRun, selectTreeRow, selectedRowKey,
   }
 })

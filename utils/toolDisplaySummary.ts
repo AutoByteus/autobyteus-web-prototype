@@ -1,3 +1,5 @@
+import { TOOL_SUMMARY_ARGUMENT_KEYS } from '@autobyteus/agent-presentation-contracts';
+
 export type ToolDisplaySummaryKind = 'command' | 'file' | 'text';
 
 export interface ToolDisplaySummary {
@@ -11,9 +13,9 @@ interface ToolDisplaySummaryOptions {
   preferCompactPath?: boolean;
 }
 
-const FILE_ARG_KEYS = ['path', 'file_path', 'filepath', 'filename', 'target_path'];
-const COMMAND_ARG_KEYS = ['command', 'cmd', 'script'];
-const TEXT_ARG_KEYS = ['query', 'prompt', 'url', 'message', 'text', 'title', 'name', 'raw'];
+// Which argument keys summarize a call, by kind: one list shared with the node's earlier-trace page cards
+// (`TOOL_SUMMARY_ARGUMENT_KEYS`, agent-presentation-contracts; autobyteus-609 D-E). This file owns how a summary is built.
+const KEYS = TOOL_SUMMARY_ARGUMENT_KEYS;
 
 const normalizeToolName = (toolName: string): string => toolName.trim().toLowerCase();
 
@@ -78,7 +80,7 @@ const normalizeFallbackText = (fallbackText: string | null | undefined, toolName
   return trimmed;
 };
 
-const pickFirstString = (obj: Record<string, any> | null, keys: string[]): string => {
+const pickFirstString = (obj: Record<string, any> | null, keys: readonly string[]): string => {
   if (!obj) {
     return '';
   }
@@ -109,6 +111,15 @@ const compactPath = (path: string): string => {
   return segments.slice(-2).join('/');
 };
 
+/** One leading `cd <folder> &&` or `cd <folder>;` (DEC-007): the folder every command of a run repeats. */
+const LEADING_CD = /^cd\s+(?:"[^"]*"|'[^']*'|[^\s;&]+)\s*(?:&&|;)\s*/;
+
+/** A command without its leading `cd`, unless nothing would be left. */
+const withoutLeadingCd = (command: string): string => {
+  const rest = command.replace(LEADING_CD, '');
+  return rest.trim() ? rest : command;
+};
+
 const redactSecrets = (text: string): string => {
   let sanitized = text;
   sanitized = sanitized.replace(/(api[_-]?key|token|password|passwd|secret)\s*=\s*([^\s]+)/gi, '$1=***');
@@ -124,18 +135,18 @@ export const getToolDisplaySummary = (
   const args = normalizeToolArguments(rawArgs);
   const fallbackText = normalizeFallbackText(options.fallbackText, toolName);
 
-  const commandText = pickFirstString(args, COMMAND_ARG_KEYS)
+  const commandText = pickFirstString(args, KEYS.command)
     || (isCommandToolName(toolName) ? fallbackText : '');
   if (commandText) {
     const sanitized = redactSecrets(commandText);
     return {
       kind: 'command',
-      text: sanitized,
+      text: withoutLeadingCd(sanitized),
       title: sanitized,
     };
   }
 
-  const pathText = pickFirstString(args, FILE_ARG_KEYS)
+  const pathText = pickFirstString(args, KEYS.file)
     || (isFileToolName(toolName) ? fallbackText : '');
   if (pathText) {
     const fullPath = normalizePath(pathText);
@@ -146,7 +157,18 @@ export const getToolDisplaySummary = (
     };
   }
 
-  const genericText = pickFirstString(args, TEXT_ARG_KEYS) || fallbackText;
+  const recipient = pickFirstString(args, KEYS.recipient);
+  if (recipient) {
+    const text = `→ ${recipient}`;
+    return { kind: 'text', text, title: text };
+  }
+
+  const taskKey = pickFirstString(args, KEYS.task);
+  if (taskKey) {
+    return { kind: 'text', text: taskKey, title: taskKey };
+  }
+
+  const genericText = pickFirstString(args, KEYS.text) || fallbackText;
   if (genericText) {
     const sanitized = redactSecrets(genericText);
     return {

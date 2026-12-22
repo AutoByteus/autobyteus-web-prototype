@@ -58,34 +58,25 @@
     <div class="flex min-w-0 flex-1 items-center justify-between py-1 pr-2">
       <div class="flex min-w-0 flex-1 items-center">
         <span class="member-status inline-flex flex-shrink-0 items-center">
-          <StatusDot class="mr-1.5" :status="row.row.currentStatus" />
+          <StatusDot class="mr-1.5" :status="displayedRunStatus(status, row.row.lastTurnFailed)" :background-tasks-running="backgroundTasksRunning" />
         </span>
-        <span
-          class="mr-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-[0.5625rem] font-semibold text-gray-600"
+        <!-- Its definition's picture (autobyteus-669 W-5), by the server tree's definition; else its initials. -->
+        <DefinitionAvatar
+          class="mr-1.5 h-4 w-4 rounded-full bg-gray-200 text-[0.5625rem] font-semibold text-gray-600"
           data-test="workspace-team-member-avatar"
+          :kind="row.memberKind === 'agent_team' ? 'team' : 'agent'"
+          :name="avatars.getTeamMemberDisplayName(row.row)"
+          :avatar-url="definitionAvatars.avatarOf(row.memberKind === 'agent_team' ? 'team' : 'agent', row.definitionId)"
         >
-          <img
-            v-if="avatars.showTeamMemberAvatar(row.row)"
-            :src="avatars.getTeamMemberAvatarUrl(row.row)"
-            :alt="`${avatars.getTeamMemberDisplayName(row.row)} avatar`"
-            class="h-full w-full object-cover"
-            @error="avatars.onTeamMemberAvatarError(row.row)"
-          >
-          <span v-else>{{ reconnectedName ? initialsFor(reconnectedName) : avatars.getTeamMemberInitials(row.row) }}</span>
-        </span>
-        <span v-if="!missingAgent" class="min-w-0 flex-1 truncate">{{ displayName }}</span>
-        <!-- agent-definition-reconnect-ui: this member's agent no longer exists. -->
-        <template v-else>
-          <span class="min-w-0 truncate">{{ displayName }}</span>
-          <Icon
-            icon="heroicons:exclamation-triangle-20-solid"
-            class="ml-1.5 h-3.5 w-3.5 flex-shrink-0 text-amber-500"
-            :aria-label="$t('reconnect.tree.missing', { id: missingAgent.missingDefinitionId })"
-            role="img"
-            data-test="workspace-member-agent-missing"
-          />
-          <span class="flex-1" aria-hidden="true" />
-        </template>
+          <template #fallback><span>{{ avatars.getTeamMemberInitials(row.row) }}</span></template>
+        </DefinitionAvatar>
+        <span class="min-w-0 flex-1 truncate">{{ displayName }}</span>
+        <span
+          v-if="row.leaving"
+          class="ml-1.5 flex-shrink-0 rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
+          data-test="workspace-member-leaving"
+          :title="t('workspace.history.hierarchy.leaving_title')"
+        >{{ t('workspace.history.hierarchy.leaving') }}</span>
       </div>
 
       <span
@@ -118,8 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAgentReconnect } from '~/composables/agentReconnect/useAgentReconnect';
-import { initialsFor } from '~/components/chat/chatComposerMenus';
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import WorkspaceHierarchyBranches from '~/components/workspace/history/WorkspaceHierarchyBranches.vue';
@@ -129,6 +119,13 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { WorkspaceHistoryAvatarBindings } from '~/components/workspace/history/workspaceHistorySectionContracts';
 import type { RunHistoryStableExecutionRow } from '~/stores/runHistoryTypes';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
+import { useRunStatusStore } from '~/stores/runStatusStore';
+import { teamOfAgentRun } from '~/prototype/team-member-stop/teamStopWorld';
+import { agentActivityLabel } from '~/utils/agentActivityPresentation';
+import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
+import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
+
+const definitionAvatars = useDefinitionAvatarStore();
 
 const props = defineProps<{
   row: RunHistoryStableExecutionRow;
@@ -152,20 +149,21 @@ const inspectionAttempt = computed(() => props.row.agentRunId
   ? runHistoryStore.getTeamMemberInspectionAttempt(props.row.teamRunId, props.row.agentRunId)
   : null);
 
-// agent-definition-reconnect-ui: a missing agent is marked; a reconnected collaborator's row reads
-// its agent's name in the row style (DEC-012).
-const reconnect = useAgentReconnect();
-const missingAgent = computed(() => props.row.memberKind === 'agent' ? reconnect.missingForRun(props.row.agentRunId) : null);
-const reconnectedName = computed(() => reconnect.collaboratorRowName(props.row.agentRunId));
-const displayName = computed(() => reconnectedName.value
-  || props.row.displayName || props.avatars.getTeamMemberDisplayName(props.row.row));
+const displayName = computed(() =>
+  props.row.displayName || props.avatars.getTeamMemberDisplayName(props.row.row));
 
 // A stable row is a configured member of the root Team; Teams are flat, so it is an Agent.
 const roleLabel = computed(() => t('workspace.history.hierarchy.role.agent'));
 
-const status = computed(() => props.row.row.currentStatus ?? AgentStatus.Offline);
+// team-member-stop-729 (design): a designed Team's member shows its status from the design world (its member stop).
+const status = computed(() => ((props.row.agentRunId ? useRunStatusStore().statusOf(props.row.agentRunId) : null)
+  && teamOfAgentRun(props.row.agentRunId) ? useRunStatusStore().statusOf(props.row.agentRunId!) as AgentStatus : null) ?? props.row.row.currentStatus ?? AgentStatus.Offline);
 
-const statusLabel = computed(() => t(`workspace.history.hierarchy.status.${status.value}`));
+/** The member's running background tasks, as its node answers them (autobyteus-448). */
+const runStatus = useRunStatusStore();
+const backgroundTasksRunning = computed(() => props.row.agentRunId ? runStatus.backgroundTasksOf(props.row.agentRunId) : 0);
+const statusLabel = computed(() => agentActivityLabel({ status: status.value, backgroundTasksRunning: backgroundTasksRunning.value },
+  t, () => t(`workspace.history.hierarchy.status.${status.value}`)));
 
 const identityLabel = computed(() => t('workspace.history.hierarchy.identity', {
   role: roleLabel.value,

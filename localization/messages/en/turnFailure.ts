@@ -7,10 +7,35 @@ const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} usage limit reached',
   'turnFailure.title.other': 'An Error Occurred',
   'turnFailure.resets': 'Resets at {{time}}',
+  // runtime-accounts-redesign-498 (design)
+  'turnFailure.signedOut.title': '{{runtime}} is signed out',
+  'turnFailure.signedOut.guidance': 'Sign in again, then continue.',
+  'turnFailure.signedOut.guidanceOther': 'Agents now use {{active}}. Continue to use it.',
+  'turnFailure.signedOut.guidanceOtherUnknown': 'Agents now use another account. Continue to use it.',
+  'turnFailure.signedOut.open': 'Open Agent Runtimes',
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',
   'turnFailure.guidance.other': 'Continue to try again, or switch the model.',
   'turnFailure.showMessage': 'Show the runtime’s message',
+  'turnFailure.key.title.NO_KEY_IN_USE': 'No {{provider}} key in use',
+  'turnFailure.key.title.VAULT_NOT_REACHABLE': 'Can’t reach {{node}}',
+  'turnFailure.key.title.ACCESS_KEY_REFUSED': '{{node}} refused the access key',
+  'turnFailure.key.title.SHARING_OFF': 'Sharing is off on {{node}}',
+  'turnFailure.key.title.KEY_REMOVED': 'The {{provider}} key “{{label}}” was removed',
+  'turnFailure.key.title.KEY_REMOVED_UNNAMED': 'The {{provider}} key this node used was removed',
+  'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER': '{{provider}} refused the key “{{label}}”',
+  'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER_UNNAMED': '{{provider}} refused the key',
+  'turnFailure.key.key': '{{provider}} key “{{label}}”',
+  'turnFailure.key.provider': '{{provider}} key',
+  'turnFailure.key.vault': 'Key Vault: {{name}} ({{address}})',
+  'turnFailure.key.ownVault': 'Key Vault: this node',
+  'turnFailure.key.openVault': 'Open Key Vault',
+  'turnFailure.key.guidance.NO_KEY_IN_USE': 'Choose a key in the Key Vault, then continue.',
+  'turnFailure.key.guidance.VAULT_NOT_REACHABLE': 'Check that AutoByteus is running on {{node}} and that its address has not changed, then continue.',
+  'turnFailure.key.guidance.ACCESS_KEY_REFUSED': 'Check the access key, then continue.',
+  'turnFailure.key.guidance.SHARING_OFF': 'Turn it on there, then continue.',
+  'turnFailure.key.guidance.KEY_REMOVED': 'Choose another key in the Key Vault, then continue.',
+  'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': 'Update the key or choose another one in the Key Vault, then continue.',
 
   // Buttons (REQ-005, REQ-009)
   'turnFailure.continue': 'Continue',
@@ -38,6 +63,10 @@ const turnFailureMessages = {
   'turnFailure.picker.groupAria': 'Models by runtime',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
+  // model-routing-telemetry-314 (SR-009): the router's progress on the card, one short line.
+  'turnFailure.router.asking': 'Router is choosing a model…',
+  'turnFailure.router.suggests': 'Router suggests',
+  'turnFailure.router.failed': 'Router failed: {{reason}}',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
 } as const satisfies TranslationCatalog;

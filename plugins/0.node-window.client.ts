@@ -1,21 +1,35 @@
-// shared-file-system-834 (design): a node window the desktop opens with Nodes → Open on linux-box runs in a tab of its own
-// (named `autobyteus-node-window:<entry>`). It is the desktop's external window bound to that entry, without changing the
-// starting state of any other tab: the context keys are answered for this tab only.
-export const NODE_WINDOW_PREFIX = 'autobyteus-node-window:'
+// voice-input-providers-853 (design): Nodes → Open on a node opens that node's own window in a tab of its own, so one
+// journey can be walked across two windows (this computer allows other computers; the Docker node uses it). The tab is
+// the desktop's external window, bound to that node's entry: only its starting-state keys differ, answered for that tab
+// alone by its name. Both tabs share the simulated nodes (localStorage).
+const PREFIX = 'autobyteus-node-window:'
+const ENTRIES = ['remote-docker', 'remote-linux-box']
 
 export default defineNuxtPlugin({
   name: 'node-window',
   enforce: 'pre',
-  setup() {
-    if (!window.name.startsWith(NODE_WINDOW_PREFIX)) return
-    const entry = window.name.slice(NODE_WINDOW_PREFIX.length)
-    const original = Storage.prototype.getItem
-    Storage.prototype.getItem = function getItem(this: Storage, key: string) {
-      if (this === window.localStorage) {
-        if (key === 'autobyteus.prototype.context') return 'electron_external'
-        if (key === 'autobyteus.prototype.windowEntry') return entry
+  setup(nuxtApp) {
+    const entryId = window.name.startsWith(PREFIX) ? window.name.slice(PREFIX.length) : null
+    if (entryId) {
+      const original = Storage.prototype.getItem
+      Storage.prototype.getItem = function getItem(this: Storage, key: string) {
+        if (this === window.localStorage) {
+          if (key === 'autobyteus.prototype.context') return 'electron_external'
+          if (key === 'autobyteus.prototype.windowEntry') return entryId
+          if (key === 'autobyteus.prototype.scenario') return 'nodes_user'
+        }
+        return original.call(this, key)
       }
-      return original.call(this, key)
     }
+    nuxtApp.hook('app:mounted', () => {
+      const api = window.electronAPI
+      if (!api?.openNodeWindow) return
+      const todays = api.openNodeWindow.bind(api)
+      api.openNodeWindow = async (target: string) => {
+        if (!ENTRIES.includes(target)) return todays(target)
+        window.open('/agents', `${PREFIX}${target}`)
+        return { windowId: 2, created: true }
+      }
+    })
   },
 })

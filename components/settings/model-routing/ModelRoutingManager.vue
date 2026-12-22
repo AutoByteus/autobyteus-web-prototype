@@ -1,26 +1,69 @@
 <template>
-  <div class="flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8" data-testid="settings-model-routing-panel">
+  <div class="flex w-full flex-col gap-6" data-testid="settings-model-routing-panel">
     <header>
       <div class="flex items-start justify-between gap-4">
-        <h2 class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.modelRouting.title') }}</h2>
+        <h2 :class="pageTitle">{{ t('settings.modelRouting.title') }}</h2>
         <button
           type="button"
           role="switch"
-          class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-          :class="routing.enabled ? 'bg-blue-600' : 'bg-slate-300'"
-          :aria-checked="routing.enabled"
+          class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+          :class="enabled ? 'bg-blue-600' : 'bg-slate-300'"
+          :aria-checked="enabled"
           :aria-label="t('settings.modelRouting.switchLabel')"
+          :disabled="!status || saving || !configured"
+          :aria-describedby="status && !configured ? 'model-routing-not-configured' : undefined"
           data-testid="model-routing-switch"
-          @click="setEnabled(!routing.enabled)"
+          @click="setEnabled(!enabled)"
         >
-          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="routing.enabled ? 'translate-x-5' : 'translate-x-0.5'" />
+          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="enabled ? 'translate-x-5' : 'translate-x-0.5'" />
         </button>
       </div>
-      <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ t('settings.modelRouting.description') }}</p>
-      <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" />
+      <p :class="pageText">{{ t('settings.modelRouting.description') }}</p>
+      <p v-if="status && !configured" id="model-routing-not-configured" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-amber-800" role="status" data-testid="model-routing-not-configured">
+        <span class="inline-block h-2 w-2 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+        <span>{{ t('settings.modelRouting.notConfigured') }}</span>
+        <button v-if="activeTab !== 'setup'" type="button" class="font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-not-configured-setup" @click="select('setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
+      </p>
+      <div v-if="status" class="mt-4 flex items-start justify-between gap-4 border-t border-gray-100 py-3" data-testid="model-routing-auto-approve-row">
+        <div class="min-w-0">
+          <p id="model-routing-auto-approve-label" class="text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.autoApprove.label') }}</p>
+          <p id="model-routing-auto-approve-description" class="mt-0.5 max-w-2xl text-sm text-gray-500">{{ t('settings.modelRouting.autoApprove.description') }}</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+          :class="autoApprove ? 'bg-blue-600' : 'bg-slate-300'"
+          :aria-checked="autoApprove"
+          :aria-label="t('settings.modelRouting.autoApprove.switchLabel')"
+          aria-describedby="model-routing-auto-approve-description"
+          :disabled="!status || saving || !enabled"
+          data-testid="model-routing-auto-approve"
+          @click="setAutoApprove(!autoApprove)"
+        >
+          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="autoApprove ? 'translate-x-5' : 'translate-x-0.5'" />
+        </button>
+      </div>
+      <div v-if="status?.routerLaunch" class="flex items-center justify-between gap-4 border-t border-gray-100 py-3">
+        <div>
+          <label for="model-routing-time-limit" class="block text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.timeLimit.label') }}</label>
+        </div>
+        <select
+          id="model-routing-time-limit"
+          data-testid="model-routing-time-limit"
+          class="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+          :value="status.timeLimitMinutes"
+          :disabled="saving"
+          @change="setTimeLimit"
+        >
+          <option v-for="minute in 30" :key="minute" :value="minute">{{ minute }}</option>
+        </select>
+      </div>
+      <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" @see-request="seeRequest" />
+      <p v-if="error" class="mt-2 text-sm text-red-600" role="alert" data-testid="model-routing-error">{{ error }}</p>
     </header>
 
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100">
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-gray-200">
       <div class="flex gap-7 overflow-x-auto" role="tablist" :aria-label="t('settings.modelRouting.tabs.label')">
         <button
           v-for="tab in TABS"
@@ -41,17 +84,23 @@
           {{ t(`settings.modelRouting.tabs.${tab}`) }}
         </button>
       </div>
-      <!-- The one control of a tab sits in the tab row, at the right. -->
-      <div class="ml-auto pb-1.5" data-testid="model-routing-tab-control">
-        <ModelRoutingSegmented v-if="activeTab === 'decisions' && routing.delegations.length" v-model="sourceFilter" :options="sourceOptions" :label="t('settings.modelRouting.decisions.filterSource')" testid="model-routing-filter" />
-        <ModelRoutingSegmented v-else-if="activeTab === 'overview'" v-model="period" :options="periodOptions" :label="t('settings.modelRouting.overview.period')" testid="model-routing-period" />
+      <!-- The Decisions filters sit in the tab row, at the right. -->
+      <div class="pb-1.5 max-sm:w-full sm:ml-auto" data-testid="model-routing-tab-control">
+        <!-- model-routing-telemetry-314 (design): Decisions filters by kind and by outcome (two bordered selects). -->
+        <div v-if="activeTab === 'decisions' && hasDecisions" class="grid grid-cols-2 gap-2 sm:flex sm:items-center" data-testid="model-routing-filters">
+          <select v-model="kindFilter" :aria-label="t('settings.modelRouting.decisions.filterKind')" class="min-w-0 rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500" data-testid="model-routing-filter-kind">
+            <option v-for="option in kindOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+          <select v-model="outcomeFilter" :aria-label="t('settings.modelRouting.decisions.filterOutcome')" class="min-w-0 rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500" data-testid="model-routing-filter-outcome">
+            <option v-for="option in outcomeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+        </div>
       </div>
     </div>
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
-      <ModelRoutingSetup v-if="activeTab === 'setup'" :report="report" :status="status" :own-node="ownNode" @open-conversation="openConversation" />
-      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:source="sourceFilter" :status="status" :focus-id="focusDecision" @show-setup="select('setup')" />
-      <ModelRoutingOverview v-else-if="activeTab === 'overview'" v-model:period="period" :status="status" @show-setup="select('setup')" />
+      <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :switching="switching" @choose-launch="setLaunch" @open-agent="openAgent" />
+      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:kind="kindFilter" v-model:outcome="outcomeFilter" :status="status" :focus-request="focusRequest" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
       <AgentRuntimesNowSection v-else />
     </div>
   </div>
@@ -64,19 +113,19 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { AvailableAgentRuntimes } from '~/graphql/queries/availableAgentRuntimesQueries'
-import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
+import { ModelRoutingStatusQuery } from '~/graphql/queries/modelRoutingQueries'
+import { OpenModelRouterAgent, SetModelRouterLaunch, SetModelRoutingAutoApprove, SetModelRoutingEnabled, SetModelRoutingTimeLimit } from '~/graphql/mutations/modelRoutingMutations'
+import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
-import { routing, routerStatusOf, setEnabled } from '~/prototype/model-routing/modelRoutingState'
-import { ROUTER_RUN_ID } from '~/prototype/model-routing/modelRoutingFixture'
 import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
-import ModelRoutingSegmented from './ModelRoutingSegmented.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
-import ModelRoutingOverview from './ModelRoutingOverview.vue'
+import { useModelRoutingNames } from './modelRoutingNames'
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles'
 
-const TABS = ['setup', 'decisions', 'overview', 'runtimes'] as const
+// model-routing-telemetry-314 (design, D-18): the Overview tab is removed.
+const TABS = ['setup', 'decisions', 'runtimes'] as const
 type Tab = typeof TABS[number]
 
 const { t } = useLocalization()
@@ -88,48 +137,120 @@ const nodeStore = useNodeStore()
 const ownNode = computed(() => isOwnNodeWindow(node))
 const nodeName = computed(() => nodeStore.getEntryById(node.entryId)?.name || t('settings.components.settings.NodeManager.currentNodeUnknown'))
 
-// The page reads the node's runtimes once for the router's status; "Agent runtimes now" reads them itself.
-const report = shallowRef<AvailableAgentRuntimesReport | null>(null)
-const readReport = async (): Promise<void> => {
+/** The node's Model Routing status (the switch, the router's launch, and why it is not active). */
+const status = shallowRef<ModelRoutingStatus | null>(null)
+const enabled = computed(() => status.value?.enabled ?? false)
+/**
+ * On but the router's runtime and model are not set (autobyteus-771): Model Routing does nothing yet, and its switch waits
+ * until they are chosen. A switch turned off stays usable (turning it on then asks for the router).
+ */
+const configured = computed(() => status.value?.reasonCode !== 'ROUTER_NOT_SET')
+const autoApprove = computed(() => status.value?.autoApprove ?? false)
+const saving = ref(false)
+const error = ref('')
+const messageOf = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause))
+
+const readStatus = async (): Promise<void> => {
   try {
     if (!await node.waitForBoundBackendReady()) return
-    const { data } = await getApolloClient().query({ query: AvailableAgentRuntimes, fetchPolicy: 'network-only', context: { queryDeduplication: false } })
-    report.value = data.availableAgentRuntimes as AvailableAgentRuntimesReport
-  } catch { /* the status then shows the router as chosen, without the live check */ }
+    const { data } = await getApolloClient().query({ query: ModelRoutingStatusQuery, fetchPolicy: 'network-only', context: { queryDeduplication: false } })
+    status.value = data.modelRoutingStatus as ModelRoutingStatus
+  } catch (cause) {
+    error.value = messageOf(cause)
+  }
 }
-onMounted(() => { void readReport() })
-watch(() => node.bindingRevision, () => { report.value = null; void readReport() })
 
-const status = computed(() => routerStatusOf(report.value))
+const mutate = async (run: () => Promise<ModelRoutingStatus>): Promise<void> => {
+  saving.value = true
+  error.value = ''
+  try { status.value = await run() } catch (cause) { error.value = messageOf(cause) } finally { saving.value = false }
+}
+const setEnabled = (next: boolean): Promise<void> => mutate(async () =>
+  (await getApolloClient().mutate({ mutation: SetModelRoutingEnabled, variables: { enabled: next } })).data.setModelRoutingEnabled)
+const setAutoApprove = (next: boolean): Promise<void> => mutate(async () =>
+  (await getApolloClient().mutate({ mutation: SetModelRoutingAutoApprove, variables: { enabled: next } })).data.setModelRoutingAutoApprove)
+const setTimeLimit = async (event: Event): Promise<void> => {
+  const select = event.target as HTMLSelectElement
+  const minutes = Number(select.value)
+  await mutate(async () =>
+    (await getApolloClient().mutate({ mutation: SetModelRoutingTimeLimit, variables: { minutes } })).data.setModelRoutingTimeLimit)
+  select.value = String(status.value?.timeLimitMinutes)
+}
+/**
+ * model-routing-telemetry-314 (design, D-9): while a launch change applies (open requests settle, the run stops, the switch
+ * commits), Configuration says what is happening: the new model by name, or "Applying the router's settings…".
+ */
+const switching = ref('')
+const launchNames = useModelRoutingNames(() => [])
+const setLaunch = async (launch: ModelRouterLaunch): Promise<void> => {
+  const current = status.value?.routerLaunch
+  const modelChanged = !current || current.runtimeKind !== launch.runtimeKind || current.llmModelIdentifier !== launch.llmModelIdentifier
+  switching.value = modelChanged
+    ? t('settings.modelRouting.setup.router.switching', { model: launchNames.modelWithRuntimeText(launch.runtimeKind, launch.llmModelIdentifier) })
+    : t('settings.modelRouting.setup.router.applying')
+  try {
+    await mutate(async () => (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
+  } finally {
+    switching.value = ''
+  }
+}
 
-// The controls of Decisions and Overview live in the tab row.
-const sourceFilter = ref('')
-const period = ref('30d')
-const sourceOptions = computed(() => [
-  { value: '', label: t('settings.modelRouting.decisions.allSources') },
-  { value: 'router', label: t('settings.modelRouting.source.router') },
-  { value: 'not_router', label: t('settings.modelRouting.decisions.filterNotRouted') },
+/** "Talk to the router" opens the router's run by its ID, whether internal agents are shown or not. */
+const openAgent = async (): Promise<void> => {
+  saving.value = true
+  error.value = ''
+  try {
+    const runId = (await getApolloClient().mutate({ mutation: OpenModelRouterAgent })).data.openModelRouterAgent as string
+    await router.push(buildAgentRunChatRoute(runId))
+  } catch (cause) {
+    error.value = messageOf(cause)
+  } finally {
+    saving.value = false
+  }
+}
+
+const load = (): void => { status.value = null; void readStatus() }
+onMounted(load)
+watch(() => node.bindingRevision, load)
+
+// The Decisions filters live in the tab row.
+const hasDecisions = ref(false)
+// model-routing-telemetry-314 (design): Decisions' filters (kind, outcome) and the request "See request" opens.
+const kindFilter = ref('')
+const outcomeFilter = ref('')
+const focusRequest = ref<string | null>(null)
+const kindOptions = computed(() => (['', 'start', 'usage_limit'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.kindFilter.${value || 'all'}`) })))
+const outcomeOptions = computed(() => [
+  { value: '', label: t('settings.modelRouting.decisions.outcomeFilter.all') },
+  ...(['answered', 'failed', 'cancelled'] as const).map((value) => ({ value, label: t(`settings.modelRouting.decisions.outcome.${value}`) })),
 ])
-const periodOptions = computed(() => (['7d', '30d', 'all'] as const).map((value) => ({ value, label: t(`settings.modelRouting.overview.period.${value}`) })))
+/** "See request": Decisions, filters cleared, that row opened and in view. */
+const seeRequest = (requestId: string): void => {
+  kindFilter.value = ''
+  outcomeFilter.value = ''
+  focusRequest.value = null
+  select('decisions')
+  void Promise.resolve().then(() => { focusRequest.value = requestId })
+}
 
 const queryTab = (): Tab | null => {
   const value = String(route.query.tab ?? '')
   return (TABS as readonly string[]).includes(value) ? value as Tab : null
 }
-const activeTab = ref<Tab>(queryTab() ?? (routing.enabled && routing.router ? 'decisions' : 'setup'))
-const focusDecision = computed(() => (typeof route.query.decision === 'string' ? route.query.decision : null))
+const activeTab = ref<Tab>(queryTab() ?? 'setup')
+// Once the status is known: Decisions while Model Routing is on and set, else Configuration (unless the URL names a tab).
+watch(status, (value, previous) => {
+  if (!previous && value && !queryTab()) activeTab.value = value.enabled && value.routerLaunch ? 'decisions' : 'setup'
+})
 watch(() => route.query.tab, () => { const next = queryTab(); if (next) activeTab.value = next })
 
 const select = (tab: Tab): void => {
   activeTab.value = tab
-  void router.replace({ query: { ...route.query, section: 'model-routing', tab, decision: undefined } })
+  void router.replace({ query: { ...route.query, section: 'model-routing', tab } })
 }
 const move = (delta: number): void => {
   const next = TABS[(TABS.indexOf(activeTab.value) + delta + TABS.length) % TABS.length]
   select(next)
   void Promise.resolve().then(() => document.getElementById(`model-routing-tab-${next}`)?.focus())
 }
-
-/** "Open conversation" works while internal agents are hidden: it opens the router's run by its ID. */
-const openConversation = (): void => { void router.push(buildAgentRunChatRoute(ROUTER_RUN_ID)) }
 </script>

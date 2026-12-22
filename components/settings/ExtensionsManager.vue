@@ -1,10 +1,9 @@
 <template>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-8">
-    <header class="space-y-2">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ t('extensions.page.eyebrow') }}</p>
-      <h2 class="text-3xl font-semibold text-gray-900">{{ t('settings.components.settings.ExtensionsManager.optional_capabilities') }}</h2>
-      <p class="max-w-2xl text-sm leading-6 text-gray-600">{{ t('extensions.page.lead') }}</p>
-      <p v-if="isDesktop" class="flex flex-wrap items-center gap-x-2 pt-1 text-sm text-gray-600" data-testid="extensions-node-line">
+  <div class="flex w-full flex-col gap-6">
+    <header>
+      <h2 :class="pageTitle">{{ t('settings.components.settings.ExtensionsManager.optional_capabilities') }}</h2>
+      <p :class="pageText">{{ t('extensions.page.lead') }}</p>
+      <p v-if="isDesktop" class="flex flex-wrap items-center gap-x-2 pt-3 text-sm text-gray-600" data-testid="extensions-node-line">
         <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="14" height="9" rx="1.5" /><path d="M7 16.5h6M10 13v3.5" stroke-linecap="round" /></svg>
         <span>{{ t('extensions.page.nodeLine') }}</span>
         <span class="font-medium text-gray-900">{{ nodeName }}</span>
@@ -48,7 +47,13 @@
             <EngineUpdateSteps v-if="item.id === 'computer-engine' && updateStepsSeed && item.state === 'installed'" />
           </template>
           <template #after-page>
-            <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
+            <!-- voice-input-providers-853 (design, REQ-019): the microphone belongs to the computer you work at, so it shows on
+                 its own node's card only. -->
+            <VoiceMicrophonePanel
+              v-if="item.id === 'voice-input' && windowNode.isEmbeddedWindow"
+              :turned-on="item.state === 'installed' && item.enabled === true"
+              :usable="item.state === 'installed' && item.enabled === true && item.ready === true"
+            />
           </template>
         </ExtensionCard>
 
@@ -64,7 +69,7 @@
 
         <p v-if="!windowNode.isEmbeddedWindow" class="flex items-start gap-2 text-sm leading-6 text-gray-500" data-testid="extensions-voice-note">
           <svg class="mt-1 h-4 w-4 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" stroke-linecap="round" /></svg>
-          {{ t('extensions.page.voiceElsewhere') }}
+          {{ store.itemOf('voice-input') ? t('extensions.page.voiceOnThisNode', { node: nodeName }) : t('extensions.page.voiceElsewhere') }}
         </p>
       </template>
     </template>
@@ -93,6 +98,7 @@ import { PRIVATE_NETWORK_ROLE } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles';
 
 /** Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), managed with its owner credential (REQ-005). */
 const { t } = useLocalization();

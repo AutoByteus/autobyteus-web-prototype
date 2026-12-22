@@ -45,6 +45,8 @@
         <ul class="divide-y divide-slate-100" :aria-label="t('settings.modelRouting.runtimesNow.listLabel')" data-testid="agent-runtimes-now-list">
           <AvailableAgentRuntimeRow v-for="entry in report.agentRuntimes" :key="entry.runtime" :entry="entry" />
         </ul>
+        <!-- model-routing-telemetry-314 (design, D-11): the two words, each with one meaning, when either is on the list. -->
+        <p v-if="hasUnknownWords" class="border-t border-slate-100 pt-3 text-xs text-gray-500" data-testid="agent-runtimes-now-legend">{{ t('settings.modelRouting.runtimesNow.legend') }}</p>
       </div>
     </template>
 
@@ -55,7 +57,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { getApolloClient } from '~/utils/apolloClient'
-import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AvailableAgentRuntimes } from '~/graphql/queries/availableAgentRuntimesQueries'
@@ -69,6 +70,11 @@ const node = useWindowNodeContextStore()
 const nodeStore = useNodeStore()
 
 const report = shallowRef<AvailableAgentRuntimesReport | null>(null)
+/** Whether "not reported" or "unknown: …" appears anywhere on the list (limits, a remaining percentage, models). */
+const hasUnknownWords = computed(() => {
+  const text = JSON.stringify(report.value?.agentRuntimes ?? [])
+  return /"not reported"|"unknown: |"remainingPercent":null/.test(text)
+})
 /** `loading`: the first read for this node; `error`: it failed; `ready`: rows shown (a later failed read keeps them). */
 const status = ref<'loading' | 'error' | 'ready'>('loading')
 const reading = ref(false)
@@ -77,7 +83,6 @@ const announcement = ref('')
 let latest = 0
 let disposed = false
 
-const ownNode = computed(() => isOwnNodeWindow(node))
 const nodeName = computed(() => nodeStore.getEntryById(node.entryId)?.name
   || t('settings.components.settings.NodeManager.currentNodeUnknown'))
 

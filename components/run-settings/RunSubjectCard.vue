@@ -3,13 +3,6 @@
   <div class="rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm" :data-test="testId" :data-source="node.sourceKey">
     <p v-if="node.routing?.reason" class="py-1 text-xs text-gray-500" data-test="run-member-routing-reason">
       {{ node.routing.reason }}
-      <button
-        v-if="node.routing.decision"
-        type="button"
-        class="ml-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
-        data-test="run-member-view-decision"
-        @click="openDecision"
-      >{{ $t('runSettings.delegated.viewDecision') }}</button>
     </p>
     <p
       v-for="(note, index) in noteTexts"
@@ -29,13 +22,17 @@
       :locked-models="lockedModels"
       :model-unavailable="modelUnavailable"
       :test-suffix="testSuffix"
+      :drill-in="drillIn"
+      :resettable="resettable"
       @change="emit('change', $event)"
+      @reset="emit('reset', $event)"
     />
     <p v-if="sourceLine" class="px-0 py-1 text-xs text-gray-500" data-test="run-subject-source">{{ sourceLine }}</p>
     <!-- A running copy's model is locked until it is stopped. -->
-    <p v-if="node.delegated?.running" class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status" data-test="run-member-stop-hint">
+    <!-- team-member-stop-729 (REQ-006): a live Team's running member says that it must be stopped first, by name. -->
+    <p v-if="lockNote || node.delegated?.running" class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status" data-test="run-member-stop-hint">
       <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-      <span>{{ $t('runSettings.delegated.stopToChange') }}</span>
+      <span>{{ lockNote || $t('runSettings.delegated.stopToChange') }}</span>
     </p>
   </div>
 </template>
@@ -44,7 +41,7 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
-import type { RunMemberSettingChange, RunSettingFlags } from '~/types/runSettings/RunSettings'
+import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags } from '~/types/runSettings/RunSettings'
 import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import RunSettingsCard from './RunSettingsCard.vue'
 import { useRunMemberFacts } from './useRunMemberFacts'
@@ -58,11 +55,17 @@ const props = withDefaults(defineProps<{
   modelUnavailable?: boolean
   testId?: string
   testSuffix?: string
-}>(), { lockedModels: null, modelUnavailable: false, testId: 'existing-run-subject-card', testSuffix: 'subject' })
+  /** team-member-stop-729: the lock line under the rows of a live Team's running member. */
+  lockNote?: string
+  /** team-member-stop-729: open a runtime's models in place. */
+  drillIn?: boolean
+  /** A member's own setting offers Reset (to its Team's); Settings without a reset handler pass false. */
+  resettable?: boolean
+}>(), { lockNote: '', drillIn: false, resettable: true, lockedModels: null, modelUnavailable: false, testId: 'existing-run-subject-card', testSuffix: 'subject' })
 
-const emit = defineEmits<{ (event: 'change', change: RunMemberSettingChange): void }>()
+const emit = defineEmits<{ (event: 'change', change: RunMemberSettingChange): void; (event: 'reset', reset: RunMemberSettingReset): void }>()
 
-const { noteTexts, sourceLabel, openDecision } = useRunMemberFacts(() => props.node)
+const { noteTexts, sourceLabel } = useRunMemberFacts(() => props.node)
 const flags = computed(() => props.node.locked ?? props.locked)
-const sourceLine = computed(() => [sourceLabel.value, props.node.routing?.taskKind].filter(Boolean).join(' · '))
+const sourceLine = computed(() => sourceLabel.value)
 </script>

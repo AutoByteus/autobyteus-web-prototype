@@ -3,12 +3,23 @@
 export type AgentRuntimeUpdateState = 'CHECKING' | 'UP_TO_DATE' | 'UPDATE_AVAILABLE' | 'CHECK_FAILED' | 'NOT_CHECKED'
 /** `NOT_APPLICABLE`: not installed, or a Codex provider that needs no OpenAI sign-in. */
 export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' | 'UNKNOWN' | 'NOT_APPLICABLE'
-/** BROWSER: the page starts the runtime's own login; COMMAND_LINE: the user signs in from its command line. */
-export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE'
-export type AgentRuntimeOperationKind = 'UPDATE' | 'SIGN_IN'
+/**
+ * BROWSER: the page starts the runtime's own login; COMMAND_LINE: the user signs in from its command line;
+ * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → Key Vault.
+ */
+export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
+export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'SIGN_IN'
 export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
 
-/** A running or finished update or sign-in. `step`: the updater's latest line; `error`: its failure output. */
+/** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
+export type AgentRuntimeInstallMode = 'USER' | 'NODE'
+
+/** A version skipped by Update after a failed start. The user can retry it with Switch. */
+export interface AgentRuntimeSkippedVersion {
+  version: string
+}
+
+/** A running or finished update, switch, install or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
@@ -19,13 +30,29 @@ export interface AgentRuntimeOperation {
   error: string | null
 }
 
+/** The target of an explicit Switch, never of Update. */
+export interface AgentRuntimeNewerChannel {
+  channel: string
+  version: string
+  switchCommand: string | null
+}
+
 export interface AgentRuntime {
-  /** `codex_app_server`, `claude_agent_sdk`, `antigravity_cli` or `grok_build`. */
+  /** `codex_app_server`, `claude_agent_sdk`, `antigravity_cli`, `grok_build` or `deepseek_harness`. */
   runtimeKind: string
   installed: boolean
   installedVersion: string | null
-  updates: { state: AgentRuntimeUpdateState; latestVersion: string | null }
+  updates: {
+    state: AgentRuntimeUpdateState
+    latestVersion: string | null
+    channel: string | null
+    newerChannel: AgentRuntimeNewerChannel | null
+  }
+  /** Node installs: the version skipped by Update; null on user installs. */
+  skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
+  /** The Key Vault's key of a runtime that calls with one (DeepSeek Harness, not on a relayed node), or why there is none; otherwise null. */
+  key: { label: string | null; problem: { problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF'; vaultName: string | null } | null } | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number

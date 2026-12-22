@@ -117,7 +117,6 @@
           :loading="store.getLoading && activeView === `mcp-tools-${currentServerId}`"
           :source="currentServerId!"
           show-back-button
-          empty-icon="i-heroicons-puzzle-piece-20-solid"
           empty-message="No tools registered for this server. Try syncing tools."
           @back="handleNavigation('mcp-servers')"
           @details="showToolDetails"
@@ -147,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useToolManagementStore } from '~/stores/toolManagementStore';
 import type { McpServer, Tool, ToolCategoryGroup } from '~/stores/toolManagementStore';
 import { useToasts, type ToastType } from '~/composables/useToasts';
@@ -342,7 +341,20 @@ watch(
   },
 );
 
+// vault-settings-779 (design): Key Vault → Others links a server to its card: /settings?section=mcp-servers#mcp-server-<id>, as on Integrations.
+const route = useRoute();
+const focusLinkedServer = async () => {
+  const id = decodeURIComponent(route.hash.slice(1));
+  if (!id.startsWith('mcp-server-')) return;
+  await nextTick();
+  const card = document.getElementById(id);
+  card?.scrollIntoView({ block: 'center' });
+  card?.focus({ preventScroll: true });
+};
+watch(() => store.getMcpServers.length, () => { void focusLinkedServer(); });
+
 onMounted(() => {
+  void focusLinkedServer();
   store.fetchLocalToolsGroupedByCategory();
   store.fetchMcpServers();
   handleNavigation(props.initialRootSection);

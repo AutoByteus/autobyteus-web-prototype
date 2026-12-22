@@ -57,6 +57,8 @@ The promoted default product entries are:
 
 - Phone conversation readability and Settings (`phone-conversation-readability-506`, autobyteus-506 and 458): <http://127.0.0.1:3210/mobile> → a run: the full-width conversation with the speaker line, ⋮ → Settings (runtime and model; Stop run for a running run) and Text size (four steps). Spec: `tickets/done/phone-conversation-readability-506/ui-ux-spec.md`.
 
+- Folding the phone's message box (`phone-fold-composer-836`, autobyteus-836): <http://127.0.0.1:3210/mobile> → a run → tap the conversation: the box folds into the keyboard button at the bottom right (blue dot while a draft waits; red Stop beside it while the run works); tap the button to bring the box back. Phones only (shorter screen side under 600 px). The phone pages resize for the on-screen keyboard (`interactive-widget=resizes-content`). Also the Switch model rows (labels never break inside a word). Spec: `tickets/done/phone-fold-composer-836/ui-ux-spec.md`.
+
 - Applications on the phone (`applications-on-phone-781`, autobyteus-781): <http://127.0.0.1:3210/mobile> → the run list header's Applications button (squares) → the installed applications → one open full screen (⋮ → Configure, Reload page). Starting states: local-storage key `autobyteus.prototype.phoneApps` (values in `prototype/phone-applications/phoneApplicationsWorld.ts` and the spec). Spec: `tickets/done/applications-on-phone-781/ui-ux-spec.md`.
 - Refused applications (`refused-app-look-816`, autobyteus-816): set local-storage `autobyteus.prototype.refusedApps` = `all`, then <http://127.0.0.1:3210/applications> (greyed cards in every state beside the working ones) and `/mobile` → Applications (refused rows). Spec: `tickets/done/refused-app-look-816/ui-ux-spec.md`.
 
@@ -80,6 +82,7 @@ The promoted default product entries are:
 - Memory (memory search, the memory index pipeline and the Work Journal view; `work-journal-search`, autobyteus-185): <http://127.0.0.1:3210/memory>
   (tabs Browse · Search · Index; starting states in the runbook). Spec: `tickets/done/work-journal-search/ui-ux-spec.md`.
 
+- Key Vault (`vault-settings-779`, autobyteus-779: several labelled keys per provider, sharing keys between nodes; takes the place of API Keys): <http://127.0.0.1:3210/settings> (starting states in the runbook). Spec: `tickets/done/vault-settings-779/ui-ux-spec.md`
 - Integrations (`integrations-page`, autobyteus-337; revision `integrations-page-r2`: import from a link or a folder): <http://127.0.0.1:3210/integrations> (starting states in the runbook). Spec: `tickets/done/integrations-page-r2/ui-ux-spec.md` (first approved design: `tickets/done/integrations-page/ui-ux-spec.md`).
 
 Normal navigation and launch/configuration journeys do not depend on

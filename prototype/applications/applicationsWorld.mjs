@@ -15,7 +15,7 @@
 
 export const APPLICATION_SCENARIOS = Object.freeze({
   apps_settings_load_fails: 'Applications: reading an application\'s settings fails (the setup page shows the error and blocks entry).',
-  apps_settings_save_fails: 'Applications: saving a secret setting is refused because the secret vault is not available.',
+  apps_settings_save_fails: 'Applications: saving a secret setting is refused because the key vault is not available.',
   apps_page_unavailable: 'Applications: the node has no page for an application, so entering it fails to initialize.',
 })
 
@@ -235,19 +235,19 @@ const FIELDS = {
   'signal-desk': [
     { key: 'deskLabel', kind: 'text', label: 'Desk label', maxLength: 24 },
     { key: 'apiKey', kind: 'secret', label: 'Desk API key', required: true },
-    { key: 'archiveKey', kind: 'secret', label: 'Archive key', description: 'Optional key for the synthetic archive.' },
+    { key: 'archiveKey', kind: 'secret', label: 'Archive key (optional)', description: 'Optional key for the synthetic archive.' },
   ],
 }
 
 /** The saved rows each application starts with (a value, or a secret's state). */
-const initialRows = () => ({
+const initialRows = (scenario) => ({
   'sample-app': {},
   'tide-planner': { crewName: { value: 'Harbor crew' }, planningStyle: { value: 'calm' }, serviceToken: { secret: 'NOT_SET' } },
-  'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: 'UNAVAILABLE' } },
+  'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: scenario === 'apps_settings_save_fails' ? 'UNAVAILABLE' : 'NOT_SET' } },
 })
 
-const worldOf = (state) => {
-  if (!state.applicationsWorld) state.applicationsWorld = { rows: initialRows() }
+export const worldOf = (state) => {
+  if (!state.applicationsWorld) state.applicationsWorld = { rows: initialRows(state.scenario) }
   return state.applicationsWorld
 }
 
@@ -262,7 +262,7 @@ const viewOf = (applicationId, rows) => {
     if (field.kind === 'secret') {
       const secretState = row?.secret ?? 'NOT_SET'
       if (field.required && secretState === 'NOT_SET') issues.push({ fieldKey: field.key, code: 'SECRET_NOT_SET', message: `${field.label} is not set.` })
-      if (field.required && secretState === 'UNAVAILABLE') issues.push({ fieldKey: field.key, code: 'SECRET_UNAVAILABLE', message: `${field.label} cannot be read: the secret vault is not available.` })
+      if (field.required && secretState === 'UNAVAILABLE') issues.push({ fieldKey: field.key, code: 'SECRET_UNAVAILABLE', message: `${field.label} cannot be read: the key vault is not available.` })
       return { field, state: { kind: 'SECRET', secretState } }
     }
     if (row && 'value' in row) {
@@ -297,7 +297,7 @@ export function applicationsRestAnswer(method, pathname, body, state) {
       const changes = Array.isArray(body?.changes) ? body.changes : null
       if (!changes) return json(400, { detail: 'changes must be an array.' })
       if (scenario === 'apps_settings_save_fails' && changes.some((change) => change.action === 'SET_SECRET')) {
-        return json(409, { detail: 'The secret vault is not available; the secret was not saved.', code: 'VAULT_UNAVAILABLE' })
+        return json(409, { detail: 'The key vault is not available; the secret was not saved.', code: 'VAULT_UNAVAILABLE' })
       }
       const rows = { ...world.rows[applicationId] }
       for (const change of changes) {

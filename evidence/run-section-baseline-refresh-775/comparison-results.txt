@@ -1,0 +1,52 @@
+# run-section-baseline-refresh-775: paired comparisons (baseline :4775 vs source 2102e534b9 :4776). Per case: pixels differing by more than 40 (of 255) in the region, the region's bounding box of any difference, and the panel's UI text.
+R01-ws-folded pixels>40: 0 bbox: None text: SAME
+R02-ws-open pixels>40: 0 bbox: None text: SAME
+R03-menu-open pixels>40: 0 bbox: None text: SAME
+R04-menu-keyboard pixels>40: 0 bbox: None text: SAME
+R05-runs-view pixels>40: 0 bbox: None text: SAME
+R06-runs-show-older pixels>40: 0 bbox: None text: SAME
+R07-projects-view pixels>40: 0 bbox: None text: SAME
+R08-ws-all pixels>40: 0 bbox: None text: SAME
+R09-runs-all pixels>40: 0 bbox: None text: SAME
+R10-projects-all pixels>40: 0 bbox: None text: SAME
+Z01-ws-all pixels>40: 0 bbox: None text: SAME
+Z02-runs-all pixels>40: 0 bbox: None text: SAME
+Z03-menu pixels>40: 0 bbox: None text: SAME
+Z04-empty-runs pixels>40: 0 bbox: (40, 37, 287, 421) text: SAME
+Z05-error-ws pixels>40: 0 bbox: None text: SAME
+A01-runs-hover-running pixels>40: 0 bbox: None text: SAME
+A02-runs-hover-failed pixels>40: 0 bbox: None text: SAME
+A03-runs-hover-org pixels>40: 0 bbox: None text: SAME
+A04-ws-hover-run pixels>40: 0 bbox: (32, 541, 40, 781) text: SAME
+A05-runs-delete-confirm pixels>40: 0 bbox: None text: SAME
+T01-strip-ws pixels>40: 0 bbox: None text: SAME
+T02-strip-runs pixels>40: 0 bbox: None text: SAME
+T03-strip-projects pixels>40: 0 bbox: None text: SAME
+Z06-strip-runs pixels>40: 0 bbox: None text: SAME
+L01-applications pixels>40: 0 bbox: None text: SAME
+A06-runs-delete-done pixels>40: 0 bbox: None text: SAME
+A07-runs-archive-done pixels>40: 0 bbox: None text: SAME
+A08-runs-stop pixels>40: 0 bbox: (35, 615, 36, 616) text: SAME
+A09-runs-stop-team pixels>40: 0 bbox: None text: SAME
+A10-runs-stop-org pixels>40: 0 bbox: (35, 569, 36, 616) text: SAME
+A12-runs-archive-older-done pixels>40: 0 bbox: None text: SAME
+A11-runs-archive-older-confirm pixels>40: 0 bbox: (35, 591, 36, 730) text: SAME
+S01-empty-ws pixels>40: 0 bbox: None text: SAME
+S02-empty-runs pixels>40: 0 bbox: (29, 37, 287, 421) text: SAME
+S04-empty-projects pixels>40: 0 bbox: None text: SAME
+S05-error-ws pixels>40: 0 bbox: None text: SAME
+S06-error-runs pixels>40: 0 bbox: None text: SAME
+S03-ws-loading pixels>40: 0 bbox: None text: SAME
+S07-runs-loading pixels>40: 0 bbox: None text: SAME
+A13-ws-stop-run pixels>40: 0 bbox: None text: SAME
+A14-ws-org-delete-confirm pixels>40: 0 bbox: None text: SAME
+A15-ws-org-delete-done pixels>40: 0 bbox: None text: SAME
+A16-ws-group-archive-blocked pixels>40: 0 bbox: None text: SAME
+A17-ws-group-archive-confirm pixels>40: 0 bbox: None text: SAME
+A18-ws-group-archive-done pixels>40: 0 bbox: None text: SAME   (from the run just before; the source server stopped during this case in the final run)
+
+# Strip run-entry names (title / aria-label), from the panels' dumps:
+T01-strip-ws baseline: Workspaces / Workspaces | source: Workspaces / Workspaces
+T02-strip-runs baseline: Your runs / Your runs | source: Your runs / Your runs
+T03-strip-projects baseline: Projects / Projects | source: Projects / Projects
+Z06-strip-runs baseline: 你的运行 / 你的运行 | source: 你的运行 / 你的运行

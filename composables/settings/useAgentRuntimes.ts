@@ -4,11 +4,11 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AgentRuntimes } from '~/graphql/queries/agentRuntimesQueries'
 import {
-  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, UpdateAgentRuntime,
+  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime,
 } from '~/graphql/mutations/agentRuntimesMutations'
-import type { AgentRuntime } from '~/types/agentRuntimes'
+import type { AgentRuntime, AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
-/** While a check, an update or a sign-in runs, the rows are read this often. */
+/** While a check, an update, a switch, an install or a sign-in runs, the rows are read this often. */
 export const BUSY_POLL_MS = 2000
 /** Otherwise this often, which also refreshes running-agent counts so a blocked Update enables itself. */
 export const IDLE_POLL_MS = 10000
@@ -18,6 +18,10 @@ export type AgentRuntimeAnnouncement =
   | { kind: 'checked' }
   | { kind: 'updated'; runtimeKind: string; version: string }
   | { kind: 'updateFailed'; runtimeKind: string }
+  | { kind: 'switched'; runtimeKind: string; version: string }
+  | { kind: 'switchFailed'; runtimeKind: string }
+  | { kind: 'installed'; runtimeKind: string; version: string }
+  | { kind: 'installFailed'; runtimeKind: string }
   | { kind: 'signedIn'; runtimeKind: string }
 
 type GraphqlErrorLike = { message?: string }
@@ -28,18 +32,32 @@ export const isRowChecking = (runtime: AgentRuntime) =>
 const isBusy = (runtimes: AgentRuntime[]) =>
   runtimes.some((runtime) => isRowChecking(runtime) || runtime.operation?.state === 'RUNNING')
 
-/** Finished checks, updates and sign-ins between two readings. */
+/** Finished checks, version changes and sign-ins between two readings. */
 const announcementsBetween = (before: AgentRuntime[], after: AgentRuntime[]): AgentRuntimeAnnouncement[] => {
   const previous = new Map(before.map((runtime) => [runtime.runtimeKind, runtime]))
   const done: AgentRuntimeAnnouncement[] = []
   for (const runtime of after) {
     const was = previous.get(runtime.runtimeKind)
+    const operation = runtime.operation
+    // A vendor can refuse before the first poll, so a switch need not have been seen running.
+    if (operation?.kind === 'SWITCH_CHANNEL') {
+      if (was?.operation?.kind === operation.kind && was.operation.state === operation.state) continue
+      if (operation.state === 'SUCCEEDED') {
+        done.push({ kind: 'switched', runtimeKind: runtime.runtimeKind, version: operation.toVersion ?? '' })
+      } else if (operation.state === 'FAILED') {
+        done.push({ kind: 'switchFailed', runtimeKind: runtime.runtimeKind })
+      }
+      continue
+    }
     if (was?.operation?.state !== 'RUNNING') continue
-    if (was.operation.kind === 'UPDATE' && runtime.operation?.kind === 'UPDATE') {
-      if (runtime.operation.state === 'SUCCEEDED') {
-        done.push({ kind: 'updated', runtimeKind: runtime.runtimeKind, version: runtime.operation.toVersion ?? '' })
-      } else if (runtime.operation.state === 'FAILED') {
-        done.push({ kind: 'updateFailed', runtimeKind: runtime.runtimeKind })
+    if (operation && operation.kind !== 'SIGN_IN' && was.operation.kind === operation.kind) {
+      const version = operation.toVersion ?? ''
+      if (operation.state === 'SUCCEEDED') {
+        const kind = operation.kind === 'INSTALL' ? 'installed' : 'updated'
+        done.push({ kind, runtimeKind: runtime.runtimeKind, version })
+      } else if (operation.state === 'FAILED') {
+        const kind = operation.kind === 'INSTALL' ? 'installFailed' : 'updateFailed'
+        done.push({ kind, runtimeKind: runtime.runtimeKind })
       }
     }
     if (was.operation.kind === 'SIGN_IN' && !runtime.operation && runtime.account.state === 'SIGNED_IN') {
@@ -69,6 +87,8 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
   const loadStatus = ref<'loading' | 'error' | 'ready'>('loading')
   /** The node's own answer: its runtimes' logins can open a browser on its desktop (false until read). */
   const signInBrowserAvailable = ref(false)
+  /** Who installs the node's agent runtimes: the user, or the node itself (null until read). */
+  const installMode = ref<AgentRuntimeInstallMode | null>(null)
   /** True while the page's own check request is in flight (the rows then report their own checks). */
   const requestingCheck = ref(false)
   const announcements = shallowRef<AgentRuntimeAnnouncement[]>([])
@@ -99,6 +119,7 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
       if (done.length) announcements.value = done
       runtimes.value = next
       signInBrowserAvailable.value = data.agentRuntimeSignInBrowserAvailable as boolean
+      installMode.value = (data.agentRuntimeInstallMode as AgentRuntimeInstallMode | undefined) ?? null
       loadStatus.value = 'ready'
     } catch {
       if (!current()) return
@@ -148,6 +169,7 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
   watch(() => node.bindingRevision, () => {
     runtimes.value = null
     signInBrowserAvailable.value = false
+    installMode.value = null
     announcements.value = []
     void (options.checkOnRebind === false ? refresh() : check())
   })
@@ -156,6 +178,7 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
   return {
     runtimes,
     signInBrowserAvailable,
+    installMode,
     loadStatus,
     requestingCheck,
     /** What the latest reading finished (for the polite live region). */
@@ -164,9 +187,8 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     /** Reads the rows (and keeps polling) without starting a check. */
     refresh,
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
+    switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
     signIn: (runtimeKind: string) => act(StartAgentRuntimeSignIn, runtimeKind),
     cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
   }
 }
-
-export type AgentRuntimesState = ReturnType<typeof useAgentRuntimes>

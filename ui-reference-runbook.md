@@ -1,5 +1,31 @@
 # UI Reference Runbook
 
+## vault-settings-779 (Settings → Key Vault in the place of API Keys; Agent Runtimes' Sign-in or API key; runs that fail because of a key)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 3779
+```
+
+- **Key Vault** <http://127.0.0.1:3779/settings>: the first page of Settings. Tabs API keys, Others, Sharing. Starting states: `prototype-scenarios.md`, first vault section.
+- **Two nodes:** `localStorage.setItem('autobyteus.prototype.context','electron_internal'); localStorage.setItem('autobyteus.prototype.scenario','nodes_user')`, reload. Key Vault → Sharing: turn it on, create an access key, copy it. Then Nodes → Open on the Docker node, its Settings → Key Vault → Sharing → Connect: `http://host.docker.internal:29695` and the access key.
+- **Agent Runtimes** <http://127.0.0.1:3779/settings?section=agent-runtimes>; **failed runs** <http://127.0.0.1:3779/workspace> → Research Assistant → "Compare the two supplier offers".
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
+- Specification: `tickets/done/vault-settings-779/ui-ux-spec.md`.
+
+## vault-settings-baseline-refresh-779 (Settings → Agent Runtimes, API Keys, and Server Settings → Basics; these reflect `autobyteus-web@84956db129`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4779
+```
+
+- **Agent Runtimes** <http://127.0.0.1:4779/settings?section=agent-runtimes>. A node that installs its runtimes itself (a skipped version): `localStorage.setItem('autobyteus.prototype.scenario', 'runtimes_node')`, reload; also `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off`. Grok on an update channel with a newer one to **Switch to**: `runtimes_channel` (also `runtimes_channel_update`, `runtimes_channel_blocked`, `runtimes_channel_fails`, `runtimes_channel_unified`; with `electron_external` the page shows the command to run on that node). The key on DeepSeek Harness's row is the Key Vault's (none with `autobyteus.prototype.vault` = `none`). The Windows app's own window ("Finish signing in … in Your AutoByteus's browser", **Open its screen**): set `autobyteus.prototype.context` to `electron_internal`, `autobyteus.prototype.managedComputers` to `windows`, `autobyteus.prototype.computers` to `node_desktop` and the scenario to `runtimes_mixed`, reload, then **Sign in** on Grok Build.
+- **API Keys** (since vault-settings-779 this address opens Key Vault) <http://127.0.0.1:4779/settings?section=api-keys>: 12 built-in providers and a custom one (Team Gateway). Every save, reload, Gemini, Qwen and custom-provider action works on that page's own invented node; any typed value is accepted (type nothing real). Other states: the key `autobyteus.prototype.providerKeys` (`prototype-scenarios.md`).
+- **Basics** <http://127.0.0.1:4779/settings?section=server-settings&mode=quick>: endpoints, media models, streaming interval, the switches save in memory (web search moved to Key Vault); `settings_save_fails` refuses.
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
+- Evidence: `ui-baseline-report.md` (first section), `evidence/vault-settings-baseline-refresh-779/`.
+
 ## switch-model-settings-820 (autobyteus-820: the failed turn's Switch model form offers Settings' model rows; Settings follows a switch)
 
 ```bash
@@ -128,7 +154,7 @@ corepack pnpm dev --port 4733
 
 Open <http://127.0.0.1:4733/applications>. Chinese: `localStorage['autobyteus.localization.preference-mode'] = 'zh-CN'` (or a zh-CN browser). State is in memory: a reload resets it (saved settings, a set or removed secret).
 
-- **Three invented applications** (`prototype/applications/applicationsWorld.mjs`): **Atlas Notebook** `/applications/sample-app` (an agent slot and an optional team slot, no settings: "Launch setup"), **Tide Planner** `/applications/tide-planner` (settings only: "App setup" / "Before you start"; its required Service token is not set, so Enter application waits until it is set and saved), **Signal Desk** `/applications/signal-desk` (an agent slot and settings: "Resources and settings"; Desk API key set, Archive key "Vault unavailable").
+- **Three invented applications** (`prototype/applications/applicationsWorld.mjs`): **Atlas Notebook** `/applications/sample-app` (an agent slot and an optional team slot, no settings: "Launch setup"), **Tide Planner** `/applications/tide-planner` (settings only: "App setup" / "Before you start"; its required Service token is not set, so Enter application waits until it is set and saved), **Signal Desk** `/applications/signal-desk` (an agent slot and settings: "Resources and settings"; Desk API key set, Archive key "Key Vault unavailable").
 - **Settings journeys**: change a value → Save settings / Cancel changes (the entry gate asks to save or cancel first); a number outside 5–120 or with a fraction, a Desk label over 24 characters (refused before saving); Set secret / Replace → type → Save ("Settings saved."); Remove → "The secret will be removed when you save." → Keep it or Save.
 - **Full mode**: Enter application → the application's synthetic page (a sandboxed frame that announces itself to the host as a real page does) → the host controls (⋯ on the right): Details, Configure (the same setup in the panel), Reload application, Exit application.
 - **Starting states** (`localStorage.setItem('autobyteus.prototype.scenario', …)`, then reload): `apps_settings_load_fails` (an application's settings cannot be read), `apps_settings_save_fails` (saving a secret is refused: the vault is not available), `apps_page_unavailable` (entering fails to initialize; Retry), `empty` (no applications). (`apps_disabled` was removed by applications-page-774: Applications has no on/off setting.)
@@ -406,20 +432,35 @@ corepack pnpm dev --port 4930
   `utils/apolloClient.ts`. Nothing is read from a real node, run or journal. State is in memory: reload resets it.
 - Spec: `tickets/in-progress/work-journal-search/ui-ux-spec.md` (once approved).
 
-## delegated-runtime-model-routing (Settings → Model Routing, the router conversation, routed choices in run Settings; source pin `d74f75a`)
+## model-routing-baseline-refresh-314 (Settings → Model Routing as shipped; source pin `d3474a7b99`)
 
 ```bash
 corepack pnpm install --ignore-workspace --frozen-lockfile
-corepack pnpm dev --port 4840
+corepack pnpm dev --port 4314
 ```
 
-- Entry: `/settings?section=model-routing` (tabs Configuration, Decisions, Overview, Runtimes; `&tab=setup|decisions|overview|runtimes` and `&decision=` select one). Spec: `tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`.
-- Starting states (browser console, then reload; remove the key to reset): `localStorage.setItem('autobyteus.prototype.scenario', '<name>')` with `populated` (default: on, active, history),
-  `routing_fresh` (off, nothing recorded), `routing_off` (off, history kept), `routing_on_empty`, `routing_not_set`, `routing_blocked`. Window context `autobyteus.prototype.context` = `electron_external`
-  shows a peer node's page. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
-- The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and
-  its Settings (gear) lists the copies with their routed choices.
-- State is in memory: a reload resets it. Data is invented in `prototype/model-routing/modelRoutingData.ts`; the page's state is `modelRoutingState.ts`; the router's conversation `modelRoutingFixture.ts`.
+- Entry: `http://127.0.0.1:4314/settings?section=model-routing`. Four tabs: Configuration, Decisions, Overview, Runtimes (`&tab=setup|decisions|overview|runtimes`). With no `tab`, the page opens on Decisions while Model Routing is on and the router is set, and on Configuration otherwise. A decision is opened by `&tab=decisions&decisionRun=<run>&decisionCopy=<copy address>&decisionAgent=<agent address>` (the run Settings "View decision" link).
+- On the page: the Model Routing switch in the header (disabled until the router has a runtime and model), the status strip (what is wrong when it is on but cannot answer), the Auto-approve row, the time limit for the router, and under Configuration the router's launch (the app's standard Runtime/Model menu and model settings) and Talk to the router.
+- Starting states (a hidden seed, no control in the UI; browser console, then reload; remove the key to reset): `localStorage.setItem('autobyteus.prototype.modelRouting', '<seed>')` with `populated` (default: on, router Claude Agent SDK / Prototype Sonnet, a month of decisions), `off` (switched off, history kept), `fresh` (never used), `on_empty` (on, nothing recorded), `not_set` (on, the router has no runtime or model), `blocked` (the router's model is blocked by a used-up limit), `signed_out`, `model_missing`, `runtime_missing`, `unreadable` (this node's runtimes could not be read), `status_error`, `decisions_error`, `stats_error` (the first read of that part fails), `save_fails` (every change is refused with a message), `peer` (a peer node's window: what other nodes delegated to it), and `fast_off` / `fast_on` (the router's model is a Codex model with the Fast mode model setting, off / on). The earlier names (`autobyteus.prototype.scenario` = `routing_off`, `routing_fresh`, `routing_on_empty`, `routing_not_set`, `routing_blocked`) still select the matching seed. Window context `autobyteus.prototype.context` = `electron_external` shows a peer node's page. The Runtimes tab's own states are the `routing_*` scenarios listed under `WEB-BASELINE-REFRESH-013` below.
+- Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
+- The page's answers come from `prototype/model-routing/modelRoutingWorld.mjs` (status, Decisions pages and filter, Overview periods, the five switches and Talk to the router), through `utils/apolloClient.ts`. Everything in it is invented; state is in memory, so a reload resets it. Its decisions are built from `prototype/model-routing/modelRoutingData.ts`.
+- The router's conversation: Configuration → Talk to the router (or `/chat?id=run-model-router`). The router is listed in the sidebar and in Agents only while Settings → Server Settings → Basics → Show internal agents is on. The Project Task Manager run (`/chat?id=run-ptm-0001`) has three `delegate_task` calls (open Activity → Result) and its Settings (gear) lists the copies with their routed choices. Those two use the earlier design's own state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change; the Model Routing page no longer reads it.
+- The earlier design's spec of the page (`tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`, pin `d74f75a`) is superseded for the page wherever it differs from the source at `d3474a7b99`; see `ui-baseline-report.md`.
+
+## model-routing-telemetry-314 (router requests, switching the router, usage words; no Overview tab; the failed turn's router line)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4314
+```
+
+- Entry: `http://127.0.0.1:4314/settings?section=model-routing` (`&tab=decisions|setup|runtimes`; the Overview tab is removed, D-18). Seeds as in `model-routing-baseline-refresh-314` above (`autobyteus.prototype.modelRouting`); `populated` (default) has the router's last request failed (strip "Router failed: … · time See"), `off` keeps the history, `fresh` / `on_empty` / `not_set` have no requests, `blocked` shows a live problem instead of the last failure. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`.
+- Switching the router: Configuration → the router's model menu → Codex App Server → GPT-5.6 Sol. The answer is delayed 2.6 s (`utils/apolloClient.ts`) so the "Switching to …" line can be seen; afterwards the strip is cleared and Decisions starts with a cancelled row "… · cancelled: router changed".
+- The requests and what followed are invented in `prototype/model-routing/routerActivity.mjs` (usage limits rq_u01..u10, delegation starts rq_s01..s04, other starts derived from the baseline decisions) and answered by `modelRoutingWorld.mjs` (`ModelRoutingRequests`, status `lastFailedRequest`), in the shape of the SR-007 contract (`outcomeReason {code, detail}`, `routerRunId`, usage-limit `subject.from`). State is in memory: reload resets it.
+- Runtimes words: Grok reads "remaining not reported" (`prototype/source-observation/node-settings-fixtures.mjs`); the legend shows under the list.
+- Round 8: no task kind; run Settings without "View decision"; an opened answered row ends "Router conversation ↗ · answered in 46 s"; the records are read without joins (SR-008 shape).
+- The failed turn's card (SR-009): `http://127.0.0.1:4314/workspace` → prototype-workspace → Research Assistant. "Send the pilot invitation email (one time)": "Router is choosing a model…" for about 7 s after the card first shows, then "Router suggests ■ mock/gpt-prototype" with its reason; Switch model preselects it (open the form early: it follows the answer until you pick). "Rename the export helpers": the router fails after about 9 s ("Router failed: the model is overloaded" and the detail). "Reconcile the invoice export": no router state (no line). Phone: `/mobile`, the same runs; Release Team → "Show members" → release_manager (answered with claude-sonnet-4.5). Freeze every usage-limit card in one state: `localStorage['autobyteus.prototype.turnFailureRouter'] = 'asking' | 'answered' | 'failed' | 'none'` and reload (remove the key for the live run). The simulation is `prototype/turn-failure/switchProposalSimulation.ts` (Contract F: read once, events, highest revision) behind `services/runContinuation/switchProposalReading.ts`; a reload starts it again.
+- Spec: `tickets/done/model-routing-telemetry-314/ui-ux-spec.md`.
 
 ## WEB-BASELINE-REFRESH-013 (source pin `d74f75a`)
 
@@ -441,6 +482,7 @@ Set a starting state in the browser console and reload (remove the key to reset;
 | Runs on other nodes in the Workspaces tree | `/workspace` → prototype-workspace → Project Task Manager → the run | default (design example data: node `docker` reachable, `office-mac` not); `remote_states` |
 | Update checks card with intervals and automatic updates, Notification Center switches and outcomes | `/settings?section=server-settings&mode=quick`, the Settings pill in the sidebar | `electron_internal` + `updates_waiting`, `updates_many`, `updates_one`, `updates_off`, `updates_auto_on`, `updates_outcomes_only`, `updates_backoff`, `updates_discover` |
 | Agent Runtimes on a remote node whose desktop browser can sign in | `/settings?section=agent-runtimes` | `electron_external` + `runtimes_remote_desktop` |
+| Agent Runtimes: update channel (hint, Switch, running, done, failed, blocked) and DeepSeek Harness's key (in use, none) | `/settings?section=agent-runtimes` | `runtimes_channel*`; Key Vault start `none` |
 | Project Task titles, comments, validation | `/projects/project-prototype-launch/tasks/task-review` | default |
 
 - The simulated network of nodes is `prototype/nodes/network-world.mjs`: the Nodes page's switch, peers, addresses, offers and failures. Add these addresses:
@@ -1091,3 +1133,24 @@ Starting states (local storage, then reload; no visible control):
 - Reset: remove `autobyteus.prototype.mobileSeeded`, `autobyteus.remote_access.mobile_session.v1`, `autobyteus.prototype.context` and the scenario key, then reload. "Unpair this phone" shows the pairing screen.
 
 Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`): `prototype/mobile-runs/mobileRunsFixture.ts` (runs, delegation tree, an opened run's conversation, messages, activity, file texts, peers), `stores/mobileRunTreeStore.ts`. Simulated under the interface: the node's run history and tree, the stream (the activity is seeded when a run opens), the team context behind Messages, the workspace search (Files searches the loaded tree), the peers.
+
+## runtime-accounts-redesign-498 (accounts by email, sign-in inside the app; replaces the runtime-accounts-498 states)
+
+- Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
+- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload:
+  - `one` (default), `none`, `one_signed_out`, `several`, `same_email` (Claude and Codex: one email in two organizations), `three` (Claude: a short, a
+    usual and a long email), `signed_out` (the account in use), `signed_out_unknown` (Claude: another one
+    is in use now and reports no email), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
+  - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
+    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared with an added account: Add, Codex's Sign in, Claude's Switch and Remove refused),
+    `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
+  - The accounts are kept across reloads and shared by all windows; a different state starts them again. To start the same state again, also
+    remove `autobyteus.prototype.runtimeAccounts.accountList` and `autobyteus.prototype.runtimeAccounts.signIns`.
+- Sign in / Add account shows the terminal, then about 2 s later opens a stand-in for the vendor's page: choose who logs in there, "Make the
+  sign-in fail", or "Sign in, but it can't be confirmed afterwards". Where no window can open, alex@company.com signs in by itself 8 seconds later.
+  Typing a code in the terminal and Enter does the same. A running sign-in goes on when the page is left, reloaded or closed, for 10 minutes.
+- Remote windows: `autobyteus.prototype.context` = `electron_external`; with `autobyteus.prototype.scenario` = `runtimes_remote_desktop`
+  sign-in works there; with `autobyteus.prototype.vault` = `relayed` the node is relayed.
+- Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" and "Send the pilot
+  invitation email" (usage limit, with `several`), "Draft the changelog for 1.6" (signed out, with `signed_out`, `one_signed_out` or `account_changed`). After Settings → Back to
+  Workspace the example failed runs leave the run tree (as on `personal`); reload `/workspace`.

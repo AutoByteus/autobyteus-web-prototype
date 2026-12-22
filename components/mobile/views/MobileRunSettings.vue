@@ -6,7 +6,89 @@
   <section class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-run-settings">
     <MobileScreenBar :title="t('mobile.settings.title')" @back="$emit('back')" />
 
-    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
+    <!-- team-member-stop-729 (REQ-013): a member of a Team (one the user started, or a copy an agent delegated): the desktop's
+         "This agent | Team settings" switch, then the open view's subject with its own stop, its rows and its Save. -->
+    <div v-if="teamLive.team.value && teamLive.member.value" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" data-testid="mobile-live-team-settings" :data-view="teamLive.view.value">
+      <div class="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" data-testid="mobile-run-settings-switch">
+        <button
+          v-for="option in viewOptions"
+          :key="option.view"
+          type="button"
+          class="h-9 min-w-0 truncate rounded-lg px-2 text-[0.9375rem] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          :class="teamLive.view.value === option.view ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 active:bg-slate-200'"
+          :aria-pressed="teamLive.view.value === option.view ? 'true' : 'false'"
+          :data-testid="`mobile-run-settings-switch-${option.view}`"
+          @click="teamLive.view.value = option.view"
+        >{{ option.label }}</button>
+      </div>
+
+      <div class="flex min-h-[3.75rem] items-center gap-2 py-2" data-testid="mobile-run-settings-subject">
+        <span v-if="teamLive.view.value === 'team'" class="relative inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600" aria-hidden="true">
+          <Icon icon="heroicons:user-group" class="h-4 w-4" />
+          <!-- UIR-06: the Team's status in the members' colours. -->
+          <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white" :class="liveSubject.dotClass" data-testid="mobile-live-team-status-dot" />
+        </span>
+        <span v-else class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="liveSubject.dotClass" aria-hidden="true" />
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-base font-semibold leading-5">{{ liveSubject.name }}</span>
+          <span class="block truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-settings-status">{{ liveSubject.subtitle }}</span>
+        </span>
+        <!-- The open view's stop: "Stop <member>" or "Stop <Team>"; one tap, no confirmation. -->
+        <button
+          v-if="teamLive.stop.value"
+          type="button"
+          class="-mr-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-red-500 active:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:opacity-50"
+          :aria-label="teamLive.stop.value.label"
+          :title="teamLive.stop.value.label"
+          :disabled="teamLive.stop.value.pending"
+          :data-testid="`mobile-${teamLive.stop.value.testId}`"
+          @click="teamLive.stop.value.run"
+        >
+          <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" :class="teamLive.stop.value.pending ? 'animate-pulse motion-reduce:animate-none' : ''" aria-hidden="true" />
+        </button>
+      </div>
+
+      <MobileRuntimeModelRows
+        :runtime-kind="liveSelection.runtimeKind"
+        :llm-model-identifier="liveSelection.llmModelIdentifier"
+        :seed-model-identifier="null"
+        :llm-config="liveSelection.llmConfig"
+        :disabled="!liveEditable"
+        @update:runtime-kind="livePatch({ runtimeKind: $event })"
+        @update:llm-model-identifier="livePatch({ llmModelIdentifier: $event, llmConfig: null })"
+        @update:llm-config="livePatch({ llmConfig: $event })"
+      />
+
+      <p v-if="teamLive.lockNote.value" class="flex items-center gap-1.5 py-2 text-sm leading-5 text-slate-500" role="status" data-testid="mobile-run-settings-locked">
+        <Icon icon="heroicons:lock-closed" class="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+        <span>{{ teamLive.lockNote.value }}</span>
+      </p>
+
+      <!-- A failed stop, or an edit whose member or Team started again: right under the rows it is about, in both views. -->
+      <p v-if="liveNotice" class="my-3 rounded-xl border p-3 text-sm" :class="liveNotice.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'" role="alert" data-testid="mobile-run-settings-error">{{ liveNotice.text }}</p>
+
+      <template v-if="teamLive.view.value === 'team'">
+        <p class="flex items-center gap-1.5 py-2 text-sm leading-5 text-slate-500" data-testid="mobile-live-team-applies-note">
+          <Icon icon="heroicons:user-group" class="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <span>{{ t('runSettings.liveTeam.appliesToAll', { count: teamLive.team.value.members.length }) }}</span>
+        </p>
+        <h3 class="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.members.title') }}</h3>
+        <ul class="mt-1 divide-y divide-slate-100" data-testid="mobile-live-team-members">
+          <li v-for="row in teamLive.memberRows.value" :key="row.entry.agentRunId" class="flex min-h-[3.25rem] items-center gap-3 py-2" :data-testid="`mobile-live-team-member-${row.entry.name}`">
+            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="memberDotClass(row.status)" aria-hidden="true" />
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-[0.9375rem] font-medium leading-5 text-slate-900">{{ row.entry.name }}<span class="sr-only"> · {{ t(`runSettings.memberStatus.${row.status}`) }}</span></span>
+              <!-- UIR-01: the whole setting stays readable (it wraps; thinking and options are never cut off). -->
+              <span class="block break-words text-sm leading-5" :class="row.preview ? 'font-medium text-blue-700' : 'text-slate-500'" :data-preview="row.preview ? 'true' : undefined">
+                <template v-if="row.ownSetting && !row.preview">{{ t('runSettings.members.customizedLabel') }} · </template>{{ teamLive.summaryText(row.values) }}
+              </span>
+            </span>
+          </li>
+        </ul>
+      </template>
+    </div>
+
+    <div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
       <div class="flex min-h-[2.75rem] items-center gap-2 py-2" data-testid="mobile-run-settings-subject">
         <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="subjectLine.dotClass" aria-hidden="true" />
         <span class="min-w-0 flex-1">
@@ -64,7 +146,16 @@
       <p v-if="refusal" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert" data-testid="mobile-run-settings-error">{{ refusal }}</p>
     </div>
 
-    <div v-if="scope.kind !== 'remote'" class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2">
+    <div v-if="teamLive.team.value && teamLive.member.value" class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2">
+      <button
+        type="button"
+        class="h-14 w-full rounded-2xl bg-blue-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="!teamLive.canSave.value"
+        data-testid="mobile-run-settings-save"
+        @click="liveSave"
+      >{{ teamLive.saving.value ? t('runSettings.save.saving') : t('mobile.settings.save') }}</button>
+    </div>
+    <div v-else-if="scope.kind !== 'remote'" class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2">
       <button
         type="button"
         class="h-14 w-full rounded-2xl bg-blue-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -73,15 +164,49 @@
         @click="save"
       >{{ t('mobile.settings.save') }}</button>
     </div>
+
+    <!-- team-member-stop-729 (REQ-011): the confirmation, as the phone's bottom sheet. -->
+    <MobileBottomSheet
+      v-if="teamLive.confirm.open"
+      :title="t('runSettings.liveTeam.confirm.title')"
+      test-id="mobile-team-change-confirm"
+      @close="teamLive.cancelConfirm()"
+    >
+      <div class="px-4">
+        <p class="text-[0.9375rem] leading-6 text-slate-600" data-testid="mobile-team-change-confirm-lead">{{ teamLive.confirmLead.value }}</p>
+        <section class="mt-4" data-testid="mobile-team-change-confirm-overridden">
+          <h3 class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.liveTeam.confirm.overridden') }}</h3>
+          <ul class="mt-1">
+            <li v-for="entry in teamLive.confirm.overridden" :key="entry.name" class="py-1.5">
+              <span class="block truncate text-[0.9375rem] font-medium leading-5 text-slate-900">{{ entry.name }}</span>
+              <span class="block truncate text-sm leading-5 text-slate-500">{{ entry.setting }}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <template #footer>
+        <div class="flex gap-3">
+          <button type="button" class="h-12 flex-shrink-0 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-800 disabled:opacity-50" :disabled="teamLive.saving.value" data-autofocus data-testid="mobile-team-change-confirm-cancel" @click="teamLive.cancelConfirm()">{{ t('runSettings.liveTeam.confirm.cancel') }}</button>
+          <button type="button" class="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-base font-bold text-white disabled:opacity-60" :disabled="teamLive.saving.value" data-testid="mobile-team-change-confirm-confirm" @click="liveConfirm">
+            <Icon v-if="teamLive.saving.value" icon="heroicons:arrow-path" class="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <span class="truncate">{{ t('runSettings.save.save') }}</span>
+          </button>
+        </div>
+      </template>
+    </MobileBottomSheet>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, watch } from 'vue';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
+import MobileBottomSheet from '~/components/mobile/MobileBottomSheet.vue';
+import { useLiveTeamSettings, type LiveTeamView } from '~/composables/runSettings/useLiveTeamSettings';
+import { teamOfAgentRun, type TeamSelection } from '~/prototype/team-member-stop/teamStopWorld';
+import { agentStatusDotClass } from '~/utils/workspaceStatusDotPresentation';
 // phone-baseline-refresh-279: three stand-ins under this screen (the imports from prototype/mobile-runs); the desktop's stores keep their earlier pin.
 import { useRunStopAction, type RunStopSubject } from '~/prototype/mobile-runs/mobileRunSettingsStore';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
@@ -93,6 +218,7 @@ import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWo
 import { type MobileRunSettingsScope } from '~/utils/mobile/mobileRunSettingsScope';
 import { mobileRunSettingsScope } from '~/prototype/mobile-runs/mobileRunSettingsStore';
 import { mobileRunSubjectLine } from '~/utils/mobile/mobileRunSubjectLine';
+import { worldStatusOf } from '~/prototype/team-member-stop/teamStopWorld';
 
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 const emit = defineEmits<{ (event: 'back'): void }>();
@@ -100,7 +226,8 @@ const emit = defineEmits<{ (event: 'back'): void }>();
 const { t } = useLocalization();
 const { displayName, remoteView } = useTargetConversation(() => props.target);
 const subjectLine = computed(() => mobileRunSubjectLine({
-  status: displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
+  // team-member-stop-729 (design): a designed Team member's status comes from the design world.
+  status: worldStatusOf(props.target.context.state.runId) ?? displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
   backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
   unreachable: remoteView.unreachable.value, parentName: props.parentName, t,
 }));
@@ -188,4 +315,48 @@ const stopSubject = computed<RunStopSubject | null>(() => {
   return { kind: 'agent_org', orgRunId: open.orgRunId };
 });
 const stopAction = useRunStopAction(stopSubject, { shell: 'mobile', onStopped: async () => { await store.reloadCanonical(); } });
+
+/** team-member-stop-729 (design): the open member's Team, when it is one this ticket designs. */
+const liveTeamId = computed(() => teamOfAgentRun(props.target.context.state.runId)?.id ?? null);
+const liveMemberId = computed(() => (liveTeamId.value ? props.target.context.state.runId : null));
+const teamLive = useLiveTeamSettings(liveTeamId, liveMemberId);
+// The sheet closes because the Team started again: Save is off, so focus goes to the stop, the next step.
+watch(() => teamLive.confirm.open, async (open) => {
+  if (open || !teamLive.startedAgain.value) return;
+  await nextTick();
+  document.querySelector<HTMLElement>('[data-testid="mobile-live-team-stop"]')?.focus();
+});
+const viewOptions = computed<{ view: LiveTeamView; label: string }[]>(() => [
+  { view: 'agent', label: t('runSettings.subject.thisAgent') }, { view: 'team', label: t('runSettings.subject.teamSettings') }]);
+const memberDotClass = (status: string): string => (status === 'stopping' ? 'bg-gray-400 animate-pulse motion-reduce:animate-none' : agentStatusDotClass(status));
+/** The subject line of the open view, in the Settings words (localized): the member ("Running · in <Team>") or the Team ("Running" while a member works, else "Idle"). */
+const liveSubject = computed(() => {
+  const team = teamLive.team.value, entry = teamLive.member.value;
+  if (teamLive.view.value === 'team') {
+    const status = teamLive.headerStatus.value === 'stopped' ? 'offline' : teamLive.headerStatus.value;
+    return { name: team?.name ?? '', subtitle: t(`runSettings.memberStatus.${status}`), dotClass: memberDotClass(status) };
+  }
+  const status = entry?.stopping ? 'stopping' : entry?.status ?? 'offline';
+  const word = t(`runSettings.memberStatus.${status}`);
+  return { name: entry?.name ?? '', subtitle: t('runSettings.liveTeam.memberLine', { status: word, team: team?.name ?? '' }), dotClass: memberDotClass(status) };
+});
+const liveSelection = computed<TeamSelection>(() => (teamLive.view.value === 'team' ? teamLive.teamChoice.value : teamLive.memberValues.value)
+  ?? { runtimeKind: 'autobyteus', llmModelIdentifier: '', llmConfig: null });
+const liveEditable = computed(() => (teamLive.view.value === 'team' ? teamLive.teamEditable.value : Boolean(teamLive.member.value && teamLive.memberEditable(teamLive.member.value))));
+const livePatch = (patch: Partial<TeamSelection>): void => {
+  const next = { ...liveSelection.value, ...patch };
+  if (teamLive.view.value === 'team') teamLive.patchTeam(next);
+  else if (teamLive.member.value) teamLive.patchMember(teamLive.member.value.agentRunId, next);
+};
+const liveNotice = computed(() => (teamLive.stopFailure.value ? { tone: 'error', text: teamLive.stopFailure.value }
+  : teamLive.saveError.value ? { tone: 'warning', text: teamLive.saveError.value } : null));
+/** Save returns to the conversation, as the phone's Save does; a Team change that needs the confirmation waits for it. */
+const liveSave = async (): Promise<void> => {
+  await teamLive.save();
+  if (teamLive.saved.value && !teamLive.confirm.open) emit('back');
+};
+const liveConfirm = async (): Promise<void> => {
+  await teamLive.commitTeam();
+  if (teamLive.saved.value) emit('back');
+};
 </script>

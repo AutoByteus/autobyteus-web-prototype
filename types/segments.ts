@@ -6,13 +6,6 @@
  * the streaming service handlers and the UI components.
  */
 
-export interface ParsedFile {
-  path: string;
-  originalContent: string;
-  highlightedContent?: string;
-  language: string;
-}
-
 export type ToolInvocationStatus =
   | 'parsing'
   | 'parsed'
@@ -48,7 +41,6 @@ export interface WriteFileSegment extends ToolInvocationLifecycle {
   type: 'write_file';
   path: string;
   originalContent: string;
-  highlightedContent?: string;
   language: string;
 }
 
@@ -82,16 +74,19 @@ export interface SystemTaskNotificationSegment {
   /** The notice's one id, the same on every copy (autobyteus-526); null for a notice that has none (older history). */
   messageId: string | null;
   /**
-   * turn-failure-error-and-continue: the platform text the agent received in front of this notice (after a switch, the runtime
-   * hand-over); present only when there was one. The row shows `content`; "Show the full message" shows `preface`, a blank line,
-   * then `content`, assembled by the component (the combined text is not stored a second time).
+   * The turn the notice is a row of, from its frame; null for one of no turn. A notice is counted by its own turn, not
+   * its block's (autobyteus-688 C-5: a notice of no turn is its own unit).
    */
-  preface?: string | null;
+  turnId?: string | null;
+  /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface InterAgentMessageSegment {
   type: 'inter_agent_message';
   messageId?: string;
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
   senderAgentRunId: string;
   recipientRoleName: string;
   messageType: string;
@@ -114,30 +109,47 @@ export interface ErrorSegment {
   providerRequestId?: string | null;
 }
 
+/** How a Continue was refused (autobyteus-83): the answers a card shows as one line and that change nothing. */
+export type TurnFailureRefusalOutcome =
+  | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
+
+/** `label`: null when not known. `vault`: the other node's vault; null is this node's own. */
+export interface TurnFailureKeyProblem {
+  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
+  keyring: string;
+  label: string | null;
+  vault: { name: string; address: string } | null;
+}
+
 /**
- * turn-failure-error-and-continue (design): one failed turn, shown as one card at the turn. It replaces the turn's
- * plain error rows. `errorKind` is `usage_limit` or null; the reset time is not stored (DEC-010): the card reads it
- * from the node's runtime reading when it is shown.
+ * A turn that ended with an error and without an answer (autobyteus-83): one card per failed turn, at the turn, with what to
+ * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
+ * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
  */
 export interface TurnFailureSegment {
   type: 'turn_failure';
   turnId: string;
   code: string;
-  /** The runtime's message, redacted as on the wire today (QR-001). */
   message: string;
+  /** `usage_limit` when the runtime says it is a usage limit; the card's title and guidance follow it. */
   errorKind: 'usage_limit' | null;
+  /** vault-settings-779 (design): the turn failed because of a key (C11); null for every other failure. */
+  keyProblem?: TurnFailureKeyProblem | null;
+  /**
+   * runtime-accounts-redesign-498 (design): an opaque key for "this line of the runtime's accounts while it was this account", of the
+   * account a usage limit or an ended sign-in stopped. The node gives a line a new key when its account changes, so the card can
+   * never name the wrong one. The email is looked up on the node when the card is shown.
+   */
+  accountId?: string | null;
+  /** The turn stopped because its account was signed out: the card says so and opens Agent Runtimes. */
+  signedOut?: boolean;
+  /** The launch the turn failed on: the card's runtime name, and where it looks up the reset time. */
   runtimeKind: string;
   llmModelIdentifier: string;
-  /** ISO time the turn failed. */
-  occurredAt?: string;
   pending: 'continue' | 'switch' | null;
   refusal: { outcome: TurnFailureRefusalOutcome; reason: string | null } | null;
   continued: boolean;
 }
-
-/** How a Continue was refused (autobyteus-83): the answers a card shows as one line and that change nothing. */
-export type TurnFailureRefusalOutcome =
-  | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
 
 export type AIResponseSegment = 
   | AIResponseTextSegment 

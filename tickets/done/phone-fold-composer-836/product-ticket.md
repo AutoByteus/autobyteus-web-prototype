@@ -1,0 +1,45 @@
+# Product Ticket: phone-fold-composer-836 (autobyteus-836)
+
+## Identity And Scope
+
+- Ticket / request ID: `phone-fold-composer-836` (package `phone-fold-composer-836`, Task autobyteus-836, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
+- Title: Fold the phone's message box into a bottom-right button; two fixes in passing on the same screen
+- Status: `Completed`
+- Mode: `product-experience-design`, New Request
+- Requested by: Solution Designer, phone UI Software Engineering Team (run `solution_designer_529aaf7328ab4ca5a0ba571f7910cbb3`), 2026-12-14
+- Requirements context: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/` (`product-design-request.md`, `requirements-doc.md` SR-001, `investigation-notes.md`); founder's screenshot `ctx_fa7ca847c451__12.jpg`
+- In scope: UC-001…UC-009 (UC-007 now reads: the form stays exactly as today), DEC-003. The phone run screen's message box folding into a button, the fold and unfold taps, stop while folded, defaults; the Switch model rows (UC-006). Round 2: the founder's two phone bugs (first tap not folding; blank screen above the box after unfolding).
+- Non-goals: the desktop composer; any change to the message box's own form (rows, wording, +; UC-007 dropped by the founder in round 2); sending, attachments and stop behavior themselves.
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
+- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-fold-composer-836` / `design/phone-fold-composer-836`
+- Accepted design base: `e4fecac7` (`personal` after the integrated baseline refresh `phone-run-screen-baseline-refresh-836`, merged into this branch 2026-12-14)
+- Selected source: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@b8485fcf1b` (the Software Engineering ticket's base)
+- Baseline: the phone run screen and Switch model form were at older pins (phone `f7b4d68711`, form `631ac539d6`); the git check found UI changes in the scoped files, so a scoped refresh was requested (`phone-run-screen-baseline-refresh-836`).
+- Runtime isolation: dev server port 3836 (127.0.0.1), scratch `/tmp/pfc836`.
+
+## Status History
+
+- 2026-12-14: opened; `Baseline Needed` (scoped refresh sent to `/ui_baseline_bootstrapper`, run `ui_baseline_bootstrapper_20b55394d7304fd5a3d85138c6f93212`).
+- 2026-12-14: baseline refresh accepted and integrated (`personal` @ `e4fecac7`), merged here; `In Progress`.
+- 2026-12-14: round 1 sent for review (`design-review-notes.md`, `review-round-1/`); review URL `https://normys-macbook-pro.tail0347f8.ts.net:8449/mobile` (Tailscale Serve entry 8449 is this ticket's; entries 443, 8443–8448, 8451, 8452 untouched). `Awaiting User Review`.
+- 2026-12-14: round 1 feedback (via the Solution Designer): fold behavior confirmed; fixes asked: iOS synchronous focus, a sweep. Then the founder: keep his input form as it is ("you shouldn't change my agent input form"), so UC-007 is dropped and its files restored to `personal`; two bugs from his Android phone (first tap not folding; blank above the box after unfolding). `In Progress`.
+- 2026-12-14: round 2: form restored; keyboard judged by `visualViewport`; `interactive-widget=resizes-content` on `/mobile`; synchronous focus. Checked with `round-2-sweep/sweep.mjs` (every run, 4 configs) and `round-2-sweep/emulator-walk.mjs` (Android 15 emulator, Chrome 124, real keyboard). Android emulator AVD started read-only for this ticket. `Awaiting User Review` (round 2).
+- 2026-12-14: round 2 approved by the Solution Designer on the founder's delegation ("if you have validated by yourself then I would say it's automatic approve"); the Solution Designer's validation of `103cd6a7`: form files no diff, emulator walk on campaign_lead, sweep rerun 12 run screens 0 failed checks. Final references `visual-references/VIS-001`…`VIS-011` captured; `ui-ux-spec.md` written. `Completed`.
+
+## Final Artifacts
+
+- `ui-ux-spec.md` (approved), `visual-references/` (VIS-001…VIS-011), `design-review-notes.md`, `round-2-sweep/` (sweep and Android emulator evidence), `review-round-1/` (round 1, superseded where it shows the one-line box).
+
+## Integration And Cleanup
+
+- Integration: `Completed`, 2026-12-14. Ticket result `26de29da` was fast-forward pushed to `origin/personal` (from `e4fecac7`) and the canonical checkout was fast-forwarded; local and remote `personal` matched at `26de29da`.
+- Default-entry check after integration: from `personal`, `/mobile` → "Draft the changelog for 1.6" → a plain tap folds, the button unfolds with the cursor in the field, the Context Files row is present, and the viewport meta carries `interactive-widget=resizes-content`.
+- Cleanup:
+  - the dev server on 3836 was stopped;
+  - Tailscale Serve 8449 was removed, leaving every other entry (443, 8443–8448, 8451, 8452) untouched;
+  - the Android emulator (read-only) was stopped and its adb reverse and forward removed;
+  - the scratch folder `/tmp/pfc836` was removed;
+  - the worktree and the local `design/phone-fold-composer-836` branch were removed after this record was pushed.

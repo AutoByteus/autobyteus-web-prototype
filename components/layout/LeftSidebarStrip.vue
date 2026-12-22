@@ -66,7 +66,7 @@
             type="button"
             data-test="strip-shown-application"
             data-full-screen-return
-            class="group relative flex items-center justify-center rounded-md p-1.5 transition-colors"
+            class="relative flex items-center justify-center rounded-md p-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             :class="stripMenuOpen ? 'bg-gray-200' : 'hover:bg-gray-100'"
             v-bind="aria"
             :title="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
@@ -97,7 +97,6 @@
         :aria-current="isWorkspacesActive ? 'location' : undefined"
         @click="handleWorkspacesClick($event)"
       >
-        <!-- projects-left-navigation: the strip entry is the run tree (one icon in both modes, so it is not mistaken for the Projects page entry above); its name says the mode. -->
         <Icon icon="ph:tree-view" class="h-5 w-5" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
@@ -135,7 +134,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue';
 import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
-import { useProjectsTreeStore } from '~/stores/projectsTreeStore';
+import { useRunSectionModeStore } from '~/stores/runSectionModeStore';
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore';
 import { useApplicationStore } from '~/stores/applicationStore';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
@@ -145,7 +144,6 @@ import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import type { StripBehavior, StripActivation } from '~/utils/layout/responsiveLayoutPolicy';
 
 const { t } = useLocalization();
-const projectsTree = useProjectsTreeStore();
 // application-full-mode-exit-732: the names of the running applications, for the Applications icon's dot and tooltip.
 const applicationRuns = useApplicationRunsStore();
 const applicationCatalog = useApplicationStore();
@@ -158,7 +156,11 @@ const shownApplication = computed(() => (applicationRuns.frontId ? applicationRu
 const stripMenuOpen = ref(false);
 // While the application stops, its tile goes (nothing can be done; the Stop dialog shows "Stopping…").
 const shownStopping = computed(() => Boolean(applicationRuns.frontId) && applicationRuns.statusOf(applicationRuns.frontId!) === 'stopping');
-const runSectionLabel = computed(() => t(projectsTree.mode === 'projects' ? 'shell.navigation.projects' : 'shell.navigation.workspaces'));
+// The run-section entry keeps its tree icon in every view (the Projects page entry has the briefcase); its name says the
+// view (workspace-tree-vs-chooser UXJ-001 step 3).
+const runSectionMode = useRunSectionModeStore();
+const RUN_SECTION_LABELS = { runs: 'runList.title', workspaces: 'shell.navigation.workspaces', projects: 'shell.navigation.projects' } as const;
+const runSectionLabel = computed(() => t(RUN_SECTION_LABELS[runSectionMode.mode]));
 const {
   primaryNavItems,
   resolvePrimaryRoute,

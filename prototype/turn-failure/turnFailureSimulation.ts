@@ -21,6 +21,7 @@ import {
   FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, handoverText, changed, continueNoticeText, continuedReply,
   failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
+import { activeIsExhausted, activeIsSignedOut, activeKeyOf, limitKeyOf, signedOutKeyOf } from '~/prototype/runtime-accounts/accountsWorld'
 import { onSwitchElsewhere, reportSwitch, sameRunIds, type SwitchReport } from './switchElsewhere'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
 import { useExistingRunConfigStore as usePhoneRunConfigStore } from '~/prototype/mobile-runs/mobileRunSettingsStore'
@@ -31,6 +32,10 @@ const now = () => Date.now() / 1000
 
 // --- Rendering an example run into its open view ------------------------------------------------------
 
+/** runtime-accounts-redesign-498 (design): the turn stopped because its account was signed out; the key of that account, or null. */
+const signedOutKey = (entry: Entry): string | null => entry.kind === 'failure' && !entry.errorKind && !entry.keyProblem
+  && signedOutKeyOf(entry.runtimeKind) ? entry.accountId ?? signedOutKeyOf(entry.runtimeKind) : null
+
 const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   const timestamp = new Date(entry.ts * 1000)
   if (entry.kind === 'message' && entry.role === 'user') return { type: 'user', text: entry.content, timestamp, contextFilePaths: [] }
@@ -38,7 +43,8 @@ const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
-    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, errorKind: entry.errorKind, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
+    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: entry.code, message: entry.message, signedOut: signedOutKey(entry) !== null, errorKind: entry.errorKind, keyProblem: entry.keyProblem ?? null,
+      accountId: entry.errorKind === 'usage_limit' ? entry.accountId ?? limitKeyOf(entry.runtimeKind) : signedOutKey(entry), runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
       // The source card's state (autobyteus-83): a Continue in flight, the last answer that changed nothing, this failure's continue taken.
       pending: failureState.pending[entry.turnId] ?? null,
       refusal: failureState.refusal[entry.turnId] ? { outcome: failureState.refusal[entry.turnId]!.outcome, reason: failureState.refusal[entry.turnId]!.reason } : null,
@@ -53,6 +59,15 @@ export const activeContextOf = (runId: string): any | null => {
 
 /** What the server says each example run's status is now. The product's own rebuild of a stopped run (it reads Offline) must not win. */
 const scriptedStatus = new Map<string, string>()
+
+/** A message into an example run: it runs as any message, from a standalone box or a Team member's. */
+export const answerExampleRun = async (runId: string, context: any, text: string) => {
+  addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
+  renderRun(runId, context, AgentStatus.Running)
+  await pause(1300)
+  addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
+  renderRun(runId, context, AgentStatus.Idle)
+}
 
 /** The stored conversation into the open view; the run's status follows its latest turn. */
 export const renderRun = (runId: string, context: any, status?: string) => {
@@ -173,6 +188,20 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
   delete failureState.pending[turnId]
   failureState.live[runId] = true
   refresh()
+  // runtime-accounts-498 (design): Continue runs on the account in use now. If that one
+  // is at its limit or signed out, the turn stops again and the new card names that account (UC-006).
+  const runtimeKind = (failureState.launch[runId] ?? runOf(runId)?.launch)?.runtimeKind ?? ''
+  const exhausted = activeIsExhausted(runtimeKind)
+  if (!switchTo && (exhausted || (signedOutKeyOf(runtimeKind) && activeIsSignedOut(runtimeKind)))) {
+    const show = (status: string) => { const context = activeContextOf(runId); if (context) renderRun(runId, context, status) }
+    show(AgentStatus.Initializing ?? 'initializing'); await pause(650); show(AgentStatus.Running); await pause(1200)
+    const failed = runOf(runId)?.transcript.find((entry) => entry.kind === 'failure') as Extract<Entry, { kind: 'failure' }> | undefined
+    addEntries(runId, [{ kind: 'failure', turnId: `turn-ra-${Date.now()}`, code: failed?.code ?? 'TURN_FAILED', message: failed?.message ?? '', errorKind: exhausted ? 'usage_limit' : null, runtimeKind,
+      model: failed?.model ?? '', ts: now(), accountId: activeKeyOf(runtimeKind) }])
+    failureState.live[runId] = false
+    show(AgentStatus.Error)
+    return
+  }
   await runTurn(runId, continuedReply(runId), true)
 }
 
@@ -255,11 +284,7 @@ export const installTurnFailureSimulation = (): void => {
     if (!text) return
     context.requirement = ''
     context.contextFilePaths = []
-    addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
-    renderRun(runId, context, AgentStatus.Running)
-    await pause(1300)
-    addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
-    renderRun(runId, context, AgentStatus.Idle)
+    await answerExampleRun(runId, context, text)
   }
 
   // An opened example run shows its stored conversation, including its failures (the projection carries messages only).

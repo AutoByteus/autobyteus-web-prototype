@@ -1,3 +1,4 @@
+import { isRunSectionOperation, runSectionAnswer } from '../run-section/runSectionWorld.mjs'
 import { createTokenUsageSummary } from '../shared/token-usage-fixture.js'
 import { APPLICATIONS, APPLICATION_SCENARIOS } from '../applications/applicationsWorld.mjs'
 // applications-settings-baseline-refresh-774: Settings → Applications (the listing, installs, the catalog they make).
@@ -55,6 +56,17 @@ export const scenarioCatalog = Object.freeze({
   runtimes_blocked: 'Populated data where Codex and Claude have updates but agents are running (one agent, three agents).',
   runtimes_update_fails: 'Populated data where the Claude runtime update fails (Try again fails again).',
   runtimes_sign_in_fails: 'Populated data where Codex is signed out and its browser sign-in does not finish.',
+  // vault-settings-baseline-refresh-779: a node that installs its agent runtimes itself (an image node).
+  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: a skipped version and a missing runtime it installs.',
+  runtimes_node_mixed: 'The same kind of node where agents run, an install fails and DeepSeek Harness has no API key.',
+  runtimes_node_fails: 'The same kind of node where an update fails.',
+  runtimes_node_off: 'The same kind of node with automatic agent runtime updates off, so a missing runtime is not installed.',
+  // agent-runtimes-baseline-refresh-498 (source 37759a4616): Grok follows an update channel; a newer one (unified) can be switched to.
+  runtimes_channel: 'Populated data where Grok is up to date on the stable channel and a newer version is on the unified channel (Switch to 1.1.0; on a remote node, the command to run there).',
+  runtimes_channel_update: 'The same where Grok is also behind its own channel: Update and Switch to 1.1.0 both offered.',
+  runtimes_channel_blocked: 'The same with Grok behind its channel and two agents running: Update and Switch are unavailable.',
+  runtimes_channel_fails: 'The same where Switch to 1.1.0 fails (the version stays).',
+  runtimes_channel_unified: 'Populated data where Grok already follows the unified channel: "Up to date on the unified channel".',
   runtimes_load_failed: 'Populated data where the first Agent Runtimes read fails, so the section offers Retry.',
   // update-checks-and-auto-updates (shipped by autobyteus-210): outcomes of automatic updates, check intervals, and the app's own check.
   updates_auto_on: 'Populated data where every automatic-update switch is on and each outcome row is there: updated automatically, failed, and a runtime waiting for its agents.',
@@ -109,7 +121,7 @@ export const scenarioCatalog = Object.freeze({
 
 /** The node this window is bound to: the embedded node, or Docker 8001 in the external window of the Nodes scenarios. */
 // extensions-nodes-baseline-refresh-516: a window opened on "Office Mac" (another computer) in the `remote_*` phone states.
-// shared-file-system-834 (design): a window opened on linux-box (Nodes → Open) is bound to linux-box.
+// voice-input-providers-853 (design): the window opened on linux-box is bound to linux-box.
 export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
   : state.hostContext === 'electron_external' && phoneStateOf(state.phonePairing).startsWith('remote_') ? NODE_IDS.OFFICE
   : state.hostContext === 'electron_external' && String(state.scenario).startsWith('nodes_') ? NODE_IDS.D1 : NODE_IDS.E
@@ -817,6 +829,14 @@ const thinkingModel = {
   },
 }
 
+// vault-settings-baseline-refresh-779: the media models Settings → Server Settings → Basics offers. The first of each kind is the
+// source's own built-in default (mediaDefaultModelSettings.ts), so the card shows its usual state; the others are invented.
+const mediaModel = (identifier, name) => ({ ...model, modelIdentifier: identifier, name, value: identifier, canonicalName: identifier, description: 'Synthetic media model; no inference request is made.' })
+export const mediaCatalogModels = {
+  imageModels: [mediaModel('gpt-image-1.5', 'gpt-image-1.5'), mediaModel('mock/image-prototype', 'Prototype Image Model')],
+  audioModels: [mediaModel('gemini-3.8-flash-tts', 'gemini-3.8-flash-tts'), mediaModel('mock/speech-prototype', 'Prototype Speech Model')],
+  videoModels: [mediaModel('gemini-omni-flash-preview', 'gemini-omni-flash-preview'), mediaModel('mock/video-prototype', 'Prototype Video Model')],
+}
 const providerCatalogSnapshot = {
   __typename: 'ProviderModelCatalogSnapshotObject',
   runtimeKind: 'autobyteus',
@@ -827,7 +847,7 @@ const providerCatalogSnapshot = {
     successfulUnitCount: 1, failedUnitCount: 0, safeMessage: null,
   }],
   llmModels: [{ __typename: 'ModelDetail', ...model }, { __typename: 'ModelDetail', ...thinkingModel }],
-  audioModels: [], imageModels: [], videoModels: [],
+  ...Object.fromEntries(Object.entries(mediaCatalogModels).map(([kind, models]) => [kind, models.map(item => ({ __typename: 'ModelDetail', ...item }))])),
 }
 
 // WEB-BASELINE-REFRESH-008 (d45fe62 run settings): two more synthetic runtimes, so the
@@ -1019,6 +1039,8 @@ const serverSettingsOf = (state) => (state.serverSettings ??= [
   { __typename: 'ServerSetting', key: 'LOG_LEVEL', value: 'INFO', description: 'Synthetic log verbosity.', isEditable: true, isDeletable: true },
   { __typename: 'ServerSetting', key: 'DATA_DIR', value: '/synthetic/prototype-data', description: 'Isolated synthetic data directory.', isEditable: false, isDeletable: false },
 ])
+// vault-settings-baseline-refresh-779: web search starts not set up, with the values the source's SearchConfigState allows.
+const searchConfigOf = (state) => (state.searchConfig ??= { provider: '', vaultHealth: 'READY', instructionCode: null, serperStorageState: 'MISSING', serpapiStorageState: 'MISSING', vertexAiSearchStorageState: 'MISSING', vertexAiSearchServingConfig: null })
 const SHOW_INTERNAL_AGENTS_KEY = 'AUTOBYTEUS_SHOW_INTERNAL_AGENTS'
 // autobyteus-308: the system's own helper agent. The server lists it only while "Show internal agents" is on.
 const internalAgent = {
@@ -1145,8 +1167,16 @@ export const mcpImportResult = (jsonString) => {
   return { __typename: 'McpImportResult', success: failures.length === 0, message: failures.length ? 'Some server configurations could not be imported.' : 'Synthetic operation completed.', importedCount, failedCount: failures.length, failures }
 }
 
-// package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
+// run-section-baseline-refresh-775 (2102e534b9): the run section's reads, in the source's current shapes, extend the existing
+// world's answers with prototype/run-section/runSectionWorld.mjs (both the baseline and the observation node call this).
 export function operationFixture(operationName, variables = {}, state) {
+  const data = operationFixtureBeforeRunSection(operationName, variables, state)
+  if (!isRunSectionOperation(operationName)) return data
+  return runSectionAnswer(operationName, variables, data, state, (name, vars) => operationFixtureBeforeRunSection(name, vars, state))
+}
+
+// package-clone-auto-update-457: the definition lists and the three Reset mutations carry the personal settings.
+export function operationFixtureBeforeRunSection(operationName, variables = {}, state) {
   const applicationsSettings = applicationsSettingsOperation(operationName, variables, state)
   if (applicationsSettings !== undefined) return applicationsSettings
   // applications-settings-baseline-refresh-774: Settings → Profile's picture (kept in memory, reset with the scenario; invented).
@@ -1446,9 +1476,9 @@ function baseOperationFixture(operationName, variables = {}, state) {
     GetServerSettings: {
       getServerSettings: structuredClone(serverSettingsOf(state)),
       getEffectiveWorkingContextCompactionStrategyId: 'default',
-      getEffectiveStreamingContentFlushIntervalMs: 50,
+      getEffectiveStreamingContentFlushIntervalMs: Number(serverSettingsOf(state).find(setting => setting.key === 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS')?.value ?? 500),
     },
-    GetSearchConfig: { getSearchConfig: { provider: 'none', vaultHealth: 'healthy', instructionCode: null, serperStorageState: 'NOT_CONFIGURED', serpapiStorageState: 'NOT_CONFIGURED', vertexAiSearchStorageState: 'NOT_CONFIGURED', vertexAiSearchServingConfig: '' } },
+    GetSearchConfig: { getSearchConfig: { ...searchConfigOf(state) } },
     UpdateServerSetting: { updateServerSetting: (() => {
       if (operationName !== 'UpdateServerSetting') return 'Server setting updated successfully.'
       const settings = serverSettingsOf(state)
@@ -1458,7 +1488,16 @@ function baseOperationFixture(operationName, variables = {}, state) {
       return 'Server setting updated successfully.'
     })() },
     DeleteServerSetting: { deleteServerSetting: (() => { if (operationName === 'DeleteServerSetting') state.serverSettings = serverSettingsOf(state).filter(setting => setting.key !== variables.key); return 'Server setting deleted successfully.' })() },
-    SetSearchConfig: { setSearchConfig: true },
+    SetSearchConfig: { setSearchConfig: (() => {
+      if (operationName === 'SetSearchConfig') {
+        const config = searchConfigOf(state)
+        config.provider = variables.provider
+        // Only "a key is saved" is kept, never what was typed.
+        for (const [key, field] of [['serperApiKey', 'serperStorageState'], ['serpapiApiKey', 'serpapiStorageState'], ['vertexAiSearchApiKey', 'vertexAiSearchStorageState']]) if (variables[key]) config[field] = 'CONFIGURED'
+        if (variables.vertexAiSearchServingConfig) config.vertexAiSearchServingConfig = variables.vertexAiSearchServingConfig
+      }
+      return 'Search configuration updated successfully.'
+    })() },
     GetAppDataMigrations: { getAppDataMigrations: c.empty ? [] : [{ migrationId: 'prototype-migration', displayName: 'Prototype fixture migration', description: 'No production data is touched.', status: 'COMPLETED', requiredOnStartup: false, recoveryAction: null, canRetry: false, attempts: 1, startedAt: fixedNow, completedAt: fixedNow, summary: 'Synthetic migration already complete.', errorMessage: null, logPath: null }] },
     RunAppDataMigration: { runAppDataMigration: { migrationId: variables.migrationId, status: 'COMPLETED', summary: 'Synthetic migration completed.' } },
     ManagedMessagingGatewayStatus: { managedMessagingGatewayStatus: gatewayStatus(state) },

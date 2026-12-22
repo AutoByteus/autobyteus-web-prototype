@@ -8,6 +8,7 @@ import { useWorkspaceStore } from '~/stores/workspace';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentRunStore } from '~/stores/agentRunStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
+import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { useRunHistoryRetiredRunsStore } from '~/stores/runHistoryRetiredRuns';
 import {
@@ -37,11 +38,11 @@ import {
   openAgentRun,
 } from '~/services/runOpen/agentRunOpenCoordinator';
 import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator';
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
 import { hydrateLiveRunContext } from '~/services/runHydration/runContextHydrationService';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import {
-  applyActiveRuntimePlaceholder,
   applyMemberOrHistoryStatusSnapshot,
   applyOfflineOrTerminalCleanup,
 } from '~/services/runStatus/agentRuntimeStatusState';
@@ -72,6 +73,7 @@ export interface RunHistoryFetchStoreLike {
   agentOrgHistoryItemErrors: Record<string, string>;
 
   workspaceRequestGeneration: number;
+  historyWindow: number | null;
   refreshRunNavigationTopology(reason: string): void;
   findAgentNameByRunId(runId: string): string | null;
   ensureWorkspaceByRootPath(rootPath: string): Promise<string | null>;
@@ -94,10 +96,11 @@ const readAgentOrgHistory = async (
 
 export const fetchRunHistoryTree = async (
   store: RunHistoryFetchStoreLike,
-  limitPerAgent = 6,
   options: { quiet?: boolean } = {},
 ): Promise<void> => {
   const quiet = options.quiet === true;
+  // Every read, first or quiet, uses the store's one read window (`null`: every run).
+  const limitPerAgent = store.historyWindow;
   const requests = store.agentOrgRequestSequenceById;
   const agentOrgGeneration = ++store.agentOrgRequestGeneration;
   // An older workspace snapshot must not be applied (or reconciled) after a newer one.
@@ -294,10 +297,13 @@ export const reconcileDiscoveredActiveRuns = async (
   const teamContextsStore = useAgentTeamContextsStore();
   const agentTeamRunStore = useAgentTeamRunStore();
 
+  const delegatedRuns = useDelegatedRunsStore();
   for (const [runId, context] of agentContextsStore.runs.entries()) {
     if (runId.startsWith('temp-') || activeAgentRunIds.has(runId)) {
       continue;
     }
+    // A delegated run opened from its delegator's view keeps its own stream (rule 2, SR-045); the list does not hold it.
+    if (delegatedRuns.ownsAgentRun(runId)) continue;
     // A send to this run awaits server activation; this snapshot may predate it (D-14).
     if (agentRunStore.isActivationPending(runId)) {
       continue;
@@ -319,12 +325,9 @@ export const reconcileDiscoveredActiveRuns = async (
     const activeRun = activeAgentRunById.get(runId);
     const existingContext = agentContextsStore.getRun(runId);
     if (existingContext) {
+      // Its stream's snapshot sets its status; until then it keeps the last one shown (autobyteus-541 D-C1).
       existingContext.config.isLocked = true;
-      const streamConnected = agentRunStore.isAgentStreamReady(runId);
-      applyActiveRuntimePlaceholder(existingContext, { preserveExistingLive: true, streamConnected });
-      if (!streamConnected) {
-        agentRunStore.connectToAgentStream(runId);
-      }
+      if (!agentRunStore.isAgentStreamReady(runId)) agentRunStore.connectToAgentStream(runId);
       continue;
     }
 
@@ -349,9 +352,8 @@ export const reconcileDiscoveredActiveRuns = async (
       continue;
     }
 
-    if (agentTeamRunStore.isTeamStreamReady(rootTeamRunId)) {
-      agentTeamRunStore.disconnectTeamStream(rootTeamRunId);
-    }
+    // An open Team's view keeps its stream, which tells its state, active or stopped (autobyteus-461 SR-045).
+    if (agentTeamRunStore.isTeamStreamReady(rootTeamRunId)) continue;
     teamContext.view.setRootTeamActive(false);
     teamContext.view.listAgentContextEntries().forEach(({ agentContext }) => {
       if (agentContext.state.currentStatus !== AgentStatus.Error) {
@@ -366,21 +368,11 @@ export const reconcileDiscoveredActiveRuns = async (
     const existingTeamContext = teamContextsStore.getTeamContextById(teamRunId);
     if (existingTeamContext) {
       existingTeamContext.view.setRootTeamActive(true);
-      const streamReopenRequired = agentTeamRunStore.isTeamStreamReopenRequired(teamRunId);
-      const streamConnected = agentTeamRunStore.isTeamStreamReady(teamRunId);
-      if (!streamReopenRequired) {
-        // Retired executions keep their terminal history status even when the root is active.
-        existingTeamContext.view.listLiveAgentContextEntries().forEach(({ agentContext }) => {
-          agentContext.config.isLocked = true;
-          applyActiveRuntimePlaceholder(agentContext, {
-            preserveExistingLive: true,
-            streamConnected,
-          });
-        });
-      }
-      if (!streamConnected && !streamReopenRequired) {
-        agentTeamRunStore.connectToTeamStream(teamRunId);
-      }
+      // Its members keep their last status until the stream's snapshot (autobyteus-541 D-C1); a recovering stream is
+      // its recovery owner's.
+      if (agentTeamRunStore.isTeamStreamReopenRequired(teamRunId)) continue;
+      existingTeamContext.view.listAgentContextEntries().forEach(({ agentContext }) => { agentContext.config.isLocked = true; });
+      if (!agentTeamRunStore.isTeamStreamReady(teamRunId)) agentTeamRunStore.connectToTeamStream(teamRunId);
       continue;
     }
 
@@ -396,6 +388,8 @@ export const reconcileDiscoveredActiveRuns = async (
         selectRun: false,
       });
     } catch (error) {
+      // Another open mounted it meanwhile: that context owns it (autobyteus-685 C-1).
+      if (error instanceof TeamMountedElsewhereError) continue;
       console.warn(`[runHistorySync] Failed to hydrate active team run '${teamRunId}'.`, error);
     }
   }
@@ -449,14 +443,14 @@ export const resolveRunHistoryWorkspaceMetadataByRootPath = async (
   }
 };
 
-export const ensureRunHistoryWorkspaceByRootPath = async (
+/**
+ * The workspace ID for a root path: a workspace already listed, else the one the node registers for it.
+ * Throws when the node refuses the path (`WORKSPACE_PATH_REFUSED`) or the request fails.
+ */
+export const findOrRegisterWorkspaceByRootPath = async (
   rootPath: string,
-): Promise<string | null> => {
+): Promise<string> => {
   const workspaceStore = useWorkspaceStore();
-  if (!rootPath.trim()) {
-    return null;
-  }
-
   const normalizedRootPath = normalizeRootPath(rootPath) || rootPath.trim();
   const findWorkspaceIdByRootPath = (): string | null => {
     const matchingWorkspace = workspaceStore.allWorkspaces.find((workspace) => {
@@ -484,13 +478,18 @@ export const ensureRunHistoryWorkspaceByRootPath = async (
     }
   }
 
-  try {
-    const fetchedWorkspaceId = findWorkspaceIdByRootPath();
-    if (fetchedWorkspaceId) {
-      return fetchedWorkspaceId;
-    }
+  return findWorkspaceIdByRootPath() ?? await workspaceStore.createWorkspace({ root_path: normalizedRootPath });
+};
 
-    return await workspaceStore.createWorkspace({ root_path: normalizedRootPath });
+/** History restore: the workspace for a recorded root path, or `null` when there is none to open. */
+export const ensureRunHistoryWorkspaceByRootPath = async (
+  rootPath: string,
+): Promise<string | null> => {
+  if (!rootPath.trim()) {
+    return null;
+  }
+  try {
+    return await findOrRegisterWorkspaceByRootPath(rootPath);
   } catch {
     return null;
   }

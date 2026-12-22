@@ -1,8 +1,8 @@
 import { AgentStatus } from '~/types/agent/AgentStatus';
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import { normalizeAgentRuntimeStatus } from '~/services/runHydration/runtimeStatusNormalization';
 import type { RunTreeWorkspaceNode, RunTreeRow } from '~/utils/runTreeProjection';
-import { resolveFirstUserMessageSummary } from '~/utils/runTreeSummary';
+import { resolveRunTitleSummary } from '~/utils/runTreeSummary';
 
 type RunKnownStatus = 'ACTIVE' | 'IDLE' | 'ERROR';
 
@@ -15,7 +15,9 @@ interface LiveStatusOverlay {
 interface LiveRunContext {
   state: {
     currentStatus: AgentStatus;
+    lastTurnFailed: boolean;
     conversation: Conversation;
+    pendingMessages: readonly UserMessage[];
   };
 }
 
@@ -34,7 +36,8 @@ const toRunStatusOverlay = (
   return { currentStatus: status, isActive: true, lastKnownStatus: 'ACTIVE' };
 };
 
-const mergeHistoryRowWithContext = (
+/** A stored run row with its live context's status, last activity and (when it has no title yet) first message. */
+export const mergeHistoryRowWithContext = (
   row: RunTreeRow,
   context: LiveRunContext,
 ): RunTreeRow => {
@@ -45,11 +48,13 @@ const mergeHistoryRowWithContext = (
   const lastActivityAt = context.state.conversation.updatedAt || row.lastActivityAt;
   // The stored title wins; the live first user message only fills a row that has none yet. For a
   // peer-started run the first user message is the work packet, never the title.
-  const liveSummary = row.summary.trim() ? null : resolveFirstUserMessageSummary(context.state.conversation);
+  const liveSummary = row.summary.trim() ? null : resolveRunTitleSummary(context.state);
 
   return {
     ...row,
     ...overlay,
+    // The open failure travels with the status the context holds (autobyteus-83).
+    lastTurnFailed: context.state.lastTurnFailed === true,
     ...(liveSummary ? { summary: liveSummary } : {}),
     lastActivityAt,
   };

@@ -246,8 +246,6 @@ export function installHostScenario(options = {}) {
     // shared-folders-808 (design, DEC-031): Books' window, a computer With AutoByteus, opens as a tab of its own.
     openNodeWindow: async (entryId) => {
       if (entryId === 'computer-books') window.open('/agents?computerWindow=cmp_9d2b6f0e13', '_blank')
-      // shared-file-system-834 (design): linux-box's window opens as a tab of its own (plugins/0.node-window.client.ts).
-      if (entryId === 'remote-linux-box') window.open('/', 'autobyteus-node-window:remote-linux-box')
       return { windowId: 22, created: true }
     }, focusNodeWindow: async () => ({ focused: true }), listNodeWindows: async () => [],
     // extensions-ui-516 (design): `localStorage['autobyteus.prototype.windowEntry']` binds a node window to another entry (e.g. remote-linux-box).

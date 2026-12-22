@@ -281,8 +281,27 @@ The pinned source runs for comparison against `prototype/source-observation/mock
 
 | Production capability | Visible experience preserved | Local implementation | Intentionally absent |
 | --- | --- | --- | --- |
-| The node's Model Routing switch, router runtime/model, task kinds, knowledge note (and its previous version) | Setup, Knowledge (edit, undo, redo), status line | `prototype/model-routing/modelRoutingState.ts` (in memory, reset by a reload; scenario in local storage) | Server settings, persistence, the router agent |
-| Decision records and statistics | Decisions, Overview (periods, bars, models), links to runs | The same state, derived from invented delegations in `modelRoutingData.ts` | Recording at delegation time |
+| The node's Model Routing switch, Auto-approve, the router's time limit, the router's launch (runtime, model, model settings), status and its problem (`modelRoutingStatus` and five mutations), as the page at `d3474a7b99` reads and sets them | Switch, status strip, Auto-approve row, time limit, Configuration (the app's standard Runtime/Model menu), Talk to the router, save failures | `prototype/model-routing/modelRoutingWorld.mjs` answers them through `utils/apolloClient.ts`; settings live in the page's memory (a reload resets), the starting seed is hidden (`autobyteus.prototype.modelRouting`) | Server settings, persistence, validation of the launch, the router agent |
+| Decision records and statistics (`modelRoutingDecisions` by Task with paging and the Model Router / Not routed filter, `modelRoutingStatistics` by period) | Decisions (groups, delegations, launch rows, skipped layers, router failures, Show more), Overview (periods, sources bar, kinds, models), links to runs | The same module, derived from invented delegations in `modelRoutingData.ts`; the page's numbers are counted from those records (no server rules) | Recording at delegation time, the decision log files |
 | The router's own run | Its conversation (requests, tool cards, a rejected answer, teaching), Internal mark and strip | A stored run `run-model-router` answered through `withModelRouting` in the mock GraphQL layer | A live router, its tools, the 60 s limit |
 | A routed copy's recorded source | Settings rows: "Model Router · kind", reason, View decision, remote copies with their node | Rows are overlaid from the decision records (`routingRows.ts`); the recorded origin stays a valid existing one. The product records `model_router` with its reason and task kind | The contract change itself |
 | `delegate_task` result lines | Activity → Result text | `delegationResult` in `modelRoutingFixture.ts` | The tool |
+
+## Agent Runtimes, API Keys and Basics (vault-settings-baseline-refresh-779, source `84956db129`)
+
+| Production capability | Visible experience preserved | Local implementation | Intentionally absent |
+| --- | --- | --- | --- |
+| A node that installs its agent runtimes itself (install, update, return to the previous version, skipped versions) | Row states, busy texts, results | Scripted passes in `prototype/source-observation/node-settings-fixtures.mjs` | Downloads, installs, real versions |
+| Provider keys, setups, model lists and custom providers (API Keys) | Every form, badge, busy text, message and list of the page | `prototype/provider-keys/providerKeysWorld.mjs` answers the page's GraphQL; `providerKeysPage.ts` gives the page its own provider state while it is open, so the model pickers elsewhere keep the accepted catalog. Only "a key is saved" is kept, never the typed value | A vault, key checks, calls to a provider, server rules. Keys saved here do not change model pickers or Agent Runtimes' "API key not set" |
+| Basics: media models, web search, streaming interval | Choose, save, saved and refused | In-memory settings in `fixtures.mjs` (web search keeps "a key is saved" only) | Persistence |
+
+## Key Vault (vault-settings-779)
+
+| Production capability | Visible experience preserved | Local implementation | Intentionally absent |
+| --- | --- | --- | --- |
+| A node's vault: labelled keys, the key in use, Qwen's address, Gemini's mode, the web-search service | Every form, menu, message and refusal of the page | `prototype/vault/vaultWorld.ts` (both nodes' vaults, kept in localStorage without any value), read through `composables/settings/useVault.ts` | The encrypted file, any key value |
+| The node's other secrets, and where they are set up | Every named secret with its field, its check and refusals; the same state on the application's page, MCP Servers and Integrations | `other` in the same world, only "set" or "not set"; `vaultIntoApplications`, `vaultServers` and `vaultHasIntegration` in `vaultWorld.ts` give it to those pages. Removing a token on Integrations or a server on MCP Servers does not change Others | The owners' services, any value |
+| Sharing between nodes: addresses, access keys and who used them last, connection, its refusals | All states on both nodes' windows, live between two tabs of this browser | The same world; the other window follows through the browser's storage event | Network, hashing, the use log |
+| Sign-in or API key per agent runtime | The choice, the key in use, its reasons | `auth` in the same world; the rest of the row from the baseline's fixtures | Starting a runtime with a key |
+| A run that fails because of a key | The card of each of the seven problems | `prototype/turn-failure/turnFailureFixture.ts` (`run-tf-key-0001`) | Real provider calls |
+| Trying a new custom provider | Its models, or no answer: `nowhere.example.com` and the key `wrong` are refused | `prototype/provider-keys/providerKeysWorld.mjs` | Any request to an address |

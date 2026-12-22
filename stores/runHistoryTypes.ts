@@ -1,26 +1,37 @@
 import type { AgentRuntimeKind } from '~/types/agent/AgentRunConfig';
 import type { AgentStatus } from '~/types/agent/AgentStatus';
-import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
-import type { RunProjectionActivityEntry } from '~/services/runHydration/runProjectionActivityHydration';
 import type { TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts';
 import type { AgentOrgExecutionTree } from '~/types/collaboration/agentOrgExecution';
-import type { TaskExecutionReference } from '~/utils/collaboration/taskExecutionClosure';
 import type { RunTreeWorkspaceNode } from '~/utils/runTreeProjection';
 
 export type RunKnownStatus = 'ACTIVE' | 'IDLE' | 'ERROR' | 'TERMINATED';
 
+/** The installed application that started a run, or owns a folder (autobyteus-732, records G and H). */
+export interface RunOwnerApplication {
+  applicationId: string;
+  name: string;
+}
+
 export interface RunHistoryItem {
   runId: string;
+  /** The run's name from the server (autobyteus-461 SR-091): a delegated run's slot; null for one nobody delegated (its definition names it). */
+  displayName?: string | null;
   summary: string;
   createdAt: string;
+  /** When the run was last active, its delegated work included; `createdAt` before any (server, DS-005). */
+  lastActivityAt: string;
   archivedAt?: string | null;
   terminatedAt?: string | null;
   status: AgentStatus;
+  /** The run's latest turn failed and the failure is open (autobyteus-83); read only while `status` is Offline. */
+  lastTurnFailed: boolean;
   isActive: boolean;
   shouldConnectStream?: boolean;
   statusSource?: string;
   /** The run has a collaboration package (task children brought in with `@`). */
   hasCollaboration?: boolean;
+  /** The installed application that started it: read-only, no delete (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface RunHistoryAgentGroup {
@@ -33,6 +44,8 @@ export interface RunHistoryAgentGroup {
 export interface RunHistoryWorkspaceGroup {
   workspaceRootPath: string;
   workspaceName: string;
+  /** The installed application whose folder this is (autobyteus-732, H). */
+  application?: RunOwnerApplication | null;
   agentDefinitions: RunHistoryAgentGroup[];
   teamDefinitions: TeamRunHistoryDefinitionGroup[];
 }
@@ -42,12 +55,12 @@ export interface AgentOrgRunHistoryItem {
   rootSubjectKind: 'agent_org';
   rootRunId: string;
   createdAt: string;
+  /** When any agent of the run was last active; `createdAt` before any (server, DS-005). */
+  lastActivityAt: string;
   archivedAt: string | null;
   isActive: boolean;
   summary: string;
   executionTree: AgentOrgExecutionTree;
-  /** Task executions of `executionTree` whose Task is DONE; the rows leave them out before the Org context hydrates. */
-  closedTaskExecutions: readonly TaskExecutionReference[];
 }
 
 export interface AgentOrgHistoryDefinitionGroup {
@@ -89,9 +102,13 @@ export interface RunMetadataConfigPayload {
 
 export interface RunResumeConfigPayload {
   runId: string;
+  /** The run's name from the server (autobyteus-461 SR-091): a delegated run's slot; null for one nobody delegated (its definition names it). */
+  displayName?: string | null;
   isActive: boolean;
   metadataConfig: RunMetadataConfigPayload;
   modelConfigEditability: RunModelConfigEditability;
+  /** The installed application that started it: the run view is read-only (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export type TeamRunDeleteLifecycle = 'READY' | 'CLEANUP_PENDING';
@@ -101,6 +118,8 @@ export interface TeamRunMemberHistoryItem {
   displayName: string;
   agentRunId: string;
   status: AgentStatus;
+  /** The member's latest turn failed and the failure is open (autobyteus-83); read only while `status` is Offline. */
+  lastTurnFailed: boolean;
   runtimeKind?: AgentRuntimeKind | null;
   runtimeReference?: {
     runtimeKind: string;
@@ -113,17 +132,23 @@ export interface TeamRunMemberHistoryItem {
 
 export interface TeamRunHistoryItem {
   teamRunId: string;
+  /** The run's name from the server (autobyteus-461 SR-091): a delegated run's slot; null for one nobody delegated (its definition names it). */
+  displayName?: string | null;
   teamDefinitionId: string;
   teamDefinitionName: string;
   coordinatorAddress: string;
   workspaceRootPath?: string | null;
   summary: string;
   createdAt: string;
+  /** When any agent of the run was last active; `createdAt` before any (server, DS-005). */
+  lastActivityAt: string;
   archivedAt?: string | null;
   terminatedAt?: string | null;
   isActive: boolean;
   rootTeam: TeamRunExecutionTreeDto['root_team'];
   members: TeamRunMemberHistoryItem[];
+  /** The installed application that started it (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface TeamRunHistoryDefinitionGroup {
@@ -134,9 +159,13 @@ export interface TeamRunHistoryDefinitionGroup {
 
 export interface TeamRunResumeConfigPayload {
   teamRunId: string;
+  /** The run's name from the server (autobyteus-461 SR-091): a delegated run's slot; null for one nobody delegated (its definition names it). */
+  displayName?: string | null;
   isActive: boolean;
   executionTree: TeamRunExecutionTreeDto;
   modelConfigEditability: RunModelConfigEditability;
+  /** The installed application that started it: the run view is read-only (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface TeamRunExecutionCheckpointPayload {
@@ -158,6 +187,8 @@ export interface TeamMemberTreeRow {
   summary: string;
   lastActivityAt: string;
   currentStatus: AgentStatus | null;
+  /** The member's latest turn failed and the failure is open (autobyteus-83); read only while `currentStatus` is Offline. */
+  lastTurnFailed: boolean;
   isActive: boolean;
   deleteLifecycle: TeamRunDeleteLifecycle;
   children: TeamMemberTreeRow[];
@@ -184,6 +215,13 @@ export interface RunHistoryTeamExecutionRowBase {
   displayName: string;
   depth: number;
   hasChildren: boolean;
+  /** A member removed from its team, still finishing its turn while the team run is live (the server's run-tree row says so). */
+  leaving?: boolean;
+  /**
+   * The definition of its run, from the server's run-tree row (autobyteus-669 W-5): its avatar shows that definition's
+   * picture. Null for a peer's run and until the tree answered.
+   */
+  definitionId?: string | null;
 }
 
 export interface RunHistoryStableExecutionRow extends RunHistoryTeamExecutionRowBase {
@@ -191,22 +229,33 @@ export interface RunHistoryStableExecutionRow extends RunHistoryTeamExecutionRow
   row: TeamMemberTreeRow;
 }
 
-export interface RunHistoryTransientExecutionRow extends RunHistoryTeamExecutionRowBase {
-  kind: 'transient_execution';
-  transientKind: 'task_agent' | 'task_team' | 'task_team_child';
+/**
+ * Where a delegated row opens (autobyteus-461 SR-083): the run's own identity and the agent to focus, as the server
+ * built it (a team its coordinator); a peer run's names its node. A delegated Team's member row opens that Team on that
+ * member. Clients never decide it (FU-024, FU-031).
+ */
+export type RowOpenTarget = Readonly<{ runKind: 'agent' | 'agent_team'; runId: string; agentRunId: string; nodeId?: string }>;
+
+export interface RunHistoryDelegatedRunRow extends RunHistoryTeamExecutionRowBase {
+  kind: 'delegated_run';
+  /** Where it opens; null for a row error (a team run whose coordinator is not a member), absent where none was sent. */
+  openTarget?: RowOpenTarget | null;
+  delegatedRunKind: 'task_agent' | 'task_team' | 'task_team_child';
   currentStatus: AgentStatus | string | null;
+  /** The row's agent latest turn failed and the failure is open (autobyteus-83); read only while `currentStatus` is Offline. */
+  lastTurnFailed: boolean;
   /** Display name of the AgentRun that started a delegated child row; null otherwise. */
   delegatedBy: string | null;
   /**
-   * autobyteus-278: set on a run another node runs (this node's delegation started it): the run and its node's
-   * name. Its reachability and title are the remote runs store's.
+   * autobyteus-278: set on a run another node runs (this node's delegation started it): the run, its node's name, and
+   * what its node last answered (`reachable` and `title` are `null` until it answered), from its tree row's `peer`.
    */
-  remote?: Readonly<{ runId: string; nodeName: string }> | null;
+  remote?: Readonly<{ runId: string; nodeName: string; reachable: boolean | null; title: string | null }> | null;
 }
 
 export type RunHistoryTeamExecutionRow =
   | RunHistoryStableExecutionRow
-  | RunHistoryTransientExecutionRow;
+  | RunHistoryDelegatedRunRow;
 
 export interface TeamTreeNode {
   teamRunId: string;
@@ -231,25 +280,13 @@ export interface GetWorkspaceRunHistoryQueryData {
   workspaceRunHistory: RunHistoryWorkspaceGroup;
 }
 
-export interface TeamMemberRunProjectionPayload {
-  agentRunId: string;
-  conversation: RunProjectionConversationEntry[];
-  activities: RunProjectionActivityEntry[];
-  summary?: string | null;
-  lastActivityAt?: string | null;
-  hasEarlierActiveTraceEvents: boolean;
-}
-
-export interface GetTeamMemberRunProjectionQueryData {
-  getTeamMemberRunProjection: TeamMemberRunProjectionPayload;
-}
-
 export interface GetTeamRunResumeConfigQueryData {
   getTeamRunResumeConfig: {
     teamRunId: string;
     isActive: boolean;
     executionTree: unknown;
     modelConfigEditability: RunModelConfigEditability;
+    application?: RunOwnerApplication | null;
   };
 }
 
@@ -305,6 +342,8 @@ export interface ArchiveStoredAgentOrgRunMutationData {
 export interface RunGroupArchiveOutcome {
   archivedRunIds: string[];
   failedRunIds: string[];
+  /** The server's reasons for the runs it refused, each naming what blocked it (CR-461-087, AC-008). */
+  failureReasons?: string[];
 }
 
 /** Standalone agent group result; non-empty `activeRunIds` means the server archived nothing. */

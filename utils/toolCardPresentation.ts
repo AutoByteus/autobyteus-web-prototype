@@ -1,3 +1,4 @@
+import { delegatedLaunchesOfResult, type DelegatedLaunches } from './delegationToolResult';
 import type {
   AIResponseSegment,
   ToolApprovalTarget,
@@ -7,6 +8,7 @@ import {
   getToolDisplaySummary,
   type ToolDisplaySummary,
 } from '~/utils/toolDisplaySummary';
+import { CREATE_COMPUTER_TOOL, computerIdOfCreateResult } from '~/utils/computerToolResult';
 
 export type ToolCardSegment = Extract<AIResponseSegment, {
   type: 'tool_call' | 'terminal_command' | 'write_file' | 'edit_file';
@@ -19,9 +21,13 @@ export type ToolCardStatusPresentationKey =
   | 'approved'
   | 'awaiting-approval'
   | 'denied'
+  | 'interrupted'
   | 'default';
 
 export type ToolCardPresentationPrimitive = string | number | boolean | null;
+
+/** What a card offers besides opening the Activity: a successful `create_computer` opens that computer's screen. */
+export type ToolCardAction = Readonly<{ kind: 'open-computer'; computerId: string }>;
 
 export interface ToolCardPresentation {
   invocationId: string;
@@ -30,6 +36,8 @@ export interface ToolCardPresentation {
   summary: ToolDisplaySummary | null;
   approvalTarget: ToolApprovalTarget | null;
   approvalTargetPrimitives: ToolCardPresentationPrimitive[];
+  action: ToolCardAction | null;
+  launches: DelegatedLaunches | null;
 }
 
 export interface EventMonitorPageToolCardInput {
@@ -45,7 +53,7 @@ export const getToolCardStatusPresentationKey = (
 ): ToolCardStatusPresentationKey => {
   if (status === 'parsing' || status === 'executing') return 'running';
   if (status === 'success' || status === 'error' || status === 'approved'
-    || status === 'awaiting-approval' || status === 'denied') return status;
+    || status === 'awaiting-approval' || status === 'denied' || status === 'interrupted') return status;
   return 'default';
 };
 
@@ -67,7 +75,15 @@ export const buildEventMonitorPageToolCardPresentation = (
     summary: getToolDisplaySummary(input.toolName, input.summaryArgs, { preferCompactPath: true }),
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
+    action: null,
+    launches: null,
   };
+};
+
+const deriveAction = (segment: ToolCardSegment, toolName: string): ToolCardAction | null => {
+  if (toolName !== CREATE_COMPUTER_TOOL || segment.status !== 'success') return null;
+  const computerId = computerIdOfCreateResult(segment.result);
+  return computerId ? { kind: 'open-computer', computerId } : null;
 };
 
 const deriveSummary = (segment: ToolCardSegment, toolName: string): ToolDisplaySummary | null => {
@@ -103,6 +119,8 @@ export const buildToolCardPresentation = (
     summary: deriveSummary(segment, toolName),
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
+    action: deriveAction(segment, toolName),
+    launches: toolName === 'delegate_task' && statusKey === 'success' ? delegatedLaunchesOfResult(segment.result) : null,
   };
 };
 
@@ -115,4 +133,11 @@ export const getToolCardPresentationWitnessValues = (
   presentation.summary?.text ?? null,
   presentation.summary?.title ?? null,
   ...presentation.approvalTargetPrimitives,
+  presentation.action?.kind ?? null,
+  presentation.action?.computerId ?? null,
+  ...(presentation.launches ? [
+    presentation.launches.team,
+    ...presentation.launches.entries.flatMap(row => [row.name, row.runtime, row.model, row.chosenBy, row.chooser, row.reason]),
+    ...presentation.launches.notes,
+  ] : []),
 ];

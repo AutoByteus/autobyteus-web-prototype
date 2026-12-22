@@ -1,182 +1,249 @@
 <template>
+  <!--
+    model-routing-telemetry-314 (design): one list, newest first, of every Model Router request (delegation starts and usage
+    limits): who asked and why, the router's answer, failure or cancel. Only the router's work; a row opens in place.
+  -->
   <section class="" data-testid="model-routing-decisions" :aria-label="t('settings.modelRouting.decisions.title')">
-    <p v-if="!routing.enabled && routing.delegations.length" class="mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
-    <p v-else-if="routing.enabled && status.kind !== 'active' && status.kind !== 'off'" class="mt-4 text-sm text-amber-800" data-testid="model-routing-decisions-inactive-note">{{ t('settings.modelRouting.decisions.inactiveNote') }}</p>
+    <p v-if="loaded && status && !status.enabled && hasAny" class="mb-4 mt-4 text-sm text-gray-500" data-testid="model-routing-decisions-off-note">{{ t('settings.modelRouting.decisions.offNote') }}</p>
+
+    <p v-if="loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="model-routing-decisions-error">{{ loadError }}</p>
 
     <!-- Empty -->
-    <div v-if="!routing.delegations.length" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-empty">
-      <p class="text-sm font-medium text-gray-700">{{ routing.enabled ? t('settings.modelRouting.decisions.emptyOn') : t('settings.modelRouting.decisions.emptyOff') }}</p>
-      <p class="mx-auto mt-1 max-w-xl text-sm text-gray-500">{{ routing.enabled ? t('settings.modelRouting.decisions.emptyOnHint') : t('settings.modelRouting.decisions.emptyOffHint') }}</p>
-      <button v-if="!routing.enabled" type="button" class="mt-3 text-sm font-medium text-blue-700 hover:text-blue-800" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
+    <div v-if="loaded && !entries.length && !filtered" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-empty">
+      <p class="text-sm font-medium text-gray-700">{{ status?.enabled ? t('settings.modelRouting.decisions.emptyOn') : t('settings.modelRouting.decisions.emptyOff') }}</p>
+      <p class="mx-auto mt-1 max-w-xl text-sm text-gray-500">{{ status?.enabled ? t('settings.modelRouting.decisions.emptyOnHint') : t('settings.modelRouting.decisions.emptyOffHint') }}</p>
+      <button v-if="!status?.enabled" type="button" class="mt-3 text-sm font-medium text-blue-700 hover:text-blue-800" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
     </div>
 
-    <div v-else-if="!tasks.length" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-no-match">
+    <div v-else-if="loaded && !entries.length" class="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center" data-testid="model-routing-decisions-no-match">
       <p class="text-sm text-gray-600">{{ t('settings.modelRouting.decisions.noMatch') }}</p>
-      <button type="button" class="mt-2 text-sm font-medium text-blue-700 hover:text-blue-800" @click="emit('update:source', '')">{{ t('settings.modelRouting.decisions.clearFilters') }}</button>
+      <button type="button" class="mt-2 text-sm font-medium text-blue-700 hover:text-blue-800" @click="clearFilters">{{ t('settings.modelRouting.decisions.clearFilters') }}</button>
     </div>
 
-    <template v-else>
-      <ul data-testid="model-routing-decisions-list" :aria-label="t('settings.modelRouting.decisions.title')">
+    <template v-else-if="entries.length">
+      <ul class="-mt-2 divide-y divide-slate-100" data-testid="model-routing-decisions-list" :aria-label="t('settings.modelRouting.decisions.title')">
         <li
-          v-for="task in visible"
-          :id="`decision-${task.delegations[0].delegation.id}`"
-          :key="task.taskKey ?? `${NO_TASK}:${task.delegations[0].delegation.id}`"
-          class="border-t border-slate-100 py-5 first:border-t-0 first:pt-0 transition-colors"
-          :class="task.delegations.some((item) => item.delegation.id === focusId) ? '-mx-3 rounded-xl bg-blue-50/60 px-3 ring-1 ring-blue-200' : ''"
-          :data-testid="`model-routing-task-${task.taskKey ?? NO_TASK}`"
+          v-for="entry in views"
+          :id="`request-${entry.id}`"
+          :key="entry.id"
+          class="transition-colors"
+          :class="entry.id === focusedId ? '-mx-3 rounded-xl bg-blue-50/60 px-3 ring-1 ring-blue-200' : ''"
+          :data-testid="`model-routing-entry-${entry.id}`"
+          :data-kind="entry.kind"
+          :data-outcome="entry.outcome"
         >
-          <!-- The Task: its key (a link to it while it exists) and title; with one delegation its time and Open run at the right -->
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-            <div class="flex min-w-0 flex-1 basis-64 items-baseline gap-x-2">
-              <template v-if="task.taskKey">
-                <NuxtLink v-if="task.delegations[0].delegation.taskLink" :to="taskPath(task.delegations[0].delegation)" class="flex-shrink-0 text-sm text-gray-500 underline decoration-gray-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-task-link"><TaskKey :task-key="task.taskKey" /></NuxtLink>
-                <span v-else class="flex-shrink-0 text-sm text-gray-400" :title="t('settings.modelRouting.decisions.taskGone')"><TaskKey :task-key="task.taskKey" /></span>
-              </template>
-              <span v-else class="flex-shrink-0 text-sm text-gray-400">{{ t('settings.modelRouting.decisions.noProjectTask') }}</span>
-              <p class="min-w-0 break-words text-base font-semibold text-gray-900" :title="task.taskTitle">{{ task.taskTitle }}</p>
+          <!-- Closed: one line to scan; who asked and why, the answer / failure / cancel; the time at the right -->
+          <button
+            type="button"
+            class="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto_1rem] items-start gap-x-3 py-2.5 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+            :aria-expanded="entry.opens ? isOpen(entry.id) : undefined"
+            :aria-controls="entry.opens ? `request-detail-${entry.id}` : undefined"
+            :class="entry.opens ? '' : 'cursor-default'"
+            data-testid="model-routing-entry-toggle"
+            @click="entry.opens && toggle(entry.id)"
+          >
+            <span class="flex h-5 items-center justify-center" :title="t(`settings.modelRouting.decisions.outcome.${entry.outcome}`)">
+              <Icon v-if="entry.outcome === 'answered'" icon="heroicons:check-circle-20-solid" class="h-4 w-4 text-green-600" aria-hidden="true" />
+              <Icon v-else-if="entry.outcome === 'failed'" icon="heroicons:exclamation-triangle-20-solid" class="h-[18px] w-[18px] text-amber-500" aria-hidden="true" />
+              <Icon v-else icon="heroicons:minus-circle-20-solid" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+              <span class="sr-only">{{ t(`settings.modelRouting.decisions.outcome.${entry.outcome}`) }}</span>
+            </span>
+            <span class="min-w-0 break-words leading-5" data-testid="model-routing-entry-summary">
+              <template v-for="(part, index) in entry.line" :key="index"><span><span v-if="index && part.lead !== '→ '" class="text-gray-300"> · </span><template v-else-if="index">{{ ' ' }}</template><span :class="part.class" :title="part.title">{{ part.lead }}<span v-if="part.squares?.length" class="mr-1 inline-flex gap-0.5 align-[-1px]" aria-hidden="true"><span v-for="runtime in part.squares" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: runtimeColor(runtime) }"></span></span>{{ part.text }}</span></span></template>
+            </span>
+            <span class="whitespace-nowrap text-gray-400" :title="entry.fullTime">{{ entry.time }}</span>
+            <Icon v-if="entry.opens" icon="heroicons:chevron-right-20-solid" class="mt-0.5 h-4 w-4 text-gray-400 transition-transform" :class="isOpen(entry.id) ? 'rotate-90' : ''" aria-hidden="true" />
+            <span v-else aria-hidden="true"></span>
+          </button>
+
+          <!-- Open: the router's proposals (or the failure's detail), then its conversation -->
+          <div v-if="entry.opens && isOpen(entry.id)" :id="`request-detail-${entry.id}`" class="space-y-1 pb-3 pl-8 pr-7 text-sm" data-testid="model-routing-entry-detail">
+            <p v-if="entry.task?.title" class="text-gray-500">{{ entry.task.title }}</p>
+            <div v-for="(line, index) in entry.detail" :key="index">
+              <p class="break-words" :class="line.class ?? 'text-gray-800'">
+                <span v-if="line.lead">{{ line.lead }}</span>
+                <span v-if="line.launch" class="whitespace-nowrap"><span class="mx-1 inline-block h-2.5 w-2.5 rounded-[3px] align-[-1px]" :style="{ backgroundColor: runtimeColor(line.launch.runtimeKind) }" aria-hidden="true"></span><span class="font-medium">{{ names.modelLabel(line.launch.runtimeKind, line.launch.llmModelIdentifier) }}</span></span>
+                <span v-if="line.launch" class="ml-1 text-gray-400">{{ names.runtimeName(line.launch.runtimeKind) }}</span>
+                <span v-if="line.tail" class="ml-1 text-gray-500">{{ line.tail }}</span>
+              </p>
+              <p v-if="line.note" class="break-words text-gray-500">{{ line.note }}</p>
             </div>
-            <p v-if="task.delegations.length === 1" class="flex flex-shrink-0 items-baseline gap-4 text-sm">
-              <span class="whitespace-nowrap text-gray-400">{{ decisionTime(task.delegations[0].delegation.at, locale, t) }}</span>
-              <button v-if="task.delegations[0].delegation.delegatorRunId" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decision-open-run" :title="t('settings.modelRouting.decisions.openRunTitle', { delegator: task.delegations[0].delegation.delegatorName })" @click="openRun(task.delegations[0].delegation.delegatorRunId)">
-                {{ t('settings.modelRouting.decisions.openRun') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
+            <p v-if="entry.routerRunId || entry.answeredIn" class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+              <button v-if="entry.routerRunId" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-entry-open-router" @click="openRun(entry.routerRunId)">
+                {{ t('settings.modelRouting.decisions.openRouterConversation') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+              <span v-if="entry.answeredIn" class="text-gray-500" data-testid="model-routing-entry-answered-in">{{ entry.answeredIn }}</span>
             </p>
-          </div>
-
-          <!-- Each delegation of the Task: a team is one folded row; an agent shows its launch -->
-          <div v-for="item in task.delegations" :id="`decision-${item.delegation.id}`" :key="item.delegation.id" class="mt-2" :data-testid="`model-routing-decision-${item.delegation.id}`">
-            <div v-if="showRow(task, item)" class="flex items-center justify-between gap-4">
-              <component
-                :is="isTeam(item.delegation) ? 'button' : 'div'"
-                :type="isTeam(item.delegation) ? 'button' : undefined"
-                :aria-expanded="isTeam(item.delegation) ? isOpen(item.delegation.id) : undefined"
-                class="-ml-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                :class="isTeam(item.delegation) ? 'hover:bg-slate-50' : ''"
-                :data-testid="`model-routing-delegation-${item.delegation.id}`"
-                @click="isTeam(item.delegation) && toggle(item.delegation.id)"
-              >
-                <Icon v-if="isTeam(item.delegation)" icon="heroicons:chevron-right-20-solid" class="h-4 w-4 flex-shrink-0 text-gray-400 transition-transform" :class="isOpen(item.delegation.id) ? 'rotate-90' : ''" aria-hidden="true" />
-                <span class="font-medium text-gray-800">{{ item.delegation.targetName }}</span>
-                <template v-if="isTeam(item.delegation) && !isOpen(item.delegation.id)">
-                  <span class="inline-flex items-center gap-1" aria-hidden="true"><span v-for="runtime in runtimesOf(item.choices)" :key="runtime" class="inline-block h-2.5 w-2.5 rounded-[3px]" :style="{ backgroundColor: RUNTIME_COLORS[runtime] }"></span></span>
-                  <span class="text-gray-400">{{ t(item.choices.length === 1 ? 'settings.modelRouting.decisions.agentCountOne' : 'settings.modelRouting.decisions.agentCount', { count: item.choices.length }) }}</span>
-                  <Icon v-if="hasNote(item)" icon="heroicons:exclamation-triangle" class="h-3.5 w-3.5 flex-shrink-0 text-amber-600" :title="t('settings.modelRouting.decisions.hasNotes')" />
-                </template>
-              </component>
-              <p v-if="task.delegations.length > 1" class="flex flex-shrink-0 items-baseline gap-4 text-sm">
-                <span class="whitespace-nowrap text-gray-400">{{ decisionTime(item.delegation.at, locale, t) }}</span>
-                <button v-if="item.delegation.delegatorRunId" type="button" class="inline-flex items-center gap-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decision-open-run" :title="t('settings.modelRouting.decisions.openRunTitle', { delegator: item.delegation.delegatorName })" @click="openRun(item.delegation.delegatorRunId)">
-                  {{ t('settings.modelRouting.decisions.openRun') }}<Icon icon="heroicons:arrow-top-right-on-square" class="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </p>
-            </div>
-
-            <template v-if="!isTeam(item.delegation) || isOpen(item.delegation.id)">
-              <p v-if="item.delegation.failure" class="mt-1 flex items-start gap-1.5 pl-5 text-xs text-amber-800" data-testid="model-routing-decision-failure">
-                <Icon icon="heroicons:exclamation-triangle" class="mt-px h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-                <span>{{ t('settings.modelRouting.decisions.failure', { reason: item.delegation.failure }) }}</span>
-              </p>
-              <ul :class="isTeam(item.delegation) ? 'mt-1 pl-5' : showRow(task, item) ? 'mt-1' : ''">
-                <li v-for="choice in item.choices" :key="choice.agent" class="py-1.5" data-testid="model-routing-decision-row">
-                  <div class="grid gap-x-4 gap-y-0.5" :class="showName(task, item) ? 'sm:grid-cols-[14rem_minmax(0,1fr)]' : ''">
-                    <p v-if="showName(task, item)" class="flex min-w-0 items-center gap-2 text-sm font-medium text-gray-900">
-                      <span :class="isTeam(item.delegation) ? 'truncate' : ''" :title="nameOf(item, choice)">{{ nameOf(item, choice) }}</span>
-                    </p>
-                    <div class="min-w-0">
-                      <p class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm text-gray-800">
-                        <span class="inline-block h-2.5 w-2.5 flex-shrink-0 translate-y-px self-center rounded-[3px]" :style="{ backgroundColor: RUNTIME_COLORS[choice.runtime] }" aria-hidden="true"></span>
-                        <span class="min-w-0 truncate"><span class="font-medium">{{ choice.runtimeName }}</span><span class="text-gray-400"> · </span>{{ choice.model }}</span>
-                        <span v-if="choice.source !== 'router'" class="flex-shrink-0 text-xs" :class="choice.source === 'inherited' ? 'text-amber-700' : 'text-gray-400'">{{ t(SOURCE_KEY[choice.source]) }}</span>
-                      </p>
-                      <p v-if="choice.reason" class="mt-0.5 text-xs text-gray-500" data-testid="model-routing-decision-reason">{{ choice.reason }}</p>
-                      <p v-if="choice.skipped" class="mt-1 flex items-start gap-1 text-xs text-amber-700" data-testid="model-routing-decision-skipped">
-                        <Icon icon="heroicons:exclamation-triangle" class="mt-px h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /><span>{{ skippedText(choice) }}</span>
-                      </p>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </template>
           </div>
         </li>
       </ul>
-      <div class="mt-4 flex items-center justify-between gap-3 text-sm text-gray-500">
-        <p>{{ t('settings.modelRouting.decisions.shown', { shown: visible.length, total: tasks.length }) }}</p>
-        <button v-if="visible.length < tasks.length" type="button" class="inline-flex min-h-9 items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decisions-more" @click="limit += PAGE">{{ t('settings.modelRouting.decisions.showMore') }}</button>
+      <div v-if="nextBefore" class="mt-4 flex items-center justify-end gap-3 text-sm text-gray-500">
+        <button type="button" :disabled="loading" class="inline-flex min-h-9 items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" data-testid="model-routing-decisions-more" @click="loadPage()">{{ t('settings.modelRouting.decisions.showMore') }}</button>
       </div>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
+import { getApolloClient } from '~/utils/apolloClient'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { ModelRoutingRequestsQuery } from '~/graphql/queries/modelRoutingQueries'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
-import { routing, type RouterStatus } from '~/prototype/model-routing/modelRoutingState'
-import { RUNTIME_COLORS, RUNTIME_NAMES, type RoutingChoice, type RoutingDelegation, type RoutingSource } from '~/prototype/model-routing/modelRoutingData'
-import TaskKey from '~/components/projects/TaskKey.vue'
-import { decisionTime, SOURCE_KEY } from './modelRoutingPresentation'
+import type { DecisionEntry, DecisionEntryPage, Launch, ModelRoutingStatus } from '~/types/modelRouting'
+import {
+  compactTime, decisionTime, durationText, failureExtra, failureShort, runtimeColor, thinkingText,
+} from './modelRoutingPresentation'
+import { useModelRoutingNames } from './modelRoutingNames'
 
-const props = defineProps<{ status: RouterStatus; focusId: string | null; source: string }>()
-const emit = defineEmits<{ (event: 'show-setup'): void; (event: 'update:source', value: string): void }>()
+const props = defineProps<{ status: ModelRoutingStatus | null; focusRequest?: string | null; kind: string; outcome: string }>()
+const emit = defineEmits<{
+  (event: 'show-setup'): void
+  (event: 'update:kind', value: string): void
+  (event: 'update:outcome', value: string): void
+  (event: 'loaded', hasDecisions: boolean): void
+}>()
 const { t, resolvedLocale } = useLocalization()
 const router = useRouter()
+const node = useWindowNodeContextStore()
 const locale = computed(() => String(resolvedLocale.value || 'en'))
 
-const SOURCES: RoutingSource[] = ['router', 'agent_default', 'team_default', 'inherited']
-const PAGE = 8
-const sourceFilter = computed(() => props.source)
-const limit = ref(PAGE)
+const PAGE = 12
+/** "See" reads at most this many pages to find its row. */
+const FOCUS_PAGES = 12
 
+const entries = shallowRef<readonly DecisionEntry[]>([])
+/** SR-011: the next page's cursor; null at the end ("Show more" hidden). No totals. */
+const nextBefore = ref<string | null>(null)
+const filtered = computed(() => Boolean(props.kind || props.outcome))
+/** Anything recorded at all: an unfiltered first page with a row (a filter is only offered when there is). */
+const hasAny = ref(false)
+const loaded = ref(false)
+const loading = ref(false)
+const loadError = ref('')
 
-const NO_TASK = '__no_project_task__'
-type TaskGroup = { taskKey: string | null; taskTitle: string; delegations: { delegation: RoutingDelegation; choices: RoutingChoice[] }[] }
-/** One block per Project Task (its key), newest first; a Task delegated more than once lists each delegation under it. */
-const tasks = computed<TaskGroup[]>(() => {
-  const byKey = new Map<string, TaskGroup>()
-  for (const delegation of routing.delegations) {
-    const choices = delegation.choices.filter((choice) => !sourceFilter.value || (sourceFilter.value === 'router') === (choice.source === 'router'))
-    if (!choices.length) continue
-    const key = delegation.taskKey ?? `${NO_TASK}:${delegation.id}`
-    const group = byKey.get(key) ?? { taskKey: delegation.taskKey, taskTitle: delegation.taskTitle, delegations: [] }
-    group.delegations.push({ delegation, choices })
-    byKey.set(key, group)
+const names = useModelRoutingNames(() => [...new Set(entries.value.flatMap((entry) => [
+  entry.usageFrom?.runtimeKind ?? '', ...entry.choices.map((choice) => choice.runtimeKind),
+].filter(Boolean)))])
+
+/** Each reload starts a new generation; a page that answers for an older one is dropped (filters changed meanwhile). */
+let generation = 0
+const loadPage = async (): Promise<number> => {
+  const mine = generation
+  loading.value = true
+  loadError.value = ''
+  try {
+    const { data } = await getApolloClient().query({
+      query: ModelRoutingRequestsQuery,
+      variables: { limit: PAGE, before: entries.value.length ? nextBefore.value : null, kind: props.kind || null, outcome: props.outcome || null },
+      fetchPolicy: 'network-only', context: { queryDeduplication: false },
+    })
+    const page = data.modelRoutingRequests as DecisionEntryPage
+    if (mine !== generation) return 0
+    entries.value = [...entries.value, ...page.requests]
+    nextBefore.value = page.nextBefore
+    if (!filtered.value) hasAny.value = entries.value.length > 0
+    return page.requests.length
+  } catch (cause) {
+    loadError.value = cause instanceof Error ? cause.message : String(cause)
+    return 0
+  } finally {
+    loading.value = false
   }
-  return [...byKey.values()]
-})
+}
 
-const visible = computed(() => {
-  const list = tasks.value.slice(0, limit.value)
-  const focus = props.focusId ? tasks.value.findIndex((task) => task.delegations.some((item) => item.delegation.id === props.focusId)) : -1
-  return focus >= list.length ? tasks.value.slice(0, focus + 1) : list
-})
-
-/** A team (several agents) is a folded row; an agent shows its launch. */
-const isTeam = (delegation: RoutingDelegation): boolean => delegation.choices.length > 1
 const opened = ref(new Set<string>())
-const isOpen = (id: string): boolean => opened.value.has(id) || props.focusId === id
+const isOpen = (id: string): boolean => opened.value.has(id)
 const toggle = (id: string): void => { const next = new Set(opened.value); next.has(id) ? next.delete(id) : next.add(id); opened.value = next }
-const runtimesOf = (choices: RoutingChoice[]): string[] => [...new Set(choices.map((choice) => choice.runtime))]
-const hasNote = (item: { delegation: RoutingDelegation; choices: RoutingChoice[] }): boolean => Boolean(item.delegation.failure || item.choices.some((choice) => choice.skipped))
-const taskPath = (delegation: RoutingDelegation): string => `/projects/${delegation.taskLink!.projectId}/tasks/${delegation.taskLink!.taskId}`
-/** The row with the delegation's name (and, with several delegations, its time and Open run) exists for a team, or when the Task header cannot carry them. */
-type Item = { delegation: RoutingDelegation; choices: RoutingChoice[] }
-const showRow = (task: TaskGroup, item: Item): boolean => isTeam(item.delegation) || task.delegations.length > 1
-/** An agent shows its name in the launch row when no row above shows it. */
-const showName = (task: TaskGroup, item: Item): boolean => isTeam(item.delegation) || !showRow(task, item)
-const nameOf = (item: Item, choice: RoutingChoice): string => (isTeam(item.delegation) ? choice.agent : item.delegation.targetName)
-const skippedText = (choice: RoutingChoice): string => choice.skipped
-  ? t('runSettings.delegated.fallback', {
-    layer: t(`runSettings.delegated.layer.${choice.skipped.layer}`),
-    model: `${RUNTIME_NAMES[choice.skipped.runtime] ?? choice.skipped.runtime} · ${choice.skipped.model}`,
-    detail: choice.skipped.detail,
-  })
-  : ''
+
+/** The row "See" in the strip points at (a request ID). */
+const focusedId = computed(() => (props.focusRequest && entries.value.some((entry) => entry.id === props.focusRequest) ? props.focusRequest : null))
+const reveal = async (): Promise<void> => {
+  if (!props.focusRequest) return
+  for (let page = 1; page < FOCUS_PAGES && !focusedId.value && nextBefore.value; page += 1) {
+    if (!await loadPage()) break
+  }
+  if (!focusedId.value) return
+  opened.value = new Set([...opened.value, focusedId.value])
+  await nextTick()
+  const row = document.getElementById(`request-${focusedId.value}`)
+  row?.scrollIntoView({ block: 'center' })
+  row?.querySelector<HTMLElement>('button[aria-expanded]')?.focus({ preventScroll: true })
+}
+
+const reload = async (): Promise<void> => {
+  if (!await node.waitForBoundBackendReady()) return
+  generation += 1
+  const mine = generation
+  entries.value = []
+  nextBefore.value = null
+  loaded.value = false
+  await loadPage()
+  if (mine !== generation) return
+  await reveal()
+  loaded.value = true
+  emit('loaded', hasAny.value)
+}
+onMounted(() => { void reload() })
+watch(() => [props.kind, props.outcome], () => { void reload() })
+watch(() => props.focusRequest, (value) => { if (value) void reveal() })
+watch(() => node.bindingRevision, () => { void reload() })
+
+const clearFilters = (): void => { emit('update:kind', ''); emit('update:outcome', '') }
 const openRun = (runId: string): void => { void router.push(buildAgentRunChatRoute(runId)) }
 
-onMounted(() => {
-  if (!props.focusId) return
-  void nextTick(() => document.getElementById(`decision-${props.focusId}`)?.scrollIntoView({ block: 'center' }))
-})
+// ------------------------------------------------------------------------------------------------ presentation
+// The founder (2026-12-16): "what has been requested? What is answered? What model is being proposed? That's it."
+// One row per router request, read from the request record alone (SR-008): who asked and why, then the answer
+// (→ model), the failure or the cancel, and the time. Nothing that happened after the answer is shown.
+type Part = Readonly<{ text: string; lead?: string; class?: string; squares?: readonly string[]; title?: string }>
+type Line = Readonly<{ lead?: string; launch?: Launch; tail?: string; class?: string; note?: string }>
+
+const model = (launch: Launch): string => names.modelLabel(launch.runtimeKind, launch.llmModelIdentifier)
+const person = (name: string): string => name.replace(/_/g, ' ')
+
+/** The closed row: who asked and why, then the answer, the failure or the cancel. */
+const lineOf = (entry: DecisionEntry): Part[] => {
+  const who: Part = { text: entry.agentCount > 1 ? `${person(entry.who)} (${entry.agentCount})` : person(entry.who), class: 'font-medium text-gray-900' }
+  const why: Part[] = entry.kind === 'usage_limit'
+    ? (entry.usageFrom ? [{ text: t('settings.modelRouting.row.limit', { model: model(entry.usageFrom) }), class: 'text-gray-600' }] : [])
+    : entry.task?.key ? [{ text: entry.task.key, class: 'text-gray-400' }]
+      : entry.task?.title ? [{ text: entry.task.title, title: entry.task.title, class: 'inline-block max-w-[11rem] truncate align-bottom text-gray-400 sm:max-w-[20rem]' }] : []
+  if (entry.outcome === 'failed') return [who, ...why, { text: t('settings.modelRouting.row.routerFailedInline', { reason: failureShort(entry.outcomeReason!, t) }), class: 'text-amber-800' }]
+  if (entry.outcome === 'cancelled') return [who, ...why, { text: t(`settings.modelRouting.cancelInline.${entry.outcomeReason?.code ?? 'NO_LONGER_NEEDED'}`), class: 'text-gray-500' }]
+  return [who, ...why, { lead: '→ ', text: [...new Set(entry.choices.map(model))].join(', '), squares: [...new Set(entry.choices.map((choice) => choice.runtimeKind))], class: 'text-gray-800' }]
+}
+
+/** The opened row: each proposal (agent, model, runtime, settings) with the router's reason; on failure the detail, when the record has one. */
+const detailOf = (entry: DecisionEntry): Line[] => {
+  if (entry.outcome === 'failed') {
+    const extra = failureExtra(entry.outcomeReason!, t)
+    return extra ? [{ lead: extra, class: 'text-gray-600' }] : []
+  }
+  if (entry.outcome !== 'answered') return []
+  const many = entry.choices.length > 1 || entry.agentCount > 1
+  return entry.choices.map((choice) => ({
+    lead: many ? `${person(choice.agent)}:` : t('settings.modelRouting.row.picked'),
+    launch: choice,
+    tail: thinkingText(choice.llmConfig, t) ? `· ${thinkingText(choice.llmConfig, t)}` : '',
+    note: choice.reason ?? undefined,
+  }))
+}
+
+type EntryView = DecisionEntry & Readonly<{ time: string; fullTime: string; line: readonly Part[]; detail: readonly Line[]; answeredIn: string; opens: boolean }>
+const views = computed<readonly EntryView[]>(() => entries.value.map((entry) => {
+  const detail = detailOf(entry)
+  return {
+    ...entry,
+    time: compactTime(entry.at, locale.value, t),
+    fullTime: decisionTime(entry.at, locale.value, t),
+    line: lineOf(entry),
+    detail,
+    // The request's own time, once (not beside one agent's proposal).
+    answeredIn: entry.outcome === 'answered' && entry.durationMs !== null ? t('settings.modelRouting.row.answeredIn', { duration: durationText(entry.durationMs, t) }) : '',
+    opens: detail.length > 0 || Boolean(entry.routerRunId) || Boolean(entry.task?.title),
+  }
+}))
 </script>

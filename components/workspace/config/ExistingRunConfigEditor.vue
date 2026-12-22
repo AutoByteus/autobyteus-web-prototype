@@ -14,6 +14,14 @@
         @click="draftStore.retryCanonicalRefresh">{{ t('runSettings.existing.refresh') }}</button>
     </div>
 
+    <!-- team-member-stop-729 (design): a Team member's Settings with the member stop, the Team stop and the Team change. -->
+    <LiveTeamRunSettings
+      v-else-if="view && liveTeamId && focusedAgentRunId"
+      :key="`live:${liveTeamId}`"
+      :team-id="liveTeamId"
+      :focused-agent-run-id="focusedAgentRunId"
+      :workspace="view.root.workspace"
+    />
     <ExistingRunSettings
       v-else-if="view"
       :key="view.key"
@@ -63,6 +71,8 @@ import { withUsageLimitSwitches } from '~/prototype/turn-failure/usageLimitSwitc
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ExistingRunSettings from '~/components/run-settings/ExistingRunSettings.vue'
+import LiveTeamRunSettings from '~/components/run-settings/LiveTeamRunSettings.vue'
+import { teamOfAgentRun } from '~/prototype/team-member-stop/teamStopWorld'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
@@ -337,6 +347,8 @@ const settingsSubject = computed(() => resolveSettingsSubject({
   delegated: delegatedRows.value,
   focusedAgentRunId: focusedAgentRunId.value,
 }))
+/** team-member-stop-729 (design): the focused agent is a member of a Team this ticket designs. */
+const liveTeamId = computed(() => teamOfAgentRun(focusedAgentRunId.value)?.id ?? null)
 /** The switch (DEC-002): another focus starts at that agent's own settings. */
 const showGroup = ref(false)
 watch(focusedAgentRunId, () => { showGroup.value = false })

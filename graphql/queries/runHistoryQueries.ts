@@ -378,3 +378,16 @@ export const GetAgentOrgRunInspection = gql`
     getAgentOrgRunInspection(orgRunId: $orgRunId)
   }
 `;
+
+/**
+ * The one read of a run's stored history (autobyteus-688 C-4, DEC-014, DEC-015): no cursor reads its window; a page
+ * names its cursor (`before`) and the view's first shown turn (`beforeTurnId`). `root` names a member's Team or Org.
+ */
+export const AgentRunHistoryPage = gql`
+  query AgentRunHistoryPage($agentRunId: String!, $root: AgentRunHistoryRoot, $before: String, $beforeTurnId: String) {
+    agentRunHistoryPage(agentRunId: $agentRunId, root: $root, before: $before, beforeTurnId: $beforeTurnId) {
+      frames
+      earlier
+    }
+  }
+`;

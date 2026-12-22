@@ -17,9 +17,12 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <p v-if="resetText" class="mt-0.5 text-sm" data-testid="turn-failure-reset">{{ resetText }}</p>
-        <p v-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
+        <!-- runtime-accounts-redesign-498 (design): with several accounts, the email of the one the turn failed on, looked up now; none when that account is no longer in the list. No other account is offered -->
+        <p v-if="resetText || accountText" class="mt-0.5 text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
+        <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
+        <p v-else-if="!isUsageLimit && !segment.signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
+        <TurnFailureRouterLine v-if="open && isUsageLimit" :state="proposal" />
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
           <TurnFailureButton
@@ -44,6 +47,8 @@
           >
             {{ t('turnFailure.switchModel') }}
           </TurnFailureButton>
+          <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
+          <TurnFailureButton v-if="segment.signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
@@ -55,12 +60,13 @@
           v-if="open && pickerOpen"
           :agent-definition-id="agentDefinitionId"
           :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
+          :proposal="proposal?.proposal ?? null"
           :submitting="segment.pending === 'switch'"
           @submit="onSwitch"
           @cancel="pickerOpen = false"
         />
 
-        <details v-if="isUsageLimit && segment.message" class="mt-2 text-xs">
+        <details v-if="(isUsageLimit || keyProblem?.problem === 'KEY_REJECTED_BY_PROVIDER') && segment.message" class="mt-2 text-xs">
           <summary class="cursor-pointer font-medium text-red-700 dark:text-red-400">{{ t('turnFailure.showMessage') }}</summary>
           <pre class="mt-1 overflow-auto whitespace-pre-wrap rounded bg-red-100 p-2 font-mono dark:bg-gray-700"><code>{{ segment.message }}</code></pre>
         </details>
@@ -70,16 +76,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
-import TurnFailureSwitchPicker, { type SwitchLaunch } from '~/components/conversation/TurnFailureSwitchPicker.vue';
+import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
+import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
+import { followSwitchProposals, readSwitchProposalOf, type SwitchProposalState } from '~/services/runContinuation/switchProposalReading';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
 import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
+import { accountForCard } from '~/prototype/runtime-accounts/accountsWorld';
 import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 const props = defineProps<{
   segment: TurnFailureSegment;
@@ -112,13 +122,45 @@ onMounted(async () => {
   if (!isUsageLimit.value) return;
   resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
 });
-const resetText = computed(() => isUsageLimit.value && resetAt.value
+/** The account the turn failed on, as the node knows it now. The node reads the reset time only for the account in use. */
+const account = computed(() => accountForCard(props.segment.runtimeKind, props.segment.accountId));
+const accountText = computed(() => isUsageLimit.value || props.segment.signedOut ? account.value.name : '');
+const resetText = computed(() => isUsageLimit.value && resetAt.value && account.value.inUse
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
-const title = computed(() => isUsageLimit.value
+/**
+ * vault-settings-779 (design): a turn that failed because of a key says which provider, key and vault, and what to do; "Open
+ * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
+ */
+const keyProblem = computed(() => props.segment.keyProblem ?? null);
+const onPhone = useRoute().path.startsWith('/mobile');
+const keyNames = computed(() => ({
+  provider: keyProblem.value ? t(`settings.vault.keyring.${keyProblem.value.keyring}`) : '', label: keyProblem.value?.label ?? '', node: keyProblem.value?.vault?.name ?? '',
+}));
+const keyTitle = computed(() => {
+  const problem = keyProblem.value!;
+  const unnamed = (problem.problem === 'KEY_REMOVED' || problem.problem === 'KEY_REJECTED_BY_PROVIDER') && !problem.label;
+  return t(`turnFailure.key.title.${problem.problem}${unnamed ? '_UNNAMED' : ''}`, keyNames.value);
+});
+const keyFacts = computed(() => {
+  const problem = keyProblem.value;
+  if (!problem) return '';
+  const inTitle = ['NO_KEY_IN_USE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
+  const key = inTitle ? null : problem.label ? t('turnFailure.key.key', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
+  const from = problem.vault ? t('turnFailure.key.vault', problem.vault) : t('turnFailure.key.ownVault');
+  return [key, from].filter(Boolean).join(' · ');
+});
+const openVault = () => {
+  const { problem, keyring } = keyProblem.value!;
+  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
+  void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${keyring}`);
+};
+const openRuntimes = () => { void navigateTo('/settings?section=agent-runtimes'); };
+const title = computed(() => keyProblem.value ? keyTitle.value : props.segment.signedOut
+  ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => !isUsageLimit.value
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : props.segment.signedOut ? !account.value.now ? t('turnFailure.signedOut.guidance') : account.value.now.email ? t('turnFailure.signedOut.guidanceOther', { active: account.value.now.email }) : t('turnFailure.signedOut.guidanceOtherUnknown') : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 
@@ -145,6 +187,24 @@ const onContinue = () => { void active.continueFailedTurnOf(props.segment, null)
  */
 const pickerOpen = ref(false);
 const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
-const onSwitch = (launch: SwitchLaunch) => { void active.continueFailedTurnOf(props.segment, launch); };
+const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
+
+/**
+ * model-routing-telemetry-314 (SR-009, Contract F): the router's progress on an open usage-limit card. The card reads the
+ * state once when it appears (a reload or a second screen shows the current state at once), then follows the run's
+ * `SWITCH_PROPOSAL_UPDATED` events; it keeps the highest revision, so a late revision-0 read never replaces an event's state.
+ */
+const proposal = ref<SwitchProposalState | null>(null);
+const keep = (state: SwitchProposalState) => {
+  if (!proposal.value || state.revision > proposal.value.revision) proposal.value = state;
+};
+let stopFollowing: (() => void) | null = null;
+watch(open, (value) => {
+  stopFollowing?.(); stopFollowing = null;
+  if (!value || !isUsageLimit.value) return;
+  stopFollowing = followSwitchProposals(props.runId, props.segment.turnId, keep);
+  void readSwitchProposalOf(props.runId, props.segment.turnId).then(keep);
+}, { immediate: true });
+onBeforeUnmount(() => stopFollowing?.());
 </script>

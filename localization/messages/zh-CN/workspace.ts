@@ -31,6 +31,8 @@ const messages = {
   "workspace.runModelConfig.validation.pattern": "值不符合所需格式。",
   "workspace.runModelConfig.validation.schema_pattern": "当前模型架构包含无效的格式规则。",
   "workspace.runModelConfig.thinkingAdvancedOnly": "请使用下方的模型设置来控制思考。",
+  "workspace.team.recovery.exhausted":
+    "实时更新无法自动恢复。请再次选择此团队成员，以重新加载完整对话。",
   "workspace.components.workspace.team.TeamWorkspaceView.stream_recovery_required":
     "团队实时更新已不同步。请等待团队完成当前工作，然后再次选择此团队成员以重新加载完整对话。",
   "workspace.components.workspace.history.WorkspaceAgentRunsTreePanel.stream_recovery_wait":
@@ -292,6 +294,11 @@ const messages = {
   "workspace.components.workspace.tools.BrowserPanel.forward": "前进",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeChanged": "智能体运行时已更换",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated": "工具已更新",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.applicationRestarted": "应用已重启",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.backgroundTasksFinished": "后台任务已完成",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.platformNotice": "平台通知",
+  "workspace.components.conversation.UserMessage.peerOwner": "节点 {{name}} 的所有者",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.newTask": "新任务",
   "workspace.components.workspace.history.RunSectionPanel.stream_recovery_wait":
     "该团队仍在工作。请等待其完成，然后再次选择此团队成员。",
   "workspace.components.workspace.history.RunSectionPanel.stream_recovery_retry":
@@ -345,6 +352,7 @@ const messages = {
   "workspace.components.workspace.tools.ComputersPanel.checking": "正在检查此运行的电脑…",
   "workspace.components.workspace.tools.ComputersPanel.no_computers": "此运行没有电脑。",
   "workspace.components.workspace.tools.ComputersPanel.cannot_list_computers": "无法获取此运行的电脑。",
+  "workspace.components.conversation.DelegatedLaunchList.team": "团队启动配置 · {count} 人",
   "workspace.components.workspace.tools.ComputersPanel.starting": "正在启动…",
   "workspace.components.conversation.ToolCallIndicator.open_computer": "打开电脑",
   "workspace.components.workspace.tools.ComputersPanel.cannot_reach_node": "无法连接到该节点。",
@@ -355,6 +363,17 @@ const messages = {
   "workspace.pathRefusal.notAbsoluteWindows": "请输入完整路径，以盘符开头，例如 C:\\。",
   "workspace.pathRefusal.missing": "此路径下没有文件夹。",
   "workspace.pathRefusal.notAFolder": "此路径是文件，不是文件夹。",
+  "workspace.components.conversation.segments.MediaSegment.play_video": "播放视频",
+  "workspace.components.conversation.segments.MediaSegment.loading_video": "正在加载视频…",
+  "workspace.components.conversation.segments.MediaSegment.play_audio": "播放音频",
+  "workspace.components.conversation.segments.MediaSegment.loading_audio": "正在加载音频…",
+  "workspace.components.progress.ToolActivityItem.interrupted_note": "工具执行已中断。",
+  // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
+  "workspace.agentOrg.history.error": "错误",
+  "workspace.history.hierarchy.leaving": "正在离开",
+  "workspace.history.hierarchy.leaving_title": "已从团队移除，正在完成当前回合",
+  "workspace.history.delegatedRunTask.locate": "在项目中显示任务：{{title}}",
+  "workspace.history.delegatedRunTask.accessible": "任务：{{title}}",
 } satisfies TranslationCatalog;
 
 export default messages;

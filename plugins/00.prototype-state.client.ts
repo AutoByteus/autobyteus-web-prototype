@@ -14,12 +14,14 @@ import { defineNuxtPlugin } from '#app'
 import { installHostScenario } from '~/prototype/shared/install-host-scenario.js'
 import { applyExperienceScenario } from '~/prototype/shared/apply-experience-scenario.js'
 import { taskContextUpload } from '~/prototype/source-observation/fixtures.mjs'
-import { applicationsRestAnswer } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsRestAnswer, worldOf as applicationsWorldOf } from '~/prototype/applications/applicationsWorld.mjs'
+import { applicationsIntoVault, vaultIntoApplications, vaultServers } from '~/prototype/vault/vaultWorld'
 import { applicationsSettingsRestAnswer } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 // application-full-mode-exit-732: the design's synthetic application page (its own header, a backend job, a text box).
 import { fullModePageHtml } from '~/prototype/applications/fullModePage.mjs'
 import { currentFixtureState, getApolloClient, localFixtureState } from '~/utils/apolloClient'
-import { networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
+import { startRunWork } from '~/prototype/run-section/runSectionWorld.mjs'
+import { mediaCatalogModels, networkWorldOf } from '~/prototype/source-observation/fixtures.mjs'
 // extensions-nodes-baseline-refresh-736: the two extensions' own pages, byte-identical to their packages (autobyteus-extensions@7df8b5c).
 import voiceInputPage from '~/prototype/extensions/pages/voice-input/index.html?raw'
 import tailscalePage from '~/prototype/extensions/pages/private-network-tailscale/index.html?raw'
@@ -43,6 +45,9 @@ import { demoFileText, demoFolderTree, demoImageFor, demoModelNames, demoReplyFr
 import { PTM_HOST_RUN_ID, remoteInterruptReply, remoteSendReply, remoteStopFrames, remoteStreamIsLive, remoteSummaryFrames, remoteTimeline } from '~/prototype/remote-runs/remoteRunsFixture'
 import { collaborationView, runningCopyIds, stopRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { designOnlyLayersEnabled } from '~/prototype/shared/design-only-layers'
+// vault-settings-baseline-refresh-779: Settings → API Keys runs the source's provider store against its own invented node.
+import { installProviderKeysPage, providerKeysPageOpen } from '~/prototype/provider-keys/providerKeysPage'
+import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 import { isLaunchedOrgRunId } from '~/prototype/run-settings/launchedOrgFixture'
 import { isLaunchedTeamRunId } from '~/prototype/run-settings/launchedTeamFixture'
@@ -55,7 +60,7 @@ const CONTEXT_KEY = 'autobyteus.prototype.context'
 const DEFAULT_SCENARIO = 'populated'
 const DEFAULT_CONTEXT = 'desktop'
 const navigationOverlayStores = new Set(['agentRunConfig', 'agentSelection', 'teamRunConfig'])
-const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloadAllAgentDefinitions', 'resetAgentPersonalSetting'], agentTeamDefinition: ['resetAgentTeamPersonalSetting'], agentOrgDefinition: ['resetPersonalSetting'], serverSettings: ['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig'] }
+const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloadAllAgentDefinitions', 'resetAgentPersonalSetting'], agentTeamDefinition: ['resetAgentTeamPersonalSetting'], agentOrgDefinition: ['resetPersonalSetting'], serverSettings: ['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig', 'setSearchConfig'] }
 // Projects and Tasks (0a32261) run the source's own stores unchanged: reads and
 // saves are answered by utils/apolloClient.ts from the local fixtures, and
 // their client cache is never reset by route snapshots. Skill sources and the
@@ -78,7 +83,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // and access codes are answered by the simulated network (prototype/nodes/private-network-world.mjs).
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick'])
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -162,7 +167,7 @@ const localActions: Record<string, Set<string>> = {
   // fixture (prototype/source-observation/personal-settings-fixtures.mjs through utils/apolloClient.ts).
   agentTeamDefinition: new Set(['resetAgentTeamPersonalSetting']),
   agentOrgDefinition: new Set(['resetPersonalSetting']),
-  serverSettings: new Set(['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig']),
+  serverSettings: new Set(['fetchServerSettings', 'reloadServerSettings', 'updateServerSetting', 'deleteServerSetting', 'fetchSearchConfig', 'setSearchConfig']),
   nodeStore: new Set(['replaceSnapshot', 'persistSnapshotToLocalStorage', 'persistCurrentSnapshotToLocalStorage', 'applyRegistrySnapshot', 'ensureBrowserEmbeddedNodePresent', 'initializeRegistry', 'getEntryById', 'getEntryBaseUrl', 'identifyNode', 'upsertRegistry', 'addRemoteNode', 'removeRemoteNode', 'renameNode', 'teardownRegistryListener', 'setNodeAutoUpdate']),
   windowNodeContext: new Set(['initializeFromWindowContext', 'bindNodeContext', 'getBoundEndpoints', 'waitForBoundBackendReady']),
   server: new Set(['initialize', 'waitForServerReady', 'handleElectronServerInitialization', 'handleBrowserServerConnection', 'attemptServerConnection', 'updateServerStatus', 'restartServer', 'resetServerDataAndRestart', 'checkServerHealth']),
@@ -199,6 +204,10 @@ const localActions: Record<string, Set<string>> = {
     // WEB-BASELINE-REFRESH-008 (39d0e99): adding a folder from the Workspaces header creates it
     // through the source's own action (workspace.createWorkspace, answered locally).
     'createWorkspace',
+    // run-section-baseline-refresh-775: the run section's reads and row actions run the source's own code; the synthetic
+    // run world answers them (prototype/run-section/runSectionWorld.mjs through utils/apolloClient.ts).
+    'loadWorkspaceCatalogForNavigation', 'refreshAgentOrgHistory', 'refreshAgentOrgHistoryItem', 'fetchWorkspaceHistory',
+    'deleteRun', 'archiveRun', 'deleteTeamRun', 'archiveTeamRun', 'deleteAgentOrgRun', 'archiveAgentOrgRun',
   ]),
   // Projects (0a32261): a new-workspace row creates its workspace through the
   // source's own action; utils/apolloClient.ts answers CreateWorkspace locally.
@@ -220,6 +229,11 @@ const clone = <T>(value: T): T => {
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, clone(entry)])) as T
   }
   return value
+}
+// vault-settings-baseline-refresh-779: the captured catalogs predate the media models that Basics' "Default media models" reads.
+for (const snapshot of Object.values(snapshots)) {
+  const captured = snapshot.state?.llmProviderConfig?.catalogByRuntimeKind?.autobyteus?.providersById?.['mock-provider']
+  if (captured) Object.assign(captured, mediaCatalogModels)
 }
 const readyStoreState = (storeId: string, ready: (state: Record<string, any>) => boolean): Record<string, any> | undefined =>
   Object.values(snapshots).find(snapshot => snapshot.item.scenario === 'populated' && snapshot.state?.[storeId] && ready(snapshot.state[storeId]))?.state?.[storeId]
@@ -339,6 +353,18 @@ const findSnapshot = (): [string, RuntimeSnapshot] => {
   return ['populated|desktop|/', snapshots['populated|desktop|/']]
 }
 
+const CAPTURED_SETTINGS_PAGES: Record<string, string> = { toolManagement: '/settings?section=mcp-servers', agentPackages: '/settings?section=agent-packages', appDataMigrations: '/settings?section=server-settings&mode=migrations' }
+/** Once per page load, so that what the user removed stays away. */
+const addCapturedSettingsData = (store: any): void => {
+  const done = (localFixtureState.capturedSettingsStores ??= []) as string[]
+  if (done.includes(store.$id)) return
+  done.push(store.$id)
+  const path = CAPTURED_SETTINGS_PAGES[store.$id]
+  const page = (wanted: string) => Object.values(snapshots).find(({ item, state }) => item.scenario === wanted && item.path === path && state?.[store.$id])
+  const captured = (page(scenario()) ?? page(DEFAULT_SCENARIO))?.state?.[store.$id] ?? {}
+  for (const [key, value] of Object.entries(captured)) if (Array.isArray(value) && !store[key]?.length) store[key] = clone(value)
+}
+
 const actionResult = (store: any, action: string, args: any[] = []): any => {
   // memory-baseline-refresh-554 (autobyteus-320): voice input in Memory → Search plays a scripted capture.
   if (isMemorySearchVoice(store, action, args)) return memorySearchVoice(store, action, args)
@@ -398,6 +424,7 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     if (!args[1] || current.state !== 'ready') return current
     store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...current, refreshing: true, refreshError: null } } })
     return new Promise(resolve => window.setTimeout(() => {
+      if (providerKeysPageOpen()) return resolve(store.catalogSnapshot(runtime)) // vault-settings-779 (design)
       store.$patch({ catalogByRuntimeKind: { ...store.catalogByRuntimeKind, [runtime]: { ...store.catalogSnapshot(runtime), refreshing: false, refreshError: null } } })
       resolve(store.catalogSnapshot(runtime))
     }, 450))
@@ -545,6 +572,16 @@ const actionResult = (store: any, action: string, args: any[] = []): any => {
     store.agentTeamDefinitions = (store.agentTeamDefinitions || []).filter((item: { id?: string }) => item.id !== id)
     return true
   }
+  // vault-settings-779: a click in the settings menu keeps the address, so these stores get the data of their captured page when the page reads it.
+  if (store.$id in CAPTURED_SETTINGS_PAGES && action.startsWith('fetch')) addCapturedSettingsData(store)
+  if (store.$id === 'toolManagement' && action === 'fetchMcpServers') {
+    // vault-settings-779: the MCP servers whose secrets Key Vault → Others lists; once per page load, so a deleted one stays away.
+    const added = (localFixtureState.vaultServerIds ??= []) as string[]
+    const servers = vaultServers().filter((server) => !added.includes(server.serverId))
+    added.push(...servers.map((server) => server.serverId))
+    if (servers.length) store.mcpServers = [...(store.mcpServers || []), ...servers]
+    return store.mcpServers
+  }
   if (store.$id === 'toolManagement' && action === 'configureMcpServer') {
     const input = clone(args[0] || {})
     const savedConfig = { __typename: 'StdioMcpServerConfig', serverId: input.serverId || 'prototype-files', transportType: input.transportType || 'STDIO', enabled: input.enabled ?? true, command: input.command || 'mock-adapter', args: input.args || [], env: input.env || {}, cwd: input.cwd || '/synthetic', ...input }
@@ -610,6 +647,7 @@ export default defineNuxtPlugin({
     }
     const pinia = nuxtApp.$pinia as PrototypePinia
     const router = nuxtApp.$router as Router
+    installProviderKeysPage(nuxtApp.vueApp, () => useLLMProviderConfigStore(pinia as any))
     // UI mutations remain local to the current browser context. Overlays keep
     // their visible result across client-side navigation without introducing
     // persistence, a backend, or cross-reviewer mutable state.
@@ -662,6 +700,8 @@ export default defineNuxtPlugin({
       // ios-demo-mode-279 (A-08): the font-size store exposes its state read only and keeps it itself (the phone's Text
       // size, localStorage); a captured snapshot written over it only raised Vue's readonly warnings.
       if (store.$id === 'appFontSize') return
+      // vault-settings-baseline-refresh-779: the open API Keys page owns the provider store.
+      if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return
       if (!collectionKinds.has(store.$id)) {
         collectionKinds.set(store.$id, new Map(Object.entries(store.$state)
           .filter(([, value]) => value instanceof Map || value instanceof Set)
@@ -797,7 +837,26 @@ export default defineNuxtPlugin({
       }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
-          if (name === 'sendUserInputAndSubscribe') after(() => { liveRunSession = true })
+          if (name === 'sendUserInputAndSubscribe') after(() => {
+            liveRunSession = true
+            // runs-side-panel-775: a message sent in a run of the run section's world starts a scripted turn there.
+            const runId = String((pinia._s.get('agentSelection') as any)?.selectedRunId ?? '')
+            if (runId.startsWith('rs-')) {
+              const WORK_MS = 20000
+              startRunWork(currentFixtureState(), runId, WORK_MS)
+              // The run's own conversation shows the turn: Running for a while, then a short scripted answer and Idle.
+              const context: any = (pinia._s.get('agentContexts') as any)?.getRun?.(runId)
+              if (context?.state) {
+                context.state.currentStatus = 'running'
+                window.setTimeout(() => {
+                  context.state.conversation.messages.push({ type: 'ai', timestamp: new Date(), isComplete: true,
+                    text: 'Done. I added it to the notes of this run.',
+                    segments: [{ type: 'text', content: 'Done. I added it to the notes of this run.' }] })
+                  context.state.currentStatus = 'idle'
+                }, WORK_MS)
+              }
+            }
+          })
         })
       }
       // run-settings-ui-unification (SR-003): a launched Org run is live client state too, so route
@@ -829,10 +888,17 @@ export default defineNuxtPlugin({
         if (options.actions[actionName]?.constructor?.name !== 'AsyncFunction') continue
         const originalAction = options.actions[actionName]
         store[actionName] = async (...args: any[]) => {
+          if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return originalAction.apply(store, args)
           // Workspace history reads run the current source code against the
           // local fixtures (utils/apolloClient.ts), so launches and periodic
           // refreshes project exactly as in the source.
           if (store.$id === 'runHistory' && actionName === 'fetchTree' && context() === 'desktop' && !scenario().startsWith('workspace_')) {
+            return originalAction.apply(store, args)
+          }
+          // run-section-baseline-refresh-775: Stop on a run of the run section's world (`rs-*`) runs the stop's own code; its
+          // world records it (prototype/run-section/runSectionWorld.mjs), so the run's status and rows follow.
+          if (((store.$id === 'agentRun' && actionName === 'terminateRun') || (store.$id === 'agentTeamRun' && actionName === 'terminateTeamRun'))
+            && String(args[0] ?? '').startsWith('rs-')) {
             return originalAction.apply(store, args)
           }
           if (scenario() === 'loading' && (actionName === 'fetchAllWorkspaces' || actionName === 'fetchAllAgentDefinitions')) {
@@ -877,6 +943,8 @@ export default defineNuxtPlugin({
           // (longer than a rendering frame, as any node response is), so the source's busy state renders
           // first: "Reloading..." with a disabled Reload button, which moves focus as in the source.
           await new Promise(resolve => window.setTimeout(resolve, 40))
+          // vault-settings-779 (design): the Vault page opened while this answer was on its way; its provider store is its own.
+          if (store.$id === 'llmProviderConfig' && providerKeysPageOpen()) return originalAction.apply(store, args)
           const result = actionResult(store, actionName, args)
           if ((store.$id === 'agentDefinition' || store.$id === 'agentTeamDefinition' || store.$id === 'toolManagement') && result) {
             stateOverlays.set(store.$id, clone(store.$state))
@@ -1019,7 +1087,16 @@ export default defineNuxtPlugin({
         configurable: true,
         enumerable: iframeSrc.enumerable,
         get(this: HTMLIFrameElement) { return iframeSrc.get!.call(this) },
-        set(this: HTMLIFrameElement, value: string) { iframeSrc.set!.call(this, pageFrameSrc(value)) },
+        set(this: HTMLIFrameElement, value: string) {
+          // voice-input-providers-853: Voice Input's page offers Copy. A `data:` document is not a secure context, so it
+          // would have no clipboard, unlike the page the node serves; `srcdoc` has one, in the same sandboxed frame.
+          const src = pageFrameSrc(value)
+          if (src !== value && /\/rest\/extensions\/voice-input\/ui\/index\.html$/.test(String(value))) {
+            this.srcdoc = decodeURIComponent(src.slice(src.indexOf(',') + 1))
+            return
+          }
+          iframeSrc.set!.call(this, src)
+        },
       })
     }
     window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -1063,8 +1140,12 @@ export default defineNuxtPlugin({
         if (fileAnswer) {
           return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(fileAnswer.json), { status: fileAnswer.status, headers: { 'content-type': 'application/json' } })), fileAnswer.delayMs ?? 0))
         }
+        // vault-settings-779: an application's secret has one state, here and in Key Vault → Others.
+        const fixture = currentFixtureState()
+        vaultIntoApplications(applicationsWorldOf(fixture).rows)
         const answer = applicationsRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname,
-          typeof init?.body === 'string' ? JSON.parse(init.body) : null, currentFixtureState())
+          typeof init?.body === 'string' ? JSON.parse(init.body) : null, fixture)
+        if (init?.method === 'PUT') applicationsIntoVault(applicationsWorldOf(fixture).rows)
         if (answer) {
           return Promise.resolve(answer.html !== undefined
             ? new Response(answer.html, { status: answer.status, headers: { 'content-type': 'text/html; charset=utf-8' } })

@@ -1,6 +1,460 @@
 # UI Baseline Report
 
-## Scoped refresh `phone-setup-baseline-refresh-792` (read this first)
+## Scoped refresh `agent-runtimes-baseline-refresh-498` (read this first)
+
+**Settings → Agent Runtimes (`/settings?section=agent-runtimes`) now reflects `autobyteus-web` at `37759a46160b9ca8ccb40b86abb4beb7c92b3217`, in English and zh-CN, at 1440 and 390 px width.** Only the states the changed files affect were compared: the update channel name, the newer channel hint and Switch, and the Sign-in / API key choice with its save failure; the rest of the page got one load-and-look pass. Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `runtime-accounts-498` (autobyteus-498). Ticket: `tickets/in-progress/agent-runtimes-baseline-refresh-498/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then brings it into the design ticket.
+- Two things to know before accepting: the ticket's file list was incomplete (the page's two GraphQL documents and `types/keyVault.ts` are needed too, and 16 other Settings files only changed the import path of the shared styles); and the row now takes provider names and the key in use from what the node says, so a few texts differ from the earlier accepted design (see Reconciliation).
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/agent-runtimes-baseline-refresh-498` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/agent-runtimes-baseline-refresh-498`, dedicated to this ticket.
+- Accepted design base: `44d4652f3d6ea0dea658189d3c614a6f0b84f5fb` (worktree `HEAD`).
+- Source: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `37759a46160b9ca8ccb40b86abb4beb7c92b3217` (`origin/personal`, checkout clean; read only, compared through a `git archive` export). Previous pin of this page: `84956db129` (`vault-settings-baseline-refresh-779`). Source commits behind the change: `552ad1183f`, `3a078f9e85`, `deafd36340`, `da871dfc91`, `7772becce3`, `5544672581`.
+- Run (verified in this worktree):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4498
+  ```
+  Review URL: `http://127.0.0.1:4498/settings?section=agent-runtimes`. The first load after a clean start can be blank while Vite prepares dependencies; reload. Reset: `localStorage.clear()`, reload (state is in memory).
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Browser console, then reload. The full list is in `prototype-scenarios.md`.
+
+| Key = value | What it shows |
+| --- | --- |
+| `autobyteus.prototype.scenario` = `runtimes_channel` | Grok up to date on the stable channel, version 1.1.0 on the unified channel: the hint and **Switch to 1.1.0** (with `autobyteus.prototype.context` = `electron_external`: the command to run on that node) |
+| `runtimes_channel_update` · `runtimes_channel_blocked` | Grok also behind its own channel: Update and Switch both; the same with two agents running (both unavailable, with their reasons) |
+| `runtimes_channel_fails` · `runtimes_channel_unified` | Switch fails and keeps the version; Grok already on the unified channel |
+| `autobyteus.prototype.vault` = `runtimes_api_key` | Claude and Grok on an API key: "Anthropic key: Work", "Usage is billed to this key."; Grok without a key and **Open Key Vault** |
+| `no_key_in_use` · `none` · `save_fails` · `relayed` | No Anthropic key; no key at all; **Couldn't save** under the choice; a node window with no choice (add context `electron_external`) |
+| `unreachable_after_restart` · `refused` · `sharing_off` (with `electron_external`) | The reason a remote vault gives no key (press **API key**) |
+| zh-CN | `autobyteus.localization.preference-mode` = `zh-CN` |
+
+The earlier `runtimes_*` scenarios work as before.
+
+### What changed
+
+- **Update channel:** "Up to date on the {channel} channel"; a newer channel shows "Version {version} is on the {channel} channel." with **Switch to {version}** on a node this window can change (the switch runs, finishes with "Switched from … to …", or fails with "Couldn't switch. Version … is unchanged." and the vendor output); on a remote node the same hint ends "To switch, run this in a terminal on that node's computer:" with the command. A running check hides the hint until the reading arrives. Switch has its own "unavailable while N agents are running" line.
+- **Sign-in / API key:** the choice is saved as a server setting; a failed save shows "Couldn't save" under the choice (the source's own line) and leaves the choice; the key in use, its provider name and the reason there is none now come from the node's `auth` on each runtime; DeepSeek Harness's key label comes from one vault read. The remote note no longer starts with "Status only.".
+- **Shared styles:** the source moved them to `components/settings/styles/settingsStyles.ts`; the design has the source's file there (byte-identical) and the other Settings pages import it from there (a one-line path change in 16 files; page appearance is unchanged).
+- Copied byte-identical from the source (git blob audit: `evidence/agent-runtimes-baseline-refresh-498/copied-files-audit.txt`): `AgentRuntimeRow.vue`, `AgentRuntimesManager.vue`, `agentRuntimesPresentation.ts`, `useAgentRuntimes.ts`, `types/agentRuntimes.ts`, `types/keyVault.ts`, `graphql/queries/agentRuntimesQueries.ts`, `graphql/mutations/agentRuntimesMutations.ts`, `components/settings/styles/settingsStyles.ts`, both `agentRuntimesSettings.ts` message files.
+- Simulation beneath the page (design files): `prototype/source-observation/node-settings-fixtures.mjs` (channels, `SwitchAgentRuntimeChannel`, the node's `auth`), `prototype/vault/vaultRuntimeAuth.ts` (the Key Vault's state answers `auth`, the four choice settings and the DeepSeek key read), `services/keyVaultApi.ts` (the one vault read the page makes), `utils/apolloClient.ts` (two hooks), five scenario names in `prototype/source-observation/fixtures.mjs`. The Key Vault page and the runtime rows read the same simulated vault, so a choice or a key changed on one shows on the other (the rows read again every 10 s, or on reload).
+
+### Reconciliation with accepted design changes
+
+- Source wins: the accepted Key Vault design (`vault-settings-779`) on this page is now the source's own row, and the page differs from the earlier design in these visible ways: provider names come from the node ("Anthropic", "OpenAI", "xAI", "Google AI Studio", not the Key Vault's list names, so Grok reads "No xAI key in use"); a failed save is the source's "Couldn't save" line under the choice; DeepSeek Harness no longer names a vault problem (it says "No DeepSeek key in use"); Switch and the update channel are new.
+- Kept: the accepted design's Windows own-window sign-in (sign-in line, **Open its screen** opens the Computers tab on the Your AutoByteus tile; `screenshots/windows-open-its-screen-design-only.png`), and the Key Vault page itself (untouched).
+- The failed-turn card's router line stays at its pin, as the ticket says.
+- Later (runtime-account-choice-888, 2026-12-21): the Sign-in / API key choice was removed from the design, with its simulation; `runtimes_api_key` is no longer a starting state.
+
+### Mock data origin
+
+Every version (1.0.60, 1.0.62, 1.1.0), command (`synthetic-grok update --channel unified`), key label ("Default", "Work"), node name and vault address is invented, in the design's own fixture files; nothing was read from a real node, vault or vendor. Channel names (stable, unified) and provider names (Anthropic, OpenAI, xAI, Google AI Studio) are constants of the source's server and interface code. No typed key is kept. No live service is needed; the design page made no request outside its own address in the checks.
+
+### Inventory and results
+
+Method: the pinned source (served by `nuxt dev` from a `git archive` export, against the observation node with a disposable stand-in for the node's `auth` and the vault read) and the design copy side by side in headless Chrome, with the same invented data; every element of the Agent Runtimes panel compared (tag, classes, box, own text, value, colours, font, aria state, test id). **94 comparisons, all identical element by element.** Screenshots: 92 pixel-identical, 2 within noise (3 pixels, at most 12/255), none above it. Full table: `evidence/agent-runtimes-baseline-refresh-498/comparison-results.md`; 26 reduced pairs for 13 states in `…/screenshots/`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| CH-01 | Up to date on the stable channel; hint and **Switch to 1.1.0** | `ch-up`, `ch-up-390` | identical |
+| CH-02 | Update available and a newer channel: Update and Switch | `ch-update*`, `ch-switch-update*` | identical |
+| CH-03 | Agents running: "Switch unavailable…" and "Update unavailable…" | `ch-blocked*` | identical |
+| CH-04 | Switch: running (step lines), done, "Up to date on the unified channel" | `ch-switch*`, `ch-unified` | identical |
+| CH-05 | Switch fails: "Couldn't switch…", vendor output, Switch again | `ch-switch-fails*` | identical |
+| CH-06 | A running check hides the hint until the reading arrives | `ch-check*` | identical |
+| CH-07 | Remote node: hint with the command to run there, remote note | `ch-remote*`, `ch-remote-update` | identical |
+| AU-01 | Sign-in / API key on installed runtimes; DeepSeek key line | `au-default*`, `au-click*` | identical |
+| AU-02 | API key chosen: key in use, "billed to this key"; back to Sign-in | `au-api-key*`, `au-click*` | identical |
+| AU-03 | No key in use and **Open Key Vault** (own and remote node) | `au-click-no-key*`, `au-none*`, `au-remote-none*` | identical |
+| AU-04 | A remote vault gives no key: unreachable, refused, sharing off | `au-unreachable*`, `au-refused*`, `au-sharing-off*` | identical |
+| AU-05 | Save failure: "Couldn't save", choice unchanged | `au-save-fails*` | identical |
+| AU-06 | Relayed node: no choice; DeepSeek by sign-in state | `au-relayed` | identical |
+| AU-07 | Sign in running and failed beside the choice | `au-sign-in*` | identical |
+| RE-01 | The rest, one look each: node installs (3 scenarios, zh-CN and 390), mixed, blocked, update fails, load failed, remote with a desktop | `rest-*` | identical |
+| DO-01 | Design only: a choice survives a reload; **Open Key Vault** opens Key Vault at that provider; Windows own window (sign-in line, **Open its screen**); Key Vault, Basics, Updates, Model Routing and API Keys load without page errors | script run, not kept | works |
+
+zh-CN cases: `ch-update`, `ch-blocked`, `ch-switch`, `ch-remote`, `au-api-key`, `au-click`, `au-click-no-key`, `au-save-fails`, `rest-node-mixed`. 390 px cases: `ch-up`, `ch-update`, `ch-blocked`, `ch-remote`, `ch-switch`, `ch-switch-fails`, `ch-check`, `au-default`, `au-api-key`, `au-save-fails`, `au-click-no-key`, `au-remote-none`, `au-sign-in`, `rest-node-mixed`.
+
+Illustrative (domain values, not interface text): versions, commands, key labels, node and vault names, vendor output lines.
+
+### Known gaps
+
+- Not compared: the app shell and left Settings navigation, the Key Vault page behind **Open Key Vault** (its link and target were checked in the design only), and the Computers tab behind **Open its screen** (design only, as before).
+- The disabled Switch and choice buttons while a choice is being saved last about 40 ms in the design and were not captured; the code is the source's.
+- A vault that cannot be reached but has a remembered key list still shows that key's label on the row (the earlier accepted design's behaviour); the source's row would show whatever the node answers.
+- One pair of screenshots (sign-in, 70 pixels, 21/255 at the edges of rounded shapes) differed once and was identical in two reruns with identical unrounded geometry: run-to-run noise.
+- No tests or check scripts were added; the comparison harness is disposable and lives outside the repository (`~/.cache/ui-baseline/agent-runtimes-498/`).
+
+## Scoped refresh `vault-settings-baseline-refresh-779` (read this first)
+
+**Settings → Agent Runtimes, Settings → API Keys and Settings → Server Settings → Basics now reflect `autobyteus-web` at `84956db1298a24ed1e60ea487146ec0e62cc8645`, in English and zh-CN, at 1440 and 390 px width.** Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `vault-settings-779` (autobyteus-779). Ticket: `tickets/in-progress/vault-settings-baseline-refresh-779/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, and integrates into `personal`.
+- Three things to know before accepting: Basics had two more differences than the ticket lists (the Applications card and the Update checks card; both are included); three wrong starting values on Basics were corrected (see Mock data origin); and Open its screen in the Windows app's own window opens the design's accepted Computers tab, not the source's (see Reconciliation).
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/vault-settings-baseline-refresh-779` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/vault-settings-baseline-refresh-779`, dedicated to this ticket.
+- Accepted design base: `f23bac8dfd79dbdc8d02092c071937b899f3fd40` (worktree `HEAD` `2351d358` only adds the ticket).
+- Source: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-web` at `84956db1298a24ed1e60ea487146ec0e62cc8645` (read only, not touched; compared through a `git archive` export).
+- Run:
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4779
+  ```
+  Review URLs: `http://127.0.0.1:4779/settings?section=agent-runtimes`, `…/settings?section=api-keys`, `…/settings?section=server-settings&mode=quick`. The first load after a clean start can be blank while Vite prepares dependencies; reload. Reset: `localStorage.clear()`, reload (state is in memory).
+
+### Scenarios (hidden seeds; no control in the UI)
+
+The full table is in `prototype-scenarios.md` (last section). In short: `autobyteus.prototype.scenario` = `runtimes_node`, `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off` (new), the earlier `runtimes_*` and `settings_save_fails`; `autobyteus.prototype.providerKeys` = `none`, `partial`, `load_fails`, `save_fails`, `qwen_repair`, `slow`; `autobyteus.prototype.context` = `electron_internal` or `electron_external`; zh-CN with `autobyteus.localization.preference-mode`.
+
+### What changed
+
+- **Agent Runtimes:** a node can install its runtimes itself (Install at its next check, Update, "Use previous version", skipped versions, the install-failed line); DeepSeek Harness with "API key set / not set"; sign-in on a remote node points to the Computers tab; in the Windows app's own window the sign-in finishes in Your AutoByteus's browser, with Open its screen.
+- **API Keys:** the source's Qwen form, custom-provider card and editor, and page logic. The page now runs against its own invented node, so every form, save, reload, probe and refusal works. Before, the page showed two invented models and its actions did nothing.
+- **Basics:** the source's endpoint cards, Applications card (same texts, renamed message keys) and Update checks card (a node that installs its runtimes itself). Choosing media models, saving web search and the streaming interval now work.
+- 24 files are byte-identical to the source; the others are adapted or simulation (`evidence/vault-settings-baseline-refresh-779/copied-files-audit.txt`, by git blob). Adapted interface files: `stores/llmProviderConfig.ts` (the source's, plus the design's earlier five lines for captured snapshots), `stores/updateNotificationsStore.ts` (one line), `stores/windowNodeContextStore.ts` (`isWindowsOwnWindow`), `composables/useOpenNodeDesktop.ts`, and the `settings`, `updateNotifications` and `windowsSetup` message files (only the keys these three surfaces read).
+- Left at their pin on purpose: `ServerSettingsManager.vue` (its source changes are in the Advanced tab only), the Advanced tab's setting descriptions, and the Nodes, Docker, NFS, Memory Sync, Updates and Notification Center texts. The web-search card was already identical.
+
+### Reconciliation with accepted design changes
+
+- Source wins on all three surfaces. No accepted design-only change existed on API Keys or Basics.
+- Kept beneath Agent Runtimes: the accepted Windows design (windows-own-desktop-792 and windows-sr014-792). The sign-in line and link are the source's; Open its screen opens the conversation view's Computers tab on the design's Your AutoByteus tile. Checked in the design only: it opens and connects (`screenshots/windows-open-its-screen-design-only.png`). The source's own Computers tab is outside this refresh.
+- The other screens' model pickers keep their accepted catalog: the API Keys page sets the provider state aside while it is open and puts it back when it closes. Checked: the catalog is unchanged in Model Routing after leaving the page, and a saved key is still there on reopening.
+
+### Mock data origin
+
+Every provider setup, endpoint (`*.example.invalid`), model (`sample-*`, `gateway/*`, `mock/*`), version, count and time is invented, in `prototype/provider-keys/providerKeysWorld.mjs`, `prototype/source-observation/node-settings-fixtures.mjs` and `fixtures.mjs`. Nothing was read from a real node. Provider and runtime names, and the three default media model ids (`gpt-image-1.5`, `gemini-3.8-flash-tts`, `gemini-omni-flash-preview`), are constants of the source's interface code. No typed key is kept, only that one was saved. No live service is needed; the design page made no request outside its own address in the checks.
+
+Corrected starting values on Basics (older design fixtures, impossible or unusual in the product): web search said "Secret changes are unavailable: healthy" (now ready, no provider chosen); the streaming interval was 50 ms, outside its own limits (now the default 500); the four default media models were marked missing from the catalog (now in it).
+
+### Inventory and results
+
+Method: the pinned source, served by `nuxt dev` against the observation node, and the design copy side by side in headless Chrome with the same invented data. Each case compares every element of the Settings panel (tag, classes, box, own text, value, colours, font, aria state, test id). **106 comparisons, all identical.** Screenshots: 91 pixel-identical, 4 within noise (at most 100 pixels, 16/255), 11 above it but not visible: each differs by at most 2/255, or by more than that in at most 11 pixels at an edge; which pairs these are changes from run to run. Full table: `evidence/vault-settings-baseline-refresh-779/comparison-results.md`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| AR-01 | This computer: rows, Update running and finished, blocked while agents run, not installed, check failed | `rt-own*`, `rt-mixed`, `rt-blocked`, `rt-update-fails` | identical |
+| AR-02 | Sign in: waiting, failed; on a remote node with a desktop | `rt-signin-fails*`, `rt-remote-desktop*` | identical |
+| AR-03 | A node that installs runtimes itself: installing, previous version (running, result), skipped, off, failures | `rt-node-*` | identical |
+| AR-04 | Remote node; first load fails, Retry | `rt-remote`, `rt-node-remote*`, `rt-load-failed*` | identical |
+| AR-05 | zh-CN and 390 px | `rt-*-zh`, `rt-*-390` | identical |
+| AR-06 | Windows app's own window: sign-in line, Open its screen | design only | works; texts are the source's keys; not compared side by side |
+| AK-01 | Provider list, key form: empty, typed, saved, refused; no key saved; loading; load failure and Retry | `keys-default`, `keys-save*`, `keys-none`, `keys-loading`, `keys-load-fails*` | identical |
+| AK-02 | Models: reload running, done, refused; Ollama and LM Studio found, partial, older list, unreachable | `keys-reload*`, `keys-ollama`, `keys-lmstudio`, `keys-partial*` | identical |
+| AK-03 | Gemini: three setups opened, save, activate | `keys-gemini*` | identical |
+| AK-04 | Qwen: invalid address, saving, saved, previous setup restored, repair needed | `keys-qwen*` | identical |
+| AK-05 | Custom provider: new, probe, changed after the probe, create, details, remove, refusals | `keys-custom*`, `keys-delete-fails` | identical |
+| AK-06 | zh-CN and 390 px | `keys-*zh*`, `keys-*390` | identical |
+| BS-01 | All cards: this computer, remote node, node that installs runtimes itself (on, off) | `bs-own`, `bs-remote`, `bs-node*` | identical |
+| BS-02 | Endpoints: typed, invalid, saved, row added, refused | `bs-endpoint*`, `bs-save-fails` | identical |
+| BS-03 | Application runs switch: on, refused; update checks off, automatic updates on | `bs-runs-*`, `bs-updates-off`, `bs-auto-on` | identical |
+| BS-04 | Media models (menu, changed, saved), web search (Serper saved, Vertex form), streaming interval (invalid, saved, reset) | `bs-media*`, `bs-search*`, `bs-interval*` | identical |
+| BS-05 | zh-CN and 390 px | `bs-*zh*`, `bs-*390` | identical |
+| NB-01 | Unchanged neighbours: Model Routing, Advanced, Updates, Agents, Nodes, Notifications, New chat | one load each | load without page errors |
+
+Illustrative (domain values, not interface text): models, versions, endpoints, counts, times and refusal messages of the node.
+
+### Known gaps
+
+- The Windows own-window line (AR-06) was checked in the design only.
+- A key saved in API Keys does not change the model pickers or Agent Runtimes' "API key not set"; the product would.
+- Not compared: the app shell and the left Settings navigation (the design's own layout), the Computers tab behind Open its screen, and Advanced.
+- Odd texts that are the product's own and were copied as they are, for the design ticket: zh-CN "法学硕士模型" for "LLM models" (reads "Master of Laws models") and "主持人" for a server's Host (reads "presenter"); the saved message "VERTEX_EXPRESS was saved." shows an internal name; the Applications card's title and both endpoint cards' descriptions stay English in zh-CN.
+- No tests or check scripts were added; the comparison harness is disposable and lives outside the repository (`~/.cache/ui-baseline/vault-779/`).
+
+## Scoped refresh `model-routing-baseline-refresh-314`
+
+**Settings → Model Routing (`/settings?section=model-routing`) now reflects `autobyteus-web` at `d3474a7b99bde735390e9bb724b02dda81df9201`, in English and zh-CN, at 1440 and 390 px width.** That is the header with the Model Routing switch, the status strip, the Auto-approve row, the router's time limit, and the four tabs: Configuration (the router's launch with the app's standard Runtime/Model menu and model settings, Talk to the router), Decisions, Overview and Runtimes, in their states (on, off, never used, router not set, blocked, signed out, model no longer offered, runtime missing, runtimes unreadable, read and save errors, a peer node's window). The source version wins over the earlier design-only page wherever they differ. Every other screen keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `model-routing-telemetry-314` (autobyteus-314). Ticket: `tickets/in-progress/model-routing-baseline-refresh-314/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/model-routing-telemetry-314`.
+- Two things to know before accepting (details under Known gaps): at 390 px, with the router's model menu open, some rows of the bottom sheet are drawn up to 1 px apart (cause not found; every measured position and the menu code are identical); and Talk to the router was compared by where it goes, not by the view it opens.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/model-routing-baseline-refresh-314` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/model-routing-baseline-refresh-314`, dedicated to this ticket.
+- Accepted design base: `e068727ad3954ee88df4646f23f31d74098ec106` (worktree `HEAD`).
+- Source: `/Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-web` at `d3474a7b99bde735390e9bb724b02dda81df9201` (read only; the checkout was clean at this commit). Previous pin of this page: `d74f75a51a` (`WEB-BASELINE-REFRESH-013`), then changed by the design ticket `delegated-runtime-model-routing`. The diff between the two pins touched the files listed in the request; all are accounted for below.
+- Run (both verified in this worktree; the page loads in English and zh-CN with no page errors):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4314
+  ```
+  Review URL: `http://127.0.0.1:4314/settings?section=model-routing`. Reset: reload (state is in memory) and remove the local-storage keys below.
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Browser console, then reload: `localStorage.setItem('autobyteus.prototype.modelRouting', '<seed>')`. Chinese: `localStorage['autobyteus.localization.preference-mode']='zh-CN'`. A peer node's window: `localStorage['autobyteus.prototype.context']='electron_external'`. The earlier `routing_*` scenario names still work for five of them. The Runtimes tab's own states keep their `routing_*` scenarios (`autobyteus.prototype.scenario`).
+
+| Seed | What it shows |
+| --- | --- |
+| `populated` (default) | On, router Claude Agent SDK / Prototype Sonnet, a month of decisions (opens on Decisions) |
+| `off`, `fresh` | Switched off with history kept; never used (nothing recorded) |
+| `on_empty` | On, nothing recorded yet |
+| `not_set` | On, the router has no runtime or model: switch disabled, "not configured" note |
+| `blocked`, `signed_out`, `model_missing`, `runtime_missing`, `unreadable` | The status strip's five problems |
+| `status_error`, `decisions_error`, `stats_error` | The first read of that part fails |
+| `save_fails` | Every change is refused with a message |
+| `peer` | A peer node's window: what other nodes delegated to it |
+| `fast_off`, `fast_on` | The router's model is a Codex model with the Fast mode model setting, off / on |
+
+Clicks that change state: the switch, Auto-approve, the time limit, the router's model menu and model settings, Check again, the Overview period and kind rows, Decisions filter, Show more.
+
+### What changed
+
+- Copied byte-identical from `d3474a7b99` (18 files; `evidence/model-routing-baseline-refresh-314/copied-files-audit.txt` lists each by git blob): the nine Model Routing components, `modelRoutingPresentation.ts`, `availableAgentRuntimesPresentation.ts`, the new `modelRouterLaunchControls.ts` and `modelRoutingNames.ts`, `types/modelRouting.ts`, the new `graphql/queries/modelRoutingQueries.ts` and `graphql/mutations/modelRoutingMutations.ts`, and both `modelRoutingSettings.ts` message files (whole files; 10 keys of the earlier page are gone, and nothing outside the page read them).
+- Written by hand: `prototype/model-routing/modelRoutingWorld.mjs` (new; the node's answers, below); `utils/apolloClient.ts` (about 30 lines: routes the three reads and five switches to that module; the design's local Apollo stand-in); `prototype/source-observation/node-settings-fixtures.mjs` (one word: `availableRuntimesReport` is exported, so the status can follow the runtimes report).
+- Documentation: `ui-reference-runbook.md` (new section; the earlier Model Routing section is superseded for the page), `prototype-scenarios.md`, `mock-boundaries.md`.
+- Checked and left as they are: `pages/settings.vue` (its Model Routing entry already equals the source's; the other differences are the design's layout lines), the vendored `autobyteus-agent-presentation-contracts` (the page imports only the runtime-name function and its table is identical; the package differs in other files: input-state, message, switch-model and remote-status DTOs), `utils/ownNodeWindow.ts` (the part the page uses is identical), `ChatModelOptionControl.vue` and `utils/runSettings/modelOptions.ts` (they differ from the source only in how the selected icon name is computed; same icons for the known settings, and the Fast mode on/off pairs differ from the source only by rendering noise), and every message key the page reads outside its own catalog (`runSettings.delegated.*`, `chat.modelOption.*`, `settings.components.settings.NodeManager.currentNodeUnknown`: identical text on both sides in both languages).
+
+### Reconciliation with accepted design changes
+
+- Replaced by the product's own version (source wins): the switch that sat inside Configuration (with its explanation and a peer-node note) is now the header switch, disabled until the router has a runtime and model, with a "not configured" note; the router's runtime and model as two plain selects with their blocked marks is now the app's standard Runtime/Model menu plus the model's thinking and other settings; the status line's "choose a runtime and model" text is gone; the page description is the source's. New message keys in the source, now shown: the Auto-approve row, the router's time limit, the Decisions sources "Agent history" and "Node fallback", the "not configured" note and the signed-out problem sentence; the blocked-router sentence has new wording. Decisions, Overview and Runtimes are the source's components in full.
+- Kept (no source equivalent or another surface): the router's conversation (`/chat?id=run-model-router`), the routed rows in run Settings and their "View decision" links, and the Project Task Manager example. They read the earlier design's state (`modelRoutingState.ts`, `modelRoutingFixture.ts`), which this refresh did not change. The page no longer reads that state, so switching Model Routing off on the page does not change those rows (the product would).
+
+### Simulation beneath the UI (no backend)
+
+- `prototype/model-routing/modelRoutingWorld.mjs` answers `modelRoutingStatus`, `modelRoutingDecisions` (by Task, paged, Model Router / Not routed filter), `modelRoutingStatistics` (7 days, 30 days, all) and the five switches (`setModelRoutingEnabled`, `setModelRoutingAutoApprove`, `setModelRoutingTimeLimit`, `setModelRouterLaunch`, `openModelRouterAgent`), with returned fixture data only. Settings live in the page's memory. The status follows the invented runtimes report only far enough that choosing another model in the menu changes it to active or to a problem; there is no validation and no other server rule. A seeded failure carries the text the page shows.
+- One module answers both sides of the comparison: the design (through `utils/apolloClient.ts`) and, in the disposable harness, the observation node under the pinned source.
+- Not simulated: persistence, the router agent, recording at delegation time.
+
+### Mock data origin
+
+Runtimes, models, limits, balances, times, agents and reasons are invented (`modelRoutingWorld.mjs`, `modelRoutingData.ts`, `node-settings-fixtures.mjs`); "now" is fixed so the times repeat. **One thing to decide:** the Task keys and titles in Decisions (`autobyteus-28` to `autobyteus-34`, such as "Image context files don't reach the model on the first turn") come from the design repository's shared "AutoByteus" project-board fixtures (`prototype/task-keys/taskKeysFixture.ts`), which predate this ticket and read like this product's own backlog. I reused them unchanged, because Decisions links each Task key to that board. I did not check who wrote them. If they should be invented instead, that is a change to the shared board fixtures, outside this ticket.
+
+### Inventory and results
+
+Method: the pinned source (an exact `git archive` export, installed with `pnpm install --filter autobyteus... --frozen-lockfile --ignore-scripts`, served by `nuxt dev` against the observation node, with a disposable harness outside the repository) and the design copy side by side in headless Chrome, UTC, reduced motion, with the same invented data. Per case the driver compared every element of the Model Routing panel (tag, classes, box, own text, colours, font, aria state, test id). **112 comparisons: all identical.** It then compared the screenshots pixel by pixel (111 pairs): 78 identical, 31 differ by at most 100 pixels and 16/255 (rendering noise), and two differ more (see Known gaps). Because the page components are byte-identical copies, this mostly tests what surrounds them: the answers, the shared model controls, the catalogs and the styles. Per-case results: `evidence/model-routing-baseline-refresh-314/comparison-results.md`; screenshot pairs (design and source, palette-reduced): `evidence/model-routing-baseline-refresh-314/screenshots/`; raw logs: `raw/`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| MR-01 | Header and switch: on, off, never used, disabled until configured; click to switch off and on | `d14`, `s-off-*`, `s-fresh-*`, `s-not_set-switch-click-disabled`, `s-off-switch-on`, `s-fresh-switch-on`, `s-fresh-switch-off-then` | identical |
+| MR-02 | "Not configured" note and Go to Configuration | `s-not_set-*` | identical |
+| MR-03 | Status strip: blocked until (limit named), signed out, model no longer offered, runtime not on the node, runtimes unreadable; Go to Configuration | `s-blocked-*`, `s-signed_out-*`, `s-model_missing-*`, `s-runtime_missing-*`, `s-unreadable-*` | identical |
+| MR-04 | Auto-approve on / off; refused save | `d15`, `s-save_fails-auto`, `z-save_fails` | identical |
+| MR-05 | Router's time limit | `d16` | identical |
+| MR-06 | Configuration: router's launch, the Runtime/Model menu open, Thinking, Fast mode off / on and toggled, no launch yet, blocked router | `d02`, `d18`, `s-*-setup`, `s-fast_*`, `n-fast_on-setup`, `z-fast_on-setup` | identical (390 px menu: see Known gaps) |
+| MR-07 | Talk to the router | `d17b` (probe) | same route on both sides; opened view not compared |
+| MR-08 | Decisions: Task groups, delegations, launch rows, skipped layers, router failure, teams opened, Model Router / Not routed filter, Show more, the deep link from run Settings, off and inactive notes, empty (on / off), read error | `d03`–`d08`, `s-*-decisions`, `s-on_empty-*`, `s-fresh-*`, `s-decisions_error-dec`, `z-decisions*` | identical |
+| MR-09 | Overview: 30 days, 7 days, all time, kind rows opened, empty states, read error | `d09`–`d12`, `s-*-overview`, `s-stats_error-ovr`, `z-overview` | identical |
+| MR-10 | Runtimes: rows with limits, models, blocked marks, AutoByteus providers; empty; unknown; first read fails then Check again; Check again fails (notice) | `d13`, `r-*`, `z-runtimes`, `n-runtimes` | identical |
+| MR-11 | Tabs: default tab by state, tab URLs, keyboard arrows | `d03`, `d19`, `s-*-default` | identical |
+| MR-12 | A peer node's window ("Remote node" line) on Configuration, Decisions, Runtimes (en, zh-CN) | `s-peer-*`, `z-peer-*` | identical |
+| MR-13 | 390 px width: Decisions (also opened), Configuration, Overview (kind rows), Runtimes, off / not set / blocked / never used | `n-*`, `z-narrow-*` | identical (DOM); two pixel notes below |
+| MR-14 | zh-CN: every tab, the five problems, opened Decisions, never used, on empty, refused save | `z-*` | identical |
+
+Illustrative (domain values, not UI copy): every runtime, model, limit name ("5 hours", "weekly"), balance, time, Task, agent and reason.
+
+### Known gaps
+
+- **390 px, router's model menu open:** `n-model-menu-844` differs from the source in 1,671 pixels (an 85 px band: the divider, "Runtimes" and two of the rows are drawn about 1 px apart). The DOM comparison is identical; I measured all 28 elements of the sheet unrounded (position, line height, font, transform): identical; the menu is the byte-identical `ChatModelMenu.vue`; the desktop menu is pixel-clean. The outer app shell around Settings differs (the design's own Settings layout against the source's default layout); an in-page test that gave the design's wrapper the source's `isolation: isolate` did not change it. The cause is not found. It is a fixed half-pixel-high sheet, so I judge it not visible to a person, but it is a known difference.
+- `z-narrow-setup`: 21 pixels at the rounded corners of the "和路由器对话" button (at most 55/255); looks identical.
+- **Talk to the router:** both sides go to `/chat?id=run-model-router`. The design opens the earlier design's invented router conversation; the pinned source's observation node has no such run, so its view is empty. The chat view is outside this refresh and was not compared. "Open run" links on Decisions were likewise checked for the link, not for the view they open.
+- Not compared (keep their pins): the app shell and left Settings navigation around the page, the other Settings sections (Settings → Agent Runtimes still has its earlier text, for example "VNC Viewer" where the source says "Computers tab"), the router's conversation, run Settings rows and the failed-turn card.
+- The page's switches do not feed the run Settings rows or the router conversation (see Reconciliation).
+- Task keys and titles in Decisions: see Mock data origin.
+- No tests or check scripts were added; the comparison harness and driver are disposable and live outside the repository (`~/.cache/ui-baseline/model-routing-314/`).
+
+## Scoped refresh `phone-run-screen-baseline-refresh-836`
+
+**The phone run screen at `/mobile` (header, conversation feed, failed-turn card and its Switch model form, message box, notices) and New run's Runtime and Model rows now reflect `origin/personal@b8485fcf1bd67ed3160addd48419ec5e629d9bc2`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin, apart from the shared components noted under "Reach beyond the phone".
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `phone-fold-composer-836` (autobyteus-836). Ticket: `tickets/in-progress/phone-run-screen-baseline-refresh-836/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then merges `personal` into `design/phone-fold-composer-836`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/phone-run-screen-baseline-refresh-836` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-run-screen-baseline-refresh-836`, dedicated to this ticket.
+- Accepted design base: `826771508d75a322acc9aa68b9f9826b71337909` (worktree `HEAD`).
+- Source: `autobyteus-web` at `b8485fcf1b`. Previous pins: the phone `f7b4d68711`, the failed-turn card `631ac539d6`.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile` (required again: the vendored presentation-contracts package changed), then `corepack pnpm dev --port 4836`, then open `http://127.0.0.1:4836/mobile` at 412x915 (pairs itself). The first load after a clean start can render blank while Vite prepares dependencies; reload.
+- Reset: reload (state is in memory); remove the localStorage keys below.
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Open a run from the list: **Daily Assistant** ("Summarize the 1.6 release notes…", the long conversation: tool cards, links, file chips, an error), **Research Assistant** ("Send the pilot invitation email (one time)", "Draft the changelog for 1.6": failed turns), **Release Team** (a team member).
+
+| What to see | How |
+| --- | --- |
+| Send: waiting in the tray → row, Running, an invented reply, Idle | type and send |
+| Stop → "Stopping…" → Idle | Stop while Running |
+| Message not sent / outcome unknown | `autobyteus.design.send.next` = `not_sent` or `unknown`, then send |
+| Stop fails (message at the top) | `autobyteus.design.stop.next` = `not_sent` or `refused`, then Stop |
+| Run not reachable; Team live updates not recovered | `autobyteus.design.stream` = `not_reachable`, or `recovery_exhausted` (team member) |
+| Earlier history: loading, then older turns and "jump to latest" | scroll to the top of the long conversation |
+| Earlier history fails, then Retry | `autobyteus.design.earlierHistory.next` = `error`, then scroll to the top |
+| Failed turn: Continue; Switch model and continue | the Research Assistant failed runs |
+
+Each `…next` seed is used once.
+
+### What changed
+
+The source rebuilt much of the run screen since the two pins: earlier history in the one conversation and the pending tray (autobyteus-688), message never lost silently (540), Stopping (533), platform notices and full messages (585, 83), delegation launch cards (778), tool-card statuses and summaries (590, 609, 654), avatars (669, 674), context files (101, 673), iPad layout and keyboard scroll (738, 019 series), Computers in the run menu (739), phone setting rows and the reused model controls in the failed-turn form (83, 820).
+
+`evidence/phone-run-screen-baseline-refresh-836/copied-files-audit.txt` lists every changed file against `b8485fcf1b` by git blob: 85 identical copies; the rest are these.
+
+Hand merges:
+- `components/workspace/agent/AgentEventMonitor.vue`: source, plus the design's reconnect notice and its application notice component.
+- `components/run-settings/RunSettingsCard.vue`: source, plus the design's `emptyModelLabel` (applications-page-774).
+- `components/mobile/MobileRemoteAccessShell.vue`: the source's 16 px composer font class and keyboard scroll restore. `MobilePairedShell.vue`: two split-layout CSS rules removed (the source now hides the back arrow itself).
+- `AgentWorkspaceSurface.vue`, `TeamWorkspaceSurface.vue`, `AgentTeamEventMonitor.vue`: the changed props passed through (desktop wiring).
+- `services/highlightService.ts`: only the source's added code grammars (bash, yaml, go and others; without them code blocks showed uncoloured).
+- `services/eventMonitor/recentEventMonitorWindow.ts`: source, plus one no-op export the unchanged data layer still calls.
+- Vendored `autobyteus-agent-presentation-contracts`: only the new `tool-summary-argument-keys` added (source and built files). The rest of the package keeps its pin, which other surfaces depend on.
+- Localization: 21 keys added per language; `mobileNodeDesktop.ts` copied (the view the run menu opens is now titled "Computers", as the menu says).
+
+Stand-in: `services/agentStreaming/earlierHistory.ts` (same exports as the source; invented older turns instead of a node read).
+
+### Reconciliation with accepted design changes
+
+- Kept (no source equivalent): the agent-definition reconnect notice on the composer and its error card; applications-page-774 `emptyModelLabel`, application notice and phone applications; the design's split layout and iOS demo shell edits.
+- Replaced by the product's own version (source wins): the failed-turn card and Switch model picker from switch-model-settings-820, notice rows and full-message toggle, follow-own-send on the phone (ios-demo-mode-279 DC-007), the old earlier-history browse control.
+
+### Simulation beneath the UI (no backend)
+
+- `prototype/mobile-runs/phoneRunSimulation.ts` (new, phone only, installed by `plugins/99.phone-run-screen.client.ts`): Send, Stop, not-delivered, stream notices.
+- `prototype/mobile-runs/earlierHistoryFixture.ts` (new): older turns.
+- `prototype/turn-failure/turnFailureSimulation.ts`: a message to an example member with a failed turn now runs and ends (before, it did nothing).
+- `plugins/00.prototype-state.client.ts`: the two new stream-state stores run their own actions.
+
+### Mock data origin
+
+All invented (names, messages, files, `/synthetic/…` paths, `example.com`). Nothing was copied from real content. Values, times and picture content are illustrative.
+
+### Inventory and results
+
+Method: the pinned source (an exact `git archive` export, served by `nuxt dev` against the observation mock node, with a disposable harness outside the repository) and the baseline side by side in headless Chrome, 412x915 unless noted, UTC, reduced motion. The two have different invented data, so the driver copies the baseline's run state (conversation, status, pending and notice fields, run settings; for the Switch form the invented readings) into the source's own stores, then compares every visible element of the run screen: tag, classes, position, size, text, font size, colours, disabled state (spinners excluded). Screenshots: `evidence/phone-run-screen-baseline-refresh-836/<case>-base.png` and `-src.png`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| PR-01 | Long conversation: messages, tool cards, links, file chips, code, media, notices (en, zh-CN, 390 width) | `rich-run*` | identical |
+| PR-02 | Tool card tap, Thinking, error details, file chip, ⋮ menu | `tool-card-tap`, `thinking-open`, `error-details`, `file-chip`, `run-menu` | identical |
+| PR-03 | Earlier history: loading, failed with Retry, jump to latest | `history-*`, `jump-to-latest` | identical |
+| PR-04 | Failed turn's card (en, zh-CN) | `failed-turn*` | identical |
+| PR-05 | Switch model form, Runtime and Model sheets (en, zh-CN, 390) | `failed-turn-switch*` | identical |
+| PR-06 | Message box: typed, Stop, typed while running, Stopping, pending, queued/held | `composer-*`, `pending-*` | identical |
+| PR-07 | Not sent, outcome unknown, not reachable (en, zh-CN) | `composer-not-sent*`, `composer-unknown`, `not-reachable` | identical |
+| PR-08 | Team member's run, recovery notice, not sent | `team-*` | identical but for the subtitle's "in <team>", which comes from each run list's own data |
+| PR-09 | iPad 1180x820: no back arrow | `ipad-run` | identical (run screen) |
+| PR-10 | New run's Runtime and Model rows | `new-run-rows` | identical |
+
+Also clicked through on the baseline (`sim-*.png`): Send and reply, Stop, both send failures, both Stop failures, earlier history load, jump and retry, Continue, Switch and continue, team member send. Regression looks: phone run list, New run, Files and Activity are unchanged from the design base (only the new shell class differs); desktop workspace runs, Agents, Agent Teams, Applications, Settings and Chat load without errors; the reconnect notice still shows (`kept-reconnect-notice-desktop.png`).
+
+### Reach beyond the phone
+
+Conversation, composer and failed-turn components are shared, so the desktop run views now show them at `b8485fcf1b` too. They were load-checked, not compared with the source; the rest of the desktop keeps its pins.
+
+### Known gaps
+
+- Voice input: the source never offers it on the phone, so there is nothing to show there.
+- Application-owned run notice: the source does not pass it to the phone run screen, so it no longer appears there.
+- The run list, the other phone views (including the body of the Computers view) and New run's other parts keep their pins and were not compared.
+- Desktop: a message sent in an existing agent run still gets no reply, as at the design base.
+
+## Scoped refresh `run-section-baseline-refresh-775`
+
+**The docked left panel's run section now reflects `origin/personal@2102e534b943feff01527792b3dc798ce1ac588d`, in English and zh-CN.** That is the run section header (view name and the ⋯ View menu: Runs / Workspaces / Projects), the Runs view, the Workspaces view and the Projects view, their folds, row actions, empty, error and loading states, and the strip's run-entry name, which follows the chosen view. The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin). Every other surface keeps its earlier pin. This closes the known gap "Run section kept at its pin" (inventory L01–L03 of `applications-baseline-refresh-732` below).
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer. Ticket: `tickets/in-progress/run-section-baseline-refresh-775/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, and integrates into `personal`.
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/run-section-baseline-refresh-775` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/run-section-baseline-refresh-775`, dedicated to this ticket.
+- Accepted design base: `82677150` (worktree `HEAD`).
+- Source: `autobyteus-web` at `origin/personal@2102e534b9`. Previous pin of the run section: the baseline's accepted state (`WEB-BASELINE-REFRESH-015` and the phone refreshes; the source has since replaced the "Workspaces | Projects" tabs with the run section).
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile` (for this check the worktree's `node_modules` is a symlink to `../runs-side-panel-775/node_modules`, same lock, untracked; replace it with an install if that worktree goes), then `corepack pnpm dev --port 4775`, then open `http://127.0.0.1:4775/workspace` (1440×900).
+  - Views: the ⋯ menu beside the section's name (Runs, Workspaces, Projects). The choice is kept per node in `autobyteus.leftPanel.runSectionMode.embedded-local`, as in the source.
+  - Scenarios (localStorage, then reload): `autobyteus.prototype.scenario` = `populated` (default) or `empty` (no runs); `autobyteus.prototype.runSection` = `''` (default), `history_error` (the history read fails), `history_slow` (the first history read takes 2.5 s). For the comparisons `autobyteus.prototype.designOnlyLayers = off`. zh-CN: `autobyteus.localization.preference-mode = zh-CN`.
+- Reset: reload (the run world is in memory); remove the localStorage keys above.
+
+### What the source changed and what was done
+
+The source's run section is `RunSectionPanel` (header + one of three views) over the run-history read model, the server-built run trees (`runTree(run)`) and the run status feed (`/ws/run-status`). Copied unchanged from `2102e534b9` (80 files, audit `evidence/run-section-baseline-refresh-775/copied-files-audit.txt`):
+- `components/runList/*` (Runs view); `components/workspace/history/*` (the panel, header, definition groups, Projects tree and sections, Org member tree, delegated rows, team trees, status dots, contracts) — every file of the folder now equals the source; `components/workspace/common/StatusDot.vue` (the background-task mark); `components/common/DefinitionAvatar.vue`; `components/common/ToastContainer.vue` (its icons, which the run section's feedback shows; the design's class-icons did not render).
+- The run-history read model: `stores/runHistory{Types,ReadModel,StoreSupport,NavigationProjection,TeamRows,TeamExecutionRows,TeamHelpers,RetiredRuns,LoadActions,WorkspaceHistoryActions,MutationActions,NavigationStoreActions,NavigationPatches,SelectionActions}.ts`, `stores/{runSectionModeStore,topLevelRunSources,projectRunsProjection,projectRunsStore,definitionAvatarStore,teamStreamRecoveryStore,applicationRunOwnersStore}.ts`.
+- Composables (`useRunListDisclosure`, `useRunListArchiveOlder`, `useProjectsTreeState`, `useHeldRunStates`, `useRunOpening`, `useWorkspaceHistory{TreeState,SelectionActions,SubjectActions,GroupArchive}`, `useRunHistoryAvatarState`, `runHistory/{orgTreeSelection,useRouteSelectedAgentOrg}`, `applications/useApplicationRunOwner`, `projects/useTaskWorkerTasks`), utils (`runListProjection`, `runTreeProjection`, `runTreeSummary`, `runTreeLiveStatusMerge`, `runTree/*`, `workspaceTeamAggregateStatus`, `workspace/runnableWorkspaceKind`, `runGroupArchiveSummary`), services (`runOpen/teamMountedElsewhereError`, `runStatus/heldRuns`, `runConfigEditing/delegatedRunLiveness`, `delegatedRuns/delegatedRunSubjects`), queries (`runTreeQueries`, `projectRunHistoryQueries`, `definitionAvatarQueries`; `AgentRunHistoryPage` appended to `runHistoryQueries.ts`).
+- Localization: `workspaceFolders.ts` (en, zh-CN; registered in each `index.ts`), the source's `runList.*` (shell), `workspace.history.*`/`workspace.agentOrg.history.*` (workspace) entries the design lacked, and `projectsTree.emptyHelp` (now the source's wording). Other keys keep their pins.
+- `components/AppLeftPanel.vue` mounts `RunSectionPanel` (the design's `onMounted(ensurePrimaryNavigationReady)` of `applications-page-774` stays); `components/layout/LeftSidebarStrip.vue` names its run entry from `runSectionModeStore` (Runs / Workspaces / Projects), only those lines; its accepted application-tile differences stay.
+- Removed, as in the source: `WorkspaceAgentRunsTreePanel.vue`, `WorkspaceTransientExecutionRow.vue` (nothing else used them).
+- `stores/runHistoryStore.ts` is the source's, plus two members the design's other surfaces call (`reconcileFocusedTeamMemberProjection`, used by the Team stream; `createWorkspace`, the folder add). `stores/runHistoryTeamMemberInspectionActions.ts` keeps the design's version (a superset).
+
+### Reconciliation with accepted design changes
+
+- `application-full-mode-exit-732` design bits in `WorkspaceHistoryWorkspaceSection.vue` and `runHistoryReadModel.ts` (application folder listing from `prototype/applications/applicationAgentRuns.mjs`, no delete on an application run) were replaced by the source: autobyteus-732 shipped, and the source reads the `application` field of each run from the node.
+- `utils/runListProjection.ts`: the design's version differed by a phone comment only; the source's keeps `agentRunRowKey`/`agentRunIdOfRowKey`, which the phone uses.
+- `workspace-tree-vs-chooser` (approved, not integrated) shipped in the source and is now the baseline; `flat-run-list-648` (in progress, not integrated) had no accepted layer to keep. Nothing accepted was dropped.
+- The phone (`/mobile`) keeps its pin. It shares store IDs with the run section, so the shared stores branch on the route: `stores/runListStore.ts` (desktop: the source's store in `prototype/run-section/sourceRunListStore.ts`; phone: its accepted stand-in), `composables/runHistory/useRunHistorySectionLoad.ts` (desktop: the source's in `prototype/run-section/sourceRunHistorySectionLoad.ts`; phone: its accepted one in `phoneRunHistorySectionLoad.ts`), `stores/runTreeStore.ts` (the phone's peer runs from `mobileRunTreeStore` first).
+
+### Simulation beneath the UI (no backend; every value is invented)
+
+- `prototype/run-section/runSectionWorld.mjs` (new) is the one synthetic run world. `operationFixture` (`prototype/source-observation/fixtures.mjs`) passes every run-section read and mutation through it, so the baseline (`utils/apolloClient.ts`) and the source-side observation node (`mock-node.mjs`) answer alike: workspace and Org history in the node's current shape, the server-built run trees (`GetRunTree`, rows by the pin's `run-tree-view.ts` rules), Project run listings, definition pictures, the added Team/Org runs' configurations and views, archive/delete (the run leaves the lists), the agent-group archive (its idle runs leave), and Stop (the run's agents report offline).
+- Statuses: `runStatusSnapshot` answers `/ws/run-status` from the same world: in the baseline `stores/runStatusStore.ts` (the source's store, its socket replaced by a local feed that answers the held runs at once and every 1.5 s); on the source side the harness hook.
+- Kept as stand-ins (no stream stack ported): `stores/runTreeStore.ts` (the source's store; the contracts' two runtime helpers in `prototype/run-section/runTreeContract.ts`, since the design's vendored contracts predate run trees), `stores/delegatedRunsStore.ts` (no run is owned by a delegator's view), tree-row selection on the design's `agentRunCollaborationStore`, `agentTeamContextsStore` and `agentOrgContextsStore` (a delegated row is selected and highlighted under its run; the center view is the design's), `getDisplayName` on the design's Team view, an empty `pendingMessages` on the design's `AgentRunState` (the source's pending tray, read by run titles).
+- `utils/apolloClient.ts` adds back empty `taskExecutions` on Org trees before the design's vendored schema parses them (the node at the pin sends none; nothing shown reads them), and answers the run section's mutations locally. `plugins/00.prototype-state.client.ts` lets the run section's history reads and row actions run the source's own code, and Stop on a world run (`rs-*`) run the stop's own code (other surfaces keep their scripted stop).
+
+### Mock data origin
+
+Every run, summary, name and time is invented for this refresh or is the baseline's existing synthetic fixture (agents Research Assistant and Documentation Writer, the team Product Review Team, the org Product Launch Org, folders `/synthetic/prototype-workspace` and Temp Workspace, the project Prototype Launch). Added runs: agent runs `rs-run-*` (one running, one whose last turn failed, older ones for Show older), the running team run `rs-team-pricing` (one member with a background task) and the running org run `rs-org-beta` (the existing org's tree under its own IDs). The one definition picture is a generated teal badge (SVG data URL). Nothing was copied from the source's content or a real response. No credentials, live services or production writes. Illustrative values: every run summary, name, count and age; UI-controlled copy is exact.
+
+### Inventory and results
+
+Conditions: Chrome (headless) driven by disposable Playwright scripts kept outside the repository (`~/.cache/ui-baseline/run-section-775/tools`), a fresh browser context per side and case, the same scenario and seed on both sides, timezone UTC, reduced motion, animations frozen for the capture, 1440×900 (1440×1800 for the fully unfolded trees). The pinned source is an exact `git archive` export of `2102e534b9` (`autobyteus-web` and its five contract packages), installed outside the repository and served by `nuxt dev --port 4776` against the observation node (`prototype/source-observation/mock-node.mjs`, port 4391, `PROTOTYPE_SCHEMA_PATH=<export>/generated/graphql.ts`) with a disposable hook in the export's harness only: `/ws/run-status` answered from the run world, and the existing world's Team configuration and Org view answers reshaped to the node's current shape (no task lists). Each case is done as a user does it: the ⋯ menu, the chevrons (only disclosure controls, never a row's open), hover, the row's buttons and the confirmation dialogs. Per case the panel region is compared as pixels (difference > 40 of 255) and as the panel's UI text. Evidence: `evidence/run-section-baseline-refresh-775/<ID>.png` (baseline left, source right), `comparison-results.txt`, `copied-files-audit.txt`.
+
+Result: 45 cases, UI text identical in all, 0 pixels differing in all (a few cases show single antialiasing pixels of a tree line, Δ ≤ 40). No page error on either side.
+
+| ID | Surface / state | Evidence | Result |
+| --- | --- | --- | --- |
+| RN-01 | Workspaces view: folders folded; unfolded (agent groups with counts and +, TEAMS, ORGS, Temp Workspace) | `R01`, `R02` | pass |
+| RN-02 | ⋯ View menu open (VIEW, Runs / Workspaces / Projects, check on the current view); opened and moved through with the keyboard | `R03`, `R04` | pass |
+| RN-03 | Runs view: agent, team and org runs newest first, delegated runs nested under their run (agent, team and agent rows with Task summaries, a definition picture and initials), Stop on running runs, ages, Show older (9); Show older open | `R05`, `R06` | pass |
+| RN-04 | Projects view: the Project, its agent groups and runs with delegated rows, TEAMS with members | `R07` | pass |
+| RN-05 | Every fold open in each view: agent runs, team runs with members, org runs with their members and org team, delegated runs and a delegated team's members; status marks idle / running / error (failed last turn) / background task, the team and org rows' own statuses | `R08`–`R10` | pass |
+| RN-06 | Row actions on hover: running run (Stop), failed run (archive, delete), org run; a Workspaces run row | `A01`–`A04` | pass |
+| RN-07 | Delete: confirmation dialog, then the run leaves the list; Archive: the run leaves; Stop of an agent, a team and an org run (the run reads stopped, its Stop goes) | `A05`–`A10` | pass |
+| RN-08 | Archive older: confirmation, then the older runs leave | `A11`, `A12` | pass |
+| RN-09 | Workspaces: Stop a running run; delete an org run (confirmation, done); archive an agent group with a running run ("Stop running runs first." toast), archive a group (confirmation, done) | `A13`–`A18` | pass |
+| RN-10 | Empty states: Workspaces ("No runs in any folder yet"), Runs ("No runs yet"), Projects ("No Projects yet") | `S01`, `S02`, `S04` | pass |
+| RN-11 | History read fails (Workspaces: the read's error lines above "No runs in any folder yet"; Runs: "Couldn’t load your runs." with Retry); loading (Workspaces "Loading…"; Runs loading row, shown while no run is listed) | `S03`, `S05`–`S07` | pass |
+| RN-12 | Strip run entry with the panel collapsed: its name follows the view (Workspaces, Your runs, Projects) | `T01`–`T03`, `comparison-results.txt` | pass |
+| RN-13 | zh-CN: unfolded Workspaces and Runs, the menu, Runs empty, history error, the strip's name | `Z01`–`Z06` | pass |
+| L01–L03 | Docked left panel on the Applications list (the run section, earlier known gap); the application page and full mode show the same panel component | `L01` | pass |
+
+Quick load-and-look of the unchanged rest (no page errors): `/`, `/workspace`, `/agents`, `/agent-teams`, `/agent-orgs`, `/projects`, `/skills`, `/memory`, `/nodes`, `/integrations`, `/settings`, `/applications` and `/mobile` (the phone's run list keeps its own world).
+
+### Known gaps
+
+- None in the scope. Not simulated: the run and stream stack (run trees are answered whole, statuses by a local feed); opening a run from the run section shows the design's center view, which keeps its pin. A delegated row's open selects and highlights the row; the conversation shown for it is the design's.
+- `typecheck`, `lint` and tests were not run (design work). The comparison scripts were disposable and kept outside the repository.
+
+## Scoped refresh `phone-setup-baseline-refresh-792`
 
 **Phone Setup (the Nodes page's Phone Setup tab, the Phones panel, in every state, for the desktop's own node, a Docker node on this computer and a node on another computer) and the Nodes page's local-network visibility and Allow prompt now reflect `origin/personal@631ac539d605f14134c66cd90d0b150687379dfc`, in English and zh-CN.** The selected frontend is `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` (read only; the request's explicit pin, also `origin/personal` when the work was done). Every other surface keeps its earlier pin.
 
@@ -516,7 +970,7 @@ What changed for the user (the source wins):
   - The source also hides Integrations in the phone runtime. That runtime has no Applications entry, so this never shows on these routes; it belongs to a `/mobile` refresh.
 - No accepted design layer touches the Applications files. The Settings → Applications card (Application Packages) is out of scope and unchanged.
 
-#### Run section kept at its pin (known gap, L01–L03)
+#### Run section kept at its pin (known gap, L01–L03; closed by `run-section-baseline-refresh-775` above)
 
 - What the source shows: "Workspaces" with a ⋯ menu (Runs | Workspaces | Projects), rendered by `RunSectionPanel`.
 - What the baseline shows: the "Workspaces | Projects" tabs of its accepted state.
@@ -575,13 +1029,13 @@ Comparison conditions:
 | E01–E05 | 700 px: settings, list, full panel; empty list; Applications turned off | identical |
 | F01–F05 | Team slot, agent and team model pickers open (Refresh models), zh-CN team slot, full configure of resources | identical (antialiasing ≤17 px) |
 | L04–L15 | Left navigation: full mode, primary navigation docked, collapsed strip and its tooltip, redock, narrow strip and drawer (into an application), zh-CN strip and navigation, full mode with strip | identical |
-| L01–L03 | Docked left panel on the list, an application and full mode | **differs in the run section only** (known gap above); everything else matches |
+| L01–L03 | Docked left panel on the list, an application and full mode | **differs in the run section only** (known gap above; now refreshed and passing in `run-section-baseline-refresh-775`); everything else matches |
 
 No side logged a page error. Quick load-and-look pass of the unchanged rest (no page errors): `/`, `/workspace`, `/agents`, `/agent-teams`, `/agent-orgs`, `/projects`, `/skills`, `/memory`, `/nodes`, `/integrations`, `/settings`, `/settings?section=application-packages` and `/mobile`.
 
 ### Known gaps
 
-- The docked left panel's run section is still at its pin (L01–L03). It needs a separate refresh.
+- The docked left panel's run section is still at its pin (L01–L03). It needs a separate refresh. (Done: `run-section-baseline-refresh-775`.)
 - Settings → Applications (Application Packages) was not refreshed (out of scope). Its card still counts "Applications: 1" from its earlier fixture, while the list now has three.
 - Not simulated: the secret vault, page tokens, application backends, real application pages and the SDK beyond the ready message. The page frame is a stand-in.
 - As design work, no typecheck, lint or tests were run or added. The comparison scripts were disposable and kept outside the repository.

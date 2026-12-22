@@ -29,9 +29,12 @@ import remoteRunsMessages from './remoteRuns';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
 import modelRoutingSettingsMessages from './modelRoutingSettings';
+import vaultSettingsMessages from './vaultSettings';
 import projectMessages from './projects';
 import generatedShellMessages from './shell.generated';
 import shellMessages from './shell';
+// run-section-baseline-refresh-775: the run section's view menu and empty states (2102e534b9).
+import workspaceFolderMessages from './workspaceFolders';
 import generatedSkillsMessages from './skills.generated';
 import skillsMessages from './skills';
 import toolsMessages from './tools.generated';
@@ -87,9 +90,11 @@ const enMessages: TranslationCatalog = {
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
   ...modelRoutingSettingsMessages,
+  ...vaultSettingsMessages,
   ...projectMessages,
   ...generatedShellMessages,
   ...shellMessages,
+  ...workspaceFolderMessages,
   ...generatedSkillsMessages,
   ...skillsMessages,
   ...toolsMessages,

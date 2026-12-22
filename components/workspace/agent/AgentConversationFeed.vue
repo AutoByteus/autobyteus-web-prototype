@@ -1,60 +1,35 @@
 <template>
   <div class="relative h-full min-h-0">
     <div :id="conversationScrollContainerId" ref="conversationScrollContainer" class="conv-feed h-full min-h-0 overflow-y-auto overscroll-contain"
-      data-testid="agent-conversation-feed" :aria-busy="browseState === 'loading' ? 'true' : undefined"
+      data-testid="agent-conversation-feed" :aria-busy="readingHistory ? 'true' : undefined"
       @scroll="handleConversationScroll" @wheel="handleWheelInput" @keydown="handleKeyInput"
       @touchstart="handleTouchStart" @touchmove="handleTouchMove"
       @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
       @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
       @pointercancel="handlePointerCancel" @lostpointercapture="handlePointerCancel">
       <div class="rounded-xl bg-white">
-        <template v-if="showBrowsePresentation">
-          <div v-for="item in browseItems" :key="item.key" class="conv-row break-words px-2 py-3" :data-speaker="item.kind === 'user' ? 'user' : item.kind === 'assistant' ? 'agent' : 'system'">
-            <div v-if="item.kind === 'user'" :data-event-monitor-visual-key="item.visualId">
-              <UserMessage :message="item.message" user-display-name="You" />
-            </div>
-            <EventMonitorBrowseAssistantRow v-else-if="item.kind === 'assistant'" :visuals="item.visuals"
-              :agent-name="agentName"
-              :agent-avatar-url="agentAvatarUrl"
-              :enable-event-monitor-file-actions="enableEventMonitorFileActions"
-              @file-path-action="emit('file-path-action', $event)" />
-            <div v-else :data-event-monitor-visual-key="item.visualId">
-              <CompactionStatusRow :activity="item.activity" />
-            </div>
-          </div>
-        </template>
-        <template v-else>
-          <div v-for="item in latestFeedItems" :key="item.key" class="conv-row break-words px-2 py-3" :data-speaker="item.kind === 'message' ? (item.message.type === 'user' ? 'user' : 'agent') : 'system'">
-            <template v-if="item.kind === 'message'">
-              <div>
-                <UserMessage v-if="item.message.type === 'user'" :message="item.message" user-display-name="You" />
-                <AIMessage v-else :message="item.message" :run-id="runId"
-                  :agent-name="agentName"
-                  :agent-avatar-url="agentAvatarUrl"
-                  :inter-agent-sender-name-by-id="interAgentSenderNameById"
-                  :message-index="item.messageIndex"
-                  :enable-event-monitor-file-actions="enableEventMonitorFileActions"
-                  @file-path-action="emit('file-path-action', $event)" />
-              </div>
-
-              <span v-if="showTokenCosts && getRecentEventMonitorMessageUsageText(item.message)"
-                class="mt-1 block pr-8 text-right text-[0.6875rem] font-medium text-gray-400">
-                {{ getRecentEventMonitorMessageUsageText(item.message) }}
-              </span>
-            </template>
-
-            <CompactionStatusRow v-else :activity="item.activity" />
-          </div>
-        </template>
+        <div v-for="item in feedItems" :key="item.key" class="conv-row break-words px-2 py-3"
+          :data-speaker="item.kind === 'message' ? (item.message.type === 'user' ? 'user' : 'agent') : 'system'"
+          :data-event-monitor-visual-key="item.key">
+          <EventMonitorLatestRow :item="item" :run-id="runId"
+            :agent-name="agentName"
+            :agent-avatar-url="agentAvatarUrl"
+            :user-avatar-url="userAvatarUrl"
+            :peer-run-node="peerRunNode"
+            :inter-agent-sender-name-by-id="interAgentSenderNameById"
+            :show-token-costs="showTokenCosts"
+            :enable-event-monitor-file-actions="enableEventMonitorFileActions"
+            @file-path-action="emit('file-path-action', $event)" />
+        </div>
       </div>
 
-      <div v-if="!showBrowsePresentation && showTotalUsage && totalUsageText"
+      <div v-if="showTotalUsage && totalUsageText"
         class="mt-2 text-right text-xs font-medium text-gray-500">
         {{ totalUsageText }}
       </div>
     </div>
 
-    <div v-if="showLoadingDots || browseState === 'error'"
+    <div v-if="showLoadingDots || historyState === 'error'"
       class="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center"
       data-testid="event-monitor-top-overlay">
       <div v-if="showLoadingDots" class="flex h-2 items-center gap-1"
@@ -90,51 +65,53 @@
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
 import { useOncePerFrame } from '~/composables/useOncePerFrame';
 import { Icon } from '@iconify/vue';
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
-import UserMessage from '~/components/conversation/UserMessage.vue';
-import AIMessage from '~/components/conversation/AIMessage.vue';
-import CompactionStatusRow from '~/components/workspace/agent/CompactionStatusRow.vue';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
-import { getRecentEventMonitorMessageUsageText, getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
-import type { AbsoluteFilePathAction } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
-import EventMonitorBrowseAssistantRow from './EventMonitorBrowseAssistantRow.vue';
-import type { EventMonitorActiveTraceBrowsePresentationItem } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
-import type { EventMonitorActiveTraceBrowseState } from '~/services/eventMonitor/eventMonitorActiveTraceBrowse';
+import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
+import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
+import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
+import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
+import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
+  pendingMessages?: readonly UserMessage[];
   runId?: string;
   agentName?: string;
   agentAvatarUrl?: string | null;
+  /** This node's person's picture, or null (autobyteus-674); shown only on the person's own messages. */
+  userAvatarUrl?: string | null;
+  /** The node that runs this run, when another node runs it (autobyteus-685 D2): who wrote each person message. */
+  peerRunNode?: string | null;
   interAgentSenderNameById?: Record<string, string>;
   compactionActivities?: readonly CompactionActivity[];
   showTokenCosts?: boolean;
   showTotalUsage?: boolean;
   presentationRevision?: number;
   enableEventMonitorFileActions?: boolean;
-  browseItems?: EventMonitorActiveTraceBrowsePresentationItem[];
-  browseState?: EventMonitorActiveTraceBrowseState;
+  /** The view's earlier history read (autobyteus-688 C-4): scrolling to the top loads the turns before its first. */
+  historyState?: EarlierHistoryState;
   canLoadEarlier?: boolean;
-  newerBrowseContentReleased?: boolean;
-  browseHasNewerLiveActivity?: boolean;
+  /** The view holds earlier pages: it keeps them until it returns to its latest edge (the arrow; DEC-006). */
+  earlierPagesLoaded?: boolean;
 }>(), {
   compactionActivities: () => [],
+  pendingMessages: () => [],
   showTokenCosts: true,
   showTotalUsage: true,
   presentationRevision: 0,
   enableEventMonitorFileActions: false,
-  browseItems: () => [],
-  browseState: 'latest',
+  historyState: 'idle',
   canLoadEarlier: false,
-  newerBrowseContentReleased: false,
-  browseHasNewerLiveActivity: false,
+  earlierPagesLoaded: false,
 });
 
 const emit = defineEmits<{
-  (event: 'file-path-action', action: AbsoluteFilePathAction): void;
+  (event: 'file-path-action', action: ConversationFileLink): void;
   (event: 'load-earlier'): void;
-  (event: 'jump-to-latest'): void;
+  (event: 'back-to-latest'): void;
 }>();
 
 const NEAR_BOTTOM_THRESHOLD_PX = 40;
@@ -153,7 +130,7 @@ type IntentSession = {
   startScrollTop: number; lastQualifiedScrollTop: number; sawAway: boolean;
   consumed: boolean; scrollWorkEpoch: number;
 };
-type BrowseAnchor = { scrollHeight: number; scrollTop: number; visualId: string | null; offset: number };
+type EarlierPageAnchor = { scrollHeight: number; scrollTop: number; visualId: string | null; offset: number };
 
 const runId = computed(() => props.runId || props.conversation.id);
 const instanceUid = getCurrentInstance()?.uid ?? Math.floor(Math.random() * 1_000_000);
@@ -161,20 +138,19 @@ const conversationScrollContainerId = computed(() => `agent-conversation-scroll-
 const shouldStickToBottom = ref(true);
 const hasUnseenActivity = ref(false);
 const revisionBaseline = ref(props.presentationRevision);
-const pendingBrowseAnchor = ref<BrowseAnchor | null>(null);
+const pendingAnchor = ref<EarlierPageAnchor | null>(null);
 const conversationScrollContainer = ref<HTMLElement | null>(null);
 const gateMode = ref<GateMode>('idle');
 const intentSession = ref<IntentSession | null>(null);
 const scrollWorkEpoch = ref(0);
 const showLoadingDots = ref(false);
 const loadingDotDelays = ['0ms', '120ms', '240ms'];
-const latestFeedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities));
-const showBrowsePresentation = computed(() => props.browseState !== 'latest' && props.browseItems.length > 0);
-const showJumpToLatest = computed(() => hasUnseenActivity.value
-  || props.browseHasNewerLiveActivity
-  || props.newerBrowseContentReleased
-  || props.browseState !== 'latest');
-const totalUsageText = computed(() => getRecentEventMonitorTotalUsageText(latestFeedItems.value));
+// An earlier page is being read, or the view is taking a new snapshot after its cursor expired (C-4): the same dots.
+const readingHistory = computed(() => props.historyState === 'loading' || props.historyState === 'renewing');
+const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities, props.pendingMessages));
+// For unseen new rows, and to leave the earlier pages read while away from the latest (DEC-006).
+const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !shouldStickToBottom.value));
+const totalUsageText = computed(() => getRecentEventMonitorTotalUsageText(feedItems.value));
 
 let nextIntentId = 0, lastDirectInputAt = 0;
 let intentExpiryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -260,7 +236,7 @@ const settleScrollWork = async (epoch: number): Promise<void> => {
     previous = current;
   }
   if (gateMode.value !== 'blocked' || scrollWorkEpoch.value !== epoch
-    || props.browseState === 'loading' || pendingBrowseAnchor.value
+    || readingHistory.value || pendingAnchor.value
     || activeTouch || activeScrollbarPointerId !== null) return;
   const quietRemaining = POST_WORK_INPUT_QUIET_MS - (now() - lastDirectInputAt);
   if (quietRemaining > 0) {
@@ -281,12 +257,13 @@ const getDistanceFromBottom = (el: HTMLElement): number => el.scrollHeight - el.
 const isNearBottom = (el: HTMLElement): boolean => getDistanceFromBottom(el) <= NEAR_BOTTOM_THRESHOLD_PX;
 const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
   const target = el ?? getConversationScrollContainer();
-  if (!target || props.browseState !== 'latest') return;
+  if (!target) return;
   shouldStickToBottom.value = isNearBottom(target);
   if (shouldStickToBottom.value) hasUnseenActivity.value = false;
 };
 const scrollToBottom = (): void => { writeScrollTop(el => { el.scrollTop = el.scrollHeight; }); };
-const captureBrowseAnchor = (): BrowseAnchor | null => {
+const followLatest = (): void => { shouldStickToBottom.value = true; hasUnseenActivity.value = false; void nextTick(scrollToBottom); };
+const captureAnchor = (): EarlierPageAnchor | null => {
   const el = getConversationScrollContainer();
   if (!el) return null;
   const containerTop = el.getBoundingClientRect().top;
@@ -302,13 +279,13 @@ const captureBrowseAnchor = (): BrowseAnchor | null => {
 const dispatchEarlierPage = (): void => {
   const session = intentSession.value;
   if (session) session.consumed = true;
-  pendingBrowseAnchor.value = captureBrowseAnchor();
+  pendingAnchor.value = captureAnchor();
   beginScrollWork();
   emit('load-earlier');
 };
 const retryEarlierPage = (): void => dispatchEarlierPage();
-const restoreBrowseAnchor = async (): Promise<void> => {
-  const anchor = pendingBrowseAnchor.value;
+const restoreAnchor = async (): Promise<void> => {
+  const anchor = pendingAnchor.value;
   if (!anchor) {
     void settleScrollWork(scrollWorkEpoch.value);
     return;
@@ -326,16 +303,14 @@ const restoreBrowseAnchor = async (): Promise<void> => {
       el.scrollTop = anchor.scrollTop + (el.scrollHeight - anchor.scrollHeight);
     }
   }
-  pendingBrowseAnchor.value = null;
+  pendingAnchor.value = null;
   void settleScrollWork(scrollWorkEpoch.value);
 };
 const jumpToLatest = (): void => {
   beginScrollWork();
-  if (props.browseState !== 'latest') emit('jump-to-latest');
-  shouldStickToBottom.value = true;
-  hasUnseenActivity.value = false;
-  pendingBrowseAnchor.value = null;
-  void nextTick(scrollToBottom);
+  if (props.earlierPagesLoaded) emit('back-to-latest');
+  pendingAnchor.value = null;
+  followLatest();
 };
 
 const inputCanQualifyScroll = (session: IntentSession, inputAt: number): boolean => {
@@ -354,7 +329,7 @@ const maybeRequestEarlier = (el: HTMLElement): void => {
   if (scrollTop >= session.lastQualifiedScrollTop) return;
   const crossedTop = session.lastQualifiedScrollTop > TOP_TRIGGER_PX && scrollTop <= TOP_TRIGGER_PX;
   session.lastQualifiedScrollTop = scrollTop;
-  if (session.sawAway && crossedTop && props.canLoadEarlier && props.browseState !== 'loading') {
+  if (session.sawAway && crossedTop && props.canLoadEarlier && !readingHistory.value) {
     dispatchEarlierPage();
   }
 };
@@ -450,17 +425,15 @@ const handlePointerCancel = (event: PointerEvent): void => {
 
 const syncAutoScrollIfPinned = (): void => {
   const el = getConversationScrollContainer();
-  if (!el || props.browseState !== 'latest' || !shouldStickToBottom.value || isNearBottom(el)) return;
+  if (!el || !shouldStickToBottom.value || isNearBottom(el)) return;
   scrollToBottom();
 };
 const scheduleAutoScrollCheck = useOncePerFrame(syncAutoScrollIfPinned); // a layout read: once per frame (autobyteus-358)
 const resetForSubject = (): void => {
   beginScrollWork();
-  pendingBrowseAnchor.value = null;
-  shouldStickToBottom.value = true;
-  hasUnseenActivity.value = false;
+  pendingAnchor.value = null;
   revisionBaseline.value = props.presentationRevision;
-  void nextTick(scrollToBottom);
+  followLatest();
 };
 const invalidateForLostInteraction = (): void => {
   activeTouch = false;
@@ -493,16 +466,7 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.conversation.id, props.runId], resetForSubject);
-// ios-demo-mode-279 (DC-007): your own send moves the view to your message and follows the reply, even when you had
-// scrolled up to read; activity you did not cause still waits behind "Jump to latest".
-watch(() => props.conversation.messages?.length ?? 0, (count, previous) => {
-  if (count <= (previous ?? 0)) return;
-  const last = props.conversation.messages?.[count - 1] as { type?: string } | undefined;
-  if (last?.type !== 'user' || props.browseState !== 'latest') return;
-  shouldStickToBottom.value = true;
-  hasUnseenActivity.value = false;
-  void nextTick(scrollToBottom);
-});
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;
@@ -510,19 +474,20 @@ watch(() => props.presentationRevision, revision => {
     return;
   }
   revisionBaseline.value = revision;
-  if (props.browseState !== 'latest') return;
+  // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
+  if (pendingAnchor.value) return;
   if (shouldStickToBottom.value) void nextTick(scrollToBottom);
   else hasUnseenActivity.value = true;
 });
-watch(() => props.browseState, state => {
+watch(readingHistory, reading => {
   clearTimer(loadingDelayTimer);
   loadingDelayTimer = null;
   showLoadingDots.value = false;
-  if (state === 'loading') {
+  if (reading) {
     loadingDelayTimer = setTimeout(() => {
-      if (props.browseState === 'loading') showLoadingDots.value = true;
+      if (readingHistory.value) showLoadingDots.value = true;
     }, LOADING_PRESENTATION_DELAY_MS);
   }
-  if (state !== 'loading' && pendingBrowseAnchor.value) void restoreBrowseAnchor();
+  if (!reading && pendingAnchor.value) void restoreAnchor();
 }, { immediate: true });
 </script>

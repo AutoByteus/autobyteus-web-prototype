@@ -3,11 +3,62 @@
     class="flex h-full min-w-0 flex-col bg-white md:flex-row"
     data-testid="settings-page-layout"
     :style="navigationWidthStyle"
+    :inert="sectionSheetOpen || undefined"
   >
+    <!-- settings-narrow-navigation and vault-settings-779 (design): below 768 px one slim bar takes the place of the settings menu.
+         It names the page and the step above it; its arrow goes one step up. The menu button opens every settings page. -->
+    <div class="flex h-12 shrink-0 items-center border-b border-gray-200 bg-white px-0.5 md:hidden" data-testid="settings-narrow-header">
+      <button
+        type="button" class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-gray-600 hover:text-gray-900 active:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :aria-label="step ? $t('settings.page.backTo', { name: step.parent }) : $t('settings.page.backAriaLabel')" data-testid="settings-narrow-back" @click="step ? step.up() : goBackToWorkspace()"
+      ><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
+      <nav class="min-w-0 flex-1" :aria-label="$t('settings.page.breadcrumb')">
+        <ol class="flex min-w-0 items-center text-[15px]">
+          <li class="max-w-[45%] flex-shrink-0">
+            <button type="button" class="flex min-h-11 max-w-full items-center rounded px-1 text-gray-500 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-breadcrumb-root" @click="step ? step.up() : openSectionSheet()"><span class="truncate">{{ barParent }}</span></button>
+          </li>
+          <li class="flex-shrink-0 px-0.5 text-gray-400" aria-hidden="true">›</li>
+          <li class="min-w-0 truncate px-1 font-semibold text-gray-900" aria-current="page" data-testid="settings-breadcrumb-current">{{ barCurrent }}</li>
+        </ol>
+      </nav>
+      <!-- An opened entry's own action, such as the arrow of Key Vault → Others -->
+      <div id="settings-bar-actions" class="contents"></div>
+      <button
+        ref="narrowFocusFallbackRef" type="button" class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-gray-600 hover:text-gray-900 active:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :aria-label="$t('settings.page.allSections')" :aria-expanded="sectionSheetOpen" aria-haspopup="dialog" data-testid="settings-narrow-menu" @click="openSectionSheet"
+      ><Icon icon="heroicons:bars-3-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
+    </div>
+    <Teleport to="body">
+      <div v-if="sectionSheetOpen" class="fixed inset-0 z-50 md:hidden" data-testid="settings-section-sheet-overlay" @keydown.esc="closeSectionSheet">
+        <div class="absolute inset-0 bg-black/30" aria-hidden="true" @click="closeSectionSheet"></div>
+        <div id="settings-section-sheet" class="absolute inset-x-0 top-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-b-2xl bg-white pb-2 shadow-xl" role="dialog" aria-modal="true" :aria-label="$t('settings.page.allSections')" data-testid="settings-section-sheet">
+          <div class="sticky top-0 flex h-12 items-center justify-between border-b border-gray-100 bg-white pl-5 pr-0.5">
+            <span class="text-base font-semibold text-gray-900">{{ $t('settings.page.title') }}</span>
+            <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-gray-600 hover:text-gray-900 active:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-label="$t('settings.page.closeSections')" data-testid="settings-sheet-close" @click="closeSectionSheet"><Icon icon="heroicons:x-mark-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
+          </div>
+          <ul class="px-2 pt-1">
+            <li v-for="entry in SHEET" :key="entry.id">
+              <!-- Server Settings has four pages: each one is here, one tap away -->
+              <p v-if="entry.id === 'server-settings'" class="px-3 pb-1 pt-3 text-[15px] text-gray-500">{{ $t(entry.labelKey) }}</p>
+              <button
+                v-for="page in entry.modes ?? [{ mode: undefined, labelKey: entry.labelKey }]" :key="page.labelKey" type="button"
+                class="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[15px] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                :class="[isCurrent(entry.id, page.mode) ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-800', page.mode ? 'pl-7' : '']"
+                :aria-current="isCurrent(entry.id, page.mode) ? 'page' : undefined" :data-testid="`settings-sheet-${page.mode ? `${entry.id}-${page.mode}` : entry.id}`" @click="chooseSection(entry.id, page.mode)"
+              >{{ $t(page.labelKey) }}<Icon v-if="isCurrent(entry.id, page.mode)" icon="heroicons:check-20-solid" class="h-5 w-5 text-blue-600" aria-hidden="true" /></button>
+            </li>
+          </ul>
+          <div class="mx-2 mt-1 border-t border-gray-100 pt-1">
+            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-sheet-workspace" @click="goBackToWorkspace"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ $t('settings.page.backLabel') }}</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
     <!-- Sidebar -->
     <div
       ref="navigationRef"
-      class="settings-page-navigation-resizable max-h-[38dvh] w-full shrink-0 overflow-y-auto border-b border-gray-200 bg-white md:max-h-none md:border-b-0"
+      class="settings-page-navigation-resizable hidden max-h-[38dvh] w-full shrink-0 overflow-y-auto border-b border-gray-200 bg-white md:block md:max-h-none md:border-b-0"
       data-testid="settings-page-navigation"
       :inert="isNavigationInteractionHidden || undefined"
       :aria-hidden="isNavigationInteractionHidden ? 'true' : undefined"
@@ -17,7 +68,6 @@
           <ul class="w-full space-y-2">
             <li class="w-full border-b border-gray-100 pb-2">
               <button
-                ref="narrowFocusFallbackRef"
                 type="button"
                 :aria-label="$t('settings.page.backAriaLabel')"
                 data-testid="settings-nav-back"
@@ -40,11 +90,12 @@
             </li>
             <li class="w-full">
               <button
-                @click="activeSection = 'api-keys'"
+                @click="activeSection = 'vault'"
+                data-testid="settings-nav-vault"
                 class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
-                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'api-keys' }"
+                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'vault' }"
               >
-                <span class="text-left">{{ $t('settings.page.sections.apiKeys') }}</span>
+                <span class="text-left">{{ $t('settings.page.sections.vault') }}</span>
               </button>
             </li>
             <li class="w-full">
@@ -236,9 +287,11 @@
       class="min-h-0 min-w-0 flex-1 overflow-auto bg-white p-2 sm:p-3 md:py-4 md:pl-0 md:pr-4"
       data-testid="settings-page-content"
     >
-      <div class="h-full w-full flex flex-col">
+      <!-- vault-settings-779 (design, SR-023): the pages start here, on white, with one right edge. Key Vault and Token Statistics keep their tabs in place
+           while the page under them scrolls, so they set the same space themselves. Local Tools, MCP Servers and Server Settings keep the look of the app. -->
+      <div class="flex w-full flex-col" :class="['vault', 'token-usage', 'local-tools', 'mcp-servers', 'server-settings'].includes(activeSection) ? 'h-full' : ['min-h-full', pageSpace]">
         <ProfileSettings v-if="activeSection === 'profile'" />
-        <ProviderAPIKeyManager v-if="activeSection === 'api-keys'" />
+        <VaultManager v-if="activeSection === 'vault'" />
         <AgentRuntimesManager v-if="activeSection === 'agent-runtimes'" />
         <ModelRoutingManager v-if="activeSection === 'model-routing'" />
         <TokenUsageStatistics v-if="activeSection === 'token-usage'" />
@@ -271,13 +324,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
+import { useLocalization } from '~/composables/useLocalization';
+import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
+import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
+import { useSettingsBar, useSettingsLayout } from '~/composables/settings/useSettingsBar';
 import { useServerStore } from '~/stores/serverStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import ProfileSettings from '~/components/settings/profile/ProfileSettings.vue';
-import ProviderAPIKeyManager from '~/components/settings/ProviderAPIKeyManager.vue';
+import VaultManager from '~/components/settings/vault/VaultManager.vue';
 import AgentRuntimesManager from '~/components/settings/agent-runtimes/AgentRuntimesManager.vue';
 import ModelRoutingManager from '~/components/settings/model-routing/ModelRoutingManager.vue';
 import TokenUsageStatistics from '~/components/settings/TokenUsageStatistics.vue';
@@ -293,6 +350,7 @@ import {
   SETTINGS_NAVIGATION_MIN_WIDTH,
   useSettingsNavigationResize,
 } from '~/composables/useSettingsNavigationResize';
+import { pageSpace } from '~/components/settings/styles/settingsStyles';
 
 definePageMeta({
   layout: 'settings',
@@ -300,7 +358,7 @@ definePageMeta({
 
 type SettingsSection =
   | 'profile'
-  | 'api-keys'
+  | 'vault'
   | 'agent-runtimes'
   | 'model-routing'
   | 'token-usage'
@@ -318,9 +376,64 @@ const route = useRoute();
 const router = useRouter();
 const serverStore = useServerStore();
 const windowNodeContextStore = useWindowNodeContextStore();
-const activeSection = ref<SettingsSection>('api-keys');
+const activeSection = ref<SettingsSection>('vault');
 const serverSettingsMode = ref<ServerSettingsMode>('quick');
 const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow);
+// ---- settings-narrow-navigation and vault-settings-779 (design): the slim bar and its menu of every settings page.
+const SHEET: Array<{ id: SettingsSection; labelKey: string; modes?: Array<{ mode: ServerSettingsMode; labelKey: string }> }> = [
+  { id: 'profile', labelKey: 'settings.page.sections.profile' },
+  { id: 'vault', labelKey: 'settings.page.sections.vault' },
+  { id: 'agent-runtimes', labelKey: 'settings.page.sections.agentRuntimes' },
+  { id: 'model-routing', labelKey: 'settings.page.sections.modelRouting' },
+  { id: 'token-usage', labelKey: 'settings.page.sections.tokenUsage' },
+  { id: 'display', labelKey: 'settings.page.sections.display' },
+  { id: 'language', labelKey: 'settings.page.sections.language' },
+  { id: 'local-tools', labelKey: 'settings.page.sections.localTools' },
+  { id: 'mcp-servers', labelKey: 'settings.page.sections.mcpServers' },
+  { id: 'agent-packages', labelKey: 'settings.page.sections.agentPackages' },
+  { id: 'server-settings', labelKey: 'settings.page.sections.serverSettings', modes: (['quick', 'embedding', 'advanced', 'migrations'] as const).map((mode) => ({ mode, labelKey: `settings.page.serverSettings.${mode}` })) },
+  { id: 'extensions', labelKey: 'settings.page.sections.extensions' },
+  { id: 'updates', labelKey: 'settings.page.sections.updates' },
+];
+const { t } = useLocalization();
+const { step } = useSettingsBar();
+/** The bar shows two steps: an entry opened in a page, one of the four pages of Server Settings, or the page itself. */
+const barParent = computed(() => step.value?.parent ?? t(activeSection.value === 'server-settings' ? 'settings.page.sections.serverSettings' : 'settings.page.title'));
+const barCurrent = computed(() => step.value?.current ?? t(activeSection.value === 'server-settings' ? `settings.page.serverSettings.${serverSettingsMode.value}` : SHEET.find((entry) => entry.id === activeSection.value)!.labelKey));
+const isCurrent = (id: SettingsSection, mode?: ServerSettingsMode): boolean => activeSection.value === id && (!mode || serverSettingsMode.value === mode);
+/**
+ * The open menu is a step of its own in the history, with the address of the page under it. So Back closes it in every case, also when
+ * Settings was opened by a link and the step before belongs to another site. Closing it takes the step away; choosing a page replaces it.
+ */
+const { bar } = useSettingsLayout();
+/** The router keeps the marks of a step that it replaces, so they are taken off. */
+const PLAIN_STEP = { settingsMenu: undefined, vaultList: undefined };
+const menuStep = (): boolean => Boolean(window.history.state?.settingsMenu);
+const sectionSheetOpen = ref(bar.value && menuStep());
+const openSectionSheet = async (): Promise<void> => {
+  sectionSheetOpen.value = true;
+  const { path, query, hash } = route;
+  await router.push({ path, query, hash, force: true, state: { vaultList: window.history.state?.vaultList, settingsMenu: true } });
+  if (!sectionSheetOpen.value) { if (menuStep()) router.back(); return; } // closed again before its step was there
+  await nextTick();
+  document.querySelector<HTMLElement>('#settings-section-sheet [aria-current="page"]')?.focus();
+};
+const hideSectionSheet = (): void => { sectionSheetOpen.value = false; void nextTick(() => narrowFocusFallbackRef.value?.focus()); };
+const closeSectionSheet = (): void => { if (!sectionSheetOpen.value) return; hideSectionSheet(); if (menuStep()) router.back(); };
+const followHistory = (): void => { if (menuStep() && bar.value) sectionSheetOpen.value = true; else if (sectionSheetOpen.value) hideSectionSheet(); };
+onMounted(() => window.addEventListener('popstate', followHistory));
+onBeforeUnmount(() => window.removeEventListener('popstate', followHistory));
+/** A window that becomes wide has no bar and so no menu. */
+watch(bar, (now) => { if (!now) closeSectionSheet(); });
+/** Each page is a step in the history, so the browser's or phone's Back goes through the pages that were open. */
+const chooseSection = (id: SettingsSection, mode?: ServerSettingsMode): void => {
+  if (isCurrent(id, mode) && !step.value) return closeSectionSheet();
+  hideSectionSheet();
+  if (id === 'server-settings') selectServerSettings(mode); else activeSection.value = id;
+  void router.replace({ path: '/settings', query: { section: id, ...(mode ? { mode } : {}) }, state: PLAIN_STEP });
+};
+useKeyboardResizesContent();
+useMobileKeyboardScrollRestore();
 const {
   navigationWidth,
   isResizing,
@@ -337,7 +450,7 @@ const {
 } = useSettingsNavigationResize();
 const validSections = new Set<SettingsSection>([
   'profile',
-  'api-keys',
+  'vault',
   'agent-runtimes',
   'model-routing',
   'token-usage',
@@ -356,7 +469,8 @@ const normalizeSection = (section: string | undefined): SettingsSection | null =
     return null;
   }
 
-  const normalized = section === 'about' ? 'updates' : section;
+  // vault-settings-779 (design): an old link to API Keys opens the Vault page.
+  const normalized = section === 'about' ? 'updates' : section === 'api-keys' ? 'vault' : section;
   return validSections.has(normalized as SettingsSection) ? normalized as SettingsSection : null;
 };
 
@@ -369,12 +483,22 @@ const selectServerSettings = (mode: ServerSettingsMode = 'quick') => {
 };
 
 const goBackToWorkspace = async (): Promise<void> => {
+  const fromMenu = sectionSheetOpen.value && menuStep();
+  sectionSheetOpen.value = false;
   try {
-    await router.push('/workspace');
+    await (fromMenu ? router.replace({ path: '/workspace', state: PLAIN_STEP }) : router.push('/workspace'));
   } catch (error) {
     console.error('settings page back navigation error:', error);
   }
 };
+
+// vault-settings-779 (design): a link from one section to another, or Back, changes the section while Settings is open.
+watch(() => [route.path, route.query.section, route.query.mode], () => {
+  if (route.path !== '/settings') return;
+  const normalized = normalizeSection(route.query.section as string | undefined) ?? 'vault';
+  if (normalized === 'server-settings') selectServerSettings(normalizeServerSettingsMode(route.query.mode as string | undefined));
+  else activeSection.value = normalized;
+});
 
 onMounted(() => {
   // Check for section query parameter

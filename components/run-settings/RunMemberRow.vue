@@ -26,12 +26,19 @@
         </span>
         <span
           v-else
-          class="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
+          class="relative inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
           aria-hidden="true"
-        >{{ initialsFor(node.name) }}</span>
+        >{{ initialsFor(node.name) }}<!-- team-member-stop-729: a live Team's member shows its own state, as in the run list. -->
+          <span
+            v-if="node.liveStatus"
+            class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white"
+            :class="liveDotClass"
+            :data-test="`run-member-status-${node.liveStatus}`"
+          /></span>
         <span class="min-w-0 flex-1">
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate text-sm font-medium text-gray-900">{{ node.name }}</span>
+            <span v-if="node.liveStatus" class="sr-only">{{ liveStatusLabel }}</span>
             <span v-if="node.isCoordinator" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600">{{ $t('runSettings.members.coordinator') }}</span>
             <span v-if="node.badge" class="flex-shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] font-medium text-gray-600" data-test="run-member-badge">{{ t(BADGE_KEY[node.badge]) }}</span>
             <!-- autobyteus-32: the node that runs this copy, when it is not this one. -->
@@ -46,21 +53,15 @@
               <span v-if="customized" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedLabel') }}</span>
               <span v-else-if="childCustomizedCount" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedCount', { count: childCustomizedCount }) }}</span>
               <span v-if="customized || childCustomizedCount" class="flex-shrink-0 text-gray-300" aria-hidden="true">·</span>
-              <span class="truncate text-gray-600">{{ summary }}</span>
+              <!-- team-member-stop-729 (REQ-014): while the Team's setting is edited, a member whose setting changes with Save
+                   shows its new setting in blue. -->
+              <span v-if="node.preview" class="truncate text-gray-600" data-preview="true"><span class="font-medium text-blue-700">{{ previewHead }}</span>{{ previewTail ? ` · ${previewTail}` : '' }}</span>
+              <span v-else class="truncate text-gray-600">{{ summary }}</span>
             </template>
           </span>
-          <!-- autobyteus-32: why the Model Router chose this launch, and where the decision is recorded. -->
+          <!-- autobyteus-32: why the Model Router chose this launch (model-routing-telemetry-314: no "View decision", no task kind; D-20…D-22). -->
           <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}
-            <span
-              v-if="node.routing.decision"
-              role="link"
-              tabindex="0"
-              class="ml-1 cursor-pointer whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
-              data-test="run-member-view-decision"
-              @click.stop="openDecision"
-              @keydown.enter.stop.prevent="openDecision"
-            >{{ $t('runSettings.delegated.viewDecision') }}</span>
           </span>
           <template v-if="!notesInDetail">
             <span
@@ -151,15 +152,15 @@
         @change="emit('change', node.key, $event)"
         @reset="emit('reset', node.key, $event)"
       />
-      <!-- A running copy's model is locked until it is stopped. -->
+      <!-- A running copy's model is locked until it is stopped; a running Team's member says so by name (team-member-stop-729). -->
       <p
-        v-if="node.delegated?.running"
+        v-if="node.lockNote || node.delegated?.running"
         class="mt-1 flex items-center gap-1.5 text-xs text-gray-500"
         role="status"
         data-test="run-member-stop-hint"
       >
         <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-        <span>{{ $t('runSettings.delegated.stopToChange') }}</span>
+        <span>{{ node.lockNote || $t('runSettings.delegated.stopToChange') }}</span>
       </p>
       <template v-if="node.children.length">
         <p class="mb-1 mt-3 text-[0.6875rem] font-medium uppercase tracking-wide text-gray-400">{{ $t('runSettings.members.title') }}</p>
@@ -191,6 +192,7 @@ import { computed, inject } from 'vue'
 import { MISSING_MEMBER_ADDRESSES } from '~/composables/agentReconnect/useAgentReconnect'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { liveSettingText } from '~/utils/runSettings/liveSettingText'
 import { initialsFor } from '~/components/chat/chatComposerMenus'
 import { setModelOptionLabels } from '~/utils/runSettings/modelOptions'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
@@ -236,7 +238,7 @@ const { t } = useLocalization()
 const BADGE_KEY: Readonly<Record<NonNullable<RunMemberNode['badge']>, string>> = {
   delegated_run: 'runSettings.delegated.delegatedRun',
 }
-const { noteTexts, sourceLabel, openDecision } = useRunMemberFacts(() => props.node)
+const { noteTexts, sourceLabel } = useRunMemberFacts(() => props.node)
 const missingAddresses = inject(MISSING_MEMBER_ADDRESSES, null)
 const agentMissing = computed(() => Boolean(missingAddresses?.value.has(props.node.key)))
 /** A copy Team: collapsed, it counts the notes below it; expanded, it shows its own notes once. */
@@ -248,21 +250,31 @@ const stopVisible = computed(() => Boolean(props.node.delegated?.stop && (props.
 const STOP_LABEL_KEY = { idle: 'runSettings.delegated.stop', stopping: 'runSettings.delegated.stopping' } as const
 const stopLabel = computed(() => t(STOP_LABEL_KEY[props.node.delegated?.stopping ? 'stopping' : 'idle'], { name: props.node.name }))
 const customized = computed(() => isRunMemberCustomized(props.node))
+/** team-member-stop-729: the run list's dot colours (working blue, idle green, stopped grey; stopping grey, pulsing). */
+const liveDotClass = computed(() => ({ running: 'bg-blue-500', idle: 'bg-green-500', offline: 'bg-gray-400', stopping: 'bg-gray-400 animate-pulse motion-reduce:animate-none' })[props.node.liveStatus ?? 'offline'])
+const liveStatusLabel = computed(() => t(`runSettings.memberStatus.${props.node.liveStatus ?? 'offline'}`))
 const childCustomizedCount = computed(() => countCustomizedMembers(props.node.children))
 /**
  * What this member runs with, in one line: workspace (teams), model · runtime, other settings on, approval;
  * a copy then says where its launch came from.
  */
+/** team-member-stop-729 (REQ-014): the part a Team change sets (model · runtime and its settings) and the rest of the line. */
+const previewHead = computed(() => liveSettingText(presentation, t, props.node.values))
+const previewTail = computed(() => [props.node.fields.includes('approval') ? presentation.approvalLabel(props.node.values) : '', sourceLabel.value]
+  .filter(Boolean).join(' · '))
 const summary = computed(() => {
   const values = props.node.values
   const parts: string[] = []
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
-  if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
-  parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
+  // team-member-stop-729 (UIR-01): a running Team's member line uses the one setting text (thinking included).
+  if (props.node.liveStatus) parts.push(liveSettingText(presentation, t, values))
+  else {
+    if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
+    parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
+  }
   // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
   if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)
-  if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')
 })
 </script>

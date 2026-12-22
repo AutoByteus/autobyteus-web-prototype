@@ -14,6 +14,13 @@ export const UpdateAgentRuntime = gql`
   }
 `
 
+/** The server uses the newer channel from its own check. */
+export const SwitchAgentRuntimeChannel = gql`
+  mutation SwitchAgentRuntimeChannel($runtimeKind: String!) {
+    switchAgentRuntimeChannel(runtimeKind: $runtimeKind)
+  }
+`
+
 /** Starts the runtime's own browser sign-in (Codex, Grok). */
 export const StartAgentRuntimeSignIn = gql`
   mutation StartAgentRuntimeSignIn($runtimeKind: String!) {

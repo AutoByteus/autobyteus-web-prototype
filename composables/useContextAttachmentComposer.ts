@@ -14,7 +14,6 @@ import type { DraftContextFileOwnerDescriptor } from '~/utils/contextFiles/conte
 import { resolveContextAttachmentUrl } from '~/utils/contextFiles/contextAttachmentUrl';
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport';
 import { createRandomId } from '~/utils/randomId';
-import { contextFileMaxBytesFor } from '~/utils/contextFiles/contextFileSizeLimits';
 import {
   ContextFileUploadError,
   failureOfUploadError,
@@ -84,8 +83,6 @@ const sameDraftOwner = (
         && right.memberAddress === left.memberAddress;
     case 'org_member_draft':
       return right.kind === left.kind && right.orgRunId === left.orgRunId && right.agentRunId === left.agentRunId;
-    case 'agent_collaboration_member_draft':
-      return right.kind === left.kind && right.hostRunId === left.hostRunId && right.agentRunId === left.agentRunId;
     default: {
       const unsupported: never = left;
       throw new Error(`Unsupported draft owner kind '${(unsupported as { kind: string }).kind}'.`);
@@ -112,6 +109,8 @@ export function useContextAttachmentComposer<TSubject>(options: {
     updater: (current: ContextAttachment[]) => ContextAttachment[],
   ) => void;
   openWorkspaceFile: (locator: string, workspaceId: string | null) => void;
+  /** Opens a message's uploaded file in the in-app file viewer (autobyteus-101 SR-002). */
+  openContextFilePreview?: (url: string, workspaceId: string) => void;
   getWorkspaceId: () => string | null;
   getIsEmbeddedElectronRuntime: () => boolean;
 }) {
@@ -147,15 +146,13 @@ export function useContextAttachmentComposer<TSubject>(options: {
     }
   };
 
-  /** The raw error goes to the console only (a refusal for size or type is expected, not an error); the user sees the localized reason. */
+  /** The raw error goes to the console only; the user sees the localized reason. */
   const reportFailure = (
     target: ContextAttachmentComposerTarget<TSubject>,
     kind: 'upload_failed' | 'remove_failed',
     failures: Array<{ fileName: string; error: unknown }>,
   ): void => {
     for (const failure of failures) {
-      const reason = failureOfUploadError(failure.error).reason;
-      if (reason === 'too_large' || reason === 'unsupported_type') continue;
       console.error(`Context file ${kind === 'upload_failed' ? 'upload' : 'removal'} failed for '${failure.fileName}':`, failure.error);
     }
     setAttachmentError(
@@ -347,26 +344,9 @@ export function useContextAttachmentComposer<TSubject>(options: {
     const draftOwner = target.draftOwner;
     const failedUploads: Array<{ fileName: string; error: unknown }> = [];
 
-    // One read of the node's current limits per pick; a file over its limit is refused here, before any byte is sent.
-    let uploadable = files;
-    try {
-      const limits = await contextFileUploadStore.readSizeLimits();
-      uploadable = [];
-      for (const file of files) {
-        const maxBytes = contextFileMaxBytesFor(file, limits);
-        if (file.size > maxBytes) {
-          failedUploads.push({ fileName: file.name, error: new ContextFileUploadError({ reason: 'too_large', maxBytes }) });
-        } else {
-          uploadable.push(file);
-        }
-      }
-    } catch (error) {
-      reportFailure(target, 'upload_failed', files.map((file) => ({ fileName: file.name, error })));
-      return;
-    }
-
+    // No size limit (autobyteus-673 SR-004): every picked file is sent; the node's free disk is the bound (507).
     await Promise.all(
-      uploadable.map(async (file) => {
+      files.map(async (file) => {
         const type = inferContextAttachmentType(file);
         const key = buildUploadKey();
         const previewUrl = type === 'Image' ? URL.createObjectURL(file) : null;
@@ -420,6 +400,9 @@ export function useContextAttachmentComposer<TSubject>(options: {
       workspaceId: options.getWorkspaceId(),
       isEmbeddedElectronRuntime: options.getIsEmbeddedElectronRuntime(),
       openWorkspaceFile: options.openWorkspaceFile,
+      openFilePreview: options.openContextFilePreview
+        ? (url, workspaceId, source) => { if (source.contextFile) options.openContextFilePreview!(url, workspaceId); }
+        : undefined,
     });
   };
 
