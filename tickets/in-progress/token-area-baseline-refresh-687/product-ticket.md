@@ -12,6 +12,7 @@
   - Token tab: `TokenUsageMeterPanel.vue` (runtime shown by its name, usage reports hidden at 0), `tokenUsageFormatting.ts` (numbers in the app language), `TeamTokenUsageSummary.vue`.
   - Settings → Token Statistics: `TokenUsageStatistics.vue`, `token-usage/*` and `token-usage/analytics/*` (runtime names, usage reports hidden at 0, controls).
   - Shared: `components/settings/styles/settingsStyles.ts` moved and grew.
+  - Added 2026-12-21 (the Solution Designer put the Agent Runtimes key line in scope): Settings → Agent Runtimes, `AgentRuntimeRow.vue` (102 lines differ), `AgentRuntimesManager.vue`, `agentRuntimesPresentation.ts`, `useAgentRuntimes.ts`, messages.
 - In scope: those five surfaces and what they need to render, desktop and 390 px width, en and zh-CN.
 - Non-goals: every other surface.
 
