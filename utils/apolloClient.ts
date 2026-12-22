@@ -11,6 +11,8 @@
  * subscriptions stay inert.
  */
 import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
+import { withVaultRuntimeKey } from '~/prototype/vault/vaultRuntimeKey'
+import { workingOn } from '~/prototype/runtime-accounts/accountsWorld'
 import { GITHUB_MUTATIONS } from '~/prototype/source-observation/github-integration-fixtures.mjs'
 import { EMBEDDING_MUTATIONS } from '~/prototype/source-observation/embedding-fixtures.mjs'
 import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SKILL_SOURCE_MUTATIONS } from '~/prototype/source-observation/fixtures.mjs'
@@ -189,6 +191,12 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const state = fixtureState()
   state.lastDelayMs = 0
   let data = operationFixture(name, request.variables || {}, state)
+  // The key in use of DeepSeek Harness comes from the simulated vault.
+  if (name === 'AgentRuntimes') data = withVaultRuntimeKey(data)
+  // runtime-accounts-498 (design): agents working on a runtime's accounts count as its running agents.
+  if (name === 'AgentRuntimes' && Array.isArray((data as any)?.agentRuntimes)) {
+    data = { ...(data as any), agentRuntimes: (data as any).agentRuntimes.map((row: any) => ({ ...row, runningAgentCount: Math.max(row.runningAgentCount, workingOn(row.runtimeKind)) })) }
+  }
   // run-settings-baseline-refresh-820: the hidden running-copies seed (localStorage `autobyteus.prototype.runningCopies`).
   if (name === 'GetAgentRunCollaboration') data = withRunningCopies(data)
   // The simulated nodes answer after their own delay (prototype/nodes/network-world.mjs).

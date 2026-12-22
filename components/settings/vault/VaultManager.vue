@@ -46,7 +46,7 @@ import { useProviderApiKeySectionRuntime } from '~/components/settings/providerA
 import VaultKeysTab from './VaultKeysTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
 import VaultSharingTab from './VaultSharingTab.vue'
-import { pageSides, tabButton, tabList } from '../settingsStyles'
+import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
 /**

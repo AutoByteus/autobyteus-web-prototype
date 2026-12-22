@@ -7,7 +7,7 @@ import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperationKind }
 export type AgentRuntimeNodeAccess = 'own' | 'remoteDesktop' | 'remoteStatusOnly'
 
 /**
- * Update and Use previous version run on the desktop's own node, and from any window of a node that installs its agent
+ * Update and Switch run on the desktop's own node, and from any window of a node that installs its agent
  * runtimes itself (an image node, autobyteus-344); a remote desktop's runtimes are its user's own installs.
  */
 export const canUpdateHere = (access: AgentRuntimeNodeAccess, installMode: AgentRuntimeInstallMode | null) =>
@@ -20,18 +20,18 @@ const runs = (runtime: AgentRuntime, kind: AgentRuntimeOperationKind) =>
   runtime.operation?.kind === kind && runtime.operation.state === 'RUNNING'
 
 export const isUpdating = (runtime: AgentRuntime) => runs(runtime, 'UPDATE')
-export const isGoingBack = (runtime: AgentRuntime) => runs(runtime, 'USE_PREVIOUS')
+export const isSwitching = (runtime: AgentRuntime) => runs(runtime, 'SWITCH_CHANNEL')
 export const isInstalling = (runtime: AgentRuntime) => runs(runtime, 'INSTALL')
 export const isSigningIn = (runtime: AgentRuntime) => runs(runtime, 'SIGN_IN')
 
-/** An update, an install or a return is changing the installed version. */
+/** An update, switch or install is changing the installed version. */
 export const isChangingVersion = (runtime: AgentRuntime) =>
-  isUpdating(runtime) || isGoingBack(runtime) || isInstalling(runtime)
+  isUpdating(runtime) || isSwitching(runtime) || isInstalling(runtime)
 
 export const updateFailed = (runtime: AgentRuntime) =>
   runtime.operation?.kind === 'UPDATE' && runtime.operation.state === 'FAILED'
 
-/** The newest version is the node's skipped one: it did not start there, or the owner went back from it (C-11). */
+/** The newest version is the node's skipped one: it did not start there (C-11). */
 export const newestIsSkipped = (runtime: AgentRuntime) =>
   runtime.skippedVersion !== null && runtime.updates.latestVersion === runtime.skippedVersion.version
 
@@ -40,13 +40,17 @@ export const offersUpdate = (runtime: AgentRuntime) =>
   runtime.installed && !isChangingVersion(runtime) && !newestIsSkipped(runtime)
   && (runtime.updates.state === 'UPDATE_AVAILABLE' || updateFailed(runtime))
 
-/** Use previous version is offered when the node keeps a previous copy (node installs). */
-export const offersUsePrevious = (runtime: AgentRuntime) =>
-  runtime.installed && runtime.previousVersion !== null && !isChangingVersion(runtime)
+/** While checking, the server may still have the previous channel reading. */
+export const newerChannelOf = (runtime: AgentRuntime) =>
+  runtime.installed && (runtime.updates.state === 'UP_TO_DATE' || runtime.updates.state === 'UPDATE_AVAILABLE')
+    ? runtime.updates.newerChannel : null
 
-/** Update and Use previous version stay visible but do nothing while that runtime has running agents (DEC-003). */
+export const offersSwitch = (runtime: AgentRuntime) =>
+  !!newerChannelOf(runtime) && !isChangingVersion(runtime)
+
+/** Version actions stay visible but do nothing while that runtime has running agents (DEC-003). */
 export const isBlockedByAgents = (runtime: AgentRuntime) =>
-  (offersUpdate(runtime) || offersUsePrevious(runtime)) && runtime.runningAgentCount > 0
+  runtime.runningAgentCount > 0 && (offersUpdate(runtime) || offersSwitch(runtime))
 
 /** Sign in is offered for a signed-out runtime whose own login runs in the browser (Codex, Grok). */
 export const offersSignIn = (runtime: AgentRuntime) =>

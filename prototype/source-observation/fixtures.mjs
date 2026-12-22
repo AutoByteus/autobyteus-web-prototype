@@ -57,10 +57,16 @@ export const scenarioCatalog = Object.freeze({
   runtimes_update_fails: 'Populated data where the Claude runtime update fails (Try again fails again).',
   runtimes_sign_in_fails: 'Populated data where Codex is signed out and its browser sign-in does not finish.',
   // vault-settings-baseline-refresh-779: a node that installs its agent runtimes itself (an image node).
-  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: previous versions kept, a skipped version, and a missing runtime it installs.',
-  runtimes_node_mixed: 'The same kind of node where agents run, the user went back from a version, an install fails and DeepSeek Harness has no API key.',
-  runtimes_node_fails: 'The same kind of node where an update and a return to the previous version fail.',
+  runtimes_node: 'Populated data on a node that installs its agent runtimes itself: a skipped version and a missing runtime it installs.',
+  runtimes_node_mixed: 'The same kind of node where agents run, an install fails and DeepSeek Harness has no API key.',
+  runtimes_node_fails: 'The same kind of node where an update fails.',
   runtimes_node_off: 'The same kind of node with automatic agent runtime updates off, so a missing runtime is not installed.',
+  // agent-runtimes-baseline-refresh-498 (source 37759a4616): Grok follows an update channel; a newer one (unified) can be switched to.
+  runtimes_channel: 'Populated data where Grok is up to date on the stable channel and a newer version is on the unified channel (Switch to 1.1.0; on a remote node, the command to run there).',
+  runtimes_channel_update: 'The same where Grok is also behind its own channel: Update and Switch to 1.1.0 both offered.',
+  runtimes_channel_blocked: 'The same with Grok behind its channel and two agents running: Update and Switch are unavailable.',
+  runtimes_channel_fails: 'The same where Switch to 1.1.0 fails (the version stays).',
+  runtimes_channel_unified: 'Populated data where Grok already follows the unified channel: "Up to date on the unified channel".',
   runtimes_load_failed: 'Populated data where the first Agent Runtimes read fails, so the section offers Retry.',
   // update-checks-and-auto-updates (shipped by autobyteus-210): outcomes of automatic updates, check intervals, and the app's own check.
   updates_auto_on: 'Populated data where every automatic-update switch is on and each outcome row is there: updated automatically, failed, and a runtime waiting for its agents.',

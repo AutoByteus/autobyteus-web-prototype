@@ -5,6 +5,12 @@ const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} 用量已达上限',
   'turnFailure.title.other': '发生错误',
   'turnFailure.resets': '将于 {{time}} 重置',
+  // runtime-accounts-redesign-498 (design)
+  'turnFailure.signedOut.title': '{{runtime}} 已退出登录',
+  'turnFailure.signedOut.guidance': '请重新登录，然后继续。',
+  'turnFailure.signedOut.guidanceOther': '智能体现在使用 {{active}}。点击“继续”即可使用。',
+  'turnFailure.signedOut.guidanceOtherUnknown': '智能体现在使用另一个账号。点击“继续”即可使用。',
+  'turnFailure.signedOut.open': '打开智能体运行时',
   'turnFailure.guidance.usageLimit': '请切换模型，或在重置后继续。',
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',
   'turnFailure.guidance.other': '点击“继续”重试，或切换模型。',

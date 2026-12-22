@@ -45,8 +45,8 @@ defineProps<{
 }>()
 
 /**
- * team-member-stop-729 (UIR-03): a running Team's member shows what it does, in the members' dot colours: `running`
- * (working, blue) and `idle` (waiting, green). `active` stays the product's emerald "Running" of a live run or Team.
+ * team-member-stop-729 (UIR-03, UIR-06): a Team and its member show what they do, in the members' dot colours: `running`
+ * (working, blue) and `idle` (waiting, green). `active` stays the product's emerald "Running" of a other live run.
  */
 type Status = 'active' | 'stopped' | 'error' | 'stopping' | 'running' | 'idle'
 const BADGE_CLASS: Readonly<Record<Status, string>> = {

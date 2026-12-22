@@ -122,7 +122,7 @@ import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
 import { useModelRoutingNames } from './modelRoutingNames'
-import { pageText, pageTitle } from '~/components/settings/settingsStyles'
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles'
 
 // model-routing-telemetry-314 (design, D-18): the Overview tab is removed.
 const TABS = ['setup', 'decisions', 'runtimes'] as const

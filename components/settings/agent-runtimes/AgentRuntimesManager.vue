@@ -22,7 +22,7 @@
             :class="secondaryButton"
             :disabled="isChecking"
             data-testid="agent-runtimes-check-again"
-            @click="state.check()"
+            @click="() => { void state.check(); void recheckAccounts() }"
           >
             <span v-if="isChecking" class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>
             {{ isChecking ? t('settings.agentRuntimes.checking') : t('settings.agentRuntimes.checkAgain') }}
@@ -55,7 +55,7 @@
           <span>{{ t('settings.agentRuntimes.columns.runtime') }}</span>
           <span>{{ t('settings.agentRuntimes.columns.installed') }}</span>
           <span>{{ t('settings.agentRuntimes.columns.updates') }}</span>
-          <span>{{ t('settings.agentRuntimes.columns.account') }}</span>
+          <span>{{ t('settings.agentRuntimes.columns.accounts') }}</span>
           <span></span>
         </div>
         <ul class="divide-y divide-gray-100" :aria-label="t('settings.agentRuntimes.listLabel')">
@@ -66,9 +66,8 @@
             :node-access="nodeAccess"
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
-            @use-previous="state.usePrevious(runtime.runtimeKind)"
-            @sign-in="state.signIn(runtime.runtimeKind)"
-            @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
+            @switch-channel="state.switchChannel(runtime.runtimeKind)"
+            @announce="(text) => { accountAnnouncement = text; void state.refresh() }"
           />
         </ul>
       </div>
@@ -86,15 +85,15 @@ import { isRowChecking, useAgentRuntimes, type AgentRuntimeAnnouncement } from '
 import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
+import { recheckAccounts } from '~/prototype/runtime-accounts/accountsWorld'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
-import { pageTitle, secondaryButton } from '~/components/settings/settingsStyles'
+import { pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const { t } = useLocalization()
 const nodeStore = useNodeStore()
 const windowNodeContextStore = useWindowNodeContextStore()
 const state = useAgentRuntimes()
 const { runtimes, loadStatus, signInBrowserAvailable, installMode } = state
-
 
 // The own node does everything. A remote node signs in when its server can open a browser on its own desktop (the user
 // finishes there, in the Computers tab); otherwise it is status only.
@@ -127,14 +126,16 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'checked': return t('settings.agentRuntimes.announce.checked')
     case 'updated': return t('settings.agentRuntimes.announce.updated', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'updateFailed': return t('settings.agentRuntimes.announce.updateFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'switched': return t('settings.agentRuntimes.announce.switched', { name: agentRuntimeName(item.runtimeKind), version: item.version })
+    case 'switchFailed': return t('settings.agentRuntimes.announce.switchFailed', { name: agentRuntimeName(item.runtimeKind) })
     case 'installed': return t('settings.agentRuntimes.announce.installed', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'installFailed': return t('settings.agentRuntimes.announce.installFailed', { name: agentRuntimeName(item.runtimeKind) })
-    case 'goBackFailed': return t('settings.agentRuntimes.announce.goBackFailed', { name: agentRuntimeName(item.runtimeKind) })
-    case 'wentBack': return t('settings.agentRuntimes.announce.wentBack', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-const announcement = computed(() => state.announcements.value.map(announcementText).join(' '))
+/** runtime-accounts-redesign-498 (design): what an account action did, for the polite live region. */
+const accountAnnouncement = ref('')
+const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 
 // Opening the page checks every runtime on the node, each on its own.
 onMounted(() => {
@@ -149,11 +150,12 @@ onUnmounted(() => { if (clock) clearInterval(clock) })
 .agent-runtimes-list { container: agent-runtimes / inline-size; }
 .agent-runtimes-columns { display: none; }
 
+/* The header's and the rows' columns: Runtime, Installed, Updates, Accounts, actions. */
+.agent-runtimes-list > * { --agent-runtime-columns: 8rem 5.5rem 9.5rem minmax(0, 1fr) 7.5rem; }
+@container agent-runtimes (min-width: 66rem) {
+  .agent-runtimes-list > * { --agent-runtime-columns: 10rem 7rem minmax(0, 2fr) minmax(0, 3fr) 7.5rem; }
+}
 @container agent-runtimes (min-width: 58rem) {
-  .agent-runtimes-columns {
-    display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
-    column-gap: 1.5rem;
-  }
+  .agent-runtimes-columns { display: grid; grid-template-columns: var(--agent-runtime-columns); column-gap: 1.5rem; }
 }
 </style>

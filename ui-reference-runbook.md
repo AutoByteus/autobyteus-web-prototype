@@ -20,7 +20,7 @@ corepack pnpm install --ignore-workspace --frozen-lockfile
 corepack pnpm dev --port 4779
 ```
 
-- **Agent Runtimes** <http://127.0.0.1:4779/settings?section=agent-runtimes>. A node that installs its runtimes itself ("Use previous version", a skipped version): `localStorage.setItem('autobyteus.prototype.scenario', 'runtimes_node')`, reload; also `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off`. The Windows app's own window ("Finish signing in … in Your AutoByteus's browser", **Open its screen**): set `autobyteus.prototype.context` to `electron_internal`, `autobyteus.prototype.managedComputers` to `windows`, `autobyteus.prototype.computers` to `node_desktop` and the scenario to `runtimes_mixed`, reload, then **Sign in** on Grok Build.
+- **Agent Runtimes** <http://127.0.0.1:4779/settings?section=agent-runtimes>. A node that installs its runtimes itself (a skipped version): `localStorage.setItem('autobyteus.prototype.scenario', 'runtimes_node')`, reload; also `runtimes_node_mixed`, `runtimes_node_fails`, `runtimes_node_off`. Grok on an update channel with a newer one to **Switch to**: `runtimes_channel` (also `runtimes_channel_update`, `runtimes_channel_blocked`, `runtimes_channel_fails`, `runtimes_channel_unified`; with `electron_external` the page shows the command to run on that node). The key on DeepSeek Harness's row is the Key Vault's (none with `autobyteus.prototype.vault` = `none`). The Windows app's own window ("Finish signing in … in Your AutoByteus's browser", **Open its screen**): set `autobyteus.prototype.context` to `electron_internal`, `autobyteus.prototype.managedComputers` to `windows`, `autobyteus.prototype.computers` to `node_desktop` and the scenario to `runtimes_mixed`, reload, then **Sign in** on Grok Build.
 - **API Keys** (since vault-settings-779 this address opens Key Vault) <http://127.0.0.1:4779/settings?section=api-keys>: 12 built-in providers and a custom one (Team Gateway). Every save, reload, Gemini, Qwen and custom-provider action works on that page's own invented node; any typed value is accepted (type nothing real). Other states: the key `autobyteus.prototype.providerKeys` (`prototype-scenarios.md`).
 - **Basics** <http://127.0.0.1:4779/settings?section=server-settings&mode=quick>: endpoints, media models, streaming interval, the switches save in memory (web search moved to Key Vault); `settings_save_fails` refuses.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload.
@@ -482,6 +482,7 @@ Set a starting state in the browser console and reload (remove the key to reset;
 | Runs on other nodes in the Workspaces tree | `/workspace` → prototype-workspace → Project Task Manager → the run | default (design example data: node `docker` reachable, `office-mac` not); `remote_states` |
 | Update checks card with intervals and automatic updates, Notification Center switches and outcomes | `/settings?section=server-settings&mode=quick`, the Settings pill in the sidebar | `electron_internal` + `updates_waiting`, `updates_many`, `updates_one`, `updates_off`, `updates_auto_on`, `updates_outcomes_only`, `updates_backoff`, `updates_discover` |
 | Agent Runtimes on a remote node whose desktop browser can sign in | `/settings?section=agent-runtimes` | `electron_external` + `runtimes_remote_desktop` |
+| Agent Runtimes: update channel (hint, Switch, running, done, failed, blocked) and DeepSeek Harness's key (in use, none) | `/settings?section=agent-runtimes` | `runtimes_channel*`; Key Vault start `none` |
 | Project Task titles, comments, validation | `/projects/project-prototype-launch/tasks/task-review` | default |
 
 - The simulated network of nodes is `prototype/nodes/network-world.mjs`: the Nodes page's switch, peers, addresses, offers and failures. Add these addresses:
@@ -1132,3 +1133,24 @@ Starting states (local storage, then reload; no visible control):
 - Reset: remove `autobyteus.prototype.mobileSeeded`, `autobyteus.remote_access.mobile_session.v1`, `autobyteus.prototype.context` and the scenario key, then reload. "Unpair this phone" shows the pairing screen.
 
 Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`): `prototype/mobile-runs/mobileRunsFixture.ts` (runs, delegation tree, an opened run's conversation, messages, activity, file texts, peers), `stores/mobileRunTreeStore.ts`. Simulated under the interface: the node's run history and tree, the stream (the activity is seeded when a run opens), the team context behind Messages, the workspace search (Files searches the loaded tree), the peers.
+
+## runtime-accounts-redesign-498 (accounts by email, sign-in inside the app; replaces the runtime-accounts-498 states)
+
+- Settings → Agent Runtimes: <http://127.0.0.1:4598/settings?section=agent-runtimes> (`corepack pnpm dev --port 4598`).
+- Starting states: `localStorage.setItem('autobyteus.prototype.runtimeAccounts', …)`, then reload:
+  - `one` (default), `none`, `one_signed_out`, `several`, `same_email` (Claude and Codex: one email in two organizations), `three` (Claude: a short, a
+    usual and a long email), `signed_out` (the account in use), `signed_out_unknown` (Claude: another one
+    is in use now and reports no email), `other_signed_out` (Claude's added one), `unknown` (signed in, no email reported).
+  - `unreadable` (sign-ins that couldn't be read; Check again reads them), `stale` (Switch finds Codex's other account signed out and can't read
+    Claude's), `working` (agents work on Claude's account in use), `not_shared` (conversations can't be shared with an added account: Add, Codex's Sign in, Claude's Switch and Remove refused),
+    `fails` (Switch and Remove fail), `account_changed` (the lines of the example failed turns report another account now), `off` (no accounts part).
+  - The accounts are kept across reloads and shared by all windows; a different state starts them again. To start the same state again, also
+    remove `autobyteus.prototype.runtimeAccounts.accountList` and `autobyteus.prototype.runtimeAccounts.signIns`.
+- Sign in / Add account shows the terminal, then about 2 s later opens a stand-in for the vendor's page: choose who logs in there, "Make the
+  sign-in fail", or "Sign in, but it can't be confirmed afterwards". Where no window can open, alex@company.com signs in by itself 8 seconds later.
+  Typing a code in the terminal and Enter does the same. A running sign-in goes on when the page is left, reloaded or closed, for 10 minutes.
+- Remote windows: `autobyteus.prototype.context` = `electron_external`; with `autobyteus.prototype.scenario` = `runtimes_remote_desktop`
+  sign-in works there; with `autobyteus.prototype.vault` = `relayed` the node is relayed.
+- Failed-turn cards: Workspaces → prototype-workspace → Research Assistant → "Reconcile the invoice export" and "Send the pilot
+  invitation email" (usage limit, with `several`), "Draft the changelog for 1.6" (signed out, with `signed_out`, `one_signed_out` or `account_changed`). After Settings → Back to
+  Workspace the example failed runs leave the run tree (as on `personal`); reload `/workspace`.

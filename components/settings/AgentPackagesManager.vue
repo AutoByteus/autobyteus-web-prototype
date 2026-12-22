@@ -145,7 +145,7 @@ import type {
 } from '~/stores/agentPackagesStore'
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useSkillNamesStore } from '~/stores/skillNamesStore'
-import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/settingsStyles'
+import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const store = useAgentPackagesStore()
 const { $t } = useNuxtApp()

@@ -15,15 +15,13 @@ export interface AccessKey { id: string; name: string; createdAt: string; token:
 /** WRONG_NODE: another computer answers at the address; found out before the access key is sent (C6). */
 export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF'
 export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
-export type Auth = 'sign-in' | 'api-key'
 /** `field`: the owner's own name of it. `label`: as the owner names it; null for an owner's one unnamed secret. */
 export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set'; /** An application can't start without it. */ required: boolean }
 export interface SecretOwner { kind: 'mcp' | 'application' | 'integration' | 'custom' | 'claude'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
 export interface VaultNode {
   id: NodeId; name: string; readable: boolean; keyrings: Keyrings
   geminiMode: string | null; vertexProject: { project: string; location: string } | null; searchService: string | null
-  /** By runtime kind; absent: sign-in, the default. */
-  auth: Record<string, Auth>; sharing: boolean; accessKeys: AccessKey[]; connection: Connection | null
+  sharing: boolean; accessKeys: AccessKey[]; connection: Connection | null
   addresses: { address: string; reach: 'docker-same-computer' | 'same-computer' | 'local-network' | 'private-network' | 'https' }[]
   /** Stands in for the part of its access keys by which a connecting node recognises it. */
   mark: string
@@ -42,7 +40,7 @@ const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
 const FORM = 6
 export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
-  'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off', 'runtimes_api_key',
+  'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off',
   'connected_choose', 'relayed', 'claude_sign_in']
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
@@ -85,17 +83,17 @@ const accessKey = (id: string, name: string, date: string, token: string, lastUs
 
 const createWorld = (seed: string): World => {
   const mac: VaultNode = {
-    id: 'mac', name: 'Maple Mac', readable: true, keyrings: one(), geminiMode: 'GEMINI_AI_STUDIO', vertexProject: null, searchService: 'SERPER', auth: {},
+    id: 'mac', name: 'Maple Mac', readable: true, keyrings: one(), geminiMode: 'GEMINI_AI_STUDIO', vertexProject: null, searchService: 'SERPER',
     sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: OTHER, testKeys: false, mark: MARKS.mac,
     addresses: [{ address: 'https://host.docker.internal:29695', reach: 'docker-same-computer' }, { address: 'https://192.168.1.20:29695', reach: 'local-network' }, { address: 'https://100.88.12.34:29695', reach: 'private-network' }],
   }
   const docker: VaultNode = {
-    id: 'docker', name: '7c19e2ab40d5', readable: true, keyrings: {}, geminiMode: null, vertexProject: null, searchService: null, auth: {},
+    id: 'docker', name: '7c19e2ab40d5', readable: true, keyrings: {}, geminiMode: null, vertexProject: null, searchService: null,
     sharing: false, accessKeys: [], connection: null, noOtherComputers: 'CONTAINER_CANNOT_TELL', other: [], testKeys: false, mark: MARKS.docker,
     addresses: [{ address: 'https://host.docker.internal:8001', reach: 'docker-same-computer' }, { address: 'https://localhost:8001', reach: 'same-computer' }],
   }
   const linux: VaultNode = {
-    id: 'linux', name: 'linux-box', readable: true, keyrings: { ANTHROPIC: ring(0, ['Default', null]) }, geminiMode: null, vertexProject: null, searchService: null, auth: {},
+    id: 'linux', name: 'linux-box', readable: true, keyrings: { ANTHROPIC: ring(0, ['Default', null]) }, geminiMode: null, vertexProject: null, searchService: null,
     sharing: false, accessKeys: [], connection: null, noOtherComputers: null, other: [], testKeys: false, mark: MARKS.linux,
     addresses: [{ address: 'https://192.168.1.60:29695', reach: 'local-network' }, { address: 'https://100.88.12.60:29695', reach: 'private-network' }],
   }
@@ -112,7 +110,6 @@ const createWorld = (seed: string): World => {
   const vaultKey = (label: string) => mac.keyrings.ANTHROPIC!.keys.find(key => key.label === label)!
   switch (seed) {
     case 'several': mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; break
-    case 'runtimes_api_key': mac.keyrings = several(); mac.auth = { claude_agent_sdk: 'api-key', codex_app_server: 'sign-in', grok_build: 'api-key' }; break
     case 'none': mac.keyrings = {}; mac.geminiMode = null; mac.searchService = null; mac.other = []; break
     case 'no_key_in_use': mac.keyrings = several(); mac.keyrings.ANTHROPIC!.inUse = null; break
     case 'unreadable': mac.readable = false; break

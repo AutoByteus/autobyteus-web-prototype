@@ -1,5 +1,99 @@
 # UI Baseline Report
 
+## Scoped refresh `agent-runtimes-baseline-refresh-498` (read this first)
+
+**Settings → Agent Runtimes (`/settings?section=agent-runtimes`) now reflects `autobyteus-web` at `37759a46160b9ca8ccb40b86abb4beb7c92b3217`, in English and zh-CN, at 1440 and 390 px width.** Only the states the changed files affect were compared: the update channel name, the newer channel hint and Switch, and the Sign-in / API key choice with its save failure; the rest of the page got one load-and-look pass. Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate. The candidate is the ticket worktree's uncommitted changes; the Bootstrapper made no commit. Integration into the default branch `personal` follows the Product UI/UX Designer's acceptance.
+- Request type: Refresh (scoped, explicit), from the Product UI/UX Designer for the design ticket `runtime-accounts-498` (autobyteus-498). Ticket: `tickets/in-progress/agent-runtimes-baseline-refresh-498/product-ticket.md` (the Designer's, untouched).
+- Next expected action: the Product UI/UX Designer reviews and accepts, commits, integrates into `personal`, then brings it into the design ticket.
+- Two things to know before accepting: the ticket's file list was incomplete (the page's two GraphQL documents and `types/keyVault.ts` are needed too, and 16 other Settings files only changed the import path of the shared styles); and the row now takes provider names and the key in use from what the node says, so a few texts differ from the earlier accepted design (see Reconciliation).
+
+### Identity
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`; not touched).
+- Ticket branch and worktree: `design/agent-runtimes-baseline-refresh-498` at `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/agent-runtimes-baseline-refresh-498`, dedicated to this ticket.
+- Accepted design base: `44d4652f3d6ea0dea658189d3c614a6f0b84f5fb` (worktree `HEAD`).
+- Source: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `37759a46160b9ca8ccb40b86abb4beb7c92b3217` (`origin/personal`, checkout clean; read only, compared through a `git archive` export). Previous pin of this page: `84956db129` (`vault-settings-baseline-refresh-779`). Source commits behind the change: `552ad1183f`, `3a078f9e85`, `deafd36340`, `da871dfc91`, `7772becce3`, `5544672581`.
+- Run (verified in this worktree):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4498
+  ```
+  Review URL: `http://127.0.0.1:4498/settings?section=agent-runtimes`. The first load after a clean start can be blank while Vite prepares dependencies; reload. Reset: `localStorage.clear()`, reload (state is in memory).
+
+### Scenarios (hidden seeds; no control in the UI)
+
+Browser console, then reload. The full list is in `prototype-scenarios.md`.
+
+| Key = value | What it shows |
+| --- | --- |
+| `autobyteus.prototype.scenario` = `runtimes_channel` | Grok up to date on the stable channel, version 1.1.0 on the unified channel: the hint and **Switch to 1.1.0** (with `autobyteus.prototype.context` = `electron_external`: the command to run on that node) |
+| `runtimes_channel_update` · `runtimes_channel_blocked` | Grok also behind its own channel: Update and Switch both; the same with two agents running (both unavailable, with their reasons) |
+| `runtimes_channel_fails` · `runtimes_channel_unified` | Switch fails and keeps the version; Grok already on the unified channel |
+| `autobyteus.prototype.vault` = `runtimes_api_key` | Claude and Grok on an API key: "Anthropic key: Work", "Usage is billed to this key."; Grok without a key and **Open Key Vault** |
+| `no_key_in_use` · `none` · `save_fails` · `relayed` | No Anthropic key; no key at all; **Couldn't save** under the choice; a node window with no choice (add context `electron_external`) |
+| `unreachable_after_restart` · `refused` · `sharing_off` (with `electron_external`) | The reason a remote vault gives no key (press **API key**) |
+| zh-CN | `autobyteus.localization.preference-mode` = `zh-CN` |
+
+The earlier `runtimes_*` scenarios work as before.
+
+### What changed
+
+- **Update channel:** "Up to date on the {channel} channel"; a newer channel shows "Version {version} is on the {channel} channel." with **Switch to {version}** on a node this window can change (the switch runs, finishes with "Switched from … to …", or fails with "Couldn't switch. Version … is unchanged." and the vendor output); on a remote node the same hint ends "To switch, run this in a terminal on that node's computer:" with the command. A running check hides the hint until the reading arrives. Switch has its own "unavailable while N agents are running" line.
+- **Sign-in / API key:** the choice is saved as a server setting; a failed save shows "Couldn't save" under the choice (the source's own line) and leaves the choice; the key in use, its provider name and the reason there is none now come from the node's `auth` on each runtime; DeepSeek Harness's key label comes from one vault read. The remote note no longer starts with "Status only.".
+- **Shared styles:** the source moved them to `components/settings/styles/settingsStyles.ts`; the design has the source's file there (byte-identical) and the other Settings pages import it from there (a one-line path change in 16 files; page appearance is unchanged).
+- Copied byte-identical from the source (git blob audit: `evidence/agent-runtimes-baseline-refresh-498/copied-files-audit.txt`): `AgentRuntimeRow.vue`, `AgentRuntimesManager.vue`, `agentRuntimesPresentation.ts`, `useAgentRuntimes.ts`, `types/agentRuntimes.ts`, `types/keyVault.ts`, `graphql/queries/agentRuntimesQueries.ts`, `graphql/mutations/agentRuntimesMutations.ts`, `components/settings/styles/settingsStyles.ts`, both `agentRuntimesSettings.ts` message files.
+- Simulation beneath the page (design files): `prototype/source-observation/node-settings-fixtures.mjs` (channels, `SwitchAgentRuntimeChannel`, the node's `auth`), `prototype/vault/vaultRuntimeAuth.ts` (the Key Vault's state answers `auth`, the four choice settings and the DeepSeek key read), `services/keyVaultApi.ts` (the one vault read the page makes), `utils/apolloClient.ts` (two hooks), five scenario names in `prototype/source-observation/fixtures.mjs`. The Key Vault page and the runtime rows read the same simulated vault, so a choice or a key changed on one shows on the other (the rows read again every 10 s, or on reload).
+
+### Reconciliation with accepted design changes
+
+- Source wins: the accepted Key Vault design (`vault-settings-779`) on this page is now the source's own row, and the page differs from the earlier design in these visible ways: provider names come from the node ("Anthropic", "OpenAI", "xAI", "Google AI Studio", not the Key Vault's list names, so Grok reads "No xAI key in use"); a failed save is the source's "Couldn't save" line under the choice; DeepSeek Harness no longer names a vault problem (it says "No DeepSeek key in use"); Switch and the update channel are new.
+- Kept: the accepted design's Windows own-window sign-in (sign-in line, **Open its screen** opens the Computers tab on the Your AutoByteus tile; `screenshots/windows-open-its-screen-design-only.png`), and the Key Vault page itself (untouched).
+- The failed-turn card's router line stays at its pin, as the ticket says.
+- Later (runtime-account-choice-888, 2026-12-21): the Sign-in / API key choice was removed from the design, with its simulation; `runtimes_api_key` is no longer a starting state.
+
+### Mock data origin
+
+Every version (1.0.60, 1.0.62, 1.1.0), command (`synthetic-grok update --channel unified`), key label ("Default", "Work"), node name and vault address is invented, in the design's own fixture files; nothing was read from a real node, vault or vendor. Channel names (stable, unified) and provider names (Anthropic, OpenAI, xAI, Google AI Studio) are constants of the source's server and interface code. No typed key is kept. No live service is needed; the design page made no request outside its own address in the checks.
+
+### Inventory and results
+
+Method: the pinned source (served by `nuxt dev` from a `git archive` export, against the observation node with a disposable stand-in for the node's `auth` and the vault read) and the design copy side by side in headless Chrome, with the same invented data; every element of the Agent Runtimes panel compared (tag, classes, box, own text, value, colours, font, aria state, test id). **94 comparisons, all identical element by element.** Screenshots: 92 pixel-identical, 2 within noise (3 pixels, at most 12/255), none above it. Full table: `evidence/agent-runtimes-baseline-refresh-498/comparison-results.md`; 26 reduced pairs for 13 states in `…/screenshots/`.
+
+| ID | Surface / state | Cases | Result |
+| --- | --- | --- | --- |
+| CH-01 | Up to date on the stable channel; hint and **Switch to 1.1.0** | `ch-up`, `ch-up-390` | identical |
+| CH-02 | Update available and a newer channel: Update and Switch | `ch-update*`, `ch-switch-update*` | identical |
+| CH-03 | Agents running: "Switch unavailable…" and "Update unavailable…" | `ch-blocked*` | identical |
+| CH-04 | Switch: running (step lines), done, "Up to date on the unified channel" | `ch-switch*`, `ch-unified` | identical |
+| CH-05 | Switch fails: "Couldn't switch…", vendor output, Switch again | `ch-switch-fails*` | identical |
+| CH-06 | A running check hides the hint until the reading arrives | `ch-check*` | identical |
+| CH-07 | Remote node: hint with the command to run there, remote note | `ch-remote*`, `ch-remote-update` | identical |
+| AU-01 | Sign-in / API key on installed runtimes; DeepSeek key line | `au-default*`, `au-click*` | identical |
+| AU-02 | API key chosen: key in use, "billed to this key"; back to Sign-in | `au-api-key*`, `au-click*` | identical |
+| AU-03 | No key in use and **Open Key Vault** (own and remote node) | `au-click-no-key*`, `au-none*`, `au-remote-none*` | identical |
+| AU-04 | A remote vault gives no key: unreachable, refused, sharing off | `au-unreachable*`, `au-refused*`, `au-sharing-off*` | identical |
+| AU-05 | Save failure: "Couldn't save", choice unchanged | `au-save-fails*` | identical |
+| AU-06 | Relayed node: no choice; DeepSeek by sign-in state | `au-relayed` | identical |
+| AU-07 | Sign in running and failed beside the choice | `au-sign-in*` | identical |
+| RE-01 | The rest, one look each: node installs (3 scenarios, zh-CN and 390), mixed, blocked, update fails, load failed, remote with a desktop | `rest-*` | identical |
+| DO-01 | Design only: a choice survives a reload; **Open Key Vault** opens Key Vault at that provider; Windows own window (sign-in line, **Open its screen**); Key Vault, Basics, Updates, Model Routing and API Keys load without page errors | script run, not kept | works |
+
+zh-CN cases: `ch-update`, `ch-blocked`, `ch-switch`, `ch-remote`, `au-api-key`, `au-click`, `au-click-no-key`, `au-save-fails`, `rest-node-mixed`. 390 px cases: `ch-up`, `ch-update`, `ch-blocked`, `ch-remote`, `ch-switch`, `ch-switch-fails`, `ch-check`, `au-default`, `au-api-key`, `au-save-fails`, `au-click-no-key`, `au-remote-none`, `au-sign-in`, `rest-node-mixed`.
+
+Illustrative (domain values, not interface text): versions, commands, key labels, node and vault names, vendor output lines.
+
+### Known gaps
+
+- Not compared: the app shell and left Settings navigation, the Key Vault page behind **Open Key Vault** (its link and target were checked in the design only), and the Computers tab behind **Open its screen** (design only, as before).
+- The disabled Switch and choice buttons while a choice is being saved last about 40 ms in the design and were not captured; the code is the source's.
+- A vault that cannot be reached but has a remembered key list still shows that key's label on the row (the earlier accepted design's behaviour); the source's row would show whatever the node answers.
+- One pair of screenshots (sign-in, 70 pixels, 21/255 at the edges of rounded shapes) differed once and was identical in two reruns with identical unrounded geometry: run-to-run noise.
+- No tests or check scripts were added; the comparison harness is disposable and lives outside the repository (`~/.cache/ui-baseline/agent-runtimes-498/`).
+
 ## Scoped refresh `vault-settings-baseline-refresh-779` (read this first)
 
 **Settings → Agent Runtimes, Settings → API Keys and Settings → Server Settings → Basics now reflect `autobyteus-web` at `84956db1298a24ed1e60ea487146ec0e62cc8645`, in English and zh-CN, at 1440 and 390 px width.** Every other surface keeps its pin.
