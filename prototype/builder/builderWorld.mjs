@@ -23,7 +23,7 @@ import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 10
+const FORM = 11
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -80,6 +80,8 @@ const knownOf = (work) => {
 }
 const say = (text, wait = 1500) => ({ wait, say: text })
 const ask = (text, phase, wait = 1500) => ({ wait, say: text, ask: phase })
+/** What he must answer: the page sees that this conversation needs him. */
+const question = (text, phase, action, wait = 1500) => ({ wait, request: { action, description: text }, phase })
 const sentence = (...parts) => parts.filter(Boolean).join(language === 'zh' ? '' : ' ')
 const listOf = (names) => names.join(language === 'zh' ? ' 和 ' : ' and ')
 /** Before an evaluation: `test` goes on by itself once nothing is missing. */
@@ -124,15 +126,16 @@ const testStep = (work, test) => {
   work.pages = (work.pages ?? 0) + 1
   return { ...test, file: `${BUILDER_FOLDER}/${work.id}/${test.compare ? 'old-and-new' : 'evaluation'}${work.pages > 1 ? `-${work.pages}` : ''}.html` }
 }
+/** To the end without a word from him: evaluated, improved where it finds a reason, compared. */
 const evaluateSteps = (work, { told = false } = {}) => {
   const known = knownOf(work)
   if (lacks(work)) return [prepare({ compare: false }, T().evaluateNever)]
-  const offered = scripts().TESTS[known.script].verdict !== 'good' && known.offer
+  const weak = !['good'].includes(scripts().TESTS[known.script].verdict) && scripts().COMPARISONS[known.script]
   const test = testStep(work, { script: known.script, compare: false, names: null })
   return [
     ...(told ? [] : [say(sentence(T().evaluating, known.noTools, cost(work)), 1200)]),
     { wait: 1200, test }, say(resultText(work, test)),
-    offered ? ask(known.offer, 'improve', 0) : say(T().noOffer, 0),
+    ...(weak ? improveSteps(work) : [say(T().noOffer, 0)]),
   ]
 }
 const compareSteps = (work, names = null) => {
@@ -142,7 +145,7 @@ const compareSteps = (work, names = null) => {
   return [
     { wait: 1200, test }, say(resultText(work, test)),
     names ? say(T().namedDone, 0)
-      : scripts().COMPARISONS[script].verdict === 'better' ? ask(T().keep(work.subject.name), 'keep', 0) : say(T().notBetter(work.subject.name), 0),
+      : scripts().COMPARISONS[script].verdict === 'better' ? question(T().keep(work.subject.name), 'keep', T().decide, 600) : say(T().notBetter(work.subject.name), 0),
   ]
 }
 const improveSteps = (work) => {
@@ -173,6 +176,8 @@ const newSubject = (work) => {
   return { kind: team ? 'team' : 'agent', id: `built-${work.id}`, ...base, members: team ? T().members : [] }
 }
 
+const askAbout = (work) => [say(T().goodIdea), question(knownOf(work).question, 'describe', T().answerThis, 0)]
+
 /** What was waiting for the preparation. */
 const needSteps = (work, { compare, names, again, only, retest, steps }) => (only ? [ask(T().prepared, 'start')] : retest ? [{ wait: 1000, test: retest }, ...steps] : again ? againSteps(work) : !compare ? evaluateSteps(work) : names ? namedSteps(work, names) : lacks(work) ? improveSteps(work).slice(1) : compareSteps(work))
 const evaluatedBefore = (subject) => world().works.some((work) => work.subject?.id === subject.id && testsOf(work).some((test) => test.startedAt))
@@ -189,7 +194,6 @@ const nextSteps = (work, text) => {
       never() ? prepare({ compare: false }, T().offerNever) : ask(T().offer(known.test, cost(work)), 'test', 900)]
   }
   if (phase === 'test') return no ? [say(T().ready(name))] : evaluateSteps(work, { told: true })
-  if (phase === 'improve') return no ? [say(T().stays)] : improveSteps(work)
   if (phase === 'keep' && (yes || no)) return [say(no ? T().keptOld(name) : node.packaged[work.subject.id] ? T().keptCopy(name, node.packaged[work.subject.id]) : T().keptNew(name))]
   if (phase === 'need') {
     const test = held.need
@@ -207,7 +211,7 @@ const nextSteps = (work, text) => {
   }
   if (phase === 'start') {
     Object.assign(work, { wish: text, idea: scripts().IDEAS.findIndex((entry) => entry.match.test(text)) })
-    return [ask(knownOf(work).question, 'describe')]
+    return askAbout(work)
   }
   if (phase === 'goOn') {
     if (no) return [say(T().stays)]
@@ -220,10 +224,8 @@ const nextSteps = (work, text) => {
   const named = T().betterThan.exec(text)
   if (named) return namedSteps(work, { now: named[1], before: named[2] })
   if (T().again.test(text) && evaluatedBefore(work.subject)) return againSteps(work)
-  const { partOnly } = knownOf(work)
-  if (phase === 'part') return no ? [say(T().stays)] : evaluateSteps(work)
   // A question about it is a wish to know, not to change.
-  if (T().wantsEvaluation.test(text)) return partOnly ? [ask(partOnly, 'part')] : evaluateSteps(work)
+  if (T().wantsEvaluation.test(text)) return evaluateSteps(work)
   return improveSteps(work)
 }
 
@@ -243,15 +245,14 @@ const examples = (now, seed) => {
   const words = T().examples
   const known = scripts().KNOWN
   // Improving an agent of his own: old and new are at work.
-  const writer = make('w-writer', now - 9 * MINUTE, { subject: WRITER })
-  entry(writer, 'user', { text: T().helpWith(WRITER) }, now - 9 * MINUTE)
-  entry(writer, 'builder', { text: sentence(known[WRITER.id].intro, T().which) }, now - 9 * MINUTE)
-  entry(writer, 'user', { text: words.writer }, now - 8 * MINUTE)
+  const writer = make('w-writer', now - 9 * MINUTE, { subject: WRITER, target: WRITER, sentence: words.writer })
+  entry(writer, 'user', { text: T().order(WRITER, words.writer) }, now - 9 * MINUTE)
+  entry(writer, 'builder', { text: known[WRITER.id].intro }, now - 9 * MINUTE)
   // Two versions he names: the computers are taken, so it waits.
-  const team = make('w-team', now - 21 * MINUTE, { subject: TEAM })
+  const team = make('w-team', now - 5 * MINUTE, { subject: TEAM, target: TEAM, sentence: words.team })
   const names = { before: 'main', now: 'short-reviews' }
-  entry(team, 'user', { text: words.team }, now - 21 * MINUTE)
-  entry(team, 'builder', { text: T().comparingNamed(names) }, now - 20 * MINUTE)
+  entry(team, 'user', { text: T().order(TEAM, words.team) }, now - 5 * MINUTE)
+  entry(team, 'builder', { text: T().comparingNamed(names) }, now - 5 * MINUTE)
   if (seed === 'signed_out') entry(writer, 'builder', { text: T().changed(known[WRITER.id].change, WRITER.name) }, now - 6 * MINUTE)
   else {
     entry(writer, 'builder', { text: T().comparing(known[WRITER.id].change, WRITER.name) }, now - 6 * MINUTE)
@@ -268,22 +269,24 @@ const examples = (now, seed) => {
   const idea = scripts().IDEAS[0]
   const meeting = make('w-meeting', now - 3 * MINUTE, { idea: 0, wish: words.meeting, phase: 'describe' })
   entry(meeting, 'user', { text: words.meeting }, now - 3 * MINUTE)
-  entry(meeting, 'builder', { text: idea.question }, now - 2 * MINUTE)
+  entry(meeting, 'builder', { text: T().goodIdea }, now - 2 * MINUTE)
+  entry(meeting, 'builder', { request: { action: T().answerThis, description: idea.question } }, now - 2 * MINUTE)
   // Earlier.
-  const facts = make('w-facts', now - DAY, { subject: { kind: 'agent', id: 'built-w-facts', name: 'Fact Finder', description: words.factsDescription, members: [] } })
+  const facts = make('w-facts', now - DAY, { target: { kind: 'agent', id: 'built-w-facts', name: 'Fact Finder' }, sentence: words.facts, subject: { kind: 'agent', id: 'built-w-facts', name: 'Fact Finder', description: words.factsDescription, members: [] } })
   const compared = testStep(facts, { script: 'sources', compare: true, names: null })
-  entry(facts, 'user', { text: words.facts }, now - DAY)
+  entry(facts, 'user', { text: T().order({ kind: 'agent', name: 'Fact Finder' }, words.facts) }, now - DAY)
   entry(facts, 'builder', { text: T().comparing(known['agent-researcher'].change, 'Fact Finder') }, now - DAY)
   entry(facts, 'builder', { test: testRun(compared, { startedAt: now - DAY - 40 * MINUTE }) }, now - DAY)
   entry(facts, 'builder', { text: resultText(facts, compared) }, now - DAY)
-  entry(facts, 'builder', { text: T().keep('Fact Finder') }, now - DAY)
+  entry(facts, 'builder', { request: { action: T().decide, description: T().keep('Fact Finder') } }, now - DAY)
   entry(facts, 'user', { text: words.yes }, now - DAY)
   entry(facts, 'builder', { text: T().keptNew('Fact Finder') }, now - DAY)
   const reply = scripts().IDEAS[1]
-  const mail = make('w-mail', now - 5 * DAY, { idea: 1, subject: { kind: 'agent', id: 'built-w-mail', name: reply.name, description: reply.description, members: [] } })
+  const mail = make('w-mail', now - 5 * DAY, { idea: 1, wish: words.mail, subject: { kind: 'agent', id: 'built-w-mail', name: reply.name, description: reply.description, members: [] } })
   const evaluated = testStep(mail, { script: 'mail', compare: false, names: null })
   entry(mail, 'user', { text: words.mail }, now - 5 * DAY)
-  entry(mail, 'builder', { text: reply.question }, now - 5 * DAY)
+  entry(mail, 'builder', { text: T().goodIdea }, now - 5 * DAY)
+  entry(mail, 'builder', { request: { action: T().answerThis, description: reply.question } }, now - 5 * DAY)
   entry(mail, 'user', { text: words.mailAnswer }, now - 5 * DAY)
   createdLines(mail, now - 5 * DAY)
   entry(mail, 'builder', { test: testRun(evaluated, { startedAt: now - 5 * DAY - 40 * MINUTE }) }, now - 5 * DAY)
@@ -298,7 +301,7 @@ const hold = (work, phase, from, now) => {
   Object.assign(work, { phase, held: { test: { script, compare, names, file, from }, steps: work.queue }, queue: [] })
   return Object.assign(test, { stoppedAt: now })
 }
-const fail = (work, why, now) => { hold(work, 'goOn', 0, now).failed = true; entry(work, 'builder', { text: sentence(why, T().nothingChanged) }, now) }
+const fail = (work, why, now) => { hold(work, 'goOn', 0, now).failed = true; entry(work, 'builder', { request: { action: T().tryAgain, description: sentence(why, T().nothingChanged) } }, now) }
 
 const createWorld = (seed) => {
   const now = Date.now()
@@ -385,7 +388,7 @@ const advance = (work, now) => {
     if (step.create) { work.subject = newSubject(work); world().created.push(work.subject); createdLines(work, now) }
     if (step.test) entry(work, 'builder', { test: testRun(step.test) }, now)
     if (step.computers) world().computers.forEach((computer, index) => { if (computer.readyAt) return; computer.readyAt = now + FIRST_START[index]; entry(work, 'builder', { tool: { kind: 'computer', number: computer.number } }, now) })
-    if (step.request) { Object.assign(work, { phase: 'need', held: { need: step.need } }); entry(work, 'builder', { request: step.request }, now) }
+    if (step.request) { Object.assign(work, step.phase ? { phase: step.phase } : { phase: 'need', held: { need: step.need } }); entry(work, 'builder', { request: step.request }, now) }
     work.nextAt = now + (work.queue[0]?.wait ?? 0)
     changed = true
   }
@@ -428,10 +431,10 @@ const present = (work, now) => {
   const last = work.log.at(-1)
   const test = testsOf(work).at(-1)
   const testing = test ? testStateOf(test, now) : null
-  // What the app knows of every conversation: it works, it has an open request to the user, or neither.
-  const state = testing === 'waiting' || testing === 'running' || work.queue.length ? 'working' : last?.request ? 'needsAnswer' : 'quiet'
+  // What the app knows of every conversation: it works, it has an open request to the user, it was stopped, or it ended its turn.
+  const state = testing === 'waiting' || testing === 'running' || work.queue.length ? 'working' : last?.request ? 'needsAnswer' : work.phase === 'goOn' ? 'stopped' : 'finished'
   return {
-    id: work.id, state, offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, title: work.log.find((line) => line.from === 'user')?.text ?? '',
+    id: work.id, state, offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, target: work.target ?? null, sentence: work.sentence ?? work.wish, since: (state === 'working' ? work.log.findLast((line) => line.from === 'user') : last)?.at ?? work.createdAt,
     log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], parts: partsOf(work, line, now) })),
   }
 }
@@ -451,21 +454,25 @@ const namedIn = (text, targets) => targets.find((target) => text.toLowerCase().i
 export const startWithWords = (text, targets, more = {}) => {
   const known = namedIn(text, targets)
   const now = Date.now()
-  const work = make(nextId(), now, { builder: more.builder, model: more.model, ...(known ? { subject: known } : { wish: text }) })
+  const work = make(nextId(), now, { builder: more.builder, model: more.model, wish: text, ...(known ? { subject: known } : {}) })
   touch()
   entry(work, 'user', { text, files: more.files }, now)
   if (known || T().prepares.test(text)) enqueue(work, nextSteps(work, text), now)
-  else { work.idea = scripts().IDEAS.findIndex((idea) => idea.match.test(text)); enqueue(work, [ask(knownOf(work).question, 'describe')], now) }
+  else { work.idea = scripts().IDEAS.findIndex((idea) => idea.match.test(text)); enqueue(work, askAbout(work), now) }
   world().works.push(work); save()
   return work.id
 }
-/** A click on an agent or team he has: a new conversation about it, whatever was done with it before. */
-export const startWithTarget = (target, more = {}) => {
+/** An agent or team he has, and what should be better if he says so. The builder gets one fixed order (REQ-004). */
+export const startWithTarget = (target, text, more = {}) => {
   const now = Date.now()
-  const work = make(nextId(), now, { builder: more.builder, model: more.model, subject: target })
+  const work = make(nextId(), now, { builder: more.builder, model: more.model, subject: target, target, sentence: text })
   touch()
-  entry(work, 'user', { text: T().helpWith(target) }, now)
-  enqueue(work, [ask(sentence(scripts().KNOWN[target.id]?.intro ?? T().read(target.name), T().which), null, 2200)], now)
+  entry(work, 'user', { text: T().order(target, text) }, now)
+  const known = scripts().KNOWN[target.id]
+  const intro = say(known?.intro ?? T().read(target.name), 1800)
+  const named = T().betterThan.exec(text)
+  // He changed it since the last evaluation: that is what he wants to know about.
+  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : [intro, ...(text && !T().wantsEvaluation.test(text) ? improveSteps(work) : evaluateSteps(work))], now)
   world().works.push(work); save()
   return work.id
 }

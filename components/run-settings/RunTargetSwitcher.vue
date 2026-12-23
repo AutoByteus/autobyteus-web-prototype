@@ -2,21 +2,7 @@
   <!-- REQ-019: the heading of New chat and of the Org launch page is one "what to run" switcher.
        Agents and Agent Teams start in New chat; an Agent Org (no recipient) on the Org launch page. -->
   <div ref="rootRef" class="relative flex max-w-full justify-center" data-test="run-target-switcher">
-    <!-- evaluations-927 (design): the same menu behind a chip, for one more choice at the end of a row. -->
     <button
-      v-if="chip"
-      ref="triggerRef"
-      type="button"
-      class="inline-flex min-h-9 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-[0.8125rem] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
-      aria-haspopup="listbox"
-      :aria-expanded="open ? 'true' : 'false'"
-      data-test="run-target-switcher-trigger"
-      @click="toggle"
-    >
-      {{ name }}<Icon icon="heroicons:chevron-down" class="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
-    </button>
-    <button
-      v-else
       ref="triggerRef"
       type="button"
       class="group inline-flex max-w-full items-center gap-3 rounded-xl px-3 py-1 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-default disabled:hover:bg-transparent"
@@ -129,11 +115,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   /** projects-left-navigation (DEC-006): a run under a Project is an Agent or an Agent Team; Orgs start on their own page. */
   noOrgs?: boolean
-  /** evaluations-927 (design): a small chip instead of the page heading. */
-  chip?: boolean
-  /** evaluations-927 (design): left out of the menu. */
-  excludeIds?: readonly string[]
-}>(), { avatarUrl: null, disabled: false, noOrgs: false, chip: false, excludeIds: () => [] })
+}>(), { avatarUrl: null, disabled: false, noOrgs: false })
 const emit = defineEmits<{ (event: 'choose', choice: RunTargetChoice): void }>()
 
 const { t } = useLocalization()
@@ -159,7 +141,7 @@ const options = computed<RunTargetOption[]>(() => {
     ...(dailyAssistant ? [dailyAssistant] : []),
     ...agentStore.sharedAgentDefinitions.filter((definition) => definition.id !== DEFAULT_CHAT_AGENT_DEFINITION_ID),
   ]
-  const all: RunTargetOption[] = [
+  return [
     ...agents.map((definition) => ({
       key: `agent:${definition.id}`, kind: 'agent' as const, id: definition.id, name: definition.name,
       initials: initialsFor(definition.name), description: definition.description ?? '',
@@ -173,7 +155,6 @@ const options = computed<RunTargetOption[]>(() => {
       description: org.description ?? '',
     })),
   ]
-  return all.filter((option) => !props.excludeIds.includes(option.id))
 })
 
 const filtered = computed(() => {

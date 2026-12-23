@@ -101,6 +101,10 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     refresh()
   }
   const packaged: any[] = []
+  /** The baseline's examples say only that they are synthetic; here the user chooses by what an agent does. */
+  const WHAT: Record<string, string> = {
+    'agent-writer': 'Writes release notes and short guides.', 'agent-researcher': 'Looks things up and sums them up.', 'team-product': 'Looks at a page and writes a review.',
+  }
   const copyOf = (model: any, more: Record<string, unknown>) => ({ ...JSON.parse(JSON.stringify(model)), avatarUrl: null, role: '', category: null, skillNames: [], ...more })
   /** The package's agents come and go with the package. */
   const listBuilder = () => {
@@ -112,6 +116,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
         source: `https://github.com/${name === 'autobyteus-agents' ? 'AutoByteus' : 'example'}/${name}`, sharedAgentCount: 1, agentTeamCount: 1, applicationCount: 0, isDefault: false, isRemovable: true, updateInfo: { ...model.updateInfo, canReload: false },
       })
     }
+    for (const entry of [...agents.agentDefinitions, ...teams.agentTeamDefinitions]) if (WHAT[entry.id]) entry.description = WHAT[entry.id]!
     const there = builderPackage.value === 'there'
     const at = agents.agentDefinitions.findIndex((entry) => entry.id === OURS)
     if (!there && at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1))
@@ -137,7 +142,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       list.push(copy)
     }
   }
-  watch([() => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length, () => packages.agentPackages.length], listCreated)
+  // Also when a list is read again with the same length: its entries are new ones then.
+  watch([() => agents.agentDefinitions, () => teams.agentTeamDefinitions, () => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length, () => packages.agentPackages.length], listCreated, { flush: 'sync' })
 
   /** What an evaluation needs from this node, as its own pages show it: Settings → Extensions and Settings → Key Vault. */
   const checkNode = async () => {
@@ -232,7 +238,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name })),
   ]
   const startWords = (text: string, more: WorkStart) => { const id = startWithWords(text, targets(), more); refresh(); return id }
-  const startTarget = (target: BuilderTarget, more: WorkStart) => { const id = startWithTarget(target, more); refresh(); return id }
+  const startTarget = async (target: BuilderTarget, text: string, more: WorkStart) => { await checkNode(); const id = startWithTarget(target, text, more); refresh(); return id }
   /** The run view's own send and stop, for a run of the builder (plugins/00.prototype-state.client.ts). */
   const send = async (runId: string) => {
     const id = runId.slice(BUILDER_RUN_PREFIX.length)

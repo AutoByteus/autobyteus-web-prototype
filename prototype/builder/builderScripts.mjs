@@ -251,36 +251,39 @@ export const COMPARISONS = {
 }
 
 /**
- * The agents that exist. `intro`: what the builder says after it read one; `flaw`: what an evaluation of it shows and what the
- * builder offers; `change`: what its new version does differently.
+ * The agents that exist. `intro`: what the builder says after it read one; `change`: what its new version does differently.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'In the two computers it has no browser tool, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', offer: 'Shall I make it link every claim to its source?', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
-  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', offer: 'Shall I make its notes shorter?', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
-  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', offer: '', change: 'I wrote a new version that does it the way you say.',
-    partOnly: 'This agent works with browser, image and video tools, and it has none of them in the two computers. I can only evaluate how it plans a video. Shall I do that?' },
-  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', offer: 'Shall I make the team start with the one problem to fix first?', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
+  'agent-researcher': { script: 'sources', noTools: 'In the two computers it has no browser tool, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
+  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', change: 'I wrote a new version that does it the way you say.',
+    noTools: 'It has no browser, image or video tools in the two computers, so I can only evaluate how it plans a video.' },
+  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
-export const UNKNOWN = { script: 'any', intro: '', offer: '', change: 'I wrote a new version that does it the way you say.' }
+export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.' }
 
 /** What a new agent can be. `question`: the one thing the builder must know before it creates it. */
 export const IDEAS = [
   {
     match: /meeting|notes|minutes|protocol|to-?do/i, script: 'meeting', name: 'Meeting Tasks', description: 'Turns meeting notes into a list of who does what, until when.',
-    question: 'Good idea. One question first: when the notes do not say who takes a task, should it ask you, or leave the task out?',
-    test: 'I give it three invented notes and read what it writes.', offer: 'Shall I teach it to write real dates?', change: 'I wrote a new version. It turns "next Friday" into a date, and says so when no day was named.',
+    question: 'When the notes do not say who takes a task, should it ask you, or leave the task out?',
+    test: 'I give it three invented notes and read what it writes.', change: 'I wrote a new version. It turns "next Friday" into a date, and says so when no day was named.',
   },
   {
     match: /mail|customer|support|repl(y|ies)|answers?\b/i, script: 'mail', name: 'Customer Replies', description: 'Writes friendly answers to customer mails for you to send.',
-    question: 'Good idea. One question first: may it promise money back, or should it leave that to you?', test: 'I give it two invented customer mails and read what it answers.', offer: '', change: '',
+    question: 'May it promise money back, or should it leave that to you?', test: 'I give it two invented customer mails and read what it answers.', change: '',
   },
 ]
-export const ANY_IDEA = { script: 'any', question: 'Good idea. One question first: who reads the result, and what should it never do?', test: 'I give it two invented tasks and read what it does.', offer: '', change: '' }
+export const ANY_IDEA = { script: 'any', question: 'Who reads the result, and what should it never do?', test: 'I give it two invented tasks and read what it does.', change: '' }
 
 /** The builder's own sentences and the answers to click. */
 export const TEXT = {
-  /** The first message of a conversation he starts by a click; it is its title. */
-  helpWith: (target) => `${target.name}: help me with this ${target.kind}.`,
+  /** The fixed order the page gives for an agent he chose. */
+  order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason.${text ? `\n\n${text}` : ''}`,
+  goodIdea: 'Good idea. One question first.',
+  answerThis: 'Answer a question',
+  decide: 'Keep the new version?',
+  tryAgain: 'Try again?',
   instead: { useKey: '"use my API key"', keepUntested: '"keep it without a comparison"', notNow: '"not now"' },
   orWrite: (what) => `You can also write ${what.length > 1 ? `${what.slice(0, -1).join(', ')} or ` : ''}${what.at(-1)}.`,
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(' and ')}. You find it under Agent Teams.` : `**${subject.name}** is ready. You find it under Agents.`),
@@ -303,7 +306,6 @@ export const TEXT = {
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task' },
   read: (name) => `I have read how ${name} works.`,
-  which: 'Shall I evaluate it, or improve it?',
   whatBetter: 'What should be better?',
   creating: 'Clear. I am creating it.',
   offer: (test, cost) => `You can use it now. Before you rely on it, shall I evaluate it? ${test} ${cost}`,
@@ -338,7 +340,7 @@ export const TEXT = {
   comparing: (change, name) => `${change} Now the old and the new version get the same tasks. ${name} stays as it is until you say yes.`,
   changed: (change, name) => `${change} ${name} stays as it is until you say yes.`,
   compareNever: 'I cannot compare the old and the new version here:',
-  keep: (name) => `Shall ${name} work like this from now on?`,
+  keep: (name) => `Shall ${name} work like this from now on? Please write yes or no.`,
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
   comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
   againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },
@@ -350,8 +352,8 @@ export const TEXT = {
   tellMe: 'Tell me in your own words what it should do.',
   welcome: 'You are welcome.',
   examples: {
-    writer: 'Its release notes are too long. Nobody reads them.', team: 'Product Review Team: is the branch short-reviews better than main?',
-    meeting: 'I want an agent that turns my meeting notes into a list of who does what.', facts: 'Fact Finder: I cannot check where it has its facts from.',
+    writer: 'Its release notes are too long. Nobody reads them.', team: 'Is the branch short-reviews better than main?',
+    meeting: 'I want an agent that turns my meeting notes into a list of who does what.', facts: 'I cannot check where it has its facts from.',
     factsDescription: 'Answers questions from the web, with its sources.', mail: 'I need an agent that answers customer mails.', mailAnswer: 'It leaves money to me.', yes: 'Yes, keep it.',
   },
   members: ['Writer', 'Reviewer'],

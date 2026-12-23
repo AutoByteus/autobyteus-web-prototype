@@ -189,29 +189,33 @@ export const COMPARISONS = {
 }
 
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: '它在两台电脑中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', offer: '要让它给每个说法都附上来源链接吗？', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
-  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', offer: '要让它的说明短一些吗？', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
-  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', offer: '', change: '我按你说的写了一个新版本。',
-    partOnly: '这个智能体要用浏览器、图像和视频工具，而它在两台电脑中都没有这些工具。我只能评估它怎样策划视频。要这样做吗？' },
-  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。', offer: '要让团队先写最应该改的那个问题吗？', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
+  'agent-researcher': { script: 'sources', noTools: '它在两台电脑中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
+  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
+  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', change: '我按你说的写了一个新版本。',
+    noTools: '它在两台电脑中没有浏览器、图像和视频工具，所以我只能评估它怎样策划视频。' },
+  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
 }
-export const UNKNOWN = { script: 'any', intro: '', offer: '', change: '我按你说的写了一个新版本。' }
+export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。' }
 
 export const IDEAS = [
   {
     match: /会议|纪要|记录|待办|meeting/i, script: 'meeting', name: '会议任务', description: '把会议记录整理成清单：谁做什么，什么时候完成。',
-    question: '好主意。先问一个问题：记录里没有说由谁负责时，它应该问你，还是略过这个任务？',
-    test: '我给它三份编造的记录，看它写出什么。', offer: '要教它写出具体日期吗？', change: '我写了一个新版本。它把“下周五”变成日期，没有说哪一天时会写明。',
+    question: '记录里没有说由谁负责时，它应该问你，还是略过这个任务？',
+    test: '我给它三份编造的记录，看它写出什么。', change: '我写了一个新版本。它把“下周五”变成日期，没有说哪一天时会写明。',
   },
   {
     match: /邮件|客户|客服|回信|mail/i, script: 'mail', name: '客户回信', description: '为客户邮件写友好的回信，由你发送。',
-    question: '好主意。先问一个问题：它可以答应退款吗，还是由你决定？', test: '我给它两封编造的客户邮件，看它怎样回答。', offer: '', change: '',
+    question: '它可以答应退款吗，还是由你决定？', test: '我给它两封编造的客户邮件，看它怎样回答。', change: '',
   },
 ]
-export const ANY_IDEA = { script: 'any', question: '好主意。先问一个问题：谁会看它的成果，它绝对不能做什么？', test: '我给它两个编造的任务，看它怎样完成。', offer: '', change: '' }
+export const ANY_IDEA = { script: 'any', question: '谁会看它的成果，它绝对不能做什么？', test: '我给它两个编造的任务，看它怎样完成。', change: '' }
 
 export const TEXT = {
-  helpWith: (target) => `${target.name}：帮我看看这个${target.kind === 'team' ? '团队' : '智能体'}。`,
+  order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。${text ? `\n\n${text}` : ''}`,
+  goodIdea: '好主意。先问一个问题。',
+  answerThis: '回答一个问题',
+  decide: '保留新版本吗？',
+  tryAgain: '要重试吗？',
   instead: { useKey: '“用我的 API 密钥”', keepUntested: '“不比较，直接保留”', notNow: '“以后再说”' },
   orWrite: (what) => `你也可以写${what.join('或')}。`,
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}**已创建，成员：${subject.members.join('、')}。你可以在“智能体团队”中找到它。` : `**${subject.name}**已创建。你可以在“智能体”中找到它。`),
@@ -234,7 +238,6 @@ export const TEXT = {
   keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
   page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务' },
   read: (name) => `我看过“${name}”是怎样工作的了。`,
-  which: '要评估它，还是改进它？',
   whatBetter: '哪里应该更好？',
   creating: '明白了，我来创建。',
   offer: (test, cost) => `现在就可以使用。在你依靠它之前，要我先评估它吗？${test}${cost}`,
@@ -267,7 +270,7 @@ export const TEXT = {
   comparing: (change, name) => `${change}现在新旧两个版本会做同样的任务。在你同意之前，“${name}”保持不变。`,
   changed: (change, name) => `${change}在你同意之前，“${name}”保持不变。`,
   compareNever: '我无法在这里比较新旧版本：',
-  keep: (name) => `以后“${name}”就这样工作吗？`,
+  keep: (name) => `以后“${name}”就这样工作吗？请写“好”或“不”。`,
   notBetter: (name) => `新版本没有更好，所以“${name}”保持不变。`,
   comparingAgain: '我把它和上次评估的版本比较，让两者做同样的任务。',
   againDone: { better: '你的改动有用。它已经这样工作，不需要再保留。', same: '你的改动在这里没有带来差别。它保持你改好的样子。' },
@@ -279,8 +282,8 @@ export const TEXT = {
   tellMe: '请用你自己的话告诉我，它应该做什么。',
   welcome: '不客气。',
   examples: {
-    writer: '它的发布说明太长，没有人看。', team: 'Product Review Team：short-reviews 分支比 main 更好吗？',
-    meeting: '我想要一个智能体，把会议记录整理成谁做什么的清单。', facts: 'Fact Finder：我无法查证它的事实从哪里来。',
+    writer: '它的发布说明太长，没有人看。', team: 'short-reviews 分支比 main 更好吗？',
+    meeting: '我想要一个智能体，把会议记录整理成谁做什么的清单。', facts: '我无法查证它的事实从哪里来。',
     factsDescription: '根据网上的资料回答问题，并附上来源。', mail: '我需要一个回答客户邮件的智能体。', mailAnswer: '退款由我决定。', yes: '好，就这样。',
   },
   members: ['写作者', '审阅者'],
