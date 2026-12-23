@@ -14,6 +14,9 @@
  * are remembered in memory until the scenario changes or the page reloads.
  */
 
+// evaluations-927 (design): the evaluators' runs, with their conversations.
+import { evaluatorRuns } from '../evaluations/evaluationsWorld.mjs'
+
 const MINUTE = 60_000
 /** Times relative to now, by whole minutes, so the ages ("6m", "2h") read the same on both sides. */
 const ago = (minutes) => new Date(Math.floor(Date.now() / MINUTE) * MINUTE - minutes * MINUTE).toISOString()
@@ -62,6 +65,10 @@ const LIVE = {
 /** Offline agents whose latest turn failed (autobyteus-83: their rows read Error). */
 const FAILED = new Set(['rs-run-export'])
 
+/** evaluations-927: the evaluators' runs in the Temp Workspace, in this world's shape. */
+const evaluatorItems = () => evaluatorRuns().map((item) => ({ ...item, createdAt: new Date(item.lastActivityAt).toISOString(), root: TEMP_ROOT, live: Boolean(item.status) }))
+const evaluatorLive = (runId) => { const status = String(runId).startsWith('eval-') ? evaluatorRuns().find((item) => item.runId === runId)?.status : null; return status ? { status } : undefined }
+
 /** The runs started under a Project (GetProjectRunHistory). */
 const PROJECT_RUNS = { 'project-prototype-launch': { agentRunIds: ['rs-run-onboarding', 'run-research-001', 'rs-run-notes'], teamRunIds: ['team-run-001'] } }
 
@@ -84,7 +91,7 @@ const isLive = (world, runId) => (world.working?.get(runId) ?? 0) > Date.now() |
 const workingNow = (world, agentRunId) => (world.working?.get(agentRunId) ?? 0) > Date.now()
 const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (workingNow(world, agentRunId)
   ? { status: 'running', backgroundTasksRunning: 0 }
-  : (world.seed !== 'calm' && isLive(world, ownerRunId) ? LIVE[agentRunId] : undefined))
+  : (world.seed !== 'calm' && isLive(world, ownerRunId) ? LIVE[agentRunId] ?? evaluatorLive(agentRunId) : undefined))
 
 /**
  * runs-side-panel-775: a message the user sends in one of this world's agent runs makes it work for a while (a scripted
@@ -100,8 +107,8 @@ export const startRunWork = (state, agentRunId, ms = 20000) => {
 const agentHistoryRun = (world, item) => {
   const live = item.live && isLive(world, item.runId)
   return {
-    runId: item.runId, displayName: null, summary: item.summary, createdAt: CREATED, lastActivityAt: ago(ACTIVITY[item.runId] ?? 0),
-    archivedAt: null, terminatedAt: null, status: live ? 'RUNNING' : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
+    runId: item.runId, displayName: null, summary: item.summary, createdAt: item.createdAt ?? CREATED, lastActivityAt: item.createdAt ?? ago(ACTIVITY[item.runId] ?? 0),
+    archivedAt: null, terminatedAt: null, status: live && item.status !== 'idle' ? 'RUNNING' : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
     isActive: Boolean(live), shouldConnectStream: false, statusSource: live ? 'live' : 'stored', hasCollaboration: false, application: null,
   }
 }
@@ -180,7 +187,7 @@ const withWorldRuns = (world, groups, limitPerAgent) => {
     }
     return group
   }
-  for (const item of AGENT_RUNS) {
+  for (const item of [...AGENT_RUNS, ...evaluatorItems()]) {
     const group = groupOf(item.root)
     let agent = group.agentDefinitions.find((entry) => entry.agentDefinitionId === item.agentDefinitionId)
     if (!agent) { agent = { agentDefinitionId: item.agentDefinitionId, agentName: item.agentName, runs: [] }; group.agentDefinitions.push(agent) }
@@ -283,7 +290,7 @@ const orgTree = (orgRoot) => {
 
 // ---- Answers ----
 
-const READS = new Set(['ListWorkspaceRunHistory', 'GetWorkspaceRunHistory', 'ListCollaborationRootHistory', 'GetAgentOrgRootHistory', 'GetRunTree', 'GetProjectRunHistory', 'GetTeamRunResumeConfig',
+const READS = new Set(['GetAgentRunResumeConfig', 'ListWorkspaceRunHistory', 'GetWorkspaceRunHistory', 'ListCollaborationRootHistory', 'GetAgentOrgRootHistory', 'GetRunTree', 'GetProjectRunHistory', 'GetTeamRunResumeConfig',
   'GetAgentDefinitionAvatars', 'GetAgentTeamDefinitionAvatars', 'GetAgentOrgDefinitionAvatars', 'GetRunProjection', 'GetAgentOrgRunInspection'])
 const REMOVALS = {
   ArchiveStoredRun: ['archiveStoredRun', 'runId'], DeleteStoredRun: ['deleteStoredRun', 'runId'],
@@ -354,9 +361,16 @@ export const runSectionAnswer = (name, variables, data, state, base) => {
   // This world's agent runs keep no stored conversation (a live one's comes from its stream): opened, or hydrated while
   // running, each starts empty, as the source's open of such a run shows it.
   if (name === 'GetRunProjection') {
-    const own = AGENT_RUNS.find((item) => item.runId === variables.runId)
+    const own = [...AGENT_RUNS, ...evaluatorItems()].find((item) => item.runId === variables.runId)
     if (!own || empty) return data
-    return { getRunProjection: { runId: own.runId, summary: own.summary, lastActivityAt: null, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } }
+    return { getRunProjection: { runId: own.runId, summary: own.summary, lastActivityAt: null, conversation: own.conversation ?? [], activities: [], hasEarlierActiveTraceEvents: false } }
+  }
+  // evaluations-927: an evaluator's run is its own agent, and works while its evaluation does.
+  if (name === 'GetAgentRunResumeConfig' && data?.getAgentRunResumeConfig) {
+    const own = evaluatorItems().find((item) => item.runId === variables.runId)
+    if (!own) return data
+    const base = data.getAgentRunResumeConfig
+    return { getAgentRunResumeConfig: { ...base, runId: own.runId, isActive: own.live, metadataConfig: { ...base.metadataConfig, agentDefinitionId: own.agentDefinitionId, workspaceRootPath: own.root } } }
   }
   // The added Org run opens with the existing Org run's view under its own IDs.
   if (name === 'GetAgentOrgRunInspection') {
