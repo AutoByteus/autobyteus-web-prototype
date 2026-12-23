@@ -53,8 +53,9 @@ export const useUsageFormat = () => {
   /** "Billed to “Company”", "Subscription": how the calls were paid. */
   const paidBy = (row: RuntimeModelUsage) => [row.key ? row.key.label ? t('usage.billedTo', { label: row.key.label }) : t('usage.billedToRemoved') : t(`usage.billing.${row.billing}`)];
   const source = (row: RuntimeModelUsage) => (isEarlier(row) ? t('usage.earlier.line').split(' · ') : [agentRuntimeName(row.runtimeKind), ...paidBy(row)]);
-  const cacheHit = (row: Pick<RuntimeModelUsage, 'cacheReadRate' | 'cacheState'>) => (row.cacheReadRate !== null
-    ? percent(row.cacheReadRate) : row.cacheState === 'unsupported_or_local' ? '—' : t('usage.notReported'));
+  /** Hits without a rate: only some calls of a summed old row reported the cache. */
+  const cacheHit = (row: Pick<RuntimeModelUsage, 'cacheReadRate' | 'cacheState'> & Partial<Pick<RuntimeModelUsage, 'parts'>>) => (row.cacheReadRate !== null
+    ? percent(row.cacheReadRate) : row.cacheState === 'unsupported_or_local' ? '—' : t(row.parts?.cacheRead ? 'usage.partlyReported' : 'usage.notReported'));
   /** The row's cost, muted when it was not billed. The line below the model says how it was paid. */
   const cost = (row: RuntimeModelUsage): { text: string; note: string; muted: boolean } => {
     if (row.priceStatus === 'local') return { text: t('usage.noBill'), note: '', muted: true };
