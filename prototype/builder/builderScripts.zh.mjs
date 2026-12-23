@@ -212,9 +212,7 @@ export const ANY_IDEA = { script: 'any', question: '谁会看它的成果，它�
 
 export const TEXT = {
   order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。${text ? `\n\n${text}` : ''}`,
-  goodIdea: '好主意。先问一个问题。',
-  answerThis: '回答一个问题',
-  decide: '保留新版本吗？',
+  goodIdea: '好主意。',
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}**已创建，成员：${subject.members.join('、')}。你可以在“智能体团队”中找到它。有不满意的地方就在这里告诉我。` : `**${subject.name}**已创建。你可以在“智能体”中找到它。有不满意的地方就在这里告诉我。`),
   task: (at, total, request) => `任务 ${at}/${total}：${request}`,
   verdict: { good: '它做得很好。', mixed: '它可以用，但有一个弱点。', better: '新版本更好。', same: '新旧版本一样好。' },
@@ -234,14 +232,13 @@ export const TEXT = {
   cost: (accounts) => (!accounts.length ? '可能需要一小时或更久，费用计入你的 API 密钥。' : `可能需要一小时或更久，会使用你的 ${accounts.join(' 和 ')} 账户。`),
   evaluating: '我在这台电脑上启动应用的一个临时副本，让它在其中完成几个编造的任务，再看结果。',
   login: {
-    action: '登录，或添加 API 密钥',
     why: (account) => `测试它需要登录，而这台电脑上没有 ${account} 的登录。请用 ${account === 'Claude' ? 'Claude Code' : 'Codex'} 登录，或在“设置”的“密钥库”中添加 API 密钥，然后写给我。`,
     orKeep: '你也可以写“不比较，直接保留”或“以后再说”。',
   },
   noMemory: '这台电脑的可用内存不足，无法启动两个测试副本。几分钟后我再试。',
   noOffer: '我建议保持这样。先用起来，有不满意的地方就在这里告诉我。',
   comparing: (change, name) => `${change}现在新旧两个版本会做同样的任务，各自在这台电脑上的一个应用临时副本中运行。${name ? `在你同意之前，“${name}”保持不变。` : ''}`,
-  keep: (name) => `以后“${name}”就这样工作吗？请写“好”或“不”。`,
+  keep: '要保留新版本吗？',
   notBetter: (name) => `新版本没有更好，所以“${name}”保持不变。`,
   comparingAgain: '我把它和上次评估的版本比较，让两者做同样的任务。',
   againDone: { better: '你的改动有用。它已经这样工作，不需要再保留。', same: '你的改动在这里没有带来差别。它保持你改好的样子。' },

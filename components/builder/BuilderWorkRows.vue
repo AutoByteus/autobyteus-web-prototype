@@ -1,6 +1,6 @@
 <template>
-  <!-- His conversations with the Agent Builder, under its row: what works or needs him from every page; in the place also the latest
-       finished ones, and the others by "Earlier". -->
+  <!-- His conversations with the Agent Builder, under its row, with the dots of the app's run lists: from every page those that
+       work or answered within a day; in the place the latest ones, and the others by "Earlier". -->
   <ul v-if="shown.length" data-test="builder-work-rows" :aria-label="t('agentBuilder.rows.aria')">
     <li v-for="work in shown" :key="work.id" class="group relative mt-px first:mt-0.5">
       <NuxtLink
@@ -8,14 +8,14 @@
         class="flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-9 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
         :class="work.id === openId ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-100'"
         :aria-current="work.id === openId ? 'page' : undefined"
-        :title="[nameOf(work), work.target && work.sentence, t(`agentBuilder.state.${work.state}`)].filter(Boolean).join(' · ')"
+        :title="[nameOf(work), work.target && work.sentence, statusText(work)].filter(Boolean).join(' · ')"
         data-test="builder-work-row"
         :data-work="work.id"
         @click="closeDrawer"
       >
-        <span class="flex h-4 w-4 shrink-0 items-center justify-center"><BuilderStateDot :state="work.state" /></span>
+        <span class="flex h-4 w-4 shrink-0 items-center justify-center"><StatusDot :status="store.statusOf(work)" /></span>
         <span class="min-w-0 truncate">{{ nameOf(work) }}</span>
-        <span class="sr-only">{{ t(`agentBuilder.state.${work.state}`) }}</span>
+        <span class="sr-only">{{ statusText(work) }}</span>
       </NuxtLink>
       <button
         type="button"
@@ -38,11 +38,12 @@
 import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderDeleteDialog from './BuilderDeleteDialog.vue'
-import BuilderStateDot from './BuilderStateDot.vue'
+import StatusDot from '~/components/workspace/common/StatusDot.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { Work } from '~/prototype/builder/builderWorld.mjs'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
+import { agentActivityPresentation } from '~/utils/agentActivityPresentation'
 
 defineOptions({ inheritAttrs: false })
 const { t } = useLocalization()
@@ -51,11 +52,13 @@ const store = useAgentBuilderStore()
 store.refresh()
 
 const RECENT = 5
+const DAY = 24 * 60 * 60 * 1000
 const all = ref(false)
 const inPlace = computed(() => route.path.startsWith('/agent-builder'))
 const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : ''))
-const shown = computed(() => store.works.filter((work, index) => work.state === 'working' || work.state === 'needsAnswer' || (inPlace.value && (all.value || index < RECENT || work.id === openId.value))))
+const shown = computed(() => store.works.filter((work, index) => work.state === 'working' || (inPlace.value ? all.value || index < RECENT || work.id === openId.value : Date.now() - (work.log.at(-1)?.at ?? 0) < DAY)))
 const nameOf = (work: Work) => work.target?.name ?? work.sentence
+const statusText = (work: Work) => t(agentActivityPresentation({ status: store.statusOf(work) }).labelKey)
 const asked = ref<Work | null>(null)
 const closeDrawer = () => useAppLayoutStore().closeMobileMenu()
 </script>

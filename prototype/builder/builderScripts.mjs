@@ -280,9 +280,7 @@ export const ANY_IDEA = { script: 'any', question: 'Who reads the result, and wh
 export const TEXT = {
   /** The fixed order the page gives for an agent he chose. */
   order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason.${text ? `\n\n${text}` : ''}`,
-  goodIdea: 'Good idea. One question first.',
-  answerThis: 'Answer a question',
-  decide: 'Keep the new version?',
+  goodIdea: 'Good idea.',
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(' and ')}. You find it under Agent Teams. Tell me here when something bothers you.` : `**${subject.name}** is ready. You find it under Agents. Tell me here when something bothers you.`),
   task: (at, total, request) => `Task ${at} of ${total}: ${request}`,
   verdict: { good: 'It works well.', mixed: 'It works, with one weak point.', better: 'The new version is better.', same: 'Old and new are equally good.' },
@@ -304,7 +302,6 @@ export const TEXT = {
   cost: (accounts) => (!accounts.length ? 'It can take an hour or more, and runs on your API key.' : `It can take an hour or more, and uses your ${accounts.join(' and ')} ${accounts.length > 1 ? 'accounts' : 'account'}.`),
   evaluating: 'I give it a few invented tasks in a temporary copy of the app on this computer, and read what it does.',
   login: {
-    action: 'Sign in, or add an API key',
     why: (account) => `I need a login to test it, and there is none for ${account} on this computer. Sign in with the ${account === 'Claude' ? 'Claude Code' : 'Codex'} app, or add an API key in Settings under Key Vault. Then write to me.`,
     orKeep: 'You can also write "keep it without a comparison" or "not now".',
   },
@@ -312,7 +309,7 @@ export const TEXT = {
   noOffer: 'I would leave it like this. Use it, and tell me here when something bothers you.',
   /** `name` only for one he has: a new one is not in use yet. */
   comparing: (change, name) => `${change} Now the old and the new version get the same tasks, each in a temporary copy of the app on this computer.${name ? ` ${name} stays as it is until you say yes.` : ''}`,
-  keep: (name) => `Shall ${name} work like this from now on? Please write yes or no.`,
+  keep: 'Do you want to keep the new version?',
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
   comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
   againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },

@@ -3,12 +3,11 @@ import type { ToolInvocationStatus } from '~/types/segments'
 export interface BuilderTarget { kind: 'agent' | 'team'; id: string; name: string; description?: string; members?: string[] }
 /** Who answers in a conversation. */
 export interface Builder { kind: 'agent' | 'team'; id: string; name: string; description: string }
-/** What the app knows of every conversation: it works, it has an open request to the user, it ended its turn, or it was stopped. */
-export type WorkState = 'working' | 'needsAnswer' | 'finished' | 'stopped'
+/** What the app knows of every conversation. */
+export type WorkState = 'working' | 'idle'
 export type WorkPart =
   | { type: 'text'; text: string }
-  | { type: 'tool'; id: string; name: string; path?: string; arguments: Record<string, unknown>; status: ToolInvocationStatus; result: unknown }
-  | { type: 'request'; action: string; description: string }
+  | { type: 'tool' | 'command'; id: string; name: string; path?: string; arguments: Record<string, unknown>; status: ToolInvocationStatus; result: unknown }
 export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; files: any[]; parts: WorkPart[] }
 export interface WorkStart { builder: Builder | null; model: { runtimeKind: string; llmModelIdentifier: string } | null; files?: any[] }
 export interface Work { id: string; /** The agent or team he chose; null for a new one. */ target: BuilderTarget | null; /** What he wrote; may be empty with a target. */ sentence: string; state: WorkState; /** The app was restarted since. */ offline: boolean; createdAt: number; builder: WorkStart['builder']; model: WorkStart['model']; log: WorkLine[] }

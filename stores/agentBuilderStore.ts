@@ -14,6 +14,7 @@ import { useRunFileChangesStore } from '~/stores/runFileChangesStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { AgentContext } from '~/types/agent/AgentContext'
 import { AgentRunState } from '~/types/agent/AgentRunState'
+import { AgentStatus } from '~/types/agent/AgentStatus'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { AIMessage, Message, UserMessage } from '~/types/conversation'
 import type { AIResponseSegment } from '~/types/segments'
@@ -42,8 +43,8 @@ export const builderContext = (runId: string, work: Pick<Work, 'builder' | 'mode
 
 const segmentOf = (part: WorkPart): AIResponseSegment => {
   if (part.type === 'text') return { type: 'text', content: part.text }
-  if (part.type === 'request') return { type: 'user_request', action: part.action, description: part.description }
   const call = { invocationId: part.id, toolName: part.name, arguments: part.arguments, status: part.status, logs: [], result: part.result, error: null }
+  if (part.type === 'command') return { type: 'terminal_command', ...call, command: String(part.arguments.command ?? ''), description: '' }
   return part.path ? { type: 'write_file', ...call, path: part.path, originalContent: String(part.arguments.content ?? ''), language: '' } : { type: 'tool_call', ...call }
 }
 /** What the builder wrote without a word from the user in between is one message, as in every chat. */
@@ -159,9 +160,9 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const showSteps = (work: Work) => {
     const runId = builderRunId(work.id)
     for (const line of work.log) for (const part of line.parts) {
-      if (part.type !== 'tool') continue
+      if (part.type === 'text') continue
       const known = activities.addToolActivity(runId, {
-        kind: 'tool', activityId: part.id, invocationId: part.id, timestamp: new Date(line.at), toolName: part.name, type: part.path ? 'write_file' : 'tool_call',
+        kind: 'tool', activityId: part.id, invocationId: part.id, timestamp: new Date(line.at), toolName: part.name, type: part.type === 'command' ? 'terminal_command' : part.path ? 'write_file' : 'tool_call',
         status: part.status, arguments: part.arguments, logs: [], result: part.result, error: null,
       })
       if (!known) { activities.updateToolActivityStatus(runId, part.id, part.status); if (part.result) activities.setToolActivityResult(runId, part.id, part.result) }
@@ -171,6 +172,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       }
     }
   }
+  /** The status of its run, as every run of the app has one. */
+  const statusOf = (work: Work) => (work.state === 'working' ? AgentStatus.Running : work.offline ? AgentStatus.Offline : AgentStatus.Idle)
   const contextOf = (work: Work) => {
     let context = contexts.get(work.id)
     if (!context) { context = builderContext(builderRunId(work.id), work); contexts.set(work.id, context) }
@@ -182,14 +185,14 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     listCreated()
     for (const work of works.value) {
       const context = contextOf(work)
-      const revision = work.log.map((line) => line.parts.map((part) => (part.type === 'tool' ? `${part.id}:${part.status}` : part.type)).join()).join(';')
+      const revision = work.log.map((line) => line.parts.map((part) => (part.type === 'text' ? part.type : `${part.id}:${part.status}`)).join()).join(';')
       if (revisions.get(work.id) !== revision) {
         revisions.set(work.id, revision)
         context.state.conversation.messages = messagesOf(work)
         context.state.markEventMonitorPresentationChanged()
         showSteps(work)
       }
-      context.state.currentStatus = (work.state === 'working' ? 'running' : work.offline ? 'offline' : 'idle') as typeof context.state.currentStatus
+      context.state.currentStatus = statusOf(work)
     }
     const active = works.value.some((work) => work.state === 'working')
     if (active && !timer) timer = setInterval(refresh, 500)
@@ -204,7 +207,6 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     return Boolean(work)
   }
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
-  const needsAnswer = computed(() => works.value.some((work) => work.state === 'needsAnswer'))
   const targets = (): BuilderTarget[] => [
     ...agents.sharedAgentDefinitions.map((entry) => ({ kind: 'agent' as const, id: entry.id, name: entry.name })),
     ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name })),
@@ -239,5 +241,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     draft.value = next
   }
 
-  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, needsAnswer, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

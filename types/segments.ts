@@ -145,15 +145,7 @@ export interface TurnFailureSegment {
   continued: boolean;
 }
 
-/** evaluations-927 (design): PLACEHOLDER for an agent's request to the user; autobyteus-54 (`request_user_action`) owns its form. */
-export interface UserRequestSegment {
-  type: 'user_request';
-  action: string;
-  description: string;
-}
-
 export type AIResponseSegment = 
-  | UserRequestSegment
   | AIResponseTextSegment 
   | WriteFileSegment 
   | ThinkSegment
