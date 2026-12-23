@@ -23,6 +23,7 @@
 ## Review
 
 - URL: `http://127.0.0.1:3927/evaluations` (an agent's browser tab: wait about 20 s after opening; the dev server renders late in a hidden tab).
+- For other devices (Tailscale Serve, tailnet only): `https://normys-macbook-pro.tail0347f8.ts.net:8454/evaluations`, entry 8454 → 127.0.0.1:3927, added 2026-12-23. When the ticket closes: `tailscale serve --https=8454 off`, only this entry.
 - Entry, starting states and journeys: `ui-ux-spec.md`, "Run it" and "Journeys".
 - Reset: remove localStorage `autobyteus.prototype.evaluationsWorld`, then reload.
 - Round 1: `145a426a`, 2026-12-23. The Solution Designer: flow right, pages quiet, not approved yet; eight corrections (time text, conversation inside Evaluations, named versions, model, missing tools, search only, no foot text without a key, restart as a reason).
