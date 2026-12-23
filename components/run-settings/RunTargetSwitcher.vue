@@ -131,11 +131,9 @@ const props = withDefaults(defineProps<{
   noOrgs?: boolean
   /** evaluations-927 (design): a small chip instead of the page heading. */
   chip?: boolean
-  /** evaluations-927 (design): shown first, though it is in no list (the ready-made Agent Builder). */
-  leading?: { id: string; name: string; description: string } | null
   /** evaluations-927 (design): left out of the menu. */
   excludeIds?: readonly string[]
-}>(), { avatarUrl: null, disabled: false, noOrgs: false, chip: false, leading: null, excludeIds: () => [] })
+}>(), { avatarUrl: null, disabled: false, noOrgs: false, chip: false, excludeIds: () => [] })
 const emit = defineEmits<{ (event: 'choose', choice: RunTargetChoice): void }>()
 
 const { t } = useLocalization()
@@ -162,7 +160,6 @@ const options = computed<RunTargetOption[]>(() => {
     ...agentStore.sharedAgentDefinitions.filter((definition) => definition.id !== DEFAULT_CHAT_AGENT_DEFINITION_ID),
   ]
   const all: RunTargetOption[] = [
-    ...(props.leading ? [{ key: `agent:${props.leading.id}`, kind: 'agent' as const, initials: initialsFor(props.leading.name), ...props.leading }] : []),
     ...agents.map((definition) => ({
       key: `agent:${definition.id}`, kind: 'agent' as const, id: definition.id, name: definition.name,
       initials: initialsFor(definition.name), description: definition.description ?? '',

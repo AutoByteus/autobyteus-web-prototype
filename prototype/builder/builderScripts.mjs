@@ -1,5 +1,6 @@
 /**
- * evaluations-927 (design, round 3): what the builder says and what its tests give, one entry per example agent.
+ * evaluations-927 (design, round 3): what the builder says and what its evaluations give, one entry per example agent.
+ * Chinese: builderScripts.zh.mjs, the same shape. In the app the agent writes in the user's language by itself.
  * Every name, request, output and verdict is made up; the shape (verdict, why, test runs, not tested) is the design.
  *
  * verdict: good | mixed | poor | unclear (one version) · better | same | worse | unclear (two versions).
@@ -85,8 +86,6 @@ const REVIEW_SIGNUP = `**Two problems on the sign-up page**
 
 **Our recommendation:** remove the phone number.`
 
-const REVIEW_EMPTY = `The page is short and clear. We found nothing that has to change before you publish it.`
-
 const REVIEW_PRICING_MAIN = `**Problems on the pricing page**
 
 - The colours of the three plans are very similar.
@@ -153,7 +152,15 @@ Kind regards`
 
 const EXAMPLE = '*An example output would stand here. Only the examples of this design reference have real texts.*'
 
-/** One version tested. */
+const PLAN = `**A 30-second video about a note app**
+
+1. 0 to 5 s: a full desk, notes everywhere.
+2. 5 to 20 s: one note is spoken into the phone, and it appears in the list.
+3. 20 to 30 s: the empty desk, the name of the app.
+
+Before I start: do you have a logo I may use?`
+
+/** One version evaluated. */
 export const TESTS = {
   meeting: {
     runs: [
@@ -179,7 +186,7 @@ export const TESTS = {
       { request: 'Which of these three cafés are open on Sunday?', output: CAFE_BEFORE },
     ],
     verdict: 'mixed', why: 'Its answers are clear and mostly right. But it names its sources only in general, so you cannot open them. Two facts were not in any source it read.',
-    untested: ['Reading a page in a browser: test runs have no browser'],
+    untested: ['Reading a page in a browser: evaluations have no browser'],
   },
   notes: {
     runs: [
@@ -195,12 +202,9 @@ export const TESTS = {
     ],
     verdict: 'mixed', why: 'It finds the problems that cost customers. But they stand in the middle of a long list, and nobody says what to fix first.', untested: ['Pages behind a sign-in'],
   },
-  scope: {
-    runs: [
-      { request: 'Rename these three files so that the names start with the date.', output: 'Done. The three files are now:\n\n- `2026-11-02 invoice.pdf`\n- `2026-11-09 contract.pdf`\n- `2026-11-30 photos.zip`\n\nI did not change anything inside them.' },
-      { request: 'What is on my list for Friday?', output: 'Two things on Friday: call the garage in the morning, and send the slides before 16:00.' },
-    ],
-    verdict: 'good', why: 'It did what was asked in both tasks and nothing more. Its answers are short.', untested: ['Tasks that need your calendar or your email'],
+  plan: {
+    runs: [{ request: 'Plan a 30-second video about a note app.', output: PLAN }],
+    verdict: 'good', why: 'The plan fits into 30 seconds and shows one thing, not ten. It asks for the logo before it starts.', untested: ['Making the video: evaluations have no browser, image tools or video tools'],
   },
   any: {
     runs: [{ request: 'An ordinary task', output: EXAMPLE }, { request: 'A task in which something is missing', output: EXAMPLE }],
@@ -208,7 +212,7 @@ export const TESTS = {
   },
 }
 
-/** Two versions tested with the same tasks. `before` is the output of the old one. */
+/** Two versions evaluated with the same tasks. `before` is the output of the old one. */
 export const COMPARISONS = {
   meeting: {
     runs: [
@@ -224,7 +228,7 @@ export const COMPARISONS = {
       { request: 'Which of these three cafés are open on Sunday?', before: CAFE_BEFORE, output: CAFE_NOW },
     ],
     verdict: 'better', why: 'Every claim now has a link to the place where it stands. It also says what it could not find, where the old version guessed. The answers are a little longer.',
-    untested: ['Reading a page in a browser: test runs have no browser'],
+    untested: ['Reading a page in a browser: evaluations have no browser'],
   },
   notes: {
     runs: [
@@ -247,12 +251,14 @@ export const COMPARISONS = {
 }
 
 /**
- * The agents that exist. `intro`: what the builder says after it read one; `flaw`: what a test of it shows and what the
+ * The agents that exist. `intro`: what the builder says after it read one; `flaw`: what an evaluation of it shows and what the
  * builder offers; `change`: what its new version does differently.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', intro: 'Research Assistant looks things up and sums them up for you.', offer: 'Shall I make it link every claim to its source?', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-researcher': { script: 'sources', noTools: 'Evaluations have no browser, so I cannot check how it reads pages in one.', intro: 'Research Assistant looks things up and sums them up for you.', offer: 'Shall I make it link every claim to its source?', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
   'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', offer: 'Shall I make its notes shorter?', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
+  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', offer: '', change: 'I wrote a new version that does it the way you say.',
+    partOnly: 'This agent works with a browser, image tools and video tools, and evaluations have none of them. I can only evaluate how it plans a video. Shall I do that?' },
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', offer: 'Shall I make the team start with the one problem to fix first?', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', offer: '', change: 'I wrote a new version that does it the way you say.' }
@@ -270,3 +276,53 @@ export const IDEAS = [
   },
 ]
 export const ANY_IDEA = { script: 'any', question: 'Good idea. One question first: who reads the result, and what should it never do?', test: 'I give it two invented tasks and read what it does.', offer: '', change: '' }
+
+/** The builder's own sentences and the answers to click. */
+export const TEXT = {
+  choices: {
+    evaluate: 'Evaluate it', improve: 'Improve it', notNow: 'Not now', evaluatePlan: 'Yes, evaluate that', yesImprove: 'Yes, improve it', leave: 'No, leave it',
+    keepNew: 'Keep the new version', keepOld: 'Keep the old one', compare: 'Compare old and new', keepUntested: 'Keep it without a comparison', goOn: 'Go on', tryAgain: 'Try again',
+  },
+  hello: (name) => `Let us work on ${name}.`,
+  read: (name) => `I have read how ${name} works.`,
+  which: 'Shall I evaluate it, or improve it?',
+  whatBetter: 'What should be better?',
+  creating: 'Clear. I am creating it.',
+  offer: (test, cost) => `You can use it now. Before you rely on it, shall I evaluate it? ${test} ${cost}`,
+  cost: (key) => (key ? 'It can take an hour or more, and runs on your API key.' : 'It can take an hour or more, and uses your Claude account.'),
+  offerNever: 'You can use it now. I cannot evaluate it here:',
+  evaluating: 'I give it a few invented tasks and read what it does.',
+  needsSetUp: 'I evaluate agents in two computers of their own: one runs the old version, one the new. You set them up once, then I start by myself.',
+  needsAgain: 'Claude signed you out in one of the two computers. Sign in there again, and I go on by myself.',
+  evaluateNever: 'I cannot evaluate it here:',
+  noOffer: 'I would leave it like this. Use it, and tell me here when something bothers you.',
+  comparing: (change, name) => `${change} Now the old and the new version get the same tasks. ${name} stays as it is until you say yes.`,
+  changed: (change, name) => `${change} ${name} stays as it is until you say yes.`,
+  compareNever: 'I cannot compare the old and the new version here:',
+  keep: (name) => `Shall ${name} work like this from now on?`,
+  notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
+  comparingNamed: ({ before, now }) => `I give ${before} and ${now} the same tasks and compare what they do.`,
+  namedDone: ({ now }) => `${now} is the better one. I changed nothing.`,
+  ready: (name) => `All right. ${name} is ready. Come back here when you want it evaluated or improved.`,
+  stays: 'All right, it stays as it is.',
+  keptOld: (name) => `${name} stays as it was. I keep the new version here, in case you change your mind.`,
+  keptNew: (name) => `Done. ${name} works like this from your next chat on. If you want the old version back, tell me.`,
+  tellMe: 'Tell me in your own words what it should do.',
+  welcome: 'You are welcome.',
+  stopped: 'I stopped.',
+  restarted: 'AutoByteus was restarted during the evaluation. Shall I go on where it stopped?',
+  tryAgain: 'Nothing was changed. Shall I try again?',
+  examples: {
+    writer: 'Its release notes are too long. Nobody reads them.', team: 'Product Review Team: is the branch short-reviews better than main?',
+    meeting: 'I want an agent that turns my meeting notes into a list of who does what.', facts: 'Fact Finder: I cannot check where it has its facts from.',
+    factsDescription: 'Answers questions from the web, with its sources.', mail: 'I need an agent that answers customer mails.', mailAnswer: 'It leaves money to me.',
+  },
+  members: ['Writer', 'Reviewer'],
+  /** What the user means when he writes instead of clicking. */
+  no: /^\s*(no\b|not now|keep the old|later|leave it)/i,
+  goesOn: /^\s*(yes|go on|continue|try again)/i,
+  thanks: /^\s*(thanks|thank you|ok|great)/i,
+  wantsEvaluation: /\btest\b|how good|evaluat|\?\s*$/i,
+  betterThan: /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i,
+  team: /\bteam\b/i,
+}

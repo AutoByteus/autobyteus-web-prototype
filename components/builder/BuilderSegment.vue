@@ -25,13 +25,15 @@
     </div>
   </div>
 
-  <!-- One card from the first test run to the verdict. -->
+  <BuilderSetUp v-else-if="line?.card?.type === 'need'" :need="line.card" />
+
+  <!-- One card from the first task to the verdict. -->
   <section v-else-if="test" class="my-3 max-w-4xl overflow-hidden rounded-xl border border-gray-200 bg-white" :data-testid="`builder-test-${test.state}`">
     <div class="px-4 pb-3 pt-3.5" aria-live="polite">
       <template v-if="test.state === 'done'">
         <h3 class="flex flex-wrap items-baseline gap-x-2">
           <span class="text-lg font-semibold" :class="VERDICT_CLASS[test.verdict]" data-testid="builder-verdict">{{ t(`agentBuilder.verdict.${test.verdict}`) }}</span>
-          <span v-if="test.compare" class="min-w-0 break-words text-[0.8125rem] font-normal text-gray-500">{{ test.names ? t('agentBuilder.test.comparedNamed', test.names) : t('agentBuilder.test.compared') }}</span>
+          <span class="min-w-0 break-words text-[0.8125rem] font-normal text-gray-500">{{ !test.compare ? t(test.total === 1 ? 'agentBuilder.test.one' : 'agentBuilder.test.many', { count: test.total }) : test.names ? t('agentBuilder.test.comparedNamed', test.names) : t('agentBuilder.test.compared') }}</span>
         </h3>
         <p class="mt-1 max-w-[75ch] text-[0.9375rem] leading-6 text-gray-800">{{ test.why }}</p>
       </template>
@@ -39,9 +41,12 @@
         <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-900">
           <BuilderStateDot v-if="test.state !== 'stopped'" :state="test.state === 'running' ? 'working' : 'waitsForComputer'" />{{ headline }}
         </h3>
-        <p v-if="test.state === 'waiting'" class="mt-0.5 text-[0.8125rem] text-gray-600 sm:pl-4">{{ t('agentBuilder.test.waitingWhy') }}</p>
+        <p v-if="test.state === 'waiting'" class="mt-0.5 text-[0.8125rem] leading-5 text-gray-600 sm:pl-4">{{ t('agentBuilder.test.waitingWhy') }}
+          <NuxtLink v-if="test.waitsFor" :to="`/agent-builder/${test.waitsFor.id}`" class="font-medium text-blue-700 hover:underline" data-testid="builder-waits-for">{{ t('agentBuilder.test.waitingOpen', { name: test.waitsFor.name }) }}</NuxtLink>
+        </p>
       </template>
     </div>
+    <BuilderAtWork v-if="test.state === 'running'" :card="test" :versions="labels" :name="work?.subject?.name ?? ''" />
     <ul class="divide-y divide-gray-100 border-t border-gray-100">
       <BuilderTestRun v-for="run in test.runs" :key="run.index" :run="run" :open="open.has(run.index)" :live="test.state === 'running'" :labels="labels" :models="modelsText" @toggle="toggle(run.index)" />
     </ul>
@@ -56,6 +61,8 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderAtWork from './BuilderAtWork.vue'
+import BuilderSetUp from './BuilderSetUp.vue'
 import BuilderStateDot from './BuilderStateDot.vue'
 import BuilderTestRun from './BuilderTestRun.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -74,7 +81,7 @@ const line = computed(() => work.value?.log.find((entry) => entry.id === props.s
 const test = computed<TestCard | null>(() => (line.value?.card?.type === 'test' ? line.value.card : null))
 const headline = computed(() => {
   const card = test.value!
-  if (card.state === 'waiting') return t('agentBuilder.test.waiting')
+  if (card.state === 'waiting') return card.waitsFor ? t('agentBuilder.test.waiting', { name: card.waitsFor.name }) : t('agentBuilder.test.waitingSoon')
   const counts = { done: card.done, total: card.total }
   return card.state === 'stopped' ? t('agentBuilder.test.stopped', counts) : card.names ? t('agentBuilder.test.runningNamed', { ...counts, ...card.names }) : t(card.compare ? 'agentBuilder.test.runningCompare' : 'agentBuilder.test.running', counts)
 })

@@ -39,6 +39,20 @@ One name for both, because opening the place is talking to that agent. "Builder"
 
 Verdict words are those of round 2: Good, Mixed, Poor; compared: Better, No difference, Worse; either: Unclear.
 
+## The two computers (SR-007, early version; the rest of this file follows with the full version)
+
+1. The first time an evaluation is wanted, the builder says in one sentence why it needs two computers. Below stand the steps, one button at a time: **Computer Engine** (only when it is not there; installs from here), **Create the two computers**, **Sign in to Claude in both**. Done steps are ticked and wait for the user when he leaves (VIS-040, VIS-041, VIS-049).
+2. **Sign in** opens the computer's screen large, on the sign-in page, ready for input: no Connect, View only or Control. After the first computer it goes on to the second by itself (VIS-042 to VIS-044). Then it closes, the steps become one line, and the evaluation starts.
+3. With an API key: "Use my API key instead"; then nothing asks for a sign-in. Without one: "Use an API key instead" opens the Key Vault.
+4. During an evaluation, old and new stand side by side with the agent's own steps in each. **Screen** opens that computer large, to look at (VIS-045, VIS-047). The view does not depend on the screen, which can stay empty.
+5. The two computers do one evaluation at a time. The next one says whom it waits for and starts by itself (VIS-046).
+6. A sign-in that expired: only that computer is asked for (VIS-048).
+7. Without all this the user can still keep a new version ("Keep it without a comparison"), or the old one.
+
+**Unproven:** a computer uses its own sign-in only after autobyteus-924. The provider's sign-in page and the computers' screens are stand-ins.
+
+Start: (none) is now an empty start; `autobyteus.prototype.builder` = `at_work` shows three pieces of work at once, `signed_out` an expired sign-in.
+
 ## Pages
 
 | ID | What | Route | Pictures |

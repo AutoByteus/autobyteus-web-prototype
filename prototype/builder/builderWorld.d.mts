@@ -5,16 +5,31 @@ export interface TestRun { index: number; request: string; output: string; befor
 export interface CreatedCard { type: 'created' }
 export interface TestCard {
   type: 'test'; compare: boolean; names: { before: string; now: string } | null
-  state: 'waiting' | 'running' | 'done' | 'stopped'; done: number; total: number
+  state: 'waiting' | 'running' | 'done' | 'stopped' | 'failed'; done: number; total: number
+  /** Why it could not run. */
+  failure: { kind: 'keyRefused'; provider: string } | { kind: 'noSpace' } | null
+  /** While it runs: what the agent does in each computer (old, new). While it waits: whose evaluation is before it. */
+  activity: { steps: string[]; done: boolean }[]; waitsFor: { id: string; name: string } | null
   verdict: Verdict; why: string; untested: string[]; models: { member: string | null; model: string }[]; runs: TestRun[]
 }
-export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; text?: string; choices: string[]; /** The choices are equal answers: none is the main button. */ even?: boolean; card: CreatedCard | TestCard | null }
-export interface Work { id: string; subject: BuilderTarget | null; builder: BuilderTarget; newKind: 'agent' | 'team'; createdAt: number; updatedAt: number; state: WorkState; log: WorkLine[] }
+export type EngineState = 'ready' | 'missing' | 'off' | 'busy' | 'notHere'
+/** One of the two kept computers: 1 runs the old version, 2 the new one. */
+export interface BuilderComputer { number: number; email: string | null; state: 'none' | 'creating' | 'signIn' | 'expired' | 'signedIn' }
+/** The steps before an evaluation; ticked live, `settled` once the evaluation went on. `shows`: only what was missing. */
+export interface NeedCard { type: 'need'; shows: { engine: boolean; create: boolean; signIn: number[] }; settled: boolean; engine: EngineState; useKey: boolean; hasKey: boolean; computers: BuilderComputer[] }
+export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; text?: string; choices: string[]; /** The choices are equal answers: none is the main button. */ even?: boolean; card: CreatedCard | TestCard | NeedCard | null }
+export interface Work { id: string; subject: BuilderTarget | null; newKind: 'agent' | 'team'; createdAt: number; updatedAt: number; state: WorkState; /** The two computers are being made: nothing to stop. */ settingUp: boolean; log: WorkLine[] }
 export const AGENT_BUILDER: BuilderTarget
 export const listWorks: (now?: number) => Work[]
-export const startWithWords: (text: string, targets: BuilderTarget[], builder?: BuilderTarget) => string
-export const startWithTarget: (target: BuilderTarget, builder?: BuilderTarget) => string
+export const startWithWords: (text: string, targets: BuilderTarget[]) => string
+export const startWithTarget: (target: BuilderTarget) => string
 export const answer: (id: string, text: string) => void
 export const stopWork: (id: string) => void
 export const deleteWork: (id: string) => void
 export const createdSubjects: () => BuilderTarget[]
+export const ACCOUNT: string
+export const setNode: (next: { engine?: EngineState; hasKey?: boolean }) => void
+export const createComputers: () => void
+export const signInComputer: (number: number, email: string) => void
+export const takeKey: () => void
+export const setLanguage: (language: 'en' | 'zh') => void

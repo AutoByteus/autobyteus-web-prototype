@@ -1,9 +1,14 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
 import {
-  answer as answerWork, createdSubjects, deleteWork, listWorks, startWithTarget, startWithWords, stopWork,
+  AGENT_BUILDER, answer as answerWork, createdSubjects, deleteWork, createComputers as makeComputers, listWorks, setLanguage, setNode, signInComputer, startWithTarget, startWithWords, stopWork, takeKey as useKeyInstead,
   type BuilderTarget, type Work,
 } from '~/prototype/builder/builderWorld.mjs'
+import { GetExtensions } from '~/graphql/queries/extensionsQueries'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
+import { boundNode, loadWorld } from '~/prototype/vault/vaultWorld'
+import type { ExtensionList } from '~/types/extensions'
+import { getApolloClient } from '~/utils/apolloClient'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { AgentContext } from '~/types/agent/AgentContext'
@@ -43,6 +48,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const works = ref<Work[]>([])
   const contexts = new Map<string, AgentContext>()
   const revisions = new Map<string, string>()
+  const heights = new Map<string, string>()
   const agents = useAgentDefinitionStore()
   const teams = useAgentTeamDefinitionStore()
   let timer: ReturnType<typeof setInterval> | null = null
@@ -62,9 +68,29 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
 
   const contextOf = (work: Work) => {
     let context = contexts.get(work.id)
-    if (!context) { context = builderContext(runIdOf(work.id), work.builder.name); contexts.set(work.id, context) }
+    if (!context) { context = builderContext(runIdOf(work.id), AGENT_BUILDER.name); contexts.set(work.id, context) }
     return context
   }
+  /** What an evaluation needs from this node, as its own pages show it: Settings → Extensions and Settings → Key Vault. */
+  const checkNode = async () => {
+    const keyrings = loadWorld().nodes[boundNode()].keyrings as Record<string, { inUse: string | null } | undefined>
+    setNode({ hasKey: Boolean(keyrings.ANTHROPIC?.inUse) })
+    let context = 'desktop'
+    try { context = localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { /* default */ }
+    // The plain browser window of the reference has no Extensions page: its node counts as having the engine.
+    if (context !== 'desktop') {
+      try {
+        const { data } = await getApolloClient().query({ query: GetExtensions, variables: { refreshCatalog: false } })
+        const item = (data.extensions as ExtensionList).extensions.find((entry) => entry.id === 'computer-engine')
+        setNode({ engine: !item || item.state === 'notAvailableHere' ? 'notHere'
+          : item.state === 'installing' || item.state === 'updating' ? 'busy'
+            : item.state !== 'installed' ? 'missing' : item.enabled ? 'ready' : 'off' })
+      } catch { setNode({ engine: 'notHere' }) }
+    }
+    refresh()
+  }
+  watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (works.value.length) refresh() }, { immediate: true })
+
   const refresh = () => {
     works.value = listWorks()
     listCreated()
@@ -72,9 +98,13 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       const context = contextOf(work)
       const revision = work.log.map((line) => `${line.id}:${line.choices.length}`).join()
       if (revisions.get(work.id) !== revision) { revisions.set(work.id, revision); context.state.conversation.messages = messagesOf(work); context.state.markEventMonitorPresentationChanged() }
-      context.state.currentStatus = (work.state === 'working' || work.state === 'waitsForComputer' ? 'running' : 'idle') as typeof context.state.currentStatus
+      // A card that grows keeps the end of the conversation in view, as a message that grows does.
+      const last = work.log.at(-1)?.card
+      const height = last?.type === 'need' ? last.computers.map((computer) => computer.state).join() + last.engine : last?.type === 'test' ? last.state : ''
+      if (heights.get(work.id) !== height) { heights.set(work.id, height); context.state.markEventMonitorPresentationChanged() }
+      context.state.currentStatus = (work.settingUp ? 'idle' : work.state === 'working' || work.state === 'waitsForComputer' ? 'running' : 'idle') as typeof context.state.currentStatus
     }
-    const active = works.value.some((work) => work.state === 'working' || work.state === 'waitsForComputer')
+    const active = works.value.some((work) => work.state === 'working' || work.state === 'waitsForComputer' || work.log.at(-1)?.card?.type === 'need')
     if (active && !timer) timer = setInterval(refresh, 500)
     if (!active && timer) { clearInterval(timer); timer = null }
   }
@@ -85,11 +115,15 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     ...agents.sharedAgentDefinitions.map((entry) => ({ kind: 'agent' as const, id: entry.id, name: entry.name })),
     ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name })),
   ]
-  const startWords = (text: string, builder: BuilderTarget) => { const id = startWithWords(text, targets(), builder); refresh(); return id }
-  const startTarget = (target: BuilderTarget, builder: BuilderTarget) => { const id = startWithTarget(target, builder); refresh(); return id }
+  const startWords = (text: string) => { const id = startWithWords(text, targets()); refresh(); return id }
+  const startTarget = (target: BuilderTarget) => { const id = startWithTarget(target); refresh(); return id }
   const answer = (id: string, text: string) => { answerWork(id, text); refresh() }
   const stop = (id: string) => { stopWork(id); refresh() }
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); refresh() }
 
-  return { works, needsAnswer, refresh, byId, contextOf, startWords, startTarget, answer, stop, remove }
+  const createComputers = () => { makeComputers(); refresh() }
+  const signIn = (number: number, email: string) => { signInComputer(number, email); refresh() }
+  const takeKey = () => { useKeyInstead(); refresh() }
+
+  return { works, needsAnswer, refresh, checkNode, createComputers, signIn, takeKey, byId, contextOf, startWords, startTarget, answer, stop, remove }
 })

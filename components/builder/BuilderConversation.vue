@@ -13,19 +13,19 @@
         class="min-h-0 flex-1"
         :conversation="context.state.conversation"
         :run-id="context.state.runId"
-        :agent-name="work.builder.name"
+        :agent-name="AGENT_BUILDER.name"
         :user-avatar-url="person.avatarUrl"
         :presentation-revision="context.state.eventMonitorPresentationRevision"
         :show-token-costs="false"
         :show-total-usage="false"
       />
-      <ChatComposer ref="composer" :key="work.id" class="shrink-0" :target="target" :placeholder="t('agentBuilder.answer.placeholder', { name: work.builder.name })" :skill-options="null" autofocus />
+      <ChatComposer ref="composer" :key="work.id" class="shrink-0" :target="target" :placeholder="t('agentBuilder.answer.placeholder', { name: AGENT_BUILDER.name })" :skill-options="null" autofocus />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import ChatComposer from '~/components/chat/ChatComposer.vue'
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue'
@@ -33,7 +33,7 @@ import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderStateDot from './BuilderStateDot.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useLocalization } from '~/composables/useLocalization'
-import type { Work } from '~/prototype/builder/builderWorld.mjs'
+import { AGENT_BUILDER, type Work } from '~/prototype/builder/builderWorld.mjs'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { usePersonProfileStore } from '~/stores/personProfileStore'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
@@ -43,6 +43,11 @@ const { t } = useLocalization()
 const store = useAgentBuilderStore()
 const person = usePersonProfileStore()
 void person.ensureLoaded()
+
+// While something is missing, the card shows by itself when it is there (set up in this window or another one).
+let timer: ReturnType<typeof setInterval> | undefined
+onMounted(() => { void store.checkNode(); timer = setInterval(() => { if (props.work.log.at(-1)?.card?.type === 'need') void store.checkNode() }, 1500) })
+onBeforeUnmount(() => clearInterval(timer))
 
 const context = computed(() => store.contextOf(props.work))
 const target = computed<ComposerTarget>(() => {
