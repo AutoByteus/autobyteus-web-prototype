@@ -10,6 +10,8 @@ const tokenAreaMessages = {
   'usage.billedTo': 'Billed to “{{label}}”',
   'usage.billedToRemoved': 'Billed to a removed key',
   'usage.removedKey': 'removed key',
+  'usage.billedToUnreadable': 'Billed to a key (name not available now)',
+  'usage.unreadableKey': 'key name not available now',
   'usage.noVaultKey': 'not a Key Vault key',
   // Usage from before it was recorded per runtime and model
   'usage.earlier.name': 'Earlier usage',
@@ -93,6 +95,7 @@ const tokenAreaMessages = {
   'usage.stats.withoutPrice': 'Tokens without a price',
   'usage.stats.runsWithUsage': 'Runs with usage (UTC days)',
   'usage.stats.wholeLife': 'The figures cover each run’s whole life, not only these days.',
+  'usage.stats.runsBefore': 'Before {{date}}, a run is listed on every day between its first and its last use.',
   'spend.column.key': 'Key',
   'usage.stats.noRuns': 'No run had usage on these days.',
   'spend.total.nothing': 'No API cost in this period.',

@@ -2,7 +2,7 @@
 // prototype/spend/spendWorld.ts; the runs are the example runs of the token area with the
 // usage their Token tab shows. A month's usage is spread over its days, so a shorter or longer period changes every figure. All invented.
 //
-// Starting state: the spend seeds `in_use`, `three_keys`, `subscriptions_only`, and the usage seeds `empty`, `slow`, `unavailable`.
+// Starting state: the spend seeds `in_use`, `names_unreadable`, `three_keys`, `subscriptions_only`, and the usage seeds `empty`, `slow`, `unavailable`.
 // The simulated node was updated two months ago (spendWorld.updateDay): "Last 3 months" starts before that day.
 import { boundNode } from '~/prototype/vault/vaultWorld'
 import { SPEND_RUNS } from './spendRuns'
@@ -85,7 +85,7 @@ const analytics = (input: Record<string, any>, old: string): TokenUsageAnalytics
   const today = new Date(), month = Date.UTC(today.getUTCFullYear(), today.getUTCMonth())
   const partIn = (list: number[], now: boolean) => list.filter((day) => (day >= month) === now).reduce((sum, day) => sum + partOf(day), 0)
   const none = usageSeed() === 'empty' || old === 'token_empty'
-  const allRows = none ? [] : [...monthRows(), ...(spendSeed() === 'in_use' ? beforeRows() : [])]
+  const allRows = none ? [] : [...monthRows(), ...(['in_use', 'names_unreadable'].includes(spendSeed()) ? beforeRows() : [])]
   const describe = (entry: RuntimeModelUsage): TokenUsageAnalyticsRow => { const provider = providerOf(entry.modelDisplayName); return { ...entry, provider, modelKey: entry.modelDisplayName } }
   const chosen = allRows.filter(({ row: entry }) => (!input.runtimeKind || entry.runtimeKind === input.runtimeKind) && (!input.providerKey || providerOf(entry.modelDisplayName) === input.providerKey) && (!input.modelKey || entry.modelDisplayName === input.modelKey))
   const rowsIn = (list: number[]) => chosen.flatMap((entry) => { const own = list.filter((day) => (day < update) === Boolean(entry.before)); const now = partIn(own, true), earlier = partIn(own, false); const made = Math.abs(now - 1) < 1e-9 && !earlier ? entry.row : now + earlier > 0 ? entry.share(now, earlier) : null; return made ? [made] : [] })
@@ -166,5 +166,5 @@ export const withStatistics = (name: string, variables: Record<string, any>, dat
   if (name === 'GetTokenUsageAnalytics') return { tokenUsageAnalytics: analytics(variables.input ?? {}, scenario) }
   const from = Date.parse(`${variables.startTime}T00:00:00Z`), until = Date.parse(`${variables.endTime}T00:00:00Z`) + DAY
   const rows = usageSeed() === 'empty' || scenario === 'token_empty' ? [] : listedRuns().filter((entry) => Date.parse(entry.createdAt) < until && entry.lastUsed >= from).map(taskRow)
-  return { tokenUsageTaskStatisticsInPeriod: { rows } }
+  return { tokenUsageTaskStatisticsInPeriod: { rows, countsFrom: from < Date.parse(updateDay()) ? updateDay() : null } }
 }

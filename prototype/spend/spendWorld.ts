@@ -6,6 +6,7 @@
 //   in_use (default)   a node in use for a while: several keys, subscriptions, a runtime that cannot tell, a local model, tokens without a price
 //   nothing_spent      the day of the update: nothing was billed yet
 //   three_keys         $40 on Anthropic "Company", $5 on Anthropic "Private", $12 on OpenAI "Default", all in this month, and one Codex run on a subscription
+//   names_unreadable   as in_use, but the node with the Key Vault can't be reached: the keys have no names
 //   subscriptions_only no key in the Key Vault; every run is on a subscription
 import { reactive } from 'vue'
 import { partsBeforeThisMonth } from './spendDays'
@@ -15,7 +16,7 @@ const SEED_KEY = 'autobyteus.prototype.spend'
 const STORE_KEY = 'autobyteus.prototype.spendWorld'
 /** Raise it when the entries get other fields: a browser's older ones are then made anew. The later design of spend limits uses 7. */
 const FORM = 100
-export const SPEND_SEEDS = ['in_use', 'nothing_spent', 'three_keys', 'subscriptions_only'] as const
+export const SPEND_SEEDS = ['in_use', 'nothing_spent', 'three_keys', 'names_unreadable', 'subscriptions_only'] as const
 export type SpendSeed = typeof SPEND_SEEDS[number]
 
 /** `spent`: this month. `usual`: a whole month before it. `unpriced`: this month's tokens without a price. */

@@ -22,8 +22,8 @@ export interface RuntimeModelUsage {
   /** Empty: usage from before it was recorded per runtime and model. */
   modelDisplayName: string;
   billing: UsageBilling;
-  /** null: no key this node knows. `label: null`: the key was removed. */
-  key: { id: string; label: string | null } | null;
+  /** null: no key this node knows. `unreadable`: the key is in another node's Key Vault, which can't be reached now, so its name isn't known. */
+  key: { id: string; label: string | null; state: 'named' | 'removed' | 'unreadable' } | null;
   calls: number;
   inputTokens: number;
   outputTokens: number;

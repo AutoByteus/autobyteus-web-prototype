@@ -2,7 +2,7 @@
   <div class="h-full min-h-0 overflow-auto">
     <div class="pb-6 pt-5 md:pb-8" :class="pageSides">
       <section :aria-label="t('settings.components.settings.TokenUsageAnalytics.runControls')">
-        <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">{{ t('usage.stats.runsWithUsage') }}</p>
+        <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500" :title="runsBefore" data-testid="runs-with-usage">{{ t('usage.stats.runsWithUsage') }}</p>
         <div class="mt-1 flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2 max-sm:w-full">
             <input
@@ -55,13 +55,15 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useLocalization } from '~/composables/useLocalization';
+import { useUsageFormat } from '~/components/usage/usageFormatting';
 import { useTokenUsageRunStatisticsStore } from '~/stores/tokenUsageRunStatistics';
 import TokenUsageTaskStatisticsTable from './TokenUsageTaskStatisticsTable.vue';
 import { pageSides, primaryButton } from '~/components/settings/styles/settingsStyles';
 
 const store = useTokenUsageRunStatisticsStore();
-const { t } = useLocalization();
+const { t, day } = useUsageFormat();
+/** Until that day only a run's first and last use were recorded. */
+const runsBefore = computed(() => (store.countsFrom ? t('usage.stats.runsBefore', { date: day(store.countsFrom) }) : undefined));
 const startDate = ref('');
 const endDate = ref('');
 const dateError = ref('');

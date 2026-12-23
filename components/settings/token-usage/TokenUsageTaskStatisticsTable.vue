@@ -203,7 +203,7 @@ type VisibleTaskRow = {
 };
 
 const { t: $t, resolvedLocale } = useLocalization();
-const formatter = createTokenUsageStatisticsFormatter($t, () => resolvedLocale.value);
+const formatter = createTokenUsageStatisticsFormatter(() => resolvedLocale.value);
 const format = useUsageFormat();
 const runtimeModel = (usage: RuntimeModelUsage) => (usage.runtimeKind ? `${agentRuntimeName(usage.runtimeKind)} · ${format.modelName(usage)}` : format.modelName(usage));
 const onlyLocal = (row: TokenUsageTaskStatisticsRow) => row.figures.runtimeModels.every((usage) => usage.priceStatus === 'local');

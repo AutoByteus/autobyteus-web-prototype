@@ -41,7 +41,7 @@ const groups = computed<UsageGroup[] | undefined>(() => {
   if (props.grouping === 'RUNTIME_MODEL') return undefined;
   /** What was not billed per token was paid by no key. */
   const payer = (row: TokenUsageAnalyticsRow): [string, string] => (row.billing !== 'per_token' ? [row.billing, t(`usage.billing.${row.billing}`)]
-    : [`${row.provider}:${row.key?.id ?? ''}`, `${row.provider} · ${row.key?.label ?? t(row.key ? 'usage.removedKey' : 'usage.noVaultKey')}`]);
+    : [`${row.provider}:${row.key?.id ?? ''}`, `${row.provider} · ${!row.key ? t('usage.noVaultKey') : row.key.state === 'named' ? row.key.label : t(row.key.state === 'removed' ? 'usage.removedKey' : 'usage.unreadableKey')}`]);
   const identity = (row: TokenUsageAnalyticsRow): [string, string] => (props.grouping === 'KEY' ? payer(row) : props.grouping === 'RUNTIME' ? [row.runtimeKind, agentRuntimeName(row.runtimeKind)] : props.grouping === 'PROVIDER' ? [row.provider, row.provider] : [row.modelKey, row.modelDisplayName]);
   const found = new Map<string, { name: string; rows: TokenUsageAnalyticsRow[] }>();
   for (const row of rows.value) {

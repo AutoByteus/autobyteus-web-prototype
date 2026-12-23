@@ -51,7 +51,7 @@ export const useUsageFormat = () => {
   const isEarlier = (row: RuntimeModelUsage) => !row.modelDisplayName;
   const modelName = (row: RuntimeModelUsage) => row.modelDisplayName || t('usage.earlier.name');
   /** "Billed to “Company”", "Subscription": how the calls were paid. */
-  const paidBy = (row: RuntimeModelUsage) => [row.key ? row.key.label ? t('usage.billedTo', { label: row.key.label }) : t('usage.billedToRemoved') : t(`usage.billing.${row.billing}`)];
+  const paidBy = (row: RuntimeModelUsage) => [!row.key ? t(`usage.billing.${row.billing}`) : row.key.state === 'named' ? t('usage.billedTo', { label: row.key.label ?? '' }) : t(row.key.state === 'removed' ? 'usage.billedToRemoved' : 'usage.billedToUnreadable')];
   const source = (row: RuntimeModelUsage) => (isEarlier(row) ? t('usage.earlier.line').split(' · ') : [agentRuntimeName(row.runtimeKind), ...paidBy(row)]);
   const cacheHit = (row: Pick<RuntimeModelUsage, 'cacheReadRate' | 'cacheState'>) => (row.cacheReadRate !== null
     ? percent(row.cacheReadRate) : row.cacheState === 'unsupported_or_local' ? '—' : t(row.cacheState === 'unknown' ? 'usage.cacheUnknown' : 'usage.notReported'));

@@ -5,7 +5,7 @@
 //
 // Starting state (hidden seed, localStorage `autobyteus.prototype.tokenUsage`): `empty` (no run reported usage), `slow`, `unavailable`.
 import { reactive } from 'vue'
-import { keyIdOf } from './spendWorld'
+import { keyIdOf, spendSeed } from './spendWorld'
 import type { RuntimeModelUsage, UsageBilling, UsageCacheState, UsageFigures, UsagePart, UsagePartFigures } from '~/types/usageFigures'
 
 /** Dollars per million tokens: [uncached input, cache hit, cache write 5 min, cache write 1 h, output]. */
@@ -42,7 +42,8 @@ export const row = (input: RowInput): RuntimeModelUsage => {
   const input_ = t.in + (t.hit ?? 0) + (t.w5 ?? 0) + (t.w1 ?? 0)
   const costs = Object.values(parts).map((part) => part!.cost).filter((cost): cost is number => cost !== null)
   const cacheState: UsageCacheState = input.cache ?? (local ? 'unsupported_or_local' : t.hit ? 'positive' : 'zero_reported')
-  const key = input.key ? { id: (input.key.label && keyIdOf('mac', input.key.provider, input.key.label)) || `removed-${input.key.provider}`, label: input.key.label } : null
+  const unreadable = spendSeed() === 'names_unreadable'
+  const key: RuntimeModelUsage['key'] = input.key ? { id: (input.key.label && keyIdOf('mac', input.key.provider, input.key.label)) || `removed-${input.key.provider}`, label: unreadable ? null : input.key.label, state: unreadable ? 'unreadable' : input.key.label ? 'named' : 'removed' } : null
   return {
     runtimeModelKey: [input.runtime, input.model, input.billing, key?.id ?? ''].join(':'), runtimeKind: input.runtime, modelDisplayName: input.model, billing: input.billing, key,
     calls: input.calls, inputTokens: input_, outputTokens: t.out, cacheReadRate: cacheState === 'positive' || cacheState === 'zero_reported' ? (t.hit ?? 0) / (input_ || 1) : null, cacheState,
