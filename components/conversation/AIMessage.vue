@@ -68,6 +68,7 @@
               :run-id="runId"
               :message-index="messageIndex"
             />
+            <BuilderSegment v-else-if="segment.type === 'builder'" :segment="segment" />
           </template>
         </div>
       </div>
@@ -87,6 +88,7 @@ import InterAgentMessageSegment from '~/components/conversation/segments/InterAg
 import MediaSegment from '~/components/conversation/segments/MediaSegment.vue';
 import ErrorSegment from '~/components/conversation/segments/ErrorSegment.vue';
 import TurnFailureSegment from '~/components/conversation/segments/TurnFailureSegment.vue';
+import BuilderSegment from '~/components/builder/BuilderSegment.vue';
 import EditFileCommandSegment from '~/components/conversation/segments/EditFileCommandSegment.vue';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';

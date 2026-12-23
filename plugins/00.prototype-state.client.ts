@@ -8,8 +8,6 @@ import type { Pinia, PiniaPluginContext } from 'pinia'
 import type { Router } from 'vue-router'
 import { addCollection } from '@iconify/vue'
 import monacoLoader from '@monaco-editor/loader'
-import { isEvaluatorRun } from '~/prototype/evaluations/evaluationsWorld.mjs'
-import { useEvaluationsStore } from '~/stores/evaluationsStore'
 import iconCollections from '~/prototype/fixtures/icon-collections.json'
 import heroiconsCollection from '@iconify-json/heroicons/icons.json'
 import { defineNuxtPlugin } from '#app'
@@ -88,7 +86,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
 // token-area-baseline-refresh-687: Token Statistics asks for its range, filters and state (the token_* scenarios) as the source does.
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'evaluations'])
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'agentBuilder'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -846,20 +844,6 @@ export default defineNuxtPlugin({
             liveRunSession = true
             // runs-side-panel-775: a message sent in a run of the run section's world starts a scripted turn there.
             const runId = String((pinia._s.get('agentSelection') as any)?.selectedRunId ?? '')
-            // evaluations-927 (design): the user's answer in an evaluator's conversation lets its evaluation go on.
-            if (isEvaluatorRun(runId)) {
-              const context: any = (pinia._s.get('agentContexts') as any)?.getRun?.(runId)
-              const went = useEvaluationsStore(pinia as any).answer(runId)
-              if (context?.state) {
-                context.state.currentStatus = 'running'
-                const text = went ? 'Thank you. I go on with the evaluation.' : 'Noted.'
-                window.setTimeout(() => {
-                  context.state.conversation.messages.push({ type: 'ai', timestamp: new Date(), isComplete: true, text, segments: [{ type: 'text', content: text }] })
-                  if (!went) context.state.currentStatus = 'idle'
-                }, 1500)
-              }
-              return
-            }
             if (runId.startsWith('rs-')) {
               const WORK_MS = 20000
               startRunWork(currentFixtureState(), runId, WORK_MS)

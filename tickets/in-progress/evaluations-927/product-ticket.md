@@ -1,14 +1,15 @@
-# Product Ticket: evaluations-927 (the Evaluations place)
+# Product Ticket: evaluations-927 (the Agent Builder; rounds 1 and 2: the Evaluations place)
 
 ## Identity And Scope
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review` (round 2; sent to the Solution Designer first, as the brief asks; the user follows in his conversation)
+- Status: `Awaiting User Review` (early version of round 3, for a check of the direction by the Solution Designer and the user)
 - Mode: Product Experience UI/UX Design (a new main menu place beside Projects, in the accepted product shell)
-- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-002: UC-001 to UC-013, REQ-001 to REQ-012, DEC-001 to DEC-007)
-- In scope: menu item, list, New evaluation, one evaluation in every state, Evaluate again, Not possible yet, Delete. Desktop; en and zh-CN.
-- Not in scope: phone, schedules, Agent Orgs, changing the evaluated agent, creating agents here (DEC-003, open with the user).
+- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-004)
+- In scope now: the opening page, a new agent to a tested one, an existing agent improved, three pieces of work at once; names. Desktop, English.
+- Later, once the direction is checked: missing Computer Engine, key or tools, restart, delete, the Chinese texts, final pictures.
+- Not in scope: phone, schedules, Agent Orgs.
 
 ## Design & Repository Context
 
@@ -22,14 +23,13 @@
 
 ## Review
 
-- URL: `http://127.0.0.1:3927/evaluations` (an agent's browser tab: wait about 20 s after opening; the dev server renders late in a hidden tab).
-- For other devices (Tailscale Serve, tailnet only): `https://normys-macbook-pro.tail0347f8.ts.net:8454/evaluations`, entry 8454 → 127.0.0.1:3927, added 2026-12-23. When the ticket closes: `tailscale serve --https=8454 off`, only this entry.
-- Entry, starting states and journeys: `ui-ux-spec.md`, "Run it" and "Journeys".
-- Reset: remove localStorage `autobyteus.prototype.evaluationsWorld`, then reload.
+- URL: `http://127.0.0.1:3927/agent-builder` (`/evaluations`, shared in round 2, leads there; `pages/evaluations.vue` is removed when the ticket closes).
+- For other devices (Tailscale Serve, tailnet only): `https://normys-macbook-pro.tail0347f8.ts.net:8454/agent-builder`, entry 8454 → 127.0.0.1:3927, added 2026-12-23. When the ticket closes: `tailscale serve --https=8454 off`, only this entry.
+- Journeys, starting states and reset: `ui-ux-spec.md`.
 - Round 1: `145a426a`, 2026-12-23. The Solution Designer: flow right, pages quiet, not approved yet; eight corrections (time text, conversation inside Evaluations, named versions, model, missing tools, search only, no foot text without a key, restart as a reason).
-- Round 2: all eight are in, none was refused. Not merged before he writes that it is approved.
-- Final check: every journey clicked through once in the browser on 2026-12-23 (see the specification).
+- Round 2: `1a87a6e5`, all eight corrections in. Not approved and not merged: the user wants a conversation with one agent that creates, tests and improves (SR-004). Kept on the local branch `design/evaluations-927-round-2`.
+- Round 3, early version: 2026-12-23. The three journeys were clicked through in the browser. Not merged before the Solution Designer writes that it is approved.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (51 pictures, `VIS-001` to `VIS-078`)
+- `ui-ux-spec.md` · `visual-references/` (17 pictures of the early version)

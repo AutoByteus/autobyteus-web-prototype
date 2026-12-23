@@ -48,8 +48,6 @@
                   </svg>
                   <Icon v-else :icon="item.icon" class="h-4 w-4 flex-shrink-0" />
                   <span class="truncate">{{ t(item.labelKey) }}</span>
-                  <!-- evaluations-927 (design): an evaluation waits for the user's answer; gone once none does. -->
-                  <span v-if="item.key === 'evaluations' && evaluations.waiting" class="ml-auto h-2 w-2 flex-shrink-0 rounded-full bg-amber-500" role="img" :aria-label="t('evaluations.state.waiting')" :title="t('evaluations.state.waiting')" data-test="nav-evaluations-waiting"></span>
                 </button>
 
                 <button
@@ -89,6 +87,8 @@
               <ChatDraftRows v-if="item.key === 'chat'" @open="openChatDraft" />
               <!-- application-full-mode-exit-732: running applications directly under the Applications row (REQ-005). -->
               <RunningApplicationRows v-if="item.key === 'applications'" />
+              <!-- evaluations-927 (design): the pieces of work of the Agent Builder, directly under its row (the same pattern). -->
+              <BuilderWorkRows v-if="item.key === 'agentBuilder'" />
             </li>
           </ul>
         </nav>
@@ -132,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { useEvaluationsStore } from '~/stores/evaluationsStore';
+import BuilderWorkRows from '~/components/builder/BuilderWorkRows.vue';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { computed, nextTick, onMounted } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -182,14 +182,11 @@ const {
 } = useAppLeftPanelSectionResize();
 
 const runStart = useRunStart();
-// evaluations-927 (design): the mark beside Evaluations while one waits for the user's answer.
-const evaluations = useEvaluationsStore();
-if (isFeatureAvailableInRuntime('evaluations')) evaluations.refresh();
 const { rowSelected } = useChatDraftRows();
 
 // While a Draft row is selected, it (not the Chat row) is the selected row (REQ-003).
 const isNavRowActive = (key: ShellPrimaryNavKey): boolean =>
-  isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value);
+  isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value) && !(key === 'agentBuilder' && Boolean(route.params.id));
 
 const isSettingsActive = computed(() => route.path.startsWith('/settings'));
 const showSettingsNavigation = computed(() => isFeatureAvailableInRuntime('desktopSettings'));

@@ -21,7 +21,7 @@ export type ShellPrimaryNavKey =
   | 'memory'
   | 'nodes'
   | 'projects'
-  | 'evaluations';
+  | 'agentBuilder';
 
 export interface ShellPrimaryNavItem {
   key: ShellPrimaryNavKey;
@@ -36,9 +36,9 @@ const allShellPrimaryNavItems: readonly ShellPrimaryNavItem[] = [
   { key: 'agents', labelKey: 'shell.navigation.agents', icon: 'heroicons:users' },
   { key: 'agentTeams', labelKey: 'shell.navigation.agentTeams', icon: 'heroicons:user-group' },
   { key: 'agentOrgs', labelKey: 'shell.navigation.agentOrgs', icon: 'heroicons:building-office-2' },
+  // evaluations-927 (design): the place where agents are made, tested and improved, after the lists of them.
+  { key: 'agentBuilder', labelKey: 'shell.navigation.agentBuilder', icon: 'heroicons:wrench-screwdriver' },
   { key: 'projects', labelKey: 'shell.navigation.projects', icon: 'heroicons:briefcase' },
-  // evaluations-927 (design): beside Projects (DEC-001).
-  { key: 'evaluations', labelKey: 'shell.navigation.evaluations', icon: 'heroicons:clipboard-document-check' },
   { key: 'applications', labelKey: 'shell.navigation.applications', icon: 'heroicons:squares-2x2' },
   { key: 'skills', labelKey: 'shell.navigation.skills', icon: 'heroicons:sparkles' },
   { key: 'memory', labelKey: 'shell.navigation.memory', icon: 'ph:brain' },
@@ -68,8 +68,8 @@ export function resolveShellPrimaryRoute(key: ShellPrimaryNavKey): RouteLocation
       return '/nodes';
     case 'projects':
       return '/projects';
-    case 'evaluations':
-      return '/evaluations';
+    case 'agentBuilder':
+      return '/agent-builder';
   }
 }
 
@@ -101,8 +101,8 @@ export function isShellPrimaryRouteActive(key: ShellPrimaryNavKey, { path, query
       return path.startsWith('/nodes');
     case 'projects':
       return path.startsWith('/projects');
-    case 'evaluations':
-      return path.startsWith('/evaluations');
+    case 'agentBuilder':
+      return path.startsWith('/agent-builder');
   }
 }
 
@@ -143,8 +143,8 @@ export function useShellPrimaryNavigation(): {
       if (item.key === 'projects') {
         return isFeatureAvailableInRuntime('projects');
       }
-      if (item.key === 'evaluations') {
-        return isFeatureAvailableInRuntime('evaluations');
+      if (item.key === 'agentBuilder') {
+        return isFeatureAvailableInRuntime('agentBuilder');
       }
       return true;
     });

@@ -1,5 +1,10 @@
 # UI Reference Runbook
 
+## evaluations-927 (design, not in the app yet: the main menu's Agent Builder, `/agent-builder`; autobyteus-927)
+
+- Journeys and decisions: `tickets/in-progress/evaluations-927/ui-ux-spec.md`; starting states: `prototype-scenarios.md`.
+- The builder's replies, tests and outputs are scripted in `prototype/builder/`; four computers are shared by all pieces of work, a comparison takes two. Tests take seconds here.
+
 ## token-area-baseline-refresh-687 (Settings → Key Vault, Agent Runtimes, Model Routing, Token Statistics; the Token tab; the failed-turn card and the automatic-switch notice; these reflect `autobyteus-web@c13b29eb61`, 1.5.20-beta.8)
 
 ```bash
@@ -103,7 +108,6 @@ Open <http://127.0.0.1:4809/workspace> (1440×900), set the starting state, relo
 - A starting computer is listed ready 6 s after the first ask; open another tab and the Computers tab again to see its tile.
 - Tiles: Disconnect / Connect, View only / Control, Maximize (Esc restores). The picture is a local synthetic image; nothing is streamed.
 - The phone's VNC Viewer (`mobile_node_desktop`) uses the same copied session code and is unchanged.
-- **Evaluations** (<http://127.0.0.1:3927/evaluations>, main menu, below Projects). An example of every state; one started here takes about 45 s. Missing Computer Engine or API key: context `electron_internal` with `computerEngine` and `vault` (evaluations-927).
 - **Settings → Extensions → Computer Engine** (<http://127.0.0.1:4809/settings?section=extensions>, a desktop window: `localStorage.setItem('autobyteus.prototype.context', 'electron_internal')`): starting states `localStorage.setItem('autobyteus.prototype.computerEngine', …)`: (none: not installed; Install runs the scripted steps), `installed`, `running`, `off`, `failed`, `update`, `other_platform`; `electron_external` shows it not available on a node in Docker. Show settings opens the engine's own page (a byte copy of `computer-engine/ui/index.html`); Remove, View log and the switch work as on the other cards.
 - The worlds: `prototype/computers/computersWorld.mjs`, answered by `plugins/00.prototype-state.client.ts` (fetch and the local WebSocket); the Computer Engine lives in `prototype/nodes/private-network-world.mjs` with the other extensions. Restart the dev server after editing files under `prototype/` or `plugins/`.
 - Evidence: `ui-baseline-report.md` (first section), `evidence/computers-baseline-refresh-808/`.

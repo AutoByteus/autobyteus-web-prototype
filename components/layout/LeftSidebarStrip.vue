@@ -46,12 +46,13 @@
           class="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"
           aria-hidden="true"
         ></span>
+        <!-- evaluations-927 (design): the Agent Builder waits for the user's answer somewhere. -->
         <span
-          v-if="item.key === 'evaluations' && evaluations.waiting"
-          data-test="strip-evaluations-waiting"
+          v-if="item.key === 'agentBuilder' && builder.needsAnswer"
+          data-test="strip-agent-builder-waiting"
           class="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white"
           role="img"
-          :aria-label="t('evaluations.state.waiting')"
+          :aria-label="t('agentBuilder.state.needsAnswer')"
         ></span>
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
@@ -135,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
@@ -144,7 +146,6 @@ import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { useRunSectionModeStore } from '~/stores/runSectionModeStore';
 import { useApplicationRunsStore } from '~/stores/applicationRunsStore';
 import { useApplicationStore } from '~/stores/applicationStore';
-import { useEvaluationsStore } from '~/stores/evaluationsStore';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
 import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
 import { useShellPrimaryNavigation, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
@@ -162,8 +163,8 @@ const runningNames = computed(() => applicationRuns.runningIds
 // application-header-and-links-749: the application on screen, for its tile and controls under Applications.
 const shownApplication = computed(() => (applicationRuns.frontId ? applicationRuns.applicationOf(applicationRuns.frontId) : null));
 const stripMenuOpen = ref(false);
-const evaluations = useEvaluationsStore();
-if (isFeatureAvailableInRuntime('evaluations')) evaluations.refresh();
+const builder = useAgentBuilderStore();
+if (isFeatureAvailableInRuntime('agentBuilder')) builder.refresh();
 // While the application stops, its tile goes (nothing can be done; the Stop dialog shows "Stopping…").
 const shownStopping = computed(() => Boolean(applicationRuns.frontId) && applicationRuns.statusOf(applicationRuns.frontId!) === 'stopping');
 // The run-section entry keeps its tree icon in every view (the Projects page entry has the briefcase); its name says the

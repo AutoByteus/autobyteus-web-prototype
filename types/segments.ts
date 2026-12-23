@@ -145,7 +145,16 @@ export interface TurnFailureSegment {
   continued: boolean;
 }
 
+/** evaluations-927 (design): what the Agent Builder shows beside its words: a created agent, a test, or choices to click. */
+export interface BuilderSegment {
+  type: 'builder';
+  part: 'card' | 'choices';
+  workId: string;
+  lineId: string;
+}
+
 export type AIResponseSegment = 
+  | BuilderSegment
   | AIResponseTextSegment 
   | WriteFileSegment 
   | ThinkSegment

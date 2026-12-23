@@ -1,4 +1,3 @@
-import { isEvaluatorRun } from '~/prototype/evaluations/evaluationsWorld.mjs';
 import type { Conversation, UserMessage } from '~/types/conversation';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
@@ -247,9 +246,7 @@ export const buildRunHistoryTreeNodes = (params: {
   }));
 
   const localRuns: LocalRunSnapshot[] = [];
-  // evaluations-927 (design): an evaluator's run is in no list, also while it is open.
-  const listedContexts = new Map([...params.agentContexts].filter(([runId]) => !isEvaluatorRun(runId)));
-  for (const [runId, context] of listedContexts.entries()) {
+  for (const [runId, context] of params.agentContexts.entries()) {
     const workspaceRootPath =
       context.config.workspaceMetadata?.workspaceRootPath ||
       resolveWorkspaceRootPath(
@@ -298,7 +295,7 @@ export const buildRunHistoryTreeNodes = (params: {
     localRuns,
   });
 
-  return mergeRunTreeWithLiveContexts(projectedTree, listedContexts);
+  return mergeRunTreeWithLiveContexts(projectedTree, params.agentContexts);
 };
 
 export const buildRunHistoryTeamNodes = (params: {

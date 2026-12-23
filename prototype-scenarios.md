@@ -218,7 +218,6 @@ then the Computers tab. Every computer ID is invented; the screens are the inven
 | `autobyteus.prototype.computers` | (none) no node desktop, no computers: "This run has no computers." · `computers` (computer `cmp_7f3a91c2d4` ready, `cmp_b52e08aa61` starting, the node desktop; the starting one is ready 6 s after the first ask and shows so at the tab's next ask) · `computers_only` (one ready computer, no node desktop: a Mac node) · `starting` · `node_desktop` (the node desktop only) · `checking` (the node takes 10 minutes to answer: "Checking this run's computers…") · `computers_error` ("Cannot get this run's computers." with Retry; Retry lists the computer) · `node_error` ("Cannot reach the node." with Retry; Retry shows the node desktop) · `both_errors` · `computer_gone` (the computer is removed as its tile connects: "This computer was removed", then the tab asks again and shows the empty state) · `busy` (too many viewers: Retry) |
 
 | `autobyteus.prototype.computerEngine` | Settings → Extensions' Computer Engine card (with context `electron_internal`): (none) not installed (Install: "Downloading Computer Engine 1.0.0", its four files with progress, "Creating the virtual machine", "Installing Docker in the virtual machine", then On, about 14 s) · `installed` (On: "Stopped: starts when an agent creates a computer") · `running` (On: "Running") · `off` · `failed` (Install again) · `update` (1.0.0 installed, Update to 1.1.0) · `other_platform` (this computer is a Mac with Intel: no build). Context `electron_external` (a window on a node in Docker): not available on this node. The observation node takes it as `computerEngine` in the POST body of `/__prototype/scenario`. |
-| `autobyteus.prototype.evaluations` | Evaluations: (none) an example of every state · `first_time` none yet. What was started, stopped or deleted there is kept in `autobyteus.prototype.evaluationsWorld`; remove it to start over (evaluations-927) |
 
 Scripted outcomes: a ready computer's stream and the node desktop's stream play a picture and accept View only and Control (no input reaches anything); Disconnect, Connect, Maximize and Esc are the copied tile's own. With no key, the phone's `mobile_node_desktop` scenarios keep answering the node desktop as before.
 
@@ -281,3 +280,11 @@ Set the key in the browser console, then reload; remove it to reset.
 | `autobyteus.prototype.managedComputers` = `windows` with context `electron_internal` | The Windows app's own window: Agent Runtimes' sign-in finishes in Your AutoByteus's browser. Add `autobyteus.prototype.computers` = `node_desktop` so Open its screen shows its tile. |
 
 Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, every version and time is invented.
+
+## Starting states of evaluations-927 (Agent Builder, `/agent-builder`)
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.builder` | (none): three pieces of work at once and two earlier ones · `first_time`: nothing yet |
+
+What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes.

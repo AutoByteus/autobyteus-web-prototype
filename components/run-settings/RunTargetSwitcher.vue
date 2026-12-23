@@ -1,24 +1,19 @@
 <template>
   <!-- REQ-019: the heading of New chat and of the Org launch page is one "what to run" switcher.
        Agents and Agent Teams start in New chat; an Agent Org (no recipient) on the Org launch page. -->
-  <div ref="rootRef" class="relative flex max-w-full" :class="field ? 'w-full' : 'justify-center'" data-test="run-target-switcher">
-    <!-- evaluations-927 (design): the same menu under a form field. -->
+  <div ref="rootRef" class="relative flex max-w-full justify-center" data-test="run-target-switcher">
+    <!-- evaluations-927 (design): the same menu behind a chip, for one more choice at the end of a row. -->
     <button
-      v-if="field"
-      :id="fieldId"
+      v-if="chip"
       ref="triggerRef"
       type="button"
-      class="flex min-h-11 w-full items-center gap-2.5 rounded-lg border bg-white px-3 py-2 text-left text-sm focus:outline-none focus:ring-2"
-      :class="invalid ? 'border-red-400 focus:ring-red-500/20' : open ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500/20'"
+      class="inline-flex min-h-9 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-[0.8125rem] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
       aria-haspopup="listbox"
       :aria-expanded="open ? 'true' : 'false'"
-      :aria-describedby="describedBy"
       data-test="run-target-switcher-trigger"
       @click="toggle"
     >
-      <slot v-if="name" name="field-value"><span class="min-w-0 truncate font-medium text-slate-900">{{ name }}</span></slot>
-      <span v-else class="text-slate-500">{{ placeholder }}</span>
-      <Icon icon="heroicons:chevron-down" class="ml-auto h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
+      {{ name }}<Icon icon="heroicons:chevron-down" class="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
     </button>
     <button
       v-else
@@ -47,9 +42,8 @@
     <div
       v-if="open"
       ref="menuRef"
-      class="absolute top-full z-50 flex flex-col rounded-lg border border-gray-200 bg-white text-left shadow-lg"
-      :class="field ? 'left-0 mt-1 w-full' : 'left-1/2 mt-2 w-[23rem] max-w-[calc(100vw-1rem)]'"
-      :style="field ? undefined : { transform: `translateX(calc(-50% + ${menuShift}px))` }"
+      class="absolute left-1/2 top-full z-50 mt-2 flex w-[23rem] max-w-[calc(100vw-1rem)] flex-col rounded-lg border border-gray-200 bg-white text-left shadow-lg"
+      :style="{ transform: `translateX(calc(-50% + ${menuShift}px))` }"
       data-test="run-target-switcher-menu"
       @keydown="onKeydown"
     >
@@ -135,17 +129,13 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   /** projects-left-navigation (DEC-006): a run under a Project is an Agent or an Agent Team; Orgs start on their own page. */
   noOrgs?: boolean
-  /** evaluations-927 (design): a form field instead of the page heading, with its placeholder and error. */
-  field?: boolean
-  fieldId?: string
-  placeholder?: string
-  invalid?: boolean
-  describedBy?: string
-  /** Shown first, though it is in no list (the ready-made evaluator). */
+  /** evaluations-927 (design): a small chip instead of the page heading. */
+  chip?: boolean
+  /** evaluations-927 (design): shown first, though it is in no list (the ready-made Agent Builder). */
   leading?: { id: string; name: string; description: string } | null
-  /** Left out: the agent or team that is evaluated cannot judge itself. */
-  excludeKey?: string
-}>(), { avatarUrl: null, disabled: false, noOrgs: false, field: false, fieldId: undefined, placeholder: '', invalid: false, describedBy: undefined, leading: null, excludeKey: '' })
+  /** evaluations-927 (design): left out of the menu. */
+  excludeIds?: readonly string[]
+}>(), { avatarUrl: null, disabled: false, noOrgs: false, chip: false, leading: null, excludeIds: () => [] })
 const emit = defineEmits<{ (event: 'choose', choice: RunTargetChoice): void }>()
 
 const { t } = useLocalization()
@@ -186,7 +176,7 @@ const options = computed<RunTargetOption[]>(() => {
       description: org.description ?? '',
     })),
   ]
-  return props.excludeKey ? all.filter((option) => option.key !== props.excludeKey) : all
+  return all.filter((option) => !props.excludeIds.includes(option.id))
 })
 
 const filtered = computed(() => {
