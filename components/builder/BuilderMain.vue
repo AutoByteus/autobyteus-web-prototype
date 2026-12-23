@@ -178,5 +178,5 @@ onMounted(() => {
 
 <style scoped>
 /* Where the field is narrow, the runtime's name gives way before the model's. */
-:deep([data-test='chat-model-trigger'] > span:nth-child(2)) { flex-shrink: 100; }
+:deep([data-test='chat-model-trigger'] > span:nth-child(2)) { flex-shrink: 100000; }
 </style>
