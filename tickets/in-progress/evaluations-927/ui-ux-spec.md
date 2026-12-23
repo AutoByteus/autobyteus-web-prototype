@@ -47,7 +47,8 @@ Verdict words are those of round 2: Good, Mixed, Poor; compared: Better, No diff
 4. During an evaluation, old and new stand side by side with the agent's own steps in each. **Screen** opens that computer large, to look at (VIS-045, VIS-047). The view does not depend on the screen, which can stay empty.
 5. The two computers do one evaluation at a time. The next one says whom it waits for and starts by itself (VIS-046).
 6. A sign-in that expired: only that computer is asked for (VIS-048).
-7. Without all this the user can still keep a new version ("Keep it without a comparison"), or the old one.
+7. The computers have one fixed, quiet place: a small button at the top right of the opening page and of every conversation. It says **Set up computers**, **Creating computers**, **Computers ready**, **Computers at work** (blue dot) or **Sign in again** (amber dot). It opens the same steps, so the user can prepare them before he needs them (VIS-050, VIS-053). Once prepared it lists the two computers: ready and signed in as whom, or whose evaluation runs there, and **Screen** (VIS-051, VIS-052).
+8. Without all this the user can still keep a new version ("Keep it without a comparison"), or the old one.
 
 **Unproven:** a computer uses its own sign-in only after autobyteus-924. The provider's sign-in page and the computers' screens are stand-ins.
 

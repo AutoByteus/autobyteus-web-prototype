@@ -1,6 +1,8 @@
 <template>
   <!-- New chat's page: a new agent in the box, or one the user has by a click. -->
-  <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-white" data-testid="builder-start">
+  <div class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-white" data-testid="builder-start">
+    <!-- right-14: beside the tools icon of a start surface. -->
+    <BuilderComputers class="!absolute right-14 top-2.5 z-20" />
     <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[12vh] sm:px-6">
       <!-- One fixed agent: its name is the heading, nothing to choose. -->
       <h1 class="text-center text-3xl font-semibold tracking-tight text-gray-900">{{ AGENT_BUILDER.name }}</h1>
@@ -40,6 +42,7 @@ import ChatComposer from '~/components/chat/ChatComposer.vue'
 import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderComputers from './BuilderComputers.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'

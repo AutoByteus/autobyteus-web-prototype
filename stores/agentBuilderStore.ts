@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
 import {
-  AGENT_BUILDER, answer as answerWork, createdSubjects, deleteWork, createComputers as makeComputers, listWorks, setLanguage, setNode, signInComputer, startWithTarget, startWithWords, stopWork, takeKey as useKeyInstead,
-  type BuilderTarget, type Work,
+  AGENT_BUILDER, answer as answerWork, computersNow, createdSubjects, deleteWork, createComputers as makeComputers, listWorks, setLanguage, setNode, signInComputer, startWithTarget, startWithWords, stopWork, takeKey as useKeyInstead,
+  type BuilderTarget, type ComputersNow, type Work,
 } from '~/prototype/builder/builderWorld.mjs'
 import { GetExtensions } from '~/graphql/queries/extensionsQueries'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
@@ -46,6 +46,7 @@ const messagesOf = (work: Work): Message[] => {
 /** evaluations-927 (design, round 3): the pieces of work with the Agent Builder (prototype/builder/builderWorld.mjs). */
 export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const works = ref<Work[]>([])
+  const computers = ref<ComputersNow | null>(null)
   const contexts = new Map<string, AgentContext>()
   const revisions = new Map<string, string>()
   const heights = new Map<string, string>()
@@ -93,6 +94,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
 
   const refresh = () => {
     works.value = listWorks()
+    computers.value = computersNow()
     listCreated()
     for (const work of works.value) {
       const context = contextOf(work)
@@ -105,6 +107,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       context.state.currentStatus = (work.settingUp ? 'idle' : work.state === 'working' || work.state === 'waitsForComputer' ? 'running' : 'idle') as typeof context.state.currentStatus
     }
     const active = works.value.some((work) => work.state === 'working' || work.state === 'waitsForComputer' || work.log.at(-1)?.card?.type === 'need')
+      || computers.value.computers.some((computer) => computer.state === 'creating')
     if (active && !timer) timer = setInterval(refresh, 500)
     if (!active && timer) { clearInterval(timer); timer = null }
   }
@@ -125,5 +128,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const signIn = (number: number, email: string) => { signInComputer(number, email); refresh() }
   const takeKey = () => { useKeyInstead(); refresh() }
 
-  return { works, needsAnswer, refresh, checkNode, createComputers, signIn, takeKey, byId, contextOf, startWords, startTarget, answer, stop, remove }
+  return { works, computers, needsAnswer, refresh, checkNode, createComputers, signIn, takeKey, byId, contextOf, startWords, startTarget, answer, stop, remove }
 })

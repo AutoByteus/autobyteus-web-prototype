@@ -9,14 +9,18 @@ export interface TestCard {
   /** Why it could not run. */
   failure: { kind: 'keyRefused'; provider: string } | { kind: 'noSpace' } | null
   /** While it runs: what the agent does in each computer (old, new). While it waits: whose evaluation is before it. */
-  activity: { steps: string[]; done: boolean }[]; waitsFor: { id: string; name: string } | null
+  activity: { steps: string[]; done: boolean }[]; waitsFor: { id: string; name: string } | null; setUp: SetUp | null
   verdict: Verdict; why: string; untested: string[]; models: { member: string | null; model: string }[]; runs: TestRun[]
 }
 export type EngineState = 'ready' | 'missing' | 'off' | 'busy' | 'notHere'
 /** One of the two kept computers: 1 runs the old version, 2 the new one. */
 export interface BuilderComputer { number: number; email: string | null; state: 'none' | 'creating' | 'signIn' | 'expired' | 'signedIn' }
-/** The steps before an evaluation; ticked live, `settled` once the evaluation went on. `shows`: only what was missing. */
-export interface NeedCard { type: 'need'; shows: { engine: boolean; create: boolean; signIn: number[] }; settled: boolean; engine: EngineState; useKey: boolean; hasKey: boolean; computers: BuilderComputer[] }
+/** The steps before an evaluation, live. `shows`: the first time all of them, later only what is missing again. */
+export interface SetUp { shows: { engine: boolean; create: boolean; signIn: number[] }; engine: EngineState; useKey: boolean; hasKey: boolean; computers: BuilderComputer[] }
+/** In a conversation; `settled` once the evaluation went on. */
+export interface NeedCard extends SetUp { type: 'need'; settled: boolean }
+/** Their fixed place on the page. `work`: whose evaluation runs in it. */
+export interface ComputersNow extends SetUp { ready: boolean; computers: (BuilderComputer & { work: { id: string; name: string } | null })[] }
 export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; text?: string; choices: string[]; /** The choices are equal answers: none is the main button. */ even?: boolean; card: CreatedCard | TestCard | NeedCard | null }
 export interface Work { id: string; subject: BuilderTarget | null; newKind: 'agent' | 'team'; createdAt: number; updatedAt: number; state: WorkState; /** The two computers are being made: nothing to stop. */ settingUp: boolean; log: WorkLine[] }
 export const AGENT_BUILDER: BuilderTarget
@@ -33,3 +37,4 @@ export const createComputers: () => void
 export const signInComputer: (number: number, email: string) => void
 export const takeKey: () => void
 export const setLanguage: (language: 'en' | 'zh') => void
+export const computersNow: (now?: number) => ComputersNow

@@ -1,7 +1,7 @@
 <template>
-  <!-- What an evaluation needs, once: short steps, one button at a time, each ticked by itself. Later only what is missing again. -->
-  <p v-if="need.settled" class="my-3 flex items-center gap-2 text-sm text-gray-600" data-testid="builder-set-up-done"><Icon icon="heroicons:check-circle-20-solid" class="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />{{ t(need.useKey ? 'agentBuilder.setUp.readyKey' : 'agentBuilder.setUp.ready', { account: ACCOUNT }) }}</p>
-  <section v-else class="my-3 max-w-2xl overflow-hidden rounded-xl border border-gray-200 bg-white" :aria-label="t('agentBuilder.setUp.aria')" data-testid="builder-set-up">
+  <!-- What evaluations need, once: short steps, one button at a time, each ticked by itself. Later only what is missing
+       again. The same steps in a conversation and in the computers' fixed place on the page. -->
+  <section :aria-label="t('agentBuilder.setUp.aria')" data-testid="builder-set-up">
     <p v-if="never" class="px-4 py-3 text-sm leading-6 text-gray-700">
       {{ t('agentBuilder.setUp.engineNever') }}
       <NuxtLink to="/settings?section=extensions&extension=computer-engine" class="font-medium text-blue-700 hover:underline">{{ t('agentBuilder.setUp.engineWhy') }}</NuxtLink>
@@ -39,11 +39,11 @@ import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderScreen from './BuilderScreen.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { ACCOUNT, type NeedCard } from '~/prototype/builder/builderWorld.mjs'
+import { ACCOUNT, type SetUp } from '~/prototype/builder/builderWorld.mjs'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 
-const props = defineProps<{ need: NeedCard }>()
+const props = defineProps<{ need: SetUp }>()
 const { t } = useLocalization()
 const store = useAgentBuilderStore()
 const extensions = useExtensionsStore()

@@ -7,6 +7,7 @@
       <span v-else class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-400"><Icon icon="heroicons:plus" class="h-4 w-4" aria-hidden="true" /></span>
       <h1 class="min-w-0 truncate text-base font-medium text-gray-800">{{ work.subject?.name ?? t(work.newKind === 'team' ? 'agentBuilder.rows.newTeam' : 'agentBuilder.rows.newAgent') }}</h1>
       <span class="flex shrink-0 items-center gap-1.5 text-sm text-gray-600" data-testid="builder-state"><BuilderStateDot :state="work.state" />{{ t(`agentBuilder.state.${work.state}`) }}</span>
+      <BuilderComputers class="ml-auto shrink-0" />
     </div>
     <div class="flex min-h-0 flex-1 flex-col gap-3 p-4">
       <AgentConversationFeed
@@ -30,6 +31,7 @@ import { Icon } from '@iconify/vue'
 import ChatComposer from '~/components/chat/ChatComposer.vue'
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderComputers from './BuilderComputers.vue'
 import BuilderStateDot from './BuilderStateDot.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useLocalization } from '~/composables/useLocalization'
