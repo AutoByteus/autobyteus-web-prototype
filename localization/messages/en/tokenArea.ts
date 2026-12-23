@@ -57,8 +57,10 @@ const tokenAreaMessages = {
 
   // The Token tab
   'usage.estimatedCost': 'Estimated cost',
-  'usage.inputTokens': 'All calls: Input {{tokens}}',
+  'usage.inputTokens': 'Input {{tokens}}',
   'usage.outputTokens': 'Output {{tokens}}',
+  'usage.tokensMeaning': 'All model calls so far. Cache hit: input read from the cache, as a share of all input.',
+  'usage.tokensMeaningNoCache': 'All model calls so far.',
   'usage.includesOne': 'Includes 1 delegated run',
   'usage.includes': 'Includes {{count}} delegated runs',
   'usage.input': 'Input',

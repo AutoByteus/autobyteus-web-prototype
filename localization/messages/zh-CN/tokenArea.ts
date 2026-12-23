@@ -88,8 +88,10 @@ const tokenAreaMessages = {
   'usage.unpricedApart': '{{tokens}} 个 token 无价格，未计入任何金额。',
   'usage.includesOne': '含 1 个委派运行',
   'usage.includes': '含 {{count}} 个委派运行',
-  'usage.inputTokens': '全部调用：输入 {{tokens}}',
+  'usage.inputTokens': '输入 {{tokens}}',
   'usage.outputTokens': '输出 {{tokens}}',
+  'usage.tokensMeaning': '到目前为止的全部模型调用。缓存命中：从缓存读取的输入占全部输入的比例。',
+  'usage.tokensMeaningNoCache': '到目前为止的全部模型调用。',
 } as const satisfies TranslationCatalog;
 
 export default tokenAreaMessages;
