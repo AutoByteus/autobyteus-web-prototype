@@ -22,7 +22,7 @@
       role="menu"
       :aria-label="t('agentBuilder.choice.menu')"
       class="z-50 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 text-left shadow-lg"
-      :class="popover.narrow.value ? 'fixed inset-x-2 bottom-2 max-h-[80vh]' : ['absolute right-0 w-[19rem] max-w-[calc(100vw-1rem)]', popover.placement.value === 'above' ? 'bottom-full mb-1.5' : 'top-full mt-1.5']"
+      :class="popover.narrow.value ? 'fixed inset-x-2 bottom-2 max-h-[80vh]' : ['absolute left-0 w-[19rem] max-w-[calc(100vw-1rem)]', popover.placement.value === 'above' ? 'bottom-full mb-1.5' : 'top-full mt-1.5']"
       :style="popover.narrow.value ? undefined : { maxHeight: `${popover.maxHeight.value}px`, ...inBoundary.style.value }"
       data-testid="builder-choice-menu"
       @keydown="onKeydown"

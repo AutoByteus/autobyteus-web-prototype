@@ -10,12 +10,13 @@
       @drop.prevent="drop"
     >
       <div class="mx-auto max-w-5xl">
-        <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <header>
           <h1 class="text-2xl font-semibold tracking-tight text-gray-900">{{ AGENT_BUILDER.name }}</h1>
-          <!-- For both ways: who does the work, only with several builders, and the model it works with. -->
-          <div v-if="store.canBuild" class="-mr-2 flex min-w-0 items-center gap-0.5">
-            <BuilderChoice v-if="builder && store.builders.length > 1" :builders="store.builders" :current="builder" @choose="(choice) => { chosen = choice.id }" />
-            <ChatModelMenu :runtime-kind="model.runtimeKind" :llm-model-identifier="model.llmModelIdentifier" :model-label="modelLabel" @select="(choice) => { model = choice }" />
+          <!-- Once, for both ways: who does the work, only with several builders, and the runtime and model it works with. -->
+          <div v-if="store.canBuild" class="mt-2 flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-gray-600" :class="modelRead ? '' : 'invisible'" data-testid="builder-model">
+            <BuilderChoice v-if="builder && store.builders.length > 1" class="rounded-md border border-gray-300" :builders="store.builders" :current="builder" @choose="(choice) => { chosen = choice.id }" />
+            <span>{{ t(store.builders.length > 1 ? 'agentBuilder.model.builderWith' : 'agentBuilder.model.with') }}</span>
+            <ChatModelMenu class="rounded-md border border-gray-300" align="left" placement="auto" :runtime-kind="model.runtimeKind" :llm-model-identifier="model.llmModelIdentifier" :model-label="modelLabel" @select="chooseModel" />
           </div>
         </header>
 
@@ -27,7 +28,7 @@
           </section>
           <section class="flex min-w-0 flex-col" aria-labelledby="builder-improve-title">
             <h2 id="builder-improve-title" class="mb-2.5 text-[0.9375rem] font-semibold text-gray-900">{{ t('agentBuilder.improve.title') }}</h2>
-            <BuilderOrder v-model:text="better" class="min-h-[13.5rem] flex-1" :subject="ready" :dragging="dragging" :starting="starting" @remove="ready = null" @start="start" />
+            <BuilderOrder v-model:text="better" class="min-h-[13.5rem] flex-1" :subject="ready" :dragging="dragging" :starting="starting || !model.llmModelIdentifier" @remove="ready = null" @start="start" />
           </section>
         </div>
         <p class="sr-only" role="status">{{ told }}</p>
@@ -59,10 +60,11 @@ import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID } from '~/utils/chat/chatDefaults'
-import { readChatLastModel } from '~/utils/chat/chatLastModelPreference'
+import { readChatLastModel, type ChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 import { definitionStartOrder, resolveStartModel } from '~/utils/runSettings/startModelDefaults'
 
+const LAST_MODEL_KEY = 'autobyteus.agentBuilder.lastModel'
 const { t } = useLocalization()
 const router = useRouter()
 const store = useAgentBuilderStore()
@@ -94,7 +96,7 @@ const told = ref('')
 /** He stays here, so that he can start the next one. */
 const start = async () => {
   const subject = ready.value
-  if (!subject || starting.value) return
+  if (!subject || starting.value || !model.value.llmModelIdentifier) return
   starting.value = true
   try {
     fresh.value = await store.startTarget(subject, better.value.trim(), settings())
@@ -116,7 +118,7 @@ const target: ComposerTarget = {
   key: 'temp-agent-builder', context, draftOwner: buildAgentDraftContextFileOwner('temp-agent-builder'), access: 'draft',
   send: async () => {
     const text = context.requirement.trim()
-    if (!text) return
+    if (!text || !model.value.llmModelIdentifier) return
     const files = [...context.contextFilePaths]
     context.requirement = ''
     context.contextFilePaths = []
@@ -124,11 +126,15 @@ const target: ComposerTarget = {
   },
 }
 
-// The model starts as in New chat: the last one used, else the node's default.
+// The last choice on this page; before the first one, as in New chat.
 const model = ref({ runtimeKind: DEFAULT_AGENT_RUNTIME_KIND as string, llmModelIdentifier: '' })
+const modelRead = ref(false)
+const chooseModel = (choice: ChatLastModel) => { model.value = { ...choice }; try { localStorage.setItem(LAST_MODEL_KEY, JSON.stringify(model.value)) } catch { /* not kept */ } }
+const lastChoice = (): ChatLastModel | null => { try { return JSON.parse(localStorage.getItem(LAST_MODEL_KEY) || 'null') } catch { return null } }
 const modelLabel = computed(() => catalog.modelLabel(model.value.runtimeKind, model.value.llmModelIdentifier))
-void resolveStartModel(definitionStartOrder({ definitionDefaults: null, lastChatModel: readChatLastModel() }), startModelCatalog(), DEFAULT_AGENT_RUNTIME_KIND).catch(() => null).then((choice) => {
+void resolveStartModel(definitionStartOrder({ definitionDefaults: null, lastChatModel: lastChoice() ?? readChatLastModel() }), startModelCatalog(), DEFAULT_AGENT_RUNTIME_KIND).catch(() => null).then((choice) => {
   if (choice && !model.value.llmModelIdentifier) model.value = { runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier }
+  modelRead.value = true
 })
 
 onMounted(() => {

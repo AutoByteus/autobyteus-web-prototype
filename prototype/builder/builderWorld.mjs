@@ -23,7 +23,7 @@ import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 11
+const FORM = 12
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -46,7 +46,7 @@ const save = () => { try { localStorage.setItem(WORLD_KEY, JSON.stringify(memory
 const WRITER = { kind: 'agent', id: 'agent-writer', name: 'Documentation Writer' }
 const TEAM = { kind: 'team', id: 'team-product', name: 'Product Review Team' }
 const MODELS = { 'team-product': [{ member: 'researcher', model: 'mock/claude' }, { member: 'writer', model: 'mock/gpt-prototype' }] }
-const modelsOf = (work) => MODELS[work?.subject?.id] ?? [{ member: null, model: 'mock/claude' }]
+const modelsOf = (work) => MODELS[work?.subject?.id] ?? [{ member: null, model: work?.model?.llmModelIdentifier || 'mock/claude' }]
 const accountsOf = (work) => [...new Set(modelsOf(work).map((entry) => accountOf(entry.model)))]
 
 // ---- The language the user reads (in the app the agent writes in it by itself) ----
@@ -82,6 +82,8 @@ const say = (text, wait = 1500) => ({ wait, say: text })
 const ask = (text, phase, wait = 1500) => ({ wait, say: text, ask: phase })
 /** What he must answer: the page sees that this conversation needs him. */
 const question = (text, phase, action, wait = 1500) => ({ wait, request: { action, description: text }, phase })
+/** The end of an evaluation: a new agent is finished now and is added; one he has goes on with `steps`. */
+const settle = (...steps) => ({ wait: 600, settle: steps })
 const sentence = (...parts) => parts.filter(Boolean).join(language === 'zh' ? '' : ' ')
 const listOf = (names) => names.join(language === 'zh' ? ' 和 ' : ' and ')
 /** Before an evaluation: `test` goes on by itself once nothing is missing. */
@@ -94,7 +96,7 @@ const request = (action, description, test, byKey = false) => {
 /** The next thing that is missing. `told`: he knows already why. `asked`: he wrote that he did it. */
 const prepareSteps = (work, step) => {
   const { prepare: test, neverText, told, asked, noKey } = step
-  if (never()) return [say(sentence(neverText, T().neverWhy), 0)]
+  if (never()) return [say(sentence(neverText, T().neverWhy), 0), settle()]
   if (node.engine !== 'ready') return [request(T().engine[node.engine === 'off' ? 'turnOn' : 'install'], T().engine[node.engine === 'busy' ? 'busy' : asked ? 'still' : node.engine === 'off' ? 'whyOff' : 'why'], test)]
   // After the engine he knows what the computers are for, not yet what they download.
   if (!thereAre()) return [...(told && !asked ? [] : [say(T()[asked ? 'createsNow' : 'createsComputers'](node.download), 0)]), { wait: told && !asked ? 0 : 900, computers: true }, prepare(test, neverText, { told: true })]
@@ -135,7 +137,7 @@ const evaluateSteps = (work, { told = false } = {}) => {
   return [
     ...(told ? [] : [say(sentence(T().evaluating, known.noTools, cost(work)), 1200)]),
     { wait: 1200, test }, say(resultText(work, test)),
-    ...(weak ? improveSteps(work) : [say(T().noOffer, 0)]),
+    ...(weak ? improveSteps(work) : [settle(say(T().noOffer, 0))]),
   ]
 }
 const compareSteps = (work, names = null) => {
@@ -145,13 +147,13 @@ const compareSteps = (work, names = null) => {
   return [
     { wait: 1200, test }, say(resultText(work, test)),
     names ? say(T().namedDone, 0)
-      : scripts().COMPARISONS[script].verdict === 'better' ? question(T().keep(work.subject.name), 'keep', T().decide, 600) : say(T().notBetter(work.subject.name), 0),
+      : scripts().COMPARISONS[script].verdict === 'better' ? settle(question(T().keep(work.subject.name), 'keep', T().decide, 0)) : settle(say(T().notBetter(work.subject.name), 0)),
   ]
 }
 const improveSteps = (work) => {
   const { change } = knownOf(work)
-  if (!lacks(work)) return [say(T().comparing(change, work.subject.name), 3500), ...compareSteps(work)]
-  return [say(T().changed(change, work.subject.name), 3500), prepare({ compare: true }, T().compareNever)]
+  if (!lacks(work)) return [say(T().comparing(change, work.draft ? null : work.subject.name), 3500), ...compareSteps(work)]
+  return [say(T().changed(change, work.draft ? null : work.subject.name), 3500), prepare({ compare: true }, T().compareNever)]
 }
 const namedSteps = (work, names) => (lacks(work) ? [prepare({ compare: true, names }, T().compareNever)] : [say(sentence(T().comparingNamed(names), cost(work))), ...compareSteps(work, names)])
 
@@ -191,12 +193,12 @@ const nextSteps = (work, text) => {
   if (phase === 'describe') {
     const known = knownOf(work)
     return [say(T().creating, 1200), { wait: 4500, create: true },
-      never() ? prepare({ compare: false }, T().offerNever) : ask(T().offer(known.test, cost(work)), 'test', 900)]
+      ...(never() ? [] : [say(sentence(T().drafted, known.test, cost(work), T().earlier), 900)]), prepare({ compare: false }, T().evaluateNever)]
   }
-  if (phase === 'test') return no ? [say(T().ready(name))] : evaluateSteps(work, { told: true })
   if (phase === 'keep' && (yes || no)) return [say(no ? T().keptOld(name) : node.packaged[work.subject.id] ? T().keptCopy(name, node.packaged[work.subject.id]) : T().keptNew(name))]
   if (phase === 'need') {
     const test = held.need
+    if (work.draft && (no || T().keepsUntested.test(text))) return [settle()]
     if (T().keepsUntested.test(text)) return [say(T().keptNew(name))]
     if (no) return [say(test.only ? T().later : test.names || test.again || test.retest ? T().stays : test.compare ? T().keptOld(name) : T().ready(name))]
     const neverText = test.compare ? T().compareNever : T().evaluateNever
@@ -238,8 +240,9 @@ const make = (id, at, more = {}) => ({ id, subject: null, idea: null, wish: '', 
 const testRun = (test, more = {}) => ({ names: null, from: 0, startedAt: null, perRun: PER_RUN, language, ...test, ...more })
 const createdLines = (work, at) => {
   entry(work, 'builder', { tool: { kind: 'write', path: `${BUILDER_FOLDER}/${work.id}/${work.subject.kind}.md`, content: agentFile(work.subject) } }, at)
-  entry(work, 'builder', { text: T().created(work.subject) }, at)
 }
+/** From now on it stands under Agents or Agent Teams, and in the page's list. */
+const add = (work, at) => { work.draft = false; world().created.push(work.subject); entry(work, 'builder', { text: T().created(work.subject) }, at) }
 
 const examples = (now, seed) => {
   const words = T().examples
@@ -291,7 +294,7 @@ const examples = (now, seed) => {
   createdLines(mail, now - 5 * DAY)
   entry(mail, 'builder', { test: testRun(evaluated, { startedAt: now - 5 * DAY - 40 * MINUTE }) }, now - 5 * DAY)
   entry(mail, 'builder', { text: resultText(mail, evaluated) }, now - 5 * DAY)
-  entry(mail, 'builder', { text: T().noOffer }, now - 5 * DAY)
+  entry(mail, 'builder', { text: T().created(mail.subject) }, now - 5 * DAY)
   return [meeting, writer, team, facts, mail]
 }
 /** The evaluation at work ended without a result; `held` keeps how it goes on. */
@@ -385,7 +388,8 @@ const advance = (work, now) => {
     work.queue = work.queue.slice(1)
     if (step.say) entry(work, 'builder', { text: step.say }, now)
     if (step.ask) work.phase = step.ask
-    if (step.create) { work.subject = newSubject(work); world().created.push(work.subject); createdLines(work, now) }
+    if (step.create) { work.subject = newSubject(work); work.draft = true; createdLines(work, now) }
+    if (step.settle) { if (work.draft) add(work, now); else work.queue = [...step.settle, ...work.queue] }
     if (step.test) entry(work, 'builder', { test: testRun(step.test) }, now)
     if (step.computers) world().computers.forEach((computer, index) => { if (computer.readyAt) return; computer.readyAt = now + FIRST_START[index]; entry(work, 'builder', { tool: { kind: 'computer', number: computer.number } }, now) })
     if (step.request) { Object.assign(work, step.phase ? { phase: step.phase } : { phase: 'need', held: { need: step.need } }); entry(work, 'builder', { request: step.request }, now) }
@@ -485,6 +489,8 @@ export const answer = (id, text, targets = [], files = []) => {
   // After "prepare the computers" he names what to work on.
   const named = work.phase === 'start' && namedIn(text, targets)
   if (named) Object.assign(work, { subject: named, phase: null })
+  // He wants the new one before it is evaluated; an evaluation at work goes on.
+  if (work.draft && T().addNow.test(text)) { add(work, now); if (work.phase) Object.assign(work, { phase: null, held: null }); save(); return }
   const steps = nextSteps(work, text)
   Object.assign(work, { restarted: false, phase: null })
   enqueue(work, steps, now)

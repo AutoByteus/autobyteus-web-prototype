@@ -1,6 +1,8 @@
 /** evaluations-927 (design): the Agent Builder. Its name stays as it is, like Computer Engine. */
 export default {
   'agentBuilder.create.title': '创建新的',
+  'agentBuilder.model.with': '使用',
+  'agentBuilder.model.builderWith': '使用',
   'agentBuilder.create.placeholder': '它应该做什么？例如：整理我的客户邮件',
   'agentBuilder.improve.title': '评估并改进已有的',
   'agentBuilder.improve.drag': '把智能体或团队拖到这里',
@@ -15,7 +17,8 @@ export default {
   'agentBuilder.list.search': '搜索',
   'agentBuilder.list.agents': '智能体',
   'agentBuilder.list.teams': '智能体团队',
-  'agentBuilder.list.none': '没有找到',
+  'agentBuilder.list.none': '“{tab}”中没有找到',
+  'agentBuilder.list.other': '查看“{tab}”中的 {count} 个',
   'agentBuilder.work.now': '进行中',
   'agentBuilder.work.earlier': '更早',
   'agentBuilder.work.all': '显示全部 {{count}} 个',

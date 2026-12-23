@@ -1,6 +1,8 @@
 /** evaluations-927 (design): the Agent Builder. */
 export default {
   'agentBuilder.create.title': 'Create a new one',
+  'agentBuilder.model.with': 'Works with',
+  'agentBuilder.model.builderWith': 'works with',
   'agentBuilder.create.placeholder': 'What should it do? For example: sort my customer emails',
   'agentBuilder.improve.title': 'Evaluate and improve one you have',
   'agentBuilder.improve.drag': 'Drag an agent or team here',
@@ -15,7 +17,8 @@ export default {
   'agentBuilder.list.search': 'Search',
   'agentBuilder.list.agents': 'Agents',
   'agentBuilder.list.teams': 'Agent Teams',
-  'agentBuilder.list.none': 'Nothing found',
+  'agentBuilder.list.none': 'No match under {tab}',
+  'agentBuilder.list.other': 'Show {count} under {tab}',
   'agentBuilder.work.now': 'Now',
   'agentBuilder.work.earlier': 'Earlier',
   'agentBuilder.work.all': 'Show all {{count}}',
