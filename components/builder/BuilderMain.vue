@@ -20,14 +20,14 @@
         </header>
 
         <BuilderPackage v-if="!store.canBuild" class="mt-6" />
-        <div v-else class="mt-6 grid gap-x-6 gap-y-7 [grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))]">
+        <div v-else class="mt-6 grid gap-x-6 gap-y-7 [grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr))]">
           <section class="flex min-w-0 flex-col" aria-labelledby="builder-create-title">
             <h2 id="builder-create-title" class="mb-2.5 text-[0.9375rem] font-semibold text-gray-900">{{ t('agentBuilder.create.title') }}</h2>
             <ChatComposer class="builder-create min-h-[13.5rem] flex-1" :target="target" :placeholder="t('agentBuilder.create.placeholder')" :skill-options="null" />
           </section>
           <section class="flex min-w-0 flex-col" aria-labelledby="builder-improve-title">
             <h2 id="builder-improve-title" class="mb-2.5 text-[0.9375rem] font-semibold text-gray-900">{{ t('agentBuilder.improve.title') }}</h2>
-            <BuilderOrder v-model:text="better" class="min-h-[13.5rem] flex-1" :subject="ready" :dragging="dragging" :starting="starting || !model.llmModelIdentifier" @remove="ready = null" @start="start" />
+            <BuilderOrder v-model:text="better" class="min-h-[13.5rem] flex-1" :subject="ready" :dragging="dragging" :starting="starting || !model.llmModelIdentifier" @list="panelRef?.expand()" @remove="ready = null" @start="start" />
           </section>
         </div>
         <p class="sr-only" role="status">{{ told }}</p>
@@ -35,7 +35,7 @@
         <BuilderWorkList class="mt-9" :fresh="fresh" />
       </div>
     </div>
-    <BuilderList v-if="store.canBuild" :subjects="own" :chosen="ready?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" ref="panelRef" :subjects="own" :chosen="ready?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
@@ -45,9 +45,9 @@ import { useRouter } from 'vue-router'
 import ChatComposer from '~/components/chat/ChatComposer.vue'
 import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
 import BuilderChoice from './BuilderChoice.vue'
-import BuilderList from './BuilderList.vue'
 import BuilderOrder from './BuilderOrder.vue'
 import BuilderPackage from './BuilderPackage.vue'
+import BuilderPanel from './BuilderPanel.vue'
 import BuilderWorkList from './BuilderWorkList.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
@@ -78,6 +78,7 @@ const own = computed<BuilderTarget[]>(() => [
 ].sort((a, b) => a.name.localeCompare(b.name)))
 
 // ---- One he has ----
+const panelRef = ref<{ expand: () => void } | null>(null)
 const ready = ref<BuilderTarget | null>(null)
 const better = ref('')
 const put = (subject: BuilderTarget) => { ready.value = subject }

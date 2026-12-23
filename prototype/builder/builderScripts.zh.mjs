@@ -249,9 +249,9 @@ export const TEXT = {
   beingCreated: '两台电脑正在创建中。创建好后我会继续。',
   signIn: {
     action: '登录',
-    first: ({ accounts }) => `请在两台电脑上登录 ${accounts}，然后写给我。点击上面的“打开电脑”可以看到屏幕；在那里点击“仅查看”即可开始操作。`,
-    more: ({ accounts, computer }) => `它还要用 ${accounts}。请在${computer ? `“${computer}”上` : '两台电脑上'}登录一次，然后写给我。屏幕在“电脑”标签页中。`,
-    again: ({ accounts, computer }) => `${accounts} 在${computer ? `“${computer}”上` : '两台电脑上'}的登录已失效。请重新登录，然后写给我。屏幕在“电脑”标签页中。`,
+    first: ({ accounts }) => `请在两台电脑上登录 ${accounts}，然后写给我。在右边的每个屏幕上点击“仅查看”即可操作，然后把它放大。`,
+    more: ({ accounts, computer }) => `它还要用 ${accounts}。请在${computer ? `“${computer}”上` : '两台电脑上'}登录一次，然后写给我。`,
+    again: ({ accounts, computer }) => `${accounts} 在${computer ? `“${computer}”上` : '两台电脑上'}的登录已失效。请重新登录，然后写给我。`,
     still: (missing) => `还没有全部登录。缺少：${missing.map(({ account, computer }) => `“${computer}”上的 ${account}`).join('，')}。请在那里登录，然后写给我。`,
     noKey: ({ accounts }) => `密钥库中没有 ${accounts} 的 API 密钥。请在那里添加，或在电脑上登录，然后写给我。`,
   },

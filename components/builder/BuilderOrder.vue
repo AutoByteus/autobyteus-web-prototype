@@ -1,14 +1,16 @@
 <template>
-  <!-- Empty: where he drops one. Filled: which one it is, a sentence if he likes, and Start. Nothing runs before that. -->
-  <div
+  <!-- Empty: where he drops one; a click opens the list when it is collapsed. Filled: which one it is, a sentence if he likes, and Start. Nothing runs before that. -->
+  <button
     v-if="!subject"
-    class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors motion-reduce:transition-none"
+    type="button"
+    class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none"
     :class="dragging === 'over' ? 'border-blue-500 bg-blue-50' : dragging === 'away' ? 'border-blue-300 bg-blue-50/40' : 'border-gray-300 bg-white'"
     data-testid="builder-area"
+    @click="emit('list')"
   >
     <Icon icon="heroicons:arrow-down-tray" class="h-7 w-7" :class="dragging === 'no' ? 'text-gray-400' : 'text-blue-600'" aria-hidden="true" />
-    <p class="mt-3 text-base font-medium" :class="dragging === 'no' ? 'text-gray-800' : 'text-blue-700'">{{ t(dragging === 'no' ? 'agentBuilder.improve.drag' : 'agentBuilder.improve.drop') }}</p>
-  </div>
+    <span class="mt-3 text-base font-medium" :class="dragging === 'no' ? 'text-gray-800' : 'text-blue-700'">{{ t(dragging === 'no' ? 'agentBuilder.improve.drag' : 'agentBuilder.improve.drop') }}</span>
+  </button>
   <form
     v-else
     class="flex flex-col rounded-xl border bg-white shadow-sm transition-colors motion-reduce:transition-none"
@@ -49,7 +51,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import type { BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
 
 const props = defineProps<{ subject: BuilderTarget | null; text: string; /** An agent is on its way: `over` this side of the page, or still `away`. */ dragging: 'no' | 'away' | 'over'; starting: boolean }>()
-const emit = defineEmits<{ (event: 'update:text', text: string): void; (event: 'remove'): void; (event: 'start'): void }>()
+const emit = defineEmits<{ (event: 'update:text', text: string): void; (event: 'list'): void; (event: 'remove'): void; (event: 'start'): void }>()
 const { t } = useLocalization()
 const startRef = ref<HTMLElement | null>(null)
 // No typing is needed: Enter starts.

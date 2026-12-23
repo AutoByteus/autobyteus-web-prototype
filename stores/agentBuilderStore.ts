@@ -4,6 +4,7 @@ import {
   AGENT_BUILDER, BUILDER_FOLDER, answer as answerWork, computersMade, createdSubjects, deleteWork, fileText, listWorks, setLanguage, setNode, signInComputer, signInPagesIn, startWithTarget, startWithWords, stopWork,
   type Builder, type BuilderTarget, type Work, type WorkPart, type WorkStart,
 } from '~/prototype/builder/builderWorld.mjs'
+import type { TabName } from '~/composables/useRightSideTabs'
 import { createBuilderScreen } from '~/prototype/builder/builderScreen.mjs'
 import { liveScreens } from '~/prototype/computers/computersWorld.mjs'
 import { GetExtensions } from '~/graphql/queries/extensionsQueries'
@@ -231,6 +232,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (work) { useAgentContextsStore().runs.set(builderRunId(id), contextOf(work)); showSteps(work) }
     return Boolean(work)
   }
+  /** The right panel as he left it, for each conversation with computers. */
+  const panels = new Map<string, { tab: TabName; open: boolean }>()
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
   const needsAnswer = computed(() => works.value.some((work) => work.state === 'needsAnswer'))
   const targets = (): BuilderTarget[] => [
@@ -257,5 +260,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const stop = (runId: string) => { stopWork(runId.slice(BUILDER_RUN_PREFIX.length)); refresh() }
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); useAgentContextsStore().runs.delete(builderRunId(id)); refresh() }
 
-  return { builderPackage, builders, canBuild, addPackage, works, needsAnswer, refresh, checkNode, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { builderPackage, builders, canBuild, addPackage, works, needsAnswer, refresh, checkNode, byId, show, panels, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

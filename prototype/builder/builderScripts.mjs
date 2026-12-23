@@ -320,9 +320,9 @@ export const TEXT = {
   beingCreated: 'The two computers are being created. I go on when they are there.',
   signIn: {
     action: 'Sign in',
-    first: ({ accounts }) => `Please sign in to ${accounts} on both computers, then write to me. Open computer above shows a screen; there, View only lets you take control.`,
-    more: ({ accounts, computer }) => `It also works with ${accounts}. Please sign in there on ${computer ?? 'both computers'}, once, then write to me. The Computers tab shows the screens.`,
-    again: ({ accounts, computer }) => `${accounts} signed you out on ${computer ?? 'both computers'}. Please sign in there again, then write to me. The Computers tab shows the screens.`,
+    first: ({ accounts }) => `Please sign in to ${accounts} on both computers, then write to me. On each screen at the right, click View only to take control, then enlarge it.`,
+    more: ({ accounts, computer }) => `It also works with ${accounts}. Please sign in there on ${computer ?? 'both computers'}, once, then write to me.`,
+    again: ({ accounts, computer }) => `${accounts} signed you out on ${computer ?? 'both computers'}. Please sign in there again, then write to me.`,
     still: (missing) => `Not everything is signed in yet. Missing: ${missing.map(({ account, computer }) => `${account} on ${computer}`).join(', ')}. Please sign in there, then write to me.`,
     noKey: ({ accounts }) => `There is no API key for ${accounts} in the Key Vault. Please add one there or sign in on the computers, then write to me.`,
   },

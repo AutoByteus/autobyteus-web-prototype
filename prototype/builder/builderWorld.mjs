@@ -431,6 +431,9 @@ const partsOf = (work, line, now) => {
   return state === 'done' ? [...parts, fileTool(`${line.id}-page`, test.file, fileText(test.file))] : parts
 }
 
+/** It works with computers that are there: it created them, evaluated in them, or asks him to sign in on them. */
+const hasComputers = (work, now) => thereAre() && world().computers.every((computer) => now >= computer.readyAt)
+  && (work.log.some((line) => (line.tool?.kind === 'computer' && !line.tool.interrupted) || line.test?.startedAt) || Boolean(work.held?.need))
 const present = (work, now) => {
   const last = work.log.at(-1)
   const test = testsOf(work).at(-1)
@@ -438,7 +441,7 @@ const present = (work, now) => {
   // What the app knows of every conversation: it works, it has an open request to the user, it was stopped, or it ended its turn.
   const state = testing === 'waiting' || testing === 'running' || work.queue.length ? 'working' : last?.request ? 'needsAnswer' : work.phase === 'goOn' ? 'stopped' : 'finished'
   return {
-    id: work.id, state, offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, target: work.target ?? null, sentence: work.sentence ?? work.wish, since: (state === 'working' ? work.log.findLast((line) => line.from === 'user') : last)?.at ?? work.createdAt,
+    id: work.id, state, offline: Boolean(work.restarted), computers: hasComputers(work, now), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, target: work.target ?? null, sentence: work.sentence ?? work.wish, since: (state === 'working' ? work.log.findLast((line) => line.from === 'user') : last)?.at ?? work.createdAt,
     log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], parts: partsOf(work, line, now) })),
   }
 }

@@ -31,10 +31,11 @@ const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255
 
 /** `live` (evaluations-927, design): a screen that is painted anew and takes clicks, instead of the still picture. */
 export const createRfbServer = (send, picture, live = null) => {
+  const [wide, high] = live ? live.size : [W, H]
   let step = 'version'
   let pixels = live ? live.paint() : frame(picture)
   let pressed = false
-  const sendPicture = () => { const head = [0, 0, ...u16(1), ...u16(0), ...u16(0), ...u16(W), ...u16(H), ...u32(0)]; const all = new Uint8Array(head.length + pixels.length); all.set(head); all.set(pixels, head.length); send(all) }
+  const sendPicture = () => { const head = [0, 0, ...u16(1), ...u16(0), ...u16(0), ...u16(wide), ...u16(high), ...u32(0)]; const all = new Uint8Array(head.length + pixels.length); all.set(head); all.set(pixels, head.length); send(all) }
   live?.onChange(() => { pixels = live.paint(); if (step === 'drawn') sendPicture() })
   const sendBytes = (bytes) => send(Uint8Array.from(bytes))
   setTimeout(() => sendBytes([...new TextEncoder().encode('RFB 003.008\n')]), 20)
@@ -45,7 +46,7 @@ export const createRfbServer = (send, picture, live = null) => {
     if (step === 'result') {
       step = 'ready'
       const name = new TextEncoder().encode(picture === 'computer' ? 'Computer' : 'Node desktop')
-      sendBytes([...u16(W), ...u16(H), 32, 24, 0, 1, ...u16(255), ...u16(255), ...u16(255), 16, 8, 0, 0, 0, 0, ...u32(name.length), ...name])
+      sendBytes([...u16(wide), ...u16(high), 32, 24, 0, 1, ...u16(255), ...u16(255), ...u16(255), 16, 8, 0, 0, 0, 0, ...u32(name.length), ...name])
       return
     }
     // FramebufferUpdateRequest (3): answer with the whole picture once, then only empty updates.

@@ -8,6 +8,8 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import WorkspaceAdaptiveLayout from '~/components/layout/WorkspaceAdaptiveLayout.vue'
 import { useWorkspaceFileContentVisible } from '~/composables/workspace/useWorkspaceFileContentVisible'
+import { useRightPanel } from '~/composables/useRightPanel'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useLocalization } from '~/composables/useLocalization'
 import { builderRunId, useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
@@ -34,6 +36,18 @@ watch(id, (next) => {
   // What he installs or adds in Settings is there when he comes back and writes.
   void store.checkNode()
 }, { immediate: true })
+/** Once it has computers, they stand beside it without a click; after that the panel stays as he leaves it, for each conversation. */
+const { activeTab, selectTabExplicitly } = useRightSideTabs()
+const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
+const withComputers = computed(() => (store.byId(id.value)?.computers ? id.value : null))
+watch(withComputers, (work) => {
+  if (!work) return
+  const left = store.panels.get(work) ?? { tab: 'computers' as const, open: true }
+  selectTabExplicitly(left.tab)
+  setRightPanelVisible(left.open)
+  store.panels.set(work, left)
+}, { immediate: true })
+watch([activeTab, isRightPanelVisible], ([tab, open]) => { if (withComputers.value && store.panels.has(withComputers.value)) store.panels.set(withComputers.value, { tab, open }) })
 onBeforeUnmount(() => {
   // The next conversation may be selected already.
   if (selection.selectedRunId !== shown) return

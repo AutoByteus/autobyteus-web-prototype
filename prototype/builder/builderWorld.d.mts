@@ -11,7 +11,7 @@ export type WorkPart =
   | { type: 'request'; action: string; description: string }
 export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; files: any[]; parts: WorkPart[] }
 export interface WorkStart { builder: Builder | null; model: { runtimeKind: string; llmModelIdentifier: string } | null; files?: any[] }
-export interface Work { id: string; /** The agent or team he chose; null for a new one. */ target: BuilderTarget | null; /** What he wrote; may be empty with a target. */ sentence: string; state: WorkState; /** When it began this turn, or ended it. */ since: number; /** The app was restarted since. */ offline: boolean; createdAt: number; builder: WorkStart['builder']; model: WorkStart['model']; log: WorkLine[] }
+export interface Work { id: string; /** The agent or team he chose; null for a new one. */ target: BuilderTarget | null; /** What he wrote; may be empty with a target. */ sentence: string; state: WorkState; /** When it began this turn, or ended it. */ since: number; /** The app was restarted since. */ offline: boolean; /** Computers that are there belong to it. */ computers: boolean; createdAt: number; builder: WorkStart['builder']; model: WorkStart['model']; log: WorkLine[] }
 export type EngineState = 'ready' | 'missing' | 'off' | 'busy' | 'notHere'
 export const AGENT_BUILDER: BuilderTarget
 export const BUILDER_FOLDER: string
