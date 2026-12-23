@@ -29,7 +29,7 @@
 - Round 2: `1a87a6e5`, all eight corrections in. Not approved and not merged: the user wants a conversation with one agent that creates, tests and improves (SR-004). Kept on the local branch `design/evaluations-927-round-2`.
 - Round 3, early version `631118e8`, `bac40885`: direction agreed; evaluating is named on the opening page. The user chose the name Agent Builder; the builder is one fixed agent.
 - Round 3, two computers `9c65fa4d`: checked by the Solution Designer, 2026-12-23. Accepted: both sign-ins at the first setup, "Keep it without a comparison", engine and computers as two steps, the second computer opens by itself. Asked: an agent with two accounts, the download size from the server.
-- Round 3, complete: 2026-12-23, all states, both languages, all journeys clicked through. The user decides. Not merged before the Solution Designer writes that it is approved.
+- Round 3, complete: 2026-12-23, `e6d874cf`: all states, both languages, all journeys clicked through. Checked by the Solution Designer without corrections; he accepted the names of the two computers. The user decides. Not merged before the Solution Designer writes that it is approved.
 
 ## Artifacts
 

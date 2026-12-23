@@ -61,6 +61,7 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 - **The screen** opens large and takes his input at once: no Connect, View only or Control. During an evaluation it is only looked at. The view of old and new does not depend on it, because many agents never use the screen (VIS-030, 047).
 - **One evaluation at a time.** The next one says whom it waits for (VIS-031).
 - **The fixed place** says: Set up computers, Creating computers, Sign in, Sign in again, Computers ready, Computers at work, No computers here.
+- **Names elsewhere:** in the Computers tab and in Settings, where they appear as any computer the user has, they are called "Agent Builder: old version" and "Agent Builder: new version" (decided 2026-12-23; not drawn).
 - **Without all this** agents can still be created and improved. The user can keep a new version with "Keep it without a comparison".
 
 ## When something is missing or goes wrong
@@ -102,7 +103,6 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 **Unproven:**
 
 - A computer uses its own sign-in only after autobyteus-924 (PRE-001).
-- The two computers also appear in the Computers tab and in Settings, as any computer the user has. They need names there; proposal: "Agent Builder: old version" and "Agent Builder: new version". Not drawn.
 
 ## Not real in the reference
 
