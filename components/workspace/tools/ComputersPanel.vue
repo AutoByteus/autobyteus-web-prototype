@@ -118,8 +118,7 @@ const { t } = useLocalization();
  *  computer tile (windows-sr014-792: that window only). Your AutoByteus is never one of the engine's computers. */
 const onWindows = computed(() => managedComputers.yourAutoByteusWindow);
 const NODE_TILE = 'node-desktop';
-// evaluations-927 (design): the Agent Builder's two show in the reference's plain browser window too.
-const yours = computed(() => managedComputers.kept.filter((computer) => (isDesktopApp && !computer.own) || computer.forEvaluations));
+const yours = computed(() => (isDesktopApp ? managedComputers.kept.filter((computer) => !computer.own) : []));
 const firstRank = new Map<string, number>();
 type Item = { id: string; name: string | null; state: ComputerState; temporary: boolean; computer: ManagedComputer };
 const items = computed<Item[]>(() => {

@@ -1,6 +1,6 @@
 <template>
-  <!-- Under the Agent Builder's row while he is elsewhere: what works, what needs him, and the conversation that is open. The
-       page itself shows all of it. -->
+  <!-- His conversations with the Agent Builder, under its row: what works or needs him from every page; in the place also the latest
+       finished ones, and the others by "Earlier". -->
   <ul v-if="shown.length" data-test="builder-work-rows" :aria-label="t('agentBuilder.rows.aria')">
     <li v-for="work in shown" :key="work.id" class="group relative mt-px first:mt-0.5">
       <NuxtLink
@@ -8,7 +8,7 @@
         class="flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-9 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
         :class="work.id === openId ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-100'"
         :aria-current="work.id === openId ? 'page' : undefined"
-        :title="`${nameOf(work)} · ${t(`agentBuilder.state.${work.state}`)}`"
+        :title="[nameOf(work), work.target && work.sentence, t(`agentBuilder.state.${work.state}`)].filter(Boolean).join(' · ')"
         data-test="builder-work-row"
         :data-work="work.id"
         @click="closeDrawer"
@@ -26,6 +26,9 @@
         data-test="builder-work-delete"
         @click="asked = work"
       ><Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" aria-hidden="true" /></button>
+    </li>
+    <li v-if="inPlace && shown.length < store.works.length" class="mt-px">
+      <button type="button" class="flex w-full items-center rounded-md py-1.5 pl-9 pr-3 text-left text-[0.8125rem] leading-5 text-gray-500 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" data-test="builder-work-earlier" @click="all = true">{{ t('agentBuilder.rows.earlier') }}</button>
     </li>
   </ul>
   <BuilderDeleteDialog v-if="asked" :work="asked" @close="asked = null" />
@@ -47,8 +50,11 @@ const route = useRoute()
 const store = useAgentBuilderStore()
 store.refresh()
 
-const openId = computed(() => (route.path.startsWith('/agent-builder') ? String(route.params.id ?? '') : ''))
-const shown = computed(() => (route.path === '/agent-builder' ? [] : store.works.filter((work) => work.state === 'working' || work.state === 'needsAnswer' || work.id === openId.value)))
+const RECENT = 5
+const all = ref(false)
+const inPlace = computed(() => route.path.startsWith('/agent-builder'))
+const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : ''))
+const shown = computed(() => store.works.filter((work, index) => work.state === 'working' || work.state === 'needsAnswer' || (inPlace.value && (all.value || index < RECENT || work.id === openId.value))))
 const nameOf = (work: Work) => work.target?.name ?? work.sentence
 const asked = ref<Work | null>(null)
 const closeDrawer = () => useAppLayoutStore().closeMobileMenu()

@@ -48,6 +48,7 @@ import { designSkillSourceData, designRegistryError, designSkillSourceMutation }
 import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
 import { isBuilderRun } from '~/utils/builderRuns'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
+import { BUILDER_PACKAGE_URL, useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { APPLICATIONS_SETTINGS_MUTATIONS, APPLICATIONS_SETTINGS_QUERIES } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 
 import { forDesignOrgSchema, normalizeRunSectionHistory, runSectionReadDelayMs, RUN_SECTION_SEED_KEY } from '~/prototype/run-section/runSectionWorld.mjs'
@@ -314,6 +315,11 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   if (name && answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
   const accountsAnswer = name && await answerRuntimeAccounts(name, request.variables)
   if (accountsAnswer) return accountsAnswer
+  // evaluations-927 (design): importing the package the Agent Builder needs. Any other import does nothing, as before.
+  if (name === 'ImportAgentPackage' && String(request.variables?.input?.source ?? '').replace(/\/$/, '') === BUILDER_PACKAGE_URL) {
+    await new Promise<void>(done => setTimeout(done, 2000))
+    return { data: { importAgentPackage: useAgentBuilderStore().imported() } }
+  }
   if (!name || !LOCAL_MUTATIONS.has(name)) return { data: {} }
   // WEB-BASELINE-REFRESH-010: a mutation answers after a network-like delay (longer than a rendering frame),
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.

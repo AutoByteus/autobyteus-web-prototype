@@ -84,12 +84,15 @@ const props = withDefaults(defineProps<{
   /** Why the draft cannot be sent (e.g. its runtime is unavailable); labels the disabled send button. */
   sendBlockedReason?: string | null
   autofocus?: boolean
+  /** evaluations-927 (design): what stands in the `chips` slot can be sent without a word. */
+  sendable?: boolean
 }>(), {
   skillsAllInstalled: false,
   mentionSource: null,
   starting: false,
   sendBlockedReason: null,
   autofocus: false,
+  sendable: false,
 })
 
 const slots = useSlots()
@@ -108,7 +111,7 @@ const primaryAction = computed(() => {
     submissionPending: context?.submissionPending ?? false,
     isUploading: contextFileUploadStore.isUploading,
     // Send is enabled by text or a skill tag; context files alone are not sendable.
-    hasDraft: context ? hasSendableDraft(context) : false,
+    hasDraft: props.sendable || (context ? hasSendableDraft(context) : false),
   })
 })
 const primaryKind = computed(() => (primaryAction.value.kind === 'interrupt' ? 'interrupt' : 'send'))

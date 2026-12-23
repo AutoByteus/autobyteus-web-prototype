@@ -1,30 +1,23 @@
 import { defineStore } from 'pinia'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, type Ref } from 'vue'
 import {
-  AGENT_BUILDER, BUILDER_FOLDER, answer as answerWork, computersMade, createdSubjects, deleteWork, fileText, listWorks, setLanguage, setNode, signInComputer, signInPagesIn, startWithTarget, startWithWords, stopWork,
+  AGENT_BUILDER, BUILDER_FOLDER, PACKAGED, answer as answerWork, createdSubjects, deleteWork, fileText, listWorks, setLanguage, startWithTarget, startWithWords, stopWork,
   type Builder, type BuilderTarget, type Work, type WorkPart, type WorkStart,
 } from '~/prototype/builder/builderWorld.mjs'
-import type { TabName } from '~/composables/useRightSideTabs'
-import { createBuilderScreen } from '~/prototype/builder/builderScreen.mjs'
-import { liveScreens } from '~/prototype/computers/computersWorld.mjs'
-import { GetExtensions } from '~/graphql/queries/extensionsQueries'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
-import { boundNode, loadWorld } from '~/prototype/vault/vaultWorld'
-import type { ExtensionList } from '~/types/extensions'
-import { getApolloClient } from '~/utils/apolloClient'
-import { firstDownload, useManagedComputersStore } from '~/stores/managedComputersStore'
 import { useAgentActivityStore } from '~/stores/agentActivityStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useRunFileChangesStore } from '~/stores/runFileChangesStore'
-import { useUpdateAutomationStore } from '~/stores/updateAutomationStore'
+import { useWorkspaceStore } from '~/stores/workspace'
 import { AgentContext } from '~/types/agent/AgentContext'
 import { AgentRunState } from '~/types/agent/AgentRunState'
-import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
+import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { AIMessage, Message, UserMessage } from '~/types/conversation'
 import type { AIResponseSegment } from '~/types/segments'
+import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
 import { BUILDER_RUN_PREFIX, isBuilderRun } from '~/utils/builderRuns'
 
 export const builderRunId = (workId: string) => `${BUILDER_RUN_PREFIX}${workId}`
@@ -32,6 +25,7 @@ export const builderRunId = (workId: string) => `${BUILDER_RUN_PREFIX}${workId}`
 const BUILDER_CATEGORY = 'agent-builder'
 /** Ours, of the package `autobyteus-agents`. */
 const OURS = 'agent-package-creator'
+export const BUILDER_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
 const ROOT = BUILDER_FOLDER.replace(/\/[^/]+$/, '')
 
 /** A run context of the app, as every conversation has one. */
@@ -40,7 +34,7 @@ export const builderContext = (runId: string, work: Pick<Work, 'builder' | 'mode
   const agentDefinitionId = work?.builder?.id ?? OURS
   return reactive(new AgentContext({
     agentDefinitionId, agentDefinitionName: work?.builder?.name ?? AGENT_BUILDER.name, agentAvatarUrl: null,
-    llmModelIdentifier: work?.model?.llmModelIdentifier || 'mock/claude', runtimeKind: (work?.model?.runtimeKind ?? DEFAULT_AGENT_RUNTIME_KIND) as typeof DEFAULT_AGENT_RUNTIME_KIND,
+    llmModelIdentifier: work?.model?.llmModelIdentifier || 'claude-sonnet-4.5', runtimeKind: work?.model?.runtimeKind ?? 'claude_agent_sdk',
     workspaceId: 'workspace-prototype', workspaceMetadata: { workspaceId: 'workspace-prototype', workspaceRootPath: ROOT, displayName: 'prototype-workspace', kind: 'filesystem' },
     autoExecuteTools: true, isLocked: false, llmConfig: null,
   }, new AgentRunState(runId, { id: runId, messages: [], createdAt: now, updatedAt: now, agentDefinitionId }))) as AgentContext
@@ -67,6 +61,24 @@ const messagesOf = (work: Work): Message[] => {
 const PACKAGE_KEY = 'autobyteus.prototype.builderPackage'
 const seededPackage = () => { try { return localStorage.getItem(PACKAGE_KEY) } catch { return null } }
 
+/** What the message field holds until it is sent; it is still there when he comes back from another page. */
+export interface BuilderDraft {
+  id: string
+  /** The agent or team he put into the field. */
+  subject: BuilderTarget | null
+  context: AgentContext
+  workspace: RunWorkspaceChoice
+  projectId: string | null
+  autoExecuteTools: boolean
+}
+let drafts = 0
+const newDraft = (): BuilderDraft => {
+  const id = `temp-agent-builder-${++drafts}`
+  const context = builderContext(id)
+  Object.assign(context.config, { runtimeKind: '', llmModelIdentifier: '' })
+  return { id, subject: null, context, workspace: { kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID }, projectId: null, autoExecuteTools: true }
+}
+
 /** evaluations-927 (design): the conversations with the Agent Builder (prototype/builder/builderWorld.mjs), shown as runs of the app. */
 export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const works = ref<Work[]>([])
@@ -74,14 +86,13 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const revisions = new Map<string, string>()
   const agents = useAgentDefinitionStore()
   const teams = useAgentTeamDefinitionStore()
-  const managed = useManagedComputersStore()
   const packages = useAgentPackagesStore()
   const activities = useAgentActivityStore()
   const files = useRunFileChangesStore()
   let timer: ReturnType<typeof setInterval> | null = null
 
-  /** Seeds: `missing` has no builder until the package is added; `offline` lets the first try fail, `others` has another GitHub package already; `two` has a second builder. */
-  const builderPackage = ref<'there' | 'missing' | 'adding' | 'failed'>(['missing', 'offline', 'others'].includes(seededPackage() ?? '') ? 'missing' : 'there')
+  /** Seeds: `missing` has no builder until the user imported the package in Settings; `two` has a second builder. */
+  const packageThere = ref(seededPackage() !== 'missing')
   /** Who can do the work on this node, ours first. */
   const builders = computed<Builder[]>(() => [
     ...agents.sharedAgentDefinitions.map((entry) => ({ kind: 'agent' as const, entry })),
@@ -90,17 +101,9 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     .map(({ kind, entry }) => ({ kind, id: entry.id, name: entry.name, description: entry.description }))
     .sort((a, b) => Number(b.id === OURS) - Number(a.id === OURS)))
   /** Until the lists were read, nothing is known to be missing. */
-  const canBuild = computed(() => (agents.agentDefinitions.length ? builders.value.length > 0 : builderPackage.value === 'there'))
-  const addPackage = async () => {
-    if (builderPackage.value === 'adding' || canBuild.value) return
-    builderPackage.value = 'adding'
-    await new Promise((done) => setTimeout(done, 3000))
-    if (seededPackage() === 'offline') { localStorage.setItem(PACKAGE_KEY, 'missing'); builderPackage.value = 'failed'; return }
-    localStorage.setItem(PACKAGE_KEY, 'added')
-    await useUpdateAutomationStore().setAutomatic('agent_package', true).catch(() => undefined)
-    builderPackage.value = 'there'
-    refresh()
-  }
+  const canBuild = computed(() => (agents.agentDefinitions.length ? builders.value.length > 0 : packageThere.value))
+  /** Settings → Agent Packages imported our package (utils/apolloClient.ts). */
+  const imported = () => { localStorage.setItem(PACKAGE_KEY, 'added'); packageThere.value = true; refresh(); return JSON.parse(JSON.stringify(packages.agentPackages)) }
   const packaged: any[] = []
   /** The baseline's examples say only that they are synthetic; here the user chooses by what an agent does. */
   const WHAT: Record<string, string> = {
@@ -110,18 +113,18 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   /** The package's agents come and go with the package. */
   const listBuilder = () => {
     const [model] = packages.agentPackages
-    const name = seededPackage() === 'added' ? 'autobyteus-agents' : seededPackage() === 'others' ? 'field-notes-agents' : null
-    if (model && name && !packages.agentPackages.some((entry) => entry.displayName === name)) {
+    if (model && seededPackage() === 'added' && !packages.agentPackages.some((entry) => entry.source === BUILDER_PACKAGE_URL)) {
       packages.agentPackages.push({
-        ...model, packageId: `package-${name}`, displayName: name, path: `/synthetic/managed/${name}`, sourceKind: 'GITHUB_REPOSITORY',
-        source: `https://github.com/${name === 'autobyteus-agents' ? 'AutoByteus' : 'example'}/${name}`, sharedAgentCount: 1, agentTeamCount: 1, applicationCount: 0, isDefault: false, isRemovable: true, updateInfo: { ...model.updateInfo, canReload: false },
+        ...model, packageId: 'package-autobyteus-agents', displayName: 'autobyteus-agents', path: '/synthetic/managed/autobyteus-agents', sourceKind: 'GITHUB_REPOSITORY',
+        source: BUILDER_PACKAGE_URL, sharedAgentCount: 21, teamLocalAgentCount: 14, agentTeamCount: 8, applicationCount: 0, isDefault: false, isRemovable: true,
+        updateInfo: { ...model.updateInfo, status: 'UP_TO_DATE', canCheck: true, canReload: false, message: 'Up to date.' }, autoRefresh: null,
       })
     }
     for (const entry of [...agents.agentDefinitions, ...teams.agentTeamDefinitions]) if (WHAT[entry.id]) entry.description = WHAT[entry.id]!
-    const there = builderPackage.value === 'there'
-    const at = agents.agentDefinitions.findIndex((entry) => entry.id === OURS)
-    if (!there && at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1))
-    if (there && packaged.length) agents.agentDefinitions.push(...packaged.splice(0))
+    // A copy of the example team; its picture is not its own.
+    for (const entry of teams.agentTeamDefinitions) if (entry.name === 'Video Team' && entry.avatarUrl) entry.avatarUrl = null
+    if (!packageThere.value) for (const id of [OURS, ...Object.keys(PACKAGED)]) { const at = agents.agentDefinitions.findIndex((entry) => entry.id === id); if (at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1)) }
+    if (packageThere.value) for (const entry of packaged.splice(0)) if (!agents.agentDefinitions.some((other) => other.id === entry.id)) agents.agentDefinitions.push(entry)
     const ours = agents.agentDefinitions.find((entry) => entry.id === OURS)
     if (ours && ours.category !== BUILDER_CATEGORY) ours.category = BUILDER_CATEGORY
     if (ours && seededPackage() === 'two' && !agents.agentDefinitions.some((entry) => entry.id === 'agent-house-style')) {
@@ -131,7 +134,11 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   }
 
   /** What was created here stands under Agents and Agent Teams like any other. */
+  let teamsRead: any[] = []
   const listCreated = () => {
+    // The reference empties the teams list on pages that were captured without it, such as Settings.
+    if (teams.agentTeamDefinitions.length) teamsRead = teams.agentTeamDefinitions
+    else if (teamsRead.length) teams.agentTeamDefinitions = teamsRead as typeof teams.agentTeamDefinitions
     listBuilder()
     for (const subject of createdSubjects()) {
       const list: any[] = subject.kind === 'team' ? teams.agentTeamDefinitions : agents.agentDefinitions
@@ -146,42 +153,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   // Also when a list is read again with the same length: its entries are new ones then.
   watch([() => agents.agentDefinitions, () => teams.agentTeamDefinitions, () => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length, () => packages.agentPackages.length], listCreated, { flush: 'sync' })
 
-  /** What an evaluation needs from this node, as its own pages show it: Settings → Extensions and Settings → Key Vault. */
-  const checkNode = async () => {
-    const keyrings = loadWorld().nodes[boundNode()].keyrings as Record<string, { inUse: string | null } | undefined>
-    setNode({
-      download: managed.downloaded.autobyteus ? null : firstDownload('autobyteus', managed.downloaded.plain),
-      keys: [...(keyrings.ANTHROPIC?.inUse ? ['Claude'] : []), ...(keyrings.OPENAI?.inUse ? ['ChatGPT'] : [])],
-      packaged: packages.agentPackages.some((entry) => entry.displayName === 'field-notes-agents') ? { 'agent-researcher': 'field-notes-agents' } : {},
-    })
-    let context = 'desktop'
-    try { context = localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { /* default */ }
-    // The plain browser window of the reference has no Extensions page: its node counts as having the engine.
-    if (context !== 'desktop') {
-      try {
-        const { data } = await getApolloClient().query({ query: GetExtensions, variables: { refreshCatalog: false } })
-        const item = (data.extensions as ExtensionList).extensions.find((entry) => entry.id === 'computer-engine')
-        setNode({ engine: !item || item.state === 'notAvailableHere' ? 'notHere'
-          : item.state === 'installing' || item.state === 'updating' ? 'busy'
-            : item.state !== 'installed' ? 'missing' : item.enabled ? 'ready' : 'off' })
-      } catch { setNode({ engine: 'notHere' }) }
-    }
-    refresh()
-  }
   watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (works.value.length) refresh() }, { immediate: true })
-
-  /** The two computers stand in the Computers tab and in Settings like any other he has; their screens take his clicks. */
-  let pages = ''
-  const showComputers = () => {
-    const made = computersMade()
-    if (!made.length) return
-    managed.addMade(made.map(({ id, name }) => ({ id, name, kind: 'autobyteus', kept: true, forEvaluations: true, state: 'running', folders: [] })))
-    for (const { id, number } of made) {
-      if (!liveScreens.has(id)) liveScreens.set(id, createBuilderScreen(() => signInPagesIn(number), (account) => { signInComputer(number, account, 'mia@example.com'); refresh() }))
-    }
-    const now = JSON.stringify([signInPagesIn(1), signInPagesIn(2)])
-    if (now !== pages) { pages = now; for (const { id } of made) liveScreens.get(id)?.redraw() }
-  }
 
   /** Its tool calls stand in the Activity tab and its files in Artifacts, as for every run. */
   const showSteps = (work: Work) => {
@@ -207,7 +179,6 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
 
   const refresh = () => {
     works.value = listWorks()
-    showComputers()
     listCreated()
     for (const work of works.value) {
       const context = contextOf(work)
@@ -232,8 +203,6 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (work) { useAgentContextsStore().runs.set(builderRunId(id), contextOf(work)); showSteps(work) }
     return Boolean(work)
   }
-  /** The right panel as he left it, for each conversation with computers. */
-  const panels = new Map<string, { tab: TabName; open: boolean }>()
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
   const needsAnswer = computed(() => works.value.some((work) => work.state === 'needsAnswer'))
   const targets = (): BuilderTarget[] => [
@@ -241,7 +210,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name })),
   ]
   const startWords = (text: string, more: WorkStart) => { const id = startWithWords(text, targets(), more); refresh(); return id }
-  const startTarget = async (target: BuilderTarget, text: string, more: WorkStart) => { await checkNode(); const id = startWithTarget(target, text, more); refresh(); return id }
+  const startTarget = (target: BuilderTarget, text: string, more: WorkStart) => { const id = startWithTarget(target, text, more); refresh(); return id }
   /** The run view's own send and stop, for a run of the builder (plugins/00.prototype-state.client.ts). */
   const send = async (runId: string) => {
     const id = runId.slice(BUILDER_RUN_PREFIX.length)
@@ -253,12 +222,22 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (!text) return
     context.requirement = ''
     context.contextFilePaths = []
-    await checkNode()
-    answerWork(id, text, targets(), attached)
+    answerWork(id, text, attached)
     refresh()
   }
   const stop = (runId: string) => { stopWork(runId.slice(BUILDER_RUN_PREFIX.length)); refresh() }
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); useAgentContextsStore().runs.delete(builderRunId(id)); refresh() }
 
-  return { builderPackage, builders, canBuild, addPackage, works, needsAnswer, refresh, checkNode, byId, show, panels, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  /** With several builders: whom he talks to. */
+  const chosenBuilder = ref('')
+  const draft = ref<BuilderDraft>(newDraft()) as Ref<BuilderDraft>
+  /** A new message starts empty; the settings stay. */
+  const clearDraft = () => {
+    const { config } = draft.value.context
+    const next = { ...newDraft(), workspace: draft.value.workspace, projectId: draft.value.projectId, autoExecuteTools: draft.value.autoExecuteTools }
+    Object.assign(next.context.config, { runtimeKind: config.runtimeKind, llmModelIdentifier: config.llmModelIdentifier, llmConfig: config.llmConfig })
+    draft.value = next
+  }
+
+  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, needsAnswer, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

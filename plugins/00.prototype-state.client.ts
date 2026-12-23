@@ -1,5 +1,5 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
-import { computerStreamAnswer, liveScreens, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
+import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
 import { isBuilderRun } from '~/utils/builderRuns'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
@@ -159,7 +159,7 @@ const localActions: Record<string, Set<string>> = {
   application: new Set(['clearError']),
   applicationPackages: new Set(['clearError']),
   // WEB-BASELINE-REFRESH-012: the Notification Center's package Update runs the source action (local UpdateAgentPackage).
-  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage']),
+  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage', 'importAgentPackage']),
   // WEB-BASELINE-REFRESH-011 (df15c43): the bulk MCP import runs the source action (its busy state disables the
   // Import button, as in the source) against the local ImportMcpServerConfigs answer.
   toolManagement: new Set(['clearError', 'clearPreviewResult', 'importMcpServerConfigs']),
@@ -1264,7 +1264,7 @@ export default defineNuxtPlugin({
           if (this.readyState !== PrototypeWebSocket.OPEN) return
           const event = new MessageEvent('message', { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) })
           this.onmessage?.(event); this.dispatchEvent(event)
-        }, 0), answer.picture, liveScreens.get(new URL(this.url, window.location.href).searchParams.get('computerId') ?? '') ?? null)
+        }, 0), answer.picture)
       }
       private launchedTeamRunId: string | null = null
       private remoteScenario: string | null = null

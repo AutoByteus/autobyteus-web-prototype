@@ -71,15 +71,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   }
   syncScreens()
 
-  /** evaluations-927 (design): the Agent Builder made these two for the user; they stay, like any computer with a name. */
-  function addMade(made: ManagedComputer[]) {
-    const missing = made.filter((computer) => !byId(computer.id))
-    if (!missing.length) return
-    computers.value = [...missing, ...computers.value]
-    downloaded.value = { plain: true, autobyteus: true }
-    syncScreens()
-  }
-
   const kept = computed(() => computers.value.filter((computer) => computer.kept))
   const agents = computed(() => computers.value.filter((computer) => !computer.kept))
   // windows-own-desktop-792 (DEC-014): Your AutoByteus is the Linux the engine runs in, not one of the engine's computers.
@@ -248,7 +239,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   }
 
   return {
-    addMade,
     platform, yourAutoByteusWindow, computers, downloaded, download, phase, note, recentId,
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk, ownRestartAsk, goTo,
     restartedAt, readyForWindow, kept, agents, running, anyRunning, keptFull, runningFull, byId, nameProblem,

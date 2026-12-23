@@ -111,8 +111,6 @@ export const computersRestAnswer = (storage, pathname, search, now = Date.now())
  */
 /** shared-folders-808 (design): computers the Computer Engine card's Computers list shows running (their Open screen). */
 export const designScreens = new Set()
-/** evaluations-927 (design): screens that take the user's clicks, by computer ID (prototype/builder/builderScreen.mjs). */
-export const liveScreens = new Map()
 
 export const computerStreamAnswer = (storage, computerId) => {
   if (designScreens.has(computerId)) return { picture: 'computer' }

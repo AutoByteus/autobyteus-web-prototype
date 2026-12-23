@@ -186,7 +186,7 @@ export const TESTS = {
       { request: 'Which of these three cafés are open on Sunday?', output: CAFE_BEFORE },
     ],
     verdict: 'mixed', why: 'Its answers are clear and mostly right. But it names its sources only in general, so you cannot open them. Two facts were not in any source it read.',
-    untested: ['Reading a page in a browser: it has no browser tool in the two computers'],
+    untested: ['Reading a page in a browser: it has no browser tool in a test'],
   },
   notes: {
     runs: [
@@ -204,7 +204,7 @@ export const TESTS = {
   },
   plan: {
     runs: [{ request: 'Plan a 30-second video about a note app.', output: PLAN }],
-    verdict: 'good', why: 'The plan fits into 30 seconds and shows one thing, not ten. It asks for the logo before it starts.', untested: ['Making the video: it has no browser, image or video tools in the two computers'],
+    verdict: 'good', why: 'The plan fits into 30 seconds and shows one thing, not ten. It asks for the logo before it starts.', untested: ['Making the video: it has no browser, image or video tools in a test'],
   },
   any: {
     runs: [{ request: 'An ordinary task', output: EXAMPLE }, { request: 'A task in which something is missing', output: EXAMPLE }],
@@ -228,7 +228,7 @@ export const COMPARISONS = {
       { request: 'Which of these three cafés are open on Sunday?', before: CAFE_BEFORE, output: CAFE_NOW },
     ],
     verdict: 'better', why: 'Every claim now has a link to the place where it stands. It also says what it could not find, where the old version guessed. The answers are a little longer.',
-    untested: ['Reading a page in a browser: it has no browser tool in the two computers'],
+    untested: ['Reading a page in a browser: it has no browser tool in a test'],
   },
   notes: {
     runs: [
@@ -254,10 +254,10 @@ export const COMPARISONS = {
  * The agents that exist. `intro`: what the builder says after it read one; `change`: what its new version does differently.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'In the two computers it has no browser tool, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
   'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
   'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', change: 'I wrote a new version that does it the way you say.',
-    noTools: 'It has no browser, image or video tools in the two computers, so I can only evaluate how it plans a video.' },
+    noTools: 'It has no browser, image or video tools in a test, so I can only evaluate how it plans a video.' },
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.' }
@@ -283,25 +283,15 @@ export const TEXT = {
   goodIdea: 'Good idea. One question first.',
   answerThis: 'Answer a question',
   decide: 'Keep the new version?',
-  tryAgain: 'Try again?',
-  instead: { useKey: '"use my API key"', keepUntested: '"keep it without a comparison"', notNow: '"not now"' },
-  orWrite: (what) => `You can also write ${what.length > 1 ? `${what.slice(0, -1).join(', ')} or ` : ''}${what.at(-1)}.`,
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(' and ')}. You find it under Agent Teams. Tell me here when something bothers you.` : `**${subject.name}** is ready. You find it under Agents. Tell me here when something bothers you.`),
-  neverWhy: 'this node cannot run computers. Settings, under Extensions, shows why.',
-  waits: (name) => `The two computers evaluate ${name} now. I start by myself when they are free.`,
   task: (at, total, request) => `Task ${at} of ${total}: ${request}`,
   verdict: { good: 'It works well.', mixed: 'It works, with one weak point.', better: 'The new version is better.', same: 'Old and new are equally good.' },
   namedVerdict: ({ before, now }) => `${now} is better than ${before}.`,
-  details: (untested, model) => `Not tested: ${untested.join('; ').replace(/^./, (c) => c.toLowerCase())}.\\\nModel: ${model}`,
+  details: (untested, model) => `Not tested: ${untested.map((what) => what.replace(/^./, (c) => c.toLowerCase())).join('; ')}.\\\nModel: ${model}`,
   seeBoth: 'See old and new beside each other',
   seeOne: 'See what it wrote, task by task',
   namedDone: 'I changed nothing.',
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
-  failed: {
-    keyRefused: (provider) => `The evaluation could not run: ${provider} refused your API key. You can change it in Settings, under Key Vault.`,
-    noSpace: 'The evaluation could not run: there is not enough free space on this computer to start the two computers.',
-  },
-  nothingChanged: 'Nothing was changed. Write to me when I shall try again.',
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task' },
   read: (name) => `I have read how ${name} works.`,
@@ -312,42 +302,21 @@ export const TEXT = {
   earlier: 'If you want it earlier, stop me and write "add it now".',
   /** `accounts`: those he signs in to; none when API keys are used. */
   cost: (accounts) => (!accounts.length ? 'It can take an hour or more, and runs on your API key.' : `It can take an hour or more, and uses your ${accounts.join(' and ')} ${accounts.length > 1 ? 'accounts' : 'account'}.`),
-  evaluating: 'I give it a few invented tasks and read what it does.',
-  computerNames: ['Agent Builder - old version', 'Agent Builder - new version'],
-  /** `download`: what the first computer downloads, from the server; null when it is there. */
-  createsComputers: (download) => `I evaluate agents in two computers of their own: one runs the old version, one the new. I create them now, once.${download ? ` That downloads about ${download.gb} GB and takes about ${download.minutes} minutes.` : ''}`,
-  createsNow: (download) => `The Computer Engine is ready. I create the two computers now, once.${download ? ` That downloads about ${download.gb} GB and takes about ${download.minutes} minutes.` : ''}`,
-  beingCreated: 'The two computers are being created. I go on when they are there.',
-  signIn: {
-    action: 'Sign in',
-    first: ({ accounts }) => `Please sign in to ${accounts} on both computers, then write to me. On each screen at the right, click View only to take control, then enlarge it.`,
-    more: ({ accounts, computer }) => `It also works with ${accounts}. Please sign in there on ${computer ?? 'both computers'}, once, then write to me.`,
-    again: ({ accounts, computer }) => `${accounts} signed you out on ${computer ?? 'both computers'}. Please sign in there again, then write to me.`,
-    still: (missing) => `Not everything is signed in yet. Missing: ${missing.map(({ account, computer }) => `${account} on ${computer}`).join(', ')}. Please sign in there, then write to me.`,
-    noKey: ({ accounts }) => `There is no API key for ${accounts} in the Key Vault. Please add one there or sign in on the computers, then write to me.`,
+  evaluating: 'I give it a few invented tasks in a temporary copy of the app on this computer, and read what it does.',
+  login: {
+    action: 'Sign in, or add an API key',
+    why: (account) => `I need a login to test it, and there is none for ${account} on this computer. Sign in with the ${account === 'Claude' ? 'Claude Code' : 'Codex'} app, or add an API key in Settings under Key Vault. Then write to me.`,
+    orKeep: 'You can also write "keep it without a comparison" or "not now".',
   },
-  signedIn: (accounts) => `Both computers are signed in to ${accounts}.`,
-  engine: {
-    install: 'Install the Computer Engine', turnOn: 'Turn on the Computer Engine',
-    why: 'I evaluate agents in two computers of their own, and it runs them. Please install it in Settings, under Extensions, then write to me.',
-    whyOff: 'I evaluate agents in two computers of their own, and it runs them. Please turn it on in Settings, under Extensions, then write to me.',
-    still: 'It is not ready yet. You find it in Settings, under Extensions. Please write to me when it is on.',
-    busy: 'It is still being installed. Please write to me when it is done.',
-  },
-  prepared: 'The two computers are ready. What shall we create, evaluate or improve?',
-  later: 'All right. I ask you again when you want an evaluation.',
-  evaluateNever: 'I cannot evaluate it here:',
+  noMemory: 'There is not enough free memory on this computer to start the two test copies. I try again in a few minutes.',
   noOffer: 'I would leave it like this. Use it, and tell me here when something bothers you.',
   /** `name` only for one he has: a new one is not in use yet. */
-  comparing: (change, name) => `${change} Now the old and the new version get the same tasks.${name ? ` ${name} stays as it is until you say yes.` : ''}`,
-  changed: (change, name) => `${change}${name ? ` ${name} stays as it is until you say yes.` : ''}`,
-  compareNever: 'I cannot compare the old and the new version here:',
+  comparing: (change, name) => `${change} Now the old and the new version get the same tasks, each in a temporary copy of the app on this computer.${name ? ` ${name} stays as it is until you say yes.` : ''}`,
   keep: (name) => `Shall ${name} work like this from now on? Please write yes or no.`,
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
   comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
   againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },
   comparingNamed: ({ before, now }) => `I give ${before} and ${now} the same tasks and compare what they do.`,
-  ready: (name) => `All right. ${name} is ready. Come back here when you want it evaluated or improved.`,
   stays: 'All right, it stays as it is.',
   keptOld: (name) => `${name} stays as it was. I keep the new version here, in case you change your mind.`,
   keptNew: (name) => `Done. ${name} works like this from your next chat on. If you want the old version back, tell me.`,
@@ -355,7 +324,7 @@ export const TEXT = {
   welcome: 'You are welcome.',
   examples: {
     writer: 'Its release notes are too long. Nobody reads them.', team: 'Is the branch short-reviews better than main?',
-    meeting: 'I want an agent that turns my meeting notes into a list of who does what.', facts: 'I cannot check where it has its facts from.',
+    meeting: 'I want an agent that turns my meeting notes into a list of who does what.', meetingAnswer: 'It should ask me.', finder: 'Fact Finder', facts: 'I cannot check where it has its facts from.',
     factsDescription: 'Answers questions from the web, with its sources.', mail: 'I need an agent that answers customer mails.', mailAnswer: 'It leaves money to me.', yes: 'Yes, keep it.',
   },
   members: ['Writer', 'Reviewer'],
@@ -368,9 +337,7 @@ export const TEXT = {
   thanks: /^\s*(thanks|thank you|ok|great)/i,
   wantsEvaluation: /\btest\b|how good|evaluat|\?\s*$/i,
   again: /\bagain\b/i,
-  prepares: /\b(prepare|set up|create|make)\b[^.?]*\bcomputers?\b/i,
   addNow: /\badd (it|the agent|the team)\b/i,
-  wantsKey: /\bapi key\b/i,
   betterThan: /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i,
   team: /\bteam\b/i,
 }

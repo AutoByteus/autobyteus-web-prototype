@@ -111,6 +111,7 @@
       <div class="flex gap-2">
         <input
           id="agent-package-source"
+          ref="sourceRef"
           v-model.trim="newSource"
           type="text"
           class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 max-lg:text-base"
@@ -134,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import type {
   AgentPackage,
@@ -153,7 +154,10 @@ const { $t } = useNuxtApp()
 const skillNames = useSkillNamesStore()
 const { agentPackages, loading, checkingUpdates, error } = storeToRefs(store)
 
-const newSource = ref('')
+// evaluations-927 (design): a page that needs a package leads here with its address filled in; he imports it himself.
+const askedSource = String(useRoute().query.source ?? '')
+const newSource = ref(askedSource)
+const sourceRef = ref<HTMLInputElement | null>(null)
 const successMessage = ref('')
 
 const sortedPackages = computed(() =>
@@ -239,6 +243,7 @@ onMounted(async () => {
   } catch {
     // Store exposes error state.
   }
+  if (askedSource) { await nextTick(); sourceRef.value?.focus(); sourceRef.value?.scrollIntoView({ block: 'nearest' }) }
 })
 
 const handleImport = async (): Promise<void> => {
