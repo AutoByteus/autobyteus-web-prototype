@@ -8,7 +8,6 @@
   >
     <Icon icon="heroicons:arrow-down-tray" class="h-7 w-7" :class="dragging === 'no' ? 'text-gray-400' : 'text-blue-600'" aria-hidden="true" />
     <p class="mt-3 text-base font-medium" :class="dragging === 'no' ? 'text-gray-800' : 'text-blue-700'">{{ t(dragging === 'no' ? 'agentBuilder.improve.drag' : 'agentBuilder.improve.drop') }}</p>
-    <p class="mt-0.5 text-sm text-gray-500" :class="dragging === 'no' ? '' : 'invisible'">{{ t('agentBuilder.improve.click') }}</p>
   </div>
   <form
     v-else
@@ -35,8 +34,8 @@
       @input="emit('update:text', ($event.target as HTMLTextAreaElement).value)"
       @keydown.enter.exact="onEnter"
     ></textarea>
-    <div class="flex items-end gap-4 py-2.5 pl-4 pr-2.5">
-      <p class="min-w-0 flex-1 text-xs leading-[1.125rem] text-gray-500">{{ t('agentBuilder.improve.note', { name: subject.name }) }}</p>
+    <div class="flex items-center gap-4 py-2.5 pl-4 pr-2.5">
+      <p class="min-w-0 flex-1 text-xs leading-[1.125rem] text-gray-500">{{ t('agentBuilder.improve.note') }}</p>
       <button ref="startRef" type="submit" class="inline-flex min-h-9 shrink-0 items-center rounded-md bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-70" :disabled="starting" data-testid="builder-start-order">{{ t('agentBuilder.improve.start') }}</button>
     </div>
   </form>

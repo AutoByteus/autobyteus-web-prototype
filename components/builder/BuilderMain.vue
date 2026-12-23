@@ -10,12 +10,11 @@
       @drop.prevent="drop"
     >
       <div class="mx-auto max-w-5xl">
-        <header>
+        <header class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 class="text-2xl font-semibold tracking-tight text-gray-900">{{ AGENT_BUILDER.name }}</h1>
           <!-- Once, for both ways: who does the work, only with several builders, and the runtime and model it works with. -->
-          <div v-if="store.canBuild" class="mt-2 flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-gray-600" :class="modelRead ? '' : 'invisible'" data-testid="builder-model">
+          <div v-if="store.canBuild" class="flex min-w-0 flex-wrap items-center gap-2" :class="modelRead ? '' : 'invisible'" data-testid="builder-model">
             <BuilderChoice v-if="builder && store.builders.length > 1" class="rounded-md border border-gray-300" :builders="store.builders" :current="builder" @choose="(choice) => { chosen = choice.id }" />
-            <span>{{ t(store.builders.length > 1 ? 'agentBuilder.model.builderWith' : 'agentBuilder.model.with') }}</span>
             <ChatModelMenu class="rounded-md border border-gray-300" align="left" placement="auto" :runtime-kind="model.runtimeKind" :llm-model-identifier="model.llmModelIdentifier" :model-label="modelLabel" @select="chooseModel" />
           </div>
         </header>

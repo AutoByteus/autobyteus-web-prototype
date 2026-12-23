@@ -2,8 +2,7 @@
   <!-- Everything he can evaluate or improve. A row is dragged to the area or clicked; both do the same. -->
   <aside class="flex min-h-0 shrink-0 flex-col border-gray-200 bg-gray-50 max-md:border-t md:w-[15.5rem] md:border-l xl:w-[19rem]" :aria-label="t('agentBuilder.list.title')" data-testid="builder-list">
     <div class="px-4 pb-2 pt-6">
-      <h2 class="text-[0.9375rem] font-semibold text-gray-900">{{ t('agentBuilder.list.title') }}</h2>
-      <div class="mt-3 flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
+      <div class="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
         <Icon icon="heroicons:magnifying-glass" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
         <input v-model="query" type="search" class="w-full border-0 bg-transparent px-0 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0" :placeholder="t('agentBuilder.list.search')" :aria-label="t('agentBuilder.list.search')" data-testid="builder-list-search">
       </div>
@@ -57,8 +56,8 @@
         </li>
       </ul>
       <div v-if="!items.length && query.trim()" class="px-2 py-3 text-sm text-gray-600" role="status">
-        <p>{{ t('agentBuilder.list.none', { tab: label(shown) }) }}</p>
-        <button v-if="found(other).length" type="button" class="mt-1 rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="builder-list-other" @click="shown = other">{{ t('agentBuilder.list.other', { count: found(other).length, tab: label(other) }) }}</button>
+        <p v-if="!found(other).length">{{ t('agentBuilder.list.none') }}</p>
+        <button v-if="found(other).length" type="button" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="builder-list-other" @click="shown = other">{{ t('agentBuilder.list.other', { count: found(other).length, tab: label(other) }) }}</button>
       </div>
     </div>
     <!-- The whole text of a row that is cut off, beside the list, so that it hides no other name. -->
