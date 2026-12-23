@@ -36,6 +36,11 @@ export const SPEND_RUNS: readonly ExampleRun[] = [
     transcript: talk('Translate the product sheets in docs/sheets to German and French.', 'All 26 sheets are translated. The glossary I used is in `glossary.md`.', 300) },
   { ...base, runId: 'run-tk-archive', summary: 'Index the 2025 archive', launch: { runtimeKind: AB, model: 'gpt-6.1-mini' },
     transcript: talk('Index the 2025 archive by supplier and year.', 'The index has 412 entries. 7 files have no supplier name; they are listed at the end.', 1560) },
+  // Older than the day keys and billing were recorded from.
+  { ...base, runId: 'run-tk-folders', summary: 'Rename the supplier folders', launch: { runtimeKind: AB, model: 'claude-sonnet-5-5' },
+    transcript: talk('Rename the supplier folders by country and name.', 'All 86 folders are renamed. The old and new names are in `folders/renamed.csv`.', 108_400) },
+  { ...base, runId: 'run-tk-tags', summary: 'Tag the old invoices', launch: { runtimeKind: AB, model: 'qwen3.5-32b' },
+    transcript: talk('Tag the invoices of 2024 by supplier.', '1,204 invoices have a tag. 11 could not be read; they are listed at the end.', 111_900) },
   { ...base, runId: 'run-tk-inbox', summary: 'Sort the support inbox', launch: { runtimeKind: AB, model: 'qwen3.5-32b' },
     transcript: talk('Sort the exported support inbox by topic.', 'I sorted 640 messages into 9 topics. The list is in `inbox/topics.csv`.', 2900) },
 ]

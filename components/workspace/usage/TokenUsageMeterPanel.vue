@@ -52,7 +52,7 @@
             </p>
           </section>
 
-          <RunUsageFigures v-if="figures" :figures="figures" :cache-assumption="primarySummary.hasCacheWriteRateAssumption" />
+          <RunUsageFigures v-if="figures" :key="primarySummary.runId ?? ''" :figures="figures" :cache-assumption="primarySummary.hasCacheWriteRateAssumption" />
         </section>
 
         <div v-if="!primarySummary" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">

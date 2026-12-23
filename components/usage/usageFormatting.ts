@@ -61,13 +61,15 @@ export const useUsageFormat = () => {
     if (row.cost === null) return { text: t('usage.noPrice'), note: '', muted: true };
     return { text: money(row.cost), muted: row.billing !== 'per_token', note: row.priceStatus === 'partly_priced' ? t('usage.partlyPriced') : '' };
   };
+  /** Without a report of the cache nobody knows that input was not cached. Some calls of a summed old row reported it: then this is the rest. */
+  const inputLabel = (row: RuntimeModelUsage) => t(row.cacheReadRate !== null ? 'usage.part.uncachedInput' : row.parts.cacheRead ? 'usage.part.otherInput' : 'usage.input');
   const parts = (row: RuntimeModelUsage) => PARTS.flatMap((part) => {
     const figures = row.parts[part];
     if (!figures) return [];
     const inOutput = part === 'thinking';
     const none = row.priceStatus === 'local' ? '—' : t('usage.noPrice');
     return [{
-      part, label: t(`usage.part.${part}`), tokens: number(figures.tokens), inOutput,
+      part, label: part === 'uncachedInput' ? inputLabel(row) : t(`usage.part.${part}`), tokens: number(figures.tokens), inOutput,
       price: inOutput ? '' : figures.unitPrice === 'varies' ? t('usage.priceVaries') : figures.unitPrice === null ? none : price(figures.unitPrice),
       cost: inOutput ? t('usage.inOutput') : figures.cost === null ? none : money(figures.cost),
     }];

@@ -63,10 +63,11 @@ const opus = (calls: number, tokens: Tokens) => row({ runtime: CLAUDE, model: 'c
 const neon = (calls: number, tokens: Tokens) => row({ runtime: AGY, model: 'gemini-4-neon-medium', billing: 'unknown', calls, tokens, cache: 'not_reported' })
 const mini = (calls: number, tokens: Tokens) => row({ runtime: AB, model: 'gpt-6.1-mini', billing: 'per_token', key: openai, calls, tokens })
 
-/** Usage from before it was recorded per runtime and model: one row that can't be split; its billing isn't known. */
+/** Usage from before it was recorded per runtime and model, of a run that used several: one row that can't be split. How it was paid isn't
+ *  known; one of its runtimes reported no cache use and its model has no price, so the hit rate and the count of tokens without one aren't known. */
 const earlier = (): RuntimeModelUsage => ({
-  ...sonnet(63, { in: 298_000, hit: 4_120_000, w5: 210_000, out: 61_400, think: 18_300 }),
-  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', key: null,
+  ...sumRows([sonnet(63, { in: 298_000, hit: 4_120_000, w5: 210_000, out: 61_400, think: 18_300 }), codex(18, { in: 214_000, hit: 1_160_000, out: 19_800, think: 5_600 }), neon(7, { in: 388_000, out: 6_200 })]),
+  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', key: null, cacheReadRate: null, cacheState: 'not_reported', priceStatus: 'partly_priced', missingPriceReasons: ['model_not_found'],
 })
 
 export interface RunUsage { rows: RuntimeModelUsage[]; latest?: number; own?: number; delegated?: number; prompt?: number; window?: number; compactsAt?: number | null }
@@ -85,6 +86,9 @@ const RUNS: Record<string, () => RunUsage> = {
   'run-tk-sheets': () => ({ rows: [sonnet(31, { in: 204_000, hit: 3_870_000, w5: 236_000, out: 52_600, think: 9_800 }), sonnet(12, { in: 96_000, hit: 1_140_000, w5: 104_000, out: 18_900, think: 3_100 }, priv)], prompt: 121_900, window: 1_000_000, compactsAt: 900_000 }),
   // Case 6: usage from before, then a key that was removed since, then the key in use.
   'run-tk-archive': () => ({ rows: [earlier(), row({ runtime: AB, model: 'gpt-6.1-terra', billing: 'per_token', key: { provider: 'OPENAI', label: null }, calls: 17, tokens: { in: 188_000, hit: 1_310_000, out: 22_400, think: 6_200 } }), mini(8, { in: 72_000, hit: 416_000, out: 9_100, think: 1_900 })], prompt: 61_200, window: 400_000, compactsAt: 360_000 }),
+  // Before the update too, but on one runtime and model: these were recorded with the run. A local model never has a bill.
+  'run-tk-folders': () => ({ rows: [row({ runtime: AB, model: 'claude-sonnet-5-5', billing: 'unknown', calls: 26, tokens: { in: 142_000, hit: 2_180_000, w5: 121_000, out: 31_700, think: 8_400 } })], prompt: 88_600, window: 1_000_000, compactsAt: 900_000 }),
+  'run-tk-tags': () => ({ rows: [row({ runtime: AB, model: 'qwen3.5-32b', billing: 'local', calls: 33, tokens: { in: 612_000, out: 21_900 } })], prompt: 19_400, window: 32_768, compactsAt: 29_500 }),
   // Case 7: a local model.
   'run-tk-inbox': () => ({ rows: [row({ runtime: AB, model: 'qwen3.5-32b', billing: 'local', calls: 54, tokens: { in: 1_284_000, out: 46_300 } })], prompt: 23_800, window: 32_768, compactsAt: 29_500 }),
   // DeepSeek Harness and Kimi on a key, two runtimes one after the other, and Gemini without a key of the Key Vault.

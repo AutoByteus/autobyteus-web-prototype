@@ -73,7 +73,7 @@
             <tr>
               <th class="px-3 py-2 font-medium">UTC</th>
               <th class="px-3 py-2 text-right font-medium">{{ t('settings.components.settings.TokenUsageAnalytics.tokens') }}</th>
-              <th v-for="kind in kinds" :key="kind" class="px-3 py-2 text-right font-medium">{{ t(`usage.money.${kind}`) }}<span v-if="kind !== 'billed'" class="block font-normal">{{ t('usage.atApiPrices') }}</span></th>
+              <th v-for="kind in kinds" :key="kind" class="px-3 py-2 text-right font-medium">{{ t(`usage.money.${kind}`) }}</th>
               <th v-if="anyUnpriced" class="px-3 py-2 text-right font-medium">{{ t('usage.stats.withoutPrice') }}</th>
             </tr>
           </thead>
@@ -82,7 +82,7 @@
               <td class="whitespace-nowrap px-3 py-2">{{ bucketLabel(bucket.bucketStart, bucket.bucketEndExclusive) }}</td>
               <td class="px-3 py-2 text-right tabular-nums">{{ number(bucket.tokens) }}</td>
               <td v-for="kind in kinds" :key="kind" class="px-3 py-2 text-right tabular-nums">{{ kind !== 'unknown' && !recorded(bucket) ? t('spend.total.notRecorded') : bucket[MONEY[kind]] === null ? '—' : money(bucket[MONEY[kind]]!) }}</td>
-              <td v-if="anyUnpriced" class="px-3 py-2 text-right tabular-nums">{{ bucket.unpricedTokens ? number(bucket.unpricedTokens) : '—' }}</td>
+              <td v-if="anyUnpriced" class="px-3 py-2 text-right tabular-nums">{{ number(bucket.unpricedTokens) }}</td>
             </tr>
           </tbody>
         </table>
@@ -107,7 +107,7 @@ const kinds = computed(() => (Object.keys(MONEY) as MoneyKind[]).filter((kind) =
 const anyUnpriced = computed(() => props.result.figures.unpricedTokens > 0);
 const metrics = computed<Array<{ value: TokenUsageAnalyticsMetric; label: string }>>(() => [
   { value: 'TOKENS', label: t('settings.components.settings.TokenUsageAnalytics.tokens') },
-  { value: 'SPEND', label: t('usage.stats.spend') },
+  { value: 'SPEND', label: t('usage.money.billed') },
 ]);
 /** The line of the money is the money billed per token, like the total above. */
 const nothing = computed(() => {
@@ -115,7 +115,7 @@ const nothing = computed(() => {
   if (!spendRecorded(props.result)) return t('spend.total.notRecorded');
   return t(billedWithoutPrice(props.result) ? 'usage.noPrice' : 'spend.total.nothing');
 });
-const yTitle = computed(() => t(props.metric === 'TOKENS' ? 'settings.components.settings.TokenUsageAnalytics.tokens' : 'usage.stats.spend'));
+const yTitle = computed(() => t(props.metric === 'TOKENS' ? 'settings.components.settings.TokenUsageAnalytics.tokens' : 'usage.money.billed'));
 const formatDate = (value: string, includeYear = false) => new Intl.DateTimeFormat(resolvedLocale.value, {
   month: 'short', day: 'numeric', ...(includeYear ? { year: 'numeric' } : {}), timeZone: 'UTC',
 }).format(new Date(value));

@@ -56,9 +56,9 @@ import RuntimeModelUsageParts from './RuntimeModelUsageParts.vue';
 import UsageMoneyFigures from './UsageMoneyFigures.vue';
 import { useUsageFormat } from './usageFormatting';
 
-const props = defineProps<{ rows?: readonly RuntimeModelUsage[]; groups?: readonly UsageGroup[]; nameLabel?: string; cacheAssumption?: boolean; nested?: boolean; /** The only row of a run: its figures already stand above it. */ namesOnly?: boolean }>();
+const props = defineProps<{ rows?: readonly RuntimeModelUsage[]; groups?: readonly UsageGroup[]; nameLabel?: string; cacheAssumption?: boolean; nested?: boolean; /** The only row of a run: its figures already stand above it, and it is open at first. */ namesOnly?: boolean }>();
 const format = useUsageFormat();
-const opened = reactive(new Set<string>());
+const opened = reactive(new Set<string>(props.namesOnly && props.rows?.[0] ? [props.rows[0].runtimeModelKey] : []));
 const toggle = (key: string) => { if (!opened.delete(key)) opened.add(key); };
 const tokenCells = (row: Pick<RuntimeModelUsage, 'calls' | 'inputTokens' | 'outputTokens' | 'cacheReadRate' | 'cacheState'>): UsageCell[] => [
   { name: 'input', text: format.short(row.inputTokens), title: format.number(row.inputTokens) },

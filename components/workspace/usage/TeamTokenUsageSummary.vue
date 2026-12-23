@@ -1,10 +1,7 @@
 <template>
   <!-- token-area-687: the members of a Team or an Org, and their total. The total opens to its rows per runtime and model. -->
   <section class="group-usage rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-testid="group-usage" :data-kind="kind">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-      <h3 class="text-sm font-semibold text-slate-900">{{ format.t(`usage.${kind}`) }}</h3>
-      <p v-if="figures?.delegatedRunCount" class="text-xs text-slate-500" data-testid="group-coverage">{{ format.included(figures.delegatedRunCount) }}</p>
-    </div>
+    <h3 class="text-sm font-semibold text-slate-900">{{ format.t(`usage.${kind}`) }}</h3>
     <table class="mt-3 w-full table-fixed text-sm">
       <colgroup><col><col class="group-usage-tokens"><col class="group-usage-tokens"><col class="group-usage-cost"></colgroup>
       <thead>
@@ -17,7 +14,7 @@
         <tr v-for="row in rows" :key="row.agentRunId" class="align-top" :class="{ 'bg-blue-50/60': row.isFocused }" data-testid="group-member" :data-focused="row.isFocused ? 'true' : 'false'">
           <th scope="row" class="px-1.5 py-2 text-left font-normal">
             <span class="block break-words font-medium text-slate-900" :aria-current="row.isFocused ? 'true' : undefined">{{ row.displayName }}</span>
-            <span v-if="row.memberAddress !== `/${row.displayName}`" class="block break-words text-xs text-slate-500">{{ row.memberAddress.replace(/\/(?=.)/g, '/\u200b') }}</span>
+            <span v-if="teamOf(row.memberAddress)" class="block break-words text-xs text-slate-500">{{ teamOf(row.memberAddress) }}</span>
           </th>
           <template v-if="usageOf(row.summary)">
             <td class="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-slate-700" :title="format.number(usageOf(row.summary)!.inputTokens)">{{ format.short(usageOf(row.summary)!.inputTokens) }}</td>
@@ -28,7 +25,7 @@
         </tr>
       </tbody>
       <tfoot v-if="figures">
-        <tr class="align-top" data-testid="group-total">
+        <tr class="align-top" :title="format.included(figures.delegatedRunCount) || undefined" data-testid="group-total">
           <th scope="row" class="py-2 pr-2 text-left font-semibold text-slate-900">
             <button type="button" class="-ml-1 inline-flex items-start gap-1 rounded text-left hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-expanded="opened" @click="opened = !opened">
               <Icon icon="heroicons:chevron-right-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400 transition-transform" :class="{ 'rotate-90': opened }" aria-hidden="true" />{{ format.t(`usage.${kind}Total`) }}
@@ -61,6 +58,8 @@ const format = useUsageFormat();
 const opened = ref(false);
 const usageOf = (summary: TokenUsageRunSummary | null | undefined): UsageFigures | null => (summary?.runtimeModels ? summary as TokenUsageRunSummary & UsageFigures : null);
 const figures = computed(() => usageOf(props.total));
+/** The team a member of an Org belongs to: "/review-team/researcher" is "review-team". */
+const teamOf = (address: string) => address.split('/').filter(Boolean).slice(0, -1).join('/');
 const onlyLocal = (usage: UsageFigures) => usage.runtimeModels.every((row) => row.priceStatus === 'local');
 </script>
 

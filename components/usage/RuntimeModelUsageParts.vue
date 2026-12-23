@@ -15,7 +15,7 @@
         <tr v-for="part in format.parts(row)" :key="part.part" class="align-baseline" :data-part="part.part">
           <th scope="row" class="py-1 pr-0 text-left font-normal" :class="part.inOutput ? 'pl-3 text-slate-500' : 'pl-0'">{{ part.label }}</th>
           <td class="py-1 pl-2 pr-0 text-right tabular-nums" :class="part.inOutput ? 'text-slate-500' : 'text-slate-900'">{{ part.tokens }}</td>
-          <td v-if="priced" class="py-1 pl-2 pr-0 text-right tabular-nums text-slate-500">{{ part.price }}</td>
+          <td v-if="priced" class="whitespace-nowrap py-1 pl-2 pr-0 text-right tabular-nums text-slate-500">{{ part.price }}</td>
           <td v-if="priced" class="whitespace-nowrap py-1 pl-2 pr-0 text-right tabular-nums" :class="part.inOutput ? 'text-slate-500' : ''">{{ part.cost }}</td>
         </tr>
       </tbody>
@@ -37,7 +37,7 @@ const format = useUsageFormat();
 const facts = computed(() => [
   ...(props.paid ? format.paidBy(props.row) : []),
   props.row.calls === 1 ? format.t('usage.callsOne') : format.t('usage.calls', { count: format.number(props.row.calls) }),
-  ...(props.row.priceStatus === 'no_price' ? [`${format.t('usage.noPrice')}: ${format.t(`usage.noPriceReason.${props.row.missingPriceReasons[0] ?? 'model_not_found'}`)}`] : []),
+  ...(props.row.priceStatus === 'no_price' ? [format.t(`usage.noPriceReason.${props.row.missingPriceReasons[0] ?? 'model_not_found'}`)] : []),
 ]);
 const priced = computed(() => props.row.cost !== null);
 </script>

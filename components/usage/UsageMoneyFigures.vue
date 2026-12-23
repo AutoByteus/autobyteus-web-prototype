@@ -12,7 +12,7 @@
       </div>
       <p v-else :class="size === 'large' ? 'text-2xl font-semibold text-slate-500' : 'text-sm text-slate-600'">{{ format.t('usage.noPrice') }}</p>
     </template>
-    <p v-if="money.unpricedTokens" class="w-full text-amber-700" :class="size === 'large' ? 'text-sm' : 'text-xs'" data-testid="usage-unpriced">
+    <p v-if="money.unpricedTokens && figures.length" class="w-full text-amber-700" :class="size === 'large' ? 'text-sm' : 'text-xs'" data-testid="usage-unpriced">
       {{ format.t(size === 'large' ? 'usage.unpricedTokens' : 'usage.unpricedTokensShort', { tokens: format.short(money.unpricedTokens) }) }}
     </p>
   </div>
