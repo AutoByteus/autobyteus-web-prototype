@@ -6,7 +6,7 @@
       <div class="flex items-center gap-2">
         <h4 v-if="card.compare" class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-gray-900">{{ labels[index] }}</h4>
         <span v-else class="flex-1 text-[0.8125rem] text-gray-500">{{ t('agentBuilder.work.now') }}</span>
-        <button type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`builder-open-screen-${index + 1}`" @click="watching = index + 1"><Icon icon="heroicons:computer-desktop" class="h-4 w-4 text-gray-500" aria-hidden="true" />{{ t('agentBuilder.work.screen') }}</button>
+        <button type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`builder-open-screen-${index + 1}`" @click="store.openScreen(index + 1)"><Icon icon="heroicons:computer-desktop" class="h-4 w-4 text-gray-500" aria-hidden="true" />{{ t('agentBuilder.work.screen') }}</button>
       </div>
       <!-- A fixed height: the steps come and go without moving the page. -->
       <ul class="mt-2 h-[6.75rem] space-y-0.5 overflow-hidden text-[0.8125rem] leading-5" aria-live="off">
@@ -18,21 +18,20 @@
         <li v-if="side.done && card.compare" class="text-gray-500">{{ t('agentBuilder.work.waitsForOther') }}</li>
       </ul>
     </section>
-    <BuilderScreen v-if="watching" :numbers="card.compare ? [1, 2] : [1]" :first="watching" :labels="labels" @close="watching = null" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
-import BuilderScreen from './BuilderScreen.vue'
 import StatusDot from '~/components/workspace/common/StatusDot.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { TestCard } from '~/prototype/builder/builderWorld.mjs'
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 
 const props = defineProps<{ card: TestCard; versions: { before: string; now: string } | null; name: string }>()
 const { t } = useLocalization()
 const labels = computed(() => (props.versions ? [props.versions.before, props.versions.now] : [props.name]))
-const watching = ref<number | null>(null)
+const store = useAgentBuilderStore()
 const isNow = (side: { steps: string[]; done: boolean }, at: number) => !side.done && at === side.steps.length - 1
 </script>

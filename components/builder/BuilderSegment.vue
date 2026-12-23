@@ -25,11 +25,16 @@
     </div>
   </div>
 
-  <!-- The steps before the first evaluation; one line once it went on. -->
-  <template v-else-if="line?.card?.type === 'need'">
-    <p v-if="line.card.settled" class="my-3 flex items-center gap-2 text-sm text-gray-600" data-testid="builder-set-up-done"><Icon icon="heroicons:check-circle-20-solid" class="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />{{ t(line.card.useKey ? 'agentBuilder.setUp.readyKey' : 'agentBuilder.setUp.ready', { account: line.card.accounts.join(t('agentBuilder.setUp.and')) }) }}</p>
-    <BuilderSetUp v-else class="my-3 max-w-2xl overflow-hidden rounded-xl border border-gray-200 bg-white" :need="line.card" />
-  </template>
+  <!-- What only the user can do. PLACEHOLDER: only the action and the description; how a request looks for every agent
+       comes from autobyteus-54 (request_user_action). -->
+  <section v-else-if="line?.card?.type === 'request'" class="my-3 max-w-2xl rounded-xl border border-gray-200 bg-white px-4 py-3" data-testid="builder-request">
+    <h3 class="text-sm font-semibold text-gray-900">{{ line.card.action }}</h3>
+    <p class="mt-0.5 text-sm leading-6 text-gray-700">{{ line.card.description }}</p>
+  </section>
+  <p v-else-if="line?.card?.type === 'never'" class="my-3 max-w-2xl rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm leading-6 text-gray-700" data-testid="builder-never">
+    {{ t('agentBuilder.never.text') }}
+    <NuxtLink to="/settings?section=extensions&extension=computer-engine" class="font-medium text-blue-700 hover:underline">{{ t('agentBuilder.never.why') }}</NuxtLink>
+  </p>
 
   <!-- One card from the first task to the verdict. -->
   <section v-else-if="test" class="my-3 max-w-4xl overflow-hidden rounded-xl border border-gray-200 bg-white" :data-testid="`builder-test-${test.state}`">
@@ -49,12 +54,11 @@
         <p v-if="test.failure" class="mt-0.5 text-[0.8125rem] leading-5 text-gray-700" data-testid="builder-failure">{{ test.failure.kind === 'keyRefused' ? t('agentBuilder.test.keyRefused', { provider: test.failure.provider }) : t('agentBuilder.test.noSpace') }}
           <NuxtLink v-if="test.failure.kind === 'keyRefused'" to="/settings?section=vault" class="font-medium text-blue-700 hover:underline" data-testid="builder-open-vault">{{ t('agentBuilder.test.openVault') }}</NuxtLink>
         </p>
-        <p v-if="test.state === 'waiting' && !test.setUp" class="mt-0.5 text-[0.8125rem] leading-5 text-gray-600 sm:pl-4">{{ t('agentBuilder.test.waitingWhy') }}
+        <p v-if="test.state === 'waiting'" class="mt-0.5 text-[0.8125rem] leading-5 text-gray-600 sm:pl-4">{{ t('agentBuilder.test.waitingWhy') }}
           <NuxtLink v-if="test.waitsFor" :to="`/agent-builder/${test.waitsFor.id}`" class="font-medium text-blue-700 hover:underline" data-testid="builder-waits-for">{{ t('agentBuilder.test.waitingOpen', { name: test.waitsFor.name }) }}</NuxtLink>
         </p>
       </template>
     </div>
-    <BuilderSetUp v-if="test.setUp" class="border-t border-gray-100" :need="test.setUp" />
     <BuilderAtWork v-if="test.state === 'running'" :card="test" :versions="labels" :name="work?.subject?.name ?? ''" />
     <ul v-if="!test.failure" class="divide-y divide-gray-100 border-t border-gray-100">
       <BuilderTestRun v-for="run in test.runs" :key="run.index" :run="run" :open="open.has(run.index)" :live="test.state === 'running'" :labels="labels" :models="modelsText" @toggle="toggle(run.index)" />
@@ -72,7 +76,6 @@ import { computed, reactive } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderAtWork from './BuilderAtWork.vue'
-import BuilderSetUp from './BuilderSetUp.vue'
 import BuilderStateDot from './BuilderStateDot.vue'
 import BuilderTestRun from './BuilderTestRun.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -91,7 +94,7 @@ const line = computed(() => work.value?.log.find((entry) => entry.id === props.s
 const test = computed<TestCard | null>(() => (line.value?.card?.type === 'test' ? line.value.card : null))
 const headline = computed(() => {
   const card = test.value!
-  if (card.state === 'waiting') return card.setUp ? t('agentBuilder.test.waitingSignIn') : card.waitsFor ? t('agentBuilder.test.waiting', { name: card.waitsFor.name }) : t('agentBuilder.test.waitingSoon')
+  if (card.state === 'waiting') return card.waitsFor ? t('agentBuilder.test.waiting', { name: card.waitsFor.name }) : t('agentBuilder.test.waitingSoon')
   const counts = { done: card.done, total: card.total }
   return card.state === 'failed' ? t('agentBuilder.test.failed') : card.state === 'stopped' ? t('agentBuilder.test.stopped', counts) : card.names ? t('agentBuilder.test.runningNamed', { ...counts, ...card.names }) : t(card.compare ? 'agentBuilder.test.runningCompare' : 'agentBuilder.test.running', counts)
 })

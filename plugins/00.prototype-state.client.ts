@@ -1,5 +1,5 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
-import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
+import { computerStreamAnswer, liveScreens, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
 import { mobileNodeResponse } from '~/prototype/mobile-runs/mobileNodeRest'
 import { createUploadedContextAttachment, inferContextAttachmentType } from '~/utils/contextFiles/contextAttachmentModel'
@@ -1246,7 +1246,7 @@ export default defineNuxtPlugin({
           if (this.readyState !== PrototypeWebSocket.OPEN) return
           const event = new MessageEvent('message', { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) })
           this.onmessage?.(event); this.dispatchEvent(event)
-        }, 0), answer.picture)
+        }, 0), answer.picture, liveScreens.get(new URL(this.url, window.location.href).searchParams.get('computerId') ?? '') ?? null)
       }
       private launchedTeamRunId: string | null = null
       private remoteScenario: string | null = null

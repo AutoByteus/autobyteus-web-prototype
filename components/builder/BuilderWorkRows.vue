@@ -65,7 +65,7 @@ const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : '
 const isOpen = (work: Work) => work.state !== 'done' && work.state !== 'stopped'
 const shown = computed(() => store.works.filter((work, index) => isOpen(work) || (inPlace.value && (all.value || index < RECENT || work.id === openId.value))))
 const hidden = computed(() => store.works.length - shown.value.length)
-const nameOf = (work: Work) => work.subject?.name ?? t(work.newKind === 'team' ? 'agentBuilder.rows.newTeam' : 'agentBuilder.rows.newAgent')
+const nameOf = (work: Work) => work.subject?.name ?? t(`agentBuilder.rows.${work.newKind}`)
 const asked = ref<Work | null>(null)
 const stillWorks = computed(() => { const now = store.works.find((work) => work.id === asked.value?.id); return now?.state === 'working' || now?.state === 'waitsForComputer' })
 const remove = async () => {
