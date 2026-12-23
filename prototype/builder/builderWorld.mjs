@@ -13,7 +13,7 @@ import { ANY_IDEA, COMPARISONS, IDEAS, KNOWN, TESTS, UNKNOWN } from './builderSc
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 2
+const FORM = 3
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -85,12 +85,13 @@ const nextSteps = (work, text) => {
     return no ? [say(`${work.subject.name} stays as it was. I keep the new version here, in case you change your mind.`)]
       : [say(`Done. ${work.subject.name} works like this from your next chat on. If you want the old version back, tell me.`)]
   }
-  if (phase === 'bother' && /how good/i.test(text)) return [say('I give it a few invented tasks and read what it does. It can take an hour or more, and runs on your API key.', 1200), ...testSteps(work)]
+  if (phase === 'bother' && text === MAKE_BETTER) return [ask('What should be better?', 'bother')]
   if (!work.subject) return [ask('Tell me in your own words what it should do.', 'describe')]
   if (/^\s*(thanks|thank you|danke|ok|great)/i.test(text)) return [say('You are welcome.')]
-  if (/\btest\b|how good|evaluat/i.test(text)) return testSteps(work)
   const named = /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i.exec(text)
   if (named) return namedSteps(work, { now: named[1], before: named[2] })
+  // A question about it is a wish to know, not to change.
+  if (/\btest\b|how good|evaluat|\?\s*$/i.test(text)) return [say('I give it a few invented tasks and read what it does. It can take an hour or more, and runs on your API key.', 1200), ...testSteps(work)]
   return improveSteps(work)
 }
 const namedSteps = (work, names) => [
@@ -110,7 +111,7 @@ const examples = (now) => {
   // Improving an agent of his own: old and new are at work.
   const writer = make('w-writer', now - 9 * MINUTE, { subject: WRITER })
   entry(writer, 'user', { text: 'Let us work on Documentation Writer.' }, now - 9 * MINUTE)
-  entry(writer, 'builder', { text: `${KNOWN['agent-writer'].intro} What should be better?` }, now - 9 * MINUTE)
+  entry(writer, 'builder', { text: `${KNOWN['agent-writer'].intro} Do you want to know how good it is, or should something be better?` }, now - 9 * MINUTE)
   entry(writer, 'user', { text: 'Its release notes are too long. Nobody reads them.' }, now - 8 * MINUTE)
   entry(writer, 'builder', { text: improveSteps(writer)[0].say }, now - 6 * MINUTE)
   entry(writer, 'builder', { card: { type: 'test', script: 'notes', compare: true, names: null, startedAt: now - 50_000, perRun: 45_000 } }, now - MINUTE)
@@ -178,7 +179,7 @@ const advance = (work, now) => {
     const dueAt = Math.max(work.nextAt, card?.startedAt && !card.stoppedAt ? card.startedAt + lastsOf(card) + (step.wait ?? 0) : 0)
     if (now < dueAt) return changed
     work.queue = work.queue.slice(1)
-    if (step.say) entry(work, 'builder', { text: step.say, ask: Boolean(step.ask), choices: step.choices ?? [] }, now)
+    if (step.say) entry(work, 'builder', { text: step.say, ask: Boolean(step.ask), even: Boolean(step.even), choices: step.choices ?? [] }, now)
     if (step.ask) work.phase = step.ask
     if (step.create) { work.subject = newSubject(work); entry(work, 'builder', { card: { type: 'created' } }, now) }
     if (step.test) entry(work, 'builder', { card: { type: 'test', ...step.test, names: step.test.names ?? null, startedAt: null, perRun: PER_RUN } }, now)
@@ -225,7 +226,8 @@ const nextId = () => `w-${Date.now().toString(36)}${world().serial++}`
 
 const workAbout = (target) => world().works.find((work) => work.subject?.id === target.id)
 const busy = (work) => ['working', 'waitsForComputer', 'needsAnswer'].includes(present(work, Date.now()).state)
-const HOW_GOOD = 'First find out how good it is'
+const HOW_GOOD = 'Find out how good it is'
+const MAKE_BETTER = 'Make something better'
 
 /** One sentence starts a piece of work: about an agent it names, else about a new one. */
 export const startWithWords = (text, targets, builder = AGENT_BUILDER) => {
@@ -246,14 +248,14 @@ export const startWithTarget = (target, builder = AGENT_BUILDER) => {
   const now = Date.now()
   const before = workAbout(target)
   if (before) {
-    if (!busy(before)) { touch(); entry(before, 'builder', { text: 'What should be better now?', ask: true, choices: [HOW_GOOD] }, now); before.phase = 'bother'; before.stopped = false; save() }
+    if (!busy(before)) { touch(); entry(before, 'builder', { text: 'Do you want to know how good it is now, or should something be better?', ask: true, even: true, choices: [HOW_GOOD, MAKE_BETTER] }, now); before.phase = 'bother'; before.stopped = false; save() }
     return before.id
   }
   const work = make(nextId(), now, { subject: target, builder })
   touch()
   entry(work, 'user', { text: `Let us work on ${target.name}.` }, now)
   const intro = KNOWN[target.id]?.intro
-  enqueue(work, [ask(`${intro ? `${intro} ` : `I have read how ${target.name} works. `}What should be better?`, 'bother', [HOW_GOOD], 2200)], now)
+  enqueue(work, [{ ...ask(`${intro ? `${intro} ` : `I have read how ${target.name} works. `}Do you want to know how good it is, or should something be better?`, 'bother', [HOW_GOOD, MAKE_BETTER], 2200), even: true }], now)
   world().works.push(work); save()
   return work.id
 }

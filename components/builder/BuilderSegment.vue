@@ -6,7 +6,7 @@
       :key="choice"
       type="button"
       class="rounded-md border px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-      :class="index === 0 && line.choices.length > 1 ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+      :class="index === 0 && !line.even ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
       @click="store.answer(segment.workId, choice)"
     >{{ choice }}</button>
   </div>

@@ -28,8 +28,8 @@
 - Journeys, starting states and reset: `ui-ux-spec.md`.
 - Round 1: `145a426a`, 2026-12-23. The Solution Designer: flow right, pages quiet, not approved yet; eight corrections (time text, conversation inside Evaluations, named versions, model, missing tools, search only, no foot text without a key, restart as a reason).
 - Round 2: `1a87a6e5`, all eight corrections in. Not approved and not merged: the user wants a conversation with one agent that creates, tests and improves (SR-004). Kept on the local branch `design/evaluations-927-round-2`.
-- Round 3, early version: 2026-12-23. The three journeys were clicked through in the browser. Not merged before the Solution Designer writes that it is approved.
+- Round 3, early version: 2026-12-23. The three journeys were clicked through in the browser. The Solution Designer agrees with the direction and asked for one correction: evaluating is now named on the opening page and is an equal answer after the click. The user decides on the direction and the names. Not merged before the Solution Designer writes that it is approved; the smaller states and the Chinese texts wait for his word too.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (17 pictures of the early version)
+- `ui-ux-spec.md` · `visual-references/` (18 pictures of the early version)

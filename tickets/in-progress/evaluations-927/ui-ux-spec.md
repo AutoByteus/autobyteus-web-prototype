@@ -25,8 +25,8 @@ One name for both, because opening the place is talking to that agent. "Builder"
 
 | Decision | Why |
 | --- | --- |
-| D1 The opening page is New chat's page: name, one question, composer. Below: "Or improve one you have" with three names and More | Nothing new to learn. Both starts are visible without a form or tabs |
-| D2 A click on an agent opens its conversation at once, and the builder asks "What should be better?", with the button "First find out how good it is" | One click less than click and send (AC-003 describes click and send). Nothing is tested and nothing costs money before he answers |
+| D1 The opening page is New chat's page: name, one question, composer. Below, in the same size: "Evaluate or improve one you have", with three names and More | Nothing new to learn. Both starts are visible without a form or tabs, and who wants to know how good an agent is sees that this is the place |
+| D2 A click on an agent opens its conversation at once, and the builder asks "Do you want to know how good it is, or should something be better?" Two equal buttons: "Find out how good it is", "Make something better". Writing what bothers him, or a question such as "Does it check its facts?", works too | Evaluating and improving are equal answers. One click less than click and send (AC-003 describes click and send). Nothing is tested and nothing costs money before he answers |
 | D3 Each agent or team has one conversation. Clicking it again continues there | What was tried and kept is in one place, "test it again" has something to compare with (REQ-011), and no two rows carry the same name |
 | D4 The pieces of work are rows under the menu item, as kept chats are under Chat and running applications under Applications. A dot gives the state: amber needs your answer, blue working, a ring waits for a computer, grey done or stopped | Visible from every page, one click apart, no page of its own. Inside the place the newest four, then Earlier; elsewhere in the app only those that are not finished |
 | D5 A test is one card that goes from running to its verdict. Order: verdict word, why, the test runs to open, not tested, model | The key fact is first, and the conversation does not fill with two blocks for one thing |
@@ -50,7 +50,7 @@ Verdict words are those of round 2: Good, Mixed, Poor; compared: Better, No diff
 ## Journeys
 
 1. **From a new agent to a tested one** (`first_time`): type "I want an agent that turns my meeting notes into a list of who does what" → answer the question → the card Meeting Tasks, with Chat with it and Open → Test it → Mixed, with the reason → Yes, improve it → Better → open "A copied chat between two people", old beside new → Keep the new version. Pictures VIS-010 to VIS-016.
-2. **Improve an existing one** (`first_time`): click Documentation Writer → "Its release notes are too long" → old and new are tested → Better → open the first task → keep one of the two. Pictures VIS-020 to VIS-024.
+2. **Evaluate or improve an existing one** (`first_time`): click Documentation Writer. Evaluate: Find out how good it is → Mixed, with the reason and the offer to improve it (VIS-025). Improve: Make something better → "Its release notes are too long" → old and new are tested → Better → open the first task → keep one of the two. Pictures VIS-020 to VIS-024.
 3. **Three at once** (default start): New agent needs an answer, Documentation Writer and Product Review Team are being tested. Click between the rows. Then click Fact Finder and write something: its test waits, because two comparisons use all four computers, and starts by itself. Pictures VIS-002, VIS-030 to VIS-032.
 
 Times are shortened: a test takes seconds here, and an hour or more in reality, which the builder says before it starts.

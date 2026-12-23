@@ -8,7 +8,7 @@ export interface TestCard {
   state: 'waiting' | 'running' | 'done' | 'stopped'; done: number; total: number
   verdict: Verdict; why: string; untested: string[]; models: { member: string | null; model: string }[]; runs: TestRun[]
 }
-export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; text?: string; choices: string[]; card: CreatedCard | TestCard | null }
+export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; text?: string; choices: string[]; /** The choices are equal answers: none is the main button. */ even?: boolean; card: CreatedCard | TestCard | null }
 export interface Work { id: string; subject: BuilderTarget | null; builder: BuilderTarget; newKind: 'agent' | 'team'; createdAt: number; updatedAt: number; state: WorkState; log: WorkLine[] }
 export const AGENT_BUILDER: BuilderTarget
 export const listWorks: (now?: number) => Work[]

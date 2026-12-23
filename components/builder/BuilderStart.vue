@@ -15,7 +15,7 @@
         </ChatComposer>
 
         <div v-if="mine.length" class="mt-9 text-center" data-testid="builder-existing">
-          <h2 class="text-sm text-gray-500">{{ t('agentBuilder.start.existing') }}</h2>
+          <h2 class="text-center text-lg text-gray-600">{{ t('agentBuilder.start.existing') }}</h2>
           <div class="mt-3 flex flex-wrap justify-center gap-2">
             <button
               v-for="item in mine"

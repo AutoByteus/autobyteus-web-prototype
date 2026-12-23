@@ -3,7 +3,7 @@ export default {
   'agentBuilder.builder.description': 'Ready-made: creates, tests and improves agents and teams',
   'agentBuilder.start.question': 'What should your new agent or team do?',
   'agentBuilder.start.placeholder': 'For example: I want an agent that turns my meeting notes into a list of who does what',
-  'agentBuilder.start.existing': 'Or improve one you have',
+  'agentBuilder.start.existing': 'Evaluate or improve one you have',
   'agentBuilder.start.more': 'More',
   'agentBuilder.rows.aria': 'Your work with the Agent Builder',
   'agentBuilder.rows.newAgent': 'New agent',
