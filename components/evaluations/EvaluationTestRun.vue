@@ -19,10 +19,10 @@
     </component>
 
     <div v-if="open && run.state === 'done'" class="px-4 pb-5 sm:pl-12 sm:pr-5">
-      <div class="grid gap-3" :class="dates ? 'lg:grid-cols-2' : ''">
+      <div class="grid gap-3" :class="labels ? 'lg:grid-cols-2' : ''">
         <section v-for="side in sides" :key="side.key" class="min-w-0" :aria-label="side.label" :data-testid="`evaluation-output-${side.key}`">
           <h3 class="mb-1.5 flex flex-wrap items-baseline gap-x-2 text-xs font-medium text-slate-600">
-            {{ side.label }}<span v-if="run.file" class="font-normal text-slate-500">{{ run.file }}</span>
+            <span class="min-w-0 break-all">{{ side.label }}</span><span v-if="run.file" class="font-normal text-slate-500">{{ run.file }}</span>
           </h3>
           <div class="relative rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
             <div :ref="(el) => measure(side.key, el as HTMLElement | null)" class="evaluation-output overflow-hidden" :class="all[side.key] ? '' : 'max-h-80'">
@@ -34,6 +34,7 @@
           </div>
         </section>
       </div>
+      <p v-if="models" class="mt-2.5 text-xs text-slate-500" data-testid="evaluation-run-models">{{ models }}</p>
     </div>
   </li>
 </template>
@@ -51,14 +52,16 @@ const props = defineProps<{
   open: boolean
   /** While the evaluation runs, a finished test run is ticked. */
   live: boolean
-  /** Two versions: the days they were tested. */
-  dates: { before: string; now: string } | null
+  /** Two versions: the heading of each output. */
+  labels: { before: string; now: string } | null
+  /** The members' models when they differ. */
+  models: string
 }>()
 const emit = defineEmits<{ (event: 'toggle'): void }>()
 const { t } = useLocalization()
 
-const sides = computed(() => (props.dates
-  ? [{ key: 'before', label: t('evaluations.detail.version', { date: props.dates.before }), text: props.run.before ?? '' }, { key: 'now', label: t('evaluations.detail.version', { date: props.dates.now }), text: props.run.output }]
+const sides = computed(() => (props.labels
+  ? [{ key: 'before', label: props.labels.before, text: props.run.before ?? '' }, { key: 'now', label: props.labels.now, text: props.run.output }]
   : [{ key: 'now', label: t('evaluations.detail.output'), text: props.run.output }]))
 const all = reactive<Record<string, boolean>>({})
 const long = reactive<Record<string, boolean>>({})

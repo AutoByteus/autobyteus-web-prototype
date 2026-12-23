@@ -20,7 +20,7 @@
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
         :show-edit-config="showEditConfig"
-        :show-new-run="!isApplicationRun"
+        :show-new-run="!isApplicationRun && !isEvaluatorRun(target.context.state.runId)"
         @new-agent="$emit('new-agent')"
         @edit-config="$emit('edit-config')"
       />
@@ -63,6 +63,7 @@ import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue'
 import { useRemoteRunView } from '~/composables/remoteRuns/useRemoteRunView'
 import { useStandaloneRunTitle } from '~/composables/chat/useStandaloneRunTitle'
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu'
+import { isEvaluatorRun } from '~/prototype/evaluations/evaluationsWorld.mjs'
 import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
 
 const props = withDefaults(defineProps<{

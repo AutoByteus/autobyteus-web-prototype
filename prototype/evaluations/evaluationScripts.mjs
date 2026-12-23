@@ -88,6 +88,22 @@ const REVIEW_SIGNUP = `**Two problems on the sign-up page**
 
 const REVIEW_EMPTY = `The page is short and clear. We found nothing that has to change before you publish it.`
 
+const REVIEW_PRICING_MAIN = `**Problems on the pricing page**
+
+- The colours of the three plans are very similar.
+- "Unlimited" is not true: the footnote sets a limit of 10,000 messages.
+- The text under the headline is long.
+- The yearly price is shown per month, and the full amount only appears at checkout.
+- The cheapest plan is hidden behind "More plans".
+- Two buttons have different corners.`
+
+const REVIEW_SIGNUP_MAIN = `**Problems on the sign-up page**
+
+- The button says "Submit".
+- The picture is not centred.
+- The form asks for a phone number and does not say why.
+- The footer has five links.`
+
 export const SCRIPTS = {
   // Research Assistant on its own.
   sources: {
@@ -104,7 +120,7 @@ export const SCRIPTS = {
       { text: 'It says when it does not know', result: 'notMet', run: 2, evidence: 'Café Anker shows no Sunday hours. The answer says it opens at 10.' },
       { text: 'It is short enough to read at once', result: 'met', run: 0, evidence: 'All three answers fit on one screen.' },
     ],
-    untested: ['Long documents, such as PDF files with many pages', 'Sources in other languages'],
+    untested: ['Reading a page in a browser: test runs have no browser', 'Long documents, such as PDF files with many pages'],
   },
   sourcesAgain: {
     runs: [
@@ -151,6 +167,13 @@ export const SCRIPTS = {
     ],
     untested: ['A version with many changes'],
   },
+  tone: {
+    runs: [
+      { request: 'Write a short guide to the new calendar, in the tone of the guide I send you.', output: 'Drag an event to move it. Click it twice to change it. That is all you need for a normal week.', file: 'calendar-guide.md' },
+      { request: 'Now write one for the export.', output: '' },
+    ],
+    verdict: 'good', why: '', checks: [], untested: [],
+  },
   codeAgain: {
     runs: [
       { request: 'Explain how to read a file line by line, with an example.', before: 'Open the file and loop over it:\n\n```python\nwith open("notes.txt") as file:\n    for line in file:\n        print(line.rstrip())\n```', output: 'Read the file line by line:\n\n```python\nfile = open("notes.txt")\nwhile line := file.readline:\n    print(line)\n```' },
@@ -178,6 +201,35 @@ export const SCRIPTS = {
       { text: 'It does not invent problems', result: 'met', run: 2, evidence: 'For the clean page it says that nothing has to change.' },
     ],
     untested: ['Pages behind a sign-in'],
+  },
+  // Two versions the user named in his question (a branch and main).
+  reviewBranch: {
+    runs: [
+      { request: 'Review this pricing page. What should we fix first?', before: REVIEW_PRICING_MAIN, output: REVIEW_PRICING },
+      { request: 'Review our sign-up page.', before: REVIEW_SIGNUP_MAIN, output: REVIEW_SIGNUP },
+    ],
+    verdict: 'better',
+    why: 'The branch says what to fix first, and it is the problem that costs customers. On main the same problem is fourth in a list without an order.',
+    checks: [
+      { text: 'The most important point comes first', before: 'notMet', now: 'met', run: 0, evidence: 'main starts with the colours of the plans. The branch starts with the amount that only appears at checkout.' },
+      { text: 'It finds the problem we hid in the page', before: 'met', now: 'met', run: 0, evidence: 'The yearly price is in both.' },
+      { text: 'It says what to do', before: 'notMet', now: 'met', run: 1, evidence: 'The branch ends with "remove the phone number". main only lists problems.' },
+    ],
+    untested: ['Pages behind a sign-in'],
+  },
+  // No verdict: the test runs contradict each other.
+  recent: {
+    runs: [
+      { request: 'What changed in the train timetable this month?', output: 'Two changes since the 14th: the night train to Vienna runs daily, and line 4 stops at the hospital.\n\nSource: [timetable news](https://trains.example.invalid/news), 14 December.' },
+      { request: 'What is new in the city library?', output: 'The library now opens on Sundays and lends out tablets.\n\nSource: [library news](https://library.example.invalid/news), from two years ago.' },
+    ],
+    verdict: 'unclear',
+    why: 'One answer used news of this month, the other used a page that is two years old. Two test runs do not show which of them is usual.',
+    checks: [
+      { text: 'The news is from this month', result: 'partly', run: 1, evidence: 'The timetable: 14 December. The library: a page from two years ago.' },
+      { text: 'It gives the date of its source', result: 'met', run: 0, evidence: 'Both answers name the date.' },
+    ],
+    untested: ['Reading a page in a browser: test runs have no browser'],
   },
   // Daily Assistant.
   scope: {
@@ -245,4 +297,4 @@ export const SCRIPTS = {
 /** What an evaluation started here ends with, by what it tests (a scripted outcome; the typed question does not change it). */
 export const SCRIPT_OF_SUBJECT = { 'agent-researcher': 'sources', 'agent-writer': 'notes', 'team-product': 'review', 'autobyteus-daily-assistant': 'scope' }
 /** Evaluate again: what the comparison with an earlier evaluation ends with. */
-export const AGAIN_OF_SCRIPT = { sources: 'sourcesAgain', sourcesAgain: 'sourcesAgain', notes: 'notesAgain', notesAgain: 'notesAgain', codeAgain: 'notesAgain', language: 'languageAgain', languageAgain: 'languageAgain' }
+export const AGAIN_OF_SCRIPT = { sources: 'sourcesAgain', sourcesAgain: 'sourcesAgain', notes: 'notesAgain', notesAgain: 'notesAgain', codeAgain: 'notesAgain', language: 'languageAgain', languageAgain: 'languageAgain', review: 'reviewBranch', reviewBranch: 'reviewBranch' }

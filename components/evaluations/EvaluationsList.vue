@@ -16,31 +16,16 @@
     </header>
 
     <template v-if="evaluations.length">
-      <div class="mb-5 flex flex-col gap-3 sm:flex-row">
-        <div class="relative w-full max-w-md">
-          <Icon icon="heroicons:magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <input
-            v-model="query"
-            type="search"
-            data-testid="evaluations-search"
-            class="block w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            :placeholder="t('evaluations.list.search')"
-            :aria-label="t('evaluations.list.search')"
-          />
-        </div>
-        <!-- One agent or team; no choice while there is only one. -->
-        <div v-if="subjects.length > 1" class="relative w-full sm:w-64">
-          <select
-            v-model="only"
-            data-testid="evaluations-filter"
-            :aria-label="t('evaluations.list.filter')"
-            class="block w-full appearance-none truncate rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">{{ t('evaluations.list.all') }}</option>
-            <option v-for="subject in subjects" :key="subject.id" :value="subject.id">{{ subject.name }}</option>
-          </select>
-          <Icon icon="heroicons:chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-        </div>
+      <div class="relative mb-5 max-w-md">
+        <Icon icon="heroicons:magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+        <input
+          v-model="query"
+          type="search"
+          data-testid="evaluations-search"
+          class="block w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          :placeholder="t('evaluations.list.search')"
+          :aria-label="t('evaluations.list.search')"
+        />
       </div>
 
       <ul v-if="shown.length" class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" data-testid="evaluations-rows">
@@ -67,7 +52,7 @@
         <button
           type="button"
           class="mt-3 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          @click="query = ''; only = ''"
+          @click="query = ''"
         >{{ t('evaluations.list.clear') }}</button>
       </div>
     </template>
@@ -106,12 +91,9 @@ const { t, resolvedLocale: locale } = useLocalization()
 const store = useEvaluationsStore()
 const { evaluations } = storeToRefs(store)
 const query = ref('')
-const only = ref('')
-const subjects = computed(() => [...new Map(evaluations.value.map((item) => [item.subject.id, item.subject])).values()].sort((a, b) => a.name.localeCompare(b.name)))
 const shown = computed(() => {
   const text = query.value.trim().toLocaleLowerCase()
-  return evaluations.value.filter((item) => (!only.value || item.subject.id === only.value)
-    && (!text || item.subject.name.toLocaleLowerCase().includes(text) || item.question.toLocaleLowerCase().includes(text)))
+  return evaluations.value.filter((item) => !text || item.subject.name.toLocaleLowerCase().includes(text) || item.question.toLocaleLowerCase().includes(text))
 })
 onMounted(() => {
   store.refresh()

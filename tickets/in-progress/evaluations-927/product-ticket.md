@@ -4,9 +4,9 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review` (sent to the Solution Designer first, as the brief asks; the user follows in his conversation)
+- Status: `Awaiting User Review` (round 2; sent to the Solution Designer first, as the brief asks; the user follows in his conversation)
 - Mode: Product Experience UI/UX Design (a new main menu place beside Projects, in the accepted product shell)
-- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (UC-001 to UC-011, REQ-001 to REQ-009, DEC-001 to DEC-007)
+- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-002: UC-001 to UC-013, REQ-001 to REQ-012, DEC-001 to DEC-007)
 - In scope: menu item, list, New evaluation, one evaluation in every state, Evaluate again, Not possible yet, Delete. Desktop; en and zh-CN.
 - Not in scope: phone, schedules, Agent Orgs, changing the evaluated agent, creating agents here (DEC-003, open with the user).
 
@@ -25,8 +25,10 @@
 - URL: `http://127.0.0.1:3927/evaluations` (an agent's browser tab: wait about 20 s after opening; the dev server renders late in a hidden tab).
 - Entry, starting states and journeys: `ui-ux-spec.md`, "Run it" and "Journeys".
 - Reset: remove localStorage `autobyteus.prototype.evaluationsWorld`, then reload.
+- Round 1: `145a426a`, 2026-12-23. The Solution Designer: flow right, pages quiet, not approved yet; eight corrections (time text, conversation inside Evaluations, named versions, model, missing tools, search only, no foot text without a key, restart as a reason).
+- Round 2: all eight are in, none was refused. Not merged before he writes that it is approved.
 - Final check: every journey clicked through once in the browser on 2026-12-23 (see the specification).
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (42 pictures, `VIS-001` to `VIS-075`)
+- `ui-ux-spec.md` · `visual-references/` (51 pictures, `VIS-001` to `VIS-078`)

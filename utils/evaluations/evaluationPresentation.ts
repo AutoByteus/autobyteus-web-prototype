@@ -33,8 +33,11 @@ export const whenOf = (at: number, locale: string, t: Translate) => {
   if (sameDay(new Date(at), new Date(now.getTime() - 86_400_000))) return t('evaluations.when.yesterday')
   return dayOf(at, locale)
 }
-/** A version is named by the day it was tested; two of one day also by the time. */
-export const versionDates = (item: Evaluation, locale: string) => {
+/** Running since: the time, and the day when it is not today (an evaluation can take many hours). */
+export const sinceOf = (at: number, locale: string) => (sameDay(new Date(at), new Date()) ? clockTime(at, locale) : `${dayOf(at, locale)}, ${clockTime(at, locale)}`)
+/** A version is named as the user named it, else by the day it was tested; two of one day also by the time. */
+export const versionNames = (item: Evaluation, locale: string) => {
+  if (item.versions) return item.versions
   const before = item.comparedWith?.at ?? 0
   const withTime = sameDay(new Date(before), new Date(item.startedAt))
   const name = (at: number) => (withTime ? `${dayOf(at, locale)}, ${clockTime(at, locale)}` : dayOf(at, locale))

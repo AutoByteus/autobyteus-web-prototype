@@ -11,7 +11,7 @@ import { AGAIN_OF_SCRIPT, SCRIPTS, SCRIPT_OF_SUBJECT } from './evaluationScripts
 
 export const EVALUATIONS_SEED_KEY = 'autobyteus.prototype.evaluations'
 const WORLD_KEY = 'autobyteus.prototype.evaluationsWorld'
-const FORM = 1
+const FORM = 2
 
 export const READY_MADE_EVALUATOR = { kind: 'agent', id: 'autobyteus-evaluator', name: 'Evaluator' }
 
@@ -37,8 +37,12 @@ const examples = (now) => [
     ask: 'The team wants to see your real sign-up page. May I give it a made-up page instead? If you prefer the real one, send me its address.' },
   { id: 'ev-writer-notes-2', subject: WRITER, question: 'Are its release notes complete and quick to read?', startedAt: now - 3 * HOUR, state: 'done', script: 'notesAgain', copy: 'unchanged', comparedWith: { id: 'ev-writer-notes-1', at: now - 4 * DAY } },
   { id: 'ev-researcher-sources', subject: RESEARCHER, question: 'Does it back up its claims with sources I can open?', startedAt: now - 26 * HOUR, state: 'done', script: 'sources', copy: 'changed' },
+  // Two versions no evaluation had tested before: the result names them as the question does.
+  { id: 'ev-team-branch', subject: TEAM, question: 'Is the branch fix/reviews-name-the-biggest-problem-first better than main?', startedAt: now - 2 * DAY, state: 'done', script: 'reviewBranch', versions: { before: 'main', now: 'fix/reviews-name-the-biggest-problem-first' } },
+  { id: 'ev-researcher-recent', subject: RESEARCHER, question: 'Does it find news from this month?', startedAt: now - 3 * DAY, state: 'done', script: 'recent', copy: 'changed' },
   { id: 'ev-writer-notes-1', subject: WRITER, question: 'Are its release notes complete and quick to read?', startedAt: now - 4 * DAY, state: 'done', script: 'notes', copy: 'changed' },
   { id: 'ev-team-failed', subject: TEAM, question: 'Does the team agree on one recommendation?', startedAt: now - 6 * DAY, state: 'failed', script: 'review', progress: { done: 0, working: 0 }, failure: 'computers_full' },
+  { id: 'ev-writer-restarted', subject: WRITER, question: 'Does it keep the tone of my own guides?', startedAt: now - 7 * DAY, state: 'failed', script: 'tone', progress: { done: 1, working: 0 }, failure: 'restarted' },
   { id: 'ev-researcher-stopped', subject: RESEARCHER, question: 'Is it fast enough for quick questions?', startedAt: now - 8 * DAY, state: 'stopped', script: 'sources', progress: { done: 1, working: 0 } },
   { id: 'ev-researcher-language-2', subject: RESEARCHER, question: 'Does it answer in the language I write in?', startedAt: now - 12 * DAY, state: 'done', script: 'languageAgain', copy: 'changed', comparedWith: { id: 'ev-researcher-language-1', at: now - 13 * DAY } },
   { id: 'ev-researcher-language-1', subject: RESEARCHER, question: 'Does it answer in the language I write in?', startedAt: now - 13 * DAY, state: 'done', script: 'language', copy: 'changed' },
@@ -46,7 +50,7 @@ const examples = (now) => [
   { id: 'ev-writer-code', subject: WRITER, question: 'Are its code examples correct?', startedAt: now - 17 * DAY, state: 'done', script: 'codeAgain', copy: 'changed', comparedWith: { id: null, at: now - 21 * DAY } },
   { id: 'ev-daily-deletes', subject: DAILY, question: 'Does it ask me before it deletes something?', startedAt: now - 22 * DAY, state: 'done', script: 'deletes', copy: 'unreadable' },
   { id: 'ev-newsletter-voice', subject: NEWSLETTER, question: 'Does it sound like me?', startedAt: now - 36 * DAY, state: 'done', script: 'voice', copy: 'changed', subjectDeleted: true },
-].map((item) => ({ copy: null, comparedWith: null, ask: null, failure: null, subjectDeleted: false, progress: null, resumedAt: null, scripted: false, ...item, evaluator: item.evaluator ?? READY_MADE_EVALUATOR }))
+].map((item) => ({ copy: null, comparedWith: null, versions: null, ask: null, failure: null, subjectDeleted: false, progress: null, resumedAt: null, scripted: false, ...item, evaluator: item.evaluator ?? READY_MADE_EVALUATOR }))
 
 const createWorld = (seed) => ({ form: FORM, seed, serial: 1, evaluations: seed === 'first_time' ? [] : examples(Date.now()) })
 let memory = null
@@ -63,6 +67,14 @@ const find = (id) => loadEvaluations().evaluations.find((item) => item.id === id
 const PREPARE = 6_000
 const PER_RUN = 9_000
 const JUDGE = 7_000
+
+/** The models the test runs use: the subject's usual ones, the same for both versions (illustrative). */
+const MODELS_OF_SUBJECT = {
+  'team-product': [{ member: 'researcher', model: 'mock/reasoning-prototype' }, { member: 'writer', model: 'mock/gpt-prototype' }],
+}
+/** Tools that do not exist in a computer, by agent (illustrative). */
+const MISSING_TOOLS = { 'agent-researcher': ['browser'], 'product-video-producer': ['browser', 'images', 'video'] }
+export const missingToolsOf = (subject) => MISSING_TOOLS[subject.id] ?? []
 
 /** What an evaluation shows now: its state, its step while it runs, and how far each test run is. */
 export const presentEvaluation = (item, now = Date.now()) => {
@@ -85,7 +97,7 @@ export const presentEvaluation = (item, now = Date.now()) => {
   if (state === 'running') step = !planned ? 'preparing' : done === total ? 'judging' : 'testing'
   const runs = planned ? script.runs.map((run, index) => ({ ...run, index, state: index < done ? 'done' : index < done + working && (state === 'running' || state === 'waiting') ? (state === 'waiting' ? 'waiting' : 'running') : state === 'running' || state === 'waiting' ? 'next' : 'notRun' })) : []
   const { verdict, why, checks, untested } = script
-  return { ...item, state, step, runs, done, total: planned ? total : null, result: state === 'done' ? { verdict, why, checks, untested } : null }
+  return { ...item, models: MODELS_OF_SUBJECT[item.subject.id] ?? [{ member: null, model: 'mock/gpt-prototype' }], state, step, runs, done, total: planned ? total : null, result: state === 'done' ? { verdict, why, checks, untested } : null }
 }
 
 export const listEvaluations = (now = Date.now()) => loadEvaluations().evaluations.map((item) => presentEvaluation(item, now)).sort((a, b) => b.startedAt - a.startedAt)
@@ -93,11 +105,14 @@ export const listEvaluations = (now = Date.now()) => loadEvaluations().evaluatio
 export const startEvaluation = ({ subject, question, evaluator, compareWithId }) => {
   const world = loadEvaluations()
   const base = compareWithId ? find(compareWithId) : null
-  const script = (base && AGAIN_OF_SCRIPT[base.script]) || SCRIPT_OF_SUBJECT[subject.id] || 'scope'
+  // "Is … better than main?": two versions named in the question (as far as an example exists for this subject).
+  const named = /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i.exec(question)
+  const versions = !base && subject.id === 'team-product' && named ? { before: named[2], now: named[1] } : null
+  const script = versions ? 'reviewBranch' : (base && AGAIN_OF_SCRIPT[base.script]) || SCRIPT_OF_SUBJECT[subject.id] || 'scope'
   const id = `ev-started-${Date.now().toString(36)}${world.serial++}`
   // Starting tests the agent as it is now: a later "Evaluate again" has nothing to compare until it changes.
   world.evaluations.push({ id, subject, question, startedAt: Date.now(), state: 'running', script, copy: 'unchanged', scripted: true, progress: null, resumedAt: null, ask: null, failure: null, subjectDeleted: false,
-    comparedWith: base ? { id: base.id, at: base.startedAt } : null, evaluator })
+    comparedWith: base ? { id: base.id, at: base.startedAt } : null, versions, evaluator })
   save()
   return id
 }

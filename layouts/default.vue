@@ -91,9 +91,9 @@ const showLeftPanelSurface = computed(
 const showLeftDrawerBackdrop = computed(
   () => !isApplicationImmersive.value && showLeftDrawer.value,
 )
-// Routes that mount WorkspaceToolShell: /workspace and an open chat run.
+// Routes that mount WorkspaceToolShell: /workspace, an open chat run and an evaluator's conversation.
 const routeShowsToolShell = computed(
-  () => route.path === '/workspace' || (route.path === '/chat' && typeof route.query.id === 'string' && route.query.id.length > 0),
+  () => route.path === '/workspace' || /^\/evaluations\/[^/]+\/conversation$/.test(route.path) || (route.path === '/chat' && typeof route.query.id === 'string' && route.query.id.length > 0),
 )
 const leftDrawerBackdropStyle = computed(() => ({
   zIndex: leftDrawerBackdropZIndex.value,

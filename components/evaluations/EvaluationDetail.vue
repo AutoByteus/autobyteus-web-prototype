@@ -31,14 +31,14 @@
           <template v-if="item.result">
             <h2 class="flex flex-wrap items-baseline gap-x-2.5">
               <span class="text-2xl font-semibold" :class="verdictTextClass(item.result.verdict)" data-testid="evaluation-verdict-word">{{ t(`evaluations.verdict.${item.result.verdict}`) }}</span>
-              <component :is="item.comparedWith!.id ? NuxtLink : 'span'" v-if="dates" :to="item.comparedWith!.id ? `/evaluations/${item.comparedWith!.id}` : undefined" class="text-sm font-normal text-slate-600" :class="item.comparedWith!.id ? 'hover:underline' : ''" data-testid="evaluation-compared">{{ t('evaluations.detail.compared', { date: dates.before }) }}</component>
+              <component :is="item.comparedWith?.id ? NuxtLink : 'span'" v-if="names" :to="item.comparedWith?.id ? `/evaluations/${item.comparedWith.id}` : undefined" class="min-w-0 break-words text-sm font-normal text-slate-600" :class="item.comparedWith?.id ? 'hover:underline' : ''" data-testid="evaluation-compared">{{ item.versions ? t('evaluations.detail.comparedNamed', names) : t('evaluations.detail.compared', { date: names.before }) }}</component>
             </h2>
             <p class="mt-2 max-w-[75ch] text-base leading-7 text-slate-800" data-testid="evaluation-why">{{ item.result.why }}</p>
           </template>
           <template v-else-if="item.state === 'waiting'">
             <h2 class="text-lg font-semibold text-slate-900">{{ t('evaluations.state.waiting') }}</h2>
             <p class="mt-2 max-w-[75ch] text-base leading-7 text-slate-800">{{ item.ask }}</p>
-            <button type="button" class="mt-4 inline-flex rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-testid="evaluation-answer" @click="openConversation">{{ t('evaluations.detail.answer') }}</button>
+            <NuxtLink :to="conversationRoute" class="mt-4 inline-flex rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-testid="evaluation-answer">{{ t('evaluations.detail.answer') }}</NuxtLink>
           </template>
           <template v-else-if="item.state === 'running'">
             <h2 class="flex items-center gap-2 text-lg font-semibold text-slate-900"><StatusDot status="running" />{{ stepText }}</h2>
@@ -49,7 +49,7 @@
             <NuxtLink v-if="item.failure === 'computers_full'" to="/settings?section=extensions&extension=computer-engine" class="mt-2 inline-flex rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="evaluation-fix">{{ t('evaluations.detail.manageComputers') }}</NuxtLink>
           </template>
           <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500" data-testid="evaluation-facts">
-            <span>{{ item.state === 'running' ? t('evaluations.detail.since', { time: clockTime(item.startedAt, locale) }) : whenOf(item.startedAt, locale, t) }}</span>
+            <span>{{ item.state === 'running' ? t('evaluations.detail.since', { time: sinceOf(item.startedAt, locale) }) : whenOf(item.startedAt, locale, t) }}</span>
             <!-- Named only when the user chose another than the ready-made one. -->
             <template v-if="item.evaluator.id !== READY_MADE_EVALUATOR.id">
               <span aria-hidden="true">·</span>
@@ -57,15 +57,19 @@
             </template>
             <template v-if="item.state !== 'waiting'">
               <span aria-hidden="true">·</span>
-              <button type="button" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="evaluation-conversation" @click="openConversation">{{ t('evaluations.detail.conversation') }}</button>
+              <NuxtLink :to="conversationRoute" class="rounded font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="evaluation-conversation">{{ t('evaluations.detail.conversation') }}</NuxtLink>
             </template>
           </p>
         </section>
 
         <section v-if="item.runs.length" class="mt-7" aria-labelledby="evaluation-runs-heading">
-          <h2 id="evaluation-runs-heading" class="mb-2.5 text-sm font-semibold text-slate-800">{{ t('evaluations.detail.runs') }}</h2>
+          <div class="mb-2.5 flex items-baseline gap-2">
+            <h2 id="evaluation-runs-heading" class="text-sm font-semibold text-slate-800">{{ t('evaluations.detail.runs') }}</h2>
+            <!-- The model once; a team's different ones on hover and in an opened run. -->
+            <span class="text-xs text-slate-500" :title="modelsText || undefined" data-testid="evaluation-models">{{ modelsText ? t('evaluations.detail.models', { count: modelCount }) : item.models[0]?.model }}</span>
+          </div>
           <ul class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <EvaluationTestRun v-for="run in item.runs" :key="run.index" :run="run" :open="openRuns.has(run.index)" :live="working" :dates="dates" @toggle="toggleRun(run.index)" />
+            <EvaluationTestRun v-for="run in item.runs" :key="run.index" :run="run" :open="openRuns.has(run.index)" :live="working" :labels="labels" :models="modelsText" @toggle="toggleRun(run.index)" />
           </ul>
         </section>
 
@@ -73,7 +77,7 @@
           <section class="mt-7" aria-labelledby="evaluation-checks-heading">
             <div class="mb-2.5 flex items-end gap-3 pr-4 sm:pr-5">
               <h2 id="evaluation-checks-heading" class="flex-1 text-sm font-semibold text-slate-800">{{ t('evaluations.detail.checks') }}</h2>
-              <template v-if="dates"><span class="w-24 text-xs font-medium text-slate-500">{{ dates.before }}</span><span class="w-24 text-xs font-medium text-slate-500">{{ dates.now }}</span></template>
+              <template v-if="names"><span v-for="name in [names.before, names.now]" :key="name" class="line-clamp-2 w-24 flex-shrink-0 break-all text-xs font-medium text-slate-500" :title="name">{{ name }}</span></template>
             </div>
             <ul class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
               <li v-for="(check, index) in item.result.checks" :key="index" :data-testid="`evaluation-check-${index}`">
@@ -120,20 +124,22 @@ import EvaluationAvatar from './EvaluationAvatar.vue'
 import EvaluationTestRun from './EvaluationTestRun.vue'
 import { useEvaluationsStore } from '~/stores/evaluationsStore'
 import { useLocalization } from '~/composables/useLocalization'
-import { useEvaluatorConversation } from '~/composables/evaluations/useEvaluatorConversation'
 import { READY_MADE_EVALUATOR, type EvaluationCheck } from '~/prototype/evaluations/evaluationsWorld.mjs'
-import { MARKS, clockTime, verdictTextClass, versionDates, whenOf } from '~/utils/evaluations/evaluationPresentation'
+import { MARKS, sinceOf, verdictTextClass, versionNames, whenOf } from '~/utils/evaluations/evaluationPresentation'
 
 const props = defineProps<{ evaluationId: string }>()
 const NuxtLink = resolveComponent('NuxtLink')
 const { t, resolvedLocale: locale } = useLocalization()
 const store = useEvaluationsStore()
 const router = useRouter()
-const conversation = useEvaluatorConversation()
 
 const item = computed(() => store.byId(props.evaluationId))
 const working = computed(() => item.value?.state === 'running' || item.value?.state === 'waiting')
-const dates = computed(() => (item.value?.comparedWith ? versionDates(item.value, locale.value) : null))
+const names = computed(() => (item.value?.comparedWith || item.value?.versions ? versionNames(item.value, locale.value) : null))
+const labels = computed(() => (!names.value || item.value?.versions ? names.value
+  : { before: t('evaluations.detail.version', { date: names.value.before }), now: t('evaluations.detail.version', { date: names.value.now }) }))
+const modelCount = computed(() => new Set(item.value?.models.map((entry) => entry.model)).size)
+const modelsText = computed(() => (modelCount.value > 1 ? item.value!.models.map((entry) => `${entry.member}: ${entry.model}`).join(' · ') : ''))
 const stepText = computed(() => (item.value?.step === 'testing'
   ? t('evaluations.detail.testing', { done: item.value.done, total: item.value.total })
   : t(item.value?.step === 'judging' ? 'evaluations.detail.judging' : 'evaluations.detail.preparing')))
@@ -142,7 +148,7 @@ const reason = computed(() => {
   if (item.value.state === 'failed') return t(`evaluations.detail.failed.${item.value.failure}` as any)
   return item.value.done ? t('evaluations.detail.stoppedReason', { done: item.value.done, total: item.value.runs.length }) : t('evaluations.detail.stoppedEarly')
 })
-const marksOf = (check: EvaluationCheck) => (dates.value ? [check.before!, check.now!] : [check.result!])
+const marksOf = (check: EvaluationCheck) => (names.value ? [check.before!, check.now!] : [check.result!])
 
 const openRuns = reactive(new Set<number>())
 const openChecks = reactive(new Set<number>())
@@ -165,6 +171,6 @@ const confirm = async () => {
   if (action === 'stop') store.stop(props.evaluationId)
   if (action === 'delete') { await router.push('/evaluations'); store.remove(props.evaluationId) }
 }
-const openConversation = () => { if (item.value) void conversation.open(item.value) }
+const conversationRoute = computed(() => `/evaluations/${props.evaluationId}/conversation`)
 onMounted(() => store.refresh())
 </script>

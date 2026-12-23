@@ -65,8 +65,8 @@ const LIVE = {
 /** Offline agents whose latest turn failed (autobyteus-83: their rows read Error). */
 const FAILED = new Set(['rs-run-export'])
 
-/** evaluations-927: the evaluators' runs in the Temp Workspace, in this world's shape. */
-const evaluatorItems = () => evaluatorRuns().map((item) => ({ ...item, createdAt: new Date(item.lastActivityAt).toISOString(), root: TEMP_ROOT, live: Boolean(item.status) }))
+/** evaluations-927: the evaluators' runs, opened by their ID. They are in no list (as an application's runs and internal agents'). */
+const evaluatorItems = () => evaluatorRuns().map((item) => ({ ...item, root: TEMP_ROOT, live: Boolean(item.status) }))
 const evaluatorLive = (runId) => { const status = String(runId).startsWith('eval-') ? evaluatorRuns().find((item) => item.runId === runId)?.status : null; return status ? { status } : undefined }
 
 /** The runs started under a Project (GetProjectRunHistory). */
@@ -107,8 +107,8 @@ export const startRunWork = (state, agentRunId, ms = 20000) => {
 const agentHistoryRun = (world, item) => {
   const live = item.live && isLive(world, item.runId)
   return {
-    runId: item.runId, displayName: null, summary: item.summary, createdAt: item.createdAt ?? CREATED, lastActivityAt: item.createdAt ?? ago(ACTIVITY[item.runId] ?? 0),
-    archivedAt: null, terminatedAt: null, status: live && item.status !== 'idle' ? 'RUNNING' : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
+    runId: item.runId, displayName: null, summary: item.summary, createdAt: CREATED, lastActivityAt: ago(ACTIVITY[item.runId] ?? 0),
+    archivedAt: null, terminatedAt: null, status: live ? 'RUNNING' : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
     isActive: Boolean(live), shouldConnectStream: false, statusSource: live ? 'live' : 'stored', hasCollaboration: false, application: null,
   }
 }
@@ -187,7 +187,7 @@ const withWorldRuns = (world, groups, limitPerAgent) => {
     }
     return group
   }
-  for (const item of [...AGENT_RUNS, ...evaluatorItems()]) {
+  for (const item of AGENT_RUNS) {
     const group = groupOf(item.root)
     let agent = group.agentDefinitions.find((entry) => entry.agentDefinitionId === item.agentDefinitionId)
     if (!agent) { agent = { agentDefinitionId: item.agentDefinitionId, agentName: item.agentName, runs: [] }; group.agentDefinitions.push(agent) }

@@ -38,6 +38,7 @@
                 </RunTargetSwitcher>
                 <p v-if="subjectError" id="evaluation-subject-error" class="mt-2 text-sm text-red-600" role="alert">{{ subjectError }}</p>
               </template>
+              <p v-if="missingTools" class="mt-2 text-sm text-slate-600" role="status" data-testid="evaluation-missing-tools">{{ t('evaluations.form.missingTools', { tools: missingTools }) }}</p>
               <!-- This agent's test runs lack a key: nothing else to fill in before that. -->
               <div v-if="missingKeys.length" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900" role="status" data-testid="evaluation-need-key">
                 <p><span class="font-medium">{{ t('evaluations.need.key', { name: subject!.name, providers: missingKeys.join(t('evaluations.need.and')) }) }}</span> {{ t('evaluations.need.keyWhy') }}</p>
@@ -80,7 +81,7 @@
             <EvaluatorField ref="evaluatorField" v-model="evaluator" :subject="subject" />
           </div>
           <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-3 rounded-b-xl border-t border-slate-200 bg-slate-50/50 px-5 py-4 sm:px-6">
-            <p class="mr-auto text-sm text-slate-600" data-testid="evaluation-cost">{{ t('evaluations.form.time') }} {{ t('evaluations.form.cost') }}</p>
+            <p v-if="!missingKeys.length" class="mr-auto text-sm text-slate-600" data-testid="evaluation-cost">{{ t('evaluations.form.time') }} {{ t('evaluations.form.cost') }}</p>
             <NuxtLink :to="backTarget" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{{ t('evaluations.form.cancel') }}</NuxtLink>
             <button v-if="!missingKeys.length" type="submit" :disabled="voicePending" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60" data-testid="evaluation-start">{{ t('evaluations.form.start') }}</button>
           </div>
@@ -101,7 +102,7 @@ import ProjectVoiceStatus from '~/components/projects/ProjectVoiceStatus.vue'
 import EvaluationAvatar from './EvaluationAvatar.vue'
 import EvaluatorField from './EvaluatorField.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { READY_MADE_EVALUATOR, type EvaluationTarget } from '~/prototype/evaluations/evaluationsWorld.mjs'
+import { READY_MADE_EVALUATOR, missingToolsOf, type EvaluationTarget } from '~/prototype/evaluations/evaluationsWorld.mjs'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useEvaluationsStore, type EngineReadiness } from '~/stores/evaluationsStore'
@@ -135,6 +136,8 @@ const questionError = ref('')
 watch(question, (value) => { if (value.trim()) questionError.value = '' })
 const missingKeys = computed(() => (subject.value ? store.missingKeysOf(subject.value) : []))
 
+const missingTools = computed(() => (subject.value ? missingToolsOf(subject.value).map((tool) => t(`evaluations.tool.${tool}`)).join(t('evaluations.tool.separator')) : ''))
+
 const chooseSubject = (choice: RunTargetChoice) => {
   const name = choice.kind === 'team' ? teams.agentTeamDefinitions.find((entry) => entry.id === choice.definitionId)?.name : agents.getAgentDefinitionById(choice.definitionId)?.name
   subject.value = { kind: choice.kind === 'team' ? 'team' : 'agent', id: choice.definitionId, name: name ?? '' }
@@ -143,7 +146,8 @@ const chooseSubject = (choice: RunTargetChoice) => {
 }
 
 /** Again: the versions of this agent that were tested, newest first, each named by its day. */
-const tested = base ? store.evaluations.filter((item) => item.subject.id === base.subject.id && item.result && (item.id === base.id || item.copy !== 'unreadable')) : []
+// A question that names its two versions brings its own comparison.
+const tested = base && !base.versions ? store.evaluations.filter((item) => item.subject.id === base.subject.id && item.result && !item.versions && (item.id === base.id || item.copy !== 'unreadable')) : []
 const days = tested.map((item) => dayOf(item.startedAt, locale.value))
 const versions = tested.map((item, index) => ({ id: item.id, copy: item.copy, date: days.filter((day) => day === days[index]).length > 1 ? `${days[index]}, ${clockTime(item.startedAt, locale.value)}` : days[index]! }))
 const compareWithId = ref(base?.result ? base.id : base?.comparedWith?.id ?? '')
