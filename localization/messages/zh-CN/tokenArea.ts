@@ -23,7 +23,8 @@ const tokenAreaMessages = {
   'usage.unpricedTokens': '{{tokens}} 个 token 无价格',
   'usage.unpricedTokensShort': '{{tokens}} 无价格',
   'usage.notReported': '未报告',
-  'usage.partlyReported': '部分已报告',
+  'usage.cacheUnknown': '未知',
+  'usage.cacheUnknownMeaning': '部分运行时可能没有报告缓存用量。',
 
   'usage.column.runtimeModel': '运行时和模型',
   'usage.column.input': '输入',

@@ -32,7 +32,8 @@ const tokenAreaMessages = {
   'usage.unpricedTokens': '{{tokens}} tokens have no price',
   'usage.unpricedTokensShort': '{{tokens}} without a price',
   'usage.notReported': 'Not reported',
-  'usage.partlyReported': 'Partly reported',
+  'usage.cacheUnknown': 'Unknown',
+  'usage.cacheUnknownMeaning': 'Some runtimes may not have reported their cache use.',
 
   // Columns and parts
   'usage.column.runtimeModel': 'Runtime and model',

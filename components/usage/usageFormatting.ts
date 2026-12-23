@@ -53,16 +53,15 @@ export const useUsageFormat = () => {
   /** "Billed to “Company”", "Subscription": how the calls were paid. */
   const paidBy = (row: RuntimeModelUsage) => [row.key ? row.key.label ? t('usage.billedTo', { label: row.key.label }) : t('usage.billedToRemoved') : t(`usage.billing.${row.billing}`)];
   const source = (row: RuntimeModelUsage) => (isEarlier(row) ? t('usage.earlier.line').split(' · ') : [agentRuntimeName(row.runtimeKind), ...paidBy(row)]);
-  /** Hits without a rate: only some calls of a summed old row reported the cache. */
-  const cacheHit = (row: Pick<RuntimeModelUsage, 'cacheReadRate' | 'cacheState'> & Partial<Pick<RuntimeModelUsage, 'parts'>>) => (row.cacheReadRate !== null
-    ? percent(row.cacheReadRate) : row.cacheState === 'unsupported_or_local' ? '—' : t(row.parts?.cacheRead ? 'usage.partlyReported' : 'usage.notReported'));
+  const cacheHit = (row: Pick<RuntimeModelUsage, 'cacheReadRate' | 'cacheState'>) => (row.cacheReadRate !== null
+    ? percent(row.cacheReadRate) : row.cacheState === 'unsupported_or_local' ? '—' : t(row.cacheState === 'unknown' ? 'usage.cacheUnknown' : 'usage.notReported'));
   /** The row's cost, muted when it was not billed. The line below the model says how it was paid. */
   const cost = (row: RuntimeModelUsage): { text: string; note: string; muted: boolean } => {
     if (row.priceStatus === 'local') return { text: t('usage.noBill'), note: '', muted: true };
     if (row.cost === null) return { text: t('usage.noPrice'), note: '', muted: true };
     return { text: money(row.cost), muted: row.billing !== 'per_token', note: row.priceStatus === 'partly_priced' ? t('usage.partlyPriced') : '' };
   };
-  /** Without a report of the cache nobody knows that input was not cached. Some calls of a summed old row reported it: then this is the rest. */
+  /** Without a report of the cache nobody knows that input was not cached. A summed old row can have reported hits: then this is the rest. */
   const inputLabel = (row: RuntimeModelUsage) => t(row.cacheReadRate !== null ? 'usage.part.uncachedInput' : row.parts.cacheRead ? 'usage.part.otherInput' : 'usage.input');
   const parts = (row: RuntimeModelUsage) => PARTS.flatMap((part) => {
     const figures = row.parts[part];

@@ -60,9 +60,9 @@ const props = defineProps<{ rows?: readonly RuntimeModelUsage[]; groups?: readon
 const format = useUsageFormat();
 const opened = reactive(new Set<string>(props.namesOnly && props.rows?.[0] ? [props.rows[0].runtimeModelKey] : []));
 const toggle = (key: string) => { if (!opened.delete(key)) opened.add(key); };
-const tokenCells = (row: Pick<RuntimeModelUsage, 'calls' | 'inputTokens' | 'outputTokens' | 'cacheReadRate' | 'cacheState'> & Partial<Pick<RuntimeModelUsage, 'parts'>>): UsageCell[] => [
+const tokenCells = (row: Pick<RuntimeModelUsage, 'calls' | 'inputTokens' | 'outputTokens' | 'cacheReadRate' | 'cacheState'>): UsageCell[] => [
   { name: 'input', text: format.short(row.inputTokens), title: format.number(row.inputTokens) },
-  { name: 'cacheHit', text: format.cacheHit(row), words: row.cacheReadRate === null },
+  { name: 'cacheHit', text: format.cacheHit(row), title: row.cacheState === 'unknown' ? format.t('usage.cacheUnknownMeaning') : undefined, words: row.cacheReadRate === null },
   { name: 'output', text: format.short(row.outputTokens), title: format.number(row.outputTokens) },
 ];
 const entries = computed<UsageEntry[]>(() => (props.groups

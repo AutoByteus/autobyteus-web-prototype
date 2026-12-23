@@ -64,10 +64,10 @@ const neon = (calls: number, tokens: Tokens) => row({ runtime: AGY, model: 'gemi
 const mini = (calls: number, tokens: Tokens) => row({ runtime: AB, model: 'gpt-6.1-mini', billing: 'per_token', key: openai, calls, tokens })
 
 /** Usage from before it was recorded per runtime and model, of a run that used several: one row that can't be split. How it was paid isn't
- *  known; one of its runtimes reported no cache use and its model has no price, so the hit rate and the count of tokens without one aren't known. */
+ *  known; the record keeps cache hits but not whether every runtime reported them, and that a part has no price but not how many tokens. */
 const earlier = (): RuntimeModelUsage => ({
   ...sumRows([sonnet(63, { in: 298_000, hit: 4_120_000, w5: 210_000, out: 61_400, think: 18_300 }), codex(18, { in: 214_000, hit: 1_160_000, out: 19_800, think: 5_600 }), neon(7, { in: 388_000, out: 6_200 })]),
-  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', key: null, cacheReadRate: null, cacheState: 'not_reported', priceStatus: 'partly_priced', missingPriceReasons: ['model_not_found'],
+  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', key: null, cacheReadRate: null, cacheState: 'unknown', priceStatus: 'partly_priced', missingPriceReasons: ['model_not_found'],
 })
 
 export interface RunUsage { rows: RuntimeModelUsage[]; latest?: number; own?: number; delegated?: number; prompt?: number; window?: number; compactsAt?: number | null }
