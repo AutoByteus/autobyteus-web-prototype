@@ -1,7 +1,7 @@
 <template>
   <!-- New chat's page for the Agent Builder: its message field with everything in it, and beside it the agents and teams he has. One
        of them is put into the field by dragging it anywhere left of the list, or by a click. -->
-  <div class="flex h-full min-h-0 min-w-0 flex-1 bg-white max-md:flex-col max-md:overflow-y-auto" data-testid="builder-main">
+  <div ref="pageRef" class="flex h-full min-h-0 min-w-0 flex-1 bg-white max-md:flex-col max-md:overflow-y-auto" data-testid="builder-main">
     <div
       class="flex min-w-0 flex-1 flex-col md:overflow-y-auto"
       @dragenter.capture="over"
@@ -48,12 +48,12 @@
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" :page="pageRef" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -99,6 +99,7 @@ const workspaces = useWorkspaceStore()
 const projectsTree = useProjectsTreeStore()
 const catalog = useChatModelCatalog()
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
+const pageRef = ref<HTMLElement | null>(null)
 const draft = computed(() => store.draft)
 const config = computed(() => draft.value.context.config)
 const project = computed(() => (draft.value.projectId ? projectsTree.projectById(draft.value.projectId) : null))
@@ -108,7 +109,8 @@ const own = computed<BuilderTarget[]>(() => [
   ...agents.sharedAgentDefinitions.filter((entry) => entry.id !== DEFAULT_CHAT_AGENT_DEFINITION_ID).map((entry) => ({ kind: 'agent' as const, id: entry.id, name: entry.name, description: entry.description })),
   ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name, description: entry.description })),
 ].sort((a, b) => a.name.localeCompare(b.name)))
-const focus = () => { void nextTick(() => composerRef.value?.focus()) }
+/** After a panel that lay over the page gave the focus back. */
+const focus = () => { setTimeout(() => composerRef.value?.focus(), 0) }
 const put = (subject: BuilderTarget | null) => { draft.value.subject = subject; focus() }
 
 /** What is on its way from the list; a file that is dragged over the field stays the field's own. */
@@ -121,6 +123,7 @@ const drop = (event: DragEvent) => {
   event.preventDefault()
   event.stopPropagation()
   put(dragged.value)
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
   dragged.value = null
   above.value = false
 }
@@ -172,3 +175,8 @@ onMounted(() => {
   if (!workspaces.workspacesFetched) void workspaces.fetchAllWorkspaces().catch(() => undefined)
 })
 </script>
+
+<style scoped>
+/* Where the field is narrow, the runtime's name gives way before the model's. */
+:deep([data-test='chat-model-trigger'] > span:nth-child(2)) { flex-shrink: 100; }
+</style>
