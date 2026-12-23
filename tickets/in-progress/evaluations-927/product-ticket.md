@@ -4,9 +4,9 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review` (complete design of round 3 with the change of SR-011, sent to the Solution Designer for his check and the user's decision)
+- Status: `Awaiting User Review` (complete design of round 3 with the changes of SR-011 and SR-014, sent to the Solution Designer for his check and the user's decision)
 - Mode: Product Experience UI/UX Design (a new main menu place beside Projects, in the accepted product shell)
-- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-011)
+- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-014)
 - In scope: the opening page, creating, evaluating, improving, several pieces of work at once, the two computers the builder creates itself, one or two accounts, everything that can be missing or go wrong, stop, delete, English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs.
 
@@ -30,8 +30,9 @@
 - Round 3, early version `631118e8`, `bac40885`: direction agreed; evaluating is named on the opening page. The user chose the name Agent Builder; the builder is one fixed agent.
 - Round 3, two computers `9c65fa4d`: checked by the Solution Designer, 2026-12-23. Accepted: both sign-ins at the first setup, "Keep it without a comparison", engine and computers as two steps, the second computer opens by itself. Asked: an agent with two accounts, the download size from the server.
 - Round 3, complete: 2026-12-23, `e6d874cf`: all states, both languages, all journeys clicked through. Checked by the Solution Designer without corrections; he accepted the names of the two computers. The user questioned one part: who prepares the two computers.
-- Round 3, SR-011: 2026-12-23. The builder creates the two computers with its own tools and asks for the sign-in; the setup steps, the Create button and the large screen are gone. The request is a placeholder; its form belongs to autobyteus-54. The user decides. Not merged before the Solution Designer writes that it is approved.
+- Round 3, SR-011: 2026-12-23. The builder creates the two computers with its own tools and asks for the sign-in; the setup steps, the Create button and the large screen are gone. The request is a placeholder; its form belongs to autobyteus-54. `41c1a7f7`, checked by the Solution Designer without corrections; the names with a hyphen are confirmed.
+- Round 3, SR-014: 2026-12-23. The builder is the Agent Package Creator Team from the GitHub package. Added: the opening page without that package. The user decides. Not merged before the Solution Designer writes that it is approved.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (44 pictures of the review state)
+- `ui-ux-spec.md` · `visual-references/` (50 pictures of the review state)

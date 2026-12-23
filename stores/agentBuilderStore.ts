@@ -15,6 +15,8 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { firstDownload, useManagedComputersStore } from '~/stores/managedComputersStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
+import { useUpdateAutomationStore } from '~/stores/updateAutomationStore'
 import { AgentContext } from '~/types/agent/AgentContext'
 import { AgentRunState } from '~/types/agent/AgentRunState'
 import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
@@ -51,6 +53,11 @@ const messagesOf = (work: Work): Message[] => {
   return messages
 }
 
+const PACKAGE_KEY = 'autobyteus.prototype.builderPackage'
+const seededPackage = () => { try { return localStorage.getItem(PACKAGE_KEY) } catch { return null } }
+/** The builder: a team of the package `autobyteus-agents`, found under Agent Teams like any other. */
+const BUILDER_TEAM = { id: 'team-agent-package-creator', name: 'Agent Package Creator Team', description: 'Creates, evaluates and improves agents and teams.', members: ['Agent Package Creator', 'Package Reviewer'] }
+
 /** evaluations-927 (design, round 3): the pieces of work with the Agent Builder (prototype/builder/builderWorld.mjs). */
 export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const works = ref<Work[]>([])
@@ -61,20 +68,58 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const agents = useAgentDefinitionStore()
   const teams = useAgentTeamDefinitionStore()
   const managed = useManagedComputersStore()
+  const packages = useAgentPackagesStore()
   let timer: ReturnType<typeof setInterval> | null = null
+
+  /** `missing`: this node has no builder until the package is added. The seed `offline` lets the first try fail, `others` has another GitHub package already. */
+  const builderPackage = ref<'there' | 'missing' | 'adding' | 'failed'>(['missing', 'offline', 'others'].includes(seededPackage() ?? '') ? 'missing' : 'there')
+  const canBuild = computed(() => builderPackage.value === 'there')
+  const addPackage = async () => {
+    if (builderPackage.value === 'adding' || canBuild.value) return
+    builderPackage.value = 'adding'
+    await new Promise((done) => setTimeout(done, 3000))
+    if (seededPackage() === 'offline') { localStorage.setItem(PACKAGE_KEY, 'missing'); builderPackage.value = 'failed'; return }
+    localStorage.setItem(PACKAGE_KEY, 'added')
+    await useUpdateAutomationStore().setAutomatic('agent_package', true).catch(() => undefined)
+    builderPackage.value = 'there'
+    refresh()
+  }
+  /** Its agents and teams come and go with the package. */
+  const listBuilder = () => {
+    const [model] = packages.agentPackages
+    const name = seededPackage() === 'added' ? 'autobyteus-agents' : seededPackage() === 'others' ? 'field-notes-agents' : null
+    if (model && name && !packages.agentPackages.some((entry) => entry.displayName === name)) {
+      packages.agentPackages.push({
+        ...model, packageId: `package-${name}`, displayName: name, path: `/synthetic/managed/${name}`, sourceKind: 'GITHUB_REPOSITORY',
+        source: `https://github.com/${name === 'autobyteus-agents' ? 'AutoByteus' : 'example'}/${name}`, sharedAgentCount: 1, agentTeamCount: 1, applicationCount: 0, isDefault: false, isRemovable: true, updateInfo: { ...model.updateInfo, canReload: false },
+      })
+    }
+    const at = agents.agentDefinitions.findIndex((entry) => entry.id === 'agent-package-creator')
+    if (!canBuild.value && at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1))
+    if (canBuild.value && packaged.length) agents.agentDefinitions.push(...packaged.splice(0))
+    const team = teams.agentTeamDefinitions.find((entry) => entry.id === 'team-product')
+    if (!canBuild.value || !team || teams.agentTeamDefinitions.some((entry) => entry.id === BUILDER_TEAM.id)) return
+    const copy = JSON.parse(JSON.stringify(team))
+    copy.nodes?.forEach((node: any, index: number) => { node.memberName = BUILDER_TEAM.members[index] ?? node.memberName })
+    copy.coordinatorMemberName = BUILDER_TEAM.members[0]
+    teams.agentTeamDefinitions.push({ ...copy, id: BUILDER_TEAM.id, name: BUILDER_TEAM.name, description: BUILDER_TEAM.description, instructions: BUILDER_TEAM.description, avatarUrl: null })
+  }
+  const packaged: any[] = []
 
   /** What was created here stands under Agents and Agent Teams like any other. */
   const listCreated = () => {
+    listBuilder()
     for (const subject of createdSubjects()) {
       const list: any[] = subject.kind === 'team' ? teams.agentTeamDefinitions : agents.agentDefinitions
       const model = list.find((entry) => entry.id === (subject.kind === 'team' ? 'team-product' : 'agent-writer'))
       if (!model || list.some((entry) => entry.id === subject.id)) continue
       const copy = JSON.parse(JSON.stringify(model))
       copy.nodes?.forEach((node: any, index: number) => { node.memberName = subject.members[index] ?? node.memberName })
+      if (subject.kind === 'team') copy.coordinatorMemberName = subject.members[0] ?? copy.coordinatorMemberName
       list.push({ ...copy, id: subject.id, name: subject.name, description: subject.description ?? '', avatarUrl: null, role: '', category: null, instructions: subject.description ?? '', skillNames: [] })
     }
   }
-  watch([() => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length], listCreated)
+  watch([() => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length, () => packages.agentPackages.length], listCreated)
 
   const contextOf = (work: Work) => {
     let context = contexts.get(work.id)
@@ -150,5 +195,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); refresh() }
 
 
-  return { works, computers, needsAnswer, refresh, checkNode, openScreen, byId, contextOf, startWords, startTarget, answer, stop, remove }
+  return { builderPackage, canBuild, addPackage, works, computers, needsAnswer, refresh, checkNode, openScreen, byId, contextOf, startWords, startTarget, answer, stop, remove }
 })

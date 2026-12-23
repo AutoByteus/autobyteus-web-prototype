@@ -1,6 +1,6 @@
 # UI/UX Specification: Agent Builder
 
-- Status: `Awaiting User Review`. Complete design; not approved. Requirements revision SR-011: the builder creates the two computers itself
+- Status: `Awaiting User Review`. Complete design; not approved. Requirements revision SR-014: the builder is the Agent Package Creator Team from our GitHub package
 - Request / ticket: autobyteus-927, `evaluations-927`
 - Review URL: `http://127.0.0.1:3927/agent-builder`; other devices in the tailnet: `https://normys-macbook-pro.tail0347f8.ts.net:8454/agent-builder`
 - Last check in the browser: 2026-12-23, English and Chinese, 1440 x 900 and 900 x 700
@@ -24,7 +24,7 @@ One menu item, **Agent Builder**. It opens ready to talk, like New chat. The use
 | D6 A task opens in place, old and new side by side | Comparing needs no other page |
 | D7 The builder asks in its text, with buttons for the usual answers. Typing always works | A click where it is enough |
 | D8 "Keep the new version" is the only point where an existing agent changes. The builder says so before it evaluates | REQ-006 |
-| D9 The builder is one fixed agent. Only its model can be chosen, in the composer. It is not under Agents, in New chat or behind @ | REQ-015 |
+| D9 The page has one builder. Beside the agent or team to work on, only its model can be chosen, in the composer. The page calls it Agent Builder. Behind it works the Agent Package Creator Team from the package `autobyteus-agents`, an agent like any other: under Agent Teams, in New chat and behind @ it is found as today, under its own name | REQ-015, REQ-019, DEC-011 |
 | D10 The builder creates the two computers itself, with the app's `create_computer` tool, and its work looks like any other work in a conversation. What only the user can do (sign in, install the Computer Engine) it asks for as a request, and his next message answers it. The page has no setup steps and no Create button | One agent does the work; nothing new to learn (SR-011) |
 | D11 Once the two computers exist, they have one fixed, quiet place at the top right of every Agent Builder page. It only shows: state, accounts, Screen | He sees what they do and gets to a screen from every page (REQ-018). Before they exist there is nothing to show |
 | D12 Stop is the send button while the builder works, as in every chat. Then one button: Go on | No new control |
@@ -37,6 +37,7 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 | ID | What | Route | Pictures |
 | --- | --- | --- | --- |
 | UIS-001 | Opening page | `/agent-builder` | VIS-001, 002, 070, 080 |
+| UIS-007 | Opening page without the builder's package | `/agent-builder` | VIS-003 to 006, 071, 083 |
 | UIS-002 | One piece of work | `/agent-builder/<id>` | VIS-010 to 031, 060 to 067, 073, 081 |
 | UIS-003 | Rows under the menu item | everywhere | VIS-002, 032 |
 | UIS-004 | Creating the computers and the request | in UIS-002 | VIS-040, 041, 043, 044, 048 to 050, 057, 074, 081 |
@@ -51,6 +52,18 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 4. **Several at once** (`at_work`). A new agent needs an answer, Documentation Writer is being compared, Product Review Team waits for the computers and starts by itself (VIS-002, 030, 031). Meanwhile agents can be created and new versions written.
 5. **Prepare early.** "Prepare the two computers" on the opening page: the same way, without an evaluation at the end (VIS-050).
 6. **Evaluate again.** "I changed Customer Replies, evaluate it again": it is compared with the version evaluated last time (VIS-066).
+
+## When the package is missing
+
+Every new installation starts here (UC-016, REQ-020). It is one block where the composer stands otherwise, on the same page:
+
+- "Agent Builder needs our agent package": where the agents come from, and that the whole package then appears under Agents and Agent Teams. One button: **Add package** (VIS-003).
+- While it is added the button says "Adding package…". It goes on when he leaves the page. Then the normal opening page stands there, with the cursor in the composer.
+- It fails: "The package was not added: no connection to GitHub." and **Try again** (VIS-004). For any other reason the node's own message stands there.
+- **Automatic updates:** the block says that adding also turns them on for all his GitHub agent packages, with a link to the switch in Settings (recommended, DEC-017). Today the product asks for a confirmation at that switch, because an update replaces local changes. This page asks nothing more, so the block itself says what matters: an update can change what his agents do; and, only when he already has another GitHub package, that changes he made in a package are replaced, with a backup (VIS-005). The lines are absent when the switch is on already. If the switch cannot be turned on, the package still counts as added.
+- "Missing" means that the builder's team is not on this node, not that the GitHub package is absent: with the package linked from a local folder the page works at once, and no switch is touched.
+- He removes the package later: his conversations stay readable. The same block stands in place of the composer, and the answer buttons are gone (VIS-006).
+- Until the page knows whether the team is there, it shows only the heading, so that nothing flickers.
 
 ## The two computers
 
@@ -67,7 +80,7 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 - **Both sign-ins at the first setup**, also for a single version: done once, and nothing new is asked at the first comparison.
 - **One evaluation at a time.** The next one says whom it waits for (VIS-031). Old and new are readable in the card without the screens, because many agents never use the screen (VIS-030, 047).
 - **The place at the top right** is absent until the computers exist. Then it says: Computers ready, Computers at work, Sign-in missing. Who wants to prepare early asks the builder.
-- **Names:** "Agent Builder - old version" and "Agent Builder - new version", in the tool cards, the place, the Computers tab and Settings. Decided was a colon instead of the hyphen (DEC-015), but the product refuses a colon: a kept computer's name may have letters, digits, spaces, `'` and `-`, 1 to 40 characters (`autobyteus-server-ts/src/computers/computer-kept.ts`). **To confirm.**
+- **Names:** "Agent Builder - old version" and "Agent Builder - new version", in the tool cards, the place, the Computers tab and Settings (DEC-015). With a hyphen, because a kept computer's name may have letters, digits, spaces, `'` and `-`, 1 to 40 characters (`autobyteus-server-ts/src/computers/computer-kept.ts`).
 - **Without all this** agents can still be created and improved. The user can keep a new version with "Keep it without a comparison".
 
 ## When something is missing or goes wrong
@@ -90,7 +103,7 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 
 - Exact texts: `localization/messages/en/agentBuilder.ts` and `zh-CN/agentBuilder.ts`. In Chinese the names Agent Builder and Computer Engine stay. The builder itself writes in the user's language; its sentences in `prototype/builder/builderScripts.mjs` show tone and length and are not fixed texts.
 - Time and cost are said once, before an evaluation: an hour or more, and which account or key it uses.
-- Conversation, composer, rows, menu and dialog are the app's own components with their sizes and colours. The tool cards, the Computers tab and its tiles are the app's own, unchanged. New are the evaluation card, the rows and the computers' place (`components/builder/`). The request is a placeholder.
+- Conversation, composer, rows, menu and dialog are the app's own components with their sizes and colours. The tool cards, the Computers tab and its tiles are the app's own, unchanged. New are the evaluation card, the rows, the block for the missing package and the computers' place (`components/builder/`). The request is a placeholder.
 - Below 640 px window width, old and new stand below each other. At 900 px they are still side by side (VIS-081). The phone is out of scope.
 - Every dot and icon has its meaning in words beside it or for screen readers. Escape closes the place and the dialog, and the focus returns. At 900 px the Computers tab opens over the page, as today (VIS-082). Blue dots do not pulse when the user wants less motion.
 
@@ -102,6 +115,7 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 | UC-008, REQ-012 | Table above |
 | UC-009, REQ-010, REQ-011 | Journey 6, VIS-060; everything is kept until it is deleted |
 | UC-011 | VIS-063, 064 |
+| UC-016, REQ-019, REQ-020 | "When the package is missing" |
 | UC-014, REQ-016, REQ-018 | Journeys 2 and 5, and "The two computers" |
 | UC-015, REQ-017 | VIS-030, 047 |
 | REQ-007 | Not a matter of the pages; the builder says where it evaluates |
@@ -111,12 +125,14 @@ Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either
 - A computer uses its own sign-in only after autobyteus-924 (PRE-001).
 - Today `create_computer` refuses a name together with `autobyteus`, so an agent cannot create a kept computer with AutoByteus inside (PRE-001).
 - The request and its final form (PRE-002, autobyteus-54).
+- A new version of an agent that itself comes from a GitHub package: "Keep the new version" changes a file of that package, and the next automatic update replaces it. How such a version is kept is open (U-4); automatic updates make it urgent.
 - The app lists kept computers in the Computers tab only in its own window, not in a browser. The reference shows these two in both.
 
 ## Not real in the reference
 
 - The conversation is scripted. The meeting example, the mail example and the listed agents have their own tasks and outputs; any other sentence works with general outputs. An evaluation takes seconds here.
 - The sign-in page and the computers' screens are stand-ins: Continue signs in as mia@example.com, and at work the desktop stays empty. In the plain browser window the Computer Engine counts as installed.
+- Adding the package downloads nothing. It puts the package, the team and the switch where the app shows them.
 - Every agent, task, output, verdict, email address and model name is invented.
 
 ## Run it

@@ -20,7 +20,8 @@
         :show-token-costs="false"
         :show-total-usage="false"
       />
-      <ChatComposer ref="composer" :key="work.id" class="shrink-0" :target="target" :placeholder="t('agentBuilder.answer.placeholder', { name: AGENT_BUILDER.name })" :skill-options="null" autofocus />
+      <BuilderPackage v-if="!store.canBuild" class="shrink-0" />
+      <ChatComposer v-else ref="composer" :key="work.id" class="shrink-0" :target="target" :placeholder="t('agentBuilder.answer.placeholder', { name: AGENT_BUILDER.name })" :skill-options="null" autofocus />
     </div>
   </div>
 </template>
@@ -32,6 +33,7 @@ import ChatComposer from '~/components/chat/ChatComposer.vue'
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderComputers from './BuilderComputers.vue'
+import BuilderPackage from './BuilderPackage.vue'
 import BuilderStateDot from './BuilderStateDot.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useLocalization } from '~/composables/useLocalization'

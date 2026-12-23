@@ -1,6 +1,6 @@
 <template>
   <!-- Choices to click under a question: the same as writing it. Gone once the user answered. -->
-  <div v-if="line && segment.part === 'choices'" class="mb-1 mt-3 flex flex-wrap gap-2" data-testid="builder-choices">
+  <div v-if="line && segment.part === 'choices' && store.canBuild" class="mb-1 mt-3 flex flex-wrap gap-2" data-testid="builder-choices">
     <button
       v-for="(choice, index) in line.choices"
       :key="choice"

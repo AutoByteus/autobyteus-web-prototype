@@ -289,5 +289,6 @@ Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, eve
 | `autobyteus.prototype.context` = `electron_internal` | The app's own window: the Computer Engine is asked for too. With `autobyteus.prototype.computerEngine`: (none) missing · `off` · `installed` · `other_platform`: never possible here |
 | `autobyteus.prototype.vault` = `none` | No API key |
 | `autobyteus.prototype.managedComputers` = `none` | Nothing downloaded yet: the builder says the download size |
+| `autobyteus.prototype.builderPackage` | (none): the builder's package is there · `missing` · `offline`: missing, and the first try fails · `others`: missing, another GitHub package is there · `added`: set by adding it |
 
 What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes.

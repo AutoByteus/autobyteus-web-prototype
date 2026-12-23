@@ -4,10 +4,11 @@
     <!-- right-14: beside the tools icon of a start surface. -->
     <BuilderComputers class="!absolute right-14 top-2.5 z-20" />
     <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[12vh] sm:px-6">
-      <!-- One fixed agent: its name is the heading, nothing to choose. -->
+      <!-- One builder, whoever does the work behind the page: nothing to choose. -->
       <h1 class="text-center text-3xl font-semibold tracking-tight text-gray-900">{{ AGENT_BUILDER.name }}</h1>
       <p class="mt-4 text-center text-lg text-gray-600">{{ t('agentBuilder.start.what') }}</p>
-      <div class="mt-6 w-full max-w-3xl">
+      <BuilderPackage v-if="!store.canBuild" class="mt-8 w-full max-w-3xl" />
+      <div v-else class="mt-6 w-full max-w-3xl">
         <ChatComposer :target="target" :placeholder="t('agentBuilder.start.placeholder')" :skill-options="null" autofocus>
           <template #footer-right>
             <ChatModelMenu :runtime-kind="model.runtimeKind" :llm-model-identifier="model.llmModelIdentifier" :model-label="modelLabel" @select="(choice) => { model = choice }" />
@@ -43,6 +44,7 @@ import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderComputers from './BuilderComputers.vue'
+import BuilderPackage from './BuilderPackage.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'
