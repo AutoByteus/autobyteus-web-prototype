@@ -23,6 +23,7 @@ import {
 } from './turnFailureFixture'
 import { activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
 import { onSwitchProposalUpdated, switchProposalOf } from './switchProposalSimulation'
+import { recordTurn } from '~/prototype/spend/spendCalls'
 import { applySwitchProposal } from '~/services/runContinuation/switchProposalState'
 import { onSwitchElsewhere, reportSwitch, sameRunIds, type SwitchReport } from './switchElsewhere'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
@@ -67,6 +68,7 @@ export const answerExampleRun = async (runId: string, context: any, text: string
   addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
   renderRun(runId, context, AgentStatus.Running)
   await pause(1300)
+  recordTurn(runId, launchOf(runId))
   addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
   renderRun(runId, context, AgentStatus.Idle)
 }

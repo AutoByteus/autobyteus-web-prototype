@@ -57,6 +57,7 @@ import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import windowsSetupMessages from './windowsSetup';
 import windowsNetworkSetupMessages from './windowsNetworkSetup';
+import tokenAreaMessages from './tokenArea';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const enMessages: TranslationCatalog = {
@@ -118,6 +119,7 @@ const enMessages: TranslationCatalog = {
   ...agentPackageDefinitionsMessages,
   ...windowsSetupMessages,
   ...windowsNetworkSetupMessages,
+  ...tokenAreaMessages,
 };
 
 export default enMessages;

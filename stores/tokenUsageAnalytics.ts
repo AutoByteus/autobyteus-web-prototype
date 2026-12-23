@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import type { GetTokenUsageAnalyticsQuery, GetTokenUsageAnalyticsQueryVariables } from '~/generated/graphql';
 import { GET_TOKEN_USAGE_ANALYTICS } from '~/graphql/queries/token_usage_analytics_queries';
 import type {
   TokenUsageAnalyticsRangePreset,
@@ -70,7 +69,7 @@ export const useTokenUsageAnalyticsStore = defineStore('tokenUsageAnalytics', {
       this.loading = true;
       this.error = null;
       this.result = null;
-      const variables: GetTokenUsageAnalyticsQueryVariables = {
+      const variables = {
         input: {
           rangePreset: this.selection.rangePreset,
           startTime: toIsoStart(this.selection.startDate),
@@ -81,7 +80,7 @@ export const useTokenUsageAnalyticsStore = defineStore('tokenUsageAnalytics', {
         },
       };
       try {
-        const response = await getApolloClient().query<GetTokenUsageAnalyticsQuery, GetTokenUsageAnalyticsQueryVariables>({
+        const response = await getApolloClient().query<{ tokenUsageAnalytics: TokenUsageAnalyticsResult }>({
           query: GET_TOKEN_USAGE_ANALYTICS,
           variables,
           fetchPolicy: 'network-only',

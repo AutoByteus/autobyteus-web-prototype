@@ -1,4 +1,5 @@
 import { computed, reactive, watch } from 'vue';
+import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
 import type { TokenUsageTeamMemberIdentity } from '~/composables/tokenUsageTeamMemberRows';
@@ -40,6 +41,10 @@ export function useTokenUsageWorkspaceScope() {
 
   const target = computed(() => active.activeWorkspaceTarget);
   const isTeamContext = computed(() => hasTeam(target.value));
+  /** token-area-687: an Org shows all its members and its total, as a Team does. */
+  const orgContexts = useAgentOrgContextsStore();
+  const orgRunId = computed(() => (isOrg(target.value) ? target.value.root.orgRunId : null));
+  const groupKind = computed<'team' | 'org' | null>(() => (orgRunId.value ? 'org' : isTeamContext.value ? 'team' : null));
   const isStandaloneTeam = computed(() => target.value?.kind === 'standalone_team_member');
   const activeTeamRunId = computed(() => isStandaloneTeam.value && hasTeam(target.value)
     ? target.value.team.rootRunId
@@ -57,6 +62,12 @@ export function useTokenUsageWorkspaceScope() {
 
   const teamMemberIdentities = computed<TokenUsageTeamMemberIdentity[]>(() => {
     const current = target.value;
+    if (isOrg(current)) {
+      return (orgContexts.contexts[current.root.orgRunId]?.listAgentContextEntries() ?? []).filter((entry) => !/~|copy/.test(entry.memberAddress)).map((entry) => ({
+        agentRunId: entry.agentRunId, memberAddress: entry.memberAddress,
+        displayName: entry.context.config.agentDefinitionName || label(entry.memberAddress), isFocused: entry.agentRunId === current.context.state.runId,
+      }));
+    }
     if (!hasTeam(current)) return [];
     return current.team.listMembers().map((member) => ({
       agentRunId: member.agentRunId,
@@ -105,6 +116,8 @@ export function useTokenUsageWorkspaceScope() {
     && loadingByKey[primaryKey.value]
     && !primarySummary.value));
   const primaryError = computed(() => primaryKey.value ? errorByKey[primaryKey.value] ?? null : null);
+  /** No agent, Team member or Org member is open: there is nothing to say about usage. */
+  const nothingSelected = computed(() => !target.value);
   const primaryUnavailable = computed(() => Boolean(isTeamContext.value && !focusedTeamRow.value));
 
   const hydrateIdentity = async (identity: TokenUsageTeamMemberIdentity): Promise<void> => {
@@ -168,14 +181,17 @@ export function useTokenUsageWorkspaceScope() {
   }, { immediate: true });
 
   const teamTotalSummary = computed<TokenUsageRunSummary | null>(() => (
-    activeTeamRunId.value ? meter.getTeamSummary(activeTeamRunId.value) : null
+    orgRunId.value ? meter.getOrgSummary(orgRunId.value) : activeTeamRunId.value ? meter.getTeamSummary(activeTeamRunId.value) : null
   ));
-  const teamTotalLoading = computed(() => Boolean(
-    activeTeamRunId.value && teamTotalLoadingById[activeTeamRunId.value],
-  ));
-  const teamTotalError = computed(() => activeTeamRunId.value
-    ? teamTotalErrorById[activeTeamRunId.value] ?? null
-    : null);
+  const totalId = computed(() => orgRunId.value ?? activeTeamRunId.value);
+  const teamTotalLoading = computed(() => Boolean(totalId.value && teamTotalLoadingById[totalId.value]));
+  const teamTotalError = computed(() => totalId.value ? teamTotalErrorById[totalId.value] ?? null : null);
+  watch(orgRunId, async (id) => {
+    if (!id) return;
+    teamTotalLoadingById[id] = true;
+    teamTotalErrorById[id] = null;
+    try { await meter.fetchOrgRunSummary(id); } catch (error) { teamTotalErrorById[id] = fetchErrorMessage(error); } finally { teamTotalLoadingById[id] = false; }
+  }, { immediate: true });
   watch(() => {
     const teamRunId = activeTeamRunId.value;
     return [
@@ -198,9 +214,10 @@ export function useTokenUsageWorkspaceScope() {
 
   return {
     tps,
-    isTeamContext,
+    groupKind,
     primaryError,
     primaryLoading,
+    nothingSelected,
     primarySummary,
     primaryUnavailable,
     teamRows,

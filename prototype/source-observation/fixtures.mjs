@@ -285,6 +285,9 @@ const tempWorkspace = {
   isTemp: true,
 }
 
+// token-area-687 (design): the folder of the token area's example runs (prototype/spend/spendRuns.ts).
+const supplierWorkspace = { ...workspace, workspaceId: 'workspace-supplier-review', name: 'supplier-review', displayName: 'supplier-review', workspaceRootPath: '/synthetic/supplier-review', absolutePath: '/synthetic/supplier-review' }
+
 // applications-baseline-refresh-732: the synthetic applications live in prototype/applications/applicationsWorld.mjs.
 const application = APPLICATIONS[0]
 
@@ -1064,7 +1067,7 @@ export function fixtureContext(state) {
   const agents = empty ? [] : withDefinitionIssues(state, 'agents', [agent, secondAgent, dailyAssistant, ...(showInternal ? [internalAgent, modelRouterAgent] : [])])
   const teams = empty ? [] : withDefinitionIssues(state, 'teams', [team])
   const applications = empty ? [] : catalogApplicationsOf(state, APPLICATIONS)
-  const workspaces = empty ? [] : [workspace, tempWorkspace]
+  const workspaces = empty ? [] : [workspace, supplierWorkspace, tempWorkspace]
   const skills = empty ? [] : [skill]
   const tools = empty ? [] : [tool]
   const orgs = empty ? [] : withDefinitionIssues(state, 'orgs', [org])

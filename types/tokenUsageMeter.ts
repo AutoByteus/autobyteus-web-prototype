@@ -82,7 +82,11 @@ export interface TokenUsageUpdatedPayload {
   quality_flags?: string[];
 }
 
-export interface TokenUsageRunSummary {
+/**
+ * token-area-687: the rows per runtime and model and the server's totals (`UsageFigures`, data contract C-5). The Token tab reads those;
+ * the single cost, price and currency fields below belong to rows now and only feed the reference's older plumbing.
+ */
+export interface TokenUsageRunSummary extends Partial<import('~/types/usageFigures').UsageFigures> {
   runId: string | null;
   rootTeamRunId: string | null;
   agentDefinitionId: string | null;

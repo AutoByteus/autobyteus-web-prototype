@@ -13,6 +13,7 @@ import { reactive } from 'vue'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
 import type { TurnKeyProblem } from '~/types/segments'
+import { SPEND_ROOT, SPEND_RUNS } from '~/prototype/spend/spendRuns'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 
@@ -39,7 +40,7 @@ export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.repla
 export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID, KEY_RUN_ID]
 /** A Team member's own run, on the phone only (the phone world lists the "Release Team"). */
 export const MEMBER_RUN_ID = 'mx-tf-member-0001'
-export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID]
+export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID, ...SPEND_RUNS.map((run) => run.runId)]
 export const isFailureRun = (runId: string | null | undefined): boolean => FAILURE_RUN_IDS.includes(String(runId ?? ''))
 
 export type Entry =
@@ -51,6 +52,8 @@ export type Entry =
 export type Launch = { runtimeKind: string; model: string; llmConfig?: Record<string, unknown> | null }
 export type ExampleRun = {
   runId: string
+  /** The folder it is listed under; absent: prototype-workspace. */
+  root?: string
   /** The agent's name in the conversation and the header; absent: the Research Assistant. */
   agentName?: string
   summary: string
@@ -229,7 +232,7 @@ const MEMBER_RUN: ExampleRun = {
     { kind: 'failure', turnId: 'turn-tf-member-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(9) },
   ],
 }
-const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) })), MEMBER_RUN]
+const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) })), MEMBER_RUN, ...SPEND_RUNS]
 export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
 
@@ -372,6 +375,8 @@ export const withTurnFailures = (name: string, variables: Record<string, any>, d
       if (!group) return data
       const template = group.runs?.[0] ?? {}
       group.runs = [...RUNS.map((run) => historyRun(template, run)), ...group.runs.filter((item: any) => !isFailureRun(item.runId))]
+      // token-area-687: the token area's example runs, in a folder of their own.
+      data.listWorkspaceRunHistory.push({ ...entry, workspaceRootPath: SPEND_ROOT, workspaceName: SPEND_ROOT.split('/').pop(), agentDefinitions: [{ ...group, runs: SPEND_RUNS.map((run) => historyRun(template, run)) }], teamDefinitions: [] })
       return data
     }
     case 'GetWorkspaceRunHistory': {

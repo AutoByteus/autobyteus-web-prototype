@@ -32,7 +32,6 @@ const shellMessages = {
   'shell.rightTabs.agentOrg': 'Agent Org',
   'shell.rightTabs.terminal': 'Terminal',
   'shell.rightTabs.usage': 'Token',
-  'shell.tokenUsage.title': 'Token Meter',
   'shell.tokenUsage.subtitle': 'Live server-accounted usage and estimated API price.',
   'shell.tokenUsage.latestPrompt': 'Latest prompt',
   'shell.tokenUsage.latestPromptTooltip': "The runtime's own count of tokens in context for its latest model call, measured against the window the runtime uses. It drops after compaction and is not a cumulative run total.",

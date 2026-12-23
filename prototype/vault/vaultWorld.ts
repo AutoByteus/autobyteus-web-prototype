@@ -38,8 +38,8 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 7
-export const SEEDS = ['after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
+const FORM = 10
+export const SEEDS = ['in_use', 'three_keys', 'after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
   'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off',
   'connected_choose', 'relayed', 'claude_sign_in', 'slow', 'read_fails', 'sharing_fails', 'others_fail']
 
@@ -64,6 +64,14 @@ const several = (): Keyrings => ({
   OPENAI: ring(0, ['Work', '2026-12-16'], ['Personal', '2026-12-17']),
   QWEN: ring(0, ['International', '2026-12-15', { baseUrl: QWEN_INTL }], ['Team plan', '2026-12-16', { baseUrl: QWEN_PLAN }]),
   SERPER: ring(0, ['Default', null]), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
+})
+/** token-area-687: a node in use for a while, with a company key and a private one (what each spent: prototype/spend/spendWorld.ts). Older than the day spend is counted from. */
+const inUse = (): Keyrings => ({
+  ANTHROPIC: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']),
+  DEEPSEEK: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']),
+  GEMINI_AI_STUDIO: ring(0, ['Default', null]), KIMI: ring(0, ['Default', '2026-09-28']),
+  OPENAI: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']),
+  SERPER: ring(0, ['Default', null]),
 })
 const secret = (field: string, label: string | null, state: OtherSecret['state'] = 'set', required = false): OtherSecret => ({ field, label, state, required })
 /** The applications are the ones of prototype/applications/applicationsWorld.mjs, with their secret settings. */
@@ -109,6 +117,8 @@ const createWorld = (seed: string): World => {
   }
   const vaultKey = (label: string) => mac.keyrings.ANTHROPIC!.keys.find(key => key.label === label)!
   switch (seed) {
+    case 'in_use': mac.keyrings = inUse(); break
+    case 'three_keys': mac.keyrings = { ANTHROPIC: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']), OPENAI: ring(0, ['Default', '2026-09-08']) }; mac.geminiMode = null; mac.searchService = null; break
     case 'several': mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; break
     case 'none': mac.keyrings = {}; mac.geminiMode = null; mac.searchService = null; mac.other = []; break
     case 'no_key_in_use': mac.keyrings = several(); mac.keyrings.ANTHROPIC!.inUse = null; break
@@ -131,8 +141,14 @@ const createWorld = (seed: string): World => {
 }
 
 const read = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
-/** `autobyteus.prototype.vault`; without one the node just updated, one "Default" key per provider. */
-const seedOf = () => { const seed = read(SEED_KEY) || ''; return SEEDS.includes(seed) ? seed : 'after_update' }
+/** `autobyteus.prototype.vault`; without one the node is in use for a while (token-area-687). `after_update`: one "Default" key per provider. */
+const seedOf = () => {
+  const seed = read(SEED_KEY) || ''
+  if (SEEDS.includes(seed)) return seed
+  // Two spend examples need their own keys (prototype/spend/spendWorld.ts).
+  const spend = read('autobyteus.prototype.spend')
+  return spend === 'three_keys' ? 'three_keys' : spend === 'subscriptions_only' ? 'none' : 'in_use'
+}
 export const loadWorld = (): World => {
   try { const world = JSON.parse(read(WORLD_KEY) || 'null') as World | null; if (world?.form === FORM && world.seed === seedOf()) return world } catch { /* start anew */ }
   const world = createWorld(seedOf()); saveWorld(world); return world

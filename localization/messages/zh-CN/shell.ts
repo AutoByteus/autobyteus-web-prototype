@@ -32,7 +32,6 @@ const shellMessages = {
   'shell.rightTabs.agentOrg': '智能体组织',
   'shell.rightTabs.terminal': '终端',
   'shell.rightTabs.usage': 'Token',
-  'shell.tokenUsage.title': 'Token 用量计',
   'shell.tokenUsage.subtitle': '实时显示服务端计量的用量与预估 API 价格。',
   'shell.tokenUsage.latestPrompt': '最新提示词',
   'shell.tokenUsage.latestPromptTooltip': '运行时自身报告的最新一次模型调用的上下文 token 数，按运行时使用的窗口计算。压缩后会下降，并不是累计运行总量。',

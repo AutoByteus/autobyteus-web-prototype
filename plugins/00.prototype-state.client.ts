@@ -231,6 +231,14 @@ const clone = <T>(value: T): T => {
   }
   return value
 }
+// token-area-687 (design): the folder of the token area's example runs, beside the captured one.
+for (const snapshot of Object.values(snapshots)) {
+  const held = snapshot.state?.workspace
+  if (!held?.workspaces?.['workspace-prototype']) continue
+  const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('prototype-workspace', 'supplier-review').replaceAll('workspace-prototype', 'workspace-supplier-review'))
+  for (const map of ['workspaces', 'workspaceMetadataById', 'workspaceMetadataLoadStateById']) if (held[map]?.['workspace-prototype']) held[map]['workspace-supplier-review'] = copy(held[map]['workspace-prototype'])
+  if (held.workspaceMetadataIdsByRootPath) held.workspaceMetadataIdsByRootPath['/synthetic/supplier-review'] = 'workspace-supplier-review'
+}
 // vault-settings-baseline-refresh-779: the captured catalogs predate the media models that Basics' "Default media models" reads.
 for (const snapshot of Object.values(snapshots)) {
   const captured = snapshot.state?.llmProviderConfig?.catalogByRuntimeKind?.autobyteus?.providersById?.['mock-provider']
