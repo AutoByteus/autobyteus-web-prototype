@@ -4,6 +4,7 @@ import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
 import { useRunHistoryRetiredRunsStore, withoutRetiredRuns, type RunHistoryTopLevelSources } from '~/stores/runHistoryRetiredRuns';
 import { flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
 import type { RunHistoryWorkspaceGroup } from '~/stores/runHistoryTypes';
+import { isBuilderRun } from '~/utils/builderRuns';
 
 /**
  * The history rows and open contexts every run list builds its top-level rows from: the desktop's navigation and the
@@ -18,7 +19,7 @@ export const topLevelRunSources = (workspaceGroups: RunHistoryWorkspaceGroup[]):
   const listedTeamRuns = new Set(flattenWorkspaceTeamRuns(workspaceGroups).map((team) => team.teamRunId));
   return withoutRetiredRuns({
     workspaceGroups,
-    agentContexts: new Map([...useAgentContextsStore().runs].filter(([runId]) => listedAgentRuns.has(runId) || !delegated.ownsAgentRun(runId))),
+    agentContexts: new Map([...useAgentContextsStore().runs].filter(([runId]) => !isBuilderRun(runId)).filter(([runId]) => listedAgentRuns.has(runId) || !delegated.ownsAgentRun(runId))),
     teamContexts: (useAgentTeamContextsStore().allTeamRuns ?? []).filter((team) => {
       const teamRunId = team.view.getRootTeamRunId();
       return listedTeamRuns.has(teamRunId) || !delegated.ownsTeamRun(teamRunId);

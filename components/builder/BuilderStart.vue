@@ -1,16 +1,15 @@
 <template>
   <!-- New chat's page: a new agent in the box, or one the user has by a click. -->
   <div class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-white" data-testid="builder-start">
-    <!-- right-14: beside the tools icon of a start surface. -->
-    <BuilderComputers class="!absolute right-14 top-2.5 z-20" />
     <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[12vh] sm:px-6">
-      <!-- One builder, whoever does the work behind the page: nothing to choose. -->
       <h1 class="text-center text-3xl font-semibold tracking-tight text-gray-900">{{ AGENT_BUILDER.name }}</h1>
       <p class="mt-4 text-center text-lg text-gray-600">{{ t('agentBuilder.start.what') }}</p>
       <BuilderPackage v-if="!store.canBuild" class="mt-8 w-full max-w-3xl" />
       <div v-else class="mt-6 w-full max-w-3xl">
         <ChatComposer :target="target" :placeholder="t('agentBuilder.start.placeholder')" :skill-options="null" autofocus>
           <template #footer-right>
+            <!-- With one builder, the normal case, nothing is to choose. -->
+            <BuilderChoice v-if="builder && store.builders.length > 1" :builders="store.builders" :current="builder" @choose="(choice) => { chosen = choice.id }" />
             <ChatModelMenu :runtime-kind="model.runtimeKind" :llm-model-identifier="model.llmModelIdentifier" :model-label="modelLabel" @select="(choice) => { model = choice }" />
           </template>
         </ChatComposer>
@@ -43,7 +42,7 @@ import ChatComposer from '~/components/chat/ChatComposer.vue'
 import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
-import BuilderComputers from './BuilderComputers.vue'
+import BuilderChoice from './BuilderChoice.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
@@ -85,13 +84,26 @@ const targetOf = (choice: RunTargetChoice): BuilderTarget => ({
   name: (choice.kind === 'team' ? teams.agentTeamDefinitions.find((entry) => entry.id === choice.definitionId) : agents.getAgentDefinitionById(choice.definitionId))?.name ?? '',
 })
 const open = (id: string) => router.push(`/agent-builder/${id}`)
-const start = (item: BuilderTarget) => open(store.startTarget(item))
+const start = (item: BuilderTarget) => open(store.startTarget(item, settings()))
 const chooseMine = (choice: RunTargetChoice) => start(targetOf(choice))
 
-const context = builderContext('temp-agent-builder', AGENT_BUILDER.name)
+/** Ours at first. */
+const chosen = ref('')
+const builder = computed(() => store.builders.find((entry) => entry.id === chosen.value) ?? store.builders[0] ?? null)
+/** Where there is a choice, the conversation names whom he chose; else it is the Agent Builder. */
+const settings = () => ({ model: model.value, builder: store.builders.length > 1 ? builder.value : null })
+
+const context = builderContext('temp-agent-builder')
 const target: ComposerTarget = {
   key: 'temp-agent-builder', context, draftOwner: buildAgentDraftContextFileOwner('temp-agent-builder'), access: 'draft',
-  send: async () => { const text = context.requirement.trim(); if (!text) return; context.requirement = ''; await open(store.startWords(text)) },
+  send: async () => {
+    const text = context.requirement.trim()
+    if (!text) return
+    const files = [...context.contextFilePaths]
+    context.requirement = ''
+    context.contextFilePaths = []
+    await open(store.startWords(text, { ...settings(), files }))
+  },
 }
 
 // The model starts as in New chat: the last one used, else the node's default.

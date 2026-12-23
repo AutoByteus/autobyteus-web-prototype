@@ -5,6 +5,7 @@ import type { ApolloClient, NormalizedCacheObject } from '@apollo/client/core';
 import { getApolloClient } from '~/utils/apolloClient';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useWorkspaceStore } from '~/stores/workspace';
+import { isBuilderRun } from '~/utils/builderRuns';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentRunStore } from '~/stores/agentRunStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
@@ -299,7 +300,7 @@ export const reconcileDiscoveredActiveRuns = async (
 
   const delegatedRuns = useDelegatedRunsStore();
   for (const [runId, context] of agentContextsStore.runs.entries()) {
-    if (runId.startsWith('temp-') || activeAgentRunIds.has(runId)) {
+    if (runId.startsWith('temp-') || isBuilderRun(runId) || activeAgentRunIds.has(runId)) {
       continue;
     }
     // A delegated run opened from its delegator's view keeps its own stream (rule 2, SR-045); the list does not hold it.

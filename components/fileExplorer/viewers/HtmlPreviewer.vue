@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount, nextTick, computed } from 'vue'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
 import type { FileRelativeResourceContext } from '~/stores/fileExplorerState'
 
 const props = defineProps<{
@@ -33,6 +34,8 @@ const staticUrl = computed(() => {
     ? props.relativeResourceContext.workspaceId
     : null
   if (!workspaceId || !props.path) return null
+  // evaluations-927 (design): the reference has no node that serves a workspace's files; the simulated builder's pages show from their content.
+  if (builderFileText(props.path)) return null
 
   const restBase = windowNodeContextStore.getBoundEndpoints().rest.replace(/\/$/, '')
   return `${restBase}/workspaces/${workspaceId}/static/${encodePath(props.path)}`

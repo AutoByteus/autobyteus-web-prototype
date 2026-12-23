@@ -1,5 +1,7 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
 import { computerStreamAnswer, liveScreens, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
+import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
+import { isBuilderRun } from '~/utils/builderRuns'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
 import { mobileNodeResponse } from '~/prototype/mobile-runs/mobileNodeRest'
 import { createUploadedContextAttachment, inferContextAttachmentType } from '~/utils/contextFiles/contextAttachmentModel'
@@ -838,6 +840,17 @@ export default defineNuxtPlugin({
           })
         })
       }
+      // evaluations-927 (design): the Agent Builder's conversations are runs of the app; their builder is played by
+      // prototype/builder/builderWorld.mjs.
+      if (store.$id === 'agentRun') {
+        const run = store as any
+        const { sendUserInputAndSubscribe, interruptGeneration } = run
+        run.sendUserInputAndSubscribe = async () => {
+          const runId = (pinia._s.get('agentSelection') as any)?.selectedRunId
+          return isBuilderRun(runId) ? (pinia._s.get('agentBuilder') as any).send(runId) : sendUserInputAndSubscribe()
+        }
+        run.interruptGeneration = (runId?: string) => (isBuilderRun(runId) ? ((pinia._s.get('agentBuilder') as any).stop(runId), true) : interruptGeneration(runId))
+      }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
           if (name === 'sendUserInputAndSubscribe') after(() => {
@@ -913,6 +926,8 @@ export default defineNuxtPlugin({
           if (store.$id === 'fileExplorer' && (actionName === 'fetchFileContent' || actionName === 'searchFiles') && String(args[1] ?? '').startsWith('semantic_ws_')) {
             return originalAction.apply(store, args)
           }
+          // evaluations-927 (design): a file the Agent Builder wrote opens like any file.
+          if (store.$id === 'fileExplorer' && actionName === 'fetchFileContent' && builderFileText(String(args[0] ?? ''))) return originalAction.apply(store, args)
           if (store.$id === 'fileExplorer' && (actionName === 'fetchFileContent' || actionName === 'searchFiles') && window.location.pathname === '/mobile') {
             return originalAction.apply(store, args)
           }
@@ -961,7 +976,8 @@ export default defineNuxtPlugin({
     // the source's own send/open/hydration code owns. Store snapshots are
     // applied when stores are created, but not re-applied on navigation into
     // a chat run, so a just-sent chat or an opened stored run is not reset.
-    const isChatRunRoute = (): boolean => window.location.pathname === '/chat' && new URLSearchParams(window.location.search).has('id')
+    // evaluations-927 (design): a conversation with the Agent Builder is one of them.
+    const isChatRunRoute = (): boolean => (window.location.pathname === '/chat' && new URLSearchParams(window.location.search).has('id')) || /^\/agent-builder\/./.test(window.location.pathname)
     // project-manager-ux: the left panel is part of the app frame, so moving to the Projects pages
     // keeps its runs and what is open, as in the product. Its stores are not reset to a page's
     // captured snapshot after the first page.
@@ -1138,6 +1154,8 @@ export default defineNuxtPlugin({
             ? new Response(demoImageFor(demoPath), { status: 200, headers: { 'content-type': 'image/svg+xml' } })
             : new Response(demoFileText(demoPath), { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }))
         }
+        const builderFile = builderFileText(resolved.searchParams.get('path') ?? '')
+        if (builderFile) return Promise.resolve(new Response(builderFile, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }))
         return Promise.resolve(new Response('# Synthetic file\n\nFixture content only.', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }))
       }
       // applications-baseline-refresh-732: an application's setup, its own settings and its page descriptor are answered

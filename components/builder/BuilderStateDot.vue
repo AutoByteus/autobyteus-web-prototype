@@ -1,17 +1,12 @@
 <template>
-  <span class="h-2 w-2 shrink-0 rounded-full" :class="LOOK[state]" :data-state="state" aria-hidden="true"></span>
+  <!-- The app's own dot; amber asks for the user (the look of that mark comes from autobyteus-54). -->
+  <span v-if="work.state === 'needsAnswer'" class="h-2 w-2 shrink-0 rounded-full bg-amber-500" data-state="needsAnswer" aria-hidden="true"></span>
+  <StatusDot v-else :status="work.state === 'working' ? 'running' : work.offline ? 'offline' : 'idle'" :data-state="work.state" class="motion-reduce:animate-none" />
 </template>
 
 <script setup lang="ts">
-import type { WorkState } from '~/prototype/builder/builderWorld.mjs'
+import StatusDot from '~/components/workspace/common/StatusDot.vue'
+import type { Work } from '~/prototype/builder/builderWorld.mjs'
 
-defineProps<{ state: WorkState }>()
-/** Amber asks for the user; blue pulses while it works; a ring waits for its turn; done and stopped are quiet. */
-const LOOK: Record<WorkState, string> = {
-  needsAnswer: 'bg-amber-500',
-  working: 'bg-blue-500 animate-pulse motion-reduce:animate-none',
-  waitsForComputer: 'border-[1.5px] border-blue-400',
-  done: 'bg-gray-300',
-  stopped: 'bg-gray-300',
-}
+defineProps<{ work: Work }>()
 </script>

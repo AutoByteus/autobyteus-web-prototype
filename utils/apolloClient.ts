@@ -45,6 +45,9 @@ import { PERSONAL_RESET_MUTATIONS, personalSettingsOperation } from '~/prototype
 import { designSkillSourceData, designRegistryError, designSkillSourceMutation } from '~/prototype/skill-sources/skillSourcesDesignFixture'
 // applications-settings-baseline-refresh-774 (origin/personal@f527ea0a18): Settings → Applications' node (the listing, installs). Like the
 // source's Apollo client, a refused answer of one of its operations rejects (the section shows the reason or the owner note).
+import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
+import { isBuilderRun } from '~/utils/builderRuns'
+import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { APPLICATIONS_SETTINGS_MUTATIONS, APPLICATIONS_SETTINGS_QUERIES } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 
 import { forDesignOrgSchema, normalizeRunSectionHistory, runSectionReadDelayMs, RUN_SECTION_SEED_KEY } from '~/prototype/run-section/runSectionWorld.mjs'
@@ -261,6 +264,17 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   // ios-demo-mode-279: the demo's sample names (sample models, the demo folder) and its folder's files.
   if (isIosDemo() && data) data = demoModelNames(data)
   if (isIosDemo() && name === 'GetFileContent') data = { fileContent: demoFileText(String(request.variables?.filePath ?? '')) }
+  // evaluations-927 (design): a file the Agent Builder wrote, and the saved settings of its conversations.
+  if (name === 'GetFileContent' && builderFileText(String(request.variables?.filePath ?? ''))) data = { fileContent: builderFileText(String(request.variables?.filePath ?? '')) }
+  if (name === 'GetAgentRunResumeConfig' && isBuilderRun(request.variables?.runId)) {
+    const context = useAgentContextsStore().getRun(request.variables.runId)
+    if (context) data = { getAgentRunResumeConfig: {
+      runId: request.variables.runId, isActive: context.state.currentStatus === 'running',
+      metadataConfig: { agentDefinitionId: context.config.agentDefinitionId, workspaceRootPath: context.config.workspaceMetadata?.workspaceRootPath ?? '', llmModelIdentifier: context.config.llmModelIdentifier, llmConfig: {}, autoExecuteTools: true, runtimeKind: context.config.runtimeKind, runtimeReference: null },
+      editableFields: { llmModelIdentifier: true, llmConfig: true, autoExecuteTools: true, workspaceRootPath: false, runtimeKind: false },
+      modelConfigEditability: { editable: true, reason: null },
+    } }
+  }
   // semantic-memory-view-554 (design): a semantic memory folder (a read-only workspace): its files and a name search inside it.
   const semanticAgent = agentIdOfSemanticWorkspace(String(request.variables?.workspaceId ?? ''))
   if (semanticAgent && name === 'GetFileContent') {

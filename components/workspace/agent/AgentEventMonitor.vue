@@ -41,7 +41,9 @@
       </p>
     </div>
     <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
-    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplication" class="m-3 shrink-0" :application-id="owningApplication.applicationId" />
+    <!-- evaluations-927 (design): no builder on this node: what is missing stands where he would write. -->
+    <BuilderPackage v-if="builderMissing" class="shrink-0" />
+    <ApplicationOwnedRunNotice v-else-if="!readOnly && owningApplication" class="m-3 shrink-0" :application-id="owningApplication.applicationId" />
     <!-- phone-fold-composer-836: on a phone the box folds into the bottom-right button and back; it stays mounted (hidden),
          so the draft, its files and skill tags stay exactly as they were, and the field can take focus in the same tap. -->
     <div v-else-if="!readOnly" v-show="!composerFolded" :id="composerRegionId" ref="composerRegion" class="shrink-0" data-testid="agent-event-monitor-composer">
@@ -72,6 +74,9 @@ import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
+import BuilderPackage from '~/components/builder/BuilderPackage.vue';
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
+import { isBuilderRun } from '~/utils/builderRuns';
 import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
 import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
@@ -109,6 +114,7 @@ const props = defineProps<{
 
 const activityStore = useAgentActivityStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
+const builderMissing = computed(() => isBuilderRun(effectiveRunId.value) && !useAgentBuilderStore().canBuild);
 // The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
 // message this node's person wrote: in a run another node runs, the message that node marks as this node's owner's
 // (autobyteus-685 D2); every other message shows the default icon.
