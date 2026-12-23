@@ -4,11 +4,10 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review` (early version of round 3, for a check of the direction by the Solution Designer and the user)
+- Status: `Awaiting User Review` (complete design of round 3, sent to the Solution Designer for his check and the user's decision)
 - Mode: Product Experience UI/UX Design (a new main menu place beside Projects, in the accepted product shell)
-- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-004)
-- In scope now: the opening page, a new agent to a tested one, an existing agent improved, three pieces of work at once; names. Desktop, English.
-- Later, once the direction is checked: missing Computer Engine, key or tools, restart, delete, the Chinese texts, final pictures.
+- Inputs (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/{product-design-request.md, requirements-doc.md, investigation-notes.md}` (SR-008)
+- In scope: the opening page, creating, evaluating, improving, several pieces of work at once, the two computers with the guided setup, one or two accounts, everything that can be missing or go wrong, stop, delete, English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs.
 
 ## Design & Repository Context
@@ -28,8 +27,10 @@
 - Journeys, starting states and reset: `ui-ux-spec.md`.
 - Round 1: `145a426a`, 2026-12-23. The Solution Designer: flow right, pages quiet, not approved yet; eight corrections (time text, conversation inside Evaluations, named versions, model, missing tools, search only, no foot text without a key, restart as a reason).
 - Round 2: `1a87a6e5`, all eight corrections in. Not approved and not merged: the user wants a conversation with one agent that creates, tests and improves (SR-004). Kept on the local branch `design/evaluations-927-round-2`.
-- Round 3, early version: 2026-12-23. The three journeys were clicked through in the browser. The Solution Designer agrees with the direction and asked for one correction: evaluating is now named on the opening page and is an equal answer after the click. The user decides on the direction and the names. Not merged before the Solution Designer writes that it is approved; the smaller states and the Chinese texts wait for his word too.
+- Round 3, early version `631118e8`, `bac40885`: direction agreed; evaluating is named on the opening page. The user chose the name Agent Builder; the builder is one fixed agent.
+- Round 3, two computers `9c65fa4d`: checked by the Solution Designer, 2026-12-23. Accepted: both sign-ins at the first setup, "Keep it without a comparison", engine and computers as two steps, the second computer opens by itself. Asked: an agent with two accounts, the download size from the server.
+- Round 3, complete: 2026-12-23, all states, both languages, all journeys clicked through. The user decides. Not merged before the Solution Designer writes that it is approved.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (18 pictures of the early version)
+- `ui-ux-spec.md` · `visual-references/` (45 pictures of the review state)

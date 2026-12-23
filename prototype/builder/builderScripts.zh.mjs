@@ -145,7 +145,7 @@ export const TESTS = {
   },
   sources: {
     runs: [{ request: '用五行概括这家商店的退货规则。', output: POLICY_BEFORE }, { request: '140 平方米的房子装热泵要多少钱？', output: HEAT_BEFORE }, { request: '这三家咖啡馆哪些星期天营业？', output: CAFE_BEFORE }],
-    verdict: 'mixed', why: '回答清楚，大多正确。但它只笼统地说明来源，你无法打开查看。有两处事实在它读过的来源里都找不到。', untested: ['在浏览器中阅读页面：评估环境中没有浏览器'],
+    verdict: 'mixed', why: '回答清楚，大多正确。但它只笼统地说明来源，你无法打开查看。有两处事实在它读过的来源里都找不到。', untested: ['在浏览器中阅读页面：它在两台电脑中没有浏览器工具'],
   },
   notes: {
     runs: [{ request: '根据这份改动清单，写 2.4 版的发布说明。', output: NOTES_LONG, file: 'release-notes-2.4.md' }, { request: '为 2.4.1 版的小修正写发布说明。', output: FIX_LONG, file: 'release-notes-2.4.1.md' }],
@@ -157,7 +157,7 @@ export const TESTS = {
   },
   plan: {
     runs: [{ request: '策划一个关于笔记应用的 30 秒视频。', output: PLAN }],
-    verdict: 'good', why: '方案放得进 30 秒，只展示一件事，而不是十件。它在开始之前先问了标志。', untested: ['制作视频：评估环境中没有浏览器、图像工具和视频工具'],
+    verdict: 'good', why: '方案放得进 30 秒，只展示一件事，而不是十件。它在开始之前先问了标志。', untested: ['制作视频：它在两台电脑中没有浏览器、图像和视频工具'],
   },
   any: {
     runs: [{ request: '一个普通任务', output: EXAMPLE }, { request: '一个缺少信息的任务', output: EXAMPLE }],
@@ -172,7 +172,7 @@ export const COMPARISONS = {
   },
   sources: {
     runs: [{ request: '用五行概括这家商店的退货规则。', before: POLICY_BEFORE, output: POLICY_NOW }, { request: '140 平方米的房子装热泵要多少钱？', before: HEAT_BEFORE, output: HEAT_NOW }, { request: '这三家咖啡馆哪些星期天营业？', before: CAFE_BEFORE, output: CAFE_NOW }],
-    verdict: 'better', why: '每个说法现在都有链接，指向它的出处。旧版本靠猜测的地方，新版本会说明没有找到。回答稍微长了一点。', untested: ['在浏览器中阅读页面：评估环境中没有浏览器'],
+    verdict: 'better', why: '每个说法现在都有链接，指向它的出处。旧版本靠猜测的地方，新版本会说明没有找到。回答稍微长了一点。', untested: ['在浏览器中阅读页面：它在两台电脑中没有浏览器工具'],
   },
   notes: {
     runs: [{ request: '根据这份改动清单，写 2.4 版的发布说明。', before: NOTES_LONG, output: NOTES_SHORT, file: 'release-notes-2.4.md' }, { request: '为 2.4.1 版的小修正写发布说明。', before: FIX_LONG, output: FIX_SHORT, file: 'release-notes-2.4.1.md' }],
@@ -189,10 +189,10 @@ export const COMPARISONS = {
 }
 
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: '评估环境中没有浏览器，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', offer: '要让它给每个说法都附上来源链接吗？', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
+  'agent-researcher': { script: 'sources', noTools: '它在两台电脑中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', offer: '要让它给每个说法都附上来源链接吗？', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
   'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', offer: '要让它的说明短一些吗？', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
   'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', offer: '', change: '我按你说的写了一个新版本。',
-    partOnly: '这个智能体要用浏览器、图像工具和视频工具，而评估环境中都没有。我只能评估它怎样策划视频。要这样做吗？' },
+    partOnly: '这个智能体要用浏览器、图像和视频工具，而它在两台电脑中都没有这些工具。我只能评估它怎样策划视频。要这样做吗？' },
   'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。', offer: '要让团队先写最应该改的那个问题吗？', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
 }
 export const UNKNOWN = { script: 'any', intro: '', offer: '', change: '我按你说的写了一个新版本。' }
@@ -220,20 +220,23 @@ export const TEXT = {
   which: '要评估它，还是改进它？',
   whatBetter: '哪里应该更好？',
   creating: '明白了，我来创建。',
-  offer: (test) => `现在就可以使用。在你依靠它之前，要我先评估它吗？${test}可能需要一小时或更久，费用计入你的 API 密钥。`,
-  offerNeeds: '现在就可以使用。在你依靠它之前，我可以先评估它，但还缺少：',
+  offer: (test, cost) => `现在就可以使用。在你依靠它之前，要我先评估它吗？${test}${cost}`,
+  cost: (accounts) => (!accounts.length ? '可能需要一小时或更久，费用计入你的 API 密钥。' : `可能需要一小时或更久，会使用你的 ${accounts.join(' 和 ')} 账户。`),
   offerNever: '现在就可以使用。我无法在这里评估它：',
-  evaluating: '我给它几个编造的任务，看它怎样完成。可能需要一小时或更久，费用计入你的 API 密钥。',
-  evaluateNeeds: '评估之前，还缺少：',
+  evaluating: '我给它几个编造的任务，看它怎样完成。',
+  needsSetUp: '我在两台单独的电脑中评估智能体：一台运行旧版本，一台运行新版本。你只需设置一次，之后我会自动开始。',
+  needsAgain: (account) => `其中一台电脑上的 ${account} 登录已失效。重新登录后，我会自动继续。`,
+  needsAccount: (accounts) => `它还要用 ${accounts.join(' 和 ')}。在那里也登录一次，之后我会自动开始。`,
   evaluateNever: '我无法在这里评估它：',
   noOffer: '我建议保持这样。先用起来，有不满意的地方就在这里告诉我。',
   comparing: (change, name) => `${change}现在新旧两个版本会做同样的任务。在你同意之前，“${name}”保持不变。`,
   changed: (change, name) => `${change}在你同意之前，“${name}”保持不变。`,
-  compareNeeds: '比较新旧版本之前，还缺少：',
   compareNever: '我无法在这里比较新旧版本：',
   keep: (name) => `以后“${name}”就这样工作吗？`,
   notBetter: (name) => `新版本没有更好，所以“${name}”保持不变。`,
-  comparingNamed: ({ before, now }) => `我让 ${before} 和 ${now} 做同样的任务，然后比较结果。可能需要一小时或更久，费用计入你的 API 密钥。`,
+  comparingAgain: '我把它和上次评估的版本比较，让两者做同样的任务。',
+  againDone: { better: '你的改动有用。它已经这样工作，不需要再保留。', same: '你的改动在这里没有带来差别。它保持你改好的样子。' },
+  comparingNamed: ({ before, now }) => `我让 ${before} 和 ${now} 做同样的任务，然后比较结果。`,
   namedDone: ({ now }) => `${now} 更好。我没有改动任何内容。`,
   ready: (name) => `好的。“${name}”已经可以使用。想评估或改进它时，再回到这里。`,
   stays: '好的，它保持不变。',
@@ -254,6 +257,7 @@ export const TEXT = {
   goesOn: /^\s*(继续|重试|再试|好)/,
   thanks: /^\s*(谢谢|好的?[。！!]?\s*$|多谢)/,
   wantsEvaluation: /测试|评估|多好|怎么样|[?？]\s*$/,
+  again: /再次|重新|再(测试|评估|试)/,
   betterThan: /([\w./-]+)\s*(?:分支)?\s*比\s*([\w./-]+)\s*(?:分支)?\s*更?好/,
   team: /团队|team/i,
 }

@@ -14,9 +14,11 @@ export interface TestCard {
 }
 export type EngineState = 'ready' | 'missing' | 'off' | 'busy' | 'notHere'
 /** One of the two kept computers: 1 runs the old version, 2 the new one. */
-export interface BuilderComputer { number: number; email: string | null; state: 'none' | 'creating' | 'signIn' | 'expired' | 'signedIn' }
+export interface ComputerAccount { name: string; email: string | null; expired: boolean; /** His API key is used instead. */ byKey: boolean }
+export interface BuilderComputer { number: number; state: 'none' | 'creating' | 'there'; accounts: ComputerAccount[] }
+export interface SignIn { number: number; account: string }
 /** The steps before an evaluation, live. `shows`: the first time all of them, later only what is missing again. */
-export interface SetUp { shows: { engine: boolean; create: boolean; signIn: number[] }; engine: EngineState; useKey: boolean; hasKey: boolean; computers: BuilderComputer[] }
+export interface SetUp { shows: { engine: boolean; create: boolean; signIn: SignIn[]; /** A sign-in ended. */ again: boolean }; engine: EngineState; /** The accounts the agent's models need. */ accounts: string[]; useKey: boolean; hasKey: boolean; computers: BuilderComputer[] }
 /** In a conversation; `settled` once the evaluation went on. */
 export interface NeedCard extends SetUp { type: 'need'; settled: boolean }
 /** Their fixed place on the page. `work`: whose evaluation runs in it. */
@@ -31,10 +33,9 @@ export const answer: (id: string, text: string) => void
 export const stopWork: (id: string) => void
 export const deleteWork: (id: string) => void
 export const createdSubjects: () => BuilderTarget[]
-export const ACCOUNT: string
-export const setNode: (next: { engine?: EngineState; hasKey?: boolean }) => void
+export const setNode: (next: { engine?: EngineState; keys?: string[] }) => void
 export const createComputers: () => void
-export const signInComputer: (number: number, email: string) => void
-export const takeKey: () => void
+export const signInComputer: (number: number, account: string, email: string) => void
+export const takeKey: (accounts: string[]) => void
 export const setLanguage: (language: 'en' | 'zh') => void
 export const computersNow: (now?: number) => ComputersNow

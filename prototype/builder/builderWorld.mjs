@@ -6,7 +6,7 @@
  * instead of an hour.
  *
  * Evaluations run in two kept computers with AutoByteus inside, one for the old version and one for the new. The user
- * signs in to his account in each, once (or uses an API key). They serve one evaluation at a time; the next one waits.
+ * signs in there, once, to every account the agent's models need (or uses API keys). They serve one evaluation at a time; the next one waits.
  *
  * Starting state, no visible control: localStorage `autobyteus.prototype.builder` =
  *   '' (nothing yet: the first evaluation asks for the sign-in) | 'at_work' (signed in; three pieces of work at once, two
@@ -16,13 +16,13 @@
  * What was done is kept in `autobyteus.prototype.builderWorld`; an example world nobody touched starts anew after some
  * minutes, so that its evaluations are seen working.
  */
-import { ACTIVITY } from './builderActivity.mjs'
+import { ACTIVITY, ACTIVITY_ZH } from './builderActivity.mjs'
 import * as EN from './builderScripts.mjs'
 import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 6
+const FORM = 8
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -32,30 +32,37 @@ const PREPARE = 4_000
 const PER_RUN = 12_000
 /** How long a computer takes to be there the first time (minutes in reality). */
 const FIRST_START = [3_000, 5_000]
-export const ACCOUNT = 'Claude'
+/** The account a model runs on; a new agent runs on the first. */
+const DEFAULT_ACCOUNT = 'Claude'
+const accountOf = (model) => (model.startsWith('mock/gpt') ? 'ChatGPT' : DEFAULT_ACCOUNT)
 
 const read = (key) => { try { return localStorage.getItem(key) } catch { return null } }
 const save = () => { try { localStorage.setItem(WORLD_KEY, JSON.stringify(memory)) } catch { /* this page only */ } }
 
 const WRITER = { kind: 'agent', id: 'agent-writer', name: 'Documentation Writer' }
 const TEAM = { kind: 'team', id: 'team-product', name: 'Product Review Team' }
-const MODELS = { 'team-product': [{ member: 'researcher', model: 'mock/claude-large' }, { member: 'writer', model: 'mock/claude' }] }
+const MODELS = { 'team-product': [{ member: 'researcher', model: 'mock/claude' }, { member: 'writer', model: 'mock/gpt-prototype' }] }
+const modelsOf = (work) => MODELS[work?.subject?.id] ?? [{ member: null, model: 'mock/claude' }]
+const accountsOf = (work) => [...new Set(modelsOf(work).map((entry) => accountOf(entry.model)))]
 
 // ---- The language the user reads (in the app the agent writes in it by itself) ----
 let language = 'en'
 const scripts = () => (language === 'zh' ? ZH : EN)
-const T = () => ({ ...EN.TEXT, ...scripts().TEXT })
+const T = () => scripts().TEXT
 const scriptsOf = (card) => (card.language === 'zh' ? ZH : EN)
 
 // ---- What an evaluation needs: the Computer Engine, and the user's sign-in in both computers or an API key ----
-let node = { engine: 'ready', hasKey: false }
-/** Told by the store. `engine`: ready | missing | off | busy | notHere. */
+let node = { engine: 'ready', keys: [] }
+/** Told by the store. `engine`: ready | missing | off | busy | notHere. `keys`: the accounts whose provider has an API key. */
 export const setNode = (next) => { node = { ...node, ...next } }
 const never = () => node.engine === 'notHere'
-const needsSomething = () => node.engine !== 'ready' || (!world().useKey && world().computers.some((computer) => !computer.email))
+const signInOf = (computer, account) => computer.accounts[account] ?? { email: null, expired: false }
+/** Where a sign-in is missing, computer by computer: he stays in one until it is done. */
+const missingSignIns = (accounts) => world().computers.flatMap((computer) => accounts.filter((account) => !world().keyFor.includes(account) && !signInOf(computer, account).email).map((account) => ({ number: computer.number, account })))
+const expiredIn = (accounts) => missingSignIns(accounts).filter(({ number, account }) => signInOf(world().computers[number - 1], account).expired)
 
-const lacks = () => {
-  const missing = needsSomething()
+const lacks = (work) => {
+  const missing = node.engine !== 'ready' || missingSignIns(accountsOf(work)).length > 0
   if (node.engine !== 'ready' && !world().prepared) world().hadNoEngine = true
   if (!missing) world().prepared = true
   return missing
@@ -71,16 +78,21 @@ const say = (text, wait = 1500) => ({ wait, say: text })
 const ask = (text, phase, choices = [], wait = 1500) => ({ wait, say: text, ask: phase, choices: choices.map((id) => T().choices[id]) })
 const both = (text, wait = 1500) => ({ ...ask(text, 'which', ['evaluate', 'improve'], wait), even: true })
 /** Asks for what is missing, in place of `test`, which starts by itself when all is there. */
-const need = (test, neverText) => ({ wait: 1200, say: never() ? neverText : node.engine === 'ready' && world().computers.some((computer) => computer.expired) ? T().needsAgain : T().needsSetUp, need: test })
+const need = (work, test, neverText) => {
+  const accounts = accountsOf(work)
+  const [expired] = expiredIn(accounts)
+  const text = never() ? neverText : node.engine !== 'ready' || !world().prepared ? T().needsSetUp : expired ? T().needsAgain(expired.account) : T().needsAccount([...new Set(missingSignIns(accounts).map((entry) => entry.account))])
+  return { wait: 1200, say: text, need: test }
+}
 
 const sentence = (...parts) => parts.filter(Boolean).join(language === 'zh' ? '' : ' ')
-const cost = () => T().cost(world().useKey)
+const cost = (work) => T().cost(accountsOf(work).filter((account) => !world().keyFor.includes(account)))
 const evaluateSteps = (work, { told = false } = {}) => {
   const known = knownOf(work)
-  if (lacks()) return [need({ compare: false }, T().evaluateNever)]
+  if (lacks(work)) return [need(work, { compare: false }, T().evaluateNever)]
   const offered = scripts().TESTS[known.script].verdict !== 'good' && known.offer
   return [
-    ...(told ? [] : [say(sentence(T().evaluating, known.noTools, cost()), 1200)]),
+    ...(told ? [] : [say(sentence(T().evaluating, known.noTools, cost(work)), 1200)]),
     { wait: 1200, test: { script: known.script, compare: false } },
     offered ? ask(known.offer, 'improve', ['yesImprove', 'leave']) : say(T().noOffer),
   ]
@@ -96,10 +108,17 @@ const compareSteps = (work, names = null) => {
 }
 const improveSteps = (work) => {
   const { change } = knownOf(work)
-  if (!lacks()) return [say(T().comparing(change, work.subject.name), 3500), ...compareSteps(work)]
-  return [say(T().changed(change, work.subject.name), 3500), need({ compare: true }, T().compareNever)]
+  if (!lacks(work)) return [say(T().comparing(change, work.subject.name), 3500), ...compareSteps(work)]
+  return [say(T().changed(change, work.subject.name), 3500), need(work, { compare: true }, T().compareNever)]
 }
-const namedSteps = (work, names) => (lacks() ? [need({ compare: true, names }, T().compareNever)] : [say(sentence(T().comparingNamed(names), cost())), ...compareSteps(work, names)])
+const namedSteps = (work, names) => (lacks(work) ? [need(work, { compare: true, names }, T().compareNever)] : [say(sentence(T().comparingNamed(names), cost(work))), ...compareSteps(work, names)])
+
+/** He changed it himself: compared with what was evaluated last time. */
+const againSteps = (work) => {
+  if (lacks(work)) return [need(work, { compare: true, again: true }, T().compareNever)]
+  const [test] = compareSteps(work)
+  return [say(sentence(T().comparingAgain, cost(work))), test, say(T().againDone[scripts().COMPARISONS[test.test.script].verdict] ?? T().againDone.same)]
+}
 
 const nameFrom = (wish) => {
   if (language === 'zh') return wish.replace(/^\s*(请|帮)?(我)?(想要|需要|想|要|创建|新建|做)*\s*(一个|一支|个)?\s*(能|会|可以)?/, '').replace(/(的)?(智能体|团队|助手).*$/, '').replace(/[，。,.!！?？].*$/, '').slice(0, 10) || '我的智能体'
@@ -116,7 +135,7 @@ const newSubject = (work) => {
 }
 
 /** What was waiting for the sign-in. */
-const needSteps = (work, { compare, names }) => (!compare ? evaluateSteps(work) : names ? namedSteps(work, names) : lacks() ? improveSteps(work).slice(1) : compareSteps(work))
+const needSteps = (work, { compare, names, again }) => (again ? againSteps(work) : !compare ? evaluateSteps(work) : names ? namedSteps(work, names) : lacks(work) ? improveSteps(work).slice(1) : compareSteps(work))
 
 /** The user wrote or clicked something; the builder's next steps follow from where the conversation stands. */
 const nextSteps = (work, text) => {
@@ -127,13 +146,14 @@ const nextSteps = (work, text) => {
   if (phase === 'describe') {
     const known = knownOf(work)
     return [say(T().creating, 1200), { wait: 4500, create: true },
-      never() ? need({ compare: false }, T().offerNever) : ask(T().offer(known.test, cost()), 'test', ['evaluate', 'notNow'], 900)]
+      never() ? need(work, { compare: false }, T().offerNever) : ask(T().offer(known.test, cost(work)), 'test', ['evaluate', 'notNow'], 900)]
   }
   if (phase === 'test') return no ? [say(T().ready(name))] : evaluateSteps(work, { told: true })
   if (phase === 'improve') return no ? [say(T().stays)] : improveSteps(work)
   if (phase === 'keep') return [say(no ? T().keptOld(name) : T().keptNew(name))]
   if (phase === 'need') {
-    const { compare, names } = held.need
+    const { compare, again } = held.need
+    const names = held.need.names || again
     if (no) return [say(compare && !names ? T().keptOld(name) : compare ? T().stays : T().ready(name))]
     if (picked === 'keepUntested') return [say(T().keptNew(name))]
     return needSteps(work, held.need)
@@ -147,6 +167,7 @@ const nextSteps = (work, text) => {
   if (T().thanks.test(text)) return [say(T().welcome)]
   const named = T().betterThan.exec(text)
   if (named) return namedSteps(work, { now: named[1], before: named[2] })
+  if (T().again.test(text) && work.log.some(({ card }) => card?.type === 'test' && card.startedAt)) return againSteps(work)
   const { partOnly } = knownOf(work)
   // A question about it is a wish to know, not to change.
   if (picked === 'evaluate' || T().wantsEvaluation.test(text)) return partOnly && phase !== 'part' ? [ask(partOnly, 'part', ['evaluatePlan', 'leave'])] : evaluateSteps(work)
@@ -168,7 +189,7 @@ const examples = (now, seed) => {
   // Improving an agent of his own: old and new are at work.
   const writer = make('w-writer', now - 9 * MINUTE, { subject: WRITER })
   entry(writer, 'user', { text: T().hello(WRITER.name) }, now - 9 * MINUTE)
-  entry(writer, 'builder', { text: `${known[WRITER.id].intro} ${T().which}` }, now - 9 * MINUTE)
+  entry(writer, 'builder', { text: sentence(known[WRITER.id].intro, T().which) }, now - 9 * MINUTE)
   entry(writer, 'user', { text: words.writer }, now - 8 * MINUTE)
   entry(writer, 'builder', { text: T().comparing(known[WRITER.id].change, WRITER.name) }, now - 6 * MINUTE)
   entry(writer, 'builder', { card: testCard({ script: 'notes', compare: true }, { startedAt: now - 50_000, perRun: 45_000 }) }, now - MINUTE)
@@ -186,7 +207,7 @@ const examples = (now, seed) => {
     enqueue(writer, [], now)
   }
   if (seed === 'restarted') for (const work of [writer, team]) interrupt(work, work === writer ? 1 : 0, now)
-  if (seed === 'could_not_run') { fail(writer, { kind: 'keyRefused', provider: 'OpenAI' }, now); fail(team, { kind: 'noSpace' }, now) }
+  if (seed === 'could_not_run') { fail(writer, { kind: 'keyRefused', provider: 'Anthropic' }, now); fail(team, { kind: 'noSpace' }, now) }
   // A new agent: the builder needs an answer.
   const idea = scripts().IDEAS[0]
   const meeting = make('w-meeting', now - 3 * MINUTE, { idea: 0, wish: words.meeting, phase: 'describe' })
@@ -229,12 +250,12 @@ const fail = (work, failure, now) => {
 
 const createWorld = (seed) => {
   const now = Date.now()
-  const signedIn = seed ? 'mia@example.com' : null
-  const computers = [1, 2].map((number) => ({ number, readyAt: seed ? now : null, email: signedIn, expired: false }))
-  if (seed === 'signed_out') Object.assign(computers[1], { email: null, expired: true })
+  const signedIn = () => ({ email: 'mia@example.com', expired: false })
+  const computers = [1, 2].map((number) => ({ number, readyAt: seed ? now : null, accounts: seed ? { Claude: signedIn(), ChatGPT: signedIn() } : {} }))
+  if (seed === 'signed_out') computers[1].accounts.Claude = { email: null, expired: true }
   const works = seed ? examples(now, seed) : []
-  if (seed === 'signed_out') works.find((work) => work.id === 'w-writer').queue = [{ wait: 0, say: T().needsAgain, need: { compare: true } }]
-  return { form: FORM, seed, language, serial: 1, createdAt: now, touched: false, prepared: Boolean(seed), hadNoEngine: false, computers, useKey: false, works, created: works.map((work) => work.subject).filter((subject) => subject?.id.startsWith('built-')) }
+  if (seed === 'signed_out') works.find((work) => work.id === 'w-writer').queue = [{ wait: 0, say: T().needsAgain(DEFAULT_ACCOUNT), need: { compare: true } }]
+  return { form: FORM, seed, language, serial: 1, createdAt: now, touched: false, prepared: Boolean(seed), hadNoEngine: false, computers, keyFor: seed === 'could_not_run' ? ['Claude'] : [], works, created: works.map((work) => work.subject).filter((subject) => subject?.id.startsWith('built-')) }
 }
 const world = () => {
   const seed = read(SEED_KEY) || ''
@@ -277,15 +298,15 @@ const advance = (work, now) => {
   for (;;) {
     const card = testCards(work).at(-1)
     if (card && testStateOf(card, now) === 'waiting') {
-      if (lacks() || atWork(now) || nextInLine(now) !== work) return changed
+      if (lacks(work) || atWork(now) || nextInLine(now) !== work) return changed
       card.startedAt = now; changed = true
     }
     if (card && testStateOf(card, now) === 'running') return changed
     // All that was missing is there: the evaluation starts by itself.
     const last = work.log.at(-1)
     if (last?.card?.type === 'need' && work.held?.need && !work.queue.length) {
-      if (lacks()) return changed
-      last.card.settled = needNow()
+      if (lacks(work)) return changed
+      last.card.settled = needNow(accountsOf(work), last.card.asked)
       const waiting = work.held.need
       Object.assign(work, { held: null, phase: null })
       enqueue(work, needSteps(work, waiting), now)
@@ -300,23 +321,32 @@ const advance = (work, now) => {
     if (step.ask) work.phase = step.ask
     if (step.create) { work.subject = newSubject(work); world().created.push(work.subject); entry(work, 'builder', { card: { type: 'created' } }, now) }
     if (step.test) entry(work, 'builder', { card: testCard(step.test) }, now)
-    if (step.need) { work.phase = 'need'; work.held = { need: step.need }; entry(work, 'builder', { card: { type: 'need', compare: step.need.compare, named: Boolean(step.need.names), settled: null } }, now) }
+    if (step.need) { const asked = askedNow(accountsOf(work)); work.phase = 'need'; work.held = { need: step.need }; entry(work, 'builder', { card: { type: 'need', compare: step.need.compare, named: Boolean(step.need.names || step.need.again), asked, settled: null } }, now) }
     work.nextAt = now + (work.queue[0]?.wait ?? 0)
     changed = true
   }
 }
 
-const needNow = (now = Date.now()) => ({
-  // The first time every step, ticked when done; later only what is missing again.
-  shows: world().prepared ? { engine: node.engine !== 'ready', create: false, signIn: world().computers.filter((computer) => !computer.email).map((computer) => computer.number) } : { engine: world().hadNoEngine, create: true, signIn: [1, 2] },
-  engine: node.engine, useKey: world().useKey, hasKey: node.hasKey,
-  computers: world().computers.map(({ number, readyAt, email, expired }) => ({ number, email, state: email ? 'signedIn' : !readyAt ? 'none' : now < readyAt ? 'creating' : expired ? 'expired' : 'signIn' })),
+/** The first time every step; later only what is missing again. */
+const askedNow = (accounts) => (world().prepared
+  ? { engine: node.engine !== 'ready', create: false, signIn: missingSignIns(accounts), again: expiredIn(accounts).length > 0 }
+  : { engine: world().hadNoEngine, create: true, signIn: world().computers.flatMap(({ number }) => accounts.map((account) => ({ number, account }))), again: false })
+/** `asked`: what was asked for stays in view, ticked, while the user does it. */
+const needNow = (accounts, asked = askedNow(accounts), now = Date.now()) => ({
+  shows: asked, engine: node.engine, accounts,
+  useKey: accounts.every((account) => world().keyFor.includes(account)),
+  hasKey: missingSignIns(accounts).every(({ account }) => node.keys.includes(account)),
+  computers: world().computers.map((computer) => ({
+    number: computer.number, state: !computer.readyAt ? 'none' : now < computer.readyAt ? 'creating' : 'there',
+    accounts: accounts.map((name) => ({ name, byKey: world().keyFor.includes(name), ...signInOf(computer, name) })),
+  })),
 })
 const choicesOfNeed = (card) => (card.settled ? [] : card.named ? ['leave'] : card.compare ? ['keepUntested', 'keepOld'] : never() ? [] : ['notNow'])
 
 /** What the agent does in one computer now: its steps so far in this task, the last one under way. */
 const activityOf = (card, side, now) => {
-  const steps = (ACTIVITY[card.script] ?? ACTIVITY.any)[doneOf(card, now)]?.[side] ?? []
+  const activity = card.language === 'zh' ? ACTIVITY_ZH : ACTIVITY
+  const steps = (activity[card.script] ?? activity.any)[doneOf(card, now)]?.[side] ?? []
   const spent = (now - card.startedAt - PREPARE) % card.perRun
   if (now - card.startedAt < PREPARE) return { steps: [], done: false }
   // The two versions are not equally fast.
@@ -341,7 +371,7 @@ const present = (work, now) => {
   const log = work.log.map((line, index) => ({
     // Beside the steps, the other answers stay quiet: one button at a time.
     ...line, choices: choicesOf(line, index), even: line.even || line.card?.type === 'need',
-    card: !line.card ? null : line.card.type === 'created' ? line.card : line.card.type === 'need' ? { type: 'need', settled: Boolean(line.card.settled), ...(line.card.settled ?? needNow(now)) } : (() => {
+    card: !line.card ? null : line.card.type === 'created' ? line.card : line.card.type === 'need' ? { type: 'need', settled: Boolean(line.card.settled), ...(line.card.settled ?? needNow(accountsOf(work), line.card.asked, now)) } : (() => {
       const content = contentOf(line.card)
       const shown = testStateOf(line.card, now)
       const done = doneOf(line.card, now)
@@ -349,15 +379,15 @@ const present = (work, now) => {
         ...line.card, state: shown, done, total: content.runs.length, untested: content.untested, verdict: content.verdict, why: content.why, failure: line.card.failure ?? null,
         waitsFor: shown === 'waiting' ? waitsFor(work, now) : null,
         // Its turn would come, but a sign-in ended meanwhile.
-        setUp: shown === 'waiting' && lacks() ? needNow(now) : null,
+        setUp: shown === 'waiting' && lacks(work) ? needNow(accountsOf(work), undefined, now) : null,
         activity: shown === 'running' ? (line.card.compare ? [0, 1] : [0]).map((side) => activityOf(line.card, side, now)) : [],
-        models: MODELS[work.subject?.id] ?? [{ member: null, model: 'mock/claude' }],
+        models: modelsOf(work),
         runs: content.runs.map((run, at) => ({ ...run, index: at, state: at < done ? 'done' : shown === 'running' && at === done ? 'running' : shown === 'stopped' ? 'notRun' : 'next' })),
       }
     })(),
   }))
   const asks = last?.from === 'builder' && (last.ask || (last.card?.type === 'need' && log.at(-1).choices.length > 0))
-  const settingUp = work.held?.need && last.card?.type === 'need' && needNow(now).computers.some((computer) => computer.state === 'creating')
+  const settingUp = work.held?.need && last.card?.type === 'need' && needNow([], undefined, now).computers.some((computer) => computer.state === 'creating')
   const state = settingUp ? 'working' : testing === 'waiting' ? 'waitsForComputer' : work.queue.length || testing === 'running' ? 'working' : work.stopped ? 'stopped' : asks ? 'needsAnswer' : 'done'
   return { id: work.id, subject: work.subject, settingUp: Boolean(settingUp), createdAt: work.createdAt, updatedAt: work.updatedAt, state, newKind: T().team.test(work.wish) ? 'team' : 'agent', log }
 }
@@ -400,7 +430,7 @@ export const startWithTarget = (target) => {
   const work = make(nextId(), now, { subject: target })
   touch()
   entry(work, 'user', { text: T().hello(target.name) }, now)
-  enqueue(work, [both(`${scripts().KNOWN[target.id]?.intro ?? T().read(target.name)} ${T().which}`, 2200)], now)
+  enqueue(work, [both(sentence(scripts().KNOWN[target.id]?.intro ?? T().read(target.name), T().which), 2200)], now)
   world().works.push(work); save()
   return work.id
 }
@@ -433,15 +463,21 @@ export const createdSubjects = () => (typeof localStorage === 'undefined' ? [] :
 // ---- The two computers ----
 /** Their fixed place on the page: what is missing, and what each does now. */
 export const computersNow = (now = Date.now()) => {
-  const missing = lacks()
   const work = atWork(now)
   const card = work && testCards(work).at(-1)
-  const need = needNow(now)
-  return { ...need, ready: !missing, computers: need.computers.map((computer) => ({ ...computer, work: work && (card.compare || computer.number === 1) ? { id: work.id, name: work.subject?.name ?? '' } : null })) }
+  // The accounts he signed in to, and those a conversation asks for now.
+  const known = world().computers.flatMap((computer) => Object.keys(computer.accounts))
+  const asking = world().works.filter((entry) => entry.held?.need || waitingSince(entry, now) !== null).flatMap(accountsOf)
+  const accounts = [...new Set([...known, ...asking])].sort((a, b) => (b === DEFAULT_ACCOUNT) - (a === DEFAULT_ACCOUNT))
+  if (!accounts.length) accounts.push(DEFAULT_ACCOUNT)
+  const ready = node.engine === 'ready' && !missingSignIns(accounts).length
+  if (ready && !world().prepared) { world().prepared = true; save() }
+  const need = needNow(accounts, undefined, now)
+  return { ...need, ready, computers: need.computers.map((computer) => ({ ...computer, work: work && (card.compare || computer.number === 1) ? { id: work.id, name: work.subject?.name ?? '' } : null })) }
 }
 /** One click makes and names both. */
 export const createComputers = () => { touch(); const now = Date.now(); world().computers.forEach((computer, index) => { computer.readyAt ??= now + FIRST_START[index] }); save() }
-/** The user signed in on this computer's screen. */
-export const signInComputer = (number, email) => { touch(); Object.assign(world().computers.find((computer) => computer.number === number), { email, expired: false }); save() }
-/** He takes his API key instead: then there is nothing to sign in to. */
-export const takeKey = () => { touch(); world().useKey = true; save() }
+/** The user signed in to this account on this computer's screen. */
+export const signInComputer = (number, account, email) => { touch(); world().computers.find((computer) => computer.number === number).accounts[account] = { email, expired: false }; save() }
+/** He takes his API keys instead: then there is nothing to sign in to. */
+export const takeKey = (accounts) => { touch(); world().keyFor = [...new Set([...world().keyFor, ...accounts])]; save() }

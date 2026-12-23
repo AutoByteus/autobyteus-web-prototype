@@ -75,7 +75,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   /** What an evaluation needs from this node, as its own pages show it: Settings → Extensions and Settings → Key Vault. */
   const checkNode = async () => {
     const keyrings = loadWorld().nodes[boundNode()].keyrings as Record<string, { inUse: string | null } | undefined>
-    setNode({ hasKey: Boolean(keyrings.ANTHROPIC?.inUse) })
+    setNode({ keys: [...(keyrings.ANTHROPIC?.inUse ? ['Claude'] : []), ...(keyrings.OPENAI?.inUse ? ['ChatGPT'] : [])] })
     let context = 'desktop'
     try { context = localStorage.getItem('autobyteus.prototype.context') || 'desktop' } catch { /* default */ }
     // The plain browser window of the reference has no Extensions page: its node counts as having the engine.
@@ -102,7 +102,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       if (revisions.get(work.id) !== revision) { revisions.set(work.id, revision); context.state.conversation.messages = messagesOf(work); context.state.markEventMonitorPresentationChanged() }
       // A card that grows keeps the end of the conversation in view, as a message that grows does.
       const last = work.log.at(-1)?.card
-      const height = last?.type === 'need' ? last.computers.map((computer) => computer.state).join() + last.engine : last?.type === 'test' ? last.state : ''
+      const height = last?.type === 'need' ? last.computers.map((computer) => computer.state + computer.accounts.map((account) => account.email).join()).join() + last.engine : last?.type === 'test' ? last.state : ''
       if (heights.get(work.id) !== height) { heights.set(work.id, height); context.state.markEventMonitorPresentationChanged() }
       context.state.currentStatus = (work.settingUp ? 'idle' : work.state === 'working' || work.state === 'waitsForComputer' ? 'running' : 'idle') as typeof context.state.currentStatus
     }
@@ -125,8 +125,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); refresh() }
 
   const createComputers = () => { makeComputers(); refresh() }
-  const signIn = (number: number, email: string) => { signInComputer(number, email); refresh() }
-  const takeKey = () => { useKeyInstead(); refresh() }
+  const signIn = (number: number, account: string, email: string) => { signInComputer(number, account, email); refresh() }
+  const takeKey = (accounts: string[]) => { useKeyInstead(accounts); refresh() }
 
   return { works, computers, needsAnswer, refresh, checkNode, createComputers, signIn, takeKey, byId, contextOf, startWords, startTarget, answer, stop, remove }
 })

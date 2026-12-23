@@ -15,9 +15,9 @@
           <button type="button" class="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-label="t('agentBuilder.screen.close')" :title="t('agentBuilder.screen.close')" data-testid="builder-screen-close" @click="emit('close')"><Icon icon="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" /></button>
         </header>
         <div class="relative min-h-0 flex-1">
-          <BuilderScreenPicture :key="shown" :sign-in="signIn" :account="ACCOUNT" @signed-in="onSignedIn" />
+          <BuilderScreenPicture :key="`${shown}-${account}`" :sign-in="signIn" :account="account" @signed-in="onSignedIn" />
           <div v-if="justSignedIn" class="absolute inset-0 flex items-center justify-center bg-white" role="status" data-testid="builder-screen-signed-in">
-            <p class="flex items-center gap-2 text-lg font-semibold text-gray-900"><Icon icon="heroicons:check-circle-20-solid" class="h-6 w-6 text-emerald-600" aria-hidden="true" />{{ t(next ? 'agentBuilder.screen.nextComputer' : 'agentBuilder.screen.signedIn') }}</p>
+            <p class="flex items-center gap-2 text-lg font-semibold text-gray-900"><Icon icon="heroicons:check-circle-20-solid" class="h-6 w-6 text-emerald-600" aria-hidden="true" />{{ !next ? t('agentBuilder.screen.signedIn') : next.number === shown ? t('agentBuilder.screen.nextAccount', { account: next.account }) : t('agentBuilder.screen.nextComputer') }}</p>
           </div>
         </div>
       </div>
@@ -30,14 +30,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderScreenPicture from './BuilderScreenPicture.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { ACCOUNT, type BuilderComputer } from '~/prototype/builder/builderWorld.mjs'
+import type { SignIn } from '~/prototype/builder/builderWorld.mjs'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 
 const props = defineProps<{
-  signIn?: boolean
-  computers?: BuilderComputer[]
-  /** To sign in: one after the other. To watch: which can be looked at. */
-  numbers: number[]
+  /** To sign in, one after the other: all accounts of one computer, then the other. Without them it is watched. */
+  signIns?: SignIn[]
+  /** To watch: which can be looked at, and which first. */
+  numbers?: number[]
   first?: number
   /** The versions' names, old and new. */
   labels?: string[]
@@ -47,11 +47,15 @@ const { t } = useLocalization()
 const store = useAgentBuilderStore()
 
 // What was missing when it opened: the list gets shorter while the user signs in.
-const queue = [...props.numbers]
-const shown = ref(props.first ?? queue[0]!)
-const next = computed(() => queue[queue.indexOf(shown.value) + 1] ?? null)
-const title = computed(() => (props.signIn
-  ? t(shown.value === 1 ? 'agentBuilder.screen.signInOld' : 'agentBuilder.screen.signInNew', { account: ACCOUNT, step: queue.length > 1 ? t('agentBuilder.screen.step', { number: queue.indexOf(shown.value) + 1, total: queue.length }) : '' }).trim()
+const numbers = computed(() => props.numbers ?? [1, 2])
+const queue = [...(props.signIns ?? [])]
+const signIn = queue.length > 0
+const at = ref(0)
+const shown = ref(props.first ?? queue[0]?.number ?? 1)
+const account = computed(() => queue[at.value]?.account ?? '')
+const next = computed(() => queue[at.value + 1] ?? null)
+const title = computed(() => (signIn
+  ? t(shown.value === 1 ? 'agentBuilder.screen.signInOld' : 'agentBuilder.screen.signInNew', { account: account.value, step: queue.length > 1 ? t('agentBuilder.screen.step', { number: at.value + 1, total: queue.length }) : '' }).trim()
   : t('agentBuilder.screen.watch', { name: props.labels?.[shown.value - 1] ?? '' })))
 
 const justSignedIn = ref(false)
@@ -61,13 +65,13 @@ const onSignedIn = (email: string) => {
   justSignedIn.value = true
   timer = setTimeout(() => {
     const following = next.value
-    store.signIn(shown.value, email)
+    store.signIn(shown.value, account.value, email)
     justSignedIn.value = false
-    if (following) shown.value = following
+    if (following) { at.value += 1; shown.value = following.number }
     else emit('close')
   }, 1400)
 }
 const panel = ref<HTMLElement | null>(null)
-onMounted(() => { void nextTick(() => { if (!props.signIn) panel.value?.focus() }) })
+onMounted(() => { void nextTick(() => { if (!signIn) panel.value?.focus() }) })
 onBeforeUnmount(() => clearTimeout(timer))
 </script>

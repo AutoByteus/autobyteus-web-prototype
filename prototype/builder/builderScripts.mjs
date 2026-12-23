@@ -186,7 +186,7 @@ export const TESTS = {
       { request: 'Which of these three cafés are open on Sunday?', output: CAFE_BEFORE },
     ],
     verdict: 'mixed', why: 'Its answers are clear and mostly right. But it names its sources only in general, so you cannot open them. Two facts were not in any source it read.',
-    untested: ['Reading a page in a browser: evaluations have no browser'],
+    untested: ['Reading a page in a browser: it has no browser tool in the two computers'],
   },
   notes: {
     runs: [
@@ -204,7 +204,7 @@ export const TESTS = {
   },
   plan: {
     runs: [{ request: 'Plan a 30-second video about a note app.', output: PLAN }],
-    verdict: 'good', why: 'The plan fits into 30 seconds and shows one thing, not ten. It asks for the logo before it starts.', untested: ['Making the video: evaluations have no browser, image tools or video tools'],
+    verdict: 'good', why: 'The plan fits into 30 seconds and shows one thing, not ten. It asks for the logo before it starts.', untested: ['Making the video: it has no browser, image or video tools in the two computers'],
   },
   any: {
     runs: [{ request: 'An ordinary task', output: EXAMPLE }, { request: 'A task in which something is missing', output: EXAMPLE }],
@@ -228,7 +228,7 @@ export const COMPARISONS = {
       { request: 'Which of these three cafés are open on Sunday?', before: CAFE_BEFORE, output: CAFE_NOW },
     ],
     verdict: 'better', why: 'Every claim now has a link to the place where it stands. It also says what it could not find, where the old version guessed. The answers are a little longer.',
-    untested: ['Reading a page in a browser: evaluations have no browser'],
+    untested: ['Reading a page in a browser: it has no browser tool in the two computers'],
   },
   notes: {
     runs: [
@@ -255,10 +255,10 @@ export const COMPARISONS = {
  * builder offers; `change`: what its new version does differently.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'Evaluations have no browser, so I cannot check how it reads pages in one.', intro: 'Research Assistant looks things up and sums them up for you.', offer: 'Shall I make it link every claim to its source?', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-researcher': { script: 'sources', noTools: 'In the two computers it has no browser tool, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', offer: 'Shall I make it link every claim to its source?', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
   'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', offer: 'Shall I make its notes shorter?', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
   'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', offer: '', change: 'I wrote a new version that does it the way you say.',
-    partOnly: 'This agent works with a browser, image tools and video tools, and evaluations have none of them. I can only evaluate how it plans a video. Shall I do that?' },
+    partOnly: 'This agent works with browser, image and video tools, and it has none of them in the two computers. I can only evaluate how it plans a video. Shall I do that?' },
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', offer: 'Shall I make the team start with the one problem to fix first?', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', offer: '', change: 'I wrote a new version that does it the way you say.' }
@@ -289,11 +289,13 @@ export const TEXT = {
   whatBetter: 'What should be better?',
   creating: 'Clear. I am creating it.',
   offer: (test, cost) => `You can use it now. Before you rely on it, shall I evaluate it? ${test} ${cost}`,
-  cost: (key) => (key ? 'It can take an hour or more, and runs on your API key.' : 'It can take an hour or more, and uses your Claude account.'),
+  /** `accounts`: those he signs in to; none when API keys are used. */
+  cost: (accounts) => (!accounts.length ? 'It can take an hour or more, and runs on your API key.' : `It can take an hour or more, and uses your ${accounts.join(' and ')} ${accounts.length > 1 ? 'accounts' : 'account'}.`),
   offerNever: 'You can use it now. I cannot evaluate it here:',
   evaluating: 'I give it a few invented tasks and read what it does.',
   needsSetUp: 'I evaluate agents in two computers of their own: one runs the old version, one the new. You set them up once, then I start by myself.',
-  needsAgain: 'Claude signed you out in one of the two computers. Sign in there again, and I go on by myself.',
+  needsAgain: (account) => `${account} signed you out in one of the two computers. Sign in there again, and I go on by myself.`,
+  needsAccount: (accounts) => `It also works with ${accounts.join(' and ')}. Sign in there too, once, then I start by myself.`,
   evaluateNever: 'I cannot evaluate it here:',
   noOffer: 'I would leave it like this. Use it, and tell me here when something bothers you.',
   comparing: (change, name) => `${change} Now the old and the new version get the same tasks. ${name} stays as it is until you say yes.`,
@@ -301,6 +303,8 @@ export const TEXT = {
   compareNever: 'I cannot compare the old and the new version here:',
   keep: (name) => `Shall ${name} work like this from now on?`,
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
+  comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
+  againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },
   comparingNamed: ({ before, now }) => `I give ${before} and ${now} the same tasks and compare what they do.`,
   namedDone: ({ now }) => `${now} is the better one. I changed nothing.`,
   ready: (name) => `All right. ${name} is ready. Come back here when you want it evaluated or improved.`,
@@ -323,6 +327,7 @@ export const TEXT = {
   goesOn: /^\s*(yes|go on|continue|try again)/i,
   thanks: /^\s*(thanks|thank you|ok|great)/i,
   wantsEvaluation: /\btest\b|how good|evaluat|\?\s*$/i,
+  again: /\bagain\b/i,
   betterThan: /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i,
   team: /\bteam\b/i,
 }
