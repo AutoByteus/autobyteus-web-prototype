@@ -349,7 +349,7 @@ export const reconcileDiscoveredActiveRuns = async (
 
   for (const teamContext of teamContextsStore.allTeamRuns) {
     const rootTeamRunId = teamContext.view.getRootTeamRunId();
-    if (activeTeamRunIds.has(rootTeamRunId)) {
+    if (isBuilderRun(rootTeamRunId) || activeTeamRunIds.has(rootTeamRunId)) {
       continue;
     }
 

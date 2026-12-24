@@ -851,6 +851,11 @@ export default defineNuxtPlugin({
         }
         run.interruptGeneration = (runId?: string) => (isBuilderRun(runId) ? ((pinia._s.get('agentBuilder') as any).stop(runId), true) : interruptGeneration(runId))
       }
+      if (store.$id === 'agentTeamRun') {
+        const run = store as any
+        const { interruptFocusedMemberGeneration } = run
+        run.interruptFocusedMemberGeneration = (target: { teamRunId: string }) => (isBuilderRun(target.teamRunId) ? ((pinia._s.get('agentBuilder') as any).stop(target.teamRunId), true) : interruptFocusedMemberGeneration(target))
+      }
       if (store.$id === 'agentRun') {
         store.$onAction(({ name, after }) => {
           if (name === 'sendUserInputAndSubscribe') after(() => {
@@ -946,6 +951,9 @@ export default defineNuxtPlugin({
             const launching = actionName === 'sendMessageToFocusedMember' && pinia._s.get('teamRunConfig')?.selectedDraft && !active
             const launchedTeam = isLaunchedTeamRunId(actionName === 'ensureTeamStreamConnected' ? args[0] : active?.view?.getRootTeamRunId?.())
             if (launching || launchedTeam) return originalAction.apply(store, args)
+            // evaluations-927 (design): a conversation with the Agent Builder's team is played by its own world.
+            const openRunId = active?.view?.getRootTeamRunId?.()
+            if (actionName === 'sendMessageToFocusedMember' && isBuilderRun(openRunId)) return (pinia._s.get('agentBuilder') as any).send(openRunId)
           }
           // WEB-BASELINE-REFRESH-008: a runtime's model catalog that no captured route loaded (the
           // source reads it lazily, for example Codex in the model menu) is read through the

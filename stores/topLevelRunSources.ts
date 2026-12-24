@@ -22,7 +22,7 @@ export const topLevelRunSources = (workspaceGroups: RunHistoryWorkspaceGroup[]):
     agentContexts: new Map([...useAgentContextsStore().runs].filter(([runId]) => !isBuilderRun(runId)).filter(([runId]) => listedAgentRuns.has(runId) || !delegated.ownsAgentRun(runId))),
     teamContexts: (useAgentTeamContextsStore().allTeamRuns ?? []).filter((team) => {
       const teamRunId = team.view.getRootTeamRunId();
-      return listedTeamRuns.has(teamRunId) || !delegated.ownsTeamRun(teamRunId);
+      return !isBuilderRun(teamRunId) && (listedTeamRuns.has(teamRunId) || !delegated.ownsTeamRun(teamRunId));
     }),
   }, useRunHistoryRetiredRunsStore().retiredRunIds);
 };

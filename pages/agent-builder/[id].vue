@@ -27,9 +27,10 @@ const opened = computed(() => Boolean(store.byId(id.value)))
 if (!store.isBuilderRun(selection.selectedRunId)) store.openBefore = selection.selectedType === 'agent' || selection.selectedType === 'team' ? { runId: selection.selectedRunId!, type: selection.selectedType } : null
 let shown = ''
 watch(id, (next) => {
-  if (!next || !store.show(next)) return
+  const kind = next ? store.show(next) : null
+  if (!kind) return
   shown = builderRunId(next)
-  selection.selectRunWithoutShellNavigation(shown, 'agent')
+  selection.selectRunWithoutShellNavigation(shown, kind)
   center.showChat()
 }, { immediate: true })
 onBeforeUnmount(() => {

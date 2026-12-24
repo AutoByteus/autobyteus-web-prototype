@@ -9,6 +9,9 @@
  * has its own, so nothing waits for another. A script of the evaluator's skill starts, uses and removes them, so they are
  * ordinary commands in the conversation (REQ-016); the exact commands are illustrative.
  *
+ * The builder is the Agent Package Creator Team (DEC-007): he writes to its coordinator, and its reviewer checks a new version
+ * before it is compared. A builder that is a single agent works without that step.
+ *
  * Starting state, no visible control: localStorage `autobyteus.prototype.builder` =
  *   '' (nothing yet) | 'at_work' (one asks whether to keep the new version, two work, two are finished) | 'restarted' (the app
  *   was restarted during two tests) | 'could_not_run' (one test lacks a login, one waits for free memory).
@@ -21,7 +24,7 @@ import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 22
+const FORM = 23
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -55,7 +58,7 @@ const T = () => scripts().TEXT
 const scriptsOf = (card) => (card.language === 'zh' ? ZH : EN)
 
 // ---- What the builder does, step by step ----
-// A step: { wait, say?, ask?, create?, test?, settle? }, one after the other. `ask` names what the user's next message answers.
+// A step: { wait, say?, ask?, create?, review?, test?, settle? }, one after the other. `ask` names what the user's next message answers.
 const knownOf = (work) => {
   const { KNOWN, IDEAS, ANY_IDEA, UNKNOWN } = scripts()
   return (work.subject && KNOWN[work.subject.id]) || (work.idea !== null && work.idea !== undefined ? (IDEAS[work.idea] ?? { ...ANY_IDEA, change: UNKNOWN.change }) : UNKNOWN)
@@ -103,7 +106,12 @@ const compareSteps = (work, names = null) => {
       : scripts().COMPARISONS[script].verdict === 'better' ? settle(ask(T().keep, 'keep', 0)) : settle(say(T().notBetter(work.subject.name), 0)),
   ]
 }
-const improveSteps = (work) => [say(T().comparing(knownOf(work).change, work.draft ? null : work.subject.name), 3500), ...compareSteps(work)]
+/** In a team, the reviewer checks the new version first. */
+const reviewSteps = (work) => (work.builder && work.builder.kind !== 'team' ? [] : [{ wait: 2500, review: 'asked' }, { wait: 5000, review: 'passed' }])
+const improveSteps = (work) => {
+  const review = reviewSteps(work)
+  return [...review, say(T().comparing(knownOf(work).change, work.draft ? null : work.subject.name), review.length ? 1200 : 3500), ...compareSteps(work)]
+}
 const namedSteps = (work, names) => [say(sentence(T().comparingNamed(names), cost(work))), ...compareSteps(work, names)]
 /** He changed it himself: compared with what was evaluated last time. */
 const againSteps = (work) => {
@@ -160,7 +168,7 @@ const nextSteps = (work, text) => {
 }
 
 // ---- The conversations ----
-// A line: { id, from, at } and one of `text`, `file` (one it wrote), `test` (an evaluation).
+// A line: { id, from, at } and one of `text`, `file` (one it wrote), `review` (between the team's members), `test` (an evaluation).
 let memory = null
 const entry = (work, from, more, at = Date.now()) => { work.lines = (work.lines ?? 0) + 1; work.log.push({ id: `${work.id}-${work.lines}`, from, at, ...more }) }
 const enqueue = (work, steps, now = Date.now()) => { work.queue = steps; work.nextAt = now + (steps[0]?.wait ?? 0) }
@@ -178,6 +186,8 @@ const examples = (now, seed) => {
   const writer = make('w-writer', now - 64 * MINUTE, { subject: WRITER, target: WRITER, sentence: words.writer })
   entry(writer, 'user', { text: T().order(WRITER, words.writer) }, now - 64 * MINUTE)
   told(writer, known[WRITER.id].intro, now - 64 * MINUTE)
+  entry(writer, 'builder', { review: 'asked' }, now - 63 * MINUTE)
+  entry(writer, 'builder', { review: 'passed' }, now - 62 * MINUTE)
   told(writer, T().comparing(known[WRITER.id].change, WRITER.name), now - 62 * MINUTE)
   const [writerTest, writerResult, ...writerRest] = compareSteps(writer)
   // Two versions he names, at work.
@@ -222,6 +232,8 @@ const examples = (now, seed) => {
   const facts = make('w-facts', now - DAY, { target: finder, subject: finder, sentence: words.facts })
   const compared = testStep(facts, { script: 'sources', compare: true })
   entry(facts, 'user', { text: T().order(finder, words.facts) }, now - DAY)
+  entry(facts, 'builder', { review: 'asked' }, now - DAY)
+  entry(facts, 'builder', { review: 'passed' }, now - DAY)
   told(facts, T().comparing(known['agent-researcher'].change, finder.name), now - DAY)
   entry(facts, 'builder', { test: testRun(compared, now - DAY - 40 * MINUTE) }, now - DAY)
   told(facts, resultText(facts, compared), now - DAY)
@@ -303,6 +315,7 @@ const advance = (work, now) => {
     work.queue = work.queue.slice(1)
     if (step.say) entry(work, 'builder', { text: step.say }, now)
     if (step.ask) work.phase = step.ask
+    if (step.review) entry(work, 'builder', { review: step.review }, now)
     if (step.create) { work.subject = newSubject(work); work.draft = true; writeAgent(work, now); work.queue = [work.queue[0], ...evaluateSteps(work, { told: true })] }
     if (step.settle) { if (work.draft) add(work, now); else work.queue = [...step.settle, ...work.queue] }
     if (step.test) entry(work, 'builder', { test: testRun(step.test, now) }, now)
@@ -318,6 +331,12 @@ const commandStep = (id, command, status, output) => ({ type: 'command', id, nam
 const partsOf = (work, line, now) => {
   if (line.text) return [{ type: 'text', text: line.text }]
   if (line.file) return [fileTool(line.id, line.file.path, line.file.content)]
+  if (line.review) {
+    const content = scripts().TEXT.review[line.review](work.subject?.name ?? '')
+    return line.review === 'asked'
+      ? [{ type: 'tool', id: line.id, name: 'send_message_to', arguments: { recipient_address: '/agent_package_reviewer', content }, status: 'success', result: { accepted: true }, message: content }]
+      : [{ type: 'message', id: line.id, text: content }]
+  }
   const { test } = line
   const state = testStateOf(test, now)
   const content = contentOf(test)
@@ -350,7 +369,7 @@ const present = (work, now) => {
   // What the app knows of every conversation: it works or not (DEC-016). It cannot tell a question from a finished answer.
   const state = (test && testStateOf(test, now) === 'running') || work.queue.length ? 'working' : 'idle'
   return {
-    id: work.id, state, offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, target: work.target ?? null, sentence: work.sentence ?? work.wish,
+    id: work.id, state, reviewing: work.log.at(-1)?.review === 'asked' && state === 'working', offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, members: work.members ?? {}, target: work.target ?? null, sentence: work.sentence ?? work.wish,
     log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], parts: partsOf(work, line, now) })),
   }
 }
@@ -370,7 +389,7 @@ const namedIn = (text, targets) => targets.find((target) => text.toLowerCase().i
 export const startWithWords = (text, targets, more = {}) => {
   const known = namedIn(text, targets)
   const now = Date.now()
-  const work = make(nextId(), now, { builder: more.builder, model: more.model, wish: text, ...(known ? { subject: known } : {}) })
+  const work = make(nextId(), now, { builder: more.builder, model: more.model, members: more.members, wish: text, ...(known ? { subject: known } : {}) })
   touch()
   entry(work, 'user', { text, files: more.files }, now)
   if (known) enqueue(work, nextSteps(work, text), now)
@@ -381,7 +400,7 @@ export const startWithWords = (text, targets, more = {}) => {
 /** An agent or team he has, and what should be better if he says so. The builder gets one fixed order (REQ-004). */
 export const startWithTarget = (target, text, more = {}) => {
   const now = Date.now()
-  const work = make(nextId(), now, { builder: more.builder, model: more.model, subject: target, target, sentence: text })
+  const work = make(nextId(), now, { builder: more.builder, model: more.model, members: more.members, subject: target, target, sentence: text })
   touch()
   entry(work, 'user', { text: T().order(target, text), files: more.files }, now)
   const known = scripts().KNOWN[target.id]

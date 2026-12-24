@@ -1,3 +1,4 @@
+import type { AgentLaunchConfigurationDto, TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts'
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch, type Ref } from 'vue'
 import {
@@ -7,12 +8,19 @@ import {
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useAgentActivityStore } from '~/stores/agentActivityStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
+import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
-import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+import { useAgentTeamDefinitionStore, type AgentTeamDefinition } from '~/stores/agentTeamDefinitionStore'
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useRunFileChangesStore } from '~/stores/runFileChangesStore'
 import { useWorkspaceStore } from '~/stores/workspace'
+import { createTeamAgentContext, createTeamConfigurationView } from '~/services/teamExecution/teamExecutionContextFactory'
+import { createTeamExecutionViewState } from '~/services/teamExecution/teamExecutionViewState'
 import { AgentContext } from '~/types/agent/AgentContext'
+import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress'
+import type { AgentTeamContext } from '~/types/agent/AgentTeamContext'
+import type { AgentConfigOverride } from '~/types/agent/TeamRunConfig'
+import { resolveMemberSettings } from '~/utils/runSettings/memberOverrides'
 import { AgentRunState } from '~/types/agent/AgentRunState'
 import { AgentStatus } from '~/types/agent/AgentStatus'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
@@ -22,27 +30,75 @@ import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
 import { BUILDER_RUN_PREFIX, isBuilderRun } from '~/utils/builderRuns'
 
 export const builderRunId = (workId: string) => `${BUILDER_RUN_PREFIX}${workId}`
+/** A member of a team as builder has its own run in the team's. */
+const memberRunId = (teamRunId: string, member: string) => `${teamRunId}.${member}`
+const workIdOf = (runId: string) => runId.slice(BUILDER_RUN_PREFIX.length).split('.')[0]!
 /** The agents and teams that can do the work here say so by their category (REQ-015, DEC-020). */
 const BUILDER_CATEGORY = 'agent-builder'
 /** Ours, of the package `autobyteus-agents`. */
-const OURS = 'agent-package-creator'
+const OURS = 'team-agent-package-creator'
+/** Its two members, as the package has them; he writes to the first. */
+const CREATOR = 'agent-package-creator'
+const REVIEWER = `team-local-agent:${OURS}:agent-package-reviewer`
+const OUR_TEAM = {
+  id: OURS, name: 'Agent Package Creator Team', coordinatorMemberName: 'agent_package_creator',
+  nodes: [{ memberName: 'agent_package_creator', ref: CREATOR, refScope: 'SHARED' }, { memberName: 'agent_package_reviewer', ref: REVIEWER, refScope: 'TEAM_LOCAL' }],
+}
+type TeamOfBuilder = Pick<AgentTeamDefinition, 'id' | 'name' | 'coordinatorMemberName'> & { nodes: readonly { memberName: string; ref: string }[] }
 export const BUILDER_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
 const ROOT = BUILDER_FOLDER.replace(/\/[^/]+$/, '')
+
+const WORKSPACE = { workspaceId: 'workspace-prototype', workspaceRootPath: ROOT, displayName: 'prototype-workspace', kind: 'filesystem' as const }
 
 /** A run context of the app, as every conversation has one. */
 export const builderContext = (runId: string, work: Pick<Work, 'builder' | 'model'> | null = null): AgentContext => {
   const now = new Date().toISOString()
-  const agentDefinitionId = work?.builder?.id ?? OURS
+  const agentDefinitionId = work?.builder?.id ?? CREATOR
   return reactive(new AgentContext({
     agentDefinitionId, agentDefinitionName: work?.builder?.name ?? AGENT_BUILDER.name, agentAvatarUrl: null,
     llmModelIdentifier: work?.model?.llmModelIdentifier || 'claude-sonnet-4.5', runtimeKind: work?.model?.runtimeKind ?? 'claude_agent_sdk',
-    workspaceId: 'workspace-prototype', workspaceMetadata: { workspaceId: 'workspace-prototype', workspaceRootPath: ROOT, displayName: 'prototype-workspace', kind: 'filesystem' },
-    autoExecuteTools: true, isLocked: false, llmConfig: null,
+    workspaceId: 'workspace-prototype', workspaceMetadata: WORKSPACE,
+    autoExecuteTools: work?.model?.autoExecuteTools ?? true, isLocked: false, llmConfig: work?.model?.llmConfig ?? null,
   }, new AgentRunState(runId, { id: runId, messages: [], createdAt: now, updatedAt: now, agentDefinitionId }))) as AgentContext
 }
 
-const segmentOf = (part: WorkPart): AIResponseSegment => {
+/** A Team run of the app, when the builder is a team: every member with its own settings, he writes to the coordinator (REQ-024). */
+const teamContextOf = (work: Work, team: TeamOfBuilder): AgentTeamContext => {
+  const teamRunId = builderRunId(work.id)
+  const root = {
+    runtimeKind: work.model?.runtimeKind ?? 'claude_agent_sdk', llmModelIdentifier: work.model?.llmModelIdentifier || 'claude-sonnet-4.5',
+    llmConfig: work.model?.llmConfig ?? null, autoExecuteTools: work.model?.autoExecuteTools ?? true,
+  } as Parameters<typeof resolveMemberSettings>[0]
+  const launch = (settings: typeof root) => ({
+    runtime_kind: settings.runtimeKind, llm_model_identifier: settings.llmModelIdentifier,
+    llm_config: settings.llmConfig ? JSON.parse(JSON.stringify(settings.llmConfig)) : null, auto_execute_tools: settings.autoExecuteTools, workspace_root_path: ROOT,
+  }) as AgentLaunchConfigurationDto
+  const members = team.nodes.map((node) => ({
+    kind: 'configured_agent' as const, address: `/${node.memberName}`, agent_definition_id: node.ref, role: null, description: null,
+    agent_run_id: memberRunId(teamRunId, node.memberName), platform_agent_run_id: null, launch_configuration: launch(resolveMemberSettings(root, work.members[`/${node.memberName}`])),
+  }))
+  const tree: TeamRunExecutionTreeDto = {
+    created_at: new Date(work.createdAt).toISOString(), archived_at: null, application_binding: null, handoffs: [],
+    root_team: {
+      address: '/', team_definition_id: team.id, team_definition_name: team.name, team_run_id: teamRunId, coordinator_address: `/${team.coordinatorMemberName}`,
+      default_launch_configuration: launch(root), members, task_executions: [],
+    },
+  }
+  const createAgentContext = (agentRunId: string, address: string) => createTeamAgentContext({ tree, agentRunId, address: address as AgentTeamAddress, workspaceMetadata: WORKSPACE })
+  return {
+    view: createTeamExecutionViewState({
+      rootTeamRunId: teamRunId, rootActive: !work.offline, executionTree: tree, closedTaskExecutions: [],
+      configuration: createTeamConfigurationView({ tree, workspaceMetadataByAddress: new Map(['/', ...members.map((member) => member.address)].map((address) => [address as AgentTeamAddress, WORKSPACE])) }),
+      initialFocusedAgentRunId: memberRunId(teamRunId, String(team.coordinatorMemberName)),
+      agentContexts: members.map((member) => ({ agentRunId: member.agent_run_id, memberAddress: member.address as AgentTeamAddress, agentContext: createAgentContext(member.agent_run_id, member.address)! })),
+      createAgentContext,
+    }),
+  }
+}
+
+const segmentOf = (part: WorkPart, runId: string): AIResponseSegment => {
   if (part.type === 'text') return { type: 'text', content: part.text }
+  if (part.type === 'message') return { type: 'inter_agent_message', messageId: part.id, senderAgentRunId: memberRunId(runId, 'agent_package_reviewer'), recipientRoleName: 'agent_package_creator', messageType: 'agent_message', content: part.text }
   const call = { invocationId: part.id, toolName: part.name, arguments: part.arguments, status: part.status, logs: [], result: part.result, error: null }
   if (part.type === 'command') return { type: 'terminal_command', ...call, command: String(part.arguments.command ?? ''), description: '' }
   return part.path ? { type: 'write_file', ...call, path: part.path, originalContent: String(part.arguments.content ?? ''), language: '' } : { type: 'tool_call', ...call }
@@ -54,7 +110,7 @@ const messagesOf = (work: Work): Message[] => {
     if (line.from === 'user') { messages.push({ type: 'user', text: line.parts[0]?.type === 'text' ? line.parts[0].text : '', timestamp: new Date(line.at), messageId: line.id, contextFilePaths: line.files } as UserMessage); continue }
     let last = messages.at(-1)
     if (last?.type !== 'ai') { last = { type: 'ai', text: '', segments: [], isComplete: true, timestamp: new Date(line.at) } as AIMessage; messages.push(last) }
-    (last as AIMessage).segments.push(...line.parts.map(segmentOf))
+    (last as AIMessage).segments.push(...line.parts.map((part) => segmentOf(part, builderRunId(work.id))))
   }
   return messages
 }
@@ -71,19 +127,22 @@ export interface BuilderDraft {
   workspace: RunWorkspaceChoice
   projectId: string | null
   autoExecuteTools: boolean
+  /** With a team as builder: what single members run with, by address. */
+  members: Record<string, AgentConfigOverride>
 }
 let drafts = 0
 const newDraft = (): BuilderDraft => {
   const id = `temp-agent-builder-${++drafts}`
   const context = builderContext(id)
   Object.assign(context.config, { runtimeKind: '', llmModelIdentifier: '' })
-  return { id, subject: null, context, workspace: { kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID }, projectId: null, autoExecuteTools: true }
+  return { id, subject: null, context, workspace: { kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID }, projectId: null, autoExecuteTools: true, members: {} }
 }
 
 /** evaluations-927 (design): the conversations with the Agent Builder (prototype/builder/builderWorld.mjs), shown as runs of the app. */
 export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const works = ref<Work[]>([])
   const contexts = new Map<string, AgentContext>()
+  const teamRuns = new Map<string, AgentTeamContext>()
   const revisions = new Map<string, string>()
   const agents = useAgentDefinitionStore()
   const teams = useAgentTeamDefinitionStore()
@@ -102,7 +161,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     .map(({ kind, entry }) => ({ kind, id: entry.id, name: entry.name, description: entry.description }))
     .sort((a, b) => Number(b.id === OURS) - Number(a.id === OURS)))
   /** Until the lists were read, nothing is known to be missing. */
-  const canBuild = computed(() => (agents.agentDefinitions.length ? builders.value.length > 0 : packageThere.value))
+  const canBuild = computed(() => (agents.agentDefinitions.length && teams.agentTeamDefinitions.length ? builders.value.length > 0 : packageThere.value))
   /** Settings → Agent Packages imported our package (utils/apolloClient.ts). */
   const imported = () => { localStorage.setItem(PACKAGE_KEY, 'added'); packageThere.value = true; refresh(); return JSON.parse(JSON.stringify(packages.agentPackages)) }
   const packaged: any[] = []
@@ -111,6 +170,17 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     'agent-writer': 'Writes release notes and short guides.', 'agent-researcher': 'Looks things up and sums them up.', 'team-product': 'Looks at a page and writes a review.',
   }
   const copyOf = (model: any, more: Record<string, unknown>) => ({ ...JSON.parse(JSON.stringify(model)), avatarUrl: null, role: '', category: null, skillNames: [], ...more })
+  /** Our team and its own reviewer: there with the package, gone without it. */
+  const listOurs = () => {
+    const at = teams.agentTeamDefinitions.findIndex((entry) => entry.id === OURS)
+    if (!packageThere.value) { if (at >= 0) teams.agentTeamDefinitions.splice(at, 1); return }
+    const team = teams.agentTeamDefinitions.find((entry) => entry.id === 'team-product')
+    if (at < 0 && team) teams.agentTeamDefinitions.push(copyOf(team, { ...OUR_TEAM, description: 'Creates, evaluates and improves agents.', instructions: '', category: BUILDER_CATEGORY, defaultLaunchConfig: null, nodes: OUR_TEAM.nodes.map((node) => ({ ...node, __typename: 'TeamMember' })) }))
+    const creator = agents.agentDefinitions.find((entry) => entry.id === CREATOR)
+    if (!creator) return
+    if (creator.defaultLaunchConfig) creator.defaultLaunchConfig = null
+    if (!agents.agentDefinitions.some((entry) => entry.id === REVIEWER)) agents.agentDefinitions.push(copyOf(creator, { id: REVIEWER, name: 'Agent Package Reviewer', description: "Checks the creator's work.", instructions: '', ownershipScope: 'TEAM_LOCAL', ownerTeamId: OURS, ownerTeamName: OUR_TEAM.name }))
+  }
   /** The package's agents come and go with the package. */
   const listBuilder = () => {
     const [model] = packages.agentPackages
@@ -124,13 +194,13 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     for (const entry of [...agents.agentDefinitions, ...teams.agentTeamDefinitions]) if (WHAT[entry.id]) entry.description = WHAT[entry.id]!
     // A copy of the example team; its picture is not its own.
     for (const entry of teams.agentTeamDefinitions) if (entry.name === 'Video Team' && entry.avatarUrl) entry.avatarUrl = null
-    if (!packageThere.value) for (const id of [OURS, ...Object.keys(PACKAGED)]) { const at = agents.agentDefinitions.findIndex((entry) => entry.id === id); if (at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1)) }
+    listOurs()
+    if (!packageThere.value) for (const id of [CREATOR, ...Object.keys(PACKAGED)]) { const at = agents.agentDefinitions.findIndex((entry) => entry.id === id); if (at >= 0) packaged.push(...agents.agentDefinitions.splice(at, 1)) }
     if (packageThere.value) for (const entry of packaged.splice(0)) if (!agents.agentDefinitions.some((other) => other.id === entry.id)) agents.agentDefinitions.push(entry)
-    const ours = agents.agentDefinitions.find((entry) => entry.id === OURS)
-    if (ours && ours.category !== BUILDER_CATEGORY) ours.category = BUILDER_CATEGORY
-    if (ours && seededPackage() === 'two' && !agents.agentDefinitions.some((entry) => entry.id === 'agent-house-style')) {
+    const creator = agents.agentDefinitions.find((entry) => entry.id === CREATOR)
+    if (creator && seededPackage() === 'two' && !agents.agentDefinitions.some((entry) => entry.id === 'agent-house-style')) {
       const description = 'Creates agents that follow the rules of our studio.'
-      agents.agentDefinitions.push(copyOf(ours, { id: 'agent-house-style', name: 'House Style Builder', description, instructions: description, category: BUILDER_CATEGORY }))
+      agents.agentDefinitions.push(copyOf(creator, { id: 'agent-house-style', name: 'House Style Builder', description, instructions: description, category: BUILDER_CATEGORY }))
     }
   }
 
@@ -158,9 +228,9 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
 
   /** Its tool calls stand in the Activity tab and its files in Artifacts, as for every run. */
   const showSteps = (work: Work) => {
-    const runId = builderRunId(work.id)
+    const { runId } = contextOf(work).state
     for (const line of work.log) for (const part of line.parts) {
-      if (part.type === 'text') continue
+      if (part.type === 'text' || part.type === 'message') continue
       const known = activities.addToolActivity(runId, {
         kind: 'tool', activityId: part.id, invocationId: part.id, timestamp: new Date(line.at), toolName: part.name, type: part.type === 'command' ? 'terminal_command' : part.path ? 'write_file' : 'tool_call',
         status: part.status, arguments: part.arguments, logs: [], result: part.result, error: null,
@@ -176,8 +246,28 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const statusOf = (work: Work) => (work.state === 'working' ? AgentStatus.Running : work.offline ? AgentStatus.Offline : AgentStatus.Idle)
   const contextOf = (work: Work) => {
     let context = contexts.get(work.id)
-    if (!context) { context = builderContext(builderRunId(work.id), work); contexts.set(work.id, context) }
+    if (context) return context
+    const team: TeamOfBuilder | null = !work.builder || work.builder.id === OURS ? OUR_TEAM : work.builder.kind === 'team' ? teams.agentTeamDefinitions.find((entry) => entry.id === work.builder!.id) ?? null : null
+    if (team) { const run = teamContextOf(work, team); teamRuns.set(work.id, run); context = run.view.getFocusedAgentContext()! }
+    else context = builderContext(builderRunId(work.id), work)
+    contexts.set(work.id, context)
     return context
+  }
+  /** What the members wrote to each other stands in the Team tab. */
+  const showMessages = (work: Work) => {
+    const view = teamRuns.get(work.id)?.view
+    const reviewer = view?.listAgentContextEntries().find((entry) => entry.memberAddress === '/agent_package_reviewer')
+    if (!view || !reviewer) return
+    reviewer.agentContext.state.currentStatus = work.offline ? AgentStatus.Offline : work.reviewing ? AgentStatus.Running : AgentStatus.Idle
+    const creator = contextOf(work).state.runId
+    for (const line of work.log) for (const part of line.parts) {
+      const sent = part.type === 'tool' && part.message
+      if ((!sent && part.type !== 'message') || view.listCommunicationMessages().some((entry) => entry.message_id === part.id)) continue
+      view.applyMessage({ type: 'TEAM_COMMUNICATION_MESSAGE', payload: { change_sequence: view.getChangeSequence() + 1, message: {
+        message_id: part.id, sender_agent_run_id: sent ? creator : reviewer.agentRunId, receiver_agent_run_id: sent ? reviewer.agentRunId : creator,
+        content: sent || (part as { text: string }).text, message_type: 'agent_message', reference_files: [], created_at: new Date(line.at).toISOString(),
+      } } } as unknown as Parameters<typeof view.applyMessage>[0])
+    }
   }
 
   const refresh = () => {
@@ -185,13 +275,14 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     listCreated()
     for (const work of works.value) {
       const context = contextOf(work)
-      const revision = work.log.map((line) => line.parts.map((part) => (part.type === 'text' ? part.type : `${part.id}:${part.status}`)).join()).join(';')
+      const revision = work.log.map((line) => line.parts.map((part) => ('status' in part ? `${part.id}:${part.status}` : part.type)).join()).join(';')
       if (revisions.get(work.id) !== revision) {
         revisions.set(work.id, revision)
         context.state.conversation.messages = messagesOf(work)
         context.state.markEventMonitorPresentationChanged()
         showSteps(work)
       }
+      showMessages(work)
       context.state.currentStatus = statusOf(work)
     }
     const active = works.value.some((work) => work.state === 'working')
@@ -199,12 +290,21 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (!active && timer) { clearInterval(timer); timer = null }
   }
 
+  /** The saved settings of a team's conversation, for its settings view (utils/apolloClient.ts). */
+  const treeOf = (runId: string) => teamRuns.get(workIdOf(runId))?.view.getExecutionTree() ?? null
+  const isWorking = (runId: string) => byId(workIdOf(runId))?.state === 'working'
+
   const byId = (id: string) => works.value.find((work) => work.id === id) ?? null
   /** The conversation becomes the run the app's run view shows. */
   const show = (id: string) => {
     const work = byId(id)
-    if (work) { useAgentContextsStore().runs.set(builderRunId(id), contextOf(work)); showSteps(work) }
-    return Boolean(work)
+    if (!work) return null
+    const context = contextOf(work)
+    const team = teamRuns.get(id)
+    if (!team) useAgentContextsStore().runs.set(builderRunId(id), context)
+    else if (!useAgentTeamContextsStore().getTeamContextById(builderRunId(id))) useAgentTeamContextsStore().addTeamContext(team)
+    showSteps(work)
+    return team ? 'team' as const : 'agent' as const
   }
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
   const targets = (): BuilderTarget[] => [
@@ -215,7 +315,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const startTarget = (target: BuilderTarget, text: string, more: WorkStart) => { const id = startWithTarget(target, text, more); refresh(); return id }
   /** The run view's own send and stop, for a run of the builder (plugins/00.prototype-state.client.ts). */
   const send = async (runId: string) => {
-    const id = runId.slice(BUILDER_RUN_PREFIX.length)
+    const id = workIdOf(runId)
     const work = byId(id)
     if (!work) return
     const context = contextOf(work)
@@ -227,8 +327,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     answerWork(id, text, attached)
     refresh()
   }
-  const stop = (runId: string) => { stopWork(runId.slice(BUILDER_RUN_PREFIX.length)); refresh() }
-  const remove = (id: string) => { deleteWork(id); contexts.delete(id); useAgentContextsStore().runs.delete(builderRunId(id)); refresh() }
+  const stop = (runId: string) => { stopWork(workIdOf(runId)); refresh() }
+  const remove = (id: string) => { deleteWork(id); contexts.delete(id); teamRuns.delete(id); useAgentContextsStore().runs.delete(builderRunId(id)); useAgentTeamContextsStore().removeTeamContext(builderRunId(id)); refresh() }
 
   /** With several builders: whom he talks to. */
   const chosenBuilder = ref('')
@@ -236,10 +336,10 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   /** A new message starts empty; the settings stay. */
   const clearDraft = () => {
     const { config } = draft.value.context
-    const next = { ...newDraft(), workspace: draft.value.workspace, projectId: draft.value.projectId, autoExecuteTools: draft.value.autoExecuteTools }
+    const next = { ...newDraft(), workspace: draft.value.workspace, projectId: draft.value.projectId, autoExecuteTools: draft.value.autoExecuteTools, members: draft.value.members }
     Object.assign(next.context.config, { runtimeKind: config.runtimeKind, llmModelIdentifier: config.llmModelIdentifier, llmConfig: config.llmConfig })
     draft.value = next
   }
 
-  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, isWorking, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

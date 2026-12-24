@@ -1,7 +1,13 @@
 <template>
   <!-- New chat's page for the Agent Builder: its message field with everything in it, and beside it the agents and teams he has. One
        of them is put into the field by dragging it anywhere left of the list, or by a click. -->
-  <div ref="pageRef" class="flex h-full min-h-0 min-w-0 flex-1 bg-white max-md:flex-col max-md:overflow-y-auto" data-testid="builder-main">
+  <div
+    ref="pageRef"
+    class="relative flex h-full min-h-0 min-w-0 flex-1 bg-white max-md:flex-col max-md:overflow-y-auto"
+    :class="[membersLayout.open ? 'lg:pr-[var(--members-panel-width)]' : '', membersLayout.resizing ? '' : 'transition-[padding] duration-200 ease-out motion-reduce:transition-none']"
+    :style="{ '--members-panel-width': `${membersLayout.width}px` }"
+    data-testid="builder-main"
+  >
     <div
       class="flex min-w-0 flex-1 flex-col md:overflow-y-auto"
       @dragenter.capture="over"
@@ -44,11 +50,24 @@
               <ChatModelOptionControl v-for="option in modelOptions" :key="option.key" class="flex-shrink-0" :option="option" compact-on-phone @update="chooseConfig(applyModelOption(config.llmConfig ?? null, option.key, $event))" />
             </template>
           </ChatComposer>
+          <!-- A team as builder: its members follow the field unless one gets its own settings, as in New chat (ChatNewSurface.vue). -->
+          <RunMembersLine
+            v-if="team"
+            :key="team.id"
+            class="mt-2.5"
+            subject-kind="team"
+            :subject-name="team.name"
+            :nodes="teamMembers"
+            @change="changeMember"
+            @reset="resetMember"
+            @reset-all="draft.members = {}"
+            @layout="membersLayout = $event"
+          />
         </div>
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :page="pageRef" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
@@ -62,6 +81,7 @@ import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
 import ChatModelOptionControl from '~/components/chat/ChatModelOptionControl.vue'
 import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
+import RunMembersLine from '~/components/run-settings/RunMembersLine.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import BuilderPanel from './BuilderPanel.vue'
@@ -72,6 +92,7 @@ import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
 import { useLocalization } from '~/composables/useLocalization'
 import type { Builder, BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
+import { sameRunWorkspaceChoice } from '~/services/workspace/runWorkspaceChoice'
 import { startModelCatalog } from '~/services/runSettings/startModelCatalog'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
@@ -79,11 +100,15 @@ import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { firstFolderOf, useProjectsTreeStore } from '~/stores/projectsTreeStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
+import type { AgentConfigOverride } from '~/types/agent/TeamRunConfig'
+import type { RunMemberSettingChange, RunMemberSettingReset } from '~/types/runSettings/RunSettings'
 import { effectiveAutoExecuteTools, isAutoApproveLockedForRuntime } from '~/utils/agentRunRuntimeDraftPolicy'
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID } from '~/utils/chat/chatDefaults'
 import { readChatLastModel, type ChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 import { explicitChatModelConfig } from '~/utils/runSettings/explicitModelConfig'
+import { editMemberOverride, resetMemberOverride, type MemberOverrideDeps } from '~/utils/runSettings/memberOverrides'
+import { buildTeamMemberTree } from '~/utils/runSettings/runMemberTree'
 import { applyModelOption, buildModelOptions } from '~/utils/runSettings/modelOptions'
 import { definitionStartOrder, resolveStartModel } from '~/utils/runSettings/startModelDefaults'
 
@@ -131,10 +156,11 @@ watch(dragged, () => { above.value = false })
 
 /** Ours at first; his choice is kept. */
 const builder = computed(() => store.builders.find((entry) => entry.id === store.chosenBuilder) ?? store.builders[0] ?? null)
-const chooseBuilder = (choice: Builder) => { store.chosenBuilder = choice.id; focus() }
+const chooseBuilder = (choice: Builder) => { if (choice.id !== builder.value?.id) draft.value.members = {}; store.chosenBuilder = choice.id; focus() }
+const team = computed(() => (builder.value?.kind === 'team' ? teams.agentTeamDefinitions.find((entry) => entry.id === builder.value!.id) ?? null : null))
 const options = useChatComposerOptions(computed(() => (builder.value?.kind === 'agent' ? builder.value.id : null)))
 const mentionSource = computed<MentionCandidateSource | null>(() => (builder.value ? {
-  kind: 'draft', focusedName: builder.value.name,
+  kind: 'draft', focusedName: team.value?.coordinatorMemberName || builder.value.name,
   target: builder.value.kind === 'team' ? { kind: 'team', teamDefinitionId: builder.value.id } : { kind: 'agent', agentDefinitionId: builder.value.id },
 } : null))
 
@@ -145,9 +171,9 @@ const target = computed<ComposerTarget>(() => ({
     const text = [...context.requestedSkillNames.map((name) => `/${name}`), context.requirement.trim()].filter(Boolean).join(' ')
     if ((!text && !subject) || !config.value.llmModelIdentifier) return
     const more = {
-      // Where there is a choice, the conversation names whom he chose; else it is the Agent Builder.
-      builder: store.builders.length > 1 ? builder.value : null,
-      model: { runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier }, files: [...context.contextFilePaths],
+      builder: builder.value,
+      model: { runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier, llmConfig: config.value.llmConfig ?? null, autoExecuteTools: draft.value.autoExecuteTools },
+      members: team.value ? { ...draft.value.members } : {}, files: [...context.contextFilePaths],
     }
     const id = subject ? store.startTarget(subject, text, more) : store.startWords(text, more)
     store.clearDraft()
@@ -161,6 +187,22 @@ const modelOptions = computed(() => buildModelOptions(schema.value, config.value
 const useModel = (choice: ChatLastModel) => Object.assign(config.value, { runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier, llmConfig: explicitChatModelConfig(catalog.schemaFor(choice.runtimeKind, choice.llmModelIdentifier), null) })
 const chooseModel = (choice: ChatLastModel) => { useModel(choice); try { localStorage.setItem(LAST_MODEL_KEY, JSON.stringify({ runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier })) } catch { /* not kept */ } }
 const chooseConfig = (next: Record<string, unknown> | null) => { config.value.llmConfig = next }
+// ---- The members of a team, as in New chat (chatDraftStore.ts): only what differs from the field is kept ----
+const membersLayout = ref({ open: false, width: 0, resizing: false })
+const rootSettings = computed(() => ({
+  workspace: draft.value.workspace, runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier,
+  llmConfig: config.value.llmConfig ?? null, autoExecuteTools: draft.value.autoExecuteTools,
+}))
+const teamMembers = computed(() => (team.value ? buildTeamMemberTree({ team: team.value, root: rootSettings.value, agentOverrides: draft.value.members },
+  { schemaFor: catalog.schemaFor, sameWorkspace: sameRunWorkspaceChoice }) : []))
+const memberDeps: MemberOverrideDeps = { defaultConfigFor: (choice) => explicitChatModelConfig(catalog.schemaFor(choice.runtimeKind, choice.llmModelIdentifier), null), schemaFor: catalog.schemaFor }
+const keepMember = (address: string, override: AgentConfigOverride | null) => {
+  const { [address]: _, ...others } = draft.value.members
+  draft.value.members = override ? { ...others, [address]: override } : others
+}
+const changeMember = (address: string, change: RunMemberSettingChange) => { if (change.field !== 'workspace') keepMember(address, editMemberOverride(draft.value.members[address], rootSettings.value, change, memberDeps)) }
+const resetMember = (address: string, reset: RunMemberSettingReset) => keepMember(address, resetMemberOverride(draft.value.members[address], rootSettings.value, reset, memberDeps))
+
 const lastChoice = (): ChatLastModel | null => { try { return JSON.parse(localStorage.getItem(LAST_MODEL_KEY) || 'null') } catch { return null } }
 if (!config.value.llmModelIdentifier) {
   const first = lastChoice() ?? readChatLastModel() ?? FIRST_MODEL

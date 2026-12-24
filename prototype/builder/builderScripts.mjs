@@ -311,6 +311,11 @@ export const TEXT = {
   comparing: (change, name) => `${change} Now the old and the new version get the same tasks, each in a temporary copy of the app on this computer.${name ? ` ${name} stays as it is until you say yes.` : ''}`,
   keep: 'Do you want to keep the new version?',
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
+  /** Between the builder's two members. */
+  review: {
+    asked: (name) => `The new version of ${name} is written. Please check it before I compare it with the old one.`,
+    passed: () => 'Passed. The new rule is clear, and nothing from the old version is lost.',
+  },
   comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
   againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },
   comparingNamed: ({ before, now }) => `I give ${before} and ${now} the same tasks and compare what they do.`,

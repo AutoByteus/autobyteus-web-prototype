@@ -21,7 +21,7 @@ export default {
   'agentBuilder.missing': 'This conversation is not here any more',
   'agentBuilder.delete.action': 'Delete',
   'agentBuilder.delete.actionFor': 'Delete: {{title}}',
-  'agentBuilder.delete.title': 'Delete this piece of work?',
+  'agentBuilder.delete.title': 'Delete this conversation?',
   'agentBuilder.delete.text': 'The files written for it go too. Your agents and teams stay.',
   'agentBuilder.delete.stopAndDelete': 'Stop and delete',
   'agentBuilder.delete.cancel': 'Cancel',

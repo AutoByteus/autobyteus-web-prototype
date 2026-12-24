@@ -1,15 +1,9 @@
 <template>
   <!-- The right panel: everything he can evaluate or improve. A row is dragged to the message field or clicked; both do the same.
-       It collapses to a strip of icons like the app's own right panel. Where the page is too narrow for both, it starts collapsed and
-       opens over the page, as the app's right panel does (WorkspaceRightToolDrawer.vue). -->
-  <div v-if="!open || drawn" class="relative flex h-full w-[50px] flex-none flex-col items-center border-l border-gray-200 bg-white py-4 max-md:hidden" data-testid="builder-strip">
-    <div class="flex flex-col space-y-4">
-      <button v-for="tab in tabs" :key="tab.name" type="button" class="group relative rounded-md p-2 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :class="tab.name === shown ? 'bg-blue-50 text-blue-600' : ''" :aria-label="tab.label" :data-testid="`builder-strip-${tab.name}`" @click="expand(tab.name)">
-        <Icon :icon="tab.icon" class="h-5 w-5" :class="tab.name === shown ? 'text-gray-900' : 'text-gray-500'" aria-hidden="true" />
-        <span class="invisible absolute right-full top-1/2 z-50 mr-2 -translate-y-1/2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 transition-all group-hover:visible group-hover:opacity-100" aria-hidden="true">{{ tab.label }}</span>
-      </button>
-    </div>
-  </div>
+       One button in the corner opens and closes it, where New chat has the one for its tools (StartSurfaceToolsToggle.vue). Where the
+       page is too narrow for both, it starts closed and opens over the page, as the app's right panel does
+       (WorkspaceRightToolDrawer.vue). -->
+  <BuilderPanelToggle v-if="!drawn && !away" class="absolute right-3 top-3.5 z-20 max-md:hidden" :open="open" @click="open ? close() : expand()" />
   <!-- While he drags from the panel that lies over the page, it makes way for the message field. -->
   <div v-if="drawn && !dragging" class="fixed inset-0 z-40 bg-black/30" :style="{ zIndex: drawerLayer.backdropZIndex.value }" aria-hidden="true" data-testid="builder-panel-backdrop" @click="close"></div>
   <template v-if="open">
@@ -23,8 +17,7 @@
       :aria-modal="drawn ? 'true' : undefined"
       :tabindex="drawn ? -1 : undefined"
       :aria-label="t('agentBuilder.list.title')" data-testid="builder-list">
-      <!-- While he searches, each number is the matches there, also on the tab that is not open. -->
-      <div class="flex h-14 shrink-0 items-end border-b border-gray-200 bg-white pl-2 pr-1">
+      <div class="flex h-14 shrink-0 items-end border-b border-gray-200 bg-white pl-2 pr-12 max-md:pr-2">
         <div class="no-scrollbar flex h-full min-w-0 flex-1 items-stretch overflow-x-auto" role="tablist" :aria-label="t('agentBuilder.list.title')" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
           <button
             v-for="tab in tabs"
@@ -41,13 +34,12 @@
             :data-testid="`builder-tab-${tab.name}`"
             @click="shown = tab.name"
           >
-            {{ tab.label }}<span class="text-xs font-normal tabular-nums" :class="tab.name === shown ? 'text-blue-600' : 'text-gray-500'">{{ tab.count }}</span>
+            {{ tab.label }}
             <span v-if="tab.name === shown" class="absolute inset-x-0 bottom-0 h-0.5 rounded-t-sm bg-blue-600" aria-hidden="true"></span>
           </button>
         </div>
-        <button type="button" class="mb-2.5 ml-1 mr-1 shrink-0 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-md:hidden" :title="t('shell.components.layout.RightSideTabs.toggle_sidebar')" :aria-label="t('shell.components.layout.RightSideTabs.toggle_sidebar')" data-testid="builder-panel-toggle" @click="close">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M15 3v18" /></svg>
-        </button>
+        <!-- Beside the page its button stands above it; over the page it is part of it, at the same spot. -->
+        <BuilderPanelToggle v-if="drawn" class="absolute right-3 top-3.5" open @click="close" />
       </div>
       <div class="px-3 pb-1 pt-3">
         <div class="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
@@ -78,8 +70,6 @@
                 <span data-cut class="block truncate text-sm font-medium leading-5" :class="subject.id === chosen ? 'text-blue-800' : 'text-gray-900'">{{ subject.name }}</span>
                 <span v-if="subject.description" data-cut class="block truncate text-xs leading-4 text-gray-500">{{ subject.description }}</span>
               </span>
-              <Icon v-if="subject.id === chosen" icon="heroicons:check" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-              <svg v-else class="h-4 w-4 shrink-0 text-gray-300 group-hover:text-gray-500" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.2" /><circle cx="10" cy="4" r="1.2" /><circle cx="6" cy="8" r="1.2" /><circle cx="10" cy="8" r="1.2" /><circle cx="6" cy="12" r="1.2" /><circle cx="10" cy="12" r="1.2" /></svg>
             </button>
           </li>
         </ul>
@@ -100,19 +90,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderPanelToggle from './BuilderPanelToggle.vue'
 import { useAccessibleDrawer } from '~/composables/useAccessibleDrawer'
 import { useLocalization } from '~/composables/useLocalization'
 import type { BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
 
-const props = defineProps<{ subjects: readonly BuilderTarget[]; chosen: string | null; /** The page the panel stands in. */ page: HTMLElement | null }>()
+const props = defineProps<{ subjects: readonly BuilderTarget[]; chosen: string | null; /** The page the panel stands in. */ page: HTMLElement | null; /** The member settings stand where the panel is; it is back as it was when they close. */ away: boolean }>()
 const emit = defineEmits<{ (event: 'choose', subject: BuilderTarget): void; (event: 'drag', subject: BuilderTarget | null): void }>()
 const { t } = useLocalization()
 type Kind = BuilderTarget['kind']
+/** Open or closed, how wide, and the tab he used last. */
+const PANEL_KEY = 'autobyteus.agentBuilder.panel'
+const kept = (() => { try { return JSON.parse(localStorage.getItem(PANEL_KEY) || 'null') as { open?: boolean; width?: number | null; tab?: Kind } | null } catch { return null } })()
+const panel = reactive({ open: kept?.open !== false, width: kept?.width ?? null as number | null, tab: (kept?.tab === 'team' ? 'team' : 'agent') as Kind })
+const shown = computed<Kind>({ get: () => panel.tab, set: (tab) => { panel.tab = tab } })
 const query = ref('')
-const shown = ref<Kind>('agent')
 const other = computed<Kind>(() => (shown.value === 'agent' ? 'team' : 'agent'))
 const panelRef = ref<HTMLElement | null>(null)
 const label = (kind: Kind) => t(kind === 'team' ? 'agentBuilder.list.teams' : 'agentBuilder.list.agents')
@@ -120,26 +115,20 @@ const found = (kind: Kind) => {
   const wanted = query.value.trim().toLowerCase()
   return props.subjects.filter((entry) => entry.kind === kind && (!wanted || `${entry.name} ${entry.description ?? ''}`.toLowerCase().includes(wanted)))
 }
-const tabs = computed<{ name: Kind; label: string; icon: string; count: number }[]>(() => [
-  { name: 'agent', label: label('agent'), icon: 'heroicons:users', count: found('agent').length },
-  { name: 'team', label: label('team'), icon: 'heroicons:user-group', count: found('team').length },
-])
+const tabs = computed<{ name: Kind; label: string }[]>(() => [{ name: 'agent', label: label('agent') }, { name: 'team', label: label('team') }])
 const items = computed(() => found(shown.value))
 const step = (by: number) => {
   const next = tabs.value[(tabs.value.findIndex((tab) => tab.name === shown.value) + by + tabs.value.length) % tabs.value.length]!
   shown.value = next.name
   document.getElementById(`builder-tab-${next.name}`)?.focus()
 }
-watch([shown, query], () => { hideTip(); panelRef.value?.scrollTo({ top: 0 }) })
+watch(() => [shown.value, query.value], () => { hideTip(); panelRef.value?.scrollTo({ top: 0 }) })
 
-// Beside the page: open or collapsed, and how wide, both remembered. Over the page: open only until he has chosen.
-const PANEL_KEY = 'autobyteus.agentBuilder.panel'
+// Beside the page: open or closed, and how wide. Over the page: open only until he has chosen.
 const NARROWEST = 264
 /** The message field needs this much to show its model by name. */
 const LEFT_OVER = 500
 const PHONE = 768
-const kept = (() => { try { return JSON.parse(localStorage.getItem(PANEL_KEY) || 'null') as { open?: boolean; width?: number | null } | null } catch { return null } })()
-const panel = reactive({ open: kept?.open !== false, width: kept?.width ?? null as number | null })
 watch(panel, () => { hideTip(); try { localStorage.setItem(PANEL_KEY, JSON.stringify(panel)) } catch { /* not kept */ } })
 const asideRef = ref<HTMLElement | null>(null)
 const space = ref(0)
@@ -152,7 +141,7 @@ onBeforeUnmount(() => sizes.disconnect())
 const narrow = computed(() => !phone.value && space.value < NARROWEST + LEFT_OVER)
 const drawer = ref(false)
 const drawn = computed(() => narrow.value && drawer.value)
-const open = computed(() => phone.value || (narrow.value ? drawer.value : panel.open))
+const open = computed(() => !props.away && (phone.value || (narrow.value ? drawer.value : panel.open)))
 watch(narrow, () => { drawer.value = false })
 const width = computed(() => (narrow.value ? 336 : Math.max(NARROWEST, Math.min(panel.width ?? 336, space.value - LEFT_OVER))))
 const close = () => { hideTip(); if (narrow.value) drawer.value = false; else panel.open = false }
@@ -169,12 +158,7 @@ const resize = (event: MouseEvent) => {
   document.addEventListener('mousemove', drag)
   document.addEventListener('mouseup', stop)
 }
-const expand = (tab: Kind) => {
-  shown.value = tab
-  if (narrow.value) { drawer.value = true; return }
-  panel.open = true
-  void nextTick(() => document.getElementById(`builder-tab-${tab}`)?.focus())
-}
+const expand = () => { if (narrow.value) drawer.value = true; else panel.open = true }
 
 const tip = ref<{ subject: BuilderTarget; top: number; right: number } | null>(null)
 let wait: ReturnType<typeof setTimeout> | undefined

@@ -276,6 +276,11 @@ const resolveLocally = async (request: OperationRequest = {}) => {
       modelConfigEditability: { editable: true, reason: null },
     } }
   }
+  if (name === 'GetTeamRunResumeConfig' && isBuilderRun(request.variables?.teamRunId)) {
+    const executionTree = useAgentBuilderStore().treeOf(request.variables.teamRunId)
+    const isActive = useAgentBuilderStore().isWorking(request.variables.teamRunId)
+    if (executionTree) data = { getTeamRunResumeConfig: { teamRunId: request.variables.teamRunId, isActive, executionTree: JSON.parse(JSON.stringify(executionTree)), closedTaskExecutions: [], remoteTaskExecutions: [], modelConfigEditability: isActive ? { editable: false, reason: 'RUN_ACTIVE' } : { editable: true, reason: null } } }
+  }
   // semantic-memory-view-554 (design): a semantic memory folder (a read-only workspace): its files and a name search inside it.
   const semanticAgent = agentIdOfSemanticWorkspace(String(request.variables?.workspaceId ?? ''))
   if (semanticAgent && name === 'GetFileContent') {

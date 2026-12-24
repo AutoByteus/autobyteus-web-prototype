@@ -240,6 +240,10 @@ export const TEXT = {
   comparing: (change, name) => `${change}现在新旧两个版本会做同样的任务，各自在这台电脑上的一个应用临时副本中运行。${name ? `在你同意之前，“${name}”保持不变。` : ''}`,
   keep: '要保留新版本吗？',
   notBetter: (name) => `新版本没有更好，所以“${name}”保持不变。`,
+  review: {
+    asked: (name) => `“${name}”的新版本写好了。请先检查，然后我再把它和旧版本比较。`,
+    passed: () => '通过。新规则很清楚，旧版本的内容没有丢失。',
+  },
   comparingAgain: '我把它和上次评估的版本比较，让两者做同样的任务。',
   againDone: { better: '你的改动有用。它已经这样工作，不需要再保留。', same: '你的改动在这里没有带来差别。它保持你改好的样子。' },
   comparingNamed: ({ before, now }) => `我让 ${before} 和 ${now} 做同样的任务，然后比较结果。`,

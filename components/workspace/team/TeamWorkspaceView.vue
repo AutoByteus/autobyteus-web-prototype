@@ -31,7 +31,9 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
+import { isBuilderRun } from '~/utils/builderRuns'
 
+const router = useRouter()
 const active = useActiveContextStore()
 const definitions = useAgentDefinitionStore()
 const teamRuns = useAgentTeamRunStore()
@@ -54,6 +56,8 @@ onBeforeUnmount(() => { mounted = false })
 /** ＋ opens New chat for this team with the run's settings and member overrides (REQ-013). */
 const createNewTeamRun = async () => {
   const source = teamContexts.activeTeamContext
+  // evaluations-927 (design): ＋ on a conversation with the Agent Builder starts another one there.
+  if (isBuilderRun(source?.view.getRootTeamRunId())) return void await router.push('/agent-builder')
   if (!source || copyPending.value) return
   const configuration = source.view.getConfigurationView()
   const intent = selection.beginSelectionIntent()
