@@ -57,7 +57,7 @@ Title, text and field read as one page. They meet at half the height of the wind
 
 **Text.** Below the title, as wide as the field (at most 768 px). Two columns, left-aligned; one below the other where the page is narrower than 544 px plus its margins.
 
-- **Create** Describe your task. You get an agent, an assistant made for this task, or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.
+- **Create** Describe your task. You get an agent (an assistant made for this task) or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.
 - **Improve** Drag an agent or team into the field and send. Add a comment if you like. Agent Builder looks at how it worked for you so far, improves its instructions and, in a team, how the agents work together. It tests the new version against the old one, and you decide which one stays.
 
 15 px, line height 24 px, `gray-700`; the two words semibold, `gray-900`, on a line of their own. No box, icon or button, and nothing to close. It stays when an agent is in the field. It promises only what the builder does: no "until it works", no times, no numbers.

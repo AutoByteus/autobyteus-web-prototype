@@ -2,7 +2,7 @@
 export default {
   'agentBuilder.by': 'by {{name}}',
   'agentBuilder.how.create': 'Create',
-  'agentBuilder.how.createText': 'Describe your task. You get an agent, an assistant made for this task, or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.',
+  'agentBuilder.how.createText': 'Describe your task. You get an agent (an assistant made for this task) or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.',
   'agentBuilder.how.improve': 'Improve',
   'agentBuilder.how.improveText': 'Drag an agent or team into the field and send. Add a comment if you like. Agent Builder looks at how it worked for you so far, improves its instructions and, in a team, how the agents work together. It tests the new version against the old one, and you decide which one stays.',
   'agentBuilder.field.empty': 'What is your task?',
