@@ -143,6 +143,7 @@ const activatePrimaryAction = async () => {
   }
 }
 
-defineExpose({ focus: () => inputRef.value?.focus() })
+/** `focusEnd` (evaluations-927, design): a text was put into the field for him; he writes on behind it. */
+defineExpose({ focus: () => inputRef.value?.focus(), focusEnd: () => inputRef.value?.focusEnd() })
 const voiceTarget = useComposerVoiceTarget(() => props.target);
 </script>

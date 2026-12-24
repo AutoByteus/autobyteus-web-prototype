@@ -287,5 +287,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('resize', handleResize))
 
-defineExpose({ focus: () => textareaRef.value?.focus() })
+const focusEnd = () => { const field = textareaRef.value; if (field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length) } }
+defineExpose({ focus: () => textareaRef.value?.focus(), focusEnd })
 </script>

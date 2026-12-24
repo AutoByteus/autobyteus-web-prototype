@@ -216,7 +216,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       const model = list.find((entry) => entry.id === (subject.kind === 'team' ? 'team-product' : 'agent-writer'))
       if (!model || list.some((entry) => entry.id === subject.id)) continue
       const copy = copyOf(model, { id: subject.id, name: subject.name, description: subject.description ?? '', instructions: subject.description ?? '' })
-      copy.nodes?.forEach((node: any, index: number) => { node.memberName = subject.members?.[index] ?? node.memberName })
+      if (copy.nodes && subject.members?.length) copy.nodes = subject.members.map((memberName, index) => ({ ...copy.nodes[index % copy.nodes.length], memberName }))
       if (subject.kind === 'team') copy.coordinatorMemberName = subject.members?.[0] ?? copy.coordinatorMemberName
       list.push(copy)
     }
@@ -294,6 +294,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const treeOf = (runId: string) => teamRuns.get(workIdOf(runId))?.view.getExecutionTree() ?? null
   const isWorking = (runId: string) => byId(workIdOf(runId))?.state === 'working'
 
+  const byRun = (runId: string) => byId(workIdOf(runId))
   const byId = (id: string) => works.value.find((work) => work.id === id) ?? null
   /** The conversation becomes the run the app's run view shows. */
   const show = (id: string) => {
@@ -341,5 +342,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     draft.value = next
   }
 
-  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, isWorking, refresh, byId, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, isWorking, refresh, byId, byRun, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

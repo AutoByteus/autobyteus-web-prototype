@@ -21,7 +21,7 @@
         <BuilderInfo />
         <BuilderTitle class="relative mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
-      <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6">
+      <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6 [@media(max-height:700px)]:pb-2">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -68,6 +68,8 @@
             @reset-all="draft.members = {}"
             @layout="membersLayout = $event"
           />
+          <!-- Last, so that nothing else moves when they go: with text in the field they are not needed. -->
+          <BuilderExamples v-if="!draft.context.requirement.trim()" class="mt-5" :subject="draft.subject?.kind ?? null" @choose="fill" />
         </div>
         <BuilderPackage v-else />
       </div>
@@ -77,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -88,6 +90,7 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
 import RunMembersLine from '~/components/run-settings/RunMembersLine.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderExamples from './BuilderExamples.vue'
 import BuilderInfo from './BuilderInfo.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import BuilderPanel from './BuilderPanel.vue'
@@ -142,6 +145,8 @@ const own = computed<BuilderTarget[]>(() => [
 ].sort((a, b) => a.name.localeCompare(b.name)))
 /** After a panel that lay over the page gave the focus back. */
 const focus = () => { setTimeout(() => composerRef.value?.focus(), 0) }
+/** An example is his text from then on: he changes it, he sends it. */
+const fill = (text: string) => { draft.value.context.requirement = text; void nextTick(() => composerRef.value?.focusEnd()) }
 const put = (subject: BuilderTarget | null) => { draft.value.subject = subject; focus() }
 
 /** What is on its way from the list; a file that is dragged over the field stays the field's own. */

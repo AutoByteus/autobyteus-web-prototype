@@ -273,15 +273,27 @@ export const IDEAS = [
     match: /mail|customer|support|repl(y|ies)|answers?\b/i, script: 'mail', name: 'Customer Replies', description: 'Writes friendly answers to customer mails for you to send.',
     question: 'May it promise money back, or should it leave that to you?', test: 'I give it two invented customer mails and read what it answers.', change: '',
   },
+  {
+    match: /video/i, script: 'plan', name: 'Video Producer', description: 'Plans, writes and edits short product videos.',
+    question: 'Where will the videos be shown, and how long may they be?', test: 'I give it an invented product and read its plan.', change: '',
+  },
+  {
+    match: /research/i, script: 'sources', name: 'Research Team', description: 'Researches a topic, checks the facts and writes a report.', members: ['Researcher', 'Fact Checker', 'Writer'],
+    question: 'How long should a report be, and who reads it?', test: 'I give it three invented questions and check its sources.', change: 'I wrote a new version. The fact checker now links every claim to the place where it stands.',
+  },
+  {
+    match: /sorts? my e?-?mail/i, script: 'mail', name: 'Email Assistant', description: 'Sorts your email and drafts the answers.',
+    question: 'May it send an answer itself, or only draft it for you?', test: 'I give it invented mails and read its drafts.', change: '',
+  },
 ]
 export const ANY_IDEA = { script: 'any', question: 'Who reads the result, and what should it never do?', test: 'I give it two invented tasks and read what it does.', change: '' }
 
 /** The builder's own sentences and the answers to click. */
 export const TEXT = {
-  /** The fixed order the page gives for an agent he chose. */
-  order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason.${text ? `\n\n${text}` : ''}`,
+  /** The fixed order the page gives for an agent he chose; what he wrote goes before it, such as "change nothing". */
+  order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason.${text ? ` This comes first:\n\n${text}` : ''}`,
   goodIdea: 'Good idea.',
-  created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(' and ')}. You find it under Agent Teams. Tell me here when something bothers you.` : `**${subject.name}** is ready. You find it under Agents. Tell me here when something bothers you.`),
+  created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(', ').replace(/, ([^,]+)$/, ' and $1')}. You find it under Agent Teams. Tell me here when something bothers you.` : `**${subject.name}** is ready. You find it under Agents. Tell me here when something bothers you.`),
   task: (at, total, request) => `Task ${at} of ${total}: ${request}`,
   verdict: { good: 'It works well.', mixed: 'It works, with one weak point.', better: 'The new version is better.', same: 'Old and new are equally good.' },
   namedVerdict: ({ before, now }) => `${now} is better than ${before}.`,
@@ -294,6 +306,14 @@ export const TEXT = {
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task' },
   read: (name) => `I have read how ${name} works. You have no earlier chats with it, so I start with tests.`,
   whatBetter: 'What should be better?',
+  /** The names it gives to its steps. */
+  plan: {
+    learn: 'Learn what you need', write: (team) => (team ? 'Write the team' : 'Write the agent'), test: 'Test it', correct: 'Correct it', add: (team) => (team ? 'Add it to your teams' : 'Add it to your agents'),
+    look: 'Look at your earlier chats', improve: 'Write a new version', review: 'Check the new version', compare: 'Test old and new', decide: 'Your decision',
+    read: 'Read both versions', both: ({ before, now }) => `Test ${before} and ${now}`, report: 'Compare the answers',
+  },
+  /** The names it gives to the files it publishes. */
+  results: { one: 'Test results', both: 'Old and new', named: ({ before, now }) => `${before} and ${now}` },
   creating: 'Clear. I am creating it.',
   /** After the first draft; it goes on by itself. */
   drafted: 'The first draft is written. I evaluate it now, improve it where I find a reason, and then add it to your agents.',
@@ -338,6 +358,7 @@ export const TEXT = {
   goesOn: /\b(go on|continue|try( it)? again|resume)\b/i,
   thanks: /^\s*(thanks|thank you|ok|great)/i,
   wantsEvaluation: /\btest\b|how good|evaluat|\?\s*$/i,
+  changesNothing: /change nothing|do not change|only test/i,
   again: /\bagain\b/i,
   addNow: /\badd (it|the agent|the team)\b/i,
   betterThan: /(\S+)\s+better than\s+(\S+?)[?.]?\s*$/i,

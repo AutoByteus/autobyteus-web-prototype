@@ -1,6 +1,7 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue';
 import { useBrowserShellStore } from '~/stores/browserShellStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
+import { isBuilderRun } from '~/utils/builderRuns';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import {
   getWorkspaceToolOrder,
@@ -38,10 +39,17 @@ export function useRightSideTabs() {
     return target && 'collaborationMessages' in target ? target.collaborationMessages : null;
   });
 
+  /** evaluations-927 (design): a conversation of the Agent Builder has the tab Progress, first and open from the start (REQ-027). */
+  const ofBuilder = computed(() => {
+    const target = activeContextStore.activeWorkspaceTarget;
+    return isBuilderRun(messages.value ? messages.value.rootRunId : target?.context.state.runId);
+  });
+
   const tabLabels = computed<Record<TabName, string>>(() => {
     resolvedLocale.value;
 
     return {
+      steps: t('agentBuilder.progress.tab'),
       projects: t('shell.rightTabs.projects'),
       files: t('shell.rightTabs.files'),
       teamMembers: messages.value?.rootKind === 'agent_org'
@@ -58,7 +66,7 @@ export function useRightSideTabs() {
 
   const allTabs = computed<RightSideTabDefinition[]>(() => {
     // Projects is on desktop only; the mobile runtime has no Projects (mobileFeatureGates).
-    return getWorkspaceToolOrder({ includeProjects: isFeatureAvailableInRuntime('projects') }).map((name) => ({
+    return getWorkspaceToolOrder({ includeSteps: ofBuilder.value, includeProjects: isFeatureAvailableInRuntime('projects') }).map((name) => ({
       name,
       label: tabLabels.value[name],
       ariaLabel: name === 'teamMembers' && messages.value?.rootKind === 'agent_org'
@@ -107,6 +115,7 @@ export function useRightSideTabs() {
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
+    if (ofBuilder.value) { activeTab.value = 'steps'; return; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
     if (!scopeKey) return;

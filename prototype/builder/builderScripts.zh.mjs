@@ -207,11 +207,23 @@ export const IDEAS = [
     match: /邮件|客户|客服|回信|mail/i, script: 'mail', name: '客户回信', description: '为客户邮件写友好的回信，由你发送。',
     question: '它可以答应退款吗，还是由你决定？', test: '我给它两封编造的客户邮件，看它怎样回答。', change: '',
   },
+  {
+    match: /视频|video/i, script: 'plan', name: '视频制作', description: '策划、撰写并剪辑简短的产品视频。',
+    question: '视频会在哪里播放，最长可以多长？', test: '我给它一个编造的产品，看它的方案。', change: '',
+  },
+  {
+    match: /研究|research/i, script: 'sources', name: '研究团队', description: '研究一个主题，核实事实，并写出报告。', members: ['研究员', '核查员', '写作者'],
+    question: '报告应该多长，由谁来读？', test: '我给它三个编造的问题，检查它的出处。', change: '我写了一个新版本。核查员现在给每个说法附上出处的链接。',
+  },
+  {
+    match: /整理.*邮件/, script: 'mail', name: '邮件助手', description: '整理你的邮件，并起草回复。',
+    question: '它可以自己发送回复，还是只为你起草？', test: '我给它几封编造的邮件，看它起草的回复。', change: '',
+  },
 ]
 export const ANY_IDEA = { script: 'any', question: '谁会看它的成果，它绝对不能做什么？', test: '我给它两个编造的任务，看它怎样完成。', change: '' }
 
 export const TEXT = {
-  order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。${text ? `\n\n${text}` : ''}`,
+  order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。${text ? `以下面的话为准：\n\n${text}` : ''}`,
   goodIdea: '好主意。',
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}**已创建，成员：${subject.members.join('、')}。你可以在“智能体团队”中找到它。有不满意的地方就在这里告诉我。` : `**${subject.name}**已创建。你可以在“智能体”中找到它。有不满意的地方就在这里告诉我。`),
   task: (at, total, request) => `任务 ${at}/${total}：${request}`,
@@ -226,6 +238,12 @@ export const TEXT = {
   page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务' },
   read: (name) => `我看过“${name}”是怎样工作的了。你和它还没有过对话，所以我从测试开始。`,
   whatBetter: '哪里应该更好？',
+  plan: {
+    learn: '了解你的需要', write: (team) => (team ? '编写团队' : '编写智能体'), test: '测试', correct: '修正', add: (team) => (team ? '加到你的团队中' : '加到你的智能体中'),
+    look: '查看你以前的对话', improve: '编写新版本', review: '检查新版本', compare: '测试新旧版本', decide: '由你决定',
+    read: '阅读两个版本', both: ({ before, now }) => `测试 ${before} 和 ${now}`, report: '比较回答',
+  },
+  results: { one: '测试结果', both: '新旧对比', named: ({ before, now }) => `${before} 和 ${now}` },
   creating: '明白了，我来创建。',
   drafted: '初稿写好了。我现在评估它，有理由改进时就改进，然后把它加到你的智能体中。',
   earlier: '想提前使用，先让我停下，再写“现在就加”。',
@@ -266,6 +284,7 @@ export const TEXT = {
   thanks: /^\s*(谢谢|多谢|好的?[。！!]?\s*$)/,
   wantsEvaluation: /测试|评估|多好|怎么样|[?？]\s*$/,
   addNow: /现在就?加/,
+  changesNothing: /(不要|别|不)(做任何)?改动|只测试/,
   again: /再次|重新|再(测试|评估|试)/,
   betterThan: /([\w./-]+)\s*(?:分支)?\s*比\s*([\w./-]+)\s*(?:分支)?\s*更?好/,
   team: /团队|team/i,
