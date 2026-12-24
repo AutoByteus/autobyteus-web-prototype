@@ -1,140 +1,191 @@
 # UI/UX Specification: Agent Builder
 
-- Status: `Awaiting User Review`. Complete design; not approved. Requirements revision SR-014: the builder is the Agent Package Creator Team from our GitHub package
-- Request / ticket: autobyteus-927, `evaluations-927`
-- Review URL: `http://127.0.0.1:3927/agent-builder`; other devices in the tailnet: `https://normys-macbook-pro.tail0347f8.ts.net:8454/agent-builder`
-- Last check in the browser: 2026-12-23, English and Chinese, 1440 x 900 and 900 x 700
-- Source `autobyteus-web` at `origin/personal` `8a5a843427`; design base `0c0a91d7`; branch `design/evaluations-927`
+## Status
 
-The pictures show the state for review. The final references are taken after the approval.
+- Status: `Ready for User Review`. The page is settled; the user's final approval is still to come
+- Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
+- Requirements: SR-030
+- Review URL: `http://127.0.0.1:3927/agent-builder`
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030)
+- Last check in the browser: 2026-12-24, English and Chinese, 1440 x 900 and 870 x 738
+- Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, branch `design/evaluations-927`
 
 ## In short
 
-One menu item, **Agent Builder**. It opens ready to talk, like New chat. The user says what a new agent or team should do, or clicks one he has. Everything after that is one conversation: the builder creates, evaluates, shows the verdict, improves, and asks before it changes anything. Evaluations run in two computers. The builder creates them itself, with its own tools; the user only signs in there, once.
+One menu item, **Agent Builder**. It is New chat's page with another title: the same message field, and beside it all agents and teams the user has. He drags one into the field to have it evaluated and improved, or writes what a new one should do. After sending, it is an ordinary conversation of the app. The builder works to the end by itself and asks, in plain text, only what the user must decide.
+
+The builder is not part of the app. It is the agent or team with the category `agent-builder`, today the Agent Package Creator Team from the package `autobyteus-agents`. The page knows an agent, an order and a state, and nothing about how evaluating works.
 
 ## Decisions
 
-| Decision | Why |
-| --- | --- |
-| D1 The opening page is New chat's page: name, "Create, evaluate and improve your agents and teams", composer. Below: "Evaluate or improve one you have", three names and More | Nothing new to learn. Creating and evaluating are both visible without a form or tabs |
-| D2 A click on an agent opens its conversation at once: "Shall I evaluate it, or improve it?" with two equal buttons. A sentence about what bothers him, or a question about the agent, works too | One click starts. Nothing is evaluated and nothing costs money before he answers (AC-003) |
-| D3 Each agent or team has one conversation. Clicking it again continues there | What was tried is in one place (REQ-014) |
-| D4 The pieces of work are rows under the menu item. Dot: amber needs your answer, blue working, ring waits for the computers, grey done or stopped | Visible from every page, one click apart. In the place the newest four, then Earlier; elsewhere only those that are not finished |
-| D5 An evaluation is one card from running to verdict: verdict word, why, tasks to open, not tested, model | The key fact first, and one block for one thing |
-| D6 A task opens in place, old and new side by side | Comparing needs no other page |
-| D7 The builder asks in its text, with buttons for the usual answers. Typing always works | A click where it is enough |
-| D8 "Keep the new version" is the only point where an existing agent changes. The builder says so before it evaluates | REQ-006 |
-| D9 The page has one builder. Beside the agent or team to work on, only its model can be chosen, in the composer. The page calls it Agent Builder. Behind it works the Agent Package Creator Team from the package `autobyteus-agents`, an agent like any other: under Agent Teams, in New chat and behind @ it is found as today, under its own name | REQ-015, REQ-019, DEC-011 |
-| D10 The builder creates the two computers itself, with the app's `create_computer` tool, and its work looks like any other work in a conversation. What only the user can do (sign in, install the Computer Engine) it asks for as a request, and his next message answers it. The page has no setup steps and no Create button | One agent does the work; nothing new to learn (SR-011) |
-| D11 Once the two computers exist, they have one fixed, quiet place at the top right of every Agent Builder page. It only shows: state, accounts, Screen | He sees what they do and gets to a screen from every page (REQ-018). Before they exist there is nothing to show |
-| D12 Stop is the send button while the builder works, as in every chat. Then one button: Go on | No new control |
-| D13 Delete is a small bin on the row, shown on hover and on the open row, with a confirmation | As the drafts of New chat |
+| | Decision | Why |
+| --- | --- | --- |
+| D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
+| D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
+| D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
+| D4 | All agents and teams stand in a panel at the right. Dragging and clicking do the same | He sees what he can improve (DEC-022) |
+| D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
+| D6 | One button opens and closes the panel, always at the same spot. Closed, only this button is left | "It's basically just one panel" (REQ-018) |
+| D7 | A team as builder is set up as in New chat, with the app's own line and drawer for the members | The user knows it from there (REQ-024) |
+| D8 | The conversation is the app's own view of an agent or a team, with nothing added | The builder can change without an app release (DEC-019) |
+| D9 | The conversations stand under the menu item, one row each, with the app's dots | Visible from every page (REQ-014) |
+| D10 | Without a builder, one sentence with two links stands in place of the field | The page installs nothing (DEC-025) |
 
-Verdict words: Good, Mixed, Poor; compared: Better, No difference, Worse; either: Unclear.
+Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; an own state "needs you".
 
-## Pages
+## Surfaces
 
-| ID | What | Route | Pictures |
+| ID | What | Where | Pictures |
 | --- | --- | --- | --- |
-| UIS-001 | Opening page | `/agent-builder` | VIS-001, 002, 070, 080 |
-| UIS-007 | Opening page without the builder's package | `/agent-builder` | VIS-003 to 006, 071, 083 |
-| UIS-002 | One piece of work | `/agent-builder/<id>` | VIS-010 to 031, 060 to 067, 073, 081 |
-| UIS-003 | Rows under the menu item | everywhere | VIS-002, 032 |
-| UIS-004 | Creating the computers and the request | in UIS-002 | VIS-040, 041, 043, 044, 048 to 050, 057, 074, 081 |
-| UIS-005 | The computers' fixed place | top right of UIS-001 and UIS-002 | VIS-051 to 053, 056 |
-| UIS-006 | The computers' screens: the app's own Computers tab, beside the conversation | right panel | VIS-042, 047, 055, 082 |
+| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120 |
+| UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
+| UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
+| UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
+| UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116 |
+| UIS-106 | Rows in the left menu | every page | all; the delete question: VIS-117 |
+
+## Main page
+
+**Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
+
+- One builder: a plain line. No arrow, nothing to click.
+- Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first. The line names the chosen one. Choosing another one clears the settings of single members.
+- None: title only, then the sentence (below).
+
+**Message field.** New chat's field, unchanged, with the cursor in it.
+
+- Hint while it is empty: "Drag an agent or team here to evaluate it, or write what a new one should do".
+- With an agent or team in it: its picture, name and × above the text, and the hint "What should be better?". Only one fits; another one replaces it.
+- The send button is active when there is text or an agent.
+- What is sent for an agent is a fixed order, and below it his own text, if any: "Documentation Writer: evaluate this agent, and improve it where you find a reason." It is the first message of the conversation, readable for him. Without an agent, only his text is sent.
+- The model used here last is chosen again next time. The first time it is the one New chat would take.
+
+**Members.** Only with a team as builder, 10 px below the field: "All 2 members use these settings · Customize members"; after a change "1 of 2 customized · Edit · Reset". It opens the app's Member settings drawer at the right. All of it is `RunMembersLine` and `RunMemberSettingsDrawer`, as in New chat. A single agent as builder has no such line.
+
+**Panel.** Two tabs, Agents and Agent Teams, with a search. It lists all agents and teams of the node by name: own ones, those of packages, and the builder too. The app's Daily Assistant is left out.
+
+- A row: picture, name, description, each cut off at one line. Pointing at a cut row shows the whole text beside the list.
+- Click or drop puts it into the field. While he drags, the field gets a blue border, stronger above the place where he can drop; anywhere left of the panel counts. The chosen row is highlighted.
+- Search looks in the open tab, in names and descriptions. No match there, but in the other tab: "Show 1 under Agent Teams". Nowhere: "No match".
+- The button is at the top right, at the same spot open and closed. Open or closed, width and the last tab are remembered.
+- 336 px wide; dragging its edge changes that, from 264 px up, and the page always keeps 500 px.
+- While the member settings are open, the panel makes way. Afterwards it is as he left it, open or closed.
+
+**Narrow window** (less than 764 px for this page, menu not counted). The panel starts closed. The same button opens it over the page, with the rest dimmed. A click beside it, Escape, the button or choosing an agent closes it. While he drags out of it, it makes way for the field. The phone is out of scope: there the menu item is absent.
+
+## No builder on this node
+
+In place of the field, on the main page: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel and no "by" line until then.
+
+If the package is removed later, his conversations stay readable, and the same sentence stands where he would write (VIS-116).
+
+Until the agents and teams were read, the page does not say that something is missing.
+
+## Conversation
+
+The app's own view, of a team or of an agent, whichever the builder is: header, messages, command steps, message field, tabs at the right. With a team he writes to its coordinator, and the tab Team shows what the members write to each other. ＋ in the header leads to the main page of the Agent Builder.
+
+- **What belongs to the builder, not to the app:** every sentence, the files it writes, and how it tests. The texts in the reference show the wished tone and length; they are examples. They live in the package.
+- **Questions** are the last sentence of its message, in plain text: "Do you want to keep the new version?" He answers in the field. No buttons, no own state.
+- **A result:** the verdict in words first, then a short why, what was not tested, the model, and a link to the page with the outputs. The link opens the file as the app opens any file; enlarged, old and new stand side by side (VIS-113).
+- **Test copies** appear only as ordinary command steps.
+- **An existing agent** changes only after his yes. The builder says so before it compares.
+- **A new agent** is evaluated and improved first, then added. "Add it now" gives it to him earlier.
+- **Stop** is the app's stop in the message field. "Go on" continues.
+- **No login** for the runtime: the builder says what is missing, where to set it up, and what he can do without it (VIS-114).
+- **After a restart** of the app the dot is grey and the unfinished steps are marked as stopped. Any message goes on from there (VIS-115).
+
+## Rows in the left menu
+
+- One row for each conversation, also with a team as builder. Its name is the agent's or team's, or else what he wrote first.
+- The dot and its words for screen readers are the app's: blue working, green idle, grey offline.
+- In the place: the newest five, those that work and the open one, then "Earlier" for all others. On every other page: those that work, and those with a message in the last 24 hours.
+- The open conversation is highlighted instead of the menu item.
+- A bin on the row, when pointing at it and on the open one, asks: "Delete this conversation? The files written for it go too. Your agents and teams stay." While it works, the button says "Stop and delete".
+- These conversations are not listed in Workspaces.
 
 ## Journeys
 
-1. **From a new agent to an evaluated one** (empty start). Type "I want an agent that turns my meeting notes into a list of who does what", answer the question. The card Meeting Tasks appears, with Chat with it and Open (VIS-010, 011). Evaluate it, sign in on the computers (journey 2), then Mixed with the reason, Yes, improve it, Better, open the second task, old beside new, Keep the new version (VIS-012 to 016).
-2. **The first evaluation** (empty start; `managedComputers` = `none` shows the download). The builder says what it creates and how much it downloads; two `create_computer` cards run and are done. Then it asks him to sign in. Open computer on a card shows both screens in the Computers tab. On each: View only, so that it becomes Control, then Continue. He writes "Done". If a sign-in is missing, the builder names it; otherwise it starts (VIS-040 to 044).
-3. **Improve an existing one.** Click an agent, Improve it, say what bothers you, old and new are compared, keep one of the two (VIS-020 to 022).
-4. **Several at once** (`at_work`). A new agent needs an answer, Documentation Writer is being compared, Product Review Team waits for the computers and starts by itself (VIS-002, 030, 031). Meanwhile agents can be created and new versions written.
-5. **Prepare early.** "Prepare the two computers" on the opening page: the same way, without an evaluation at the end (VIS-050).
-6. **Evaluate again.** "I changed Customer Replies, evaluate it again": it is compared with the version evaluated last time (VIS-066).
+| ID | Journey | Start (see `prototype-scenarios.md`) | End |
+| --- | --- | --- | --- |
+| UXJ-101 | **Improve one he has.** Drag or click Documentation Writer, send without text. It is evaluated, a new version is written, the reviewer checks it, old and new are compared. Answer "Yes" | nothing yet, or `at_work` with this conversation ready at the question | "Done. Documentation Writer works like this from your next chat on." |
+| UXJ-102 | **Create one.** Write "I want an agent that turns my meeting notes into tasks", answer the question. It is created, evaluated, improved and added | nothing yet | "Meeting Tasks is ready. You find it under Agents." |
+| UXJ-103 | **Another model for the reviewer.** Customize members, agent_package_reviewer, Model, Done, send. The conversation's settings show each member with its own | any | Both members run with their own model |
+| UXJ-104 | **Several at once.** Two conversations work while a third asks; he moves between them in the menu | `at_work` | Each has its own dot and its own result |
+| UXJ-105 | **Another builder.** Arrow, House Style Builder, send | `builderPackage` = `two` | The conversation is with this agent; no members line |
+| UXJ-106 | **First time without the package.** Add it in Settings, Import Package, back to Agent Builder | `builderPackage` = `missing` | The field is there |
+| UXJ-107 | **Stop and go on; after a restart; without a login** | `at_work`, `restarted`, `could_not_run` | The work goes on after his message |
 
-## When the package is missing
+## Words
 
-Every new installation starts here (UC-016, REQ-020). It is one block where the composer stands otherwise, on the same page:
+- Exact texts: `localization/messages/en/agentBuilder.ts` and `zh-CN/agentBuilder.ts`. In Chinese the name Agent Builder stays; "by" is "由 … 负责".
+- As little text as possible. The page explains nothing that can be seen.
+- Members stand with the names the app shows for every team today, such as `agent_package_creator`. Better names would be a change for all teams, not for this page.
 
-- "Agent Builder needs our agent package": where the agents come from, and that the whole package then appears under Agents and Agent Teams. One button: **Add package** (VIS-003).
-- While it is added the button says "Adding package…". It goes on when he leaves the page. Then the normal opening page stands there, with the cursor in the composer.
-- It fails: "The package was not added: no connection to GitHub." and **Try again** (VIS-004). For any other reason the node's own message stands there.
-- **Automatic updates:** the block says that adding also turns them on for all his GitHub agent packages, with a link to the switch in Settings (recommended, DEC-017). Today the product asks for a confirmation at that switch, because an update replaces local changes. This page asks nothing more, so the block itself says what matters: an update can change what his agents do; and, only when he already has another GitHub package, that changes he made in a package are replaced, with a backup (VIS-005). The lines are absent when the switch is on already. If the switch cannot be turned on, the package still counts as added.
-- "Missing" means that the builder's team is not on this node, not that the GitHub package is absent: with the package linked from a local folder the page works at once, and no switch is touched.
-- He removes the package later: his conversations stay readable. The same block stands in place of the composer, and the answer buttons are gone (VIS-006).
-- Until the page knows whether the team is there, it shows only the heading, so that nothing flickers.
+## Look, keyboard, motion
 
-## The two computers
-
-- **Creating:** the builder calls the app's `create_computer` twice. Its sentence before that says what the computers are for, the download size and the time. The cards are the app's own tool cards, with Open computer when done. Stop works while they are created; Go on continues (VIS-040).
-- **The request. Placeholder: form from autobyteus-54** (`request_user_action`). This page does not design it. The reference shows only the name of the action and its description in a plain block (VIS-041). It has no button, no list and no end of its own. autobyteus-54 decides its final look; this page then uses that form. What belongs to this page:
-  - what the builder asks for: the accounts and the computers by name, and how he gets to a screen;
-  - his next message answers it, whatever he writes. The builder then looks for itself, and starts or names what is missing: "Missing: Claude on Agent Builder - new version" (VIS-043);
-  - the page's own answer buttons below it: Use my API key instead, Not now, or Keep it without a comparison and Keep the old one (VIS-048);
-  - the amber dot and "Needs your answer" (REQ-014).
-- **The screens** are reached as in every chat: Open computer on the tool card, Screen in the card of an evaluation, or the place at the top right. All of them open the app's Computers tab, with View only, Control and Maximize as today. There is no sign-in sequence of its own, and the second screen does not open by itself.
-- **Accounts:** the builder names only the accounts the agent's models need. An agent on two accounts needs both in each computer (VIS-055). When only another account is new, only that one is asked for (VIS-057). The place at the top right lists the accounts of each computer (VIS-056).
-- **API key:** the button is there when the Key Vault has a key for every missing account. When he asks for it without a key: "There is no API key for Claude in the Key Vault. Please add one there or sign in on the computers, then write to me." With keys nothing asks for a sign-in.
-- **Download size:** it comes from the node's server (`GET /rest/computers`, `firstDownload.autobyteus`), never from the text. Both computers use the same image, so it is one download. No size when it was downloaded before.
-- **Both sign-ins at the first setup**, also for a single version: done once, and nothing new is asked at the first comparison.
-- **One evaluation at a time.** The next one says whom it waits for (VIS-031). Old and new are readable in the card without the screens, because many agents never use the screen (VIS-030, 047).
-- **The place at the top right** is absent until the computers exist. Then it says: Computers ready, Computers at work, Sign-in missing. Who wants to prepare early asks the builder.
-- **Names:** "Agent Builder - old version" and "Agent Builder - new version", in the tool cards, the place, the Computers tab and Settings (DEC-015). With a hyphen, because a kept computer's name may have letters, digits, spaces, `'` and `-`, 1 to 40 characters (`autobyteus-server-ts/src/computers/computer-kept.ts`).
-- **Without all this** agents can still be created and improved. The user can keep a new version with "Keep it without a comparison".
-
-## When something is missing or goes wrong
-
-| Case | What he sees | Picture |
-| --- | --- | --- |
-| Computer Engine missing or off | A request (same placeholder): install it, or turn it on, in Settings, under Extensions, then write. Written too early: "It is not ready yet." Then the builder creates the computers | VIS-049 |
-| The node can never run computers | The agent is created and usable. "I cannot evaluate it here", with See why (its Extensions page) | VIS-067 |
-| No API key | No key button. Signing in is the way; the key is only the alternative | |
-| Some tools do not exist in the computers | Said before the start and under "Not tested". If hardly anything is left, the builder asks first: "I can only evaluate how it plans a video. Shall I do that?" | VIS-065, 022 |
-| A sign-in ended | The request names only that computer and account | VIS-048, 053 |
-| He writes before every sign-in is done | The builder names what is missing. What is done stays done | VIS-043 |
-| The provider refuses the key | "The evaluation could not run", the reason, Open Key Vault. "Nothing was changed. Shall I try again?" | VIS-061 |
-| Not enough space | Same card with that reason | VIS-062 |
-| The app was restarted during an evaluation | "Stopped after 1 of 2 tasks". "Shall I go on where it stopped?" Finished tasks stay | VIS-060 |
-| He stops it | "Stopped after ... tasks" and Go on | VIS-063 |
-| He deletes it | "Its evaluations go too. Documentation Writer itself stays." While it works: Stop and delete | VIS-064 |
-
-## Text, layout, access
-
-- Exact texts: `localization/messages/en/agentBuilder.ts` and `zh-CN/agentBuilder.ts`. In Chinese the names Agent Builder and Computer Engine stay. The builder itself writes in the user's language; its sentences in `prototype/builder/builderScripts.mjs` show tone and length and are not fixed texts.
-- Time and cost are said once, before an evaluation: an hour or more, and which account or key it uses.
-- Conversation, composer, rows, menu and dialog are the app's own components with their sizes and colours. The tool cards, the Computers tab and its tiles are the app's own, unchanged. New are the evaluation card, the rows, the block for the missing package and the computers' place (`components/builder/`). The request is a placeholder.
-- Below 640 px window width, old and new stand below each other. At 900 px they are still side by side (VIS-081). The phone is out of scope.
-- Every dot and icon has its meaning in words beside it or for screen readers. Escape closes the place and the dialog, and the focus returns. At 900 px the Computers tab opens over the page, as today (VIS-082). Blue dots do not pulse when the user wants less motion.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
+- Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
+- Keyboard: arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
+- Icon buttons have a name for screen readers; chosen rows and tabs say so.
+- Motion: only the app's own, and none when the user wants less.
 
 ## Requirements
 
-| Shown | Where |
+| Requirements | Where |
 | --- | --- |
-| UC-001 to UC-007, UC-010; REQ-001 to 006, 008, 009, 013, 014, 015 | Journeys 1, 3, 4 |
-| UC-008, REQ-012 | Table above |
-| UC-009, REQ-010, REQ-011 | Journey 6, VIS-060; everything is kept until it is deleted |
-| UC-011 | VIS-063, 064 |
-| UC-016, REQ-019, REQ-020 | "When the package is missing" |
-| UC-014, REQ-016, REQ-018 | Journeys 2 and 5, and "The two computers" |
-| UC-015, REQ-017 | VIS-030, 047 |
-| REQ-007 | Not a matter of the pages; the builder says where it evaluates |
+| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026 | Main page: title, field, model |
+| UC-002, REQ-004, REQ-022, AC-003 | Field and panel; UXJ-101 |
+| UC-003, REQ-003, REQ-005, AC-002 | UXJ-102 |
+| UC-004, UC-005, UC-015, REQ-008, REQ-013, REQ-017, AC-006 | Conversation: a result, test copies |
+| UC-006, REQ-006, AC-005 | Conversation: his yes; UXJ-101 |
+| UC-007, REQ-009, REQ-014, AC-007 | Rows; UXJ-104 |
+| UC-008, REQ-012, AC-010 | Conversation: no login |
+| UC-009, UC-011, REQ-010, AC-008 | Rows; after a restart; stop; delete |
+| UC-016, REQ-020, AC-015 | No builder on this node; UXJ-106 |
+| REQ-018 | Panel: one button |
+| REQ-021, AC-016 | The page reads the builder's name and kind; old conversations stay readable |
+| REQ-024, AC-019 | Members; UXJ-103 |
+| REQ-002, 007, 011, 016, 019, 023, UC-010, UC-014 and their criteria | The builder's work or the app's inside; nothing of their own to see on the page |
 
-**Unproven:**
+## Pictures
 
-- A computer uses its own sign-in only after autobyteus-924 (PRE-001).
-- Today `create_computer` refuses a name together with `autobyteus`, so an agent cannot create a kept computer with AutoByteus inside (PRE-001).
-- The request and its final form (PRE-002, autobyteus-54).
-- A new version of an agent that itself comes from a GitHub package: "Keep the new version" changes a file of that package, and the next automatic update replaces it. How such a version is kept is open (U-4); automatic updates make it urgent.
-- The app lists kept computers in the Computers tab only in its own window, not in a browser. The reference shows these two in both.
+In `visual-references/`. Window 1440 x 900; 109 and 110: 870 x 738. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
+
+| ID | Shows |
+| --- | --- |
+| VIS-101 | Main page |
+| VIS-102 | An agent in the field |
+| VIS-103 | Tab Agent Teams |
+| VIS-104 | Panel closed |
+| VIS-105 | Several builders, menu open |
+| VIS-106 | No builder on this node |
+| VIS-107 | Agent Packages with the address filled in |
+| VIS-108 | Conversation with the team at "Do you want to keep the new version?" |
+| VIS-109 | Narrow window, panel open |
+| VIS-110 | Narrow window, an agent in the field |
+| VIS-111 | Member settings, the reviewer with another model |
+| VIS-112 | Conversation while the builder works |
+| VIS-113 | The builder's page with old beside new, enlarged |
+| VIS-114 | No login for a test |
+| VIS-115 | After a restart of the app |
+| VIS-116 | Conversation after the package was removed |
+| VIS-117 | Delete question |
+| VIS-118 | Main page in Chinese |
+| VIS-119 | A single agent as builder: no members line |
+| VIS-120 | While dragging |
+
+Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
 ## Not real in the reference
 
-- The conversation is scripted. The meeting example, the mail example and the listed agents have their own tasks and outputs; any other sentence works with general outputs. An evaluation takes seconds here.
-- The sign-in page and the computers' screens are stand-ins: Continue signs in as mia@example.com, and at work the desktop stays empty. In the plain browser window the Computer Engine counts as installed.
-- Adding the package downloads nothing. It puts the package, the team and the switch where the app shows them.
-- Every agent, task, output, verdict, email address and model name is invented.
+- The builder is scripted. The listed agents, the meeting example and the mail example have texts of their own; any other sentence gets general ones. A test takes seconds.
+- No test copy is started, and importing the package downloads nothing.
+- The settings of a conversation always name `prototype-workspace`, also when he chose another workspace.
+- Which of several builders he chose is remembered only until the page is loaded again.
+- The Chinese page shows the invented agents with their English descriptions, as an app with these agents would.
 
-## Run it
+## Open
 
-`pnpm dev --port 3927`, then `/agent-builder`. Starting states and reset: `prototype-scenarios.md`, "Starting states of evaluations-927".
+- The user's final approval.
+- For the architecture phase: "working" must also cover the time in which the agents work in the test copies and the builder itself waits. The page only needs the state.

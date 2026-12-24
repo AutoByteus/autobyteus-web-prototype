@@ -285,10 +285,7 @@ Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, eve
 
 | Key | Values |
 | --- | --- |
-| `autobyteus.prototype.builder` | (none): nothing yet, the builder creates the two computers before the first evaluation · `at_work`: signed in, three pieces of work at once and two earlier ones · `signed_out`: one computer's sign-in ended · `restarted`: the app was restarted during an evaluation · `could_not_run`: a refused key (Documentation Writer) and no space (Product Review Team) |
-| `autobyteus.prototype.context` = `electron_internal` | The app's own window: the Computer Engine is asked for too. With `autobyteus.prototype.computerEngine`: (none) missing · `off` · `installed` · `other_platform`: never possible here |
-| `autobyteus.prototype.vault` = `none` | No API key |
-| `autobyteus.prototype.managedComputers` = `none` | Nothing downloaded yet: the builder says the download size |
-| `autobyteus.prototype.builderPackage` | (none): the builder's package is there · `missing` · `offline`: missing, and the first try fails · `others`: missing, another GitHub package is there · `added`: set by adding it |
+| `autobyteus.prototype.builder` | (none): no conversation yet · `at_work`: one asks whether to keep the new version, two work, two are finished · `restarted`: the app was restarted during two tests · `could_not_run`: one test lacks a login (Documentation Writer), one waits for free memory (Product Review Team) |
+| `autobyteus.prototype.builderPackage` | (none): the Agent Package Creator Team is there · `missing`: no agent or team with the category `agent-builder` · `added`: set by importing the package in Settings · `two`: a second builder, House Style Builder, a single agent |
 
-What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes.
+What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes. The page's own memory: `autobyteus.agentBuilder.panel` (open, width, tab) and `autobyteus.agentBuilder.lastModel`.
