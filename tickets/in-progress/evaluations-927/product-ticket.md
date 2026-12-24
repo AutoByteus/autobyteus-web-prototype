@@ -6,7 +6,7 @@
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
 - Status: `Awaiting User Review`. The page is settled; the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-032
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-033
 - In scope: main page with message field, builder's name, members and panel; a node without a builder; the conversation; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
@@ -34,13 +34,14 @@
 | Plain questions, the app's states | `e4e55264` | Accepted; the collapsed panel gets one icon |
 | Team as builder, members line, one button | `61b237a7` | Checked by the Solution Designer: right |
 | "by" and the builder's name | `1f251a6c` | Checked by the Solution Designer: right. The user asked for a text that explains the place |
-| Text for Create and Improve, also without a builder; the builder's look back | `4d607758` | Checked by the Solution Designer: right; one sentence changed after it. The user sees it now |
+| Text for Create and Improve, also without a builder; the builder's look back | `4d607758`, `a8c9c9fe` | Not approved: "Too many words. Nobody wants to read so many words" |
+| Two cards with one short sentence each | the commit after `a8c9c9fe` | With the Solution Designer |
 
 ## When it is approved
 
 1. Fetch and merge `origin/personal`; look at the affected pages again.
 2. Remove `pages/evaluations.vue` (the address of rounds 1 and 2).
-3. Record the approval here and in `ui-ux-spec.md`, take pictures again where something changed. Open: VIS-101 to 106, 109 to 111, 119 and 120 still show the Create sentence as it was in `4d607758`.
+3. Record the approval here and in `ui-ux-spec.md`, take pictures again where something changed.
 4. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
 
 ## Artifacts

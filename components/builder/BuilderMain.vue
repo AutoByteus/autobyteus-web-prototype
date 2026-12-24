@@ -18,15 +18,9 @@
       <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves. -->
       <div class="flex flex-[1_0_0] flex-col items-center justify-end px-4 pt-10 sm:px-6">
         <BuilderTitle :builders="store.builders" :current="builder" @choose="chooseBuilder" />
-        <!-- For a person who does not know agents: what he does here, and what he gets (DEC-027). -->
-        <div class="mt-5 grid w-full max-w-3xl grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-x-8 gap-y-3 text-[0.9375rem] leading-6 text-gray-700" data-testid="builder-instruction">
-          <section v-for="way in ['create', 'improve']" :key="way">
-            <h2 class="font-semibold text-gray-900">{{ t(`agentBuilder.how.${way}`) }}</h2>
-            <p class="text-pretty">{{ t(`agentBuilder.how.${way}Text`) }}</p>
-          </section>
-        </div>
+        <BuilderWays class="mt-6" :active="store.canBuild" @go="(way) => (way === 'create' ? focus() : lookFor())" />
       </div>
-      <div class="flex flex-[1_0_0] flex-col items-center px-4 pb-10 pt-6 sm:px-6">
+      <div class="flex flex-[1_0_0] flex-col items-center px-4 pb-10 pt-4 sm:px-6">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -63,7 +57,7 @@
           <!-- A team as builder: its members follow the field unless one gets its own settings, as in New chat (ChatNewSurface.vue). -->
           <RunMembersLine
             v-if="team"
-            :key="team.id"
+            :key="`${team.id} ${membersClosed}`"
             class="mt-2.5"
             subject-kind="team"
             :subject-name="team.name"
@@ -77,12 +71,12 @@
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" ref="panelRef" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -96,6 +90,7 @@ import BuilderAvatar from './BuilderAvatar.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import BuilderPanel from './BuilderPanel.vue'
 import BuilderTitle from './BuilderTitle.vue'
+import BuilderWays from './BuilderWays.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
@@ -199,6 +194,14 @@ const chooseModel = (choice: ChatLastModel) => { useModel(choice); try { localSt
 const chooseConfig = (next: Record<string, unknown> | null) => { config.value.llmConfig = next }
 // ---- The members of a team, as in New chat (chatDraftStore.ts): only what differs from the field is kept ----
 const membersLayout = ref({ open: false, width: 0, resizing: false })
+/** Improve: to the search among his agents and teams. The member settings stand where the panel is, so they close. */
+const panelRef = ref<InstanceType<typeof BuilderPanel> | null>(null)
+const membersClosed = ref(0)
+const lookFor = async () => {
+  if (membersLayout.value.open) { membersClosed.value += 1; membersLayout.value = { open: false, width: 0, resizing: false } }
+  await nextTick()
+  panelRef.value?.search()
+}
 const rootSettings = computed(() => ({
   workspace: draft.value.workspace, runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier,
   llmConfig: config.value.llmConfig ?? null, autoExecuteTools: draft.value.autoExecuteTools,

@@ -4,9 +4,9 @@
 
 - Status: `Ready for User Review`. The page is settled; the user's final approval is still to come
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
-- Requirements: SR-032
+- Requirements: SR-033
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), a text for people who do not know agents (SR-031, SR-032)
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), two cards with one short sentence each (SR-031 to SR-033)
 - Last check in the browser: 2026-12-24, English and Chinese, 1440 x 900 and 870 x 738
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, branch `design/evaluations-927`
 
@@ -22,7 +22,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | --- | --- | --- |
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
-| D2a | Between title and field stands what he does here and what he gets, for Create and for Improve. Always, also without a builder | Without it a person who does not know agents asks why there is a second chat (DEC-027) |
+| D2a | Two small cards between title and field, Create and Improve, one short sentence each. Always, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027) |
 | D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
 | D4 | All agents and teams stand in a panel at the right. Dragging and clicking do the same | He sees what he can improve (DEC-022) |
 | D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
@@ -32,7 +32,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | D9 | The conversations stand under the menu item, one row each, with the app's dots | Visible from every page (REQ-014) |
 | D10 | Without a builder, one sentence with two links stands in place of the field | The page installs nothing (DEC-025) |
 
-Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; an own state "needs you".
+Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; two paragraphs that explain creating and improving; an own state "needs you".
 
 ## Surfaces
 
@@ -47,7 +47,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 ## Main page
 
-Title, text and field read as one page. They meet at half the height of the window: an agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
+Title, cards and field read as one page. They meet at half the height of the window: an agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
@@ -55,16 +55,18 @@ Title, text and field read as one page. They meet at half the height of the wind
 - Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first; after that the page keeps his last choice, as it does with runtime and model (REQ-015). The line names the chosen one. Choosing another one clears the settings of single members.
 - None: no such line.
 
-**Text.** Below the title, as wide as the field (at most 768 px). Two columns, left-aligned; one below the other where the page is narrower than 544 px plus its margins.
+**Cards.** Below the title, together as wide as the field (at most 768 px), side by side and equal in height; one below the other only when a card would get narrower than 240 px.
 
-- **Create** Describe your task. You get an agent (an assistant made for this task) or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.
-- **Improve** Drag an agent or team into the field and send. Add a comment if you like. Agent Builder looks at how it worked for you so far, improves its instructions and, in a team, how the agents work together. It tests the new version against the old one, and you decide which one stays.
-
-15 px, line height 24 px, `gray-700`; the two words semibold, `gray-900`, on a line of their own. No box, icon or button, and nothing to close. It stays when an agent is in the field. It promises only what the builder does: no "until it works", no times, no numbers.
+- **Create** "Describe your task and get an agent or agent team." Icon `heroicons:plus`. A click puts the cursor into the field.
+- **Improve** "Drag and drop the agent or agent team you want to improve." Icon `heroicons:arrow-trending-up`. A click opens the panel if it is closed and puts the cursor into its search. Open member settings close, because they stand where the panel is.
+- Nothing more is said here: nothing about agents, tests, versions or comments.
+- Look: the app's card (`rounded-xl`, `slate-200` border, white, 16 px inside, as in Agents), but without its shadow, so that they stay quieter than the field. The icon stands in a pale blue square of 36 px. The word is 14 px semibold, the sentence 14 px grey, broken into even lines. Pointing at a card makes its border darker with a light shadow.
+- They stay when an agent is in the field.
+- Without a builder they look the same but cannot be clicked: there is no field yet.
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
 
-- Hint while it is empty: "What is your task?". It does not repeat the text above.
+- Hint while it is empty: "What is your task?". The card tells him what to do, the field asks for it.
 - With an agent or team in it: its picture, name and × above the text, and the hint "What should be better?". Only one fits; another one replaces it.
 - The send button is active when there is text or an agent.
 - What is sent for an agent is a fixed order, and below it his own text, if any: "Documentation Writer: evaluate this agent, and improve it where you find a reason." It is the first message of the conversation, readable for him. Without an agent, only his text is sent.
@@ -85,7 +87,7 @@ Title, text and field read as one page. They meet at half the height of the wind
 
 ## No builder on this node
 
-Title and text stand as always, without the "by" line: here he needs the text most, before he adds a package. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
+Title and cards stand as always, without the "by" line; the cards cannot be clicked here. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
 
 If the package is removed later, his conversations stay readable, and the same sentence stands where he would write (VIS-116).
 
@@ -130,14 +132,14 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 ## Words
 
 - Exact texts: `localization/messages/en/agentBuilder.ts` and `zh-CN/agentBuilder.ts`. In Chinese the name Agent Builder stays; "by" is "由 … 负责".
-- The text above the field explains the place in simple words. Everything else says as little as possible.
+- As little text as possible. The two cards say what one can do here, in one sentence each.
 - Members stand with the names the app shows for every team today, such as `agent_package_creator`. Better names would be a change for all teams, not for this page.
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the text, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the two cards, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
-- Keyboard: arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
+- Keyboard: the cards are buttons between title and field. Arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
 - Motion: only the app's own, and none when the user wants less.
 
@@ -145,7 +147,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 | Requirements | Where |
 | --- | --- |
-| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026, DEC-027 | Main page: title, text, field, model |
+| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026, DEC-027 | Main page: title, cards, field, model |
 | UC-002, REQ-004, REQ-022, AC-003 | Field and panel; UXJ-101 |
 | UC-003, REQ-003, REQ-005, AC-002 | UXJ-102 |
 | UC-004, UC-005, UC-015, REQ-008, REQ-013, REQ-017, AC-006 | Conversation: a result, test copies |
