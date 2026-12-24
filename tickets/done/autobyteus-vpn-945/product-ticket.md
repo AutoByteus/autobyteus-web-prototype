@@ -23,7 +23,7 @@
 
 ## Review
 
-- Review URL: `http://127.0.0.1:3945/settings?section=extensions` (Network providers, at the bottom). Local only: Tailscale is stopped on this computer.
+- Review URL: closed; start the UI reference as the README says and open `/settings?section=extensions` (Network providers, at the bottom).
 - Main walk: Install → Start → Add a computer → in another window (Nodes → linux-box → Open) install, paste the code, Join → the first window lists it. Add a phone → one QR code; the simulated phone joins after 6 s and AutoByteus is connected 6 s later.
 - Change walk: with a computer connected, Change the port: it says Reconnecting…, then Connected. Turn the VPN off on that computer and change the port again: it shows Old address; New code, paste it there under Join, and it is back under its name.
 - Phone app: `/android` and `/ios`.
@@ -86,4 +86,6 @@ Looked at every picture (52 states, English and Chinese, 1440 and 390 px; 8 phon
 ## Outcome And Handoff
 
 - Specification: `ui-ux-spec.md`; pictures: `visual-references/` (216).
+- Integration: `87ccf2c7` fast-forwarded into `personal` (local and `origin`) on 2026-12-24; opened from the normal entry after it: Install, Start and Add a phone work.
+- Cleanup: worktree and branch removed, dev server on 3945 stopped.
 - Handoff: to the Solution Designer, with the merge commit and the specification's path.

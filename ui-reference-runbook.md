@@ -1191,6 +1191,12 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - Workspace menu: a new chat → the workspace button → Shared File System.
 - Reset: remove `autobyteus.prototype.sharedFsWorld`, or change the starting state.
 
+## autobyteus-vpn-945 (Settings → Extensions → AutoByteus WireGuard VPN)
+
+- Local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.abVpn` = a starting state (none: not installed); reload; `/settings?section=extensions` → Network providers.
+- All starting states, the example codes and the phone app's states: `tickets/done/autobyteus-vpn-945/product-ticket.md`, section Review.
+- Reset: remove `autobyteus.prototype.abVpnWorld`, or change the starting state.
+
 ## token-area-687 (the Token tab; Settings → Token Statistics)
 
 - Token tab: Workspace → `supplier-review` → Research Assistant → a conversation → Token (at phone width: the chart icon in the right strip). Team and Org: `prototype-workspace` → Product Review Team → "Review the pricing page copy"; Product Launch Org → "Coordinate the synthetic launch review" → analyst.

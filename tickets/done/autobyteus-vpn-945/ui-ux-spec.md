@@ -6,11 +6,11 @@
 - Request / ticket: `autobyteus-vpn-945`, Project Task autobyteus-945
 - Requirements: `requirements-doc.md` SR-003, `product-design-request.md`, `product-design-review.md` in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server/tickets/in-progress/autobyteus-945-vpn-server/`
 - User confirmation: the Solution Designer (run `solution_designer_70b3af20618c4bbab3ee426ea0b13e0b`), whose check is the approval for this ticket, approved the main path (`8662630c`) and then "commit 772bdf6d, all seven changes" on 2026-12-24, with two last changes that needed no further review: one tap on the phone, and the port-in-use text without devices. Both are in this revision.
-- Review URL: `http://127.0.0.1:3945/settings?section=extensions` (local only)
+- Review entry: `/settings?section=extensions` of the UI reference, in the desktop app's context (`ui-reference-runbook.md`)
 
 ## Repository And Baseline Provenance
 
-- Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/autobyteus-vpn-945`, accepted base `6d1adf32`
+- Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`, accepted base `6d1adf32`, UI reference revision `87ccf2c7` on `personal`
 - Source (read only): `autobyteus-workspace-superrepo`, `autobyteus-web`, `origin/personal` `3060fe3960` (1.5.21-beta.2)
 - Baseline: `ui-baseline-report.md` and the accepted designs since. The in-scope files were compared with that source revision: current, no refresh.
 
