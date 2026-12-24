@@ -1,6 +1,7 @@
 /** evaluations-927 (design): the Agent Builder. Its name stays as it is, like Computer Engine. */
 export default {
   'agentBuilder.by': '由 {{name}} 负责',
+  'agentBuilder.info': '在这里可以做什么',
   'agentBuilder.way.create': '创建',
   'agentBuilder.way.createText': '描述你的任务，得到智能体或智能体团队。',
   'agentBuilder.way.improve': '改进',

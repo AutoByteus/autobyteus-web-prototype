@@ -36,7 +36,8 @@
 | "by" and the builder's name | `1f251a6c` | Checked by the Solution Designer: right. The user asked for a text that explains the place |
 | Text for Create and Improve, also without a builder; the builder's look back | `4d607758`, `a8c9c9fe` | Not approved: "Too many words. Nobody wants to read so many words" |
 | Two cards with one short sentence each | `d91a7595` | Not approved by the user: "It feels like, OK, I can click it" |
-| The same words as plain text at the top of the page | the commit after `d91a7595` | With the user |
+| The same words as grey text at the top, with the title above them | `53699648` | Not approved by the user: the title has to stay in the middle, and grey text cannot be read |
+| Dark info text at the top with an info button, title and field in the middle | the commit after `53699648` | With the user |
 
 ## When it is approved
 

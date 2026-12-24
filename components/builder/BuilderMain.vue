@@ -9,20 +9,19 @@
     data-testid="builder-main"
   >
     <div
-      class="flex min-w-0 flex-1 flex-col md:overflow-y-auto"
+      class="relative flex min-w-0 flex-1 flex-col md:overflow-y-auto"
       @dragenter.capture="over"
       @dragover.capture="over"
       @dragleave="leave"
       @drop.capture="drop"
     >
-      <!-- The page's head stands at the top, the field below it at a fixed height: what is put into the field makes it longer
-           downwards, and nothing above it moves. -->
-      <div class="flex flex-col items-center px-4 pt-12 sm:px-6">
-        <BuilderTitle :builders="store.builders" :current="builder" @choose="chooseBuilder" />
-        <BuilderWays class="mt-5" />
+      <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves.
+           What one can do here stands apart from them, at the top of the page. -->
+      <div class="flex flex-[1_0_0] flex-col items-center px-4 sm:px-6">
+        <BuilderInfo :beside-toggle="store.canBuild && !membersLayout.open && !panelBeside" />
+        <BuilderTitle class="mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
-      <div class="min-h-10 flex-[1_0_0]" />
-      <div class="flex flex-[2_0_0] flex-col items-center px-4 pb-10 sm:px-6">
+      <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -73,7 +72,7 @@
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" @beside="(is) => { panelBeside = is }" />
   </div>
 </template>
 
@@ -89,10 +88,10 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
 import RunMembersLine from '~/components/run-settings/RunMembersLine.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderInfo from './BuilderInfo.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import BuilderPanel from './BuilderPanel.vue'
 import BuilderTitle from './BuilderTitle.vue'
-import BuilderWays from './BuilderWays.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
@@ -195,6 +194,8 @@ const useModel = (choice: ChatLastModel) => Object.assign(config.value, { runtim
 const chooseModel = (choice: ChatLastModel) => { useModel(choice); try { localStorage.setItem(LAST_MODEL_KEY, JSON.stringify({ runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier })) } catch { /* not kept */ } }
 const chooseConfig = (next: Record<string, unknown> | null) => { config.value.llmConfig = next }
 // ---- The members of a team, as in New chat (chatDraftStore.ts): only what differs from the field is kept ----
+/** The panel stands beside the page; else its button is in the page's corner. */
+const panelBeside = ref(false)
 const membersLayout = ref({ open: false, width: 0, resizing: false })
 const rootSettings = computed(() => ({
   workspace: draft.value.workspace, runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier,

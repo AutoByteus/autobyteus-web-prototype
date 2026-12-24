@@ -1,6 +1,7 @@
 /** evaluations-927 (design): the Agent Builder. */
 export default {
   'agentBuilder.by': 'by {{name}}',
+  'agentBuilder.info': 'What you can do here',
   'agentBuilder.way.create': 'Create',
   'agentBuilder.way.createText': 'Describe your task and get an agent or agent team.',
   'agentBuilder.way.improve': 'Improve',

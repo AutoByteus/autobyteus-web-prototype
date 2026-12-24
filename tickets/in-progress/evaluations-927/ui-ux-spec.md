@@ -6,7 +6,7 @@
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
 - Requirements: SR-033
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat and at the top of the page, because cards look as if one could click them. SR-033 still says "two small cards"
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, and an info button on the right. SR-033 still says "two small cards"
 - Last check in the browser: 2026-12-24, English and Chinese, 1440 x 900 and 870 x 738
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, branch `design/evaluations-927`
 
@@ -22,7 +22,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | --- | --- | --- |
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
-| D2a | Create and Improve, one short sentence each, as plain text at the top of the page below the title, away from the field. Always, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons |
+| D2a | Create and Improve, one short sentence each, as plain dark text at the top of the page, apart from title and field. There from the start, also without a builder; an info button at the top right puts it away and brings it back | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place |
 | D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
 | D4 | All agents and teams stand in a panel at the right. Dragging and clicking do the same | He sees what he can improve (DEC-022) |
 | D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
@@ -38,7 +38,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 | ID | What | Where | Pictures |
 | --- | --- | --- | --- |
-| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120 |
+| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120, 122 |
 | UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
@@ -47,7 +47,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 ## Main page
 
-The page has a head at the top (title, "by" line, what one can do here) and the field in the middle. The head starts 48 px from the top. Of the height that is left, one third stands empty above the field, at least 40 px. An agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
+Title and field stand together in the middle, as in New chat; what one can do here stands apart from them at the top. Title and field meet a little above half the height (1 to 1.3): an agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
@@ -55,14 +55,15 @@ The page has a head at the top (title, "by" line, what one can do here) and the 
 - Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first; after that the page keeps his last choice, as it does with runtime and model (REQ-015). The line names the chosen one. Choosing another one clears the settings of single members.
 - None: no such line.
 
-**Create and Improve.** Two lines of plain text, 20 px below the "by" line, as one block in the middle:
+**Info: Create and Improve.** Two lines of plain text as one block in the middle, 48 px from the top of the page:
 
 - **Create** "Describe your task and get an agent or agent team."
 - **Improve** "Drag and drop the agent or agent team you want to improve."
-- Look: 14 px, lines 24 px high with 4 px between them. The two words are semibold and nearly black, the sentences grey; both sentences start at the same edge.
-- It is text and looks like text: no box, border, icon, link or change under the pointer. Nothing happens on a click.
+- Look: 15 px, lines 24 px high with 6 px between them. The two words are semibold in `gray-900`, the sentences `gray-800`, never grey; both sentences start at the same edge. No box, border or link: the text itself does nothing on a click.
+- Info button: `heroicons:information-circle`, 20 px, at the top right of the page, left of the panel or of its closed button. It hides the text and shows it again, at the same place; blue while the text is there, grey while it is not. Its name is "What you can do here". Title and field do not move.
+- The text is there from the start; how he left it is remembered.
 - Nothing more is said here: nothing about agents, tests, versions or comments.
-- It stays when an agent is in the field, and without a builder.
+- Both stay when an agent is in the field, and without a builder.
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
 
@@ -87,7 +88,7 @@ The page has a head at the top (title, "by" line, what one can do here) and the 
 
 ## No builder on this node
 
-Title, Create and Improve stand as always, without the "by" line. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
+Title, info text and info button stand as always, without the "by" line. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
 
 If the package is removed later, his conversations stay readable, and the same sentence stands where he would write (VIS-116).
 
@@ -137,7 +138,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the two lines below it, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info text with its button, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
 - Keyboard: arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
@@ -147,7 +148,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 | Requirements | Where |
 | --- | --- |
-| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026, DEC-027 | Main page: title, Create and Improve, field, model |
+| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026, DEC-027 | Main page: title, info, field, model |
 | UC-002, REQ-004, REQ-022, AC-003 | Field and panel; UXJ-101 |
 | UC-003, REQ-003, REQ-005, AC-002 | UXJ-102 |
 | UC-004, UC-005, UC-015, REQ-008, REQ-013, REQ-017, AC-006 | Conversation: a result, test copies |
@@ -189,6 +190,7 @@ In `visual-references/`. Window 1440 x 900; 109 and 110: 870 x 738. They show th
 | VIS-119 | A single agent as builder: no members line |
 | VIS-120 | While dragging |
 | VIS-121 | Improving begins: what the builder saw in earlier chats |
+| VIS-122 | Main page with the info text put away |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
