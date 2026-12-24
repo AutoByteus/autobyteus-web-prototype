@@ -189,11 +189,11 @@ export const COMPARISONS = {
 }
 
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
-  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
-  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', change: '我按你说的写了一个新版本。',
+  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
+  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。在你最近的四次对话中，你两次请它把发布说明写短一些。', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
+  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。到目前为止你和它只有一次对话，没有出现问题。', change: '我按你说的写了一个新版本。',
     noTools: '它在测试中没有浏览器、图像和视频工具，所以我只能评估它怎样策划视频。' },
-  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
+  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。在最近的三次评审中，研究员没有告诉写作者哪个问题最严重。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。' }
 
@@ -224,7 +224,7 @@ export const TEXT = {
   goesOnFrom: (at, total) => `我中途停下了。现在从任务 ${at}/${total} 继续。`,
   keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
   page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务' },
-  read: (name) => `我看过“${name}”是怎样工作的了。`,
+  read: (name) => `我看过“${name}”是怎样工作的了。你和它还没有过对话，所以我从测试开始。`,
   whatBetter: '哪里应该更好？',
   creating: '明白了，我来创建。',
   drafted: '初稿写好了。我现在评估它，有理由改进时就改进，然后把它加到你的智能体中。',

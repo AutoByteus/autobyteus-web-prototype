@@ -6,7 +6,7 @@
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
 - Status: `Awaiting User Review`. The page is settled; the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-030
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-032
 - In scope: main page with message field, builder's name, members and panel; a node without a builder; the conversation; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
@@ -33,7 +33,8 @@
 | 5: the New chat page, one sentence without a builder | `5fd18e7d`, `0917ea78`, `48d2fd38` | Direction agreed |
 | Plain questions, the app's states | `e4e55264` | Accepted; the collapsed panel gets one icon |
 | Team as builder, members line, one button | `61b237a7` | Checked by the Solution Designer: right |
-| "by" and the builder's name | `1f251a6c` | Checked by the Solution Designer: right. The user sees it now |
+| "by" and the builder's name | `1f251a6c` | Checked by the Solution Designer: right. The user asked for a text that explains the place |
+| Text for Create and Improve, also without a builder; the builder's look back | the commit after `45238f6c` | With the Solution Designer |
 
 ## When it is approved
 
@@ -44,4 +45,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (20 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (21 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root

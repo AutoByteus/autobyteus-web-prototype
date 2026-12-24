@@ -254,11 +254,11 @@ export const COMPARISONS = {
  * The agents that exist. `intro`: what the builder says after it read one; `change`: what its new version does differently.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
-  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
-  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', change: 'I wrote a new version that does it the way you say.',
+  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you. In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides. In your last four chats you asked it twice to shorten the notes.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
+  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product. In your one chat with it so far, nothing went wrong.', change: 'I wrote a new version that does it the way you say.',
     noTools: 'It has no browser, image or video tools in a test, so I can only evaluate how it plans a video.' },
-  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
+  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review. In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.' }
 
@@ -292,7 +292,7 @@ export const TEXT = {
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task' },
-  read: (name) => `I have read how ${name} works.`,
+  read: (name) => `I have read how ${name} works. You have no earlier chats with it, so I start with tests.`,
   whatBetter: 'What should be better?',
   creating: 'Clear. I am creating it.',
   /** After the first draft; it goes on by itself. */

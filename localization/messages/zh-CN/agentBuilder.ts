@@ -1,7 +1,11 @@
 /** evaluations-927 (design): the Agent Builder. Its name stays as it is, like Computer Engine. */
 export default {
   'agentBuilder.by': '由 {{name}} 负责',
-  'agentBuilder.field.empty': '把智能体或团队拖到这里评估，或写下新的智能体应该做什么',
+  'agentBuilder.how.create': '创建',
+  'agentBuilder.how.createText': '描述你的任务。你会得到一个智能体，也就是专为这个任务打造的助手，或一个分工合作的智能体团队。它会用示例任务进行测试，不好用的地方会得到修正。',
+  'agentBuilder.how.improve': '改进',
+  'agentBuilder.how.improveText': '把智能体或团队拖进输入框并发送，也可以写上意见。Agent Builder 会查看它到目前为止为你工作得怎么样，改进它的指令；如果是团队，也改进成员之间的配合。然后把新版本和旧版本做对比测试，由你决定保留哪一个。',
+  'agentBuilder.field.empty': '你的任务是什么？',
   'agentBuilder.field.better': '哪里应该更好？',
   'agentBuilder.field.remove': '移出“{{name}}”',
   'agentBuilder.list.title': '你的智能体和团队',

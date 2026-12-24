@@ -15,9 +15,19 @@
       @dragleave="leave"
       @drop.capture="drop"
     >
-      <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[14vh] sm:px-6">
-        <BuilderTitle class="relative -top-6 sm:-top-10" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
-        <div v-if="store.canBuild" class="mt-3 w-full max-w-3xl">
+      <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves. -->
+      <div class="flex flex-[1_0_0] flex-col items-center justify-end px-4 pt-10 sm:px-6">
+        <BuilderTitle :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <!-- For a person who does not know agents: what he does here, and what he gets (DEC-027). -->
+        <div class="mt-5 grid w-full max-w-3xl grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-x-8 gap-y-3 text-[0.9375rem] leading-6 text-gray-700" data-testid="builder-instruction">
+          <section v-for="way in ['create', 'improve']" :key="way">
+            <h2 class="font-semibold text-gray-900">{{ t(`agentBuilder.how.${way}`) }}</h2>
+            <p class="text-pretty">{{ t(`agentBuilder.how.${way}Text`) }}</p>
+          </section>
+        </div>
+      </div>
+      <div class="flex flex-[1_0_0] flex-col items-center px-4 pb-10 pt-6 sm:px-6">
+        <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
             ref="composerRef"

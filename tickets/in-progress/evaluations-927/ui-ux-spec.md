@@ -4,9 +4,9 @@
 
 - Status: `Ready for User Review`. The page is settled; the user's final approval is still to come
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
-- Requirements: SR-030
+- Requirements: SR-032
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030)
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), a text for people who do not know agents (SR-031, SR-032)
 - Last check in the browser: 2026-12-24, English and Chinese, 1440 x 900 and 870 x 738
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, branch `design/evaluations-927`
 
@@ -22,6 +22,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | --- | --- | --- |
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
+| D2a | Between title and field stands what he does here and what he gets, for Create and for Improve. Always, also without a builder | Without it a person who does not know agents asks why there is a second chat (DEC-027) |
 | D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
 | D4 | All agents and teams stand in a panel at the right. Dragging and clicking do the same | He sees what he can improve (DEC-022) |
 | D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
@@ -41,20 +42,29 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 | UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
-| UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116 |
+| UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116, 121 |
 | UIS-106 | Rows in the left menu | every page | all; the delete question: VIS-117 |
 
 ## Main page
+
+Title, text and field read as one page. They meet at half the height of the window: an agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
 - One builder: a plain line. No arrow, nothing to click.
 - Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first; after that the page keeps his last choice, as it does with runtime and model (REQ-015). The line names the chosen one. Choosing another one clears the settings of single members.
-- None: title only, then the sentence (below).
+- None: no such line.
+
+**Text.** Below the title, as wide as the field (at most 768 px). Two columns, left-aligned; one below the other where the page is narrower than 544 px plus its margins.
+
+- **Create** Describe your task. You get an agent, an assistant made for this task, or a team of agents that share the work. It is tested on example tasks, and what does not work is corrected.
+- **Improve** Drag an agent or team into the field and send. Add a comment if you like. Agent Builder looks at how it worked for you so far, improves its instructions and, in a team, how the agents work together. It tests the new version against the old one, and you decide which one stays.
+
+15 px, line height 24 px, `gray-700`; the two words semibold, `gray-900`, on a line of their own. No box, icon or button, and nothing to close. It stays when an agent is in the field. It promises only what the builder does: no "until it works", no times, no numbers.
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
 
-- Hint while it is empty: "Drag an agent or team here to evaluate it, or write what a new one should do".
+- Hint while it is empty: "What is your task?". It does not repeat the text above.
 - With an agent or team in it: its picture, name and × above the text, and the hint "What should be better?". Only one fits; another one replaces it.
 - The send button is active when there is text or an agent.
 - What is sent for an agent is a fixed order, and below it his own text, if any: "Documentation Writer: evaluate this agent, and improve it where you find a reason." It is the first message of the conversation, readable for him. Without an agent, only his text is sent.
@@ -75,7 +85,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 ## No builder on this node
 
-In place of the field, on the main page: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel and no "by" line until then.
+Title and text stand as always, without the "by" line: here he needs the text most, before he adds a package. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
 
 If the package is removed later, his conversations stay readable, and the same sentence stands where he would write (VIS-116).
 
@@ -86,6 +96,7 @@ Until the agents and teams were read, the page does not say that something is mi
 The app's own view, of a team or of an agent, whichever the builder is: header, messages, command steps, message field, tabs at the right. With a team he writes to its coordinator, and the tab Team shows what the members write to each other. ＋ in the header leads to the main page of the Agent Builder.
 
 - **What belongs to the builder, not to the app:** every sentence, the files it writes, and how it tests. The texts in the reference show the wished tone and length; they are examples. They live in the package.
+- **Improving begins with a look back** (REQ-025): one short sentence on what it saw in his earlier chats with this agent, for a team also in how the members handed over work: "In your last four chats you asked it twice to shorten the notes." Without earlier chats it says so and starts with tests (VIS-121).
 - **Questions** are the last sentence of its message, in plain text: "Do you want to keep the new version?" He answers in the field. No buttons, no own state.
 - **A result:** the verdict in words first, then a short why, what was not tested, the model, and a link to the page with the outputs. The link opens the file as the app opens any file; enlarged, old and new stand side by side (VIS-113).
 - **Test copies** appear only as ordinary command steps.
@@ -108,7 +119,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 | ID | Journey | Start (see `prototype-scenarios.md`) | End |
 | --- | --- | --- | --- |
-| UXJ-101 | **Improve one he has.** Drag or click Documentation Writer, send without text. It is evaluated, a new version is written, the reviewer checks it, old and new are compared. Answer "Yes" | nothing yet, or `at_work` with this conversation ready at the question | "Done. Documentation Writer works like this from your next chat on." |
+| UXJ-101 | **Improve one he has.** Drag or click Documentation Writer, send without text. The builder says what it saw in earlier chats. The agent is evaluated, a new version is written, the reviewer checks it, old and new are compared. Answer "Yes" | nothing yet, or `at_work` with this conversation ready at the question | "Done. Documentation Writer works like this from your next chat on." |
 | UXJ-102 | **Create one.** Write "I want an agent that turns my meeting notes into tasks", answer the question. It is created, evaluated, improved and added | nothing yet | "Meeting Tasks is ready. You find it under Agents." |
 | UXJ-103 | **Another model for the reviewer.** Customize members, agent_package_reviewer, Model, Done, send. The conversation's settings show each member with its own | any | Both members run with their own model |
 | UXJ-104 | **Several at once.** Two conversations work while a third asks; he moves between them in the menu | `at_work` | Each has its own dot and its own result |
@@ -119,12 +130,12 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 ## Words
 
 - Exact texts: `localization/messages/en/agentBuilder.ts` and `zh-CN/agentBuilder.ts`. In Chinese the name Agent Builder stays; "by" is "由 … 负责".
-- As little text as possible. The page explains nothing that can be seen.
+- The text above the field explains the place in simple words. Everything else says as little as possible.
 - Members stand with the names the app shows for every team today, such as `agent_package_creator`. Better names would be a change for all teams, not for this page.
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the text, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
 - Keyboard: arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
@@ -134,11 +145,12 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 | Requirements | Where |
 | --- | --- |
-| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026 | Main page: title, field, model |
+| UC-001, REQ-001, REQ-015, AC-001, AC-011, DEC-026, DEC-027 | Main page: title, text, field, model |
 | UC-002, REQ-004, REQ-022, AC-003 | Field and panel; UXJ-101 |
 | UC-003, REQ-003, REQ-005, AC-002 | UXJ-102 |
 | UC-004, UC-005, UC-015, REQ-008, REQ-013, REQ-017, AC-006 | Conversation: a result, test copies |
 | UC-006, REQ-006, AC-005 | Conversation: his yes; UXJ-101 |
+| REQ-025, AC-020 | Conversation: the look back; UXJ-101. How the builder finds it is its own work |
 | UC-007, REQ-009, REQ-014, AC-007 | Rows; UXJ-104 |
 | UC-008, REQ-012, AC-010 | Conversation: no login |
 | UC-009, UC-011, REQ-010, AC-008 | Rows; after a restart; stop; delete |
@@ -174,6 +186,7 @@ In `visual-references/`. Window 1440 x 900; 109 and 110: 870 x 738. They show th
 | VIS-118 | Main page in Chinese |
 | VIS-119 | A single agent as builder: no members line |
 | VIS-120 | While dragging |
+| VIS-121 | Improving begins: what the builder saw in earlier chats |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
