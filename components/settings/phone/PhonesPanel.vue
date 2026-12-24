@@ -75,8 +75,8 @@
           </div>
         </div>
 
-        <!-- autobyteus-vpn-945 (design): with our own VPN as the node's provider, the VPN tab is that VPN: two scans in one flow. -->
-        <VpnPhoneSetup v-if="vpnName && store.selectedWay === 'vpn' && store.blockedReason !== 'wsl_nat'" :name="vpnName" :show-at-once="route.query.way === 'vpn'" />
+        <!-- autobyteus-vpn-945 (design): with our own VPN as the node's provider, the VPN tab is that VPN: one scan. -->
+        <VpnPhoneSetup v-if="vpnName && store.selectedWay === 'vpn' && store.blockedReason !== 'wsl_nat'" :name="vpnName" :show-at-once="route.query.way === 'vpn'" :renew="typeof route.query.renew === 'string' ? route.query.renew : ''" />
         <PhoneWayTab v-else-if="store.blockedReason !== 'wsl_nat'" :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>

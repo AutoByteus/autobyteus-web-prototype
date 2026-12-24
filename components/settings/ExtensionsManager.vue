@@ -89,6 +89,7 @@ import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDial
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
 import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
 import EngineUpdateSteps from '~/components/settings/sharedFolders/EngineUpdateSteps.vue';
+import { AB_VPN_ID } from '~/prototype/autobyteus-vpn/productName.mjs';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import type { ExtensionItem } from '~/types/extensions';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
@@ -148,7 +149,7 @@ watch(() => store.items.find((item) => item.id === wanted)?.state, async (state)
 }, { immediate: true });
 
 /** autobyteus-vpn-945 (design): settings that opened by themselves after Install come into view. */
-watch(() => store.items.find((item) => item.needsSetup && store.openPages[item.id])?.id, async (id, before) => {
+watch(() => store.items.find((item) => item.id === AB_VPN_ID && item.needsSetup && store.openPages[item.id])?.id, async (id, before) => {
   if (!id || before === id || id === wanted) return;
   await new Promise((resolve) => setTimeout(resolve, 400)); // the page tells its height first
   document.getElementById(`extension-body-${id}`)?.parentElement?.scrollIntoView({ block: 'center', behavior: 'smooth' });

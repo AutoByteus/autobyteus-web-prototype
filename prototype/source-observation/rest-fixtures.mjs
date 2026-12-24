@@ -7,7 +7,7 @@
 
 import { NODE_IDS, tailscaleServeOf } from '../nodes/network-world.mjs'
 // autobyteus-vpn-945 (design): a phone that pairs over our VPN.
-import { phoneOpened, phonePaired } from '../autobyteus-vpn/autobyteusVpnWorld.mjs'
+import { phoneOpened, phonePaired, takeRevoked } from '../autobyteus-vpn/autobyteusVpnWorld.mjs'
 
 const MINUTE = 60_000
 const PHONE_NAMES = ['Pixel 6', 'Phone', 'Galaxy S21', 'Phone', 'Moto G', 'Phone', 'Pixel 7a', 'Phone']
@@ -19,12 +19,12 @@ const restStateOf = (state) => {
   const now = Date.now()
   const iso = (offsetMs) => new Date(now + offsetMs).toISOString()
   const device = (id, name, extra = {}) => ({ deviceId: id, displayName: name, clientFacingBaseUrl: 'http://192.168.2.10:29695', connectionWay: null, createdAt: iso(-30 * 24 * 60 * MINUTE), lastSeenAt: null, revokedAt: null, ...extra })
-  const none = phone === 'no_phones'
+  const none = phone === 'no_phones' || phone === 'vpn_phone'
   state.restState = {
     phoneAccessEnabled: phone !== 'access_off',
     updatedAt: iso(-24 * 60 * MINUTE),
     sessions: 0,
-    active: none ? [] : [
+    active: phone === 'vpn_phone' ? [{ ...device945(0), lastSeenAt: iso(-2 * 60 * MINUTE) }] : none ? [] : [
       device('device-pixel-8', 'Pixel 8', { connectionWay: 'tailscale', lastSeenAt: iso(-2 * MINUTE) }),
       device('device-galaxy-tab', 'Galaxy Tab', { connectionWay: 'local_network', lastSeenAt: iso(-26 * 60 * MINUTE) }),
       device('device-new-phone', 'Phone', { connectionWay: 'tailscale', lastSeenAt: null }),
@@ -92,6 +92,11 @@ export const restFixture = (method, pathname, body, state, world) => {
     rest.pairsAt = 0
     rest.active = [device945(rest.active.length), ...rest.active]
     phonePaired('Pixel 9')
+  }
+  // autobyteus-vpn-945 (design): Remove on the VPN's page also ends that phone's access to this node.
+  if (pathname.startsWith('/remote-access/devices') && method !== 'DELETE') for (const name of takeRevoked()) {
+    const found = rest.active.find(item => item.displayName === name)
+    if (found) { rest.active = rest.active.filter(item => item !== found); rest.revoked = [{ ...found, revokedAt: new Date().toISOString() }, ...rest.revoked] }
   }
   if (pathname === '/remote-access/devices') return { status: 200, json: { devices: structuredClone(rest.active) } }
   if (pathname === '/remote-access/devices/revoked') return { status: 200, json: { devices: structuredClone(rest.revoked) } }

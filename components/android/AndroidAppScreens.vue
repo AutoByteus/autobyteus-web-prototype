@@ -73,15 +73,35 @@
         <!-- ios-demo-mode-279: on an iPad the start screen is one centered column (448 px), as its buttons are. -->
         <div :class="isIos ? 'mx-auto w-full max-w-md' : ''">
         <!-- First launch -->
-        <section v-if="nodes.length === 0" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-first-launch">
+        <!-- autobyteus-vpn-945 (design, REQ-013): a phone that is on a VPN looks for the node that added it, for 3 seconds at most. Scan stays usable. -->
+        <section v-if="nodes.length === 0 && looking" class="flex flex-col items-center px-8 pt-20 text-center" role="status" data-testid="android-vpn-looking">
+          <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50"><span class="h-8 w-8 animate-spin rounded-full border-[3px] border-blue-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" /></span>
+          <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">Looking for your computer on the VPN…</h2>
+        </section>
+        <!-- The one-tap variant: the person confirms the computer by its name. -->
+        <section v-else-if="nodes.length === 0 && found" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-vpn-found">
+          <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:computer-desktop-20-solid" class="h-9 w-9" aria-hidden="true" /></span>
+          <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">{{ found }} is on your VPN</h2>
+          <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600">Connect only if this is your computer.</p>
+        </section>
+        <section v-else-if="nodes.length === 0" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-first-launch">
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:qr-code-20-solid" class="h-9 w-9" aria-hidden="true" /></span>
           <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">Scan the QR code on your computer</h2>
-          <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-500">On your computer, open Nodes › Phone Setup and choose Connect a phone.</p>
+          <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-500">On your computer, open Nodes › Phone Setup and press Show QR code.</p>
         </section>
 
         <!-- Nodes -->
         <section v-else aria-label="Your nodes" data-testid="android-nodes">
-          <h2 v-if="!switchMode" class="px-4 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Your nodes</h2>
+          <!-- autobyteus-vpn-945 (design): a phone with nodes never connects by itself; the found computer is a row to tap. -->
+          <div v-if="found" data-testid="android-vpn-found-row">
+            <h2 class="px-4 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Found on your VPN</h2>
+            <button type="button" class="flex min-h-[4rem] w-full items-center gap-3 border-b border-slate-100 px-4 py-2 text-left active:bg-slate-50" data-testid="android-vpn-connect" @click="connectFound">
+              <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-100"><Icon icon="heroicons:computer-desktop-20-solid" class="h-5 w-5 text-slate-600" aria-hidden="true" /></span>
+              <span class="min-w-0 flex-1 truncate text-base font-semibold leading-5">{{ found }}</span>
+              <span class="flex-shrink-0 text-[0.9375rem] font-semibold text-blue-700">Connect</span>
+            </button>
+          </div>
+          <h2 v-if="!switchMode || found" class="px-4 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Your nodes</h2>
           <ul :class="switchMode ? 'pt-1' : ''">
             <li v-for="node in nodes" :key="node.id" class="flex min-h-[4rem] items-center border-b border-slate-100 pl-4 pr-1" :class="isCurrent(node) ? 'bg-blue-50' : ''" data-testid="android-node-row" :data-node-name="node.name">
               <button type="button" class="flex min-h-[4rem] min-w-0 flex-1 items-center gap-3 py-2 text-left" :aria-label="`${node.name}, ${stateLabel(node)}${isCurrent(node) ? ', current node' : ''}`" data-testid="android-node-open" @click="openNode(node)">
@@ -128,12 +148,16 @@
 
       <footer class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pt-3" :class="isIos ? 'pb-[max(0.5rem,env(safe-area-inset-bottom))]' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'">
         <div class="mx-auto w-full" :class="isIos ? 'max-w-md' : ''">
-          <button type="button" class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-scan" @click="startScan">
+          <template v-if="nodes.length === 0 && found">
+            <button type="button" class="min-h-14 w-full rounded-2xl bg-blue-600 px-4 py-3 text-[1.0625rem] font-semibold leading-6 text-white active:bg-blue-700" data-testid="android-vpn-connect" @click="connectFound">Connect to {{ found }}</button>
+            <button type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50" data-testid="android-vpn-scan" @click="startScan">Scan a code instead</button>
+          </template>
+          <button v-else type="button" class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-scan" @click="startScan">
             <Icon icon="heroicons:qr-code-20-solid" class="h-6 w-6" aria-hidden="true" />
             Scan
           </button>
           <!-- ios-demo-mode-279: the demo, for anyone without a node at hand (App Review, a first look). -->
-          <button v-if="isIos && !switchMode" type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="ios-try-demo" @click="openDemo">
+          <button v-if="isIos && !switchMode && !(nodes.length === 0 && found)" type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="ios-try-demo" @click="openDemo">
             Try demo
           </button>
         </div>
@@ -225,6 +249,26 @@ const corners = ['left-0 top-0 rounded-tl-xl border-b-0 border-r-0', 'right-0 to
 const nodes = ref<AndroidNode[]>([])
 const view = ref<View>('list')
 const checking = ref(true)
+/**
+ * autobyteus-vpn-945 (design, REQ-013): the node that has just added this phone to its VPN. Starting state `autobyteus.prototype.phoneVpn`:
+ * `auto` (it connects by itself), `one_tap` (the person confirms the name), `late` (nobody answers: today's scan).
+ */
+const vpnStart = localStorage.getItem('autobyteus.prototype.phoneVpn') || ''
+const looking = ref(false)
+const found = ref('')
+function look(): void {
+  if (!vpnStart || looking.value || found.value || nodes.value.some((node) => node.name === 'Home Mac')) return
+  looking.value = true
+  later(vpnStart === 'late' ? 3000 : 1600, () => {
+    looking.value = false
+    if (vpnStart === 'late') return
+    if (vpnStart === 'auto' && nodes.value.length === 0) connectTo({ name: 'Home Mac', fromScan: true })
+    else found.value = 'Home Mac'
+  })
+}
+const connectFound = () => { const name = found.value; found.value = ''; connectTo({ name, fromScan: true }) }
+/** Back from the WireGuard app with the VPN on: it looks again. */
+const onShow = () => { if (document.visibilityState === 'visible' && view.value === 'list') look() }
 const target = ref<Target | null>(null)
 const failure = ref<Failure>('no_network')
 const scanFound = ref(false)
@@ -300,6 +344,7 @@ function openNode(node: AndroidNode): void {
 
 function startScan(): void {
   clearTimers()
+  looking.value = false
   scanFound.value = false
   view.value = 'scan'
   // The camera finds a code on its own after a moment (a scripted timeline stands in for the lens). On iOS the code in
@@ -367,11 +412,14 @@ onMounted(() => {
     else if (kind === 'text') { address.value = shared.trim(); addressOpen.value = true }
   }
   currentId.value = localStorage.getItem(ANDROID_ACTIVE_KEY)
+  look()
+  document.addEventListener('visibilitychange', onShow)
   // The app looks at each node as the list opens.
   checkTimer = setTimeout(() => (checking.value = false), 900)
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onShow)
   clearTimers()
   if (checkTimer) clearTimeout(checkTimer)
 })

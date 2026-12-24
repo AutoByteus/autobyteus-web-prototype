@@ -8,7 +8,7 @@
 //
 // Scripted actors: a phone that scans the WireGuard code is on the VPN 6 s after the code is shown (never with the seed `phone_waits`:
 // the port is closed), and AutoByteus is opened on it 6 s later and connects by itself (REQ-013; never with the seed `phone_code`:
-// the phone app asks for Phone Setup's code, the fallback); Cloud server and Office PC are computers outside the two windows.
+// the phone app asks for Phone Setup's code, the fallback); a device that got a new code is back 8 s later; Cloud server and Office PC are computers outside the two windows.
 import { AB_VPN_ID, AB_VPN_NAME } from './productName.mjs'
 
 export const AB_VPN = AB_VPN_ID
@@ -23,6 +23,8 @@ const CODE_MS = 30 * 60_000
 const START_MS = 2200
 const PHONE_MS = 6000
 const NO_ANSWER_MS = 3000
+/** A device with its new code, or a computer that learned the new port, is back after this. */
+const BACK_MS = 8000
 /** Codes that can be pasted under Join without a second window (documented in the runbook). */
 export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-USED': 'used', 'abvpn_EXAMPLE-EXPIRED': 'expired', 'abvpn_EXAMPLE-NOANSWER': 'noAnswer' }
 
@@ -61,7 +63,7 @@ const serverOn = (key, name, extra = {}) => ({
   reached: false, problem: null, next: 2, devices: [], ...extra,
 })
 const fresh = (seed) => {
-  const s = { seed, installed: {}, enabled: {}, member: {}, server: null, codes: {}, seq: 0, phone: null, log: {} }
+  const s = { seed, installed: {}, enabled: {}, member: {}, server: null, codes: {}, seq: 0, phone: null, revoked: [], log: {} }
   if (seed === '') return s
   s.installed = { home: true, linux: true }
   s.enabled = { home: seed !== 'standby', linux: true }
@@ -94,6 +96,15 @@ export const readWorld = () => {
   try { s = ls ? JSON.parse(ls.getItem(AB_VPN_WORLD_KEY) || 'null') : memory } catch { s = null }
   if (!s || s.seed !== seed) { s = fresh(seed); write(s) }
   // The scripted phone: it scanned the code and turned the switch on.
+  const v = s.server
+  const back = v?.devices.filter((d) => d.back && now() >= d.back) ?? []
+  if (back.length) {
+    for (const d of back) { d.state = 'connected'; d.at = now(); d.old = null; d.back = 0; d.moving = false }
+    v.reached = true
+    // With every device back, the changed address is no problem any more.
+    if (v.problem?.kind === 'addressChanged' && !v.devices.some((d) => d.old)) v.problem = null
+    write(s)
+  }
   if (s.phone && s.phone.connectsAt && now() >= s.phone.connectsAt) {
     const d = s.server?.devices.find((x) => x.id === s.phone.id)
     if (d) { d.state = 'connected'; d.at = now(); s.server.reached = true; s.opens = s.seed === 'phone_code' ? 0 : now() + PHONE_MS }
@@ -105,8 +116,8 @@ export const readWorld = () => {
 const change = (fn) => { const s = readWorld(); const out = fn(s); write(s); return out }
 
 // ---------------------------------------------------------------- which computer
-export const keyOfNode = (nodeId, N) => (nodeId === N.E ? 'home' : nodeId === N.LINUX ? 'linux' : null)
-const NAME = { home: 'Home Mac', linux: 'linux-box' }
+export const keyOfNode = (nodeId, N) => (nodeId === N.E ? 'home' : nodeId === N.LINUX ? 'linux' : nodeId === N.D1 ? 'docker' : null)
+const NAME = { home: 'Home Mac', linux: 'linux-box', docker: 'docker' }
 const nameOfKey = (s, key) => (key === 'home' && s.seed === 'cloud' ? 'Cloud server' : NAME[key])
 export const installedOn = (nodeId, N) => Boolean(readWorld().installed[keyOfNode(nodeId, N)])
 export const enabledOn = (nodeId, N) => Boolean(readWorld().enabled[keyOfNode(nodeId, N)])
@@ -123,11 +134,11 @@ export const removeFrom = (nodeId, N) => change((s) => {
 
 /** The server of this world runs now: its extension is on and nothing stops it. */
 const serverRuns = (s) => Boolean(s.server && s.enabled[s.server.key] && now() >= s.server.startingUntil && s.server.problem?.kind !== 'portInUse')
-const answers = (s, member) => (member.server === 'Cloud server' && s.seed !== 'cloud' ? member.answers !== false : serverRuns(s) && s.server.devices.some((d) => d.nodeKey === member.key))
+const answers = (s, member) => (member.server === 'Cloud server' && s.seed !== 'cloud' ? member.answers !== false : serverRuns(s) && s.server.devices.some((d) => d.nodeKey === member.key && !d.old))
 const deviceView = (s, d) => {
   // A computer of this world follows its own node: off there, or the server off, it is not connected.
   const on = d.nodeKey === 'linux' || d.nodeKey === 'home' ? Boolean(s.enabled[d.nodeKey]) : d.state === 'connected'
-  return { id: d.id, kind: d.kind, name: d.name, state: d.state === 'new' ? 'new' : on && d.state === 'connected' ? 'connected' : 'away', lastSeen: d.at ?? null, old: Boolean(d.old) }
+  return { id: d.id, kind: d.kind, name: d.name, state: d.state === 'new' ? 'new' : on && d.state === 'connected' ? 'connected' : 'away', lastSeen: d.at ?? null, old: Boolean(d.old), moving: Boolean(d.moving) }
 }
 
 /** The status every surface reads: the extension's page, its card, the Nodes page and Phone Setup. */
@@ -135,7 +146,7 @@ export const status = (nodeId, N, { container = false } = {}) => {
   const s = readWorld()
   const key = keyOfNode(nodeId, N)
   const member = key ? s.member[key] : null
-  const base = { name: AB_VPN_NAME, computer: key ? nameOfKey(s, key) : 'this computer', canStart: !container, port: s.server?.port ?? AB_VPN_PORT, ip: null }
+  const base = { name: AB_VPN_NAME, computer: key ? nameOfKey(s, key) : 'this computer', container, port: s.server?.port ?? AB_VPN_PORT, ip: null }
   if (!member) return { ...base, state: 'new' }
   if (member.role === 'server') {
     const v = s.server
@@ -157,7 +168,7 @@ export const cardStatus = (nodeId, N, { other = null, enabled = true } = {}) => 
   const say = (ready, message, zh) => ({ ready, message, zh })
   const line = !enabled ? (other ? say(false, `Not in use: ${other} is this node’s network provider.`, `未使用：${other} 是此节点的网络提供者。`)
     : st.state === 'server' ? say(false, 'Off: the VPN is stopped.', '已关闭：VPN 已停止。') : say(false, 'Off.', '已关闭。'))
-    : st.state === 'new' ? say(false, 'Not set up yet.', '尚未设置。')
+    : st.state === 'new' ? say(false, null, null)
       : st.state === 'starting' ? say(false, 'Starting…', '正在启动…')
         : st.state === 'joined' ? (st.online ? say(true, `On the VPN of ${st.server}.`, `已加入 ${st.server} 的 VPN。`) : say(false, `${st.server} does not answer.`, `${st.server} 没有响应。`))
           : { portInUse: say(false, 'The VPN is not running.', 'VPN 未运行。'), addressUnknown: say(false, 'The VPN needs this computer’s internet address.', 'VPN 需要这台电脑的公网地址。'),
@@ -189,6 +200,9 @@ const ok = (output, delayMs = 150) => ({ status: 200, json: { output }, delayMs 
 const refuse = (code, message, delayMs = 400, httpStatus = 409) => ({ status: httpStatus, json: { code, message }, delayMs })
 const random = (n) => { let t = ''; const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for (let i = 0; i < n; i += 1) t += abc[Math.floor(Math.random() * abc.length)]; return t }
 const nextIp = (s) => `10.94.0.${s.server.next++}`
+const qrTextOf = (s) => `[Interface]\nPrivateKey = SYNTHETIC-${random(24)}\nAddress = 10.94.0.9/32\n[Peer]\nPublicKey = SYNTHETIC-${random(24)}\nEndpoint = ${s.address}:${s.port}\nAllowedIPs = 10.94.0.0/24\n`
+const fileNameOf = (label) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'computer'}.conf`
+const FILE_TEXT = '# Synthetic example, not a working file\n[Interface]\nPrivateKey = SYNTHETIC\n'
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/
 const HOST = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
 
@@ -199,7 +213,7 @@ export const action = (nodeId, N, name, input, context = {}) => {
     case 'status': return ok(st(), 60)
     case 'start': {
       change((s) => {
-        s.server = serverOn(key, nameOfKey(s, key), { startingUntil: now() + START_MS, lan: key === 'linux' ? '192.168.2.50' : LAN })
+        s.server = serverOn(key, nameOfKey(s, key), { startingUntil: now() + START_MS, lan: key === 'linux' ? '192.168.2.50' : key === 'docker' ? null : LAN })
         s.member[key] = { role: 'server', ip: '10.94.0.1' }
       })
       return ok(st())
@@ -217,9 +231,12 @@ export const action = (nodeId, N, name, input, context = {}) => {
       if (example === 'noAnswer' || !serverRuns(s)) return { ...refuse('NO_ANSWER', 'The server did not answer.', NO_ANSWER_MS), json: { code: 'NO_ANSWER', message: made ? s.server?.name ?? 'Cloud server' : 'Cloud server' } }
       change((w) => {
         w.codes[code].used = true
-        const ip = nextIp(w)
-        // Joining again replaces the computer's earlier entry.
-        w.server.devices = [...w.server.devices.filter((d) => d.nodeKey !== key), { id: `d-${++w.seq}`, kind: 'computer', nodeKey: key, name: nameOfKey(w, key), ip, state: 'connected', at: now(), code }]
+        // Joining again, or with a device's new code, keeps the computer's place in the list and its name.
+        const place = w.server.devices.findIndex((d) => d.id === w.codes[code].device || d.nodeKey === key)
+        const before = w.server.devices[place]
+        const ip = before?.ip ?? nextIp(w)
+        const joined = { id: before?.id ?? `d-${++w.seq}`, kind: 'computer', nodeKey: key, name: before?.name ?? nameOfKey(w, key), ip, state: 'connected', at: now(), code }
+        if (before) w.server.devices[place] = joined; else w.server.devices.push(joined)
         w.server.reached = true
         w.member[key] = { role: 'joined', server: w.server.name, ip }
       })
@@ -241,6 +258,23 @@ export const action = (nodeId, N, name, input, context = {}) => {
       const d = s.server?.devices.find((x) => x.code && x.code === input?.code)
       return ok({ joined: d?.name ?? null, expired: now() > (s.codes[input?.code]?.expiresAt ?? 0) }, 60)
     }
+    /**
+     * A new code for a device that holds the old address or port (REQ-015): it stays in the list under its name, and is back once it has the
+     * code. A computer pastes a join code, a phone scans, a WireGuard file is saved again.
+     */
+    case 'renewDevice': {
+      const code = `abvpn_${random(8)}${random(24)}${random(20)}`
+      const expiresAt = now() + CODE_MS
+      const d = change((s) => {
+        const x = s.server.devices.find((y) => y.id === input?.id)
+        if (x.kind === 'computer') s.codes[code] = { server: key, expiresAt, used: false, device: x.id }
+        // A computer of this world comes back when its own window joins; the others by themselves.
+        if (!['home', 'linux', 'docker'].includes(x.nodeKey)) x.back = s.seed === 'phone_waits' ? 0 : now() + BACK_MS
+        return x
+      })
+      const file = { fileName: fileNameOf(d.name), content: FILE_TEXT }
+      return ok({ id: d.id, name: d.name, kind: d.kind, code, expiresAt, qrText: qrTextOf(st()), file }, 400)
+    }
     case 'addPhone': {
       // One phone waits at a time: a new code replaces the one never used.
       const id = change((s) => {
@@ -250,22 +284,24 @@ export const action = (nodeId, N, name, input, context = {}) => {
         s.phone = { id: d.id, connectsAt: s.seed === 'phone_waits' ? 0 : now() + PHONE_MS }
         return d.id
       })
-      return ok({ id, qrText: `[Interface]\nPrivateKey = SYNTHETIC-${random(24)}\nAddress = 10.94.0.9/32\n[Peer]\nPublicKey = SYNTHETIC-${random(24)}\nEndpoint = ${st().address}:${st().port}\nAllowedIPs = 10.94.0.0/24\n` }, 400)
+      return ok({ id, qrText: qrTextOf(st()) }, 400)
     }
     case 'deviceState': {
       const d = st().devices?.find((x) => x.id === input?.id)
-      return ok({ state: d?.state ?? 'removed' }, 60)
+      return ok({ state: d?.state ?? 'removed', name: d?.name ?? null, old: d?.old ?? false }, 60)
     }
     case 'addFile': {
       const label = String(input?.name ?? '').trim()
       change((s) => { s.server.devices.push({ id: `d-${++s.seq}`, kind: 'file', name: label, ip: nextIp(s), state: 'new', at: null }) })
-      return ok({ fileName: `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'computer'}.conf`, content: '# Synthetic example, not a working file\n[Interface]\nPrivateKey = SYNTHETIC\n' }, 400)
+      return ok({ fileName: fileNameOf(label), content: FILE_TEXT }, 400)
     }
     case 'removeDevice': {
       change((s) => {
         const d = s.server.devices.find((x) => x.id === input?.id)
         s.server.devices = s.server.devices.filter((x) => x.id !== input?.id)
         if (s.phone?.id === input?.id) s.phone = null
+        // Removing a phone also ends its access to this node (the devices list of Phone Setup follows).
+        if (d?.kind === 'phone') s.revoked = [...(s.revoked ?? []), d.name]
         // A removed computer of this world stays "joined" there; the server no longer answers it.
         return d
       })
@@ -274,13 +310,28 @@ export const action = (nodeId, N, name, input, context = {}) => {
     case 'setAddress': {
       const value = String(input?.address ?? '').trim().replace(/\.$/, '')
       if (!IPV4.test(value) && !HOST.test(value)) return refuse('ADDRESS_INVALID', 'Not an address.', 100, 400)
+      const port = Number(input?.port ?? readWorld().server.port)
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) return refuse('PORT_INVALID', 'Not a port.', 100, 400)
       if (input?.keep && input.password === 'wrong') return refuse('DOMAIN_REFUSED', 'The provider refused the name or password.', 1400)
       change((s) => {
         const before = s.server.domain?.name ?? s.server.address
+        const portBefore = s.server.port
+        s.server.port = port
         if (IPV4.test(value)) { s.server.domain = null; s.server.address = value } else { s.server.domain = { name: value, keep: Boolean(input?.keep), user: input?.user ?? '' }; s.server.address ??= PUBLIC }
         if (['domainRefused', 'domainUnreachable'].includes(s.server.problem?.kind)) s.server.problem = null
-        // Phones and files hold the address they were made with; joined computers learn the new one while connected.
-        if (before && before !== value) for (const d of s.server.devices) if (d.kind !== 'computer' || d.state !== 'connected') d.old = d.old || before
+        // Phones and files hold the address and port they were made with; computers learn the new ones while connected.
+        const moved = portBefore !== port
+        if ((before && before !== value) || moved) for (const d of s.server.devices) {
+          if (d.state === 'new' && d.kind === 'phone') continue
+          const connected = deviceView(s, d).state === 'connected'
+          if (d.kind !== 'computer' || !connected) d.old = d.old || `${before}:${portBefore}`
+          if (!connected && d.state === 'connected') { d.state = 'away'; d.at = now() }
+          if (!moved || !connected) continue
+          // The new port must be opened first; then the computers are back by themselves.
+          d.state = 'away'; d.at = now()
+          if (d.kind === 'computer') { d.moving = true; d.back = now() + BACK_MS }
+        }
+        if (moved) { s.server.reached = false; if (s.server.problem?.kind === 'portInUse') s.server.problem = null }
         if (s.server.problem?.kind === 'addressChanged') s.server.problem = null
       })
       return ok(st(), 1400)
@@ -295,5 +346,7 @@ export const action = (nodeId, N, name, input, context = {}) => {
 }
 /** AutoByteus was opened on a phone its owner has just added: it connects by itself, once (REQ-013). */
 export const phoneOpened = () => { const s = readWorld(); if (!s.opens || now() < s.opens) return false; s.opens = 0; write(s); return true }
+/** The phones removed on the VPN's page since the last call: their access to this node ends too. */
+export const takeRevoked = () => { const s = readWorld(); const names = s.revoked ?? []; if (names.length) { s.revoked = []; write(s) } return names }
 /** The phone app paired with the node: the device takes the phone's name. */
 export const phonePaired = (name) => change((s) => { const d = s.server?.devices.filter((x) => x.kind === 'phone' && x.name === 'Phone').at(-1); if (d) d.name = name })

@@ -9,6 +9,12 @@
       <NuxtLink :to="`/settings?section=extensions&extension=${AB_VPN_ID}`" :class="SECONDARY" data-testid="phone-vpn-open">{{ t('phoneVpn.open', { name }) }}</NuxtLink>
     </div>
 
+    <!-- A phone that only needed a new code: AutoByteus on it knows this node already. -->
+    <div v-else-if="renewed" class="flex flex-col items-start gap-3" data-testid="phone-vpn-renewed">
+      <p class="flex items-center gap-2 text-sm font-medium text-emerald-700" role="status"><Icon icon="heroicons:check-circle-20-solid" class="h-5 w-5 flex-shrink-0" aria-hidden="true" />{{ t('phoneVpn.renewed', { phone: renewing }) }}</p>
+      <NuxtLink :to="`/settings?section=extensions&extension=${AB_VPN_ID}`" :class="SECONDARY" data-testid="phone-vpn-open">{{ t('phoneVpn.open', { name }) }}</NuxtLink>
+    </div>
+
     <div v-else-if="pairedPhone" class="flex flex-col items-start gap-3" data-testid="phone-vpn-done">
       <p class="flex items-center gap-2 text-sm font-medium text-emerald-700" role="status"><Icon icon="heroicons:check-circle-20-solid" class="h-5 w-5 flex-shrink-0" aria-hidden="true" />{{ t('phoneVpn.paired', { phone: pairedPhone, node: store.nodeName }) }}</p>
       <button type="button" :class="SECONDARY" data-testid="phone-vpn-another" @click="again">{{ t('phoneVpn.another') }}</button>
@@ -32,9 +38,9 @@
         </div>
         <div class="min-w-0 flex-1">
           <ol class="space-y-2.5" data-testid="phone-vpn-steps">
-            <li v-for="n in 3" :key="n" class="flex items-start gap-3 text-sm leading-6" :class="onVpn && n < 3 ? 'text-slate-500' : 'text-slate-900'">
+            <li v-for="n in (renewing ? 2 : 3)" :key="n" class="flex items-start gap-3 text-sm leading-6" :class="onVpn && n < 3 ? 'text-slate-500' : 'text-slate-900'">
               <span class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold" :class="onVpn && n < 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'" aria-hidden="true"><Icon v-if="onVpn && n < 3" icon="heroicons:check-20-solid" class="h-4 w-4" /><template v-else>{{ n }}</template></span>
-              <span class="min-w-0" :class="onVpn && n === 3 ? 'font-semibold' : ''">{{ t(`phoneVpn.step${n}`) }}</span>
+              <span class="min-w-0" :class="onVpn && n === 3 ? 'font-semibold' : ''">{{ renewing ? t(`phoneVpn.renew${n}`, { phone: renewing }) : t(`phoneVpn.step${n}`) }}</span>
             </li>
           </ol>
           <template v-if="qr">
@@ -78,7 +84,7 @@ import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { extensionStatusOf } from '~/types/extensions';
 
-const props = defineProps<{ name: string; showAtOnce: boolean }>();
+const props = defineProps<{ name: string; showAtOnce: boolean; renew: string }>();
 type VpnStatus = { state: 'new' | 'starting' | 'server' | 'joined'; online?: boolean; server?: string; port: number; devices?: { kind: string; state: string }[] };
 
 const PRIMARY = 'inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
@@ -103,7 +109,11 @@ const onVpn = ref(false);
 const trouble = ref(false);
 const error = ref('');
 const pairedPhone = ref('');
+/** The phone of this name gets a new code (the VPN's address or port changed); it keeps its place and AutoByteus on it stays connected to this node. */
+const renewing = ref('');
+const renewed = ref(false);
 let deviceId = '';
+const renewId = ref(props.renew);
 /** The phones connected before this one, to notice the new one. */
 let known: Set<string> | null = null;
 const remember = (): void => { known = new Set(store.activeDevices.map((device) => device.deviceId)); };
@@ -115,8 +125,9 @@ async function showVpnCode(): Promise<void> {
   try {
     // Without Phone access no phone can connect; the button says that it turns it on.
     if (!store.phoneAccessEnabled) await store.setPhoneAccessEnabled(true);
-    const made = await act<{ id: string; qrText: string }>('addPhone');
+    const made = await act<{ id: string; name?: string; qrText: string }>(renewId.value ? 'renewDevice' : 'addPhone', renewId.value ? { id: renewId.value } : {});
     deviceId = made.id;
+    renewing.value = made.name ?? '';
     remember();
     qr.value = await toQrCodeDataUrl(made.qrText);
   } catch (cause) {
@@ -139,7 +150,8 @@ function again(): void {
 
 async function follow(): Promise<void> {
   status.value = await act<VpnStatus>('status').catch(() => status.value);
-  if (qr.value && deviceId && !onVpn.value) onVpn.value = (await act<{ state: string }>('deviceState', { id: deviceId }).catch(() => null))?.state === 'connected';
+  if (qr.value && deviceId && !onVpn.value) onVpn.value = await act<{ state: string; old: boolean }>('deviceState', { id: deviceId }).then((d) => d.state === 'connected' && !d.old).catch(() => false);
+  if (renewing.value) { if (onVpn.value) { renewed.value = true; qr.value = null; } return; }
   if (!known || !(qr.value || store.codePhase === 'shown')) return;
   await store.refreshDevices().catch(() => undefined);
   const added = store.activeDevices.find((device) => !known!.has(device.deviceId));

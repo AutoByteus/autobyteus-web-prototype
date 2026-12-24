@@ -39,7 +39,7 @@
       <NuxtLink
         v-else-if="!vpnText && mode !== 'vpnOffer'"
         :to="isAbVpn ? `/settings?section=extensions&extension=${AB_VPN_ID}` : '/settings?section=extensions#network-providers'"
-        class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="pn-setup-action inline-flex min-h-9 max-w-full flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-center text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="private-network-setup-link"
       >{{ setupAction }}</NuxtLink>
     </div>
@@ -291,7 +291,7 @@ const mode = computed<'setup' | 'notReady' | 'found' | 'vpnOffer'>(() => {
 /** Requests over the private network need it ready; a request by plain address (D-5) arrives without it. */
 const shownRequests = computed(() => network.pending.filter((request) => !request.machine || mode.value === 'found'))
 const setupText = computed(() => {
-  if (isAbVpn.value && item.value?.state === 'installed' && item.value.enabled) return extensionStatusOf(item.value, String(resolvedLocale.value ?? 'en')).message ?? ''
+  if (isAbVpn.value && item.value?.state === 'installed' && item.value.enabled) return extensionStatusOf(item.value, String(resolvedLocale.value ?? 'en')).message ?? t('nodes.abVpn.notSetUp')
   if (vpnText.value) return vpnText.value
   if (mode.value === 'notReady') return (item.value?.starting ? item.value.message : null) ?? network.overview?.message ?? ''
   const name = networkName.value

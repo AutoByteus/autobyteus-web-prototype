@@ -650,9 +650,11 @@ export const attachPrivateNetwork = (world, options = {}) => {
       ...base, state: 'installed', enabled: rec.installed.enabled, ready: status.ready, message: rec.updateFailure ?? status.message, starting,
       // shared-file-system-834 (design, DC-006, DC-007): the status line in other languages, and what turning it off stops.
       turnOffWarning: status.turnOff ?? null,
-      // autobyteus-vpn-945 (design, proposed): what Remove ends, in the extension's own words; and that it is not set up yet, so
-      // its settings open by themselves after Install.
-      removeWarning: status.remove ?? null, needsSetup: entry.id === AB_VPN && abVpnOf(nodeId).state === 'new',
+      // autobyteus-vpn-945 (design, proposed): what Remove ends, in the extension's own words; and that it is not set up yet:
+      // nothing is wrong, so every network provider then looks neutral.
+      removeWarning: status.remove ?? null,
+      needsSetup: rec.installed.enabled && ((entry.id === AB_VPN && abVpnOf(nodeId).state === 'new') || (entry.id === TAILSCALE && membershipOf(nodeId).state === 'notJoined')
+        || (entry.id === OWN_VPN && !ownVpnStatus(nodeId).used && !status.ready)),
       statusTranslations: status.zh && !rec.updateFailure ? { 'zh-CN': { message: status.zh, turnOffWarning: status.turnOffZh ?? null, removeWarning: status.removeZh ?? null } } : null,
       update: !newer ? 'none' : supported(entry) ? 'available' : 'needsNewerAutoByteus',
     }

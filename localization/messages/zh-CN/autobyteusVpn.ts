@@ -3,6 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 // autobyteus-vpn-945 （设计）：“节点”页面和手机设置中我们自己的 VPN（autobyteus-945）。产品名称来自扩展。
 const autobyteusVpnMessages = {
   'nodes.abVpn.foundLead': "你的 VPN 上、且不在以上两个列表中的 AutoByteus 节点。用访问码控制它，或与它配对。",
+  'nodes.abVpn.notSetUp': "尚未设置。",
   'nodes.abVpn.looking': "正在查找你 VPN 上的节点…",
   'nodes.abVpn.empty': "你的 VPN 上没有其他节点。",
   'nodes.abVpn.findableHelp': "此 VPN 上你的其他节点能看到此节点，并可以请求配对。只有你添加的设备在此 VPN 上。",
@@ -28,6 +29,9 @@ const autobyteusVpnMessages = {
   'phoneVpn.already': "已在此 VPN 上的手机，用此二维码连接到 {{node}}。",
   'phoneVpn.paired': "{{phone}} 已连接到 {{node}}。",
   'phoneVpn.another': "添加另一部手机",
+  'phoneVpn.renew1': "在 {{phone}} 的 WireGuard 中删除旧条目，然后点按 +，扫描此二维码。",
+  'phoneVpn.renew2': "打开 WireGuard 中的开关。",
+  'phoneVpn.renewed': "{{phone}} 已回到你的 VPN。",
   'phoneVpn.subtitle': "把手机连接到 {{name}}，在家和外出都能用。",
 } satisfies TranslationCatalog;
 export default autobyteusVpnMessages;

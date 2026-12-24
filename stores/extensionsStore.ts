@@ -8,6 +8,7 @@ import {
   UpdateExtension,
 } from '~/graphql/mutations/extensionsMutations';
 import { callExtensionAction } from '~/services/extensions/extensionActionClient';
+import { AB_VPN_ID } from '~/prototype/autobyteus-vpn/productName.mjs';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { PRIVATE_NETWORK_ROLE, type ExtensionItem, type ExtensionList } from '~/types/extensions';
@@ -135,8 +136,8 @@ export const useExtensionsStore = defineStore('extensions', {
         this.error = null;
         for (const id of Object.keys(this.justInstalled)) {
           const item = this.itemOf(id);
-          // autobyteus-vpn-945 (design): an extension that does nothing until it is set up opens its settings after Install.
-          if (item?.needsSetup && item.enabled && item.state === 'installed' && !item.starting) this.openPages[id] = true;
+          // autobyteus-vpn-945 (design): our VPN's settings open after Install, for its Start or Join. The other providers stay as they are.
+          if (id === AB_VPN_ID && item?.needsSetup && item.enabled && item.state === 'installed' && !item.starting) this.openPages[id] = true;
           if (!item || item.state === 'failed' || (item.state === 'installed' && !item.starting)) delete this.justInstalled[id];
         }
       } catch (error) {

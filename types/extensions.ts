@@ -46,7 +46,7 @@ export interface ExtensionItem {
   statusTranslations?: Record<string, { message: string; turnOffWarning: string | null; removeWarning?: string | null }> | null
   /**
    * autobyteus-vpn-945 (design, proposed fields): `removeWarning` is what Remove ends, in the extension's own words;
-   * `needsSetup` says it does nothing until it is set up, so its settings open by themselves after Install.
+   * `needsSetup` says it is not set up yet: nothing is wrong, so the card looks neutral ("Not set up"), for every network provider.
    */
   removeWarning?: string | null
   needsSetup?: boolean

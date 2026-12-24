@@ -3,6 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 // autobyteus-vpn-945 (design): our own VPN on the Nodes page and in Phone Setup (autobyteus-945). Its product name comes from the extension.
 const autobyteusVpnMessages = {
   'nodes.abVpn.foundLead': "AutoByteus nodes on your VPN that are in neither list above. Control one with its access code, or pair with it.",
+  'nodes.abVpn.notSetUp': "Not set up yet.",
   'nodes.abVpn.looking': "Looking for nodes on your VPN…",
   'nodes.abVpn.empty': "No other nodes on your VPN.",
   'nodes.abVpn.findableHelp': "Your other nodes on this VPN see this node and can ask to pair. Only devices you added are on it.",
@@ -28,6 +29,9 @@ const autobyteusVpnMessages = {
   'phoneVpn.already': "A phone that is on the VPN already connects to {{node}} with this code.",
   'phoneVpn.paired': "{{phone}} is connected to {{node}}.",
   'phoneVpn.another': "Add another phone",
+  'phoneVpn.renew1': "In WireGuard on {{phone}}, delete the old entry. Then tap + and scan this code.",
+  'phoneVpn.renew2': "Turn on the switch in WireGuard.",
+  'phoneVpn.renewed': "{{phone}} is back on your VPN.",
   'phoneVpn.subtitle': "Connect a phone to {{name}}, at home and away.",
 } satisfies TranslationCatalog;
 export default autobyteusVpnMessages;

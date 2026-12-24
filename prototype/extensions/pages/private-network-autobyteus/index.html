@@ -36,6 +36,9 @@ hr{height:1px;background:#e5e7eb;border:0;margin:0;width:100%}
 .note h3{color:#1e3a8a}
 .warn{background:#fffbeb;color:#78350f}.warn h3{color:#78350f}
 .note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.note label{color:inherit}.inline{display:inline;color:inherit;text-decoration:underline;white-space:normal;text-align:left}.inline:hover{color:inherit}
+.told,.device .state.told{color:#92400e}
+.fold.link{color:#1d4ed8}
 .fold{background:none;border:0;padding:0;color:inherit;display:flex;align-items:center;gap:4px}
 .fold svg{width:16px;height:16px;transition:transform .15s}.fold[aria-expanded=true] svg{transform:rotate(90deg)}
 .devices{list-style:none;margin:0;padding:0;width:100%}
@@ -51,6 +54,7 @@ hr{height:1px;background:#e5e7eb;border:0;margin:0;width:100%}
 label{font-weight:500;color:#374151}
 .check{display:flex;gap:8px;align-items:center;font-weight:400}.check input{width:16px;height:16px;padding:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:100%}
+.fields.four{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .fields div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .foot{font-size:12px;line-height:16px;color:#6b7280}
 </style>
@@ -82,7 +86,9 @@ const TEXT = {
   start: ['Start', '启动'], starting: ['Starting…', '正在启动…'],
   joinTitle: ['Join a VPN you already started', '加入已经启动的 VPN'],
   joinText: ['On the computer that runs it, choose Add a computer. Paste the code here.', '在运行 VPN 的电脑上选择“添加电脑”，然后把加入码粘贴到这里。'],
-  dockerText: ['The VPN can’t start in a Docker node. Start it on a computer, then join from here.', '无法在 Docker 节点中启动 VPN。请在一台电脑上启动它，然后在这里加入。'],
+  cloudLink: ['On a cloud server?', '在云服务器上？'],
+  cloudText: ['Run this on the server. It starts the VPN there and prints two codes: paste the join code below; the access code lets you control the server afterwards.', '请在服务器上运行此命令。它会在那里启动 VPN 并显示两个码：把加入码粘贴到下方；访问码用于之后控制这台服务器。'],
+  command: ['Command', '命令'],
   code: ['Code', '加入码'], join: ['Join', '加入'], joining: ['Joining…', '正在加入…'],
   CODE_EMPTY: ['Paste the code first.', '请先粘贴加入码。'],
   CODE_WRONG: ['That is not a code for this VPN. Copy the whole code again.', '这不是此 VPN 的加入码。请重新复制完整的加入码。'],
@@ -95,6 +101,9 @@ const TEXT = {
   portHome: ['At home: in your router, forward it to this computer, {lan}.', '在家里：在路由器中把它转发到这台电脑 {lan}。'],
   portCloud: ['On a cloud server: allow it in your provider’s firewall.', '在云服务器上：在服务商的防火墙中允许它。'],
   portOnlyCloud: ['Allow it in your cloud provider’s firewall.', '请在云服务商的防火墙中允许它。'],
+  portDocker: ['In Docker: publish it from the container, as {port}:{port}/udp.', '在 Docker 中：从容器发布它，写作 {port}:{port}/udp。'],
+  portHomeDocker: ['At home: in your router, forward it to the computer that runs Docker.', '在家里：在路由器中把它转发到运行 Docker 的电脑。'],
+  portTaken: ['Already used on your router?', '路由器上已被占用？'], changePort: ['Change the port', '更改端口'],
   portProof: ['The first device that connects shows that it works.', '第一台设备连接成功，就说明端口已开放。'],
   portHelp: ['A device doesn’t connect?', '设备连接不上？'],
   help1: ['Check that the rule says UDP, not TCP.', '请检查规则中是 UDP，而不是 TCP。'],
@@ -102,7 +111,11 @@ const TEXT = {
   help3: ['Ask your internet provider for a public IPv4 address. Without one, run the VPN on a cloud server.', '请向宽带运营商要一个公网 IPv4 地址。没有的话，请在云服务器上运行 VPN。'],
   devices: ['Devices', '设备'], none: ['No devices yet.', '还没有设备。'],
   connected: ['Connected', '已连接'], fresh: ['Not connected yet', '尚未连接'], away: ['Last seen {when}', '上次在线：{when}'],
-  oldAddress: ['It uses the old address: remove it and add it again.', '它使用旧地址：请移除后重新添加。'],
+  oldAddress: ['Old address', '旧地址'], newFile: ['New file', '新的文件'], moving: ['Reconnecting…', '正在重新连接…'],
+  renewText: ['Paste this code on {name}, under Join.', '请在 {name} 上的“加入”处粘贴此加入码。'],
+  renewFile: ['Saved. On {name}, replace the old file in the WireGuard app with it, then delete it.', '已保存。请在 {name} 的 WireGuard 应用中用它替换旧文件，然后删除它。'],
+  toldOne: ['{names} doesn’t know the change yet. Give it a new code above.', '{names} 还不知道此更改。请在上方为它生成新的加入码。'],
+  toldMany: ['{names} don’t know the change yet. Give each a new code above.', '{names} 还不知道此更改。请在上方为每台设备生成新的加入码。'],
   addComputer: ['Add a computer', '添加电脑'], addPhone: ['Add a phone', '添加手机'],
   addText: ['On the other computer, install {product} and paste this code under Join.', '在另一台电脑上安装 {product}，并在“加入”处粘贴此加入码。'],
   codeOnce: ['Works once, for 30 minutes.', '只能使用一次，30 分钟内有效。'],
@@ -116,25 +129,28 @@ const TEXT = {
   nameFirst: ['Enter a name first.', '请先输入名称。'],
   remove: ['Remove', '移除'], cancel: ['Cancel', '取消'],
   removeAsk: ['Remove {name}? It is cut off at once. To come back, it must be added again.', '移除 {name}？它会立即断开。要恢复使用，需要重新添加。'],
+  removePhone: ['Remove {name}? It is cut off at once and can no longer open this node. To come back, it must be added again.', '移除 {name}？它会立即断开，也不能再打开此节点。要恢复使用，需要重新添加。'],
   address: ['Address', '地址'], addressPort: ['{address}, UDP port {port}', '{address}，UDP 端口 {port}'], change: ['Change', '更改'],
   addressHint: ['A home address can change. A domain name keeps up with it.', '家里的地址可能会变。域名可以跟上它的变化。'],
   useDomain: ['Use a domain name', '使用域名'],
   addressField: ['Internet address or domain name', '公网地址或域名'],
   keep: ['This computer keeps the domain name up to date', '由这台电脑更新域名'],
-  provider: ['Domain provider', '域名服务商'], user: ['User name', '用户名'], password: ['Update password', '更新密码'],
+  found: ['AutoByteus asks an outside service for this address.', 'AutoByteus 通过外部服务查询此地址。'],
+  port: ['UDP port', 'UDP 端口'], PORT_INVALID: ['Enter a port from 1024 to 65535.', '请输入 1024 到 65535 之间的端口。'],
+  provider: ['Domain provider', '域名服务商'], other: ['Other', '其他'], updateAddress: ['Update address', '更新地址'], user: ['User name', '用户名'], password: ['Update password', '更新密码'],
   keepHint: ['Not needed if your router does it.', '如果路由器会更新它，则不需要。'],
   save: ['Save', '保存'], saving: ['Checking…', '正在检查…'],
   ADDRESS_INVALID: ['Enter an address such as 203.0.113.24, or a domain name.', '请输入地址（例如 203.0.113.24）或域名。'],
   DOMAIN_REFUSED: ['The domain provider did not accept the user name or password. Check both.', '域名服务商不接受此用户名或密码。请检查两者。'],
-  FIELDS: ['Enter the user name and the update password.', '请输入用户名和更新密码。'],
+  FIELDS: ['Fill in every field.', '请填写所有字段。'],
   unknownTitle: ['This computer’s internet address was not found', '没有找到这台电脑的公网地址'],
   unknownText: ['Enter it here. Your router or cloud provider shows it.', '请在这里输入。路由器或云服务商的页面上会显示它。'],
   changedTitle: ['This computer’s internet address changed', '这台电脑的公网地址变了'],
-  changedText: ['Use a domain name, so this doesn’t happen again. Then remove the devices below and add them again.', '请使用域名，避免再次发生。然后移除下面的设备并重新添加。'],
+  changedText: ['Use a domain name, so this doesn’t happen again. Then give each device a new code.', '请使用域名，避免再次发生。然后为每台设备生成新的加入码。'],
   awayTitle: ['This computer is on another network', '这台电脑在另一个网络中'],
   awayText: ['Take it back to the network where the port is open.', '请把它带回开放了端口的网络。'],
   portUsedTitle: ['Another program uses UDP port {port}', '另一个程序占用了 UDP 端口 {port}'],
-  portUsedText: ['Quit that program, then try again.', '请退出该程序，然后重试。'], tryAgain: ['Try again', '重试'],
+  portUsedText: ['Quit that program, then try again. If you change the port instead, every device needs a new code.', '请退出该程序，然后重试。如果改用其他端口，每台设备都需要新的加入码。'], tryAgain: ['Try again', '重试'],
   refusedTitle: ['{domain} was not updated', '{domain} 没有更新'],
   refusedText: ['The domain provider refused the password. Enter it again.', '域名服务商拒绝了密码。请重新输入。'],
   unreachText: ['The domain provider did not answer. This computer keeps trying.', '域名服务商没有响应。这台电脑会继续重试。'],
@@ -153,7 +169,9 @@ const when = (ms) => {
 
 const root = document.getElementById('root');
 // What is open on the page, besides what the extension's status says.
-const ui = { s: null, off: false, busy: '', error: {}, help: false, panel: '', code: null, joined: '', copied: false, file: '', saved: false, ask: '', keep: null };
+const ui = { s: null, off: false, busy: '', error: {}, help: false, panel: '', code: null, joined: '', copied: false, file: '', saved: false, ask: '', keep: null, provider: '', cloud: false, renew: null, first: '' };
+// PLACEHOLDER: the architecture gives the real command.
+const COMMAND = 'autobyteus vpn start';
 const err = (k) => (ui.error[k] ? `<p class="error" role="alert">${esc(ui.error[k])}</p>` : '');
 const button = (id, kind, label, busyLabel) => `<button type="button" id="${id}" class="${kind}${ui.busy === id ? ' busy' : ''}">${ui.busy === id && busyLabel ? busyLabel : label}</button>`;
 const chevron = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -161,28 +179,44 @@ const chevron = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stro
 const joinField = (main) => `${err('join')}<div class="row wide"><input id="code" class="mono grow" autocomplete="off" spellcheck="false" aria-label="${t('code')}" placeholder="abvpn_…">${button('join', main ? 'primary' : 'secondary', t('join'), t('joining'))}</div>`;
 
 function fresh(s) {
-  if (!s.canStart) return `<div class="part"><h3>${t('joinTitle')}</h3><p class="text">${t('dockerText')}</p>${joinField(true)}</div>`;
-  return `<div class="part"><h3>${t('startTitle')}</h3><p class="text">${t('startText')}</p>${button('start', 'primary', t('start'), t('starting'))}</div>
+  const cloud = ui.cloud ? `<div class="panel"><p class="text">${t('cloudText')}</p><input id="command" class="mono" readonly aria-label="${t('command')}" value="${COMMAND}"><div class="row">${button('copyCommand', 'secondary', ui.copied ? t('copied') : t('copy'))}</div></div>` : '';
+  return `<div class="part"><h3>${t('startTitle')}</h3><p class="text">${t('startText')}</p>${button('start', 'primary', t('start'), t('starting'))}
+    <button type="button" class="fold link" id="cloud" aria-expanded="${ui.cloud}">${chevron}${t('cloudLink')}</button>${cloud}</div>
     <hr><div class="part"><h3>${t('joinTitle')}</h3><p class="text">${t('joinText')}</p>${joinField(false)}</div>`;
 }
+/** "Change the port" opens here, in the note that names the port: the address form below may be out of view. */
+const portForm = (s) => `<label for="port">${t('port')}</label><div class="row"><input id="port" inputmode="numeric" autocomplete="off" style="width:110px" value="${s.port}">${button('savePort', 'primary', t('save'), t('saving'))}${button('closePanel', 'secondary', t('cancel'))}</div>${err('address')}`;
 function notice(s) {
   const kind = s.problem?.kind;
   const box = (title, text, action = '') => `<div class="note warn" role="status"><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
   if (kind === 'addressUnknown') return `<div class="part"><h3>${t('unknownTitle')}</h3><p class="text">${t('unknownText')}</p><div class="wide">${addressForm(s, true)}</div></div>`;
-  if (kind === 'portInUse') return box(t('portUsedTitle', { port: s.port }), t('portUsedText'), button('tryAgain', 'primary', t('tryAgain'), t('starting')));
-  if (kind === 'addressChanged') return box(t('changedTitle'), t('changedText'), ui.panel === 'address' ? '' : button('changeAddress', 'primary', t('useDomain')));
+  if (kind === 'portInUse') return box(t('portUsedTitle', { port: s.port }), t('portUsedText'), ui.panel === 'port' ? portForm(s) : `<div class="row">${button('tryAgain', 'primary', t('tryAgain'), t('starting'))}${button('changePort', 'secondary', t('changePort'))}</div>`);
+  if (kind === 'addressChanged') return box(t('changedTitle'), t('changedText'), ui.panel === 'address' ? '' : button('useDomain', 'primary', t('useDomain')));
   if (kind === 'away') return box(t('awayTitle'), t('awayText'));
   if (kind === 'domainRefused') return box(t('refusedTitle', { domain: s.domain.name }), t('refusedText'), ui.panel === 'address' ? '' : button('changeAddress', 'primary', t('enterPassword')));
   if (kind === 'domainUnreachable') return box(t('refusedTitle', { domain: s.domain.name }), t('unreachText'));
   if (s.reached) return '';
   const help = ui.help ? `<ul><li>${t('help1')}</li>${s.cloud ? '' : `<li>${t('help2')}</li><li>${t('help3')}</li>`}</ul>` : '';
-  return `<div class="note"><h3>${t('portTitle', { port: s.port })}</h3>${s.cloud ? `<p>${t('portOnlyCloud')}</p>` : `<p>${t('portHome', { lan: s.lan })}</p><p>${t('portCloud')}</p>`}<p>${t('portProof')}</p>
+  return `<div class="note"><h3>${t('portTitle', { port: s.port })}</h3>${s.cloud ? `<p>${t('portOnlyCloud')}</p>` : `${s.container ? `<p>${t('portDocker', { port: s.port })}</p><p>${t('portHomeDocker')}</p>` : `<p>${t('portHome', { lan: s.lan })}</p>`}<p>${t('portCloud')}</p>`}${s.cloud ? '' : ui.panel === 'port' ? portForm(s) : `<p>${t('portTaken')} <button type="button" class="link inline" id="changePort">${t('changePort')}</button></p>`}<p>${t('portProof')}</p>
     <button type="button" class="fold" id="help" aria-expanded="${ui.help}">${chevron}${t('portHelp')}</button>${help}</div>`;
 }
-function deviceRow(d, told) {
-  const state = d.state === 'connected' ? t('connected') : d.state === 'new' ? t('fresh') : t('away', { when: when(d.lastSeen) });
-  const ask = ui.ask === d.id ? `<div class="ask"><p>${esc(t('removeAsk', { name: d.name }))}</p><div class="row">${button('cancelAsk', 'secondary', t('cancel'))}${button('removeYes', 'danger', t('remove'))}</div></div>` : '';
-  return `<li><div class="device"><span class="dot${d.state === 'connected' ? ' on' : ''}"></span><span><b>${esc(d.name)}</b> <span class="state">${esc(state)}</span></span>${ui.ask === d.id ? '<span></span>' : `<button type="button" class="quiet" data-remove="${esc(d.id)}" aria-label="${esc(`${t('remove')} ${d.name}`)}">${t('remove')}</button>`}</div>${d.old && !told && d.state !== 'connected' ? `<p class="sub">${t('oldAddress')}</p>` : ''}${ask}</li>`;
+const codeBox = (code, over, id) => (over ? `<p class="error">${t('codeOver')}</p>` : `<input id="${id}" class="mono wide" readonly aria-label="${t('code')}" value="${esc(code)}"><p class="text">${t('codeOnce')}</p>`);
+function deviceRow(d) {
+  const waits = d.old && !d.moving;
+  const state = waits ? t('oldAddress') : d.moving ? t('moving') : d.state === 'connected' ? t('connected') : d.state === 'new' ? t('fresh') : t('away', { when: when(d.lastSeen) });
+  const ask = ui.ask === d.id ? `<div class="ask"><p>${esc(t(d.kind === 'phone' ? 'removePhone' : 'removeAsk', { name: d.name }))}</p><div class="row">${button('cancelAsk', 'secondary', t('cancel'))}${button('removeYes', 'danger', t('remove'))}</div></div>` : '';
+  // A new code for a device that stays in the list: a computer pastes it, a file is saved at once, a phone scans it in Phone Setup.
+  const r = ui.renew?.id === d.id && waits ? ui.renew : null;
+  const renew = !r ? '' : `<div class="panel" style="margin-top:8px">${r.kind === 'file' ? `<p class="ok">${esc(t('renewFile', { name: d.name }))}</p>${button('closeRenew', 'secondary', t('close'))}`
+    : `<p class="text">${esc(t('renewText', { name: d.name }))}</p>${codeBox(r.code, false, 'made')}<div class="row">${button('copy', 'primary', ui.copied ? t('copied') : t('copy'))}${button('closeRenew', 'secondary', t('close'))}</div>`}</div>`;
+  const actions = ui.ask === d.id ? '<span></span>' : `<span class="row" style="gap:14px;justify-content:flex-end">${waits && !r ? `<button type="button" class="link" data-renew="${esc(d.id)}" aria-label="${esc(`${t(d.kind === 'file' ? 'newFile' : 'newCode')}: ${d.name}`)}">${t(d.kind === 'file' ? 'newFile' : 'newCode')}</button>` : ''}<button type="button" class="quiet" data-remove="${esc(d.id)}" aria-label="${esc(`${t('remove')} ${d.name}`)}">${t('remove')}</button></span>`;
+  return `<li><div class="device"><span class="dot${d.state === 'connected' ? ' on' : ''}"></span><span><b>${esc(d.name)}</b> <span class="state${waits ? ' told' : ''}">${esc(state)}</span></span>${actions}</div>${ask}${renew}</li>`;
+}
+/** After Save: the devices that don't know the new address or port, by name. */
+function told(s) {
+  const names = s.devices.filter((d) => d.old && !d.moving).map((d) => d.name);
+  if (!names.length || s.problem?.kind === 'addressChanged') return '';
+  return `<p class="told" role="status">${esc(t(names.length > 1 ? 'toldMany' : 'toldOne', { names: LOCALE === 'zh-CN' ? names.join('、') : new Intl.ListFormat('en').format(names) }))}</p>`;
 }
 function computerPanel() {
   if (ui.panel !== 'computer') return '';
@@ -195,10 +229,15 @@ function computerPanel() {
 }
 const isDomain = (v) => /[a-z]/i.test(v) && v.includes('.');
 function addressForm(s, first) {
-  const typed = document.getElementById('address')?.value ?? s.domain?.name ?? '';
+  const typed = document.getElementById('address')?.value ?? (ui.first === 'domain' ? s.domain?.name ?? '' : s.domain?.name ?? s.address ?? '');
   const keep = ui.keep ?? s.domain?.keep ?? false;
-  return `<div class="${first ? 'stack' : 'panel'}" style="gap:10px">${first ? '' : `<label for="address">${t('addressField')}</label>`}<input id="address" class="wide" autocomplete="off" spellcheck="false" aria-label="${t('addressField')}" placeholder="${first ? '203.0.113.24' : 'vpn.example.net'}" value="${esc(typed)}">
-    ${isDomain(typed) ? `<label class="check"><input type="checkbox" id="keep"${keep ? ' checked' : ''}>${t('keep')}</label>${keep ? `<div class="fields"><div><label for="provider">${t('provider')}</label><select id="provider"><option>Example Domains</option><option>Example DNS</option></select></div><div><label for="user">${t('user')}</label><input id="user" autocomplete="off" value="${esc(s.domain?.user ?? '')}"></div><div><label for="password">${t('password')}</label><input id="password" type="password" autocomplete="off"></div></div>` : `<p class="text">${t('keepHint')}</p>`}` : ''}
+  const field = (id, label, value = '', type = 'text') => `<div><label for="${id}">${t(label)}</label><input id="${id}" type="${type}" autocomplete="off" value="${esc(value)}"></div>`;
+  const domain = !isDomain(typed) ? '' : `<label class="check"><input type="checkbox" id="keep"${keep ? ' checked' : ''}>${t('keep')}</label>${keep
+    ? `<div class="fields${ui.provider === 'other' ? ' four' : ''}"><div><label for="provider">${t('provider')}</label><select id="provider"><option value="a">Example Domains</option><option value="b">Example DNS</option><option value="other">${t('other')}</option></select></div>${ui.provider === 'other' ? field('updateAddress', 'updateAddress') : ''}${field('user', 'user', s.domain?.user ?? '')}${field('password', 'password', '', 'password')}</div>`
+    : `<p class="text">${t('keepHint')}</p>`}`;
+  return `<div class="${first ? 'stack' : 'panel'}" style="gap:10px">${first ? '' : `<label for="address">${t('addressField')}</label>`}<input id="address" class="wide" autocomplete="off" spellcheck="false" aria-label="${t('addressField')}" placeholder="${ui.first === 'domain' ? 'vpn.example.net' : '203.0.113.24'}" value="${esc(typed)}">
+    ${first || isDomain(typed) ? '' : `<p class="text">${t('found')}</p>`}${domain}
+    ${first ? '' : `<label for="port">${t('port')}</label><input id="port" inputmode="numeric" autocomplete="off" style="width:110px" value="${s.port}">`}
     ${err('address')}<div class="row">${button('saveAddress', 'primary', t('save'), t('saving'))}${first ? '' : button('closePanel', 'secondary', t('cancel'))}</div></div>`;
 }
 function server(s) {
@@ -206,8 +245,8 @@ function server(s) {
   const main = s.problem ? 'secondary' : 'primary';
   const usable = s.problem?.kind !== 'addressUnknown';
   const add = usable && !['portInUse', 'away'].includes(s.problem?.kind) && ui.panel !== 'computer' ? `<div class="row">${button('addComputer', main, t('addComputer'))}${button('addPhone', main, t('addPhone'))}</div>` : '';
-  const hint = !s.domain && !s.cloud && !s.problem && s.devices.length ? `<p class="text">${t('addressHint')}</p>` : '';
-  const devices = `<div class="part"><h3>${t('devices')}</h3>${s.devices.length ? `<ul class="devices">${s.devices.map((d) => deviceRow(d, s.problem?.kind === 'addressChanged')).join('')}</ul>` : ui.panel === 'computer' ? '' : `<p class="text">${t('none')}</p>`}${add}${computerPanel()}</div>`;
+  const hint = told(s) || (!s.domain && !s.cloud && !s.problem && s.devices.length ? `<p class="text">${t('addressHint')}</p>` : '');
+  const devices = `<div class="part"><h3>${t('devices')}</h3>${s.devices.length ? `<ul class="devices">${s.devices.map(deviceRow).join('')}</ul>` : ui.panel === 'computer' ? '' : `<p class="text">${t('none')}</p>`}${add}${computerPanel()}</div>`;
   const address = `<hr><div class="part"><h3>${t('address')}</h3>${ui.panel === 'address' ? addressForm(s) : `<div class="row"><span>${esc(t('addressPort', { address: s.address, port: s.port }))}</span><button type="button" class="link" id="changeAddress">${t('change')}</button></div>${hint}`}</div>`;
   return `${notice(s)}${usable ? devices + address : ''}`;
 }
@@ -254,45 +293,64 @@ async function run(id, key, work) {
   try { await work(); } catch (e) { ui.error[key] = t(TEXT[e.code] ? e.code : 'FAILED', { server: e.message, port: ui.s?.port }); }
   ui.busy = ''; await refresh();
 }
-const closePanel = () => Object.assign(ui, { panel: '', code: null, joined: '', copied: false, file: '', saved: false, keep: null, error: {} });
-const newCode = () => run('addComputer', 'add', async () => { closePanel(); ui.panel = 'computer'; ui.ask = ''; draw(); ui.code = await call('addComputer'); });
+const closePanel = () => Object.assign(ui, { panel: '', provider: '', renew: null, first: '', code: null, joined: '', copied: false, file: '', saved: false, keep: null, error: {} });
+const newCode = () => run('addComputer', 'add', async () => { closePanel(); ui.panel = 'computer'; ui.ask = ''; draw(); ui.code = await call('addComputer'); }).then(() => document.getElementById('copy')?.focus({ preventScroll: true }));
+async function copyText(text, field) {
+  try { await navigator.clipboard.writeText(text); } catch { document.getElementById(field)?.select(); document.execCommand('copy'); }
+  ui.copied = true; draw(); setTimeout(() => { ui.copied = false; draw(); }, 1600);
+}
+/** "New code" on a device's row. */
+const renew = (id) => {
+  closePanel(); ui.ask = '';
+  const d = ui.s.devices.find((x) => x.id === id);
+  if (d.kind === 'phone') { post({ openPage: 'phoneSetup', device: id }); return; }
+  run('renew', 'renew', async () => { ui.renew = await call('renewDevice', { id }); if (d.kind === 'file') post({ saveFile: ui.renew.file }); });
+};
+let opener = '';
+/** Cancel, Close and Escape: the focus goes back to the button that opened the form. */
+const leaveForm = () => { closePanel(); draw(); document.getElementById(opener)?.focus({ preventScroll: true }); };
+const openForm = (first, focus, panel = 'address') => { opener = document.activeElement?.id ?? ''; closePanel(); ui.panel = panel; ui.first = first; draw(); const x = document.getElementById(focus); x?.focus(); x?.select(); };
 const ON = {
   start: () => run('start', 'start', () => call('start')),
   join: () => { if (!value('code')) { ui.error.join = t('CODE_EMPTY'); draw(); document.getElementById('code').focus(); return; } run('join', 'join', () => call('join', { code: value('code') })); },
+  cloud: () => { ui.cloud = !ui.cloud; },
+  copyCommand: () => copyText(COMMAND, 'command'),
   help: () => { ui.help = !ui.help; },
-  addComputer: newCode,
+  addComputer: () => { opener = 'addComputer'; newCode(); },
   addPhone: () => post({ openPage: 'phoneSetup' }),
   openNodes: () => post({ openPage: 'manageNodes' }),
-  copy: async () => {
-    try { await navigator.clipboard.writeText(ui.code.code); } catch { document.getElementById('made')?.select(); document.execCommand('copy'); }
-    ui.copied = true; draw(); setTimeout(() => { ui.copied = false; draw(); }, 1600);
-  },
+  copy: () => copyText(ui.renew?.code ?? ui.code.code, 'made'),
+  closeRenew: () => { ui.renew = null; },
   fileLink: () => { ui.file = 'name'; },
   saveFile: () => { if (!value('fileName')) { ui.error.file = t('nameFirst'); draw(); return; } run('saveFile', 'file', async () => { const f = await call('addFile', { name: value('fileName') }); post({ saveFile: f }); ui.saved = true; }); },
-  closePanel,
+  closePanel: leaveForm,
   cancelAsk: () => { ui.ask = ''; },
   removeYes: () => run('removeYes', 'remove', async () => { await call('removeDevice', { id: ui.ask }); ui.ask = ''; }),
   leave: () => { ui.ask = 'leave'; },
   leaveYes: () => run('leaveYes', 'leave', async () => { await call('leave'); ui.ask = ''; }),
-  changeAddress: () => { closePanel(); ui.panel = 'address'; },
+  changeAddress: () => openForm('', ui.s?.problem?.kind === 'domainRefused' ? 'password' : 'address'),
+  useDomain: () => openForm('domain', 'address'),
+  changePort: () => openForm('', 'port', 'port'),
+  savePort: () => run('savePort', 'address', async () => { await call('setAddress', { address: ui.s.domain?.name ?? ui.s.address, keep: ui.s.domain?.keep, user: ui.s.domain?.user, port: value('port') }); closePanel(); }),
   keep: () => { ui.keep = document.getElementById('keep').checked; },
   saveAddress: () => {
     const keep = Boolean(document.getElementById('keep')?.checked);
-    if (keep && (!value('user') || !value('password'))) { ui.error.address = t('FIELDS'); draw(); return; }
-    run('saveAddress', 'address', async () => { await call('setAddress', { address: value('address'), keep, user: value('user'), password: value('password') }); closePanel(); });
+    if (keep && (!value('user') || !value('password') || (ui.provider === 'other' && !value('updateAddress')))) { ui.error.address = t('FIELDS'); draw(); return; }
+    run('saveAddress', 'address', async () => { await call('setAddress', { address: value('address'), port: document.getElementById('port') ? value('port') : undefined, keep, user: value('user'), password: value('password') }); closePanel(); });
   },
   tryAgain: () => run('tryAgain', 'tryAgain', () => call('tryAgain')),
 };
 root.addEventListener('click', (event) => {
   const b = event.target.closest('button,input[type=checkbox]'); if (!b) return;
-  if (b.dataset.remove) ui.ask = b.dataset.remove; else ON[b.id]?.();
+  if (b.dataset.remove) { ui.ask = b.dataset.remove; ui.renew = null; } else if (b.dataset.renew) { renew(b.dataset.renew); } else ON[b.id]?.();
   draw();
 });
 root.addEventListener('input', (event) => { if (event.target.id === 'address') draw(); });
+root.addEventListener('change', (event) => { if (event.target.id === 'provider') { ui.provider = event.target.value; draw(); } });
 root.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && ui.ask) { ui.ask = ''; draw(); }
+  if (event.key === 'Escape' && ui.ask) { ui.ask = ''; draw(); } else if (event.key === 'Escape' && ui.panel) leaveForm();
   if (event.key !== 'Enter') return;
-  const go = { code: 'join', address: 'saveAddress', password: 'saveAddress', user: 'saveAddress', fileName: 'saveFile' }[event.target.id];
+  const go = { port: ui.panel === 'port' ? 'savePort' : 'saveAddress', code: 'join', address: 'saveAddress', password: 'saveAddress', updateAddress: 'saveAddress', user: 'saveAddress', fileName: 'saveFile' }[event.target.id];
   if (go) ON[go]();
 });
 </script>

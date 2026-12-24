@@ -60,7 +60,7 @@ const bridge = connectExtensionPage({
   pickFolder,
   statusChanged: () => { void store.refresh(); },
   // autobyteus-vpn-945 (design): two of AutoByteus's own pages, and a small file saved to this computer.
-  openPage: (page) => { void navigateTo(page === 'phoneSetup' ? '/nodes?nodeTab=phoneSetup&way=vpn' : '/nodes?nodeTab=manage#found-on-vpn'); },
+  openPage: (page, device) => { void navigateTo(page === 'phoneSetup' ? `/nodes?nodeTab=phoneSetup&way=vpn${device ? `&renew=${encodeURIComponent(device)}` : ''}` : '/nodes?nodeTab=manage#found-on-vpn'); },
   saveFile: (fileName, content) => {
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
     Object.assign(document.createElement('a'), { href: url, download: fileName }).click();
