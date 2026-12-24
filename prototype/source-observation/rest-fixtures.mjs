@@ -6,6 +6,8 @@
 // nothing is paired or stored.
 
 import { NODE_IDS, tailscaleServeOf } from '../nodes/network-world.mjs'
+// autobyteus-vpn-945 (design): a phone that pairs over our VPN.
+import { phoneOpened, phonePaired } from '../autobyteus-vpn/autobyteusVpnWorld.mjs'
 
 const MINUTE = 60_000
 const PHONE_NAMES = ['Pixel 6', 'Phone', 'Galaxy S21', 'Phone', 'Moto G', 'Phone', 'Pixel 7a', 'Phone']
@@ -36,6 +38,8 @@ const restStateOf = (state) => {
   return state.restState
 }
 
+const device945 = (n) => ({ deviceId: `device-vpn-${n}`, displayName: 'Pixel 9', clientFacingBaseUrl: 'http://10.94.0.1:29695', connectionWay: 'vpn', createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), revokedAt: null })
+
 const base64Url = (text) => {
   const bytes = new TextEncoder().encode(text)
   let binary = ''
@@ -60,7 +64,12 @@ export const restFixture = (method, pathname, body, state, world) => {
   if (pathname === '/remote-access/status' && world) {
     return { status: 200, json: { phoneAccessEnabled: rest.phoneAccessEnabled, pairingAvailable: rest.phoneAccessEnabled, nodeId: world.boundNodeId } }
   }
-  if (pathname === '/remote-access/network' && world) return { status: 200, json: { network: world.networkOf(world.boundNodeId) } }
+  if (pathname === '/remote-access/network' && world) {
+    const network = world.networkOf(world.boundNodeId)
+    // autobyteus-vpn-945 (design, REQ-010): the node also reports its address on the VPN its provider runs, which is no interface.
+    const address = world.privateNetwork.abVpnAddress(world.boundNodeId)
+    return { status: 200, json: { network: address ? { ...network, vpnAddresses: [address] } : network } }
+  }
   // phone-setup-baseline-refresh-792 (D-3): this computer's Tailscale Serve configuration, read by the desktop's own node only.
   if (pathname === '/remote-access/network/tailscale-serve' && world) {
     if (world.boundNodeId !== NODE_IDS.E) return { status: 404, json: { message: 'Not found' } }
@@ -78,6 +87,12 @@ export const restFixture = (method, pathname, body, state, world) => {
     rest.active = []
     return { status: 200, json: { revoked: rest.revoked.length } }
   }
+  if (pathname === '/remote-access/devices' && ((rest.pairsAt && Date.now() >= rest.pairsAt) || (rest.phoneAccessEnabled && phoneOpened()))) {
+    // autobyteus-vpn-945 (design): AutoByteus was opened on the phone just added, or it scanned Phone Setup's code (the fallback).
+    rest.pairsAt = 0
+    rest.active = [device945(rest.active.length), ...rest.active]
+    phonePaired('Pixel 9')
+  }
   if (pathname === '/remote-access/devices') return { status: 200, json: { devices: structuredClone(rest.active) } }
   if (pathname === '/remote-access/devices/revoked') return { status: 200, json: { devices: structuredClone(rest.revoked) } }
   const revoke = pathname.match(/^\/remote-access\/devices\/([^/]+)$/)
@@ -92,10 +107,11 @@ export const restFixture = (method, pathname, body, state, world) => {
     const lifetimeMs = state.phonePairing === 'expired' ? 4000 : 5 * MINUTE
     rest.sessions += 1
     const serverBaseUrl = String(body?.serverBaseUrl || 'http://192.168.2.10:29695').replace(/\/+$/, '')
+    rest.pairsAt = /^http:\/\/10\.94\./.test(serverBaseUrl) ? Date.now() + 8000 : 0
     const payload = { version: 1, serverBaseUrl, pairingCode: `SYNTH-${4820 + rest.sessions}`, expiresAt: new Date(Date.now() + lifetimeMs).toISOString(), serverName: String(body?.serverName || 'AutoByteus Desktop') }
     const mobileUrl = `${serverBaseUrl}/mobile?pairing=${base64Url(JSON.stringify(payload))}`
     return { status: 200, json: { sessionId: `pairing-session-${rest.sessions}`, payload, qrText: mobileUrl, mobileUrl } }
   }
-  if (/^\/remote-access\/pairing-sessions\/[^/]+$/.test(pathname) && method === 'DELETE') return { status: 200, json: { discarded: true } }
+  if (/^\/remote-access\/pairing-sessions\/[^/]+$/.test(pathname) && method === 'DELETE') { rest.pairsAt = 0; return { status: 200, json: { discarded: true } } }
   return null
 }

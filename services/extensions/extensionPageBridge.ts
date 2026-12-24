@@ -11,6 +11,10 @@
  * - `{ id, pickFolder: true }` opens this computer's folder window, only there; the answer is `{ path }`, null when closed (DC-005);
  * - `{ statusChanged: true }` (no id, no reply): the card reads the extension's status at once, not at its next turn (DC-008);
  * - a refused call also carries its `code`, so the page can say it in its own words (DC-009).
+ *
+ * autobyteus-vpn-945 (design, proposed additions to contract §5; no id, no reply):
+ * - `{ openPage: 'phoneSetup' | 'manageNodes' }` opens that page of AutoByteus: these two only;
+ * - `{ saveFile: { fileName, content } }` saves a small text file with the system's own save (a sandboxed frame cannot).
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
@@ -46,13 +50,15 @@ export const connectExtensionPage = (input: Readonly<{
   ownComputer?: () => boolean
   pickFolder?: () => Promise<string | null>
   statusChanged?: () => void
+  openPage?: (page: 'phoneSetup' | 'manageNodes') => void
+  saveFile?: (fileName: string, content: string) => void
   now?: () => number
 }>): ExtensionPageBridge => {
   const now = input.now ?? Date.now
   const onMessage = async (event: MessageEvent): Promise<void> => {
     const page = input.frame()?.contentWindow
     if (!page || event.source !== page) return
-    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown } | null
+    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown; openPage?: unknown; saveFile?: { fileName?: unknown; content?: unknown } } | null
     if (!message || typeof message !== 'object') return
     if (message.id === undefined && message.openUrl !== undefined) {
       if (!isOpenableExtensionPageUrl(message.openUrl)) {
@@ -69,6 +75,8 @@ export const connectExtensionPage = (input: Readonly<{
       return
     }
     if (message.id === undefined && message.statusChanged) { input.statusChanged?.(); return }
+    if (message.id === undefined && (message.openPage === 'phoneSetup' || message.openPage === 'manageNodes')) { input.openPage?.(message.openPage); return }
+    if (message.id === undefined && typeof message.saveFile?.fileName === 'string' && typeof message.saveFile.content === 'string') { input.saveFile?.(message.saveFile.fileName, message.saveFile.content); return }
     if (typeof message.id === 'string' && message.pickFolder) {
       const path = input.ownComputer?.() && input.pickFolder ? await input.pickFolder() : null
       page.postMessage({ id: message.id, ok: true, output: { path } }, '*')

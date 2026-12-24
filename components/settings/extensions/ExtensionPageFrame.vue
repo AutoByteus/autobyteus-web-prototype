@@ -59,6 +59,13 @@ const bridge = connectExtensionPage({
   ownComputer: () => windowNode.isEmbeddedWindow,
   pickFolder,
   statusChanged: () => { void store.refresh(); },
+  // autobyteus-vpn-945 (design): two of AutoByteus's own pages, and a small file saved to this computer.
+  openPage: (page) => { void navigateTo(page === 'phoneSetup' ? '/nodes?nodeTab=phoneSetup&way=vpn' : '/nodes?nodeTab=manage#found-on-vpn'); },
+  saveFile: (fileName, content) => {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+    Object.assign(document.createElement('a'), { href: url, download: fileName }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   resize: (next) => { height.value = next; sized.value = true; },
   // Contract §5 `openUrl` (autobyteus-661): the desktop's main process opens it; a browser window opens a new tab.
   openUrl: (url) => {

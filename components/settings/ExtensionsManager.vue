@@ -146,4 +146,11 @@ watch(() => store.items.find((item) => item.id === wanted)?.state, async (state)
   await nextTick();
   document.getElementById('shared-folders')?.parentElement?.closest('section')?.scrollIntoView({ block: 'start' });
 }, { immediate: true });
+
+/** autobyteus-vpn-945 (design): settings that opened by themselves after Install come into view. */
+watch(() => store.items.find((item) => item.needsSetup && store.openPages[item.id])?.id, async (id, before) => {
+  if (!id || before === id || id === wanted) return;
+  await new Promise((resolve) => setTimeout(resolve, 400)); // the page tells its height first
+  document.getElementById(`extension-body-${id}`)?.parentElement?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
 </script>

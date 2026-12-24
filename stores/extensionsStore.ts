@@ -135,6 +135,8 @@ export const useExtensionsStore = defineStore('extensions', {
         this.error = null;
         for (const id of Object.keys(this.justInstalled)) {
           const item = this.itemOf(id);
+          // autobyteus-vpn-945 (design): an extension that does nothing until it is set up opens its settings after Install.
+          if (item?.needsSetup && item.enabled && item.state === 'installed' && !item.starting) this.openPages[id] = true;
           if (!item || item.state === 'failed' || (item.state === 'installed' && !item.starting)) delete this.justInstalled[id];
         }
       } catch (error) {

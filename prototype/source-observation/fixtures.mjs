@@ -141,6 +141,8 @@ export const networkWorldOf = (state) => {
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
       // own-vpn-736 (design)
       ownVpn: state.ownVpn || '',
+      // autobyteus-vpn-945 (design)
+      abVpn: state.abVpn || '',
       // computers-baseline-refresh-808
       computerEngine: state.computerEngine || '',
       // windows-first-run-792 (design): the computer the app runs on; whether that Linux PC has QEMU now (its desktop); the

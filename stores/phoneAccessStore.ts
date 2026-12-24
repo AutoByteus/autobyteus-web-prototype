@@ -512,6 +512,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     codeError,
     typedAddressError,
     load,
+    refreshDevices,
     checkAgain,
     selectWay,
     showCode,

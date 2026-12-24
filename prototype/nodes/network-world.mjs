@@ -679,11 +679,13 @@ export const createNetworkWorld = (scenario, options = {}) => {
     for (const key of [address.replace(/^https?:\/\//, ''), ...also]) if (!LISTENERS[key]) extraListeners[key] = nodeId
   }
   const listenAt = (key, nodeId) => { if (!LISTENERS[key]) extraListeners[key] = nodeId }
+  /** autobyteus-vpn-945 (design): an address that moves between nodes (our VPN's), as it is now. */
+  const answerAt = (key, nodeId) => { extraListeners[key] = nodeId }
   if (!nodes[N.LINUX]) {
     nodes[N.LINUX] = node({ id: N.LINUX, selfName: 'linux-box', lan: true, switchOn: true, delayMs: 700, candidates: ['http://192.168.2.50:29695'], offers: EIGHT_THREE_OFFER.slice(0, 2), peers: [] })
     nodes[N.LINUX].server = serverOf(scenario, N.LINUX)
   }
-  const world = { nodes, boundNodeId, N, reach: reachFrom, networkOf, setNetworkAllowed, addOtherNode, listenAt }
+  const world = { nodes, boundNodeId, N, reach: reachFrom, networkOf, setNetworkAllowed, addOtherNode, listenAt, answerAt }
   const privateNetwork = attachPrivateNetwork(world, options)
   for (const name of privateNetwork.OPERATIONS) OPERATIONS.add(name)
   if (afterUpdate) {

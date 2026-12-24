@@ -31,6 +31,9 @@
 
 // shared-file-system-834 (design): the Shared File System extension (its shares live in their own small world).
 import * as sharedFs from '../shared-file-system/sharedFileSystemWorld.mjs'
+// autobyteus-vpn-945 (design): our own VPN, run by one of the owner's nodes (it lives in its own small world, as the shares do).
+import * as abVpn from '../autobyteus-vpn/autobyteusVpnWorld.mjs'
+import { AB_VPN_NAME } from '../autobyteus-vpn/productName.mjs'
 
 const later = (ms) => Date.now() + ms
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString()
@@ -45,7 +48,8 @@ const TAILSCALE = 'private-network-tailscale'
 const PRIVATE_NETWORK_ROLE = 'private-network'
 // own-vpn-736 (design): the provider for a VPN the person already runs (autobyteus-736 DEC-736-01: "Your VPN").
 const OWN_VPN = 'private-network-own-vpn'
-const PROVIDERS = [TAILSCALE, OWN_VPN]
+const AB_VPN = abVpn.AB_VPN
+const PROVIDERS = [TAILSCALE, OWN_VPN, AB_VPN]
 const SHARED_FS = sharedFs.SFS
 // computers-baseline-refresh-808: the engine computers run in (autobyteus-770); its name, description, platforms and
 // translation are the extension's own (computer-engine/extension.json at autobyteus-extensions@ac4ed3d), kept exact.
@@ -82,6 +86,13 @@ const CATALOG = [
     description: 'Use the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.',
     platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
     translations: { 'zh-CN': { name: '你的 VPN', description: '使用这台电脑已经连接的 VPN，例如 WireGuard 或 OpenVPN。连接由你的 VPN 应用保持；AutoByteus 只使用它，永远不会暴露到互联网。无需下载。' } },
+  },
+  // autobyteus-vpn-945 (design): one node runs the VPN, the others join with a code (autobyteus-945). Its name lives in productName.mjs.
+  {
+    id: AB_VPN, name: AB_VPN_NAME, version: '1.0.0', offeredOn: 'every-node', provides: PRIVATE_NETWORK_ROLE,
+    description: 'Your own VPN between your computers and phones. Start it on one computer; the others join with a code. No other server software and no administrator password. Downloads about 5 MB on install.',
+    platforms: ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64'],
+    translations: { 'zh-CN': { name: AB_VPN_NAME, description: '在你的电脑和手机之间建立你自己的 VPN。在一台电脑上启动它，其他电脑用加入码加入。无需其他服务器软件，也无需管理员密码。安装时下载约 5 MB。' } },
   },
 ]
 /** own-vpn-736 (design): Your VPN's own status words (its server part says them; the card shows them in English). */
@@ -161,6 +172,8 @@ export const PRIVATE_NODE_IDS = {
   BOB_OLD: nodeIdOf('b0bL4pt0pL4n'), BUILD: 'srv_bu1ldS3rv3rN0deC0deQx7Rf2Lm9PdZt4Wn',
   // own-vpn-736 (design): nodes on the VPN
   MAC_MINI: nodeIdOf('m4cM1n1Vpn0'), SAM: nodeIdOf('s4mPcVpnN0de'),
+  // autobyteus-vpn-945 (design)
+  CLOUD: nodeIdOf('cl0udS3rv3rAb'), OFFICE_PC: nodeIdOf('0ff1c3PcAbVpn'),
 }
 const P = PRIVATE_NODE_IDS
 /** Pairing took well under a second on one Mac; a few scripted seconds here, as in the approved designs. */
@@ -210,6 +223,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const localSeed = String(options.localDiscovery || '').split(',').map((s) => s.trim()).filter(Boolean)
   const thisComputerOff = options.thisComputerNetwork === 'off'
   const engineSeed = String(options.computerEngine || '')
+  const abVpnSeed = String(options.abVpn || '')
   // windows-first-run-792 (design): the computer this window's app runs on.
   const hostOs = String(options.hostOs || '')
   const qemuPresent = () => { try { return Boolean(options.qemuPresent?.()) } catch { return false } }
@@ -286,7 +300,10 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (runsInContainer(nodeId)) engine = record() // no virtual machine runs on a node in Docker
     // shared-file-system-834 (design): installed where its world says (this computer's node, linux-box, Office Mac).
     const sfs = !runsInContainer(nodeId) && !platformOf(nodeId).startsWith('win32') && sharedFs.installedOn(nodeId, N) ? record({ version: '1.0.0', enabled: sharedFs.enabledOn(nodeId, N) }) : record()
-    extensionsOf[nodeId] = { [VOICE]: voice, [COMPUTER_ENGINE]: engine, [TAILSCALE]: network, [OWN_VPN]: ownVpn, [SHARED_FS]: sfs }
+    // autobyteus-vpn-945 (design): installed and on where its world says (this computer's node, linux-box).
+    const ab = abVpn.installedOn(nodeId, N) ? record({ version: '1.0.0', enabled: abVpn.enabledOn(nodeId, N) }) : record()
+    if (nodeId === embedded && ab.installed && !network.installed && abVpnSeed === 'server_and_tailscale') network = record({ version: '1.1.0', enabled: false })
+    extensionsOf[nodeId] = { [VOICE]: voice, [COMPUTER_ENGINE]: engine, [TAILSCALE]: network, [OWN_VPN]: ownVpn, [SHARED_FS]: sfs, [AB_VPN]: ab }
     logs[nodeId] = {
       [VOICE]: voice.installed || voice.failure ? seededLog(VOICE, seed) : [],
       [TAILSCALE]: network.installed ? seededLog(TAILSCALE, seed) : [],
@@ -306,6 +323,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
         ]),
       ] : [],
       [OWN_VPN]: ownVpn.installed ? [`${LOG_DAY}2:00.000Z install: ${OWN_VPN} 1.0.0 installed`, `${LOG_DAY}2:00.010Z start: started`] : [],
+      [AB_VPN]: ab.installed ? [`2026-12-24T07:50:00.000Z install: ${AB_VPN} 1.0.0 installed`, '2026-12-24T07:50:00.010Z start: started'] : [],
       [SHARED_FS]: sfs.installed ? [`2026-12-14T07:5${nodeId === N.E ? 5 : 0}:00.000Z install: ${SHARED_FS} 1.0.0 installed`, `2026-12-14T07:5${nodeId === N.E ? 5 : 0}:00.010Z start: started`] : [],
     }
     return extensionsOf[nodeId]
@@ -384,6 +402,14 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const vpnSearchable = (vpn) => Boolean(vpn.range) && Number(String(vpn.range).split('/')[1]) >= 24
   const providerNameOf = (id) => CATALOG.find((entry) => entry.id === id)?.name ?? id
   /** The provider that is on (the role allows one), else the first installed one, else none. */
+  /** autobyteus-vpn-945: our VPN's status on a node; and its nodes answer at their VPN addresses while they are on it. */
+  const abVpnOf = (nodeId) => abVpn.status(nodeId, N, { container: runsInContainer(nodeId) })
+  const AB_NODE = { home: embedded, linux: N.LINUX, cloud: P.CLOUD, 'office-pc': P.OFFICE_PC }
+  const abVpnNodes = (nodeId) => {
+    if (activeProviderId(nodeId) !== AB_VPN || !ensureNode(nodeId)[AB_VPN].installed.enabled) return []
+    return abVpn.nodesOnVpn(nodeId, N).map(([ip, key, name]) => ({ nodeId: AB_NODE[key], name, ip }))
+  }
+  const listenOnAbVpn = (nodeId) => { for (const n of abVpnNodes(nodeId)) world.answerAt(`${n.ip}:29695`, n.nodeId) }
   const activeProviderId = (nodeId) => {
     const all = ensureNode(nodeId)
     const usable = PROVIDERS.filter((id) => all[id].installed && !all[id].unreadable && !all[id].op)
@@ -426,6 +452,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
   const networkStatus = (nodeId) => {
     const rec = networkProviderOf(nodeId)
     if (!rec) return null
+    if (activeProviderId(nodeId) === AB_VPN) { const s = abVpnOf(nodeId); return { state: s.online ? 'joined' : 'notJoined', ready: Boolean(s.online), message: abVpn.cardStatus(nodeId, N).message, machine: null } }
     if (activeProviderId(nodeId) === OWN_VPN) { const s = ownVpnStatus(nodeId); return { state: s.ready ? 'joined' : 'notJoined', ready: s.ready, message: s.message, machine: null } }
     if (!rec.installed.enabled) return { state: 'notJoined', ready: false, message: NET_TEXT.off, machine: null }
     if (Date.now() < rec.startingUntil) return { state: 'notJoined', ready: false, message: NET_TEXT.starting, machine: null }
@@ -435,6 +462,10 @@ export const attachPrivateNetwork = (world, options = {}) => {
   }
   /** The node's private network now (GraphQL `privateNetwork`): `notSetUp` without a provider that is on. */
   const overviewOf = (nodeId) => {
+    if (activeProviderId(nodeId) === AB_VPN && networkProviderOf(nodeId)?.installed.enabled) {
+      const s = abVpnOf(nodeId)
+      return { state: s.online ? 'joined' : 'notJoined', message: abVpn.cardStatus(nodeId, N).message, machine: s.online ? { name: s.computer, ip: s.ip, id: 'ab-vpn', account: null } : null, machines: [], possiblyBlocked: [] }
+    }
     if (!providerRunning(nodeId)) {
       const rec = networkProviderOf(nodeId)
       if (rec?.installed.enabled) return { state: 'unreachable', message: activeProviderId(nodeId) === OWN_VPN ? VPN_TEXT.starting : NET_TEXT.starting, machine: null, machines: [], possiblyBlocked: [] }
@@ -559,11 +590,13 @@ export const attachPrivateNetwork = (world, options = {}) => {
         const roleTaken = PROVIDERS.includes(id) && PROVIDERS.some((other) => other !== id && all[other].installed?.enabled)
         rec.installed = { version: entry.version, enabled: !roleTaken }
         if (id === VOICE) voiceOf(nodeId).setInstalled(true)
+        if (id === AB_VPN) abVpn.setInstalled(nodeId, N, !roleTaken)
         if (roleTaken) { log(nodeId, id, `install: ${id} ${entry.version} installed (turned off: another network provider is on)`); rec.op = null; continue }
         log(nodeId, id, `install: ${id} ${entry.version} installed`)
         log(nodeId, id, 'start: starting')
         // voice-input-providers-853 (design): a fresh Voice Input has no provider yet, so nothing starts.
-        rec.startingUntil = id === VOICE ? 0 : later(id === OWN_VPN || id === SHARED_FS ? 1000 : 2500)
+        rec.startingUntil = id === VOICE ? 0 : later([OWN_VPN, SHARED_FS, AB_VPN].includes(id) ? 1000 : 2500)
+        if (id === AB_VPN) abVpn.setInstalled(nodeId, N, true)
         if (id === SHARED_FS) sharedFs.setInstalled(nodeId, N)
         if (id === TAILSCALE) { const m = membershipOf(nodeId); m.state = 'notJoined'; m.machine = null }
         if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(true)
@@ -608,6 +641,8 @@ export const attachPrivateNetwork = (world, options = {}) => {
     else if (entry.id === OWN_VPN) { const s = ownVpnStatus(nodeId); status = { ready: s.ready, message: s.message } }
     // shared-file-system-834 (design): its server part's line: sharing, connected, or a share that can't be reached.
     else if (entry.id === SHARED_FS) status = sharedFs.cardStatus(nodeId, N)
+    // autobyteus-vpn-945 (design): its own line, on or off, and what turning it off or removing it ends.
+    else if (entry.id === AB_VPN) { const other = PROVIDERS.find((id) => id !== AB_VPN && ensureNode(nodeId)[id].installed?.enabled); status = abVpn.cardStatus(nodeId, N, { other: other ? providerNameOf(other) : null, enabled: rec.installed.enabled }) }
     else if (!rec.installed.enabled) status = { ready: false, message: NET_TEXT.off }
     else { const s = networkStatus(nodeId); status = { ready: s.ready, message: s.message } }
     const newer = compare(entry.version, rec.installed.version) > 0 && entry.platforms.includes(platform)
@@ -615,7 +650,10 @@ export const attachPrivateNetwork = (world, options = {}) => {
       ...base, state: 'installed', enabled: rec.installed.enabled, ready: status.ready, message: rec.updateFailure ?? status.message, starting,
       // shared-file-system-834 (design, DC-006, DC-007): the status line in other languages, and what turning it off stops.
       turnOffWarning: status.turnOff ?? null,
-      statusTranslations: status.zh && !rec.updateFailure ? { 'zh-CN': { message: status.zh, turnOffWarning: status.turnOffZh ?? null } } : null,
+      // autobyteus-vpn-945 (design, proposed): what Remove ends, in the extension's own words; and that it is not set up yet, so
+      // its settings open by themselves after Install.
+      removeWarning: status.remove ?? null, needsSetup: entry.id === AB_VPN && abVpnOf(nodeId).state === 'new',
+      statusTranslations: status.zh && !rec.updateFailure ? { 'zh-CN': { message: status.zh, turnOffWarning: status.turnOffZh ?? null, removeWarning: status.removeZh ?? null } } : null,
       update: !newer ? 'none' : supported(entry) ? 'available' : 'needsNewerAutoByteus',
     }
   }
@@ -637,6 +675,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
         // voice-input-providers-853 (design, REQ-001): Install fetches only the small extension; no model.
         ? [[`Downloading ${entry.name} ${entry.version}`, null, 1400], ...(kind === 'update' ? [[VOICE_TEXT.keeping, null, 1600]] : [])]
         : id === OWN_VPN || id === SHARED_FS ? [[`Installing ${entry.name} ${entry.version}`, null, 1400]]
+        : id === AB_VPN ? [[`Downloading ${entry.name} ${entry.version}`, null, 1800]]
         // computers-baseline-refresh-808: the engine downloads its four pinned files, then sets up its machine (scripted, seconds).
         // shared-folders-808 (design, REQ-026): an Update replaces the programs in place and keeps the machine and its computers.
         : id === COMPUTER_ENGINE && kind === 'update' ? [[`Downloading ${entry.name} ${entry.version}`, null, 900],
@@ -663,6 +702,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (id === VOICE) voiceOf(nodeId).removed()
       if (id === COMPUTER_ENGINE && nodeId === embedded) options.onEngineChange?.(false)
       if (id === SHARED_FS) sharedFs.removeFrom(nodeId, N)
+      if (id === AB_VPN) { abVpn.removeFrom(nodeId, N); delete visibility[nodeId] }
       if (id === OWN_VPN) { vpnStateOf(nodeId).chosen = null; visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false } }
     } else {
       if (!rec.installed) return extensionError(`${id} is not installed.`, 'EXTENSION_NOT_INSTALLED')
@@ -670,6 +710,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (taken) return extensionError(`${providerNameOf(taken)} already provides this node’s private network. Switch providers instead.`, 'EXTENSION_ROLE_TAKEN')
       rec.installed = { ...rec.installed, enabled }
       if (id === SHARED_FS) sharedFs.setEnabled(nodeId, N, enabled)
+      if (id === AB_VPN) abVpn.setEnabled(nodeId, N, enabled)
       log(nodeId, id, enabled ? 'turned on' : 'turned off')
       if (enabled) {
         // voice-input-providers-853 (design): only the built-in server has something to load when turned on.
@@ -685,7 +726,9 @@ export const attachPrivateNetwork = (world, options = {}) => {
   // ---------------------------------------------------------------- finding nodes, visibility, pairing
   const visibility = {}
   const visibilityOf = (nodeId) => visibility[nodeId] ?? (visibility[nodeId] = {
-    privateNetwork: (nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed)) || (nodeId === vpnHost && ['used', 'vpn_off', 'mac_mini_request', 'back'].includes(vpnSeed)),
+    privateNetwork: (nodeId === embedded && seed.startsWith('network_') && !['network_off', 'network_not_joined', 'network_approval'].includes(seed)) || (nodeId === vpnHost && ['used', 'vpn_off', 'mac_mini_request', 'back'].includes(vpnSeed))
+      // autobyteus-vpn-945 (design): on our own VPN only the owner's added devices are there, so a node is visible from the start.
+      || Boolean(ensureNode(nodeId)[AB_VPN].installed?.enabled),
     localNetwork: nodeId === embedded && localSeed.includes('visible'),
   })
   if (localSeed.includes('allowed') || localSeed.includes('visible')) {
@@ -733,6 +776,9 @@ export const attachPrivateNetwork = (world, options = {}) => {
   if (!macMiniSeed) otherNodes.push({ nodeId: P.MAC_MINI, name: 'Alex’s Mac mini', addresses: ['10.77.0.1:29695'] })
   otherNodes.push({ nodeId: P.SAM, name: 'Sam’s PC', addresses: ['10.77.0.5:29695'] })
   ANSWER[P.SAM] = 'accept'
+  // autobyteus-vpn-945 (design): two computers outside the windows, on our VPN in some starting states (their addresses follow it).
+  otherNodes.push({ nodeId: P.CLOUD, name: 'Cloud server', addresses: ['203.0.113.24:9'] }, { nodeId: P.OFFICE_PC, name: 'Office PC', addresses: ['203.0.113.24:9'] })
+  ANSWER[P.CLOUD] = 'accept'; ANSWER[P.OFFICE_PC] = 'accept'
   for (const other of otherNodes) world.addOtherNode({ nodeId: other.nodeId, name: other.name, address: `http://${other.addresses[0]}`, also: other.addresses.slice(1), older: other.older })
   // linux-box answers on the tailnet too.
   world.listenAt('100.88.30.30:29695', N.LINUX)
@@ -782,7 +828,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     provider: p.provider ?? null, relation: p.paired === false ? (p.relation ?? null) : (p.relation ?? 'own'), sandbox: Boolean(p.sandbox), addedAt: p.addedAt, paired: p.paired !== false,
   })
   /** own-vpn-736 (design): the provider a pair is made over: Tailscale with a machine; Your VPN (no machine) while it is in use. */
-  const pairProviderOf = (nodeId, machine) => (machine ? TAILSCALE : activeProviderId(nodeId) === OWN_VPN && ownVpnStatus(nodeId).state === 'using' ? OWN_VPN : null)
+  const pairProviderOf = (nodeId, machine) => (machine ? TAILSCALE : activeProviderId(nodeId) === OWN_VPN && ownVpnStatus(nodeId).state === 'using' ? OWN_VPN : activeProviderId(nodeId) === AB_VPN && abVpnOf(nodeId).online ? AB_VPN : null)
   /** Both nodes hold each other: this node's record of `other`, and (when `other` is in the world) the other's of this one. */
   const registerPair = (nodeId, other, { name, address, relation, machine = null, account = null, provider = null, backAddress = null }) => {
     const self = nodes[nodeId]
@@ -879,6 +925,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (activeProviderId(nodeId) === OWN_VPN && ownVpnStatus(nodeId).state === 'using') return `${vpnOf(nodeId).address}:29695`
     const overview = overviewOf(nodeId)
     if (overview.state === 'joined' && overview.machine) return `${overview.machine.ip}:29695`
+    if (activeProviderId(nodeId) === AB_VPN) { const s = abVpnOf(nodeId); if (s.online) return `${s.ip}:29695` }
     if (nodeId === embedded) return localAllowed(nodeId) ? '192.168.2.10:29695' : null
     const lan = nodes[nodeId]?.candidates.find((url) => /^http:\/\/192\.168\./.test(url))
     return lan ? lan.replace(/^http:\/\//, '') : null
@@ -905,6 +952,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (!self) return null
     const done = (answer, delayMs = 150) => ({ answer, delayMs })
     tickRequests(nodeId)
+    listenOnAbVpn(nodeId)
     switch (operationName) {
       case 'GetExtensions': return done({ data: { extensions: listOf(nodeId) } }, variables.refreshCatalog ? 500 : 150)
       case 'GetExtensionLog': return done({ data: { extensionLog: [...(ensureNode(nodeId), logs[nodeId][variables.id] ?? []), ...(variables.id === SHARED_FS ? sharedFs.logOf(nodeId, N) : [])].slice(-200) } })
@@ -992,7 +1040,9 @@ export const attachPrivateNetwork = (world, options = {}) => {
     const uses = vpn.inUse ? vpn : vpn.offers.length === 1 ? vpn.offers[0] : null
     const vpnView = !vpn.present ? null : uses ? { connected: true, address: uses.address, range: uses.range, several: 0 }
       : { connected: vpn.offers.length > 0, address: null, range: null, several: vpn.offers.length, offers: vpn.offers.map((o) => ({ address: o.address, range: o.range })) }
-    return { from, vpn: vpnView, pairedOver }
+    // autobyteus-vpn-945 (design): switching away from a VPN this node runs ends it for these devices.
+    const ab = from === AB_VPN ? abVpnOf(nodeId) : null
+    return { from, vpn: vpnView, pairedOver, endsFor: (ab?.devices ?? []).filter((d) => d.state !== 'new').map((d) => d.name), runsVpn: ab?.state === 'server' }
   }
   const switchProvider = (nodeId, to, address = null) => {
     if (!PROVIDERS.includes(to)) return actionFailed(`${to} is not a network provider.`, 'NOT_A_PROVIDER', 400)
@@ -1004,13 +1054,15 @@ export const attachPrivateNetwork = (world, options = {}) => {
     if (to === OWN_VPN && !vpn.inUse && vpn.offers.length > 1 && !vpn.offers.some((o) => o.address === address)) return actionFailed('Choose which VPN to use.', 'VPN_NOT_CHOSEN', 400)
     for (const id of PROVIDERS) if (id !== to && all[id].installed?.enabled) { all[id].installed = { ...all[id].installed, enabled: false }; log(nodeId, id, 'turned off: switched to another network provider') }
     all[to].installed = { ...all[to].installed, enabled: true }
+    abVpn.setEnabled(nodeId, N, to === AB_VPN)
     if (to === OWN_VPN) { log(nodeId, OWN_VPN, 'turned on: switched from another network provider'); if (!vpn.inUse) chooseVpn(nodeId, address ?? vpn.offers[0].address) }
-    visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: false }
+    visibility[nodeId] = { ...visibilityOf(nodeId), privateNetwork: to === AB_VPN }
     return { status: 200, json: { output: ownVpnStatus(nodeId) }, delayMs: 1800 }
   }
 
   const rest = (nodeId, method, pathname, body) => {
     if (!nodes[nodeId]) return null
+    listenOnAbVpn(nodeId)
     const verb = String(method || 'GET').toUpperCase()
     const page = pathname.match(/^\/extensions\/([^/]+)\/ui\/index\.html$/)
     if (page) {
@@ -1027,6 +1079,14 @@ export const attachPrivateNetwork = (world, options = {}) => {
       if (!rec.installed.enabled) return actionFailed(`${id} is turned off on this node.`, 'EXTENSION_OFF', 409)
       let input = body
       if (typeof input === 'string') { try { input = JSON.parse(input) } catch { input = null } }
+      if (id === AB_VPN) {
+        const name = decodeURIComponent(action[2])
+        if (name !== 'look') return abVpn.action(nodeId, N, name, input, { container: runsInContainer(nodeId) })
+        // The VPN's other AutoByteus nodes (the server knows its devices; nothing is searched).
+        const known = new Set((nodes[nodeId]?.peers ?? []).map((p) => p.nodeId))
+        listenOnAbVpn(nodeId)
+        return { status: 200, json: { output: { state: 'using', range: null, nodes: abVpnNodes(nodeId).filter((n) => n.nodeId !== nodeId && !known.has(n.nodeId)).map((n) => ({ nodeId: n.nodeId, name: n.name, address: `http://${n.ip}:29695` })) } }, delayMs: 500 }
+      }
       if (id === OWN_VPN) return ownVpnAction(nodeId, decodeURIComponent(action[2]), input)
       if (id === SHARED_FS) return sharedFs.action(nodeId, N, decodeURIComponent(action[2]), input)
       return id === TAILSCALE ? tailscaleAction(nodeId, decodeURIComponent(action[2]), input) : voiceAction(nodeId, decodeURIComponent(action[2]), input)
@@ -1055,5 +1115,7 @@ export const attachPrivateNetwork = (world, options = {}) => {
     return null
   }
 
-  return { graphql, rest, OPERATIONS, peerView }
+  /** autobyteus-vpn-945 (design): this node's address on our VPN while it is on it (the network report Phone Setup reads). */
+  const abVpnAddress = (nodeId) => abVpnNodes(nodeId).find((n) => n.nodeId === nodeId)?.ip ?? null
+  return { graphql, rest, OPERATIONS, peerView, abVpnAddress }
 }

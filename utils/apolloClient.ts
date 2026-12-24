@@ -70,6 +70,8 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   wslNetworking: 'autobyteus.prototype.wslNetworking',
   // shared-file-system-834 (design): the shares of the owner's nodes (prototype/shared-file-system/sharedFileSystemWorld.mjs).
   sharedFs: 'autobyteus.prototype.sharedFs',
+  // autobyteus-vpn-945 (design): our own VPN (prototype/autobyteus-vpn/autobyteusVpnWorld.mjs).
+  abVpn: 'autobyteus.prototype.abVpn',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the

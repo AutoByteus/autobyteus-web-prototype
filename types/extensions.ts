@@ -43,7 +43,13 @@ export interface ExtensionItem {
    * first when there is one (DC-007).
    */
   turnOffWarning?: string | null
-  statusTranslations?: Record<string, { message: string; turnOffWarning: string | null }> | null
+  statusTranslations?: Record<string, { message: string; turnOffWarning: string | null; removeWarning?: string | null }> | null
+  /**
+   * autobyteus-vpn-945 (design, proposed fields): `removeWarning` is what Remove ends, in the extension's own words;
+   * `needsSetup` says it does nothing until it is set up, so its settings open by themselves after Install.
+   */
+  removeWarning?: string | null
+  needsSetup?: boolean
 }
 
 export interface ExtensionList {
@@ -56,7 +62,7 @@ export interface ExtensionList {
 /** The status line and the warning in the app's language; English when the extension has no text in it. */
 export const extensionStatusOf = (item: ExtensionItem, locale: string) => {
   const translated = item.statusTranslations?.[locale]
-  return translated ? { ...translated, lang: locale } : { message: item.message, turnOffWarning: item.turnOffWarning ?? null, lang: 'en' }
+  return translated ? { ...translated, lang: locale } : { message: item.message, turnOffWarning: item.turnOffWarning ?? null, removeWarning: item.removeWarning ?? null, lang: 'en' }
 }
 
 /** The name and description the card shows in the app's language (contract §1, DEC-015). */
