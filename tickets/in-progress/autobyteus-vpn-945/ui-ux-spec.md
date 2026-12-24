@@ -2,11 +2,10 @@
 
 ## Status And User Confirmation
 
-- Status: `Main path approved; the seven changes and the phone app's first screen await approval`
+- Status: `Approved`
 - Request / ticket: `autobyteus-vpn-945`, Project Task autobyteus-945
-- Requirements: `requirements-doc.md` SR-002, `product-design-request.md`, `product-design-review.md` in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server/tickets/in-progress/autobyteus-945-vpn-server/`
-- Confirmation so far: the Solution Designer (run `solution_designer_70b3af20618c4bbab3ee426ea0b13e0b`) approved the main path on 2026-12-24 for commit `8662630c` ("the main path is approved, it is clean and simple"); his check is the approval for this ticket.
-- Open choice: how the phone app connects after the scan, by itself or with one tap (see [Phone app](#phone-app-android-and-iphone)).
+- Requirements: `requirements-doc.md` SR-003, `product-design-request.md`, `product-design-review.md` in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server/tickets/in-progress/autobyteus-945-vpn-server/`
+- User confirmation: the Solution Designer (run `solution_designer_70b3af20618c4bbab3ee426ea0b13e0b`), whose check is the approval for this ticket, approved the main path (`8662630c`) and then "commit 772bdf6d, all seven changes" on 2026-12-24, with two last changes that needed no further review: one tap on the phone, and the port-in-use text without devices. Both are in this revision.
 - Review URL: `http://127.0.0.1:3945/settings?section=extensions` (local only)
 
 ## Repository And Baseline Provenance
@@ -22,7 +21,7 @@ The owner wants his computers and phones on one private network without another 
 1. **One button starts it.** Install opens the settings by themselves; Start is the only main action. Everything has a default: the address is found, the port is 51820, the name comes from the computer.
 2. **Everything is on the extension's own page**: Start, Join, the port, the devices, the address. The Nodes page and Phone Setup only show and link.
 3. **One thing AutoByteus can't do is said once**: opening the port. A note says where, and disappears when a device has connected from outside. No test is promised; the first device that connects is the proof.
-4. **A computer joins with one pasted code, a phone with one scan.**
+4. **A computer joins with one pasted code, a phone with one scan and one tap.**
 5. **Optional things wait behind a link**: a cloud server, another port, a domain name, a WireGuard file. None of them is a step on the main path.
 6. **Every problem names one next step.** Where there is nothing to do, it says that AutoByteus keeps trying.
 7. **Nobody removes a device to repair it.** A device that missed a change shows "Old address" and "New code"; its row, name and rights stay.
@@ -44,7 +43,7 @@ The product name is in one place, `prototype/autobyteus-vpn/productName.mjs`, be
 | J1 Start at home | Install → settings open → Start → note: open UDP port 51820 on the router | 001, 002, 005, 070 | UC-002, REQ-001–003, AC-001 |
 | J2 Start in a cloud or Docker | "On a cloud server?" → copy the command → on the server it prints a join code and an access code → paste the join code under Join here. A Docker node has the same Start | 003, 007, 008 | UC-001, REQ-011, AC-008, AC-012 |
 | J3 Add a computer | Add a computer → Copy → on the other computer: Install, paste under Join → both show Connected; its nodes are under "Found on your VPN" → Control or Pair | 009, 026, 042, 043, 071 | UC-004, REQ-004, REQ-005, AC-002 |
-| J4 Add a phone | Add a phone → Phone Setup shows one QR code → scan it in the WireGuard app, turn the switch on → open AutoByteus: connected | 050, 051, 053, 055, 072, 080–083 | UC-005, REQ-013, AC-007, AC-010 |
+| J4 Add a phone | Add a phone → Phone Setup shows one QR code → scan it in the WireGuard app, turn the switch on → open AutoByteus, tap Connect to Home Mac | 050, 051, 053, 055, 072, 080–083 | UC-005, REQ-013, AC-007, AC-010 |
 | J5 A computer without AutoByteus | Add a computer → "No AutoByteus on that computer?" → name → Save file | 011 | UC-006 |
 | J6 Devices | See who is connected; Remove → confirm | 012, 013 | UC-007, REQ-006, AC-004 |
 | J7 Domain name, address, port | Address → Change → Save. Or in the note: Change the port | 006, 014–017 | UC-003, UC-011, REQ-003, REQ-014, REQ-015, AC-011 |
@@ -135,7 +134,7 @@ Shown until a device has connected from outside, then never again unless the por
 | Public address changed, no domain name (018) | This computer's internet address changed | Use a domain name; then New code in each row |
 | Public address not found (023) | This computer's internet address was not found | Enter it, Save |
 | This computer is on another network (024) | Take it back to the network where the port is open. | none here; Add is hidden, because a new device could not connect |
-| Port in use (025) | Another program uses UDP port {port} | Try again; or Change the port, with its cost said first |
+| Port in use (025) | Another program uses UDP port {port} | Try again; or Change the port. With devices it says first that every device then needs a new code; without devices it leaves that out |
 | Domain provider refused the password (021) | {domain} was not updated | Enter the password |
 | Domain provider does not answer (022) | It keeps trying. | none |
 | Joined computer gets no answer (027) | Check that {server} is on. This computer keeps trying. | Wait, or Join with a new code. One screen for "off", "address changed" and "removed there": a silent server can't tell them apart |
@@ -173,16 +172,15 @@ Reached after the scan, when AutoByteus is opened. The phone app can't read the 
 | Situation | Screen |
 | --- | --- |
 | No node saved, the phone is on a VPN | "Looking for your computer on the VPN…", 3 seconds at most; Scan works meanwhile (080, 087) |
-| Found, variant A: by itself | "Connecting to Home Mac" → "Connected to Home Mac" → the app (081, 082) |
-| Found, variant B: one tap | "Home Mac is on your VPN. Connect only if this is your computer." Connect to Home Mac; Scan a code instead (083, 086) |
+| Found | "Home Mac is on your VPN. Connect only if this is your computer." Connect to Home Mac; Scan a code instead (083, 086) |
+| After the tap | "Connecting to Home Mac" → "Connected to Home Mac" → the app (081, 082) |
 | Not found, or found too late | Today's first screen, "Scan the QR code on your computer" (084) |
-| Nodes are saved already | A row "Found on your VPN: Home Mac, Connect" above Your nodes. **It never connects by itself here** (085) |
+| Nodes are saved already | A row "Found on your VPN: Home Mac, Connect" above Your nodes. One tap connects (085) |
 | No VPN on the phone | Today's screen at once, no looking |
 
 - It looks when the app opens and when it comes back to the front, so the owner can go to WireGuard, turn the switch on and return.
 - The node answers only for a phone its owner has added, recognised by that phone's own VPN key, once, within 30 minutes of making the code. Afterwards, or for any other phone, today's scan.
-- **Recommendation:** build A only if the app can be sure that the answering computer is the one that added this phone. The app itself has nothing to check that with, because the scan went to another app and any network can use the same private address; unless the proof finds a way, build B. B is one tap, and it is still one scan.
-- With B, step 3 in Phone Setup becomes: "Open AutoByteus on the phone and tap Connect." / 在手机上打开 AutoByteus，点按 Connect。
+- **It never connects by itself** (DEC-010). The app can't check whose computer answers: the scan went to the WireGuard app, and another network can use the same address. So the owner confirms the computer by its name.
 - The first screen's sentence now says "press Show QR code", as Phone Setup's button is called.
 
 ## Visual Language
@@ -207,7 +205,7 @@ Existing values only; nothing new in the shared style.
 
 Everything under the interface is simulated in the browser (`prototype/autobyteus-vpn/autobyteusVpnWorld.mjs`). No VPN, key, router, domain provider or phone is real. All names, addresses and codes are invented (documentation address ranges, example domains, `10.94.0.0/24` for the VPN).
 
-Simulated timing is illustrative: a phone joins 6 s after the code is shown, AutoByteus opens 6 s later, a device with a new code is back after 8 s.
+Simulated timing is illustrative: a phone joins 6 s after the code is shown, AutoByteus is connected 6 s later, a device with a new code is back after 8 s.
 
 Additions the design needs, to be decided in the architecture:
 
@@ -272,11 +270,11 @@ Layout, words, order and colours in the pictures are binding. Computer and phone
 | VIS-056, 057 | Phone Setup on a joined computer; not on the VPN yet | `joined`, `installed` |
 | VIS-058, 059 | A phone's new code; back on the VPN | `address_changed` |
 | VIS-070–072 | Whole windows: Extensions, Nodes, Phone Setup | `server`, `joined`, `phone_waits` |
-| VIS-080–082 | Phone app: looking, connecting, connected | `phoneVpn` = `auto` |
-| VIS-083, 086 | Phone app: one tap, Android and iPhone | `one_tap` |
+| VIS-080–082 | Phone app: looking, connecting, connected | `phoneVpn` = `found` |
+| VIS-083, 086 | Phone app: one tap, Android and iPhone | `found` |
 | VIS-084 | Phone app: not found, today's screen | `late` |
 | VIS-085 | Phone app: with saved nodes | `android_several` |
-| VIS-087 | Phone app: looking, iPhone | `auto` |
+| VIS-087 | Phone app: looking, iPhone | `found` |
 
 ## Linked UI Reference Evidence
 
@@ -286,7 +284,6 @@ Layout, words, order and colours in the pictures are binding. Computer and phone
 
 ## Open Decisions And Risks
 
-- Phone app: variant A or B (above). It depends on a proof (REQ-013).
 - Permission for the name. Without it only the shown name changes.
 - The cloud command does not exist yet; its words and output are described above.
 - What a phone shows after the server restarts is not known (REQ-009). The checks under "The phone doesn't connect?" hold for now.
@@ -391,6 +388,7 @@ Braces are filled in at run time. The page always uses these words for refusals,
 | `awayTitle` | This computer is on another network | 这台电脑在另一个网络中 |
 | `awayText` | Take it back to the network where the port is open. | 请把它带回开放了端口的网络。 |
 | `portUsedTitle` | Another program uses UDP port {port} | 另一个程序占用了 UDP 端口 {port} |
+| `portUsedFirst` | Quit that program, then try again. Or change the port. | 请退出该程序，然后重试。也可以更改端口。 |
 | `portUsedText` | Quit that program, then try again. If you change the port instead, every device needs a new code. | 请退出该程序，然后重试。如果改用其他端口，每台设备都需要新的加入码。 |
 | `tryAgain` | Try again | 重试 |
 | `refusedTitle` | {domain} was not updated | {domain} 没有更新 |
@@ -419,7 +417,7 @@ Braces are filled in at run time. The page always uses these words for refusals,
 | `nodes.providerSwitch.ends` | The VPN ends for every device: {{names}}. | 所有设备的 VPN 都会断开：{{names}}。 |
 | `phoneVpn.step1` | Install the WireGuard app on the phone. In it, tap + and scan this code. | 在手机上安装 WireGuard 应用。在应用中点按 +，扫描此二维码。 |
 | `phoneVpn.step2` | Turn on the switch in WireGuard. Another VPN on the phone turns off. | 打开 WireGuard 中的开关。手机上的其他 VPN 会关闭。 |
-| `phoneVpn.step3` | Open AutoByteus on the phone. It connects by itself. | 在手机上打开 AutoByteus。它会自动连接。 |
+| `phoneVpn.step3` | Open AutoByteus on the phone and tap Connect. | 在手机上打开 AutoByteus，点按 Connect。 |
 | `phoneVpn.notReady` | This node is not on the VPN yet. | 此节点尚未加入 VPN。 |
 | `phoneVpn.open` | Open {{name}} | 打开 {{name}} |
 | `phoneVpn.waiting` | Waiting for the phone… | 正在等待手机… |

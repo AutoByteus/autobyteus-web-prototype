@@ -12,7 +12,7 @@ const autobyteusVpnMessages = {
   'nodes.providerSwitch.ends': "所有设备的 VPN 都会断开：{{names}}。",
   'phoneVpn.step1': "在手机上安装 WireGuard 应用。在应用中点按 +，扫描此二维码。",
   'phoneVpn.step2': "打开 WireGuard 中的开关。手机上的其他 VPN 会关闭。",
-  'phoneVpn.step3': "在手机上打开 AutoByteus。它会自动连接。",
+  'phoneVpn.step3': "在手机上打开 AutoByteus，点按 Connect。",
   'phoneVpn.notReady': "此节点尚未加入 VPN。",
   'phoneVpn.open': "打开 {{name}}",
   'phoneVpn.waiting': "正在等待手机…",

@@ -1,6 +1,6 @@
 <template>
   <!-- autobyteus-vpn-945 (design, autobyteus-945 UC-005, REQ-013): a phone on our own VPN, with ONE scan: the WireGuard app scans the
-       code, its switch goes on, and AutoByteus connects by itself when it is opened. If the phone app can't do that yet, "AutoByteus
+       code, its switch goes on, and AutoByteus connects with one tap when it is opened. If the phone app can't do that yet, "AutoByteus
        asks for a code?" shows Phone Setup's own code instead (never two codes at once). -->
   <div id="phone-panel-vpn" role="tabpanel" aria-labelledby="phone-tab-vpn" class="mt-4 rounded-xl border border-slate-200 p-5" data-testid="phone-panel-vpn">
     <p v-if="!status" class="text-sm text-slate-500" role="status">{{ t('settings.components.settings.phone.panel.loading') }}</p>

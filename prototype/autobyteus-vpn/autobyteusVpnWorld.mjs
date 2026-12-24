@@ -7,7 +7,7 @@
 // (see SEEDS); changing it starts again. Reset: remove both keys.
 //
 // Scripted actors: a phone that scans the WireGuard code is on the VPN 6 s after the code is shown (never with the seed `phone_waits`:
-// the port is closed), and AutoByteus is opened on it 6 s later and connects by itself (REQ-013; never with the seed `phone_code`:
+// the port is closed), and AutoByteus is opened on it 6 s later and is connected with one tap (REQ-013; never with the seed `phone_code`:
 // the phone app asks for Phone Setup's code, the fallback); a device that got a new code is back 8 s later; Cloud server and Office PC are computers outside the two windows.
 import { AB_VPN_ID, AB_VPN_NAME } from './productName.mjs'
 
@@ -36,7 +36,7 @@ export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-US
  *   server — the same with devices: Office PC and Pixel 9 connected, Work laptop (a WireGuard file) seen yesterday;
  *   server_domain — as `server`, at vpn.example.net, kept up to date by this computer;
  *   phone_waits — as `server_new`; the phone that scans never connects (the port is closed);
- *   phone_code — as `server_new`; AutoByteus on the phone can't connect by itself: the fallback, a second scan;
+ *   phone_code — as `server_new`; AutoByteus on the phone doesn't find the computer: the fallback, a second scan;
  *   domain_refused / domain_unreachable — as `server_domain`; the domain provider refuses the password / does not answer;
  *   address_unknown — started, and the internet address could not be found;
  *   address_changed — as `server`; the internet address changed, so the devices don't find this computer;
@@ -344,7 +344,7 @@ export const action = (nodeId, N, name, input, context = {}) => {
     default: return refuse('UNKNOWN_ACTION', `${AB_VPN} has no action ${name}.`, 60, 404)
   }
 }
-/** AutoByteus was opened on a phone its owner has just added: it connects by itself, once (REQ-013). */
+/** AutoByteus was opened on a phone its owner has just added: it connects with one tap, once (REQ-013). */
 export const phoneOpened = () => { const s = readWorld(); if (!s.opens || now() < s.opens) return false; s.opens = 0; write(s); return true }
 /** The phones removed on the VPN's page since the last call: their access to this node ends too. */
 export const takeRevoked = () => { const s = readWorld(); const names = s.revoked ?? []; if (names.length) { s.revoked = []; write(s) } return names }

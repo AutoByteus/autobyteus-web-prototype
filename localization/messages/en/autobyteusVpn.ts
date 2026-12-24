@@ -12,7 +12,7 @@ const autobyteusVpnMessages = {
   'nodes.providerSwitch.ends': "The VPN ends for every device: {{names}}.",
   'phoneVpn.step1': "Install the WireGuard app on the phone. In it, tap + and scan this code.",
   'phoneVpn.step2': "Turn on the switch in WireGuard. Another VPN on the phone turns off.",
-  'phoneVpn.step3': "Open AutoByteus on the phone. It connects by itself.",
+  'phoneVpn.step3': "Open AutoByteus on the phone and tap Connect.",
   'phoneVpn.notReady': "This node is not on the VPN yet.",
   'phoneVpn.open': "Open {{name}}",
   'phoneVpn.waiting': "Waiting for the phone…",

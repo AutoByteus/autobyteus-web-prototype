@@ -150,6 +150,7 @@ const TEXT = {
   awayTitle: ['This computer is on another network', '这台电脑在另一个网络中'],
   awayText: ['Take it back to the network where the port is open.', '请把它带回开放了端口的网络。'],
   portUsedTitle: ['Another program uses UDP port {port}', '另一个程序占用了 UDP 端口 {port}'],
+  portUsedFirst: ['Quit that program, then try again. Or change the port.', '请退出该程序，然后重试。也可以更改端口。'],
   portUsedText: ['Quit that program, then try again. If you change the port instead, every device needs a new code.', '请退出该程序，然后重试。如果改用其他端口，每台设备都需要新的加入码。'], tryAgain: ['Try again', '重试'],
   refusedTitle: ['{domain} was not updated', '{domain} 没有更新'],
   refusedText: ['The domain provider refused the password. Enter it again.', '域名服务商拒绝了密码。请重新输入。'],
@@ -190,7 +191,7 @@ function notice(s) {
   const kind = s.problem?.kind;
   const box = (title, text, action = '') => `<div class="note warn" role="status"><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
   if (kind === 'addressUnknown') return `<div class="part"><h3>${t('unknownTitle')}</h3><p class="text">${t('unknownText')}</p><div class="wide">${addressForm(s, true)}</div></div>`;
-  if (kind === 'portInUse') return box(t('portUsedTitle', { port: s.port }), t('portUsedText'), ui.panel === 'port' ? portForm(s) : `<div class="row">${button('tryAgain', 'primary', t('tryAgain'), t('starting'))}${button('changePort', 'secondary', t('changePort'))}</div>`);
+  if (kind === 'portInUse') return box(t('portUsedTitle', { port: s.port }), t(s.devices.length ? 'portUsedText' : 'portUsedFirst'), ui.panel === 'port' ? portForm(s) : `<div class="row">${button('tryAgain', 'primary', t('tryAgain'), t('starting'))}${button('changePort', 'secondary', t('changePort'))}</div>`);
   if (kind === 'addressChanged') return box(t('changedTitle'), t('changedText'), ui.panel === 'address' ? '' : button('useDomain', 'primary', t('useDomain')));
   if (kind === 'away') return box(t('awayTitle'), t('awayText'));
   if (kind === 'domainRefused') return box(t('refusedTitle', { domain: s.domain.name }), t('refusedText'), ui.panel === 'address' ? '' : button('changeAddress', 'primary', t('enterPassword')));

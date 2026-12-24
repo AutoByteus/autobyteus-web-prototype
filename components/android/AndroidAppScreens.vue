@@ -78,7 +78,7 @@
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50"><span class="h-8 w-8 animate-spin rounded-full border-[3px] border-blue-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" /></span>
           <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">Looking for your computer on the VPN…</h2>
         </section>
-        <!-- The one-tap variant: the person confirms the computer by its name. -->
+        <!-- One tap: the person confirms the computer by its name. The app can't check whose computer answers (another network can use the same address). -->
         <section v-else-if="nodes.length === 0 && found" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-vpn-found">
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:computer-desktop-20-solid" class="h-9 w-9" aria-hidden="true" /></span>
           <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">{{ found }} is on your VPN</h2>
@@ -251,7 +251,7 @@ const view = ref<View>('list')
 const checking = ref(true)
 /**
  * autobyteus-vpn-945 (design, REQ-013): the node that has just added this phone to its VPN. Starting state `autobyteus.prototype.phoneVpn`:
- * `auto` (it connects by itself), `one_tap` (the person confirms the name), `late` (nobody answers: today's scan).
+ * `found` (the person confirms the name with one tap), `late` (nobody answers: today's scan).
  */
 const vpnStart = localStorage.getItem('autobyteus.prototype.phoneVpn') || ''
 const looking = ref(false)
@@ -261,9 +261,7 @@ function look(): void {
   looking.value = true
   later(vpnStart === 'late' ? 3000 : 1600, () => {
     looking.value = false
-    if (vpnStart === 'late') return
-    if (vpnStart === 'auto' && nodes.value.length === 0) connectTo({ name: 'Home Mac', fromScan: true })
-    else found.value = 'Home Mac'
+    if (vpnStart !== 'late') found.value = 'Home Mac'
   })
 }
 const connectFound = () => { const name = found.value; found.value = ''; connectTo({ name, fromScan: true }) }

@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `autobyteus-vpn-945` (Project Task autobyteus-945)
 - Requester: Solution Designer, run `solution_designer_70b3af20618c4bbab3ee426ea0b13e0b`
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Mode: Product Experience UI/UX Design (evolves the accepted Extensions, Nodes and Phone Setup baseline)
 - Inputs: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server/tickets/in-progress/autobyteus-945-vpn-server/{product-design-request.md,requirements-doc.md,investigation-notes.md}` (SR-002) and `product-design-review.md` there (first review, 2026-12-24)
 - In scope: UC-001 to UC-011: install, Start (this computer, a Docker node, a cloud server), the port, adding a computer, a phone and a computer without AutoByteus, devices, the address and a domain name, problems, stopping, switching and removing. English and Chinese; 1440 px and 390 px. The first screen of the Android and iPhone apps after the scan (REQ-013; these apps are English only).
@@ -24,7 +24,7 @@
 ## Review
 
 - Review URL: `http://127.0.0.1:3945/settings?section=extensions` (Network providers, at the bottom). Local only: Tailscale is stopped on this computer.
-- Main walk: Install → Start → Add a computer → in another window (Nodes → linux-box → Open) install, paste the code, Join → the first window lists it. Add a phone → one QR code; the simulated phone joins after 6 s and AutoByteus connects 6 s later.
+- Main walk: Install → Start → Add a computer → in another window (Nodes → linux-box → Open) install, paste the code, Join → the first window lists it. Add a phone → one QR code; the simulated phone joins after 6 s and AutoByteus is connected 6 s later.
 - Change walk: with a computer connected, Change the port: it says Reconnecting…, then Connected. Turn the VPN off on that computer and change the port again: it shows Old address; New code, paste it there under Join, and it is back under its name.
 - Phone app: `/android` and `/ios`.
 - Starting states: local-storage keys `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.context` = `electron_internal`, and `autobyteus.prototype.abVpn` = one of:
@@ -46,12 +46,12 @@
 - Example codes to paste under Join: `abvpn_EXAMPLE-CLOUD` (joins), `abvpn_EXAMPLE-USED`, `abvpn_EXAMPLE-EXPIRED`, `abvpn_EXAMPLE-NOANSWER`. In the domain form the password `wrong` is refused.
 - After joining with `abvpn_EXAMPLE-CLOUD`, Nodes lists Cloud server; Control accepts this made-up access code: `abps_eyJub2RlSWQiOiJzcnZfY2wwdWRTM3J2M3JBYlBuN1dxOE12NVRuMkJjN0h5NExwOUdzIiwiYWRkcmVzcyI6IjEwLjk0LjAuMToyOTY5NSIsInNldHVwQ29kZSI6Iks3UU0tWDJQRC1SOVQxIiwiZXhwaXJlc0F0IjoiMjAyNy0xMi0zMVQwMDowMDowMC4wMDBaIn0`
 - `autobyteus.prototype.phonePairing` = `no_phones` shows Phone Setup with no phone, `vpn_phone` with the phone Pixel 9 that came over this VPN.
-- Phone app: `autobyteus.prototype.phoneVpn` = `auto` (connects by itself), `one_tap`, `late` (nobody answers); with `autobyteus.prototype.phonePairing` = `android_first_launch`, or `android_several` for a phone with saved nodes.
+- Phone app: `autobyteus.prototype.phoneVpn` = `found` (one tap), `late` (nobody answers); with `autobyteus.prototype.phonePairing` = `android_first_launch`, or `android_several` for a phone with saved nodes.
 - A Docker node: its own window, `autobyteus.prototype.context` = `electron_external` and `autobyteus.prototype.windowEntry` = `remote-docker`.
 
 ## Decisions
 
-D1–D7, D9 and D10 were approved on 2026-12-24. D8 was replaced; D11–D16 answer the review's seven points and are to be confirmed with the final pictures.
+D1–D7, D9 and D10 were approved on 2026-12-24. D8 was replaced; D11–D16 answer the review's seven points and were approved the same day.
 
 - D1 Start, Join, devices and the address are on the extension's own page, which opens by itself after Install and after a switch.
 - D2 "Add a phone" opens Phone Setup on this VPN's tab with one QR code. Three steps, one scan. "AutoByteus asks for a code?" (after the phone is on the VPN) shows Phone Setup's existing code; it is the fallback and never on screen with the first code.
@@ -69,20 +69,21 @@ D1–D7, D9 and D10 were approved on 2026-12-24. D8 was replaced; D11–D16 answ
 - D13 "On a cloud server?" under Start shows one command to copy (placeholder). It prints a join code and an access code.
 - D14 A device that missed a change shows "Old address" and gets "New code" (a file: "New file"); nobody removes it. Connected computers learn a change by themselves. A line under Address names the others.
 - D15 Right after Install every network provider is grey, "Not set up".
-- D16 Phone app: it looks for the computer for 3 seconds at most, then connects by itself or asks for one tap (open choice); with saved nodes it only offers a row.
+- D16 Phone app: it looks for the computer for 3 seconds at most, then asks for one tap, "Connect to Home Mac" (DEC-010: the app can't check whose computer answers). It never connects by itself; with saved nodes it offers a row.
 
 ## Review Log
 
 | Date | Revision | Result |
 | --- | --- | --- |
 | 2026-12-24 | `8662630c` | Main path approved by the Solution Designer; seven changes and the phone app's first screen asked for |
-| 2026-12-24 | the commit that adds `ui-ux-spec.md` | The changes, the specification and the final pictures sent for confirmation |
+| 2026-12-24 | the commit that adds `ui-ux-spec.md` | Approved by the Solution Designer (`772bdf6d`), with two last changes that need no further review |
+| 2026-12-24 | the commit after it | One tap is the phone app's only way; the port-in-use text leaves out new codes while there is no device |
 
 ## Final Check
 
-Looked at every picture (52 states, English and Chinese, 1440 and 390 px; 8 phone app screens). Walked: start, port change with a computer connected and with it off, new code, joining with the cloud code and controlling that server, the phone from scan to connected, the phone app by itself, with one tap and with saved nodes. No picture was cut or wider than the window.
+Looked at every picture (52 states, English and Chinese, 1440 and 390 px; 8 phone app screens). Walked: start, port change with a computer connected and with it off, new code, joining with the cloud code and controlling that server, the phone from scan to connected, the phone app with one tap and with saved nodes. No picture was cut or wider than the window.
 
 ## Outcome And Handoff
 
 - Specification: `ui-ux-spec.md`; pictures: `visual-references/` (216).
-- Next expected action: the Solution Designer confirms the changes and picks the phone app variant. Then this branch is merged into `personal` and the ticket closed.
+- Handoff: to the Solution Designer, with the merge commit and the specification's path.
