@@ -1,5 +1,6 @@
 /** evaluations-927 (design): the Agent Builder. */
 export default {
+  'agentBuilder.by': 'by {{name}}',
   'agentBuilder.field.empty': 'Drag an agent or team here to evaluate it, or write what a new one should do',
   'agentBuilder.field.better': 'What should be better?',
   'agentBuilder.field.remove': 'Take {{name}} out',

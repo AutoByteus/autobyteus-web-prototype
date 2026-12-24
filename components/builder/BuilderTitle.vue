@@ -1,6 +1,6 @@
 <template>
-  <!-- The place's name where New chat has its agent's. With several builders on the node, an arrow chooses who gets the message,
-       and his choice stands below. -->
+  <!-- The place's name where New chat has its agent's, and below it who does the work here. With several builders on the node,
+       an arrow chooses who gets the message. -->
   <div ref="rootRef" class="flex max-w-full flex-col items-center">
     <h1 v-if="!several" class="px-3 py-1 text-center text-[1.5rem] font-semibold leading-tight tracking-tight text-gray-900 sm:text-[1.75rem]">{{ AGENT_BUILDER.name }}</h1>
     <div v-else class="relative max-w-full">
@@ -21,8 +21,7 @@
           <Icon icon="heroicons:chevron-down" class="h-5 w-5 shrink-0 text-gray-400 transition-transform duration-150 group-hover:text-gray-600 motion-reduce:transition-none" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
         </button>
       </h1>
-      <p class="mt-0.5 truncate text-center text-sm text-gray-500" data-testid="builder-current">{{ current!.name }}</p>
-      <div v-if="open" ref="menuRef" role="menu" :aria-label="t('agentBuilder.choice.menu')" class="absolute left-1/2 top-full z-50 mt-2 max-h-72 w-[23rem] max-w-[calc(100vw-1rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 text-left shadow-lg" data-testid="builder-choice-menu" @keydown="onKeydown">
+      <div v-if="open" ref="menuRef" role="menu" :aria-label="t('agentBuilder.choice.menu')" class="absolute left-1/2 top-full z-50 mt-8 max-h-72 w-[23rem] max-w-[calc(100vw-1rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 text-left shadow-lg" data-testid="builder-choice-menu" @keydown="onKeydown">
         <button v-for="entry in builders" :key="entry.id" type="button" role="menuitemradio" :aria-checked="entry.id === current!.id ? 'true' : 'false'" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none" :data-testid="`builder-choice-${entry.id}`" @click="choose(entry)">
           <BuilderAvatar :target="entry" size="small" />
           <span class="min-w-0 flex-1">
@@ -33,6 +32,7 @@
         </button>
       </div>
     </div>
+    <p v-if="current" class="mt-0.5 max-w-full truncate px-3 text-center text-sm text-gray-500" data-testid="builder-current">{{ t('agentBuilder.by', { name: current.name }) }}</p>
   </div>
 </template>
 

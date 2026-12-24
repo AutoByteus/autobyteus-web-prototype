@@ -1,5 +1,6 @@
 /** evaluations-927 (design): the Agent Builder. Its name stays as it is, like Computer Engine. */
 export default {
+  'agentBuilder.by': '由 {{name}} 负责',
   'agentBuilder.field.empty': '把智能体或团队拖到这里评估，或写下新的智能体应该做什么',
   'agentBuilder.field.better': '哪里应该更好？',
   'agentBuilder.field.remove': '移出“{{name}}”',

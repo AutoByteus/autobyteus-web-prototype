@@ -17,7 +17,7 @@
     >
       <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[14vh] sm:px-6">
         <BuilderTitle class="relative -top-6 sm:-top-10" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
-        <div v-if="store.canBuild" class="w-full max-w-3xl" :class="store.builders.length > 1 ? 'mt-3' : 'mt-2'">
+        <div v-if="store.canBuild" class="mt-3 w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
             ref="composerRef"
