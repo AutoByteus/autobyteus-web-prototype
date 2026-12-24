@@ -19,7 +19,7 @@
            What one can do here stands apart from them, at the top of the page. -->
       <div class="flex flex-[1_0_0] flex-col items-center px-4 sm:px-6">
         <BuilderInfo :beside-toggle="store.canBuild && !membersLayout.open && !panelBeside" />
-        <BuilderTitle class="mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <BuilderTitle class="relative mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
       <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
