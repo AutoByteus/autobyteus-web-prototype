@@ -49,7 +49,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
 - One builder: a plain line. No arrow, nothing to click.
-- Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first. The line names the chosen one. Choosing another one clears the settings of single members.
+- Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first; after that the page keeps his last choice, as it does with runtime and model (REQ-015). The line names the chosen one. Choosing another one clears the settings of single members.
 - None: title only, then the sentence (below).
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
@@ -182,7 +182,7 @@ Only examples, not required: all agents and teams besides ours, all conversation
 - The builder is scripted. The listed agents, the meeting example and the mail example have texts of their own; any other sentence gets general ones. A test takes seconds.
 - No test copy is started, and importing the package downloads nothing.
 - The settings of a conversation always name `prototype-workspace`, also when he chose another workspace.
-- Which of several builders he chose is remembered only until the page is loaded again.
+- Which of several builders he chose is remembered only until the page is loaded again; the app keeps it.
 - The Chinese page shows the invented agents with their English descriptions, as an app with these agents would.
 
 ## Open
