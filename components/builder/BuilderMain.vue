@@ -15,12 +15,14 @@
       @dragleave="leave"
       @drop.capture="drop"
     >
-      <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves. -->
-      <div class="flex flex-[1_0_0] flex-col items-center justify-end px-4 pt-10 sm:px-6">
+      <!-- The page's head stands at the top, the field below it at a fixed height: what is put into the field makes it longer
+           downwards, and nothing above it moves. -->
+      <div class="flex flex-col items-center px-4 pt-12 sm:px-6">
         <BuilderTitle :builders="store.builders" :current="builder" @choose="chooseBuilder" />
-        <BuilderWays class="mt-6" :active="store.canBuild" @go="(way) => (way === 'create' ? focus() : lookFor())" />
+        <BuilderWays class="mt-5" />
       </div>
-      <div class="flex flex-[1_0_0] flex-col items-center px-4 pb-10 pt-4 sm:px-6">
+      <div class="min-h-10 flex-[1_0_0]" />
+      <div class="flex flex-[2_0_0] flex-col items-center px-4 pb-10 sm:px-6">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -57,7 +59,7 @@
           <!-- A team as builder: its members follow the field unless one gets its own settings, as in New chat (ChatNewSurface.vue). -->
           <RunMembersLine
             v-if="team"
-            :key="`${team.id} ${membersClosed}`"
+            :key="team.id"
             class="mt-2.5"
             subject-kind="team"
             :subject-name="team.name"
@@ -71,12 +73,12 @@
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" ref="panelRef" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
+    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -194,14 +196,6 @@ const chooseModel = (choice: ChatLastModel) => { useModel(choice); try { localSt
 const chooseConfig = (next: Record<string, unknown> | null) => { config.value.llmConfig = next }
 // ---- The members of a team, as in New chat (chatDraftStore.ts): only what differs from the field is kept ----
 const membersLayout = ref({ open: false, width: 0, resizing: false })
-/** Improve: to the search among his agents and teams. The member settings stand where the panel is, so they close. */
-const panelRef = ref<InstanceType<typeof BuilderPanel> | null>(null)
-const membersClosed = ref(0)
-const lookFor = async () => {
-  if (membersLayout.value.open) { membersClosed.value += 1; membersLayout.value = { open: false, width: 0, resizing: false } }
-  await nextTick()
-  panelRef.value?.search()
-}
 const rootSettings = computed(() => ({
   workspace: draft.value.workspace, runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier,
   llmConfig: config.value.llmConfig ?? null, autoExecuteTools: draft.value.autoExecuteTools,

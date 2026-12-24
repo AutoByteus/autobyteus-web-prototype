@@ -44,7 +44,7 @@
       <div class="px-3 pb-1 pt-3">
         <div class="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
           <Icon icon="heroicons:magnifying-glass" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-          <input ref="searchRef" v-model="query" type="search" class="w-full border-0 bg-transparent px-0 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0" :placeholder="t('agentBuilder.list.search')" :aria-label="t('agentBuilder.list.search')" data-testid="builder-list-search">
+          <input v-model="query" type="search" class="w-full border-0 bg-transparent px-0 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0" :placeholder="t('agentBuilder.list.search')" :aria-label="t('agentBuilder.list.search')" data-testid="builder-list-search">
         </div>
       </div>
       <div id="builder-list-panel" ref="panelRef" class="min-h-0 flex-1 px-2 pb-3 pt-2 md:overflow-y-auto" role="tabpanel" :aria-labelledby="`builder-tab-${shown}`" @scroll.passive="tip = null">
@@ -159,9 +159,6 @@ const resize = (event: MouseEvent) => {
   document.addEventListener('mouseup', stop)
 }
 const expand = () => { if (narrow.value) drawer.value = true; else panel.open = true }
-const searchRef = ref<HTMLInputElement | null>(null)
-/** Open, with the cursor in the search; over the page, after the drawer took the focus. */
-defineExpose({ search: () => { expand(); setTimeout(() => searchRef.value?.focus(), 50) } })
 
 const tip = ref<{ subject: BuilderTarget; top: number; right: number } | null>(null)
 let wait: ReturnType<typeof setTimeout> | undefined
