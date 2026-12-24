@@ -21,13 +21,13 @@
  * What was done is kept in `autobyteus.prototype.builderWorld`; an example world nobody touched starts anew after some
  * minutes, so that its tests are seen working.
  */
-import { agentFile, resultPage } from './builderPages.mjs'
+import { agentFile, foundPage, resultPage } from './builderPages.mjs'
 import * as EN from './builderScripts.mjs'
 import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 25
+const FORM = 26
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -61,7 +61,7 @@ const T = () => scripts().TEXT
 const scriptsOf = (card) => (card.language === 'zh' ? ZH : EN)
 
 // ---- What the builder does, step by step ----
-// A step: { wait, say?, ask?, create?, review?, test?, settle?, plan?, then?, insert?, drop? }, one after the other. `ask` names what the user's next message answers.
+// A step: { wait, say?, ask?, create?, found?, review?, test?, settle?, plan?, then?, insert?, drop? }, one after the other. `ask` names what the user's next message answers.
 const knownOf = (work) => {
   const { KNOWN, IDEAS, ANY_IDEA, UNKNOWN } = scripts()
   return (work.subject && KNOWN[work.subject.id]) || (work.idea !== null && work.idea !== undefined ? (IDEAS[work.idea] ?? { ...ANY_IDEA, change: UNKNOWN.change }) : UNKNOWN)
@@ -83,6 +83,17 @@ const resultText = (work, { script, compare, names, file }) => {
     T().details(content.untested, model),
     `[${T()[compare ? 'seeBoth' : 'seeOne']}](${file})`,
   ].join('\n\n')
+}
+/** What it says after it looked at the earlier chats. When they show something, it publishes that first, as a short page. */
+const foundOf = (work, id = work.subject.id) => (scripts().FOUND[id] ? { id, language, path: `${BUILDER_FOLDER}/${work.id}/what-i-found.html` } : null)
+const introText = (work) => {
+  const { id, name } = work.subject
+  const found = foundOf(work)
+  return `${scripts().KNOWN[id]?.intro ?? T().read(name)}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
+}
+const lookSteps = (work, then) => {
+  const found = foundOf(work)
+  return [...(found ? [{ wait: 1800, found }] : []), { ...say(introText(work), found ? 900 : 1800), then }]
 }
 const testStep = (work, test) => {
   work.pages = (work.pages ?? 0) + 1
@@ -177,7 +188,7 @@ const nextSteps = (work, text) => {
 }
 
 // ---- The conversations ----
-// A line: { id, from, at } and one of `text`, `file` (one it wrote), `review` (between the team's members), `test` (an evaluation).
+// A line: { id, from, at } and one of `text`, `file` (one it wrote), `found` (its page about the earlier chats), `review` (between the team's members), `test` (an evaluation).
 let memory = null
 const entry = (work, from, more, at = Date.now()) => { work.lines = (work.lines ?? 0) + 1; work.log.push({ id: `${work.id}-${work.lines}`, from, at, ...more }) }
 const enqueue = (work, steps, now = Date.now()) => { work.queue = steps; work.nextAt = now + (steps[0]?.wait ?? 0) }
@@ -215,7 +226,8 @@ const examples = (now, seed) => {
   // One of his own improved, old and new compared: he decides.
   const writer = make('w-writer', now - 64 * MINUTE, { subject: WRITER, target: WRITER, sentence: words.writer })
   entry(writer, 'user', { text: T().order(WRITER, words.writer) }, now - 64 * MINUTE)
-  told(writer, known[WRITER.id].intro, now - 64 * MINUTE)
+  entry(writer, 'builder', { found: foundOf(writer) }, now - 64 * MINUTE)
+  told(writer, introText(writer), now - 64 * MINUTE)
   setPlan(writer, ['look', 'improve', 'review', 'compare', 'decide'], seed === 'at_work' ? 'decide' : 'compare')
   entry(writer, 'builder', { review: 'asked' }, now - 63 * MINUTE)
   entry(writer, 'builder', { review: 'passed' }, now - 62 * MINUTE)
@@ -266,6 +278,7 @@ const examples = (now, seed) => {
   setPlan(facts, ['look', 'improve', 'review', 'compare', 'decide'], null)
   const compared = testStep(facts, { script: 'sources', compare: true })
   entry(facts, 'user', { text: T().order(finder, words.facts) }, now - DAY)
+  entry(facts, 'builder', { found: foundOf(facts, 'agent-researcher') }, now - DAY)
   entry(facts, 'builder', { review: 'asked' }, now - DAY)
   entry(facts, 'builder', { review: 'passed' }, now - DAY)
   told(facts, T().comparing(known['agent-researcher'].change, finder.name), now - DAY)
@@ -351,6 +364,7 @@ const advance = (work, now) => {
     changePlan(work, step)
     if (step.say) entry(work, 'builder', { text: step.say }, now)
     if (step.ask) work.phase = step.ask
+    if (step.found) entry(work, 'builder', { found: step.found }, now)
     if (step.review) entry(work, 'builder', { review: step.review }, now)
     if (step.create) { work.subject = newSubject(work); work.draft = true; writeAgent(work, now); work.queue = [work.queue[0], ...evaluateSteps(work, { told: true })] }
     if (step.settle) { if (work.draft) add(work, now); else work.queue = [...step.settle, ...work.queue] }
@@ -364,20 +378,23 @@ const fileTool = (id, path, content) => ({ type: 'tool', id, name: 'write_file',
 const toolRow = (id, name, args, status, result) => ({ type: 'tool', id, name, arguments: args, status, result: status === 'success' ? result : null })
 /** A command as every agent runs one; the script comes with the evaluator's skill. */
 const commandStep = (id, command, status, output) => ({ type: 'command', id, name: 'run_bash', arguments: { command: `node ${command}` }, status, result: status === 'success' ? output : null })
-/** What it published, under the short names it gave: the outputs of an evaluation. */
+const publishStep = (id, path, description) => toolRow(id, 'publish_artifacts', { artifacts: [{ path, description }] }, 'success', { success: true })
+/** What it published, under the short names it gave: what it found, and the outputs of an evaluation. */
 const resultsOf = (work, now) => {
   const named = {}
-  return testsOf(work).filter((test) => testStateOf(test, now) === 'done').map((test) => {
+  const found = work.log.filter((line) => line.found).map((line) => ({ path: line.found.path, name: scriptsOf(line.found).TEXT.results.found }))
+  return [...found, ...testsOf(work).filter((test) => testStateOf(test, now) === 'done').map((test) => {
     const words = scriptsOf(test).TEXT.results
     const name = test.names ? words.named(test.names) : test.compare ? words.both : words.one
     named[name] = (named[name] ?? 0) + 1
     return { path: test.file, name: named[name] > 1 ? `${name} ${named[name]}` : name }
-  })
+  })]
 }
 /** What a line looks like in a conversation: words and tool calls, as from any agent. */
 const partsOf = (work, line, now) => {
   if (line.text) return [{ type: 'text', text: line.text }]
   if (line.file) return [fileTool(line.id, line.file.path, line.file.content)]
+  if (line.found) return [fileTool(line.id, line.found.path, fileText(line.found.path)), publishStep(`${line.id}-publish`, line.found.path, scriptsOf(line.found).TEXT.results.found)]
   if (line.review) {
     const content = scripts().TEXT.review[line.review](work.subject?.name ?? '')
     return line.review === 'asked'
@@ -410,7 +427,7 @@ const partsOf = (work, line, now) => {
     ...(state === 'done' ? [
       ...versions.map((version, side) => toolRow(`${line.id}-end-${side}`, 'stop_test_copy', { name: version }, 'success', { stopped: true, data_deleted: true })),
       fileTool(`${line.id}-page`, test.file, fileText(test.file)),
-      toolRow(`${line.id}-publish`, 'publish_artifacts', { artifacts: [{ path: test.file, description: resultsOf(work, now).find((result) => result.path === test.file).name }] }, 'success', { success: true }),
+      publishStep(`${line.id}-publish`, test.file, resultsOf(work, now).find((result) => result.path === test.file).name),
     ] : []),
   ]
 }
@@ -457,12 +474,10 @@ export const startWithTarget = (target, text, more = {}) => {
   const work = make(nextId(), now, { builder: more.builder, model: more.model, members: more.members, subject: target, target, sentence: text })
   touch()
   entry(work, 'user', { text: T().order(target, text), files: more.files }, now)
-  const known = scripts().KNOWN[target.id]
-  const intro = say(known?.intro ?? T().read(target.name), 1800)
   const only = T().changesNothing.test(text)
   const named = T().betterThan.exec(text)
-  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !T().wantsEvaluation.test(text) ? [planned(['look', ...improveKeys(work)]), { ...intro, then: 'improve' }, ...improveSteps(work)]
-    : [planned(['look', 'test']), { ...intro, then: 'test' }, ...evaluateSteps(work, { only })], now)
+  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !T().wantsEvaluation.test(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
+    : [planned(['look', 'test']), ...lookSteps(work, 'test'), ...evaluateSteps(work, { only })], now)
   world().works.push(work); save()
   return work.id
 }
@@ -499,6 +514,7 @@ export const fileText = (path) => {
   if (!path.includes('agent-builder/') || typeof localStorage === 'undefined') return null
   for (const work of world().works) for (const line of work.log) {
     if (line.file?.path.endsWith(path)) return line.file.content
+    if (line.found?.path.endsWith(path)) return foundPage({ words: scriptsOf(line.found).TEXT.page, language: line.found.language, name: work.subject.name, found: scriptsOf(line.found).FOUND[line.found.id] })
     if (line.test?.file.endsWith(path)) return resultPage({ words: scriptsOf(line.test).TEXT.page, language: line.test.language, name: work.subject?.name ?? '', test: line.test, content: contentOf(line.test) })
   }
   return null

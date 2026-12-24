@@ -7,14 +7,7 @@ import MarkdownIt from 'markdown-it'
 const markdown = new MarkdownIt({ linkify: false })
 const plain = (text) => markdown.utils.escapeHtml(text)
 
-/** What it wrote for each task; for two versions old and new beside each other, below each other where it is narrow. */
-export const resultPage = ({ words, language, name, test, content }) => {
-  const labels = test.names ?? { before: words.old, now: words.now }
-  const output = (text, label) => `<section>${label ? `<h3>${plain(label)}</h3>` : ''}${markdown.render(text)}</section>`
-  const title = test.compare ? words.title(name) : words.titleOne(name)
-  const tasks = content.runs.map((run, index) => `<article><p class="task">${plain(`${words.task} ${index + 1}`)}</p><h2>${plain(run.request)}</h2>
-<div class="outputs">${test.compare ? output(run.before, labels.before) + output(run.output, labels.now) : output(run.output)}</div></article>`).join('\n')
-  return `<!doctype html>
+const page = (language, title, body) => `<!doctype html>
 <html lang="${language === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${plain(title)}</title><style>
 body{margin:0;padding:24px;font:15px/1.6 system-ui,sans-serif;color:#1f2937;background:#fff}
 h1{margin:0 0 24px;font-size:22px;line-height:1.3}
@@ -28,9 +21,29 @@ section h1{font-size:18px;margin:0 0 8px}section h2{font-size:15px;margin:14px 0
 section p,section ul,section ol{margin:0 0 10px}section ul,section ol{padding-left:20px}
 table{border-collapse:collapse;font-size:14px}th,td{padding:5px 8px 5px 0;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
 a{color:#1d4ed8}
+.found{max-width:680px}.found>p{margin:-14px 0 28px;color:#4b5563}.found h2{margin:28px 0 8px}.found ul,.found ol{margin:0;padding-left:22px}.found li{margin:0 0 8px}.found li .task{margin-top:1px}
 </style></head><body><h1>${plain(title)}</h1>
-${tasks}
+${body}
 </body></html>`
+
+/** What it found in the earlier chats: what went well, what went wrong and where it saw it, what it would change. */
+export const foundPage = ({ words, language, name, found }) => {
+  const list = (items) => `<ul>${items.map((item) => `<li>${plain(item)}</li>`).join('')}</ul>`
+  const wrong = found.wrong.map(({ what, seen }) => `<li>${plain(what)}<p class="task">${plain(words.seen(seen))}</p></li>`).join('')
+  return page(language, words.titleFound(name), `<div class="found"><p>${plain(found.from)}</p>
+<h2>${plain(words.well)}</h2>${list(found.well)}
+<h2>${plain(words.wrong)}</h2><ol>${wrong}</ol>
+<h2>${plain(words.change)}</h2>${list(found.change)}</div>`)
+}
+
+/** What it wrote for each task; for two versions old and new beside each other, below each other where it is narrow. */
+export const resultPage = ({ words, language, name, test, content }) => {
+  const labels = test.names ?? { before: words.old, now: words.now }
+  const output = (text, label) => `<section>${label ? `<h3>${plain(label)}</h3>` : ''}${markdown.render(text)}</section>`
+  const title = test.compare ? words.title(name) : words.titleOne(name)
+  const tasks = content.runs.map((run, index) => `<article><p class="task">${plain(`${words.task} ${index + 1}`)}</p><h2>${plain(run.request)}</h2>
+<div class="outputs">${test.compare ? output(run.before, labels.before) + output(run.output, labels.now) : output(run.output)}</div></article>`).join('\n')
+  return page(language, title, tasks)
 }
 
 /** The definition of an agent or team it created. */

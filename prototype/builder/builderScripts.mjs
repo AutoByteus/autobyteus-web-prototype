@@ -262,6 +262,38 @@ export const KNOWN = {
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.' }
 
+/** What it found in the earlier chats: a short page it publishes before it changes or tests anything. */
+export const FOUND = {
+  'agent-writer': {
+    from: 'From your last four chats with it.',
+    well: ['Every change on your list is in the notes. Nothing is missing.', 'It warns when a change can break something, such as a new date format.'],
+    wrong: [
+      { what: 'The notes are too long. You asked twice: "Shorter, please."', seen: ['Release notes 2.2', 'Release notes 2.3'] },
+      { what: 'They begin with thanks and general sentences. You deleted the first paragraph.', seen: ['Release notes 2.3'] },
+      { what: 'It writes "improved in a number of ways" and does not say where in the app.', seen: ['Guide: export to a spreadsheet'] },
+    ],
+    change: ['One line for each change, and no introduction.', 'Each line starts with the place where you see the change.', 'The warnings stay.'],
+  },
+  'agent-researcher': {
+    from: 'From your last five chats with it.',
+    well: ['It answers what you asked, in clear words.', 'Most of what it says is right.'],
+    wrong: [
+      { what: 'It names its sources only in general. You asked twice where a number comes from.', seen: ['Costs of a solar roof', 'Rents in three cities'] },
+      { what: 'It guessed one opening time and did not say so.', seen: ['Museums on a Monday'] },
+    ],
+    change: ['Every claim links to the place where it stands.', 'It says when it found nothing.'],
+  },
+  'team-product': {
+    from: 'From its last three reviews.',
+    well: ['The researcher finds the problems that cost customers.', 'The writer leaves nothing out.'],
+    wrong: [
+      { what: 'The researcher does not tell the writer which problem is the worst.', seen: ['Review of the start page', 'Review of the contact form'] },
+      { what: 'The review ends without a recommendation. You asked: "And what now?"', seen: ['Review of the start page'] },
+    ],
+    change: ['The problems stand in order, the most expensive one first.', 'The review ends with one recommendation.'],
+  },
+}
+
 /** What a new agent can be. `question`: the one thing the builder must know before it creates it. */
 export const IDEAS = [
   {
@@ -300,10 +332,11 @@ export const TEXT = {
   details: (untested, model) => `Not tested: ${untested.map((what) => what.replace(/^./, (c) => c.toLowerCase())).join('; ')}.\\\nModel: ${model}`,
   seeBoth: 'See old and new beside each other',
   seeOne: 'See what it wrote, task by task',
+  seeFound: 'See what I found',
   namedDone: 'I changed nothing.',
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
-  page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task' },
+  page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task', titleFound: (name) => `${name}: what I found`, well: 'What it did well', wrong: 'What went wrong', seen: (chats) => `Seen in ${chats.map((chat) => `"${chat}"`).join(' and ')}`, change: 'What I would change' },
   read: (name) => `I have read how ${name} works. You have no earlier chats with it, so I start with tests.`,
   whatBetter: 'What should be better?',
   /** The names it gives to its steps. */
@@ -313,7 +346,7 @@ export const TEXT = {
     read: 'Read both versions', both: ({ before, now }) => `Test ${before} and ${now}`, report: 'Compare the answers',
   },
   /** The names it gives to the files it publishes. */
-  results: { one: 'Test results', both: 'Old and new', named: ({ before, now }) => `${before} and ${now}` },
+  results: { found: 'What I found', one: 'Test results', both: 'Old and new', named: ({ before, now }) => `${before} and ${now}` },
   creating: 'Clear. I am creating it.',
   /** After the first draft; it goes on by itself. */
   drafted: 'The first draft is written. I evaluate it now, improve it where I find a reason, and then add it to your agents.',

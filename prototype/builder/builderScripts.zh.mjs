@@ -197,6 +197,37 @@ export const KNOWN = {
 }
 export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。' }
 
+export const FOUND = {
+  'agent-writer': {
+    from: '来自你和它最近的四次对话。',
+    well: ['清单上的每处改动都写进了说明，没有遗漏。', '改动可能带来问题时它会提醒，例如新的日期格式。'],
+    wrong: [
+      { what: '说明太长。你两次要求：“请短一些。”', seen: ['2.2 版发布说明', '2.3 版发布说明'] },
+      { what: '开头是感谢和空泛的句子。你删掉了第一段。', seen: ['2.3 版发布说明'] },
+      { what: '它写“在多个方面得到了改进”，却没有说在应用的哪里。', seen: ['指南：导出到表格'] },
+    ],
+    change: ['每处改动只写一行，不写开场白。', '每行先说明在哪里能看到这处改动。', '提醒保留。'],
+  },
+  'agent-researcher': {
+    from: '来自你和它最近的五次对话。',
+    well: ['它回答的正是你问的，用词清楚。', '它说的内容大多正确。'],
+    wrong: [
+      { what: '它只笼统地说明来源。你两次问某个数字出自哪里。', seen: ['太阳能屋顶的费用', '三座城市的房租'] },
+      { what: '有一个开放时间是它猜的，却没有说明。', seen: ['星期一开放的博物馆'] },
+    ],
+    change: ['每个说法都附上出处的链接。', '没有找到时会说明。'],
+  },
+  'team-product': {
+    from: '来自它最近的三次评审。',
+    well: ['研究员能找到让你失去客户的问题。', '写作者没有遗漏。'],
+    wrong: [
+      { what: '研究员没有告诉写作者哪个问题最严重。', seen: ['首页评审', '联系表单评审'] },
+      { what: '评审结尾没有建议。你问：“那现在怎么办？”', seen: ['首页评审'] },
+    ],
+    change: ['问题按顺序排列，损失最大的在最前。', '评审最后给出一条建议。'],
+  },
+}
+
 export const IDEAS = [
   {
     match: /会议|纪要|记录|待办|meeting/i, script: 'meeting', name: '会议任务', description: '把会议记录整理成清单：谁做什么，什么时候完成。',
@@ -232,10 +263,11 @@ export const TEXT = {
   details: (untested, model) => `未测试：${untested.join('；')}。\\\n模型：${model}`,
   seeBoth: '并排查看新旧版本',
   seeOne: '逐个任务查看它写了什么',
+  seeFound: '查看我的发现',
   namedDone: '我没有改动任何内容。',
   goesOnFrom: (at, total) => `我中途停下了。现在从任务 ${at}/${total} 继续。`,
   keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
-  page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务' },
+  page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务', titleFound: (name) => `${name}：我的发现`, well: '做得好的地方', wrong: '出了什么问题', seen: (chats) => `见于${chats.map((chat) => `“${chat}”`).join('和')}`, change: '我会怎样改' },
   read: (name) => `我看过“${name}”是怎样工作的了。你和它还没有过对话，所以我从测试开始。`,
   whatBetter: '哪里应该更好？',
   plan: {
@@ -243,7 +275,7 @@ export const TEXT = {
     look: '查看你以前的对话', improve: '编写新版本', review: '检查新版本', compare: '测试新旧版本', decide: '由你决定',
     read: '阅读两个版本', both: ({ before, now }) => `测试 ${before} 和 ${now}`, report: '比较回答',
   },
-  results: { one: '测试结果', both: '新旧对比', named: ({ before, now }) => `${before} 和 ${now}` },
+  results: { found: '我的发现', one: '测试结果', both: '新旧对比', named: ({ before, now }) => `${before} 和 ${now}` },
   creating: '明白了，我来创建。',
   drafted: '初稿写好了。我现在评估它，有理由改进时就改进，然后把它加到你的智能体中。',
   earlier: '想提前使用，先让我停下，再写“现在就加”。',

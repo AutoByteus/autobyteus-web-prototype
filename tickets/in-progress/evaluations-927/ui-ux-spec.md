@@ -44,7 +44,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 | UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
-| UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116, 121, 126 to 130 |
+| UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116, 121, 126 to 131 |
 | UIS-106 | Rows in the left menu | every page | all; the delete question: VIS-117 |
 
 ## Main page
@@ -128,7 +128,7 @@ Until the agents and teams were read, the page does not say that something is mi
 The app's own view, of a team or of an agent, whichever the builder is: header, messages, command steps, message field, tabs at the right. One tab is added: Progress. With a team he writes to its coordinator, and the tab Team shows what the members write to each other. ＋ in the header leads to the main page of the Agent Builder.
 
 - **What belongs to the builder, not to the app:** every sentence, the files it writes, and how it tests. The texts in the reference show the wished tone and length; they are examples. They live in the package.
-- **Improving begins with a look back** (REQ-025): one short sentence on what it saw in his earlier chats with this agent, for a team also in how the members handed over work: "In your last four chats you asked it twice to shorten the notes." Without earlier chats it says so and starts with tests (VIS-121).
+- **Improving begins with a look back** (REQ-025): one short sentence on what it saw in his earlier chats with this agent, for a team also in how the members handed over work: "In your last four chats you asked it twice to shorten the notes." Below it a link, "See what I found", to a short page that it publishes at the same time, before it changes or tests anything: what the agent did well, the two or three mistakes with the chats where they were seen, what it would change (VIS-131). Without earlier chats it says so, publishes no such page and starts with tests (VIS-121).
 - **Questions** are the last sentence of its message, in plain text: "Do you want to keep the new version?" He answers in the field. No buttons, no own state.
 - **A result:** the verdict in words first, then a short why, what was not tested, the model, and a link to the page with the outputs. The link opens the file as the app opens any file; enlarged, old and new stand side by side (VIS-113).
 - **Test copies** appear only as ordinary command steps: `start_test_copy` and `stop_test_copy` (working names) with the name of the version, "old" or "new"; what is said to a copy is an ordinary command.
@@ -151,7 +151,7 @@ The first tab, open whenever he opens a conversation of the Agent Builder. The a
 | not finished, but nothing runs: a question to him, stopped, after a restart | blue ring with a dot, still | dark, medium |
 | not yet | grey ring | `gray-500` |
 
-**Results.** Below the steps, under the word "Results", the files the builder has published, each with a short name from the builder: "Old and new", "Test results". The newest is last. No word "Results" while there is none.
+**Results.** Below the steps, under the word "Results", the files the builder has published, each with a short name from the builder: "What I found", "Old and new", "Test results". The newest is last: "What I found" is there early, after the first step, and he can read it while the work goes on. No word "Results" while there is none.
 
 - A click opens the file as the app opens any file, enlarged at once, since old and new stand side by side in it. × or Escape leads back to Progress.
 - The link in the builder's last message stays as well.
@@ -161,13 +161,13 @@ The first tab, open whenever he opens a conversation of the Agent Builder. The a
 | State | What he sees | Picture |
 | --- | --- | --- |
 | Just started | "No steps yet", until the builder has written them | VIS-126 |
-| At work | One step runs | VIS-112 |
+| At work | One step runs; what is published so far can be opened | VIS-112 |
 | A question to him | The step waits, still; a decision is a step of its own, "Your decision" | VIS-108 |
 | Finished | All steps done, results below | VIS-127 |
 | Stopped | The step stands still. "Go on": it runs again. "No": steps that were not done leave the list | VIS-128 |
 | After a restart | As stopped; steps and results are still there | VIS-115 |
 | No login | The step that needs it stands still | VIS-114 |
-| Without results | Only the steps, also at the end | VIS-112 |
+| Without results | Only the steps, also at the end | VIS-128 |
 
 - The list may change on the way: a step is added when the builder writes another version, or left out when it is not needed ("Only test it" has no new version and no decision).
 - When he asks for something more after the end, a new list takes the place of the old one. The results stay.
@@ -247,11 +247,11 @@ In `visual-references/`. Window 1440 x 900; 109, 110 and 129: 870 x 738. They sh
 | VIS-105 | Several builders, menu open |
 | VIS-106 | No builder on this node |
 | VIS-107 | Agent Packages with the address filled in |
-| VIS-108 | Conversation with the team at "Do you want to keep the new version?", with the tab Progress |
+| VIS-108 | Conversation with the team at "Do you want to keep the new version?", with both results in the tab Progress |
 | VIS-109 | Narrow window, panel open |
 | VIS-110 | Narrow window, an agent in the field |
 | VIS-111 | Member settings, the reviewer with another model |
-| VIS-112 | Conversation while the builder works; a step runs, no results yet |
+| VIS-112 | Conversation while the builder works; a step runs, "What I found" is there |
 | VIS-113 | The builder's page with old beside new, opened from Results |
 | VIS-114 | No login for a test |
 | VIS-115 | After a restart of the app |
@@ -270,6 +270,7 @@ In `visual-references/`. Window 1440 x 900; 109, 110 and 129: 870 x 738. They sh
 | VIS-128 | Progress, stopped |
 | VIS-129 | Narrow window, Progress open |
 | VIS-130 | Conversation in Chinese |
+| VIS-131 | The builder's page "What I found", opened from Results |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 

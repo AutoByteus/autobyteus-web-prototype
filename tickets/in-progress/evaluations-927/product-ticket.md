@@ -40,7 +40,8 @@
 | Dark info text at the top with an info button, title and field in the middle | `d2cf3f19` | The place is right; the user wants a font that catches the eye, and a diagram |
 | Create and Improve as two drawn scenes with their own font | `8e098f77` | The user: "This is great." He wants the info button away, every window size to look good, and Improve to say that the agent may decide itself |
 | No info button, sizes for every window, new Improve sentence | `ee7e000a` | The main page is accepted (SR-037) |
-| Three examples below the field; the tab Progress with steps and results | the commit after `ee7e000a` | With the Solution Designer; he shows it to the user with the requirements |
+| Three examples below the field; the tab Progress with steps and results | `06318479` | The Solution Designer: "Very good." The analysis should be a result as well, early |
+| "What I found" as the first result | the commit after `06318479` | With the user |
 
 ## When it is approved
 
@@ -51,4 +52,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (30 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (31 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
