@@ -1,11 +1,10 @@
 /** evaluations-927 (design): the Agent Builder. */
 export default {
   'agentBuilder.by': 'by {{name}}',
-  'agentBuilder.info': 'What you can do here',
   'agentBuilder.way.create': 'Create',
   'agentBuilder.way.createText': 'Describe your task and get an agent or agent team.',
   'agentBuilder.way.improve': 'Improve',
-  'agentBuilder.way.improveText': 'Drag and drop the agent or agent team you want to improve.',
+  'agentBuilder.way.improveText': 'Drag and drop an agent or agent team. Say what bothers you, or let it decide.',
   'agentBuilder.field.empty': 'What is your task?',
   'agentBuilder.field.better': 'What should be better?',
   'agentBuilder.field.remove': 'Take {{name}} out',

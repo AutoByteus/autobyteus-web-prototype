@@ -18,7 +18,7 @@
       <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves.
            What one can do here stands apart from them, at the top of the page. -->
       <div class="flex flex-[1_0_0] flex-col items-center px-4 sm:px-6">
-        <BuilderInfo :beside-toggle="store.canBuild && !membersLayout.open && !panelBeside" />
+        <BuilderInfo />
         <BuilderTitle class="relative mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
       <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6">
@@ -72,7 +72,7 @@
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" @beside="(is) => { panelBeside = is }" />
+    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
@@ -194,8 +194,6 @@ const useModel = (choice: ChatLastModel) => Object.assign(config.value, { runtim
 const chooseModel = (choice: ChatLastModel) => { useModel(choice); try { localStorage.setItem(LAST_MODEL_KEY, JSON.stringify({ runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier })) } catch { /* not kept */ } }
 const chooseConfig = (next: Record<string, unknown> | null) => { config.value.llmConfig = next }
 // ---- The members of a team, as in New chat (chatDraftStore.ts): only what differs from the field is kept ----
-/** The panel stands beside the page; else its button is in the page's corner. */
-const panelBeside = ref(false)
 const membersLayout = ref({ open: false, width: 0, resizing: false })
 const rootSettings = computed(() => ({
   workspace: draft.value.workspace, runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier,

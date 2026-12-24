@@ -38,7 +38,8 @@
 | Two cards with one short sentence each | `d91a7595` | Not approved by the user: "It feels like, OK, I can click it" |
 | The same words as grey text at the top, with the title above them | `53699648` | Not approved by the user: the title has to stay in the middle, and grey text cannot be read |
 | Dark info text at the top with an info button, title and field in the middle | `d2cf3f19` | The place is right; the user wants a font that catches the eye, and a diagram |
-| Create and Improve as two drawn scenes with their own font | the commit after `d2cf3f19` | With the user |
+| Create and Improve as two drawn scenes with their own font | `8e098f77` | The user: "This is great." He wants the info button away, every window size to look good, and Improve to say that the agent may decide itself |
+| No info button, sizes for every window, new Improve sentence | the commit after `8e098f77` | With the user |
 
 ## When it is approved
 

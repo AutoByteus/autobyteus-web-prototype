@@ -99,7 +99,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import type { BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
 
 const props = defineProps<{ subjects: readonly BuilderTarget[]; chosen: string | null; /** The page the panel stands in. */ page: HTMLElement | null; /** The member settings stand where the panel is; it is back as it was when they close. */ away: boolean }>()
-const emit = defineEmits<{ (event: 'choose', subject: BuilderTarget): void; (event: 'drag', subject: BuilderTarget | null): void; (event: 'beside', is: boolean): void }>()
+const emit = defineEmits<{ (event: 'choose', subject: BuilderTarget): void; (event: 'drag', subject: BuilderTarget | null): void }>()
 const { t } = useLocalization()
 type Kind = BuilderTarget['kind']
 /** Open or closed, how wide, and the tab he used last. */
@@ -143,7 +143,6 @@ const drawer = ref(false)
 const drawn = computed(() => narrow.value && drawer.value)
 const open = computed(() => !props.away && (phone.value || (narrow.value ? drawer.value : panel.open)))
 watch(narrow, () => { drawer.value = false })
-watch(() => open.value && !drawn.value, (is) => emit('beside', is), { immediate: true })
 const width = computed(() => (narrow.value ? 336 : Math.max(NARROWEST, Math.min(panel.width ?? 336, space.value - LEFT_OVER))))
 const close = () => { hideTip(); if (narrow.value) drawer.value = false; else panel.open = false }
 const { drawerLayer } = useAccessibleDrawer({ isOpen: drawn, drawerRef: asideRef, onRequestClose: close })

@@ -6,7 +6,7 @@
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
 - Requirements: SR-033
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, and then a larger, more stylish font and a diagram drawn in code. SR-033 still says "two small cards"
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, then a larger, more stylish font and a diagram drawn in code; of that: "This is great", now without the info button, always there, good at every window size, and Improve says that he may leave it to the agent. SR-033 still says "two small cards"
 - Last check in the browser: 2026-12-24, English and Chinese, 1440 x 900 and 870 x 738
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, branch `design/evaluations-927`
 
@@ -22,7 +22,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | --- | --- | --- |
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
-| D2a | Create and Improve, one short sentence each, as a small diagram each, on a pale blue ground at the top of the page, apart from title and field. There from the start, also without a builder; an info button at the top right puts it away and brings it back | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place; plain dark text did not catch the eye |
+| D2a | Create and Improve, one short sentence each, as a small diagram each, on a pale blue ground at the top of the page, apart from title and field. Always there, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place; plain dark text did not catch the eye; an info button to hide them is not needed |
 | D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
 | D4 | All agents and teams stand in a panel at the right. Dragging and clicking do the same | He sees what he can improve (DEC-022) |
 | D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
@@ -38,7 +38,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 | ID | What | Where | Pictures |
 | --- | --- | --- | --- |
-| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120, 122 |
+| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120, 122, 123 |
 | UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
@@ -58,15 +58,23 @@ Title and field stand together in the middle, as in New chat; what one can do he
 **Info: Create and Improve.** Two small scenes side by side at the top of the page, each with its word and its sentence below:
 
 - **Create** "Describe your task and get an agent or agent team." Drawing: a speech bubble, an arrow, a blue robot with two pale ones behind it.
-- **Improve** "Drag and drop the agent or agent team you want to improve." Drawing: a grey robot with the mouse pointer on it, an arrow, the same robot in blue with a green arrow up.
-- The drawings are SVG in the code (`BuilderInfoDrawing.vue`), up to 216 px wide, hidden from screen readers; the sentences say the same.
+- **Improve** "Drag and drop an agent or agent team. Say what bothers you, or let it decide." Drawing: a grey robot with the mouse pointer on it, an arrow, the same robot in blue with a green arrow up.
+- The drawings are SVG in the code (`BuilderInfoDrawing.vue`), 216 px wide, hidden from screen readers; the sentences say the same.
 - Font: Bricolage Grotesque, only here. The word 24 px bold in `gray-900`, the sentence 16 px medium in `gray-700`, lines 22 px. The Latin part is a file in the app (`assets/fonts/`, 41 KB, nothing is loaded from the network); its Open Font License is in `public/THIRD_PARTY_NOTICES/`. Chinese uses the system's font in the same sizes.
-- Ground: pale blue (`#e3eeff`) at the top edge with a fine grid of dots, fading into the white page within 320 px. No box, border or shadow around a scene, no change under the pointer: it is a picture, not a button, and a click does nothing.
-- Both scenes together are at most 672 px wide and start 36 px from the top. In the narrowest page for a computer (about 500 px) they stay side by side with two lines of text each.
-- Info button: `heroicons:information-circle`, 20 px, at the top right of the page, left of the panel or of its closed button. It hides the info with its ground and shows it again; blue while it is there, grey while it is not. Its name is "What you can do here". Title and field do not move; only in a window lower than about 750 px do they stand a little lower while the info is there.
-- The info is there from the start; how he left it is remembered.
+- Ground: pale blue (`#e3eeff`) at the top edge with a fine grid of dots, fading into the white page within 320 px. The info is always there; there is no button to hide it. No box, border or shadow around a scene, no change under the pointer: it is a picture, not a button, and a click does nothing.
+- Sizes follow the width of the page itself, without menu and panel:
+
+  | Page | Layout |
+  | --- | --- |
+  | from 960 px, window at least 860 px high | side by side, at most 832 px; drawing 248 px, word 28 px, sentence 17 px |
+  | 577 to 959 px | side by side, at most 720 px; drawing 216 px, word 24 px, sentence 16 px |
+  | 433 to 576 px | side by side; drawing 176 px, word 22 px, sentence 15 px |
+  | up to 432 px | one below the other, the drawing (120 px) left of its words; word 20 px, sentence 15 px |
+  | window up to 700 px high | 20 px from the top instead of 36; drawing at most 152 px, word 20 px, sentence 15 px |
+
+- Title and field stand in their usual place. Only where the window is too low for both do they stand a little lower, 32 px below the info.
 - Nothing more is said here: nothing about agents, tests, versions or comments.
-- Both stay when an agent is in the field, and without a builder.
+- It stays when an agent is in the field, and without a builder.
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
 
@@ -91,7 +99,7 @@ Title and field stand together in the middle, as in New chat; what one can do he
 
 ## No builder on this node
 
-Title, info and info button stand as always, without the "by" line. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
+Title and info stand as always, without the "by" line. In place of the field: "Agent Builder needs the AutoByteus agent package. Add it in Settings." The first link opens the package on GitHub in the browser. The second opens Agent Packages in Settings, where the address already stands in the field with the cursor in it; he imports it himself. Then the page has its field, without a restart. There is no panel until then.
 
 If the package is removed later, his conversations stay readable, and the same sentence stands where he would write (VIS-116).
 
@@ -141,7 +149,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its button, drawings and font, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its drawings and font, the panel and the sentence without a builder (`components/builder/`). Sizes and colours there are taken from New chat and the app's right panel.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
 - Keyboard: arrow keys change the tab and move in the builder menu; Enter on a row chooses it, and the focus goes to the field. Escape closes the menu, the panel over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
@@ -193,7 +201,8 @@ In `visual-references/`. Window 1440 x 900; 109 and 110: 870 x 738. They show th
 | VIS-119 | A single agent as builder: no members line |
 | VIS-120 | While dragging |
 | VIS-121 | Improving begins: what the builder saw in earlier chats |
-| VIS-122 | Main page with the info put away |
+| VIS-122 | Main page on a large screen, 1920 × 1080 |
+| VIS-123 | Main page where there is no room side by side, 780 × 900 |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
