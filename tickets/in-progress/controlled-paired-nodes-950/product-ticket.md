@@ -32,12 +32,13 @@
 
 ## Mock data origin
 
-Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server, lab-pc, erin-pc, den-mac), addresses in `192.0.2.x` and `100.88.x.x`, node IDs, accounts at `example.com`, the example access code. No real node, account, key, code or log.
+Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server, lab-pc, erin-pc, den-mac, Invoices), addresses in `192.0.2.x` and `100.88.x.x`, node IDs, accounts at `example.com`, the example access code. No real node, account, key, code or log.
 
 ## Status history
 
 - 2026-12-25 opened from `origin/personal@c3321680`; baseline check: no refresh.
 - 2026-12-25 round 1 built and clicked through at 1440, 1100, 768 and 390 px, English and Chinese. Captures: `review-captures/round-1/` (not normative). Sent to the Solution Designer.
+- 2026-12-25 Solution Designer's review of round 1 (`product-design-review.md` in the request's folder): PD-1…PD-5, conditions on B-1 and B-5. All applied in round 2; captures `review-captures/round-2/`. Sent back to the Solution Designer.
 
 ## Integration And Cleanup
 

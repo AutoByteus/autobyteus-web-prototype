@@ -1,5 +1,5 @@
 <template>
-  <li class="nr transition-colors duration-700 focus:outline-none" tabindex="-1" :class="store.flashKey === row.key ? 'bg-blue-50/70' : 'hover:bg-slate-50/60'" :data-testid="`node-row-${row.key}`">
+  <li class="nr relative transition-colors duration-700 focus:outline-none" tabindex="-1" :class="store.flashKey === row.key ? 'bg-blue-50/70' : 'hover:bg-slate-50/60'" :data-testid="`node-row-${row.key}`">
     <div class="nr-grid px-5 py-3.5">
       <!-- who: status dot, name (click to rename), address -->
       <div class="nr-name flex min-w-0 items-start gap-3">
@@ -81,7 +81,7 @@
       <div class="nr-control min-w-0" :data-testid="`node-control-${row.key}`">
         <p class="nr-mark">
           <span v-if="controlState" class="nr-chip" :class="CONTROL_CHIP[controlState]" :title="t(`nodes.row.control.${controlState}Help`)" :data-testid="`node-control-mark-${row.key}`"><NodeControlIcon size-class="h-3.5 w-3.5" />{{ t(`nodes.row.control.${controlState}`) }}</span>
-          <span class="min-w-0 break-words" :data-testid="`node-owner-${row.key}`">{{ ownerText }}</span>
+          <span v-if="ownerText" class="min-w-0 break-words" :data-testid="`node-owner-${row.key}`">{{ ownerText }}</span>
           <button v-if="canTakeControl && !takingControl" type="button" class="nr-link" :aria-label="t('nodes.takeControl.label', { name: row.name })" :data-testid="`node-take-control-open-${row.key}`" @click="takingControl = true">{{ t('nodes.sections.control') }}</button>
         </p>
         <div class="nr-server"><NodeServerUpdate v-if="serverAsked" :row="row" part="cell" /></div>
@@ -225,7 +225,7 @@
 </style>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import NodeControlIcon from '~/components/settings/nodes/NodeControlIcon.vue'
 import NodeEndsStays from '~/components/settings/nodes/NodeEndsStays.vue'
 import NodeTakeControl from '~/components/settings/nodes/NodeTakeControl.vue'
@@ -321,15 +321,18 @@ const controlState = computed<ControlState | null>(() => {
   const state = access.stateOf(accessEntryId.value!)
   return state === null ? null : state === 'connected' ? 'controlled' : 'needsConnecting'
 })
-/** Whose node: a node in this app's list is the user's own; else the pairing record says it, with the account when it is known. */
+/** Whose node, only when it is known: in this app's list or by its record the user's own, else the record's account. A request and
+ *  Accept alone do not say whose it is: then nothing is said. */
 const recordRole = computed(() => privateMark.value?.role ?? legacy.value?.role ?? 'own')
 const teammateAccount = computed(() => network.othersAccount(props.row.peer?.account))
 const ownAccount = computed(() => Boolean(props.row.peer?.account) && !teammateAccount.value)
 const ownerText = computed(() => ownerActions.value || recordRole.value === 'own' ? t('nodes.row.owner.you')
   : teammateAccount.value ? t('nodes.row.owner.account', { account: teammateAccount.value })
-    : ownAccount.value ? t('nodes.row.owner.yourAccount') : t('nodes.row.owner.teammate'))
-/** Control on a paired row: unless the node is known to be on someone else's account. Desktop windows only (access codes). */
-const canTakeControl = computed(() => !ownerActions.value && access.supported() && !(recordRole.value === 'teammate' && teammateAccount.value))
+    : ownAccount.value ? t('nodes.row.owner.yourAccount') : '')
+/** Control on a paired row, in desktop windows (access codes): unless its account is known to be another person's. That needs the
+ *  owner's own account, known only while his private network is on; until the network was read, nothing is offered that then goes. */
+const canTakeControl = computed(() => !ownerActions.value && access.supported()
+  && !(recordRole.value === 'teammate' && teammateAccount.value && (network.ownerAccount || !network.known)))
 const takingControl = ref(false)
 const cancelTakeControl = async (): Promise<void> => {
   takingControl.value = false
@@ -341,7 +344,7 @@ const movedHere = computed(() => Boolean(store.movedFromPaired[props.row.key]) &
 /** What Unpair ends, what stays, and how to undo it. */
 const unpairFacts = computed(() => ownerActions.value
   ? { ends: [t('nodes.change.endsPairing')], stays: [t('nodes.change.staysControlled')], undo: t('nodes.change.undoUnpair') }
-  : { ends: [t('nodes.change.endsPairing'), t('nodes.change.endsPairedRow')], stays: [t('nodes.change.staysNode')], undo: recordRole.value === 'own' || ownAccount.value ? t('nodes.change.undoUnpairOwn', { name: props.row.name }) : t('nodes.change.undoUnpairOther') })
+  : { ends: [t('nodes.change.endsPairing'), t('nodes.change.endsPairedRow')], stays: [t('nodes.change.staysNode')], undo: t('nodes.change.undoUnpairPaired', { name: props.row.name }) })
 /** It runs an older AutoByteus than this app: pairing again works once it is updated (REQ-012). */
 const serverUpdates = useNodeServerUpdateStore()
 const legacyOlder = computed(() => Boolean(legacy.value) && serverUpdates.entries[props.row.key]?.status?.target?.relation === 'newer')
@@ -419,8 +422,10 @@ const switchDisabled = computed(() => !props.row.nodeId || view.value.checking |
   // A node that does not answer cannot be set up; turning collaboration off stays possible.
   || (!collaborating.value && view.value.reachable !== true))
 
-/** "Agents here can't work with it yet" says what "Not paired" and Pair already say. */
-const shownLine = computed(() => view.value.line && view.value.line.kind !== 'agentsOff' ? view.value.line : null)
+/** "Agents here can't work with it yet" says what "Not paired" and Pair already say; "Not reachable" what "Stopped" says. */
+const shownLine = computed(() => view.value.line && view.value.line.kind !== 'agentsOff' && !(computerState.value && view.value.line.kind === 'unreachable') ? view.value.line : null)
+/** A computer that was stopped answers once it runs: ask it again then. */
+watch(computerState, (now, before) => { if (before && !now) store.askAgain(props.row.key) })
 const lineTone = computed(() => view.value.line?.tone === 'error' ? 'error' : view.value.line?.tone === 'warn' ? 'warn' : 'info')
 const lineClass = computed(() => lineTone.value === 'error' ? 'border-red-200 bg-red-50 text-red-900'
   : lineTone.value === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-700')

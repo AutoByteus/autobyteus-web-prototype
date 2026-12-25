@@ -1207,5 +1207,5 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 ## controlled-paired-nodes-950 (Nodes → Manage Nodes)
 
 - Local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.nodePairs` = a starting state; reload; `/nodes?nodeTab=manage`.
-- Starting states: `all` one row of every kind; `paired_first` workshop-pc is paired and not controlled yet: Control on its row, or Add node, with the example access code of the ticket's `ui-ux-spec.md`.
+- Starting states: `all` one row of every kind (Books, a stopped computer, starts with Open); `paired_first` workshop-pc is paired and not controlled yet: Control on its row, or Add node, with the example access code of the ticket's `ui-ux-spec.md`.
 - Reset: reload; or remove `autobyteus.prototype.nodePairs`.

@@ -12,6 +12,7 @@
 // also run it.
 // extensions-nodes-baseline-refresh-736: the extensions, the private network, finding and pairing nodes and access codes
 // (source 032c69e8e1) are answered by private-network-world.mjs, attached to every world below.
+import { designScreens } from '../computers/computersWorld.mjs'
 import { attachPrivateNetwork, PRIVATE_NODE_IDS as privateNetworkNodeIds } from './private-network-world.mjs'
 
 const id = (tail) => `srv_${(tail + 'Zr3Wq8Mv5Tn2Bc7Hy4Lp9Gs6Jd1Fa0XeKu').slice(0, 36)}`
@@ -28,7 +29,7 @@ export const NODE_IDS = {
   BOOKS: 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn',
   // controlled-paired-nodes-950 (design): nodes that are controlled, paired, both or only one of them (names and addresses invented).
   WORKSHOP: 'srv_w0rksh0pPcD3s1gnQ7Rf2Lm9PdZt4WnK3x', RENDER: 'srv_r3nd3rB0xD3s1gnQ7Rf2Lm9PdZt4WnK3x', ATTIC: 'srv_4tt1cS3rv3rD3s1gnQ7Rf2Lm9PdZt4WnK',
-  LAB_PC: 'srv_l4bPcN33dsC0d3Q7Rf2Lm9PdZt4WnK3xV8', CELLAR: 'srv_c3ll4rN4sD3s1gnQ7Rf2Lm9PdZt4WnK3x', ERIN: 'srv_3r1nPcT34mm4t3Q7Rf2Lm9PdZt4WnK3xV8', DEN: 'srv_d3nM4c0wnN0tC0ntr0ll3dQ7Rf2Lm9PdZt4',
+  LAB_PC: 'srv_l4bPcN33dsC0d3Q7Rf2Lm9PdZt4WnK3xV8', CELLAR: 'srv_c3ll4rN4sD3s1gnQ7Rf2Lm9PdZt4WnK3x', INVOICES: 'srv_1nv01c3sC0mpD3s1gnQ7Rf2Lm9PdZt4WnK', ERIN: 'srv_3r1nPcT34mm4t3Q7Rf2Lm9PdZt4WnK3xV8', DEN: 'srv_d3nM4c0wnN0tC0ntr0ll3dQ7Rf2Lm9PdZt4',
 }
 const N = NODE_IDS
 const LAN_THIS = 'http://192.168.2.10:29695'
@@ -212,7 +213,7 @@ const reach = (nodes, url, from, extraListeners = {}) => {
   }
   if (typeof hit === 'string') {
     const target = nodes[hit]
-    if (target?.downUntil && Date.now() < target.downUntil) return fail('refused')
+    if ((target?.downUntil && Date.now() < target.downUntil) || target?.stopped?.()) return fail('refused')
     return { ok: true, nodeId: hit, delayMs: target?.delayMs ?? 700 }
   }
   if ('cause' in hit) return fail(hit.cause)
@@ -326,7 +327,7 @@ export const createNetworkWorld = (scenario, options = {}) => {
   const extraListeners = { ...phoneListeners(phone, wsl), ...(options.extraListeners || {}) }
   // shared-folders-808 (design, DEC-031, seed `computerNodes: books`): Books runs in the Computer Engine on this computer, made
   // With AutoByteus by the user, so it is paired with this node and controlled by this app; the Nodes page labels it "computer".
-  if (options.computerNodes === 'books') {
+  if (options.computerNodes === 'books' || options.nodePairs === 'all') {
     nodes[N.BOOKS] = node({ id: N.BOOKS, selfName: 'Books', docker: true, delayMs: 600, candidates: eight(8011), offers: [], peers: [peer(N.E, 'Embedded Node', 'http://host.docker.internal:29695')] })
     nodes[N.BOOKS].server = serverOf(scenario, N.BOOKS)
     nodes[N.E].peers = [...nodes[N.E].peers, { ...peer(N.BOOKS, 'Books', 'http://localhost:8011'), sandbox: true }]
@@ -711,6 +712,9 @@ export const createNetworkWorld = (scenario, options = {}) => {
       add(N.LAB_PC, 'lab-pc', 'http://192.0.2.50:29695', { relation: 'own' })
       add(N.ERIN, 'erin-pc', 'http://192.0.2.60:29695', { relation: 'teammate' })
       add(N.DEN, 'den-mac', 'http://192.0.2.70:29695', { relation: 'own' })
+      // Two computers made With AutoByteus: Invoices runs, Books is stopped and does not answer until Open starts it.
+      add(N.INVOICES, 'Invoices', 'http://localhost:8012', { relation: 'own', sandbox: true })
+      nodes[N.BOOKS].stopped = () => !designScreens.has('cmp_9d2b6f0e13')
     }
   }
   const world = { nodes, boundNodeId, N, reach: reachFrom, networkOf, setNetworkAllowed, addOtherNode, listenAt, answerAt }

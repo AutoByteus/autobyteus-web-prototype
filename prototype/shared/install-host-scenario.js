@@ -58,7 +58,7 @@ export function installHostScenario(options = {}) {
     ] : []),
   ]
   // shared-folders-808 (design, DEC-031): Books, a computer made With AutoByteus, is controlled by this app from its creation.
-  const computerNodes = localStorage.getItem('autobyteus.prototype.computerNodes') === 'books'
+  const computerNodes = localStorage.getItem('autobyteus.prototype.computerNodes') === 'books' || localStorage.getItem('autobyteus.prototype.nodePairs') === 'all'
     ? [entry('computer-books', 'Books', 'http://localhost:8011', 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn', { createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' })] : []
   // controlled-paired-nodes-950 (design, seed `nodePairs`): the desktop's entries of prototype/nodes/network-world.mjs's states.
   // lab-pc's access was revoked: it needs connecting. A window opened on workshop-pc has its entry.
@@ -71,6 +71,7 @@ export function installHostScenario(options = {}) {
       entry('remote-cellar-nas', 'cellar-nas', 'http://100.88.33.33:29695', 'srv_c3ll4rN4sD3s1gnQ7Rf2Lm9PdZt4WnK3x'),
       entry('remote-render-box', 'render-box', 'http://192.0.2.30:29695', 'srv_r3nd3rB0xD3s1gnQ7Rf2Lm9PdZt4WnK3x'),
       entry('remote-attic-server', 'attic-server', 'http://192.0.2.40:29695', 'srv_4tt1cS3rv3rD3s1gnQ7Rf2Lm9PdZt4WnK'),
+      entry('computer-invoices', 'Invoices', 'http://localhost:8012', 'srv_1nv01c3sC0mpD3s1gnQ7Rf2Lm9PdZt4WnK'),
       entry('remote-lab-pc', 'lab-pc', 'http://192.0.2.50:29695', 'srv_l4bPcN33dsC0d3Q7Rf2Lm9PdZt4WnK3xV8'),
     ] : []),
   ] : null
@@ -260,6 +261,7 @@ export function installHostScenario(options = {}) {
     // shared-folders-808 (design, DEC-031): Books' window, a computer With AutoByteus, opens as a tab of its own.
     openNodeWindow: async (entryId) => {
       if (entryId === 'computer-books') window.open('/agents?computerWindow=cmp_9d2b6f0e13', '_blank')
+      if (entryId === 'computer-invoices') window.open('/agents?computerWindow=cmp_2f7c4b8e16', '_blank')
       return { windowId: 22, created: true }
     }, focusNodeWindow: async () => ({ focused: true }), listNodeWindows: async () => [],
     // extensions-ui-516 (design): `localStorage['autobyteus.prototype.windowEntry']` binds a node window to another entry (e.g. remote-linux-box).

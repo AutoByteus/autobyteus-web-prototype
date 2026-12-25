@@ -3,6 +3,7 @@
        field as Control in the Found lists). The row then moves to Controlled nodes and stays paired. -->
   <form class="max-w-2xl rounded-lg border border-slate-200 bg-slate-50 px-3 py-3" :data-testid="`node-take-control-${row.key}`" @submit.prevent="submit" @keydown.esc.prevent="close">
     <p class="text-sm leading-5 text-slate-700">{{ t('nodes.takeControl.text', { name: row.name }) }}</p>
+    <p class="mt-0.5 text-xs leading-5 text-slate-500">{{ where[0] }}<code class="whitespace-nowrap font-mono text-slate-700">autobyteus-docker access-code</code>{{ where[1] }}</p>
     <div class="mt-2 flex flex-wrap items-center gap-2">
       <input
         ref="field"
@@ -28,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
 import { useLocalization } from '~/composables/useLocalization'
 import type { NodeRow } from '~/stores/nodeRowStatus'
@@ -36,6 +37,8 @@ import type { NodeRow } from '~/stores/nodeRowStatus'
 const props = defineProps<{ row: NodeRow }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useLocalization()
+/** The command in its own type, inside the sentence. */
+const where = computed(() => t('nodes.takeControl.where', { command: '\u0000' }).split('\u0000'))
 const adder = useAddWithAccessCode()
 const field = ref<HTMLInputElement | null>(null)
 const code = ref('')
