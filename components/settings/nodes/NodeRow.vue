@@ -132,7 +132,7 @@
           >{{ t('nodes.row.open') }}</button>
           <!-- not on a computer made here: the app would add it again; Delete in Computers ends it and takes the row away (PD-16) -->
           <button
-            v-if="!row.isEmbedded && !computer"
+            v-if="!row.isEmbedded && !madeHere"
             type="button"
             class="nr-link nr-link--quiet nr-last"
             :title="t(k('row.removeNode'), { name: row.name })"
@@ -242,6 +242,7 @@ import { useNodeAutoUpdateStore } from '~/stores/nodeAutoUpdateStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
@@ -410,6 +411,9 @@ const providerOff = computed(() => privateMark.value?.via === 'network' && provi
 /** shared-folders-808 (design, DEC-031): this node is a computer the user made With AutoByteus; stopped or starting shows here. */
 const managedComputers = useManagedComputersStore()
 const computer = computed(() => props.row.nodeId ? managedComputers.computers.find((item) => item.nodeId === props.row.nodeId) ?? null : null)
+/** This computer's own window knows the computers made here; another node's window does not, and has Remove as usual. */
+const windowContext = useWindowNodeContextStore()
+const madeHere = computed(() => Boolean(computer.value) && windowContext.isEmbeddedWindow)
 const isComputer = computed(() => Boolean(computer.value || props.row.peer?.sandbox))
 const computerState = computed(() => computer.value && computer.value.state !== 'running' ? computer.value.state : null)
 const openRow = async () => {
