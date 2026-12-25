@@ -63,4 +63,7 @@
 
 ## Integration And Cleanup
 
-- Integration: Pending. Cleanup: Pending.
+- Integration: `Completed` 2026-12-25. `personal` fast-forwarded from `fd9a40a1` to `0d1d6e9f` on `origin` and in the canonical checkout; the default branch had not moved, so nothing had to be merged into the ticket.
+- Default-entry check at `0d1d6e9f`: the path opens from Settings › Extensions and ends with "Pixel 9 is connected to Home Mac.", without the review page.
+- Cleanup: `Completed`. Dev server on 3951 stopped; worktree and branch removed.
+- `/review-951` and the stand-in for a phone stay in the reference, for whoever builds this. Nothing in the product links to them.
