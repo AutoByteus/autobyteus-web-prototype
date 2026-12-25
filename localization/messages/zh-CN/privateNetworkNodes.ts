@@ -77,7 +77,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.needsText': "请粘贴来自 {{name}} 的访问码。",
   'nodes.nodeCode.howTo': "如何获取",
   'nodes.nodeCode.way.app': "AutoByteus",
-  'nodes.nodeCode.way.appText': "在已控制它的 AutoByteus 中：本节点 → 创建访问码",
+  'nodes.nodeCode.way.appText': "在它自己的 AutoByteus 窗口中：节点 → 本节点 → 创建访问码",
   'nodes.nodeCode.way.docker': "Docker 节点",
   'nodes.nodeCode.way.dockerText': "autobyteus-docker access-code --name <节点名>",
   'nodes.nodeCode.way.dockerName': "查看节点名：",

@@ -171,6 +171,15 @@ export const useNodeListStore = defineStore('nodeList', () => {
   const askAll = (): void => { rows.value.forEach((row) => { void ask(row) }) }
   const askAgain = (key: string): void => { const row = rowByKey(key); if (row) void ask(row) }
 
+  /**
+   * controlled-paired-nodes-950 (PD-11): both nodes ended their pairing. What the other node answered before that is no longer
+   * true: this node is taken out of it, so the row says "Not paired" at once, without a new check and without a note.
+   */
+  const pairingEnded = (key: string): void => {
+    const known = facts.value[key]
+    if (known?.remote) facts.value[key] = { ...known, remote: { ...known.remote, peers: known.remote.peers.filter((peer) => peer.nodeId !== thisNodeId.value) }, availability: null }
+  }
+
   /** This node's own node ID, from its own address (the window's probe), so its row is "this node". */
   const identifyThisNode = async (): Promise<void> => {
     const own = currentNode.value
@@ -303,7 +312,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
 
   return {
     rows, views, facts, thisNodeId, thisName, currentNode, hasOpen, flashKey, expanded, movedFromPaired, takingControl,
-    rowByKey, reachedAddressOf, open, close, askAgain, askAll, addNode, canOpen, openNode, renameNode, changeAddress,
+    rowByKey, reachedAddressOf, open, close, askAgain, askAll, pairingEnded, addNode, canOpen, openNode, renameNode, changeAddress,
     changeSubjectOf, unfinishedStepOf, setUnfinishedStep,
   }
 })

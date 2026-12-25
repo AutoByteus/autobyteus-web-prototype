@@ -13,6 +13,13 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 - Review: Solution Designer's rounds 1 and 2 (`product-design-review.md`, PD-1…PD-10) are applied; see "Changes In Round 3"
 - Final check date: after approval
 
+## Corrections After Round 3
+
+| ID | Change | Pictures |
+| --- | --- | --- |
+| PD-11 | After his own Unpair the row goes straight to "Not paired Pair", without the note "{name} has paired with this node…". Rule: "Notes while a pairing changes" | R3-40 |
+| PD-12 | How to get a code, first way: "In its own AutoByteus window: Nodes → This node → Create access code" | R3-37, R3-39 |
+
 ## Changes In Round 3
 
 The logic of round 2 stays; the look is new. The measure is the approved Agent Runtimes page (`tickets/done/runtime-accounts-redesign-498/visual-references/VIS-02-several-en-1440.png`); R3-01 and R3-02 stand both pages side by side.
@@ -148,6 +155,15 @@ Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, T
 - "Checking {name}… up to 20 seconds." appears only when a check takes longer than 3 s; before that the turning ring says it.
 - The note "Agents here can't work with … yet" is not shown any more: "Not paired" says it.
 
+### Notes while a pairing changes
+
+Unpair, Pair and Remove change this node first and the other node a moment later. What the other node answered before the change is no longer true.
+
+- While one of them runs, the row shows only "Unpairing…" or "Pairing…" in the Pairing column, until both nodes are done. No note about the pairing appears in between.
+- After Unpair succeeded on both nodes, the row shows "Not paired Pair" at once, and Pair can be clicked. The node is not asked again for that; version and switch stay as they are.
+- "{name} has paired with this node. Pair here too so agents on both nodes can work together." is shown only for an answer the other node gave after the last change here: it paired, and this node did not (nas in `nodes_states`).
+- When the other node could not be told, the row is asked again and says what it then finds.
+
 ### Notices of `node-connect-start-952` in this row
 
 Its notices take the form of "Under the row". Its texts and conditions do not change.
@@ -174,7 +190,7 @@ Its notices take the form of "Under the row". Its texts and conditions do not ch
 
 ### UXJ-1
 
-1. `Control` on the row in Paired nodes. Under the row: "Paste an access code from workshop-pc. How to get one". The field has the focus. Button Control, disabled while the field is empty; Cancel. "How to get one" opens three lines: in an AutoByteus that controls it, for a Docker node, for a server install.
+1. `Control` on the row in Paired nodes. Under the row: "Paste an access code from workshop-pc. How to get one". The field has the focus. Button Control, disabled while the field is empty; Cancel. "How to get one" opens three lines: in its own AutoByteus window ("Nodes → This node → Create access code"), for a Docker node, for a server install.
 2. A wrong code: red border and today's error under the field ("This is not an access code. …", a code for another node, a used or expired code). The form has no address field, so it never shows an error about a typed address. The row stays where it is and the code stays in the field.
 3. A good code: "Connecting to workshop-pc as its owner…". The row stays in Paired nodes until the node accepted the code.
 4. Accepted: the row is in Controlled nodes, in view, highlighted for 2.5 s, with the focus and the green line (`role="status"`). The green line goes when he leaves the page or unpairs.
@@ -192,7 +208,7 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | TR-3 | TR-1 | refused code | red error under the field | unchanged |
 | TR-4 | TR-1 | Cancel or Esc | form closes, focus back on Control | unchanged; not while connecting |
 | TR-5 | Paired | Unpair | question under Unpair, focus on Cancel; an open Control form closes | — |
-| TR-6 | TR-5 | Unpair | "Unpairing…" in place of the link | controlled: `Not paired` [Pair], same place; else the row leaves Paired nodes |
+| TR-6 | TR-5 | Unpair | "Unpairing…" in the Pairing column until both nodes are done | controlled: `Not paired` [Pair], same place; else the row leaves Paired nodes |
 | TR-7 | TR-5 | Cancel or Esc | question closes, focus back on Unpair | unchanged |
 | TR-8 | Controlled | Remove | dialog, focus on Remove (as today) | removed: in no list, and unpaired |
 | TR-9 | TR-8, node does not answer | Remove | today's list of steps with what failed, and Close | removed here; the text says that this node is still registered there |
@@ -215,6 +231,7 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | Owner | You; Not known (read aloud for "–") | 你；未知 |
 | After the move | You now control {name}. It is still paired. | 你现在可以控制 {name}。它仍保持配对。 |
 | Paste a code | Paste an access code from {name}. How to get one | 请粘贴来自 {name} 的访问码。如何获取 |
+| How to get one, first way | In its own AutoByteus window: Nodes → This node → Create access code | 在它自己的 AutoByteus 窗口中：节点 → 本节点 → 创建访问码 |
 | No agents, no version | No agents shared; Unknown | 未共享智能体；未知 |
 
 ### Asking to pair, and pairing by address
@@ -288,6 +305,7 @@ Traceability only.
 | `RemoteCollaborationOfferToggle.vue` | removed: the row shows the agents itself |
 | `NodeChangeDialog.vue`, `AddNodePanel.vue`, `PrivateNetworkCard.vue` | Remove's text; the hint for a paired node's code; one text for every pair request |
 | `stores/nodeListStore.ts`, `composables/useAddWithAccessCode.ts` | the row waits, moves, scrolls, takes the focus |
+| `stores/nodeChangeDialogStore.ts`, `stores/nodeListStore.ts` | after Unpair: no old answer of the other node, no new check |
 
 ## Behaviors The Product Does Not Have Yet
 

@@ -77,7 +77,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.needsText': "Paste an access code from {{name}}.",
   'nodes.nodeCode.howTo': "How to get one",
   'nodes.nodeCode.way.app': "AutoByteus",
-  'nodes.nodeCode.way.appText': "In an AutoByteus that controls it: This node → Create access code",
+  'nodes.nodeCode.way.appText': "In its own AutoByteus window: Nodes → This node → Create access code",
   'nodes.nodeCode.way.docker': "Docker node",
   'nodes.nodeCode.way.dockerText': "autobyteus-docker access-code --name <node>",
   'nodes.nodeCode.way.dockerName': "Its name is listed by",

@@ -41,6 +41,7 @@ Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server,
 - 2026-12-25 Solution Designer's review of round 1 (`product-design-review.md` in the request's folder): PD-1…PD-5, conditions on B-1 and B-5. All applied in round 2; captures `review-captures/round-2/`. Sent back to the Solution Designer.
 - 2026-12-25 Solution Designer satisfied with round 2 and shows it to the user. B-6 (no "Not reachable" note under a stopped computer) taken back at its word: today's note stays; follow-up F-4. Pictures R2-01…05 and R2-27…30 retaken.
 - 2026-12-25 round 3 requested: the logic stays, the look is not clean enough beside the approved Agent Runtimes page (PD-6…PD-10). Rebuilt as quiet columns, compared with that page at 1440 and 390 px, clicked through again. Captures `review-captures/round-3/`. Sent to the Solution Designer.
+- 2026-12-25 Solution Designer: round 3 passes and goes to the user. Two corrections made: PD-11 (a false note for about 0.8 s after Unpair, measured by recording the row's text every 15 ms; gone, also after Unpair and Pair again) and PD-12 (where the code is made).
 
 ## Integration And Cleanup
 

@@ -67,15 +67,14 @@
       <div class="nr-cell nr-pairing" :data-testid="`node-paired-${row.key}`">
         <span class="nr-label">{{ t(ownerActions ? 'nodes.row.columns.pairing' : 'nodes.row.columns.agents') }}</span>
         <div class="min-w-0">
-          <p v-if="paired && (ownerActions || unpairing)" class="nr-line gap-x-3 text-slate-900">
+          <p v-if="unpairing || (paired && ownerActions)" class="nr-line gap-x-3 text-slate-900">
             <span v-if="unpairing" class="inline-flex items-center gap-2 text-slate-600" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.unpairing') }}</span>
             <template v-else>
               <span :title="pairedTitle" :data-testid="`node-paired-mark-${row.key}`">{{ t('nodes.privateNetwork.paired') }}</span>
               <button v-if="!unpairAsk" type="button" class="nr-link nr-link--quiet" :aria-label="t('nodes.row.unpairLabel', { name: row.name })" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
             </template>
           </p>
-          <!-- private-network-661 (D-3, REQ-012): a pairing made before the update; Pair again (own: one click; someone else's: their Accept) -->
-          <template v-if="legacy">
+          <template v-else-if="legacy">
             <p class="nr-line gap-1.5 text-amber-700" :data-testid="`node-legacy-${row.key}`"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true" /><span :data-testid="`node-legacy-mark-${row.key}`">{{ t('nodes.pairAgain.mark') }}</span></p>
             <p class="nr-line nr-line--second gap-x-3">
               <template v-if="legacy.phase === 'waiting'">
@@ -166,7 +165,7 @@
         <NodeRowNote v-if="movedHere && !unpairAsk" tone="ok" role="status" :data-testid="`node-moved-${row.key}`">{{ t('nodes.row.moved', { name: row.name }) }}</NodeRowNote>
         <NodeAccessNotice v-if="needsConnecting" :row="row" />
         <p v-if="view.checking && slowCheck" class="text-sm leading-5 text-slate-500" :data-testid="`node-line-${row.key}`">{{ t(k('row.checkingLine'), { name: row.name }) }}</p>
-        <NodeRowNote v-else-if="!view.checking && shownLine && !legacy" :tone="lineTone" :data-testid="`node-line-${row.key}`"><span v-if="lineHead" class="font-medium">{{ lineHead }}</span>{{ lineHead ? ' ' : '' }}<span :class="lineHead ? 'text-slate-600' : ''">{{ lineText }}</span><template v-if="view.line.fix" #action>&ensp;<button type="button" class="nr-link" :data-testid="`node-fix-${row.key}`" @click="runFix">{{ lineFixLabel }}</button></template></NodeRowNote>
+        <NodeRowNote v-else-if="!view.checking && shownLine && !legacy" :tone="lineTone" :data-testid="`node-line-${row.key}`"><span v-if="lineHead" class="font-medium">{{ lineHead }}</span>{{ lineHead ? ' ' : '' }}<span :class="lineHead ? 'text-slate-600' : ''">{{ lineText }}</span><template v-if="shownLine.fix" #action>&ensp;<button type="button" class="nr-link" :data-testid="`node-fix-${row.key}`" @click="runFix">{{ lineFixLabel }}</button></template></NodeRowNote>
         <NodeRowNote v-if="paired && privateMark?.via === 'network' && providerOn === false && shownLine?.kind !== 'unreachable'" tone="warn" :data-testid="`node-provider-off-${row.key}`">{{ t('nodes.privateNetwork.rowNotOn', { name: providerName }) }}</NodeRowNote>
         <template v-if="serverAsked"><NodeServerUpdate :row="row" part="notice" /><NodeServerUpdate :row="row" part="autoNote" /></template>
         <!-- private-network-661 (F-5): Pair again with someone else's node over the local network asks first -->
@@ -424,8 +423,10 @@ const switchDisabled = computed(() => !props.row.nodeId || view.value.checking |
   // A node that does not answer cannot be set up; turning collaboration off stays possible.
   || (!collaborating.value && view.value.reachable !== true))
 
+/** PD-11: while Pair, Unpair or Remove runs, what the two nodes know changes one after the other; the row draws no note from that. */
+const pairingChanges = computed(() => unpairing.value || pairingHere.value || (dialog.plan?.phase === 'running' && dialog.plan.target.rowKey === props.row.key))
 /** "Agents here can't work with it yet" says what "Not paired" and Pair already say. */
-const shownLine = computed(() => view.value.line && view.value.line.kind !== 'agentsOff' ? view.value.line : null)
+const shownLine = computed(() => !pairingChanges.value && view.value.line && view.value.line.kind !== 'agentsOff' ? view.value.line : null)
 const lineTone = computed(() => view.value.line?.tone === 'error' ? 'error' : view.value.line?.tone === 'warn' ? 'warn' : 'info')
 const lineHead = computed(() => {
   const line = view.value.line
