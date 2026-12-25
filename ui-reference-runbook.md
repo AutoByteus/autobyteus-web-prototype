@@ -1203,3 +1203,9 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - Token Statistics: `/settings?section=token-usage`. The gray line about billing: Last 3 months. "Not recorded": Custom, a month before it. Untracked usage: Custom from May 2026.
 - Starting states: `prototype-scenarios.md`, section "Starting states of token-area-687". Chinese: Settings → Language.
 - Reset: clear the site's local storage and reload.
+
+## controlled-paired-nodes-950 (Nodes → Manage Nodes)
+
+- Local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.nodePairs` = a starting state; reload; `/nodes?nodeTab=manage`.
+- Starting states: `all` one row of every kind; `paired_first` workshop-pc is paired and not controlled yet: Control on its row, or Add node, with the example access code of the ticket's `ui-ux-spec.md`.
+- Reset: reload; or remove `autobyteus.prototype.nodePairs`.

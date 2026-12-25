@@ -57,7 +57,7 @@ type OperationRequest = { query?: any, mutation?: any, variables?: Record<string
 /** extensions-nodes-baseline-refresh-736: the design's starting-state keys of the simulated extensions and private network. */
 const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   extensions: 'autobyteus.prototype.extensions', catalog: 'autobyteus.prototype.catalog', pairing: 'autobyteus.prototype.pairing',
-  localDiscovery: 'autobyteus.prototype.localDiscovery', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
+  localDiscovery: 'autobyteus.prototype.localDiscovery', nodePairs: 'autobyteus.prototype.nodePairs', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
   // own-vpn-736 (design): the VPN this computer is on, and Your VPN on this node.
   ownVpn: 'autobyteus.prototype.ownVpn',
   // computers-baseline-refresh-808: the Computer Engine on this computer's node.

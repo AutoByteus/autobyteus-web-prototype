@@ -3,7 +3,8 @@
 // the desktop's external window, bound to that node's entry: only its starting-state keys differ, answered for that tab
 // alone by its name. Both tabs share the simulated nodes (localStorage).
 const PREFIX = 'autobyteus-node-window:'
-const ENTRIES = ['remote-docker', 'remote-linux-box']
+// controlled-paired-nodes-950 (design): workshop-pc too.
+const ENTRIES = ['remote-docker', 'remote-linux-box', 'remote-workshop-pc']
 
 export default defineNuxtPlugin({
   name: 'node-window',
@@ -26,8 +27,11 @@ export default defineNuxtPlugin({
       if (!api?.openNodeWindow) return
       const todays = api.openNodeWindow.bind(api)
       api.openNodeWindow = async (target: string) => {
-        if (!ENTRIES.includes(target)) return todays(target)
-        window.open('/agents', `${PREFIX}${target}`)
+        // controlled-paired-nodes-950 (design): workshop-pc added on the page has an entry ID of its own.
+        const added = (await api.getNodeRegistrySnapshot()).nodes.find((node: { id: string, baseUrl: string }) => node.id === target)
+        const entry = String(added?.baseUrl).includes('192.0.2.20:') ? 'remote-workshop-pc' : target
+        if (!ENTRIES.includes(entry)) return todays(target)
+        window.open('/agents', `${PREFIX}${entry}`)
         return { windowId: 2, created: true }
       }
     })

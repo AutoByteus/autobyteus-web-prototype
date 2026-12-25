@@ -61,6 +61,10 @@ export const useNodeListStore = defineStore('nodeList', () => {
   const thisNodeId = ref<string | null>(null)
   const flashKey = ref<string | null>(null)
   const expanded = ref<Record<string, boolean>>({})
+  /** controlled-paired-nodes-950: rows that came from Paired nodes since the page opened; each says so once. */
+  const movedFromPaired = ref<Record<string, boolean>>({})
+  /** A paired node whose access code is being used: its row stays in Paired nodes until the node accepted the code. */
+  const takingControl = ref<string | null>(null)
   /** The step a connect or finish run could not do, per row, until a later run finishes it (the "not finished" line). */
   const unfinished = ref<Record<string, NodeChangeStep>>({})
   let flashTimer: ReturnType<typeof setTimeout> | null = null
@@ -74,7 +78,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
     const groups = new Map<string, NodeEntry[]>()
     const entries = [...nodeStore.nodes].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     for (const entry of entries) {
-      if (entry.id === ownId || (entry.nodeId && entry.nodeId === thisNodeId.value)) continue
+      if (entry.id === ownId || (entry.nodeId && [thisNodeId.value, takingControl.value].includes(entry.nodeId))) continue
       const key = entry.nodeId ?? `d:${entry.id}`
       groups.set(key, [...(groups.get(key) ?? []), entry])
     }
@@ -190,6 +194,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
   const close = (): void => {
     for (const key of Object.keys(tokens)) delete tokens[key]
     facts.value = {}
+    movedFromPaired.value = {}
     offers.clear()
   }
 
@@ -297,7 +302,7 @@ export const useNodeListStore = defineStore('nodeList', () => {
   }
 
   return {
-    rows, views, facts, thisNodeId, thisName, currentNode, hasOpen, flashKey, expanded,
+    rows, views, facts, thisNodeId, thisName, currentNode, hasOpen, flashKey, expanded, movedFromPaired, takingControl,
     rowByKey, reachedAddressOf, open, close, askAgain, askAll, addNode, canOpen, openNode, renameNode, changeAddress,
     changeSubjectOf, unfinishedStepOf, setUnfinishedStep,
   }

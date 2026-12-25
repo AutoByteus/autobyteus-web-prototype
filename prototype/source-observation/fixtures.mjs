@@ -125,7 +125,9 @@ export const scenarioCatalog = Object.freeze({
 /** The node this window is bound to: the embedded node, or Docker 8001 in the external window of the Nodes scenarios. */
 // extensions-nodes-baseline-refresh-516: a window opened on "Office Mac" (another computer) in the `remote_*` phone states.
 // voice-input-providers-853 (design): the window opened on linux-box is bound to linux-box.
-export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
+// controlled-paired-nodes-950 (design): the window opened on workshop-pc.
+export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-workshop-pc' ? NODE_IDS.WORKSHOP
+  : state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
   : state.hostContext === 'electron_external' && phoneStateOf(state.phonePairing).startsWith('remote_') ? NODE_IDS.OFFICE
   : state.hostContext === 'electron_external' && String(state.scenario).startsWith('nodes_') ? NODE_IDS.D1 : NODE_IDS.E
 /** The simulated network of nodes (prototype/nodes/network-world.mjs), one per caller and scenario, reset with the scenario. */
@@ -152,6 +154,8 @@ export const networkWorldOf = (state) => {
       onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'installed' : '' })) } catch { /* no desktop */ } },
       // shared-folders-808 (design)
       computerNodes: state.computerNodes || '',
+      // controlled-paired-nodes-950 (design)
+      nodePairs: state.nodePairs || '',
       // windows-sr014-792 (design, DS-B12)
       wslNetworking: state.wslNetworking || '',
     })

@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
@@ -62,16 +63,27 @@ export function useAddWithAccessCode() {
       return { ok: false, field: 'code', message: t('nodes.nodeCode.errorOtherNode', { name }) }
     }
 
+    // controlled-paired-nodes-950: a node that is paired already moves from Paired nodes to Controlled nodes.
+    const wasPaired = list.rows.some((row) => row.nodeId === code.nodeId && !row.entryIds.length && row.peer?.paired)
     options.onStep(t('nodes.nodeCode.stepOwner', { name }))
+    if (wasPaired) list.takingControl = code.nodeId
     const entry = await nodeStore.addRemoteNode({ name, baseUrl, nodeId: code.nodeId })
     const connected = await access.connect(entry.id, code.setupCode)
     if (!connected.ok) {
       await nodeStore.removeRemoteNode(entry.id).catch(() => undefined)
+      list.takingControl = null
       return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed')
         : connectRefusalText(t, connected, baseUrl) }
     }
+    list.takingControl = null
     list.askAgain(code.nodeId)
     list.flashKey = code.nodeId
+    if (wasPaired) list.movedFromPaired[code.nodeId] = true
+    await nextTick()
+    // The row can be far from where the code was pasted: bring it into view and move the focus to it.
+    const moved = document.querySelector<HTMLElement>(`[data-testid="node-row-${code.nodeId}"]`)
+    moved?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    moved?.focus({ preventScroll: true })
     setTimeout(() => { if (list.flashKey === code.nodeId) list.flashKey = null }, 2500)
     return { ok: true, nodeId: code.nodeId, name }
   }

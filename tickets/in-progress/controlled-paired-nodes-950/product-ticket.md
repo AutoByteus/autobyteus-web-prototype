@@ -1,0 +1,45 @@
+# Product Ticket: controlled-paired-nodes-950 (Nodes page: controlled, paired, or both; autobyteus-950)
+
+## Identity And Scope
+
+- Ticket / request ID: `controlled-paired-nodes-950`; package `autobyteus-950-controlled-node-actions`; Task autobyteus-950
+- Requested by: Solution Designer (run `solution_designer_9a251f95a3bb4457bc9fd6d1161a4fb0`), for the user, 2026-12-25
+- Request and requirements: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/tickets/in-progress/autobyteus-950-controlled-node-actions/` (`product-design-request.md`, `requirements-doc.md` SR-003, `investigation-notes.md`)
+- Mode: Product Experience Design (changes the accepted Nodes page)
+- Status: `Awaiting User Review` (round 1: with the Solution Designer first)
+
+### Decision questions
+
+1. How a row shows "controlled" and "paired" so that they are not mistaken for each other, and whose node it is.
+2. What the user sees when a paired node becomes controlled and moves.
+3. Which actions each kind of row has; Open and Remove easy to find.
+4. How Unpair and Remove say what ends and what stays.
+
+### Constraints and non-goals
+
+- REQ-001…005 and AC-001…007 stand. English and Chinese, glossary words, narrow and wide page.
+- Non-goals: how pairing works, the Found lists' content, Phone Setup, the shared folder extension.
+- The user's own computer name and address (in his screenshot) are in no file here.
+
+## Design & Repository Context
+
+- Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
+- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/controlled-paired-nodes-950` / `design/controlled-paired-nodes-950`
+- Accepted design base: `c3321680` (`origin/personal`)
+- Source pin: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@1ef51a4a18` (read only)
+- Baseline check, 2026-12-25: `NodeRow.vue`, `NodeList.vue`, `NodeChangeDialog.vue`, `AddNodePanel.vue` and their texts in the reference compared with the source pin. Inside this scope the rows, their texts and dialogs are the same. The source is ahead in three things this design does not touch: the "allow the local network" question before a one-click Pair of a controlled node and the choice among several addresses in an access code (autobyteus-944), and the texts of the Found lists. No baseline refresh requested; the implementation keeps those.
+- Runtime: dev server on `127.0.0.1:3950`, started from this worktree. State is in the browser; a reload keeps the starting state and resets what was clicked.
+
+## Mock data origin
+
+Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server, lab-pc, erin-pc, den-mac), addresses in `192.0.2.x` and `100.88.x.x`, node IDs, accounts at `example.com`, the example access code. No real node, account, key, code or log.
+
+## Status history
+
+- 2026-12-25 opened from `origin/personal@c3321680`; baseline check: no refresh.
+- 2026-12-25 round 1 built and clicked through at 1440, 1100, 768 and 390 px, English and Chinese. Captures: `review-captures/round-1/` (not normative). Sent to the Solution Designer.
+
+## Integration And Cleanup
+
+- Integration: `Pending` (after the user's approval)
+- Cleanup: `Pending` (stop port 3950, remove the worktree and the branch)

@@ -26,6 +26,9 @@ export const NODE_IDS = {
   LINUX: 'srv_l1nuxB0xPrivPn7Wq8Mv5Tn2Bc7Hy4Lp9Gs6',
   // shared-folders-808 (design, DEC-031): "Books", a computer the user made With AutoByteus: paired and controlled.
   BOOKS: 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn',
+  // controlled-paired-nodes-950 (design): nodes that are controlled, paired, both or only one of them (names and addresses invented).
+  WORKSHOP: 'srv_w0rksh0pPcD3s1gnQ7Rf2Lm9PdZt4WnK3x', RENDER: 'srv_r3nd3rB0xD3s1gnQ7Rf2Lm9PdZt4WnK3x', ATTIC: 'srv_4tt1cS3rv3rD3s1gnQ7Rf2Lm9PdZt4WnK',
+  LAB_PC: 'srv_l4bPcN33dsC0d3Q7Rf2Lm9PdZt4WnK3xV8', CELLAR: 'srv_c3ll4rN4sD3s1gnQ7Rf2Lm9PdZt4WnK3x', ERIN: 'srv_3r1nPcT34mm4t3Q7Rf2Lm9PdZt4WnK3xV8', DEN: 'srv_d3nM4c0wnN0tC0ntr0ll3dQ7Rf2Lm9PdZt4',
 }
 const N = NODE_IDS
 const LAN_THIS = 'http://192.168.2.10:29695'
@@ -685,8 +688,33 @@ export const createNetworkWorld = (scenario, options = {}) => {
     nodes[N.LINUX] = node({ id: N.LINUX, selfName: 'linux-box', lan: true, switchOn: true, delayMs: 700, candidates: ['http://192.168.2.50:29695'], offers: EIGHT_THREE_OFFER.slice(0, 2), peers: [] })
     nodes[N.LINUX].server = serverOf(scenario, N.LINUX)
   }
+  // controlled-paired-nodes-950 (design, seed `nodePairs`): `all`: one row of every kind; `paired_first`: workshop-pc, the
+  // owner's second computer, paired by request (its record says teammate) and not controlled yet. `installHostScenario` holds the
+  // desktop's entries of the same states. workshop-pc's record stays `teammate` on purpose: the row goes by control, not by it.
+  const nodePairs = String(options.nodePairs || '')
+  if (nodePairs) {
+    const tailscale = (machine, account) => ({ machine, account, provider: 'private-network-tailscale' })
+    const add = (nodeId, name, address, record = null) => {
+      nodes[nodeId] ??= node({ id: nodeId, selfName: name, lan: true, delayMs: 600, candidates: [address], offers: EIGHT_THREE_OFFER.slice(0, 2), peers: [], server: { ...SAME } })
+      extraListeners[address.replace('http://', '')] = nodeId
+      if (!record) return
+      nodes[N.E].peers.push({ ...peer(nodeId, name, address), ...record })
+      nodes[nodeId].peers.push({ ...peer(N.E, 'Embedded Node', LAN_THIS), ...(record.relation ? { relation: record.relation } : {}) })
+    }
+    add(N.WORKSHOP, 'workshop-pc', 'http://192.0.2.20:29695', { relation: 'teammate' })
+    add(privateNetworkNodeIds.BOB, 'bob-laptop', 'http://100.88.40.40:29695', { relation: 'teammate', ...tailscale('nB0bL4ptCNTRL', 'bob@example.com') })
+    if (nodePairs === 'all') {
+      add(N.RENDER, 'render-box', 'http://192.0.2.30:29695')
+      add(N.CELLAR, 'cellar-nas', 'http://100.88.33.33:29695', { relation: 'own', ...tailscale('nC3ll4rCNTRL', 'alex@example.com') })
+      add(N.ATTIC, 'attic-server', 'http://192.0.2.40:29695', { relation: 'own' })
+      extraListeners['192.0.2.40:29695'] = { cause: 'refused' }
+      add(N.LAB_PC, 'lab-pc', 'http://192.0.2.50:29695', { relation: 'own' })
+      add(N.ERIN, 'erin-pc', 'http://192.0.2.60:29695', { relation: 'teammate' })
+      add(N.DEN, 'den-mac', 'http://192.0.2.70:29695', { relation: 'own' })
+    }
+  }
   const world = { nodes, boundNodeId, N, reach: reachFrom, networkOf, setNetworkAllowed, addOtherNode, listenAt, answerAt }
-  const privateNetwork = attachPrivateNetwork(world, options)
+  const privateNetwork = attachPrivateNetwork(world, nodePairs ? { ...options, extensions: options.extensions || 'network_joined' } : options)
   for (const name of privateNetwork.OPERATIONS) OPERATIONS.add(name)
   if (afterUpdate) {
     setPaired(N.D1, false)

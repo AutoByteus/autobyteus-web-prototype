@@ -9,11 +9,13 @@
         :aria-busy="plan.phase === 'running'"
         :data-testid="`node-change-dialog-${plan.kind}`"
       >
-        <h3 :id="titleId" class="flex items-center gap-2.5 text-lg font-semibold" :class="plan.kind === 'remove' ? 'text-red-700' : 'text-gray-900'">
+        <h3 :id="titleId" class="flex items-center gap-2.5 text-lg font-semibold text-gray-900">
           <RemoteCollaborationIcon v-if="plan.kind !== 'remove'" size-class="h-6 w-6 flex-shrink-0 text-emerald-600" />
           {{ t(k(TEXT[kind].title), { name: plan.target.name }) }}
         </h3>
-        <p class="mt-2 text-sm text-gray-600">{{ t(k(TEXT[kind].lead), { name: plan.target.name }) }}<template v-if="plan.kind === 'remove' && removePaired">{{ ' ' }}{{ t(k('dialog.removePaired')) }}</template></p>
+        <p v-if="plan.kind !== 'remove'" class="mt-2 text-sm text-gray-600">{{ t(k(TEXT[kind].lead), { name: plan.target.name }) }}</p>
+        <!-- controlled-paired-nodes-950: Remove says what ends, what stays, and how to undo it, as Unpair does -->
+        <NodeEndsStays v-else-if="plan.phase !== 'failed'" class="mt-4" v-bind="removeFacts" />
 
         <!-- extensions-ui-516 (Solution Designer 2026-11-25): Remove says what it does in words; its steps show only when one fails -->
         <div v-if="plan.kind !== 'remove' || plan.phase === 'failed'" class="mt-4 space-y-4">
@@ -55,7 +57,6 @@
           {{ partialText }}
         </p>
         <p v-else-if="plan.kind === 'disconnect'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.offNote'), { name: plan.target.name }) }}</p>
-        <p v-else-if="plan.kind === 'remove'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.removeNote')) }}</p>
         <p v-if="plan.kind === 'connect' || plan.kind === 'finish'" class="mt-4 text-xs text-slate-500" data-testid="node-change-trusted">{{ t(k('dialog.trusted')) }}</p>
 
         <div class="mt-6 flex justify-end gap-3">
@@ -78,8 +79,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import RemoteCollaborationIcon from '~/components/settings/nodes/RemoteCollaborationIcon.vue'
+import NodeEndsStays from '~/components/settings/nodes/NodeEndsStays.vue'
 import NodeAddressHint from '~/components/settings/nodes/NodeAddressHint.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import type { NodeChangeStep, NodeChangeStepStatus } from '~/services/nodeCollaboration/nodeChangePlan'
 import { addressHintOf, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
@@ -176,4 +179,14 @@ const onEscape = (): void => dialog.cancel()
 const goGuide = (): void => { dialog.cancel(); emit('guide') }
 /** A paired node is unpaired first when it is removed (its peer records on both sides go). */
 const removePaired = computed(() => Boolean(plan.value?.steps.some((step) => step.id === 'removeHere' || step.id === 'removeThere')))
+const access = useNodeAccessStore()
+/** What Remove ends: control (a node that needs connecting has none any more, only its place in the list), and the pairing. */
+const removeFacts = computed(() => {
+  const held = plan.value!.target.entryIds.some((entryId) => access.stateOf(entryId) === 'connected') || !access.supported()
+  return {
+    ends: [t(held ? 'nodes.change.endsControl' : 'nodes.change.endsEntry'), ...(removePaired.value ? [t('nodes.change.endsPairing')] : [])],
+    stays: [t('nodes.change.staysNode')],
+    undo: t(removePaired.value ? 'nodes.change.undoRemovePaired' : 'nodes.change.undoRemove'),
+  }
+})
 </script>
