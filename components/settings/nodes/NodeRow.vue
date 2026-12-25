@@ -37,7 +37,7 @@
                 <svg class="-mr-5 h-3.5 w-3.5 flex-shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </button>
               <!-- a computer (shared-folders-808, DEC-031): in plain words, with its state while it is not running; Open starts it -->
-              <span v-if="row.peer?.sandbox || computerState" class="nr-line whitespace-nowrap text-sm text-slate-500"><span v-if="row.peer?.sandbox" :data-testid="`node-sandbox-label-${row.key}`">{{ t(k('row.sandboxLabel')) }}</span><span v-if="row.peer?.sandbox && computerState" class="mx-1.5 text-slate-300" aria-hidden="true">·</span><span v-if="computerState" :data-testid="`node-computer-state-${row.key}`">{{ t(`computers.state.${computerState}`) }}</span></span>
+              <span v-if="isComputer" class="nr-line whitespace-nowrap text-sm text-slate-500"><span :data-testid="`node-sandbox-label-${row.key}`">{{ t(k('row.sandboxLabel')) }}</span><span v-if="computerState" class="mx-1.5 text-slate-300" aria-hidden="true">·</span><span v-if="computerState" :data-testid="`node-computer-state-${row.key}`">{{ t(`computers.state.${computerState}`) }}</span></span>
             </div>
             <p v-else class="nr-line text-base font-semibold text-slate-900" :data-testid="`node-name-${row.key}`"><span class="truncate">{{ row.name }}</span></p>
             <p class="nr-under break-all font-mono text-xs leading-5 text-slate-500" :data-testid="`node-url-${row.key}`">{{ shownUrl }}</p>
@@ -75,7 +75,7 @@
             </template>
           </p>
           <template v-else-if="legacy">
-            <p class="nr-line gap-1.5 text-amber-700" :data-testid="`node-legacy-${row.key}`"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true" /><span :data-testid="`node-legacy-mark-${row.key}`">{{ t('nodes.pairAgain.mark') }}</span></p>
+            <p class="nr-line gap-1.5 text-amber-700" :data-testid="`node-legacy-${row.key}`"><span class="mt-[0.6875rem] h-1.5 w-1.5 flex-shrink-0 self-start rounded-full bg-amber-500" aria-hidden="true" /><span class="py-1" :data-testid="`node-legacy-mark-${row.key}`">{{ t('nodes.pairAgain.mark') }}</span></p>
             <p class="nr-line nr-line--second gap-x-3">
               <template v-if="legacy.phase === 'waiting'">
                 <span class="inline-flex items-center gap-2 text-slate-600" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.pairAgain.waiting') }}</span>
@@ -130,8 +130,9 @@
             :data-testid="`node-open-${row.key}`"
             @click="openRow"
           >{{ t('nodes.row.open') }}</button>
+          <!-- not on a computer made here: the app would add it again; Delete in Computers ends it and takes the row away (PD-16) -->
           <button
-            v-if="!row.isEmbedded"
+            v-if="!row.isEmbedded && !computer"
             type="button"
             class="nr-link nr-link--quiet nr-last"
             :title="t(k('row.removeNode'), { name: row.name })"
@@ -142,16 +143,16 @@
         </template>
         <template v-else>
           <button v-if="canTakeControl" type="button" class="nr-link" :aria-expanded="takingControl" :aria-label="t('nodes.takeControl.label', { name: row.name })" :data-testid="`node-take-control-open-${row.key}`" @click="openTakeControl">{{ t('nodes.sections.control') }}</button>
-          <button v-if="paired && !unpairing" type="button" class="nr-link nr-link--quiet nr-last" :aria-expanded="unpairAsk" :aria-label="t('nodes.row.unpairLabel', { name: row.name })" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
+          <button v-if="canUnpairHere" type="button" class="nr-link nr-link--quiet nr-last" :aria-expanded="unpairAsk" :aria-label="t('nodes.row.unpairLabel', { name: row.name })" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
         </template>
       </div>
 
       <!-- Unpair: asked right under the pairing; one short sentence a line -->
-      <div v-if="unpairAsk && paired" class="nr-question text-sm" role="alertdialog" :aria-labelledby="`node-unpair-title-${row.key}`" :aria-describedby="`node-unpair-text-${row.key}`" :data-testid="`node-unpair-confirm-${row.key}`" @keydown.esc.prevent="cancelUnpair">
+      <div v-if="unpairAsk && (paired || canUnpairHere)" class="nr-question text-sm" role="alertdialog" :aria-labelledby="`node-unpair-title-${row.key}`" :aria-describedby="`node-unpair-text-${row.key}`" :data-testid="`node-unpair-confirm-${row.key}`" @keydown.esc.prevent="cancelUnpair">
         <p :id="`node-unpair-title-${row.key}`" class="nr-line font-medium text-slate-900">{{ t(k('dialog.offTitle'), { name: row.name }) }}</p>
         <div :id="`node-unpair-text-${row.key}`" class="leading-5 text-slate-600">
-          <p>{{ t('nodes.change.endsPairing') }}</p>
-          <p>{{ ownerActions ? t('nodes.change.staysControlled') : t('nodes.change.undoUnpairPaired', { name: row.name }) }}</p>
+          <p>{{ t(legacy ? 'nodes.change.removeEntry' : 'nodes.change.endsPairing') }}</p>
+          <p>{{ !ownerActions ? t('nodes.change.undoUnpairPaired', { name: row.name }) : t(needsConnecting ? 'nodes.change.staysNeedsConnecting' : 'nodes.change.staysControlled') }}</p>
         </div>
         <div class="mt-2 flex gap-2">
           <button type="button" class="h-8 rounded-md bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" :data-testid="`node-unpair-yes-${row.key}`" @click="unpair">{{ t('nodes.privateNetwork.unpair') }}</button>
@@ -385,6 +386,8 @@ watch(() => view.value.checking, (checking) => {
 onBeforeUnmount(() => clearTimeout(slowTimer))
 const collaborating = computed(() => Boolean(props.row.peer))
 const paired = computed(() => !legacy.value && (collaborating.value || Boolean(privateMark.value)))
+/** Unpair at the end of a row in Paired nodes, also when it was paired before the update: else a row whose node is gone could never leave (PD-15). */
+const canUnpairHere = computed(() => !ownerActions.value && !unpairing.value && (paired.value || (Boolean(legacy.value) && !legacy.value!.phase)))
 const showDetails = computed(() => paired.value && collaborating.value && !view.value.checking)
 const expanded = computed({ get: () => Boolean(store.expanded[props.row.key]), set: (value: boolean) => { store.expanded[props.row.key] = value } })
 const shownUrl = computed(() => (props.row.windowAddress ?? props.row.peer?.address ?? '').replace(/^https?:\/\//, ''))
@@ -407,6 +410,7 @@ const providerOff = computed(() => privateMark.value?.via === 'network' && provi
 /** shared-folders-808 (design, DEC-031): this node is a computer the user made With AutoByteus; stopped or starting shows here. */
 const managedComputers = useManagedComputersStore()
 const computer = computed(() => props.row.nodeId ? managedComputers.computers.find((item) => item.nodeId === props.row.nodeId) ?? null : null)
+const isComputer = computed(() => Boolean(computer.value || props.row.peer?.sandbox))
 const computerState = computed(() => computer.value && computer.value.state !== 'running' ? computer.value.state : null)
 const openRow = async () => {
   if (computer.value && !(await managedComputers.readyForWindow(computer.value.id))) return

@@ -10,7 +10,7 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:3950/nodes?nodeTab=manage` (see "How to open it")
 - Explicit user-confirmation reference: none yet
-- Review: Solution Designer's rounds 1 and 2 (`product-design-review.md`, PD-1…PD-10) are applied; see "Changes In Round 3"
+- Review: Solution Designer's rounds 1 and 2 (`product-design-review.md`, PD-1…PD-17) are applied; see "Changes In Round 3" and "Corrections After Round 3"
 - Final check date: after approval
 
 ## Corrections After Round 3
@@ -19,6 +19,13 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 | --- | --- | --- |
 | PD-11 | After his own Unpair the row goes straight to "Not paired Pair", without the note "{name} has paired with this node…". Rule: "Notes while a pairing changes" | R3-40 |
 | PD-12 | How to get a code, first way: "In its own AutoByteus window: Nodes → This node → Create access code" | R3-37, R3-39 |
+| PD-13 | A browser window has no list of the app, so it does not say "You don't control these nodes." | R3-35, R3-45 |
+| PD-14 | Unpair on a node that needs connecting: "It stays in your list. Connect it before you pair it again." | R3-41 |
+| PD-15 | A row in Paired nodes that was paired before the update has Unpair, so it can leave the list | R3-32, R3-42 |
+| PD-16 | A computer made here has no Remove: the app adds a running one again by itself. Delete in Computers ends it and takes its row away | R3-03…R3-07, R3-43 |
+| PD-17 | Paired nodes, empty: "No other paired nodes." | R3-44 |
+
+Pictures of round 3 not named in this table for PD-16 were taken before it: they may still show Remove on Invoices and Books.
 
 ## Changes In Round 3
 
@@ -60,7 +67,7 @@ Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, T
 
 1. **The list says whether he controls the node, the columns say the rest.** Controlled nodes: Node, Version, Auto-update, Pairing. Paired nodes: Node, Owner, Agents. The columns and the actions stand in the same place in both lists.
 2. **The row moves only when the node accepted the code, and then says so.** It scrolls into view, is highlighted for 2.5 s and has the focus. One line under it: "You now control workshop-pc. It is still paired."
-3. **Open and Remove are words at the end of every row** under Controlled nodes, also when the node does not answer or needs connecting. The rows of Paired nodes have Control and Unpair in the same place.
+3. **Open and Remove are words at the row's end** under Controlled nodes, also when the node does not answer or needs connecting. Only this computer's own node and a computer made here have no Remove. The rows of Paired nodes have Control and Unpair in the same place.
 4. **Unpair and Remove cannot be mixed up.** On a controlled node Unpair stands beside "Paired", in the Pairing column, and asks there; Remove stands at the row's end and asks in a dialog. Each question says in one line what ends and in one line what he can do after it.
 
 **Alternatives considered, not built**
@@ -82,7 +89,7 @@ Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, T
 
 | ID | UI/UX obligation | Where |
 | --- | --- | --- |
-| REQ-001, AC-001, AC-004 | Open and Remove on every row under Controlled nodes, whatever the pairing record says | Rows A1–A8 |
+| REQ-001, AC-001, AC-004 | Open on every row under Controlled nodes, and Remove on every one except this computer's own node (A6) and a computer made here (A7, A8), whatever the pairing record says | Rows A1–A8 |
 | REQ-002, AC-001 | A controlled row says nothing about an owner, so never a teammate's | Rows A1–A8 |
 | REQ-002, AC-005 | Unpair says that he still controls the node and can pair it again | Unpair, controlled |
 | REQ-003, REQ-004 | The record is corrected without any word or click in the UI; the row looks the same before and after | workshop-pc in both starting states: its record says `teammate` |
@@ -110,13 +117,13 @@ Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, T
 | A4 Does not answer | attic-server | version "–", no switch; "Connection details ›" | Open, Remove | "Not reachable. No answer from that address. Check again" |
 | A5 Needs connecting (code missing or revoked) | lab-pc | version "–", no switch | Open, Remove | "Needs connecting. Paste an access code from lab-pc. How to get one", field, Connect |
 | A6 This computer's own node, in another node's window | Embedded Node | version "–"; its pairing | Open | quiet |
-| A7 A computer made With AutoByteus, running | Invoices | after the name the plain word "computer" | Open, Remove | quiet |
-| A8 The same, stopped | Books | "computer · Stopped", grey dot | Open (starts it), Remove | today's "Not reachable. … Check again" |
+| A7 A computer made With AutoByteus, running | Invoices | after the name the plain word "computer", also when it is not paired | Open | quiet |
+| A8 The same, stopped | Books | "computer · Stopped", grey dot | Open (starts it) | today's "Not reachable. … Check again" |
 | B1 Paired only, on another person's account | bob-laptop | Owner bob@example.com; "2 Agents ›" | Unpair | quiet |
 | B2 Paired only, owner not known | erin-pc; workshop-pc before the code | Owner "–" | Control, Unpair | quiet |
 | B3 Paired only, his own by its record or its account | den-mac | Owner You | Control, Unpair | quiet |
 | B1b As B1, his own account not known (private network off) | bob-laptop, seed `network_off` | Owner bob@example.com | Control, Unpair | "Tailscale is not on" |
-| Paired before node keys (either list) | seed `after_update` | in the Pairing or Agents column: "Paired before the update", under it "Pair again", or today's waiting and older-version texts | as its list, without Unpair | quiet |
+| Paired before node keys (either list) | seed `after_update` | in the Pairing or Agents column: "Paired before the update", under it "Pair again", or today's waiting and older-version texts | Controlled nodes: Open, Remove. Paired nodes: Control, Unpair (while a request waits or runs: today's Cancel in the column, no Unpair) | quiet |
 
 ### Whose node it is (Paired nodes only), in this order
 
@@ -143,8 +150,8 @@ Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, T
 | Action | Shown when | Click |
 | --- | --- | --- |
 | Open | in Controlled nodes, where the app can open windows | opens the node's window, as today |
-| Remove | in Controlled nodes, not on this computer's own node | the Remove dialog |
-| Unpair | paired | the question under it; on a controlled node the link is hidden while it is open |
+| Remove | in Controlled nodes, not on this computer's own node and not on a computer made here | the Remove dialog |
+| Unpair | paired; in Paired nodes also when paired before the update | the question under it; on a controlled node the link is hidden while it is open |
 | Pair / Pair again | controlled and not paired / paired before the update | as today |
 | Control | in Paired nodes, in a desktop window; hidden only when its account is known to be another person's, which needs the user's own account | the access-code form under the row |
 | Update to {version}, the switch | as today | as today |
@@ -221,7 +228,8 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | --- | --- | --- |
 | Controlled nodes | You can open, change and update these nodes. | 你可以打开、更改和更新这些节点。 |
 | Paired nodes | You don't control these nodes. Their agents and this node's agents can work together. | 你不控制这些节点。它们的智能体可以与本节点的智能体协作。 |
-| Paired nodes, empty | No paired nodes that you don't control. | 没有你不控制的已配对节点。 |
+| Paired nodes, in a browser window | Their agents and this node's agents can work together. Open and change nodes in the AutoByteus app. | 它们的智能体可以与本节点的智能体协作。请在 AutoByteus 应用中打开和更改节点。 |
+| Paired nodes, empty | No other paired nodes. | 没有其他已配对的节点。 |
 
 ### In the rows
 
@@ -255,7 +263,9 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | Question | First line | Second line |
 | --- | --- | --- |
 | Unpair {name}? — controlled | Agents on the two nodes stop working together. | You still control it and can pair it again. |
+| — controlled, needs connecting | the same | It stays in your list. Connect it before you pair it again. (它会留在你的列表中。重新配对前，请先连接它。) |
 | Unpair {name}? — not controlled | Agents on the two nodes stop working together. | To pair again, ask again and accept on {name}. |
+| — not controlled, paired before the update | It leaves your list. | the same |
 | Remove {name} from this AutoByteus? — paired | You lose control of it, and the pairing ends. | To add it again, you need a new access code. |
 | — not paired | You lose control of it. | the same |
 | — needs connecting | It leaves your list, and the pairing ends. (not paired: It leaves your list.) | the same |
@@ -277,7 +287,7 @@ Widths are those of the Nodes card, not the window.
 | under 44rem (small windows, phones) | no headings; name and actions on the first line, the address under them, then each value with its label (12 px, slate-400), as Agent Runtimes does; a long name takes a second line |
 
 - Desktop app, any node's window: as described.
-- A browser window: the app's own list does not exist there, so every paired node is under Paired nodes, with Unpair and without Control (R3-35). There is no Auto-update column.
+- A browser window: the app's own list does not exist there, so every paired node is under Paired nodes, with Unpair and without Control, and the line under the title is another one (R3-35, R3-45). There is no Auto-update column.
 
 ## Accessibility And Keyboard Behavior
 
@@ -322,6 +332,8 @@ B-1 to B-5: feasible (Solution Designer, 2026-12-25).
 `Control` on an account's row appears only after the private network was read once, so it does not appear and go away.
 
 The row must be the anchor of its hidden labels (`position: relative`): otherwise the "Needs connecting" notice's hidden label makes the app's frame scroll by some pixels when a row is brought into view.
+
+**A computer made here** is one in the Computers list of this computer's own node. In another node's window that list is not the window's own; the build has to know it there too, or Remove would show there. The build first confirms that the app adds a running computer again by itself.
 
 ## Data, Contract, And Mock Boundaries
 

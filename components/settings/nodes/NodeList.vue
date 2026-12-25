@@ -26,7 +26,7 @@
   <section class="nodes-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="paired-list-card">
     <div class="px-5 pb-4 pt-5">
       <h3 class="text-base font-semibold text-slate-900">{{ t('nodes.sections.pairedTitle') }}</h3>
-      <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.sections.pairedLead') }}</p>
+      <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t(access.supported() ? 'nodes.sections.pairedLead' : 'nodes.sections.pairedLeadBrowser') }}</p>
     </div>
     <!-- private-network-661 (D-5): pair with someone else's node by its address, above the list like Add a node -->
     <PairByAddressPanel />
@@ -110,6 +110,7 @@ import NodeChangeDialog from '~/components/settings/nodes/NodeChangeDialog.vue'
 import NodeRow from '~/components/settings/nodes/NodeRow.vue'
 import PairByAddressPanel from '~/components/settings/nodes/PairByAddressPanel.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeAutoUpdateStore } from '~/stores/nodeAutoUpdateStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
@@ -124,6 +125,8 @@ const { t } = useLocalization()
 const store = useNodeListStore()
 const autoUpdates = useNodeAutoUpdateStore()
 const dialog = useNodeChangeDialogStore()
+/** A browser window has no list of the app: it cannot say which nodes he controls (PD-13). */
+const access = useNodeAccessStore()
 const network = usePrivateNetworkNodesStore()
 /** A desktop entry means this AutoByteus lists the node to control it; a node only this node knows (its peer) is paired, not controlled. */
 const controlled = computed(() => store.rows.filter((row) => row.entryIds.length > 0))
