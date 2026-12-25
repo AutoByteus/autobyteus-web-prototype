@@ -24,7 +24,7 @@
 ## Design & Repository Context
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
-- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/controlled-paired-nodes-950` / `design/controlled-paired-nodes-950`
+- Ticket worktree / branch (removed after integration): `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/controlled-paired-nodes-950` / `design/controlled-paired-nodes-950`
 - Accepted design base: `c3321680` (`origin/personal`)
 - Source pin: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@1ef51a4a18` (read only)
 - Baseline check, 2026-12-25: `NodeRow.vue`, `NodeList.vue`, `NodeChangeDialog.vue`, `AddNodePanel.vue` and their texts in the reference compared with the source pin. Inside this scope the rows, their texts and dialogs are the same. The source is ahead in three things this design does not touch: the "allow the local network" question before a one-click Pair of a controlled node and the choice among several addresses in an access code (autobyteus-944), and the texts of the Found lists. No baseline refresh requested; the implementation keeps those.
@@ -99,5 +99,6 @@ The logic of round 2 stays; the look is new. The measure is the approved Agent R
 
 ## Integration And Cleanup
 
-- Integration: `Pending` (after the user's approval)
-- Cleanup: `Pending` (stop port 3950, remove the worktree and the branch)
+- Integration: `Completed` 2026-12-25. `personal` fast-forwarded from `c3321680` to `504f8957`, on the remote and in the canonical checkout.
+- Check from the default branch: opened through the left panel's Nodes; Control with a code, the move, Unpair, Pair and Remove of workshop-pc work.
+- Cleanup: port 3950 stopped, worktree and branch `design/controlled-paired-nodes-950` removed.
