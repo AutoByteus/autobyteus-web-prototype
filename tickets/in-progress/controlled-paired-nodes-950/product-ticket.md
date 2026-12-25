@@ -39,6 +39,7 @@ Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server,
 - 2026-12-25 opened from `origin/personal@c3321680`; baseline check: no refresh.
 - 2026-12-25 round 1 built and clicked through at 1440, 1100, 768 and 390 px, English and Chinese. Captures: `review-captures/round-1/` (not normative). Sent to the Solution Designer.
 - 2026-12-25 Solution Designer's review of round 1 (`product-design-review.md` in the request's folder): PD-1…PD-5, conditions on B-1 and B-5. All applied in round 2; captures `review-captures/round-2/`. Sent back to the Solution Designer.
+- 2026-12-25 Solution Designer satisfied with round 2 and shows it to the user. B-6 (no "Not reachable" note under a stopped computer) taken back at its word: today's note stays; follow-up F-4. Pictures R2-01…05 and R2-27…30 retaken.
 
 ## Integration And Cleanup
 

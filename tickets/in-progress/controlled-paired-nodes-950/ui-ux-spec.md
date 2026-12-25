@@ -86,7 +86,7 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 | A5 Needs connecting (code missing or revoked) | lab-pc | `Needs connecting` Your node | `Paired` Unpair; agents | Open, Remove; below: the access-code notice, unchanged |
 | A6 This computer's own node, in another node's window | Embedded Node | `Controlled` Your node | as its pairing | Open |
 | A7 A computer made With AutoByteus, running | Invoices `computer` | as A1 | as A1 | Open, Remove |
-| A8 The same, stopped | Books `computer` Stopped, grey dot | `Controlled` Your node | `Paired` Unpair; Connection details | Open (starts it), Remove |
+| A8 The same, stopped | Books `computer` Stopped, grey dot | `Controlled` Your node | `Paired` Unpair; Connection details | Open (starts it), Remove; below: "Not reachable. …" [Check again], as today |
 | B1 Paired only, on another person's account | bob-laptop | `Not controlled` bob@example.com's node | `Paired` over Tailscale, Unpair; agents | none |
 | B2 Paired only, owner not known (paired by request, by address) | erin-pc; workshop-pc before the code | `Not controlled` Control | `Paired` Unpair; agents | none |
 | B3 Paired only, his own by its record | den-mac | `Not controlled` Your node, Control | `Paired` Unpair; agents | none |
@@ -94,7 +94,7 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 | B4 Paired only, on his own account, record says teammate | — | `Not controlled` On your account, Control | `Paired` over Tailscale, Unpair | none |
 | Paired before node keys (either list) | seed `after_update` | as its list | `Paired before the update` [Pair again], and today's waiting and older-version texts | as its list |
 
-A computer made With AutoByteus keeps the label and the state where they are today: after the name, on its line. While it is stopped, starting or stopping, the row has no "Not reachable" note: the state says why it does not answer. When it runs, the row is asked again.
+A computer made With AutoByteus keeps the label and the state where they are today: after the name, on its line. The "Not reachable" note stands below a stopped computer's row, and Check again asks it again, as today.
 
 ### Whose node it is, in this order
 
@@ -246,7 +246,7 @@ Traceability only.
 
 ## Behaviors The Product Does Not Have Yet
 
-B-1 to B-5: feasible (Solution Designer, 2026-12-25). B-6 is new in round 2.
+B-1 to B-5: feasible (Solution Designer, 2026-12-25).
 
 | ID | Behavior | Condition |
 | --- | --- | --- |
@@ -255,7 +255,6 @@ B-1 to B-5: feasible (Solution Designer, 2026-12-25). B-6 is new in round 2.
 | B-3 | Scroll, focus, highlight and the green line after the move | this window's state only |
 | B-4 | Add node recognizes the code of a paired node before the click | read from the code; a code that cannot be read shows no hint |
 | B-5 | Whose node it is from the account | the user's own account is known only while his private network is on |
-| B-6 | A stopped computer shows no "Not reachable" note, and its row is asked again when it runs | today the note stands under "Stopped", and the row waits for Check again |
 
 `Control` on an account's row appears only after the private network was read once, so it does not appear and go away.
 
@@ -296,8 +295,8 @@ After approval.
 
 ## Findings Outside This Scope
 
-Follow-ups of the Solution Designer: F-2, Add node ignores a typed name when the node is already paired; F-3, "Needs connecting" says "does not control … yet" also when the access was revoked. (F-1 came into scope as PD-2.)
+Follow-ups of the Solution Designer: F-2, Add node ignores a typed name when the node is already paired; F-3, "Needs connecting" says "does not control … yet" also when the access was revoked. F-4, a stopped computer says both "Stopped" and "Not reachable", and its row is not asked again when it runs. (F-1 came into scope as PD-2.)
 
 ## Open Decisions And Risks
 
-- The user's approval. B-6 needs the Solution Designer's word.
+- The user's approval.

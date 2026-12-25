@@ -225,7 +225,7 @@
 </style>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import NodeControlIcon from '~/components/settings/nodes/NodeControlIcon.vue'
 import NodeEndsStays from '~/components/settings/nodes/NodeEndsStays.vue'
 import NodeTakeControl from '~/components/settings/nodes/NodeTakeControl.vue'
@@ -422,10 +422,8 @@ const switchDisabled = computed(() => !props.row.nodeId || view.value.checking |
   // A node that does not answer cannot be set up; turning collaboration off stays possible.
   || (!collaborating.value && view.value.reachable !== true))
 
-/** "Agents here can't work with it yet" says what "Not paired" and Pair already say; "Not reachable" what "Stopped" says. */
-const shownLine = computed(() => view.value.line && view.value.line.kind !== 'agentsOff' && !(computerState.value && view.value.line.kind === 'unreachable') ? view.value.line : null)
-/** A computer that was stopped answers once it runs: ask it again then. */
-watch(computerState, (now, before) => { if (before && !now) store.askAgain(props.row.key) })
+/** "Agents here can't work with it yet" says what "Not paired" and Pair already say. */
+const shownLine = computed(() => view.value.line && view.value.line.kind !== 'agentsOff' ? view.value.line : null)
 const lineTone = computed(() => view.value.line?.tone === 'error' ? 'error' : view.value.line?.tone === 'warn' ? 'warn' : 'info')
 const lineClass = computed(() => lineTone.value === 'error' ? 'border-red-200 bg-red-50 text-red-900'
   : lineTone.value === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-700')
