@@ -43,7 +43,7 @@
       <section class="flex min-h-0 flex-1 flex-col items-center justify-center px-8 pb-10 text-center" data-testid="android-wireguard-code">
         <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:qr-code-20-solid" class="h-7 w-7" aria-hidden="true" /></span>
         <h1 class="mt-5 text-xl font-semibold">{{ phoneOnVpn ? 'One more code to scan' : 'This code is for the WireGuard app' }}</h1>
-        <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600" data-testid="android-wireguard-text">{{ phoneOnVpn ? 'This phone is on your VPN. On your computer, open Nodes › Phone Setup and scan that code.' : 'Scan it there and turn on its switch. Then come back here.' }}</p>
+        <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600" data-testid="android-wireguard-text">{{ phoneOnVpn ? 'This phone is on your VPN. On your computer, press Next, or open Nodes › Phone Setup, and scan that code.' : 'Scan it there and turn on its switch. Then come back here.' }}</p>
       </section>
       <footer class="flex flex-shrink-0 flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         <button v-if="!phoneOnVpn" type="button" class="flex h-14 items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-open-wireguard" @click="leaveFor('wireguard')">{{ wireguardLabel }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-5 w-5" aria-hidden="true" /></button>

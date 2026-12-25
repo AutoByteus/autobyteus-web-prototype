@@ -2,7 +2,7 @@
   <!-- The shown code: QR, how the phone will connect, time left, Close / New code, and About this code (REQ-015). -->
   <div v-if="code" class="mt-4 flex flex-col gap-6 first:mt-0 sm:flex-row sm:items-start" data-testid="phone-code">
     <!-- phone-vpn-path-951 (design): the VPN tab puts the name of the app that scans under the code (`caption`), its own lines beside it
-         (`text`) and its own help (`help`). The other tabs pass none of them and look as before. -->
+         (`text`), its own help (`help`) and small line (`footnote`). The other tabs pass none of them and look as before. -->
     <div class="w-[208px] flex-shrink-0" :class="$slots.caption ? 'rounded-xl border border-slate-200 bg-white p-3 pb-2.5' : ''">
     <div class="relative" :class="$slots.caption ? 'aspect-square w-full' : 'h-[208px] w-[208px] rounded-xl border border-slate-200 bg-white p-2.5'">
       <img v-if="qrDataUrl" :src="qrDataUrl" :alt="t('settings.components.settings.phone.code.qrAlt')" class="h-full w-full transition-opacity" :class="expired ? 'opacity-10' : ''" data-testid="phone-qr-image" />
@@ -44,7 +44,7 @@
         </button>
       </div>
       <slot v-if="!expired" name="help" />
-      <p class="mt-4 text-xs leading-5 text-slate-500" data-testid="phone-code-footnote">{{ t('settings.components.settings.phone.code.footnote') }}</p>
+      <p class="mt-4 text-xs leading-5 text-slate-500" data-testid="phone-code-footnote"><slot name="footnote">{{ t('settings.components.settings.phone.code.footnote') }}</slot></p>
       <!-- windows-sr014-792 (DS-B12): with mirrored networking the phone's own connection is the proof; when it can't
            connect, the usual cause is WSL's firewall. -->
       <div v-if="code.way === 'local_network' && store.wslNetworking === 'mirrored'" class="mt-3 max-w-md" data-testid="phone-firewall-help">

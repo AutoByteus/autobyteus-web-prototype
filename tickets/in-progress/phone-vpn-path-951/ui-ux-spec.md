@@ -71,14 +71,14 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 | All connected | {phones} is/are on your VPN. | {phones} 在你的 VPN 上。 | Show QR code; Add another phone → UIS-001 |
 | Phone's switch is off | {phone} is not on your VPN now. Turn on the switch in WireGuard on it. | {phone} 现在不在你的 VPN 上。请打开它的 WireGuard 中的开关。 | Add another phone (secondary) |
 | Address or port changed | {phone} needs a new WireGuard code. | {phone} 需要新的 WireGuard 二维码。 | Open AutoByteus VPN |
-| Code | Step 2 of 2 (only while a phone waits) · **Connect AutoByteus** · Scan with AutoByteus · Open AutoByteus on the phone. · Tap Scan and scan this code, or tap Connect if it shows {node}. | 第 2 步，共 2 步 · **连接 AutoByteus** · 用 AutoByteus 扫描 · 在手机上打开 AutoByteus。 · 点按 Scan，扫描此二维码；如果已显示 {node}，点按 Connect。 | Close; New code when it expired |
+| Code | Step 2 of 2 (only while a phone waits) · **Connect AutoByteus** · Scan with AutoByteus · Open AutoByteus on the phone. No app yet? Scan with the phone’s camera to connect in the browser. · Tap Scan and scan this code, or tap Connect if it shows {node}. | 第 2 步，共 2 步 · **连接 AutoByteus** · 用 AutoByteus 扫描 · 在手机上打开 AutoByteus。还没有应用？用手机相机扫描即可在浏览器中连接。 · 点按 Scan，扫描此二维码；如果已显示 {node}，点按 Connect。 | Close; New code when it expired |
 | The phone can’t reach {node}? | Leave the switch in WireGuard on, and don’t open Tailscale. · In AutoByteus, tap Scan again and scan this code. | 让 WireGuard 的开关保持打开，不要打开 Tailscale。 · 在 AutoByteus 中点按 Scan again，扫描此二维码。 | a fold under the code |
 | Connected | {phone} is connected to {node}. | {phone} 已连接到 {node}。 | Add another phone |
 | This computer only joined | The phone must be on your VPN. Add it on {server} first. | 手机必须先加入你的 VPN。请先在 {server} 上添加它。 | Show QR code |
 | Not set up, off or not ready | as today | as today | Open AutoByteus VPN |
 
 - "Next: connect AutoByteus" opens this tab with the code already there, unless Phone access is off (it is off on a new node): then the button says that it turns it on.
-- The other tabs, the timer, the footnote and About this code are unchanged.
+- The small line under the code says only "Works once, for 5 minutes." / "仅可使用一次，有效 5 分钟。", because the first line already helps a phone without the app. The timer and About this code are unchanged, and so are the other tabs with their longer small line.
 
 ## UIS-004 to UIS-007 Phone apps (English, Android and iPhone)
 
@@ -87,7 +87,7 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 | WireGuard code, not on the VPN | a WireGuard code was scanned; the phone has no address of our VPN | **This code is for the WireGuard app** · Scan it there and turn on its switch. Then come back here. | Open WireGuard; Android without it: Install WireGuard; iPhone: Get WireGuard (its App Store page). Scan again |
 | Looking | on the VPN; 3 s at most | Looking for your computer on the VPN… | Scan |
 | Offer | the computer has just added this phone | **{node} is on your VPN** · Connect only if this is your computer. | Connect to {node}; Scan a code instead; Your nodes (when it has some) |
-| On the VPN, no offer | after a WireGuard code | **One more code to scan** · This phone is on your VPN. On your computer, open Nodes › Phone Setup and scan that code. | Scan |
+| On the VPN, no offer | after a WireGuard code | **One more code to scan** · This phone is on your VPN. On your computer, press Next, or open Nodes › Phone Setup, and scan that code. | Scan |
 | Can’t reach: Tailscale address, not on our VPN | | Turn on Tailscale on this phone. | Retry, Scan again; link Open Tailscale |
 | Can’t reach: Tailscale address, on our VPN, no offer | | This connection uses Tailscale, and WireGuard is on instead. On your computer, open Nodes › Phone Setup and scan its code. | Scan, Retry |
 | Can’t reach: our VPN's address, VPN off | | Turn on the switch in WireGuard. | Retry, Scan again; link Open WireGuard (Android) |
@@ -137,5 +137,6 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 
 ## Open Questions
 
-- Q1 Should the new VPN connection replace the phone's old saved connection of the same computer? The design keeps both and names their way.
-- Q2 The step after the scan in WireGuard ("Any name will do.") is from knowledge of the app, not from a recording; the first run with the real app should confirm it on Android and iPhone.
+- Q1 (answered by the Solution Designer, 2026-12-25): both connections stay and their way is named; nothing is removed without being asked for.
+- Q2 (answered): WireGuard's own published texts ask for a tunnel name after the scan on Android and iPhone. The run with the real apps will confirm it.
+- Open: the user's approval of the screens and the wording.

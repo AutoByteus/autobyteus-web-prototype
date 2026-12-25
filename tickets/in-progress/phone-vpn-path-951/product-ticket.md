@@ -53,7 +53,7 @@
 
 ## Review Log
 
-- Round 1 sent 2026-12-25.
+- Round 1 sent 2026-12-25. The Solution Designer walked it: every start reaches its end. Two wording changes made: "One more code to scan" also names Next; Step 2's first line helps a phone without the app, and the small line there keeps only "Works once, for 5 minutes." The round is with the user.
 
 ## Integration And Cleanup
 

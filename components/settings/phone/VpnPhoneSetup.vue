@@ -24,6 +24,7 @@
           <li>{{ t('phoneVpn.open2', { node: store.nodeName }) }}</li>
         </ul>
       </template>
+      <template #footnote>{{ t('phoneVpn.worksOnce') }}</template>
       <template #help>
         <button type="button" class="mt-4 flex items-center gap-1 rounded text-left text-sm font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-expanded="trouble" data-testid="phone-vpn-trouble" @click="trouble = !trouble">
           <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-400 transition-transform" :class="trouble ? 'rotate-90' : ''" aria-hidden="true" />{{ t('phoneVpn.cantReach', { node: store.nodeName }) }}
