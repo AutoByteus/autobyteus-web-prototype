@@ -191,6 +191,20 @@ export interface AndroidNode {
   reachable: boolean
   /** Why the phone cannot reach it (plain words), when it cannot. */
   reason?: 'no_network' | 'asleep'
+  /** phone-vpn-path-951 (design): the kind of address this connection uses, read from the address itself. */
+  way?: NodeWay
+}
+export type NodeWay = 'tailscale' | 'vpn' | 'lan' | 'other'
+export const WAY_NAME: Record<NodeWay, string> = { tailscale: 'Tailscale', vpn: 'VPN', lan: 'Wi-Fi', other: 'Other address' }
+/**
+ * phone-vpn-path-951 (design, REQ-005): why the phone can't reach a computer, in words that fit the address it saved. Tailscale is named
+ * only for a Tailscale address; WireGuard only for an address of our VPN.
+ */
+export const cantReachText = (name: string, way: NodeWay, onVpn: boolean): string => {
+  if (way === 'tailscale') return onVpn ? `This connection uses Tailscale, and WireGuard is on instead. On your computer, open Nodes › Phone Setup and scan its code.` : 'Turn on Tailscale on this phone.'
+  if (way === 'vpn') return onVpn ? `${name} didn’t answer. Check that the computer is on and awake.` : 'Turn on the switch in WireGuard.'
+  if (way === 'lan') return 'Connect this phone to the same Wi-Fi as the computer.'
+  return `${name} didn’t answer. Check this phone’s network, and that the computer is on and awake.`
 }
 
 export const SCAN_QUEUE = ['Desktop', 'Docker node 1', 'Docker node 2', 'Office Mac']
@@ -212,6 +226,10 @@ export const reasonText = (node: { name: string }, reason: 'no_network' | 'aslee
 
 export function androidSeed(scenario: string): AndroidNode[] {
   if (scenario === 'android_first_launch') return []
+  // phone-vpn-path-951: one computer that can't be reached, by the kind of its address (`android_way_tailscale`, `_vpn`, `_lan`, `_other`);
+  // `android_two_ways`: the same computer through its old Tailscale address and through the VPN.
+  if (scenario === 'android_two_ways') return [{ id: 'n-old', name: 'Home Mac', reachable: false, way: 'tailscale' }, { id: 'n-vpn', name: 'Home Mac', reachable: true, way: 'vpn' }]
+  if (scenario.startsWith('android_way_')) return [{ id: 'n-old', name: 'Home Mac', reachable: false, way: scenario.slice('android_way_'.length) as NodeWay }]
   const nodes: AndroidNode[] = [
     { id: 'n-desktop', name: 'Desktop', reachable: true },
     { id: 'n-docker-1', name: 'Docker node 1', reachable: true },

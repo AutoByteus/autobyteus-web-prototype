@@ -13,9 +13,11 @@
  * - a refused call also carries its `code`, so the page can say it in its own words (DC-009).
  *
  * autobyteus-vpn-945 (design, proposed additions to contract §5; no id, no reply):
- * - `{ openPage: 'phoneSetup' | 'manageNodes' }` opens that page of AutoByteus: these two only; with
- *   `device`, Phone Setup shows the new code of that phone;
+ * - `{ openPage: 'phoneSetup' | 'manageNodes' }` opens that page of AutoByteus: these two only;
  * - `{ saveFile: { fileName, content } }` saves a small text file with the system's own save (a sandboxed frame cannot).
+ *
+ * phone-vpn-path-951 (design, proposed addition to contract §5): the first message can carry `open: 'addPhone'` beside the language: the page
+ * opens its "Add a phone" at once, because the person pressed that button on another page of AutoByteus.
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
@@ -51,7 +53,9 @@ export const connectExtensionPage = (input: Readonly<{
   ownComputer?: () => boolean
   pickFolder?: () => Promise<string | null>
   statusChanged?: () => void
-  openPage?: (page: 'phoneSetup' | 'manageNodes', device: string | null) => void
+  openPage?: (page: 'phoneSetup' | 'manageNodes') => void
+  /** phone-vpn-path-951: what the page opens at once. */
+  open?: () => 'addPhone' | null
   saveFile?: (fileName: string, content: string) => void
   now?: () => number
 }>): ExtensionPageBridge => {
@@ -59,7 +63,7 @@ export const connectExtensionPage = (input: Readonly<{
   const onMessage = async (event: MessageEvent): Promise<void> => {
     const page = input.frame()?.contentWindow
     if (!page || event.source !== page) return
-    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown; openPage?: unknown; device?: unknown; saveFile?: { fileName?: unknown; content?: unknown } } | null
+    const message = event.data as { id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown; openPage?: unknown; saveFile?: { fileName?: unknown; content?: unknown } } | null
     if (!message || typeof message !== 'object') return
     if (message.id === undefined && message.openUrl !== undefined) {
       if (!isOpenableExtensionPageUrl(message.openUrl)) {
@@ -76,7 +80,7 @@ export const connectExtensionPage = (input: Readonly<{
       return
     }
     if (message.id === undefined && message.statusChanged) { input.statusChanged?.(); return }
-    if (message.id === undefined && (message.openPage === 'phoneSetup' || message.openPage === 'manageNodes')) { input.openPage?.(message.openPage, typeof message.device === 'string' ? message.device : null); return }
+    if (message.id === undefined && (message.openPage === 'phoneSetup' || message.openPage === 'manageNodes')) { input.openPage?.(message.openPage); return }
     if (message.id === undefined && typeof message.saveFile?.fileName === 'string' && typeof message.saveFile.content === 'string') { input.saveFile?.(message.saveFile.fileName, message.saveFile.content); return }
     if (typeof message.id === 'string' && message.pickFolder) {
       const path = input.ownComputer?.() && input.pickFolder ? await input.pickFolder() : null
@@ -100,7 +104,7 @@ export const connectExtensionPage = (input: Readonly<{
   }
   window.addEventListener('message', onMessage)
   return Object.freeze({
-    pageLoaded: (locale: string) => input.frame()?.contentWindow?.postMessage({ locale, ownComputer: input.ownComputer?.() ?? false }, '*'),
+    pageLoaded: (locale: string) => input.frame()?.contentWindow?.postMessage({ locale, ownComputer: input.ownComputer?.() ?? false, open: input.open?.() ?? null }, '*'),
     dispose: () => window.removeEventListener('message', onMessage),
   })
 }

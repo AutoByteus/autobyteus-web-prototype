@@ -75,8 +75,8 @@
           </div>
         </div>
 
-        <!-- autobyteus-vpn-945 (design): with our own VPN as the node's provider, the VPN tab is that VPN: one scan. -->
-        <VpnPhoneSetup v-if="vpnName && store.selectedWay === 'vpn' && store.blockedReason !== 'wsl_nat'" :name="vpnName" :show-at-once="route.query.way === 'vpn'" :renew="typeof route.query.renew === 'string' ? route.query.renew : ''" />
+        <!-- autobyteus-vpn-945 (design): with our own VPN as the node's provider, the VPN tab is that VPN. -->
+        <VpnPhoneSetup v-if="vpnName && store.selectedWay === 'vpn' && store.blockedReason !== 'wsl_nat'" :name="vpnName" :show-at-once="route.query.way === 'vpn'" />
         <PhoneWayTab v-else-if="store.blockedReason !== 'wsl_nat'" :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
@@ -145,7 +145,7 @@ function onTabKey(event: KeyboardEvent, way: ConnectionWay): void {
 
 onMounted(async () => {
   await Promise.all([store.load(), extensions.refresh().catch(() => undefined)]);
-  // With our VPN as the provider its tab opens first; "Add a phone" on the VPN's page opens it too.
+  // With our VPN as the provider its tab opens first; "Next: connect AutoByteus" on the VPN's page opens it too.
   if (vpnName.value && (route.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
 });
 

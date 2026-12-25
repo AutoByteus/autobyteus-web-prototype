@@ -32,6 +32,25 @@
       <p class="mt-1 text-sm text-slate-500">Opening your runs…</p>
     </section>
 
+    <!-- phone-vpn-path-951 (design, REQ-004): the code of the WireGuard app was scanned here. The app reads only that it is such a code;
+         it never shows or keeps what is in it. -->
+    <template v-else-if="view === 'wireguard-code'">
+      <header class="flex h-14 flex-shrink-0 items-center pl-2 pr-4">
+        <button type="button" class="flex h-12 w-12 items-center justify-center rounded-full text-slate-700 active:bg-slate-100" aria-label="Back" data-testid="android-wg-back" @click="view = 'list'">
+          <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6" aria-hidden="true" />
+        </button>
+      </header>
+      <section class="flex min-h-0 flex-1 flex-col items-center justify-center px-8 pb-10 text-center" data-testid="android-wireguard-code">
+        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:qr-code-20-solid" class="h-7 w-7" aria-hidden="true" /></span>
+        <h1 class="mt-5 text-xl font-semibold">{{ phoneOnVpn ? 'One more code to scan' : 'This code is for the WireGuard app' }}</h1>
+        <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600" data-testid="android-wireguard-text">{{ phoneOnVpn ? 'This phone is on your VPN. On your computer, open Nodes › Phone Setup and scan that code.' : 'Scan it there and turn on its switch. Then come back here.' }}</p>
+      </section>
+      <footer class="flex flex-shrink-0 flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <button v-if="!phoneOnVpn" type="button" class="flex h-14 items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-open-wireguard" @click="leaveFor('wireguard')">{{ wireguardLabel }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
+        <button type="button" class="h-14 rounded-2xl text-[1.0625rem] font-semibold" :class="phoneOnVpn ? 'bg-blue-600 text-white active:bg-blue-700' : 'border border-slate-300 text-slate-700 active:bg-slate-100'" data-testid="android-wg-scan" @click="startScan">{{ phoneOnVpn ? 'Scan' : 'Scan again' }}</button>
+      </footer>
+    </template>
+
     <!-- Can't reach -->
     <template v-else-if="view === 'cant-reach'">
       <header class="flex h-14 flex-shrink-0 items-center pl-2 pr-4">
@@ -41,16 +60,19 @@
       </header>
       <section class="flex min-h-0 flex-1 flex-col items-center justify-center px-8 pb-10 text-center" data-testid="android-cant-reach">
         <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600"><Icon icon="heroicons:exclamation-triangle-20-solid" class="h-7 w-7" aria-hidden="true" /></span>
-        <h1 class="mt-5 text-xl font-semibold">Can’t reach {{ target?.name }}</h1>
+        <h1 class="mt-5 text-xl font-semibold">{{ failure === 'not_autobyteus' ? 'Can’t connect' : `Can’t reach ${target?.name}` }}</h1>
         <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600" data-testid="android-cant-reach-reason">{{ failureText }}</p>
-        <button v-if="failure === 'no_network'" type="button" class="mt-4 inline-flex h-12 items-center gap-1.5 rounded-xl px-4 text-[0.9375rem] font-semibold text-blue-700 active:bg-blue-50" data-testid="android-open-tailscale">
-          Open Tailscale
+        <button v-if="advisedApp" type="button" class="mt-4 inline-flex h-12 items-center gap-1.5 rounded-xl px-4 text-[0.9375rem] font-semibold text-blue-700 active:bg-blue-50" data-testid="android-open-app" @click="leaveFor(advisedApp === 'Tailscale' ? 'tailscale' : 'wireguard')">
+          {{ advisedApp === 'WireGuard' ? wireguardLabel : 'Open Tailscale' }}
           <Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4" aria-hidden="true" />
         </button>
       </section>
       <footer class="flex flex-shrink-0 flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-        <button v-if="canRetry" type="button" class="h-14 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-retry" @click="retry">Retry</button>
-        <button type="button" class="h-14 rounded-2xl border border-slate-300 text-[1.0625rem] font-semibold text-slate-700 active:bg-slate-100" data-testid="android-scan-again" @click="startScan">Scan again</button>
+        <!-- phone-vpn-path-951: Tailscale is off because our VPN is on, so trying again can't help; the computer's code can. -->
+        <button v-if="scanHelps" type="button" class="h-14 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-scan-new" @click="startScan">Scan</button>
+        <button v-else-if="canRetry" type="button" class="h-14 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-retry" @click="retry">Retry</button>
+        <button v-if="scanHelps" type="button" class="h-14 rounded-2xl border border-slate-300 text-[1.0625rem] font-semibold text-slate-700 active:bg-slate-100" data-testid="android-retry" @click="retry">Retry</button>
+        <button v-else type="button" class="h-14 rounded-2xl border border-slate-300 text-[1.0625rem] font-semibold text-slate-700 active:bg-slate-100" data-testid="android-scan-again" @click="startScan">Scan again</button>
       </footer>
     </template>
 
@@ -74,12 +96,12 @@
         <div :class="isIos ? 'mx-auto w-full max-w-md' : ''">
         <!-- First launch -->
         <!-- autobyteus-vpn-945 (design, REQ-013): a phone that is on a VPN looks for the node that added it, for 3 seconds at most. Scan stays usable. -->
-        <section v-if="nodes.length === 0 && looking" class="flex flex-col items-center px-8 pt-20 text-center" role="status" data-testid="android-vpn-looking">
+        <section v-if="(nodes.length === 0 || asked) && looking" class="flex flex-col items-center px-8 pt-20 text-center" role="status" data-testid="android-vpn-looking">
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50"><span class="h-8 w-8 animate-spin rounded-full border-[3px] border-blue-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" /></span>
           <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">Looking for your computer on the VPN…</h2>
         </section>
         <!-- One tap: the person confirms the computer by its name. The app can't check whose computer answers (another network can use the same address). -->
-        <section v-else-if="nodes.length === 0 && found" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-vpn-found">
+        <section v-else-if="(nodes.length === 0 || asked) && found" class="flex flex-col items-center px-8 pt-20 text-center" data-testid="android-vpn-found">
           <span class="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Icon icon="heroicons:computer-desktop-20-solid" class="h-9 w-9" aria-hidden="true" /></span>
           <h2 class="mt-6 text-[1.375rem] font-semibold leading-7">{{ found }} is on your VPN</h2>
           <p class="mt-2 max-w-xs text-[0.9375rem] leading-6 text-slate-600">Connect only if this is your computer.</p>
@@ -111,7 +133,7 @@
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-base font-semibold leading-5">{{ node.name }}</span>
-                  <span class="block truncate text-[0.8125rem] leading-5" :class="stateTextClass(node)" data-testid="android-node-state">{{ stateLabel(node) }}</span>
+                  <span class="block truncate text-[0.8125rem] leading-5" :class="stateTextClass(node)" data-testid="android-node-state">{{ stateLabel(node) }}{{ sameName(node) ? ` · ${WAY_NAME[node.way ?? 'other']}` : '' }}</span>
                 </span>
                 <Icon v-if="isCurrent(node)" icon="heroicons:check-20-solid" class="h-6 w-6 flex-shrink-0 text-blue-600" aria-hidden="true" />
               </button>
@@ -123,7 +145,7 @@
         </section>
 
         <!-- Other ways to connect -->
-        <section class="pb-4" data-testid="android-other-ways" :class="nodes.length === 0 ? 'mt-10' : ''">
+        <section v-if="!asked" class="pb-4" data-testid="android-other-ways" :class="nodes.length === 0 ? 'mt-10' : ''">
           <button type="button" class="flex h-14 w-full items-center justify-between px-4 text-left text-[0.9375rem] font-medium text-slate-600 active:bg-slate-50" :aria-expanded="otherOpen" aria-controls="android-other-ways-list" data-testid="android-other-toggle" @click="otherOpen = !otherOpen">
             Other ways to connect
             <Icon icon="heroicons:chevron-down-20-solid" class="h-5 w-5 text-slate-400 transition-transform" :class="otherOpen ? 'rotate-180' : ''" aria-hidden="true" />
@@ -148,16 +170,17 @@
 
       <footer class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pt-3" :class="isIos ? 'pb-[max(0.5rem,env(safe-area-inset-bottom))]' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'">
         <div class="mx-auto w-full" :class="isIos ? 'max-w-md' : ''">
-          <template v-if="nodes.length === 0 && found">
+          <template v-if="(nodes.length === 0 || asked) && found">
             <button type="button" class="min-h-14 w-full rounded-2xl bg-blue-600 px-4 py-3 text-[1.0625rem] font-semibold leading-6 text-white active:bg-blue-700" data-testid="android-vpn-connect" @click="connectFound">Connect to {{ found }}</button>
             <button type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50" data-testid="android-vpn-scan" @click="startScan">Scan a code instead</button>
+            <button v-if="nodes.length" type="button" class="flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-slate-600 active:bg-slate-100" data-testid="android-vpn-nodes" @click="asked = false">Your nodes</button>
           </template>
           <button v-else type="button" class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 text-[1.0625rem] font-semibold text-white active:bg-blue-700" data-testid="android-scan" @click="startScan">
             <Icon icon="heroicons:qr-code-20-solid" class="h-6 w-6" aria-hidden="true" />
             Scan
           </button>
           <!-- ios-demo-mode-279: the demo, for anyone without a node at hand (App Review, a first look). -->
-          <button v-if="isIos && !switchMode && !(nodes.length === 0 && found)" type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="ios-try-demo" @click="openDemo">
+          <button v-if="isIos && !switchMode && !asked && !(nodes.length === 0 && found)" type="button" class="mt-1 flex h-12 w-full items-center justify-center rounded-2xl text-[1.0625rem] font-semibold text-blue-700 active:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="ios-try-demo" @click="openDemo">
             Try demo
           </button>
         </div>
@@ -220,6 +243,8 @@ import { enterIosDemo, IOS_START_KEY, iosSeedNodes, sharedKindOf, takeSharedText
 import {
   ANDROID_ACTIVE_KEY,
   IN_APP_KEY,
+  WAY_NAME,
+  cantReachText,
   SCAN_QUEUE,
   loadAndroidNodes,
   readPhoneState,
@@ -227,13 +252,15 @@ import {
   registerPhonePairingIcons,
   saveAndroidNodes,
   type AndroidNode,
+  type NodeWay,
 } from '~/prototype/phone-pairing/phonePairingFixture'
+import * as phone from '~/prototype/phone-walk/phoneApp'
 
 registerPhonePairingIcons()
 
-type View = 'list' | 'scan' | 'connecting' | 'connected' | 'cant-reach'
+type View = 'list' | 'wireguard-code' | 'scan' | 'connecting' | 'connected' | 'cant-reach'
 type Failure = 'no_network' | 'asleep' | 'expired' | 'used' | 'not_autobyteus'
-interface Target { name: string; nodeId?: string; fromScan: boolean }
+interface Target { name: string; nodeId?: string; fromScan: boolean; way?: NodeWay }
 
 /** ios-demo-mode-279: the iOS app draws the same start screen (autobyteus-395 FU-001) and adds "Try demo". */
 const props = withDefaults(defineProps<{ platform?: 'android' | 'ios' }>(), { platform: 'android' })
@@ -254,19 +281,51 @@ const checking = ref(true)
  * `found` (the person confirms the name with one tap), `late` (nobody answers: today's scan).
  */
 const vpnStart = localStorage.getItem('autobyteus.prototype.phoneVpn') || ''
+/**
+ * phone-vpn-path-951 (design, REQ-004, REQ-005): the app knows by its own address whether this phone is on our VPN, and asks that VPN's
+ * computer whether it has just added this phone. `asked`: this answer takes the whole screen, because the person scanned the WireGuard
+ * code here or the last used computer could not be reached.
+ */
+const asked = ref(false)
+const phoneOnVpn = ref(phone.onVpn())
+const wireguardLabel = isIos ? 'Get WireGuard' : phone.hasWireGuard() ? 'Open WireGuard' : 'Install WireGuard'
+const leaveFor = (app: 'wireguard' | 'tailscale') => phone.leaveFor(app)
+function askVpn(otherwise: () => void): void {
+  phoneOnVpn.value = phone.onVpn()
+  if (phone.isOld() || !phoneOnVpn.value) { otherwise(); return }
+  asked.value = true
+  found.value = ''
+  looking.value = true
+  view.value = 'list'
+  later(1600, () => {
+    looking.value = false
+    found.value = phone.offers()
+    if (!found.value) { asked.value = false; otherwise() }
+  })
+}
 const looking = ref(false)
 const found = ref('')
 function look(): void {
-  if (!vpnStart || looking.value || found.value || nodes.value.some((node) => node.name === 'Home Mac')) return
+  if (phone.isOld() || !phone.onVpn() || looking.value || found.value || nodes.value.some((node) => node.way === 'vpn' && node.reachable)) return
   looking.value = true
   later(vpnStart === 'late' ? 3000 : 1600, () => {
     looking.value = false
-    if (vpnStart !== 'late') found.value = 'Home Mac'
+    if (vpnStart !== 'late') found.value = phone.offers()
   })
 }
-const connectFound = () => { const name = found.value; found.value = ''; connectTo({ name, fromScan: true }) }
+const connectFound = () => { const name = found.value; found.value = ''; asked.value = false; phone.connected(); connectTo({ name, fromScan: true, way: 'vpn' }) }
 /** Back from the WireGuard app with the VPN on: it looks again. */
-const onShow = () => { if (document.visibilityState === 'visible' && view.value === 'list') look() }
+const onShow = () => {
+  if (document.visibilityState !== 'visible' || phone.isOld()) return
+  const before = phoneOnVpn.value
+  phoneOnVpn.value = phone.onVpn()
+  if (view.value === 'list') look()
+  // Back from WireGuard or Tailscale: the app tries again by itself.
+  else if (view.value === 'wireguard-code' && phoneOnVpn.value) askVpn(() => { view.value = 'wireguard-code' })
+  else if (view.value === 'cant-reach' && canRetry.value && (phoneOnVpn.value !== before || phone.tailscaleOn())) retry()
+}
+/** /walk: the app comes to the front of the phone beside the computer. */
+const onMessage = (event: MessageEvent) => { if (event.source === window.parent && event.data?.phoneShown) onShow() }
 const target = ref<Target | null>(null)
 const failure = ref<Failure>('no_network')
 const scanFound = ref(false)
@@ -283,7 +342,18 @@ const timers: ReturnType<typeof setTimeout>[] = []
 let checkTimer: ReturnType<typeof setTimeout> | null = null
 
 const addressIsHttp = computed(() => /^http:\/\//i.test(address.value.trim()))
-const failureText = computed(() => reasonText({ name: target.value?.name ?? 'this node' }, failure.value))
+/** The kind of address that failed; `null`: today's one text (app 1.5.20, and the older starting states). */
+const failedWay = computed<NodeWay | null>(() => (failure.value === 'no_network' && !phone.isOld() ? target.value?.way ?? null : null))
+const failureText = computed(() => (failedWay.value ? cantReachText(target.value?.name ?? 'this node', failedWay.value, phoneOnVpn.value) : reasonText({ name: target.value?.name ?? 'this node' }, failure.value)))
+const advisedApp = computed(() => {
+  if (failure.value !== 'no_network') return null
+  if (!failedWay.value) return 'Tailscale'
+  if (phoneOnVpn.value) return null
+  return failedWay.value === 'tailscale' ? 'Tailscale' : failedWay.value === 'vpn' && !isIos ? 'WireGuard' : null // no app can open WireGuard on an iPhone
+})
+const scanHelps = computed(() => failedWay.value === 'tailscale' && phoneOnVpn.value)
+/** Two connections of one computer: the way tells them apart (REQ-007). */
+const sameName = (node: AndroidNode): boolean => Boolean(node.way) && nodes.value.some((other) => other !== node && other.name === node.name)
 const canRetry = computed(() => Boolean(target.value && (failure.value === 'no_network' || failure.value === 'asleep')))
 
 const isCurrent = (node: AndroidNode): boolean => switchMode.value && node.id === currentId.value
@@ -315,15 +385,20 @@ function connectTo(next: Target): void {
   view.value = 'connecting'
   later(1500, () => {
     const known = next.nodeId ? nodes.value.find((node) => node.id === next.nodeId) : undefined
-    const scanFails = next.fromScan && scenario === 'android_scan_cant_reach'
-    if (scanFails || (known && !known.reachable)) {
+    const scanFails = next.fromScan && (scenario === 'android_scan_cant_reach' || (phone.walking() && !phone.reaches(next.way)))
+    if (scanFails || (known && (phone.walking() ? !phone.reaches(known.way) : !known.reachable))) {
       failure.value = known?.reason ?? 'no_network'
-      view.value = 'cant-reach'
+      if (known?.way) target.value = { ...next, way: known.way }
+      phoneOnVpn.value = phone.onVpn()
+      // On our VPN, the computer that has just added this phone offers itself instead of the address that failed.
+      if (known?.way && known.way !== 'vpn') askVpn(() => { view.value = 'cant-reach' })
+      else view.value = 'cant-reach'
       return
     }
+    if (next.fromScan) phone.connected()
     let node = known
     if (!node) {
-      node = { id: `n-${next.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name: next.name, reachable: true }
+      node = { id: `n-${next.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}${next.way ? `-${next.way}` : ''}`, name: next.name, reachable: true, ...(next.way ? { way: next.way } : {}) }
       nodes.value = [...nodes.value.filter((existing) => existing.id !== node!.id), node]
       saveAndroidNodes(nodes.value)
     }
@@ -332,19 +407,23 @@ function connectTo(next: Target): void {
   })
 }
 
+const openNodeAtStart = (node: AndroidNode) => connectTo({ name: node.name, nodeId: node.id, fromScan: false, way: node.way })
 function openNode(node: AndroidNode): void {
   if (isCurrent(node)) {
     backToPage()
     return
   }
-  connectTo({ name: node.name, nodeId: node.id, fromScan: false })
+  connectTo({ name: node.name, nodeId: node.id, fromScan: false, way: node.way })
 }
 
 function startScan(): void {
   clearTimers()
   looking.value = false
+  found.value = ''
+  asked.value = false
   scanFound.value = false
   view.value = 'scan'
+  if (phone.walking() || phone.scannedSeed()) { watchCamera(); return }
   // The camera finds a code on its own after a moment (a scripted timeline stands in for the lens). On iOS the code in
   // front of it is the demo QR code from the App Review notes (`autobyteus://demo`), unless the phone already has nodes.
   demoCodeFound.value = false
@@ -353,6 +432,20 @@ function startScan(): void {
     demoCodeFound.value = isIos && iosStart === 'ios_first_launch'
     if (demoCodeFound.value) later(700, openDemo)
     else later(500, () => connectTo({ name: nextScanName(), fromScan: true }))
+  })
+}
+
+/** phone-vpn-path-951: the camera sees the code that is on the computer's screen now. */
+function watchCamera(): void {
+  later(700, () => {
+    const code = phone.codeInView()
+    if (!code) { watchCamera(); return }
+    scanFound.value = true
+    later(600, () => {
+      if (code.kind === 'autobyteus') { connectTo({ name: code.node, fromScan: true, way: code.way }); return }
+      if (phone.isOld()) { target.value = null; failure.value = 'not_autobyteus'; view.value = 'cant-reach'; return }
+      askVpn(() => { view.value = 'wireguard-code' })
+    })
   })
 }
 
@@ -399,7 +492,7 @@ function backToPage(): void {
 }
 
 onMounted(() => {
-  nodes.value = isIos ? iosSeedNodes(iosStart) : loadAndroidNodes()
+  nodes.value = isIos && !phone.walking() && !/^android_(way|two)_/.test(scenario) ? iosSeedNodes(iosStart) : loadAndroidNodes()
   // ios-demo-mode-279 (D6): what the share extension kept is handled as Android handles a share (NodeConnectionFlow):
   // a pairing link connects at once, the demo link opens the demo, other text opens "Type an address" with it.
   const shared = isIos ? takeSharedText() : null
@@ -410,7 +503,13 @@ onMounted(() => {
     else if (kind === 'text') { address.value = shared.trim(); addressOpen.value = true }
   }
   currentId.value = localStorage.getItem(ANDROID_ACTIVE_KEY)
-  look()
+  if (phone.walking() && currentId.value === null) currentId.value = nodes.value[0]?.id ?? null
+  const last = nodes.value.find((node) => node.id === currentId.value)
+  // At its start the app opens the computer used last.
+  if ((phone.walking() || scenario.startsWith('android_way_')) && last) openNodeAtStart(last)
+  else if (scenario.startsWith('android_way_') && nodes.value[0]) openNodeAtStart(nodes.value[0])
+  else look()
+  window.addEventListener('message', onMessage)
   document.addEventListener('visibilitychange', onShow)
   // The app looks at each node as the list opens.
   checkTimer = setTimeout(() => (checking.value = false), 900)
@@ -418,6 +517,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onShow)
+  window.removeEventListener('message', onMessage)
   clearTimers()
   if (checkTimer) clearTimeout(checkTimer)
 })

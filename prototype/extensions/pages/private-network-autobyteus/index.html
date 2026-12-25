@@ -42,8 +42,8 @@ hr{height:1px;background:#e5e7eb;border:0;margin:0;width:100%}
 .fold{background:none;border:0;padding:0;color:inherit;display:flex;align-items:center;gap:4px}
 .fold svg{width:16px;height:16px;transition:transform .15s}.fold[aria-expanded=true] svg{transform:rotate(90deg)}
 .devices{list-style:none;margin:0;padding:0;width:100%}
-.devices li{padding:10px 0;border-top:1px solid #f3f4f6}
-.devices li:first-child{border-top:0}
+.devices>li{padding:10px 0;border-top:1px solid #f3f4f6}
+.devices>li:first-child{border-top:0}
 .device{display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:10px;align-items:center}
 .dot{width:10px;height:10px;border-radius:50%;background:#d1d5db}.dot.on{background:#10b981}
 .device b{font-weight:600}.device .state{color:#4b5563}
@@ -56,11 +56,25 @@ label{font-weight:500;color:#374151}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:100%}
 .fields.four{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .fields div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{position:relative;padding-left:16px;color:#111827}.steps li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:#9ca3af}
+.steps small{display:block}
+small{font-size:13px;line-height:18px;color:#4b5563}
+.scan{display:flex;flex-wrap:wrap;gap:16px 20px;width:100%;align-items:flex-start}
+.scan>div{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.qr{flex:none;width:208px;margin:0;border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:12px 12px 10px;text-align:center}
+.qr>svg{display:block;width:100%;height:auto}
+.qr figcaption{margin-top:8px;font-weight:600;color:#111827;display:flex;align-items:center;justify-content:center;gap:6px}
+.qr figcaption svg{width:16px;height:16px;color:#4b5563}
+.tight{display:flex;flex-direction:column;gap:2px}
+.panel .note{padding:10px 12px;max-width:none}
+.panel .danger-text{color:#b91c1c}
+[tabindex="-1"]:focus{outline:none}
 .foot{font-size:12px;line-height:16px;color:#6b7280}
 </style>
 </head>
 <body>
-<!-- autobyteus-vpn-945 (design): the page of the AutoByteus WireGuard VPN extension (ui/index.html in its package). Its product name is
+<!-- autobyteus-vpn-945 (design): the page of the AutoByteus VPN extension (ui/index.html in its package). Its product name is
      the token above, filled in where the page is served. Every value comes from the extension's actions (simulated). -->
 <div id="root" class="stack"></div>
 <script>
@@ -69,10 +83,12 @@ let seq = 0; const pending = {};
 const post = (m) => parent.postMessage(m, '*');
 const call = (name, input) => new Promise((resolve, reject) => { const id = String(++seq); pending[id] = { resolve, reject }; post({ id, call: name, input: input ?? null }); });
 let LOCALE = null;
+// What AutoByteus asked this page to open at once ('addPhone' from Phone Setup).
+let OPEN = '';
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
   const m = event.data || {};
-  if (typeof m.locale === 'string') { LOCALE = m.locale; document.documentElement.lang = LOCALE; refresh(); return; }
+  if (typeof m.locale === 'string') { LOCALE = m.locale; if (m.open === 'addPhone') OPEN = m.open; document.documentElement.lang = LOCALE; refresh(); return; }
   const p = pending[m.id]; if (!p) return; delete pending[m.id];
   m.ok ? p.resolve(m.output) : p.reject(Object.assign(new Error(m.error || ''), { code: m.code }));
 });
@@ -111,12 +127,33 @@ const TEXT = {
   help3: ['Ask your internet provider for a public IPv4 address. Without one, run the VPN on a cloud server.', '请向宽带运营商要一个公网 IPv4 地址。没有的话，请在云服务器上运行 VPN。'],
   devices: ['Devices', '设备'], none: ['No devices yet.', '还没有设备。'],
   connected: ['Connected', '已连接'], fresh: ['Not connected yet', '尚未连接'], away: ['Last seen {when}', '上次在线：{when}'],
-  oldAddress: ['Old address', '旧地址'], newFile: ['New file', '新的文件'], moving: ['Reconnecting…', '正在重新连接…'],
+  oldAddress: ['Old address', '旧地址'], connectAb: ['Connect AutoByteus', '连接 AutoByteus'], newFile: ['New file', '新的文件'], moving: ['Reconnecting…', '正在重新连接…'],
   renewText: ['Paste this code on {name}, under Join.', '请在 {name} 上的“加入”处粘贴此加入码。'],
   renewFile: ['Saved. On {name}, replace the old file in the WireGuard app with it, then delete it.', '已保存。请在 {name} 的 WireGuard 应用中用它替换旧文件，然后删除它。'],
   toldOne: ['{names} doesn’t know the change yet. Give it a new code above.', '{names} 还不知道此更改。请在上方为它生成新的加入码。'],
   toldMany: ['{names} don’t know the change yet. Give each a new code above.', '{names} 还不知道此更改。请在上方为每台设备生成新的加入码。'],
   addComputer: ['Add a computer', '添加电脑'], addPhone: ['Add a phone', '添加手机'],
+  // phone-vpn-path-951 (design, DEC-004): the WireGuard code's one home.
+  step1: ['Step 1 of 2', '第 1 步，共 2 步'], phoneTitle: ['Put the phone on your VPN', '让手机加入你的 VPN'],
+  scanWith: ['Scan with WireGuard', '用 WireGuard 扫描'], qrAlt: ['QR code for the WireGuard app', '供 WireGuard 应用扫描的二维码'],
+  phone1: ['Install the free WireGuard app on the phone.', '在手机上安装免费的 WireGuard 应用。'],
+  phone2: ['In it, tap + and scan this code. Any name will do.', '在应用中点按 +，扫描此二维码。名称随意。'],
+  phone3: ['Turn on its switch.', '打开它的开关。'], phone3b: ['Another VPN on the phone turns off.', '手机上的其他 VPN 会关闭。'],
+  renewTitle: ['New code for {name}', '{name} 的新二维码'],
+  renew1: ['In WireGuard on {name}, delete the old entry.', '在 {name} 的 WireGuard 中删除旧条目。'],
+  renew2: ['Tap + and scan this code. Any name will do.', '点按 +，扫描此二维码。名称随意。'],
+  waiting: ['Waiting for the phone…', '正在等待手机…'],
+  portMaybe: ['UDP port {port} may still be closed: no device has come in from outside yet.', 'UDP 端口 {port} 可能仍未开放：还没有设备从外部连接进来。'],
+  portHow: ['How to open it', '如何开放'],
+  phoneTrouble: ['The phone doesn’t connect?', '手机连接不上？'],
+  trouble1: ['In WireGuard, turn the switch off and on again.', '在 WireGuard 中，把开关关闭再打开。'],
+  trouble2: ['Turn off Wi-Fi on the phone and try mobile data.', '关闭手机的 Wi-Fi，改用移动数据试一试。'],
+  trouble3: ['Check that UDP port {port} is still open.', '请检查 UDP 端口 {port} 是否仍然开放。'],
+  qrOver: ['The code expired.', '二维码已过期。'], newQr: ['New code', '新的二维码'],
+  phoneOn: ['The phone is on your VPN.', '手机已在你的 VPN 上。'], phoneNext: ['Next: connect AutoByteus', '下一步：连接 AutoByteus'],
+  phoneOffAgain: ['The phone left your VPN. Turn on its switch in WireGuard.', '手机已离开你的 VPN。请打开 WireGuard 中的开关。'],
+  phoneDone: ['{name} is connected to {node}.', '{name} 已连接到 {node}。'], phoneBack: ['{name} is back on your VPN.', '{name} 已回到你的 VPN。'],
+  addAnother: ['Add another phone', '添加另一部手机'],
   addText: ['On the other computer, install {product} and paste this code under Join.', '在另一台电脑上安装 {product}，并在“加入”处粘贴此加入码。'],
   codeOnce: ['Works once, for 30 minutes.', '只能使用一次，30 分钟内有效。'],
   codeOver: ['The code expired.', '加入码已过期。'], newCode: ['New code', '新的加入码'],
@@ -170,7 +207,7 @@ const when = (ms) => {
 
 const root = document.getElementById('root');
 // What is open on the page, besides what the extension's status says.
-const ui = { s: null, off: false, busy: '', error: {}, help: false, panel: '', code: null, joined: '', copied: false, file: '', saved: false, ask: '', keep: null, provider: '', cloud: false, renew: null, first: '' };
+const ui = { s: null, off: false, busy: '', error: {}, help: false, panel: '', code: null, joined: '', copied: false, file: '', saved: false, ask: '', keep: null, provider: '', cloud: false, renew: null, first: '', phone: null, portHow: false, portEdit: false, trouble: false };
 // PLACEHOLDER: the architecture gives the real command.
 const COMMAND = 'autobyteus vpn start';
 const err = (k) => (ui.error[k] ? `<p class="error" role="alert">${esc(ui.error[k])}</p>` : '');
@@ -197,27 +234,58 @@ function notice(s) {
   if (kind === 'domainRefused') return box(t('refusedTitle', { domain: s.domain.name }), t('refusedText'), ui.panel === 'address' ? '' : button('changeAddress', 'primary', t('enterPassword')));
   if (kind === 'domainUnreachable') return box(t('refusedTitle', { domain: s.domain.name }), t('unreachText'));
   if (s.reached) return '';
+  // While a phone is being added, its panel says this (once on the page).
+  if (ui.phone) return '';
+  return `<div class="note"><h3>${t('portTitle', { port: s.port })}</h3>${portSteps(s, ui.panel === 'port')}</div>`;
+}
+/** How the port is opened: in the note at the top, and inside "Add a phone" while no device has come in from outside. */
+function portSteps(s, edit, more = true) {
   const help = ui.help ? `<ul><li>${t('help1')}</li>${s.cloud ? '' : `<li>${t('help2')}</li><li>${t('help3')}</li>`}</ul>` : '';
-  return `<div class="note"><h3>${t('portTitle', { port: s.port })}</h3>${s.cloud ? `<p>${t('portOnlyCloud')}</p>` : `${s.container ? `<p>${t('portDocker', { port: s.port })}</p><p>${t('portHomeDocker')}</p>` : `<p>${t('portHome', { lan: s.lan })}</p>`}<p>${t('portCloud')}</p>`}${s.cloud ? '' : ui.panel === 'port' ? portForm(s) : `<p>${t('portTaken')} <button type="button" class="link inline" id="changePort">${t('changePort')}</button></p>`}<p>${t('portProof')}</p>
-    <button type="button" class="fold" id="help" aria-expanded="${ui.help}">${chevron}${t('portHelp')}</button>${help}</div>`;
+  return `${s.cloud ? `<p>${t('portOnlyCloud')}</p>` : `${s.container ? `<p>${t('portDocker', { port: s.port })}</p><p>${t('portHomeDocker')}</p>` : `<p>${t('portHome', { lan: s.lan })}</p>`}<p>${t('portCloud')}</p>`}${s.cloud ? '' : edit ? portForm(s) : `<p>${t('portTaken')} <button type="button" class="link inline" id="changePort">${t('changePort')}</button></p>`}${!more ? '' : `<p>${t('portProof')}</p>
+    <button type="button" class="fold" id="help" aria-expanded="${ui.help}">${chevron}${t('portHelp')}</button>${help}`}`;
 }
 const codeBox = (code, over, id) => (over ? `<p class="error">${t('codeOver')}</p>` : `<input id="${id}" class="mono wide" readonly aria-label="${t('code')}" value="${esc(code)}"><p class="text">${t('codeOnce')}</p>`);
 function deviceRow(d) {
   const waits = d.old && !d.moving;
   const state = waits ? t('oldAddress') : d.moving ? t('moving') : d.state === 'connected' ? t('connected') : d.state === 'new' ? t('fresh') : t('away', { when: when(d.lastSeen) });
   const ask = ui.ask === d.id ? `<div class="ask"><p>${esc(t(d.kind === 'phone' ? 'removePhone' : 'removeAsk', { name: d.name }))}</p><div class="row">${button('cancelAsk', 'secondary', t('cancel'))}${button('removeYes', 'danger', t('remove'))}</div></div>` : '';
-  // A new code for a device that stays in the list: a computer pastes it, a file is saved at once, a phone scans it in Phone Setup.
+  // A new code for a device that stays in the list: a computer pastes it, a file is saved at once, a phone scans it here, in its row.
+  const mine = ui.phone?.id === d.id;
   const r = ui.renew?.id === d.id && waits ? ui.renew : null;
   const renew = !r ? '' : `<div class="panel" style="margin-top:8px">${r.kind === 'file' ? `<p class="ok">${esc(t('renewFile', { name: d.name }))}</p>${button('closeRenew', 'secondary', t('close'))}`
     : `<p class="text">${esc(t('renewText', { name: d.name }))}</p>${codeBox(r.code, false, 'made')}<div class="row">${button('copy', 'primary', ui.copied ? t('copied') : t('copy'))}${button('closeRenew', 'secondary', t('close'))}</div>`}</div>`;
-  const actions = ui.ask === d.id ? '<span></span>' : `<span class="row" style="gap:14px;justify-content:flex-end">${waits && !r ? `<button type="button" class="link" data-renew="${esc(d.id)}" aria-label="${esc(`${t(d.kind === 'file' ? 'newFile' : 'newCode')}: ${d.name}`)}">${t(d.kind === 'file' ? 'newFile' : 'newCode')}</button>` : ''}<button type="button" class="quiet" data-remove="${esc(d.id)}" aria-label="${esc(`${t('remove')} ${d.name}`)}">${t('remove')}</button></span>`;
-  return `<li><div class="device"><span class="dot${d.state === 'connected' ? ' on' : ''}"></span><span><b>${esc(d.name)}</b> <span class="state${waits ? ' told' : ''}">${esc(state)}</span></span>${actions}</div>${ask}${renew}</li>`;
+  const actions = ui.ask === d.id ? '<span></span>' : `<span class="row" style="gap:14px;justify-content:flex-end">${d.kind === 'phone' && d.state === 'connected' && !d.paired && !waits && !mine ? `<button type="button" class="link" data-connect="${esc(d.id)}" aria-label="${esc(`${t('connectAb')}: ${d.name}`)}">${t('connectAb')}</button>` : ''}${waits && !r && !mine ? `<button type="button" class="link" data-renew="${esc(d.id)}" aria-label="${esc(`${t({ file: 'newFile', phone: 'newQr' }[d.kind] ?? 'newCode')}: ${d.name}`)}">${t({ file: 'newFile', phone: 'newQr' }[d.kind] ?? 'newCode')}</button>` : ''}<button type="button" class="quiet" data-remove="${esc(d.id)}" aria-label="${esc(`${t('remove')} ${d.name}`)}">${t('remove')}</button></span>`;
+  return `<li><div class="device"><span class="dot${d.state === 'connected' ? ' on' : ''}"></span><span><b>${esc(d.name)}</b> <span class="state${waits ? ' told' : ''}">${esc(state)}</span></span>${actions}</div>${ask}${renew}${mine && ui.phone.renew ? `<div style="margin-top:8px">${phonePanel()}</div>` : ''}</li>`;
 }
 /** After Save: the devices that don't know the new address or port, by name. */
 function told(s) {
   const names = s.devices.filter((d) => d.old && !d.moving).map((d) => d.name);
   if (!names.length || s.problem?.kind === 'addressChanged') return '';
   return `<p class="told" role="status">${esc(t(names.length > 1 ? 'toldMany' : 'toldOne', { names: LOCALE === 'zh-CN' ? names.join('、') : new Intl.ListFormat('en').format(names) }))}</p>`;
+}
+const shield = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2.8 16 5v4.6c0 3.6-2.5 6.3-6 7.6-3.5-1.3-6-4-6-7.6V5l6-2.2Z" stroke-linejoin="round"/></svg>';
+/**
+ * phone-vpn-path-951 (design): "Add a phone" and a phone's "New code". One code, one app that scans it; the page notices the phone by itself
+ * and its one main button leads on to AutoByteus's own code.
+ */
+function phonePanel() {
+  const p = ui.phone, s = ui.s;
+  if (!p) return '';
+  const close = button('closePanel', 'secondary', t('close'));
+  const done = (text, actions) => `<div class="panel"><p class="ok" role="status">✓ ${esc(text)}</p><div class="row">${actions}</div></div>`;
+  if (p.step === 'done') return done(t('phoneDone', { name: p.name, node: s.computer }), `${button('addPhone', 'secondary', t('addAnother'))}${close}`);
+  if (p.step === 'back') return done(t('phoneBack', { name: p.name }), close);
+  if (p.step === 'on') return p.left ? `<div class="panel"><p role="status"><span class="spin"></span> ${t('phoneOffAgain')}</p>${close}</div>` : done(t('phoneOn'), `${button('phoneNext', 'primary', t('phoneNext'))}${close}`);
+  const title = `<div class="tight">${p.renew ? '' : `<small>${t('step1')}</small>`}<h3 id="phoneTitle" tabindex="-1">${esc(p.renew ? t('renewTitle', { name: p.name }) : t('phoneTitle'))}</h3></div>`;
+  if (!p.qr) return `<div class="panel">${title}${err('phone') || '<p><span class="spin"></span></p>'}${ui.error.phone ? `<div class="row">${button('newPhoneCode', 'primary', t('tryAgain'))}${close}</div>` : ''}</div>`;
+  if (p.over) return `<div class="panel">${title}<p class="error" role="status">${t('qrOver')}</p><div class="row">${button('newPhoneCode', 'primary', t('newQr'))}${close}</div></div>`;
+  const maybe = s.reached || s.problem ? '' : `<div class="note warn"><p>${t('portMaybe', { port: s.port })}</p><button type="button" class="fold" id="portHow" aria-expanded="${ui.portHow}">${chevron}${t('portHow')}</button>${ui.portHow ? portSteps(s, ui.portEdit, false) : ''}</div>`;
+  const lines = p.renew ? [esc(t('renew1', { name: p.name })), t('renew2')] : [t('phone1'), t('phone2')];
+  const trouble = ui.trouble ? `<ul class="steps"><li>${t('trouble1')}</li><li>${t('trouble2')}</li>${maybe ? `<li>${t('help1')}</li>${s.cloud ? '' : `<li>${t('help3')}</li>`}` : `<li>${t('trouble3', { port: s.port })}</li>`}</ul><button type="button" class="link" id="newPhoneCode">${t('newQr')}</button>` : '';
+  return `<div class="panel">${title}${maybe}<div class="scan"><figure class="qr"><svg viewBox="0 0 ${p.qr.size} ${p.qr.size}" shape-rendering="crispEdges" role="img" aria-label="${t('qrAlt')}"><path d="${p.qr.path}" fill="#111827"/></svg><figcaption>${shield}${t('scanWith')}</figcaption></figure>
+    <div><ul class="steps">${lines.map((line) => `<li>${line}</li>`).join('')}<li>${t('phone3')}<small>${t('phone3b')}</small></li></ul>
+    <p class="text" role="status"><span class="spin"></span> ${t('waiting')}</p>
+    <button type="button" class="fold" id="trouble" aria-expanded="${ui.trouble}">${chevron}${t('phoneTrouble')}</button>${trouble}</div></div>${close}</div>`;
 }
 function computerPanel() {
   if (ui.panel !== 'computer') return '';
@@ -245,9 +313,9 @@ function server(s) {
   // While something must be fixed first, that is the one main action.
   const main = s.problem ? 'secondary' : 'primary';
   const usable = s.problem?.kind !== 'addressUnknown';
-  const add = usable && !['portInUse', 'away'].includes(s.problem?.kind) && ui.panel !== 'computer' ? `<div class="row">${button('addComputer', main, t('addComputer'))}${button('addPhone', main, t('addPhone'))}</div>` : '';
+  const add = usable && !['portInUse', 'away'].includes(s.problem?.kind) && ui.panel !== 'computer' && !ui.phone ? `<div class="row">${button('addComputer', main, t('addComputer'))}${button('addPhone', main, t('addPhone'))}</div>` : '';
   const hint = told(s) || (!s.domain && !s.cloud && !s.problem && s.devices.length ? `<p class="text">${t('addressHint')}</p>` : '');
-  const devices = `<div class="part"><h3>${t('devices')}</h3>${s.devices.length ? `<ul class="devices">${s.devices.map(deviceRow).join('')}</ul>` : ui.panel === 'computer' ? '' : `<p class="text">${t('none')}</p>`}${add}${computerPanel()}</div>`;
+  const devices = `<div class="part"><h3>${t('devices')}</h3>${s.devices.length ? `<ul class="devices">${s.devices.map(deviceRow).join('')}</ul>` : ui.panel === 'computer' || ui.phone ? '' : `<p class="text">${t('none')}</p>`}${add}${computerPanel()}${ui.phone && !ui.phone.renew ? phonePanel() : ''}</div>`;
   const address = `<hr><div class="part"><h3>${t('address')}</h3>${ui.panel === 'address' ? addressForm(s) : `<div class="row"><span>${esc(t('addressPort', { address: s.address, port: s.port }))}</span><button type="button" class="link" id="changeAddress">${t('change')}</button></div>${hint}`}</div>`;
   return `${notice(s)}${usable ? devices + address : ''}`;
 }
@@ -281,10 +349,27 @@ async function refresh() {
     const c = await call('codeState', { code: ui.code.code }).catch(() => null);
     if (c?.joined) ui.joined = c.joined; else if (c && ui.code) ui.code.over = c.expired;
   }
+  await followPhone();
+  if (OPEN === 'addPhone' && ui.s?.state === 'server') { OPEN = ''; if (!ui.s.problem || ui.s.problem.kind === 'addressChanged') { draw(); newPhone(); } }
   const now = JSON.stringify([ui.s?.state, ui.s?.online, ui.s?.problem]);
   if (before && now !== before) post({ statusChanged: true });
   before = now;
   draw();
+}
+/** The page notices the phone by itself: on the VPN, then connected in AutoByteus. */
+async function followPhone() {
+  const p = ui.phone;
+  if (!p?.code || p.step === 'done' || p.step === 'back') return;
+  const d = await call('deviceState', { id: p.id, code: p.step || p.over ? null : p.code, expiresAt: p.expiresAt }).catch(() => null);
+  if (!d || ui.phone !== p) return;
+  const on = d.state === 'connected' && !d.old;
+  const was = `${p.step}${p.left}`;
+  if (on && d.paired) { p.step = p.renew && p.paired ? 'back' : 'done'; p.name = d.name; }
+  else if (on) p.step = 'on';
+  else if (!p.step) p.over = Date.now() > p.expiresAt;
+  else if (d.state === 'removed') { closePanel(); return; }
+  p.left = p.step === 'on' && !on;
+  if (`${p.step}${p.left}` !== was) { draw(); if (document.activeElement === document.body) document.getElementById(p.step === 'on' ? 'phoneNext' : 'closePanel')?.focus({ preventScroll: true }); }
 }
 setInterval(refresh, 1000);
 const value = (id) => document.getElementById(id)?.value.trim() ?? '';
@@ -294,8 +379,21 @@ async function run(id, key, work) {
   try { await work(); } catch (e) { ui.error[key] = t(TEXT[e.code] ? e.code : 'FAILED', { server: e.message, port: ui.s?.port }); }
   ui.busy = ''; await refresh();
 }
-const closePanel = () => Object.assign(ui, { panel: '', provider: '', renew: null, first: '', code: null, joined: '', copied: false, file: '', saved: false, keep: null, error: {} });
+const closePanel = () => Object.assign(ui, { panel: '', provider: '', renew: null, first: '', code: null, joined: '', copied: false, file: '', saved: false, keep: null, error: {}, phone: null, portHow: false, portEdit: false, trouble: false });
 const newCode = () => run('addComputer', 'add', async () => { closePanel(); ui.panel = 'computer'; ui.ask = ''; draw(); ui.code = await call('addComputer'); }).then(() => document.getElementById('copy')?.focus({ preventScroll: true }));
+/** "Add a phone", or a phone's new code: the press was the wish, so the code is there at once. */
+async function newPhone(id = null) {
+  const d = id ? ui.s.devices.find((x) => x.id === id) : null;
+  closePanel(); ui.ask = '';
+  const p = ui.phone = { renew: Boolean(d), name: d?.name ?? '', id, paired: Boolean(d?.paired), qr: null, code: '', expiresAt: 0, step: '', over: false, left: false };
+  draw();
+  document.getElementById('phoneTitle')?.focus({ preventScroll: true });
+  try { const made = await call(d ? 'renewDevice' : 'addPhone', d ? { id } : null); if (ui.phone === p) Object.assign(p, { id: made.id, qr: made.qr, code: made.code, expiresAt: made.expiresAt }); }
+  catch { ui.error.phone = t('FAILED'); }
+  draw();
+  // AutoByteus gives the frame its new height first.
+  setTimeout(() => document.getElementById('phoneTitle')?.closest('.panel').scrollIntoView({ block: 'nearest' }), 200);
+}
 async function copyText(text, field) {
   try { await navigator.clipboard.writeText(text); } catch { document.getElementById(field)?.select(); document.execCommand('copy'); }
   ui.copied = true; draw(); setTimeout(() => { ui.copied = false; draw(); }, 1600);
@@ -304,7 +402,7 @@ async function copyText(text, field) {
 const renew = (id) => {
   closePanel(); ui.ask = '';
   const d = ui.s.devices.find((x) => x.id === id);
-  if (d.kind === 'phone') { post({ openPage: 'phoneSetup', device: id }); return; }
+  if (d.kind === 'phone') { opener = ''; newPhone(id); return; }
   run('renew', 'renew', async () => { ui.renew = await call('renewDevice', { id }); if (d.kind === 'file') post({ saveFile: ui.renew.file }); });
 };
 let opener = '';
@@ -318,21 +416,27 @@ const ON = {
   copyCommand: () => copyText(COMMAND, 'command'),
   help: () => { ui.help = !ui.help; },
   addComputer: () => { opener = 'addComputer'; newCode(); },
-  addPhone: () => post({ openPage: 'phoneSetup' }),
+  addPhone: () => { opener = 'addPhone'; newPhone(); },
+  newPhoneCode: () => newPhone(ui.phone.renew ? ui.phone.id : null),
+  phoneNext: () => post({ openPage: 'phoneSetup' }),
+  portHow: () => { ui.portHow = !ui.portHow; ui.portEdit = false; },
+  trouble: () => { ui.trouble = !ui.trouble; },
   openNodes: () => post({ openPage: 'manageNodes' }),
   copy: () => copyText(ui.renew?.code ?? ui.code.code, 'made'),
   closeRenew: () => { ui.renew = null; },
   fileLink: () => { ui.file = 'name'; },
   saveFile: () => { if (!value('fileName')) { ui.error.file = t('nameFirst'); draw(); return; } run('saveFile', 'file', async () => { const f = await call('addFile', { name: value('fileName') }); post({ saveFile: f }); ui.saved = true; }); },
-  closePanel: leaveForm,
+  closePanel: () => { if (ui.portEdit) { ui.portEdit = false; delete ui.error.address; draw(); document.getElementById('changePort')?.focus({ preventScroll: true }); } else leaveForm(); },
   cancelAsk: () => { ui.ask = ''; },
   removeYes: () => run('removeYes', 'remove', async () => { await call('removeDevice', { id: ui.ask }); ui.ask = ''; }),
   leave: () => { ui.ask = 'leave'; },
   leaveYes: () => run('leaveYes', 'leave', async () => { await call('leave'); ui.ask = ''; }),
   changeAddress: () => openForm('', ui.s?.problem?.kind === 'domainRefused' ? 'password' : 'address'),
   useDomain: () => openForm('domain', 'address'),
-  changePort: () => openForm('', 'port', 'port'),
-  savePort: () => run('savePort', 'address', async () => { await call('setAddress', { address: ui.s.domain?.name ?? ui.s.address, keep: ui.s.domain?.keep, user: ui.s.domain?.user, port: value('port') }); closePanel(); }),
+  changePort: () => { if (ui.phone) { ui.portEdit = true; draw(); document.getElementById('port')?.select(); } else openForm('', 'port', 'port'); },
+  savePort: () => run('savePort', 'address', async () => { await call('setAddress', { address: ui.s.domain?.name ?? ui.s.address, keep: ui.s.domain?.keep, user: ui.s.domain?.user, port: value('port') }); if (!ui.phone) { closePanel(); return; }
+    // The code holds the port, so the phone being added gets a new one.
+    const p = ui.phone; ui.busy = ''; await newPhone(p.renew ? p.id : null); ui.portHow = true; }),
   keep: () => { ui.keep = document.getElementById('keep').checked; },
   saveAddress: () => {
     const keep = Boolean(document.getElementById('keep')?.checked);
@@ -343,15 +447,15 @@ const ON = {
 };
 root.addEventListener('click', (event) => {
   const b = event.target.closest('button,input[type=checkbox]'); if (!b) return;
-  if (b.dataset.remove) { ui.ask = b.dataset.remove; ui.renew = null; } else if (b.dataset.renew) { renew(b.dataset.renew); } else ON[b.id]?.();
+  if (b.dataset.remove) { ui.ask = b.dataset.remove; ui.renew = null; if (ui.phone?.renew) closePanel(); ui.ask = b.dataset.remove; } else if (b.dataset.connect) { post({ openPage: 'phoneSetup' }); } else if (b.dataset.renew) { renew(b.dataset.renew); } else ON[b.id]?.();
   draw();
 });
 root.addEventListener('input', (event) => { if (event.target.id === 'address') draw(); });
 root.addEventListener('change', (event) => { if (event.target.id === 'provider') { ui.provider = event.target.value; draw(); } });
 root.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && ui.ask) { ui.ask = ''; draw(); } else if (event.key === 'Escape' && ui.panel) leaveForm();
+  if (event.key === 'Escape' && ui.ask) { ui.ask = ''; draw(); } else if (event.key === 'Escape' && (ui.panel || ui.phone)) ON.closePanel();
   if (event.key !== 'Enter') return;
-  const go = { port: ui.panel === 'port' ? 'savePort' : 'saveAddress', code: 'join', address: 'saveAddress', password: 'saveAddress', updateAddress: 'saveAddress', user: 'saveAddress', fileName: 'saveFile' }[event.target.id];
+  const go = { port: ui.panel === 'port' || ui.portEdit ? 'savePort' : 'saveAddress', code: 'join', address: 'saveAddress', password: 'saveAddress', updateAddress: 'saveAddress', user: 'saveAddress', fileName: 'saveFile' }[event.target.id];
   if (go) ON[go]();
 });
 </script>

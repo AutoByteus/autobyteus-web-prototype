@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
@@ -122,6 +122,7 @@ onMounted(async () => {
   if (!isDesktop) return;
   await access.initialize();
   if (!needsConnecting.value) await store.open();
+  listRead.value = true;
 });
 onBeforeUnmount(() => store.close());
 
@@ -140,12 +141,20 @@ const cardItem = (item: ExtensionItem): ExtensionItem => {
 const route = useRoute();
 const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
 let opened = false;
-watch(() => store.items.find((item) => item.id === wanted)?.state, async (state) => {
+/** phone-vpn-path-951 (design): only after this page read its list: opening it from another page (Phone Setup) resets the open settings first. */
+const listRead = ref(false);
+watch(() => listRead.value && store.items.find((item) => item.id === wanted)?.state, async (state) => {
   if (!wanted || opened || state !== 'installed') return;
   opened = true;
   store.openPages[wanted] = true;
   await nextTick();
   document.getElementById('shared-folders')?.parentElement?.closest('section')?.scrollIntoView({ block: 'start' });
+  // The settings that a link opened are on the screen, not below other cards.
+  if (wanted !== AB_VPN_ID) return;
+  const show = () => document.getElementById(`extension-body-${wanted}`)?.parentElement?.scrollIntoView({ block: 'start' });
+  show();
+  // Its page tells its height a moment later; "Add a phone" (`add=phone`) then brings its own code into view.
+  if (!route.query.add) setTimeout(show, 500);
 }, { immediate: true });
 
 /** autobyteus-vpn-945 (design): settings that opened by themselves after Install come into view. */

@@ -8,8 +8,11 @@
 //
 // Scripted actors: a phone that scans the WireGuard code is on the VPN 6 s after the code is shown (never with the seed `phone_waits`:
 // the port is closed), and AutoByteus is opened on it 6 s later and is connected with one tap (REQ-013; never with the seed `phone_code`:
-// the phone app asks for Phone Setup's code, the fallback); a device that got a new code is back 8 s later; Cloud server and Office PC are computers outside the two windows.
+// only Phone Setup's code connects it); a device that got a new code is back 8 s later; Cloud server and Office PC are computers outside the two windows.
 import { AB_VPN_ID, AB_VPN_NAME } from './productName.mjs'
+// phone-vpn-path-951 (design): with the phone stand-in of /walk, the phone does what its user does there, not a timeline.
+import QRCode from 'qrcode'
+import { portIsOpen, readPhone, showOnScreen } from '../phone-walk/phoneWalkWorld.mjs'
 
 export const AB_VPN = AB_VPN_ID
 export const AB_VPN_WORLD_KEY = 'autobyteus.prototype.abVpnWorld'
@@ -35,8 +38,10 @@ export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-US
  *   server_new — this computer runs the VPN at home; nothing added yet;
  *   server — the same with devices: Office PC and Pixel 9 connected, Work laptop (a WireGuard file) seen yesterday;
  *   server_domain — as `server`, at vpn.example.net, kept up to date by this computer;
+ *   phone_on_vpn — (951) as `server`, and a second phone is on the VPN; AutoByteus on it was never connected;
+ *   new_code_unpaired — (951) as `address_changed`; AutoByteus on Pixel 9 was never connected;
  *   phone_waits — as `server_new`; the phone that scans never connects (the port is closed);
- *   phone_code — as `server_new`; AutoByteus on the phone doesn't find the computer: the fallback, a second scan;
+ *   phone_code — as `server_new`; AutoByteus on the phone doesn't offer the computer, so it scans Phone Setup's code;
  *   domain_refused / domain_unreachable — as `server_domain`; the domain provider refuses the password / does not answer;
  *   address_unknown — started, and the internet address could not be found;
  *   address_changed — as `server`; the internet address changed, so the devices don't find this computer;
@@ -47,7 +52,7 @@ export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-US
  *   standby — installed and off, while Tailscale is on (with `autobyteus.prototype.extensions` = network_joined);
  *   server_and_tailscale — as `server`, with Tailscale installed and off (switching away ends the VPN).
  */
-export const SEEDS = ['', 'installed', 'server_new', 'server', 'server_domain', 'phone_waits', 'phone_code', 'domain_refused', 'domain_unreachable',
+export const SEEDS = ['', 'installed', 'server_new', 'server', 'phone_on_vpn', 'new_code_unpaired', 'server_domain', 'phone_waits', 'phone_code', 'domain_refused', 'domain_unreachable',
   'address_unknown', 'address_changed', 'away', 'port_in_use', 'cloud', 'joined', 'joined_no_answer', 'standby', 'server_and_tailscale']
 
 const now = () => Date.now()
@@ -55,7 +60,7 @@ const HOUR = 3_600_000
 const officePc = () => ({ id: 'd-office', kind: 'computer', nodeKey: 'office-pc', name: 'Office PC', ip: '10.94.0.2', state: 'connected', at: now() })
 const devicesOf = () => [
   officePc(),
-  { id: 'd-pixel', kind: 'phone', name: 'Pixel 9', ip: '10.94.0.3', state: 'connected', at: now() },
+  { id: 'd-pixel', kind: 'phone', name: 'Pixel 9', ip: '10.94.0.3', state: 'connected', at: now(), paired: true },
   { id: 'd-laptop', kind: 'file', name: 'Work laptop', ip: '10.94.0.4', state: 'away', at: now() - 26 * HOUR },
 ]
 const serverOn = (key, name, extra = {}) => ({
@@ -67,7 +72,7 @@ const fresh = (seed) => {
   if (seed === '') return s
   s.installed = { home: true, linux: true }
   s.enabled = { home: seed !== 'standby', linux: true }
-  const withDevices = ['server', 'server_domain', 'domain_refused', 'domain_unreachable', 'address_changed', 'away', 'port_in_use', 'server_and_tailscale']
+  const withDevices = ['server', 'phone_on_vpn', 'new_code_unpaired', 'server_domain', 'domain_refused', 'domain_unreachable', 'address_changed', 'away', 'port_in_use', 'server_and_tailscale']
   if (['server_new', 'phone_waits', 'phone_code', 'address_unknown', 'cloud', ...withDevices].includes(seed)) {
     const devices = withDevices.includes(seed) ? devicesOf() : []
     s.server = serverOn('home', seed === 'cloud' ? 'Cloud server' : 'Home Mac', { devices, reached: devices.length > 0, next: 2 + devices.length })
@@ -78,7 +83,9 @@ const fresh = (seed) => {
   if (seed === 'domain_refused') s.server.problem = { kind: 'domainRefused' }
   if (seed === 'domain_unreachable') s.server.problem = { kind: 'domainUnreachable' }
   if (seed === 'address_unknown') s.server.address = null
-  if (seed === 'address_changed') { s.server.address = PUBLIC_NEXT; s.server.problem = { kind: 'addressChanged', from: PUBLIC }; lose(); s.server.devices.forEach((d) => { d.old = PUBLIC }) }
+  if (seed === 'phone_on_vpn') { s.server.devices.push({ id: 'd-new', kind: 'phone', name: 'Phone', ip: '10.94.0.5', state: 'connected', at: now(), paired: false, code: 'seed' }); s.server.next += 1 }
+  if (seed === 'new_code_unpaired') Object.assign(s.server.devices.find((d) => d.kind === 'phone'), { name: 'Phone', paired: false })
+  if (seed === 'address_changed' || seed === 'new_code_unpaired') { s.server.address = PUBLIC_NEXT; s.server.problem = { kind: 'addressChanged', from: PUBLIC }; lose(); s.server.devices.forEach((d) => { d.old = PUBLIC }) }
   if (seed === 'away') { s.server.problem = { kind: 'away' }; lose() }
   if (seed === 'port_in_use') { s.server.problem = { kind: 'portInUse' }; lose() }
   if (seed === 'cloud') { s.server.cloud = true; s.server.lan = null }
@@ -89,6 +96,33 @@ const fresh = (seed) => {
 const storage = () => { try { return globalThis.localStorage ?? null } catch { return null } }
 let memory = null
 const write = (s) => { const ls = storage(); if (ls) ls.setItem(AB_VPN_WORLD_KEY, JSON.stringify(s)); else memory = s }
+/** A new phone, or a phone's new code, waits for its scan for 30 minutes. A phone that never came is not a device (REQ-007). */
+const expired = (d) => d.kind === 'phone' && d.state === 'new' && d.codeUntil && now() > d.codeUntil
+/** Two phones never have the same name (REQ-007): "Phone (2)", "Pixel 9 (2)". */
+const freeName = (s, name, id) => { const taken = (n) => s.server.devices.some((d) => d.id !== id && d.name === n); let n = name; for (let i = 2; taken(n); i += 1) n = `${name} (${i})`; return n }
+/** AutoByteus on that phone is connected to this node: the device takes the phone's name. */
+const pair = (s, id, name = 'Pixel 9') => {
+  const d = s.server?.devices.find((x) => x.id === id)
+  if (!d || d.paired) return
+  d.paired = true
+  if (/^Phone( \(\d+\))?$/.test(d.name)) d.name = freeName(s, name, id)
+  s.joinedPhones = [...(s.joinedPhones ?? []), d.name]
+}
+/** phone-vpn-path-951: the phone stand-in's switch in WireGuard decides who is on the VPN. */
+const followPhone = (s) => {
+  const phone = readPhone()
+  if (!phone) return false
+  let changed = false
+  for (const d of s.server.devices.filter((x) => x.kind === 'phone')) {
+    const tunnel = phone.tunnels.find((x) => x.device === d.id && x.code === d.code)
+    if (!tunnel) continue
+    const on = phone.vpn === 'wireguard' && tunnel.on && now() >= tunnel.onAt + 1500 && portIsOpen() && tunnel.port === s.server.port
+    if (on && d.state !== 'connected') { Object.assign(d, { state: 'connected', at: now(), old: null }); s.server.reached = true; changed = true }
+    if (!on && d.state === 'connected') { Object.assign(d, { state: 'away', at: now() }); changed = true }
+  }
+  if (changed && s.server.problem?.kind === 'addressChanged' && !s.server.devices.some((d) => d.old)) s.server.problem = null
+  return changed
+}
 export const readWorld = () => {
   const ls = storage()
   const seed = ls?.getItem(AB_VPN_SEED_KEY) || ''
@@ -97,6 +131,7 @@ export const readWorld = () => {
   if (!s || s.seed !== seed) { s = fresh(seed); write(s) }
   // The scripted phone: it scanned the code and turned the switch on.
   const v = s.server
+  if (v && followPhone(s)) write(s)
   const back = v?.devices.filter((d) => d.back && now() >= d.back) ?? []
   if (back.length) {
     for (const d of back) { d.state = 'connected'; d.at = now(); d.old = null; d.back = 0; d.moving = false }
@@ -107,10 +142,14 @@ export const readWorld = () => {
   }
   if (s.phone && s.phone.connectsAt && now() >= s.phone.connectsAt) {
     const d = s.server?.devices.find((x) => x.id === s.phone.id)
-    if (d) { d.state = 'connected'; d.at = now(); s.server.reached = true; s.opens = s.seed === 'phone_code' ? 0 : now() + PHONE_MS }
+    if (d) { d.state = 'connected'; d.at = now(); s.server.reached = true; s.opens = s.seed === 'phone_code' ? 0 : now() + PHONE_MS; s.opensId = d.id }
     s.phone = null
     write(s)
   }
+  // Nobody scanned in time, so no phone stays behind (REQ-007).
+  if (v?.devices.some((d) => expired(d))) { v.devices = v.devices.filter((d) => !expired(d)); write(s) }
+  // AutoByteus was opened on the phone and its user tapped Connect.
+  if (s.opens && now() >= s.opens) { s.opens = 0; pair(s, s.opensId); write(s) }
   return s
 }
 const change = (fn) => { const s = readWorld(); const out = fn(s); write(s); return out }
@@ -138,7 +177,7 @@ const answers = (s, member) => (member.server === 'Cloud server' && s.seed !== '
 const deviceView = (s, d) => {
   // A computer of this world follows its own node: off there, or the server off, it is not connected.
   const on = d.nodeKey === 'linux' || d.nodeKey === 'home' ? Boolean(s.enabled[d.nodeKey]) : d.state === 'connected'
-  return { id: d.id, kind: d.kind, name: d.name, state: d.state === 'new' ? 'new' : on && d.state === 'connected' ? 'connected' : 'away', lastSeen: d.at ?? null, old: Boolean(d.old), moving: Boolean(d.moving) }
+  return { id: d.id, kind: d.kind, name: d.name, state: d.state === 'new' ? 'new' : on && d.state === 'connected' ? 'connected' : 'away', lastSeen: d.at ?? null, old: Boolean(d.old), moving: Boolean(d.moving), paired: Boolean(d.paired) }
 }
 
 /** The status every surface reads: the extension's page, its card, the Nodes page and Phone Setup. */
@@ -154,7 +193,7 @@ export const status = (nodeId, N, { container = false } = {}) => {
     return {
       ...base, state, ip: member.ip, online: serverRuns(s), problem: v.address ? v.problem : { kind: 'addressUnknown' }, reached: v.reached,
       address: v.domain?.name ?? v.address, publicAddress: v.address, domain: v.domain, lan: v.lan, cloud: v.cloud,
-      devices: v.devices.map((d) => deviceView(s, d)),
+      devices: v.devices.filter((d) => !(d.kind === 'phone' && d.state === 'new')).map((d) => deviceView(s, d)),
     }
   }
   const up = answers(s, { ...member, key })
@@ -201,6 +240,13 @@ const refuse = (code, message, delayMs = 400, httpStatus = 409) => ({ status: ht
 const random = (n) => { let t = ''; const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for (let i = 0; i < n; i += 1) t += abc[Math.floor(Math.random() * abc.length)]; return t }
 const nextIp = (s) => `10.94.0.${s.server.next++}`
 const qrTextOf = (s) => `[Interface]\nPrivateKey = SYNTHETIC-${random(24)}\nAddress = 10.94.0.9/32\n[Peer]\nPublicKey = SYNTHETIC-${random(24)}\nEndpoint = ${s.address}:${s.port}\nAllowedIPs = 10.94.0.0/24\n`
+/** The code as a drawing (one path in a square): the page's sandboxed frame shows it without loading anything. */
+const qrOf = (s) => {
+  const { modules } = QRCode.create(qrTextOf(s), { errorCorrectionLevel: 'M' })
+  let path = ''
+  for (let y = 0; y < modules.size; y += 1) for (let x = 0; x < modules.size; x += 1) if (modules.get(y, x)) path += `M${x} ${y}h1v1h-1z`
+  return { size: modules.size, path }
+}
 const fileNameOf = (label) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'computer'}.conf`
 const FILE_TEXT = '# Synthetic example, not a working file\n[Interface]\nPrivateKey = SYNTHETIC\n'
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/
@@ -269,26 +315,33 @@ export const action = (nodeId, N, name, input, context = {}) => {
         const x = s.server.devices.find((y) => y.id === input?.id)
         if (x.kind === 'computer') s.codes[code] = { server: key, expiresAt, used: false, device: x.id }
         // A computer of this world comes back when its own window joins; the others by themselves.
-        if (!['home', 'linux', 'docker'].includes(x.nodeKey)) x.back = s.seed === 'phone_waits' ? 0 : now() + BACK_MS
+        if (!['home', 'linux', 'docker'].includes(x.nodeKey)) x.back = s.seed === 'phone_waits' || readPhone() ? 0 : now() + BACK_MS
+        if (x.kind === 'phone') x.code = code
         return x
       })
       const file = { fileName: fileNameOf(d.name), content: FILE_TEXT }
-      return ok({ id: d.id, name: d.name, kind: d.kind, code, expiresAt, qrText: qrTextOf(st()), file }, 400)
+      return ok({ id: d.id, name: d.name, kind: d.kind, paired: Boolean(d.paired), code, expiresAt, qr: d.kind === 'phone' ? qrOf(st()) : null, file }, 400)
     }
     case 'addPhone': {
       // One phone waits at a time: a new code replaces the one never used.
+      const code = random(16)
+      const expiresAt = now() + CODE_MS
       const id = change((s) => {
         s.server.devices = s.server.devices.filter((d) => !(d.kind === 'phone' && d.state === 'new'))
-        const d = { id: `d-${++s.seq}`, kind: 'phone', name: 'Phone', ip: nextIp(s), state: 'new', at: null }
+        const d = { id: `d-${++s.seq}`, kind: 'phone', name: freeName(s, 'Phone', ''), ip: nextIp(s), state: 'new', at: null, paired: false, code, codeUntil: expiresAt }
         s.server.devices.push(d)
-        s.phone = { id: d.id, connectsAt: s.seed === 'phone_waits' ? 0 : now() + PHONE_MS }
+        s.phone = { id: d.id, connectsAt: s.seed === 'phone_waits' || readPhone() ? 0 : now() + PHONE_MS }
         return d.id
       })
-      return ok({ id, qrText: qrTextOf(st()) }, 400)
+      return ok({ id, code, expiresAt, qr: qrOf(st()) }, 400)
     }
     case 'deviceState': {
-      const d = st().devices?.find((x) => x.id === input?.id)
-      return ok({ state: d?.state ?? 'removed', name: d?.name ?? null, old: d?.old ?? false }, 60)
+      const s = readWorld()
+      const d = s.server?.devices.find((x) => x.id === input?.id)
+      // The page asks this while its code is on the screen, so the camera of the phone stand-in sees that code.
+      if (d && input?.code && now() < input.expiresAt) showOnScreen({ kind: 'wireguard', device: d.id, code: input.code, port: s.server.port })
+      // An unused code that ran out takes its phone with it.
+      return ok({ state: d?.state ?? 'removed', name: d?.name ?? null, old: Boolean(d?.old), paired: Boolean(d?.paired) }, 60)
     }
     case 'addFile': {
       const label = String(input?.name ?? '').trim()
@@ -344,9 +397,16 @@ export const action = (nodeId, N, name, input, context = {}) => {
     default: return refuse('UNKNOWN_ACTION', `${AB_VPN} has no action ${name}.`, 60, 404)
   }
 }
-/** AutoByteus was opened on a phone its owner has just added: it connects with one tap, once (REQ-013). */
-export const phoneOpened = () => { const s = readWorld(); if (!s.opens || now() < s.opens) return false; s.opens = 0; write(s); return true }
+/** The phones on which AutoByteus was connected since the last call: Phone Setup lists them (REQ-013). */
+export const takeJoinedPhones = () => { const s = readWorld(); const names = s.joinedPhones ?? []; if (names.length) { s.joinedPhones = []; write(s) } return names }
 /** The phones removed on the VPN's page since the last call: their access to this node ends too. */
 export const takeRevoked = () => { const s = readWorld(); const names = s.revoked ?? []; if (names.length) { s.revoked = []; write(s) } return names }
-/** The phone app paired with the node: the device takes the phone's name. */
-export const phonePaired = (name) => change((s) => { const d = s.server?.devices.filter((x) => x.kind === 'phone' && x.name === 'Phone').at(-1); if (d) d.name = name })
+/** AutoByteus on the phone scanned this node's code: the latest phone on the VPN that is not connected yet. `false`: none is. */
+export const phonePaired = () => change((s) => { const d = s.server?.devices.filter((x) => x.kind === 'phone' && !x.paired && x.state === 'connected').at(-1); if (d) pair(s, d.id); return Boolean(d) })
+export const pairedPhones = () => (readWorld().server?.devices ?? []).filter((d) => d.kind === 'phone' && d.paired).map((d) => d.name)
+/** For the phone stand-in: the node that has just added this phone (once, within 30 minutes), and the tap or scan that connects it. */
+export const phoneOf = (id) => readWorld().server?.devices.find((d) => d.id === id) ?? null
+export const connectPhone = (id) => change((s) => { pair(s, id); return s.server?.name ?? '' })
+export const serverName = () => readWorld().server?.name ?? ''
+/** Access ended in Phone Setup (Revoke): the phone stays on the VPN and AutoByteus on it can be connected again. */
+export const phoneRevoked = (name) => change((s) => { const d = s.server?.devices.find((x) => x.kind === 'phone' && x.name === name); if (d) d.paired = false })
