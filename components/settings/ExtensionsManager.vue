@@ -153,8 +153,8 @@ watch(() => listRead.value && store.items.find((item) => item.id === wanted)?.st
   if (wanted !== AB_VPN_ID) return;
   const show = () => document.getElementById(`extension-body-${wanted}`)?.parentElement?.scrollIntoView({ block: 'start' });
   show();
-  // Its page tells its height a moment later; "Add a phone" (`add=phone`) then brings its own code into view.
-  if (!route.query.add) setTimeout(show, 500);
+  // Its page tells its height a moment later; a phone's code (`add=phone`, `renew=<id>`) then comes into view by itself.
+  if (!route.query.add && !route.query.renew) setTimeout(show, 500);
 }, { immediate: true });
 
 /** autobyteus-vpn-945 (design): settings that opened by themselves after Install come into view. */

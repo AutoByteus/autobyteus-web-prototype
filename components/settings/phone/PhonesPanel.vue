@@ -2,15 +2,17 @@
   <!-- Nodes › Phone Setup (autobyteus-395): connect a phone to the window's node, one tab per way to connect. -->
   <section class="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="phones-panel">
     <div class="px-6 pb-6 pt-6">
-      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-        <div class="min-w-[16rem] max-w-xl flex-1">
+      <!-- phone-vpn-path-951 (design): beside the title when the card has room for both, else under it and on the left like the rest. -->
+      <div class="phones-head">
+      <div class="phones-head-row">
+        <div class="min-w-0 max-w-xl flex-1">
           <h3 class="text-lg font-semibold leading-7 text-slate-900">{{ t('settings.components.settings.phone.panel.title') }}</h3>
           <p class="mt-0.5 text-sm leading-6 text-slate-500" data-testid="phones-subtitle">
             {{ subtitle.before }}<span class="font-medium text-slate-700">{{ store.nodeName }}</span>{{ subtitle.after }}
           </p>
         </div>
-        <div class="max-w-xs flex-shrink-0 sm:text-right" data-testid="phone-access">
-          <div class="flex items-center gap-3 sm:justify-end">
+        <div class="phones-access" data-testid="phone-access">
+          <div class="phones-access-switch flex items-center gap-3">
             <span id="phone-access-label" class="text-sm font-medium text-slate-900">{{ t('settings.components.settings.phone.access.label') }}</span>
             <span class="text-sm font-medium" :class="store.phoneAccessEnabled ? 'text-emerald-700' : 'text-slate-500'" data-testid="phone-access-state">
               {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.on') : t('settings.components.settings.phone.access.off') }}
@@ -33,6 +35,7 @@
             {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.onLine') : t('settings.components.settings.phone.access.offLine') }}
           </p>
         </div>
+      </div>
       </div>
 
       <p v-if="store.loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="phones-load-error">{{ store.loadError }}</p>
@@ -154,3 +157,13 @@ onBeforeUnmount(() => {
   void store.discardCode();
 });
 </script>
+
+<style scoped>
+.phones-head { container-type: inline-size; }
+.phones-head-row { display: flex; flex-direction: column; gap: 0.75rem; }
+@container (min-width: 40rem) {
+  .phones-head-row { flex-direction: row; align-items: flex-start; justify-content: space-between; column-gap: 2rem; }
+  .phones-access { max-width: 20rem; flex-shrink: 0; text-align: right; }
+  .phones-access-switch { justify-content: flex-end; }
+}
+</style>

@@ -16,8 +16,8 @@
  * - `{ openPage: 'phoneSetup' | 'manageNodes' }` opens that page of AutoByteus: these two only;
  * - `{ saveFile: { fileName, content } }` saves a small text file with the system's own save (a sandboxed frame cannot).
  *
- * phone-vpn-path-951 (design, proposed addition to contract §5): the first message can carry `open: 'addPhone'` beside the language: the page
- * opens its "Add a phone" at once, because the person pressed that button on another page of AutoByteus.
+ * phone-vpn-path-951 (design, proposed addition to contract §5): the first message can carry `open` beside the language, `{ panel: 'addPhone' }` or
+ * `{ panel: 'newCode', device }`: the page opens its "Add a phone", or that device's "New code", at once, because the person pressed that button on another page of AutoByteus.
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
 export const EXTENSION_PAGE_MAX_HEIGHT = 2000
@@ -55,7 +55,7 @@ export const connectExtensionPage = (input: Readonly<{
   statusChanged?: () => void
   openPage?: (page: 'phoneSetup' | 'manageNodes') => void
   /** phone-vpn-path-951: what the page opens at once. */
-  open?: () => 'addPhone' | null
+  open?: () => { panel: 'addPhone' } | { panel: 'newCode', device: string } | null
   saveFile?: (fileName: string, content: string) => void
   now?: () => number
 }>): ExtensionPageBridge => {

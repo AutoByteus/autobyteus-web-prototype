@@ -83,12 +83,12 @@ let seq = 0; const pending = {};
 const post = (m) => parent.postMessage(m, '*');
 const call = (name, input) => new Promise((resolve, reject) => { const id = String(++seq); pending[id] = { resolve, reject }; post({ id, call: name, input: input ?? null }); });
 let LOCALE = null;
-// What AutoByteus asked this page to open at once ('addPhone' from Phone Setup).
-let OPEN = '';
+// What AutoByteus asked this page to open at once, from Phone Setup: { panel: 'addPhone' } or { panel: 'newCode', device }.
+let OPEN = null;
 addEventListener('message', (event) => {
   if (event.source !== parent) return;
   const m = event.data || {};
-  if (typeof m.locale === 'string') { LOCALE = m.locale; if (m.open === 'addPhone') OPEN = m.open; document.documentElement.lang = LOCALE; refresh(); return; }
+  if (typeof m.locale === 'string') { LOCALE = m.locale; if (m.open) OPEN = m.open; document.documentElement.lang = LOCALE; refresh(); return; }
   const p = pending[m.id]; if (!p) return; delete pending[m.id];
   m.ok ? p.resolve(m.output) : p.reject(Object.assign(new Error(m.error || ''), { code: m.code }));
 });
@@ -350,7 +350,11 @@ async function refresh() {
     if (c?.joined) ui.joined = c.joined; else if (c && ui.code) ui.code.over = c.expired;
   }
   await followPhone();
-  if (OPEN === 'addPhone' && ui.s?.state === 'server') { OPEN = ''; if (!ui.s.problem || ui.s.problem.kind === 'addressChanged') { draw(); newPhone(); } }
+  if (OPEN && ui.s?.state === 'server') {
+    const { panel, device } = OPEN; OPEN = null;
+    const known = panel === 'addPhone' || ui.s.devices.some((d) => d.id === device && d.kind === 'phone');
+    if (known && (!ui.s.problem || ui.s.problem.kind === 'addressChanged')) { draw(); newPhone(panel === 'addPhone' ? null : device); }
+  }
   const now = JSON.stringify([ui.s?.state, ui.s?.online, ui.s?.problem]);
   if (before && now !== before) post({ statusChanged: true });
   before = now;

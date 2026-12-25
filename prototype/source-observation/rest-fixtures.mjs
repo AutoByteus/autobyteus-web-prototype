@@ -21,12 +21,12 @@ const restStateOf = (state) => {
   const iso = (offsetMs) => new Date(now + offsetMs).toISOString()
   const device = (id, name, extra = {}) => ({ deviceId: id, displayName: name, clientFacingBaseUrl: 'http://192.168.2.10:29695', connectionWay: null, createdAt: iso(-30 * 24 * 60 * MINUTE), lastSeenAt: null, revokedAt: null, ...extra })
   // phone-vpn-path-951 (design): `vpn_first` is a node as installed (Phone access off, no phone); `vpn_old_phone` has a phone paired through Tailscale.
-  const none = ['no_phones', 'vpn_phone', 'vpn_first', 'vpn_old_phone'].includes(phone)
+  const none = ['no_phones', 'vpn_phone', 'vpn_first', 'vpn_old_phone', 'vpn_mixed'].includes(phone)
   state.restState = {
     phoneAccessEnabled: phoneAccessNow() ? phoneAccessNow() === 'on' : !['access_off', 'vpn_first'].includes(phone),
     updatedAt: iso(-24 * 60 * MINUTE),
     sessions: 0,
-    active: phone === 'vpn_phone' ? [{ ...device945(0), lastSeenAt: iso(-2 * 60 * MINUTE) }] : phone === 'vpn_old_phone' ? [device('device-old', 'Pixel 9', { connectionWay: 'tailscale', lastSeenAt: iso(-3 * 60 * MINUTE) })] : none ? [] : [
+    active: phone === 'vpn_mixed' ? ['Pixel 8', 'Galaxy S24'].map((name) => ({ ...device945(name), displayName: name, lastSeenAt: iso(-3 * 60 * MINUTE) })) : phone === 'vpn_phone' ? [{ ...device945(0), lastSeenAt: iso(-2 * 60 * MINUTE) }] : phone === 'vpn_old_phone' ? [device('device-old', 'Pixel 9', { connectionWay: 'tailscale', lastSeenAt: iso(-3 * 60 * MINUTE) })] : none ? [] : [
       device('device-pixel-8', 'Pixel 8', { connectionWay: 'tailscale', lastSeenAt: iso(-2 * MINUTE) }),
       device('device-galaxy-tab', 'Galaxy Tab', { connectionWay: 'local_network', lastSeenAt: iso(-26 * 60 * MINUTE) }),
       device('device-new-phone', 'Phone', { connectionWay: 'tailscale', lastSeenAt: null }),
@@ -37,7 +37,7 @@ const restStateOf = (state) => {
       revokedAt: iso(-(index + 1) * 26 * 60 * MINUTE),
     })),
   }
-  // After a reload the phones of the stand-in are still connected.
+  // `vpn_mixed`: the phones of `phones_mixed`. After a reload the phones of the stand-in are still connected.
   if (readPhone()) { takeJoinedPhones(); const has = new Set(state.restState.active.filter((d) => d.connectionWay === 'vpn').map((d) => d.displayName)); for (const name of pairedPhones()) if (!has.has(name)) state.restState.active.unshift({ ...device945(name), displayName: name }) }
   sayPhoneAccess(state.restState.phoneAccessEnabled)
   return state.restState

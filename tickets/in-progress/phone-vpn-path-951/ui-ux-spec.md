@@ -2,12 +2,12 @@
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review` (round 1; nothing here is approved yet)
+- Status: `Ready for Review` (round 2, with the Solution Designer first; nothing here is approved yet)
 - Request / ticket: `phone-vpn-path-951` (autobyteus-951)
-- Related requirements revision: SR-002
-- Related IDs: UC-001 to UC-008, REQ-001 to REQ-008, AC-001 to AC-008, AC-010, DEC-001 to DEC-004
+- Related requirements revision: SR-003
+- Related IDs: UC-001 to UC-008, REQ-001 to REQ-008, AC-001 to AC-008, AC-010, DEC-001 to DEC-005
 - Review URL: <http://127.0.0.1:3951/review-951>
-- User confirmation: none yet
+- User confirmation: given in advance by the user, on the condition that the Solution Designer's review passes (DEC-005). That review of round 2 is open.
 
 ## Repository And Baseline Provenance
 
@@ -29,8 +29,8 @@
 | ID | Surface | Entry | Pictures (`review-pictures/`) |
 | --- | --- | --- | --- |
 | UIS-001 | The extension's page, Add a phone | Settings › Extensions › AutoByteus VPN › Add a phone; Phone Setup › Add a phone | `computer/01`–`08`, `12`, `40`, `41` |
-| UIS-002 | The extension's page, New code for a phone | the phone's row, after a change of address or port | `computer/09`–`11` |
-| UIS-003 | Phone Setup, the AutoByteus VPN tab | Nodes › Phone Setup; "Next: connect AutoByteus"; the row's "Connect AutoByteus" | `computer/20`–`30` |
+| UIS-002 | The extension's page, New code for a phone | the phone's row, after a change of address or port; Phone Setup › New code | `computer/09`–`11`, `33` |
+| UIS-003 | Phone Setup, the AutoByteus VPN tab | Nodes › Phone Setup; "Next: connect AutoByteus"; the row's "Connect AutoByteus" | `computer/20`–`36` |
 | UIS-004 | Phone app: a WireGuard code was scanned | Scan | `phone/60`, `61`, `64` |
 | UIS-005 | Phone app: the computer offers itself | start of the app, coming back to it, after UIS-004 | `phone/62`, `63`, `67` |
 | UIS-006 | Phone app: Can't reach | the last computer or a scanned one doesn't answer | `phone/65`, `66`, `68`–`71` |
@@ -54,31 +54,53 @@ The panel takes the place of the buttons Add a computer and Add a phone, as Add 
 - Changing the port in the panel makes a new code at once, because the code holds the port; the instructions stay open.
 - Devices list: a new phone appears when it first connects. Its name is "Phone" until AutoByteus on it connects, then the phone's own name. A name in use gets a number: "Phone (2)", "Pixel 9 (2)". An entry whose code was replaced or expired is dropped.
 - A phone on the VPN whose AutoByteus is not connected has a blue link in its row, **Connect AutoByteus / 连接 AutoByteus**, which opens the same place as Next.
-- With `add=phone` in the address (Phone Setup's button) the panel opens at once and its code is in view; the address loses `add` so that going back makes no new code.
+- With `add=phone` in the address (Phone Setup's button) the panel opens at once and its code is in view; the address loses `add` so that going back makes no new code. `renew={device}` does the same for UIS-002.
 
 ## UIS-002 New code for a phone
 
-The same code card in the phone's row, without a step count. Title: New code for {phone} / {phone} 的新二维码. Lines: In WireGuard on {phone}, delete the old entry. · Tap + and scan this code. Any name will do. · Turn on its switch. / 在 {phone} 的 WireGuard 中删除旧条目。 · 点按 +，扫描此二维码。名称随意。 · 打开它的开关。
+The same code card in the phone's row, without a step count. It opens from the row, or at once from Phone Setup's New code. Title: New code for {phone} / {phone} 的新二维码. Lines: In WireGuard on {phone}, delete the old entry. · Tap + and scan this code. Any name will do. · Turn on its switch. / 在 {phone} 的 WireGuard 中删除旧条目。 · 点按 +，扫描此二维码。名称随意。 · 打开它的开关。
 
 It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 VPN。" and Close. If AutoByteus on that phone was never connected, it ends with "The phone is on your VPN." and Next: connect AutoByteus.
 
 ## UIS-003 Phone Setup, the AutoByteus VPN tab
 
-| State | English | Chinese | Actions (main first) |
+One sentence about the phones and the one button that helps now. With phones in different states, the first row that is true for any of them is shown, in this order:
+
+| Order | State | English | Chinese | Actions (main first) | Picture |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A phone waits for AutoByteus | The phone is on your VPN. Now connect AutoByteus on it. | 手机已在你的 VPN 上。现在请在手机上连接 AutoByteus。 | **Show QR code**, or **Turn on and show QR code** while Phone access is off | `21`, `25`, `31` |
+| 2 | A phone has the old address or port | {phone} needs a new WireGuard code. | {phone} 需要新的 WireGuard 二维码。 | **New code / 新的二维码** → that phone's code on the extension's page (UIS-002), open and in view | `28`, `32`, `33` |
+| 3 | A phone's switch is off | {phone} is not on your VPN now. Turn on the switch in WireGuard on it. (several: "Pixel 8 and Galaxy S24 are …, on them.") | {phone} 现在不在你的 VPN 上。请打开它的 WireGuard 中的开关。 | Add another phone (secondary; nothing on this computer helps the phone) | `27`, `34` |
+| 4 | All connected | ✓ {phone} is connected to {node}. (several: "Pixel 9 and Pixel 8 are …") | ✓ {phone} 已连接到 {node}。 | **Add another phone / 添加另一部手机** → UIS-001; Show QR code (secondary) | `26` |
+| 5 | No phone added | No phone is on your VPN yet. | 你的 VPN 上还没有手机。 | **Add a phone / 添加手机** → UIS-001 | `20` |
+
+- State 2 names one phone at a time: the next one follows when this one is done.
+- When a phone connects while this tab is open, it says so first, with that phone's name and the buttons of state 4 (`24`). Opening the tab again starts from the order above.
+- The code is the main button only in state 1. A further phone is not on the VPN yet, so AutoByteus's code alone would not help it.
+
+| Other states | English | Chinese | Actions |
 | --- | --- | --- | --- |
-| No phone added | No phone is on your VPN yet. | 你的 VPN 上还没有手机。 | Add a phone / 添加手机 → UIS-001 |
-| A phone waits for AutoByteus | The phone is on your VPN. Now connect AutoByteus on it. | 手机已在你的 VPN 上。现在请在手机上连接 AutoByteus。 | Show QR code, or Turn on and show QR code while Phone access is off |
-| All connected | {phones} is/are on your VPN. | {phones} 在你的 VPN 上。 | Show QR code; Add another phone → UIS-001 |
-| Phone's switch is off | {phone} is not on your VPN now. Turn on the switch in WireGuard on it. | {phone} 现在不在你的 VPN 上。请打开它的 WireGuard 中的开关。 | Add another phone (secondary) |
-| Address or port changed | {phone} needs a new WireGuard code. | {phone} 需要新的 WireGuard 二维码。 | Open AutoByteus VPN |
-| Code | Step 2 of 2 (only while a phone waits) · **Connect AutoByteus** · Scan with AutoByteus · Open AutoByteus on the phone. No app yet? Scan with the phone’s camera to connect in the browser. · Tap Scan and scan this code, or tap Connect if it shows {node}. | 第 2 步，共 2 步 · **连接 AutoByteus** · 用 AutoByteus 扫描 · 在手机上打开 AutoByteus。还没有应用？用手机相机扫描即可在浏览器中连接。 · 点按 Scan，扫描此二维码；如果已显示 {node}，点按 Connect。 | Close; New code when it expired |
-| The phone can’t reach {node}? | Leave the switch in WireGuard on, and don’t open Tailscale. · In AutoByteus, tap Scan again and scan this code. | 让 WireGuard 的开关保持打开，不要打开 Tailscale。 · 在 AutoByteus 中点按 Scan again，扫描此二维码。 | a fold under the code |
-| Connected | {phone} is connected to {node}. | {phone} 已连接到 {node}。 | Add another phone |
 | This computer only joined | The phone must be on your VPN. Add it on {server} first. | 手机必须先加入你的 VPN。请先在 {server} 上添加它。 | Show QR code |
 | Not set up, off or not ready | as today | as today | Open AutoByteus VPN |
 
+### The code (Step 2)
+
+The same order as Step 1 on the extension's page, from top to bottom (`22`, `23`, `36`; expired: `35`):
+
+1. Step 2 of 2 / 第 2 步，共 2 步 (only while a phone waits), then the title **Connect AutoByteus / 连接 AutoByteus**.
+2. Left: the code card with "Scan with AutoByteus / 用 AutoByteus 扫描".
+3. Right: the lines. Open AutoByteus on the phone. / 在手机上打开 AutoByteus。 — under it, small and grey: No app yet? Scan with the phone’s camera to connect in the browser. / 还没有应用？用手机相机扫描即可在浏览器中连接。 — Tap Scan and scan this code, or tap Connect if it shows {node}. / 点按 Scan，扫描此二维码；如果已显示 {node}，点按 Connect。
+4. Right: the timer, as today.
+5. Right: two folds. **The phone can’t reach {node}? / 手机连接不到 {node}？**: Leave the switch in WireGuard on, and don’t open Tailscale. · In AutoByteus, tap Scan again and scan this code. / 让 WireGuard 的开关保持打开，不要打开 Tailscale。 · 在 AutoByteus 中点按 Scan again，扫描此二维码。 **About this code**: its text as today.
+6. Last, under both: Close.
+
+- Expired: step and title stay; "The code expired." / "二维码已过期。" in red; New code (main), Close.
+- The line "Works once, for 5 minutes." does not stand on this tab: the timer shows the time and About this code says that it is a one-time code. The other tabs keep their layout, texts and small line.
 - "Next: connect AutoByteus" opens this tab with the code already there, unless Phone access is off (it is off on a new node): then the button says that it turns it on.
-- The small line under the code says only "Works once, for 5 minutes." / "仅可使用一次，有效 5 分钟。", because the first line already helps a phone without the app. The timer and About this code are unchanged, and so are the other tabs with their longer small line.
+
+### Phone access beside the title
+
+Beside the title and right-aligned while the header has at least 640 px; otherwise under the subtitle and left-aligned like the rest (`25` at 1440, 1000 and 390 px). It never runs out of the card. This header stands above all tabs; its texts do not change.
 
 ## UIS-004 to UIS-007 Phone apps (English, Android and iPhone)
 
@@ -114,6 +136,8 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 | UXJ-006 | Phone Setup first, no phone on the VPN | Add a phone → the extension's page with the code | continues as UXJ-001 | `setupnone-*` |
 | UXJ-007 | Port closed | the warning → How to open it → the port is opened → the page goes on by itself | as UXJ-001 | `closed-*` |
 | UXJ-008 | The address changed | New code → delete the old entry, scan, switch on → back in AutoByteus | the open app, without a second code | `newcode-*` |
+| UXJ-009 | The same, Phone Setup opened first | "Pixel 9 needs a new WireGuard code." → New code → the extension's page with that phone's code → scan, switch on | "Pixel 9 is back on your VPN." | `setupcode-*` |
+| UXJ-010 | Three phones: one waits, one has the old address, one is off | Show QR code → Connect → "Pixel 9 is connected" → Phone Setup opened again: "Pixel 8 needs a new WireGuard code." → New code → opened again: "Galaxy S24 is not on your VPN now." | the order of UIS-003 | `mixed-*`, `computer/31`–`34` |
 
 ## Visual, Responsive, Accessibility, Motion
 
@@ -127,7 +151,7 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 
 | Need of the UI | In the reference | Production |
 | --- | --- | --- |
-| The extension's page opens "Add a phone" at once | the first message to the page carries `open: 'addPhone'` | an addition to the page contract, or another way |
+| The extension's page opens "Add a phone", or one phone's "New code", at once | the first message to the page carries `open: { panel: 'addPhone' }` or `{ panel: 'newCode', device }` | an addition to the page contract, or another way |
 | The extension's page draws the code | the action returns the drawing | architecture decides who draws it; the key must not be logged |
 | Per phone: on the VPN, AutoByteus connected, code still valid | asked every second | the page already learns the first two every 2 s |
 | Phone access on or off when the phone asks for the offer | off: no offer | same today |
@@ -139,4 +163,4 @@ It ends with "✓ {phone} is back on your VPN." / "✓ {phone} 已回到你的 V
 
 - Q1 (answered by the Solution Designer, 2026-12-25): both connections stay and their way is named; nothing is removed without being asked for.
 - Q2 (answered): WireGuard's own published texts ask for a tunnel name after the scan on Android and iPhone. The run with the real apps will confirm it.
-- Open: the user's approval of the screens and the wording.
+- Open: the Solution Designer's review of round 2 (DEC-005).

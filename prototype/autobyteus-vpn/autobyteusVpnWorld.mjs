@@ -40,6 +40,7 @@ export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-US
  *   server_domain — as `server`, at vpn.example.net, kept up to date by this computer;
  *   phone_on_vpn — (951) as `server`, and a second phone is on the VPN; AutoByteus on it was never connected;
  *   new_code_unpaired — (951) as `address_changed`; AutoByteus on Pixel 9 was never connected;
+ *   phones_mixed — (951) three phones: Pixel 8 has the old address, Galaxy S24 is switched off, and a new one waits for AutoByteus;
  *   phone_waits — as `server_new`; the phone that scans never connects (the port is closed);
  *   phone_code — as `server_new`; AutoByteus on the phone doesn't offer the computer, so it scans Phone Setup's code;
  *   domain_refused / domain_unreachable — as `server_domain`; the domain provider refuses the password / does not answer;
@@ -52,7 +53,7 @@ export const EXAMPLE_CODES = { 'abvpn_EXAMPLE-CLOUD': 'cloud', 'abvpn_EXAMPLE-US
  *   standby — installed and off, while Tailscale is on (with `autobyteus.prototype.extensions` = network_joined);
  *   server_and_tailscale — as `server`, with Tailscale installed and off (switching away ends the VPN).
  */
-export const SEEDS = ['', 'installed', 'server_new', 'server', 'phone_on_vpn', 'new_code_unpaired', 'server_domain', 'phone_waits', 'phone_code', 'domain_refused', 'domain_unreachable',
+export const SEEDS = ['', 'installed', 'server_new', 'server', 'phone_on_vpn', 'phones_mixed', 'new_code_unpaired', 'server_domain', 'phone_waits', 'phone_code', 'domain_refused', 'domain_unreachable',
   'address_unknown', 'address_changed', 'away', 'port_in_use', 'cloud', 'joined', 'joined_no_answer', 'standby', 'server_and_tailscale']
 
 const now = () => Date.now()
@@ -72,7 +73,7 @@ const fresh = (seed) => {
   if (seed === '') return s
   s.installed = { home: true, linux: true }
   s.enabled = { home: seed !== 'standby', linux: true }
-  const withDevices = ['server', 'phone_on_vpn', 'new_code_unpaired', 'server_domain', 'domain_refused', 'domain_unreachable', 'address_changed', 'away', 'port_in_use', 'server_and_tailscale']
+  const withDevices = ['server', 'phone_on_vpn', 'phones_mixed', 'new_code_unpaired', 'server_domain', 'domain_refused', 'domain_unreachable', 'address_changed', 'away', 'port_in_use', 'server_and_tailscale']
   if (['server_new', 'phone_waits', 'phone_code', 'address_unknown', 'cloud', ...withDevices].includes(seed)) {
     const devices = withDevices.includes(seed) ? devicesOf() : []
     s.server = serverOn('home', seed === 'cloud' ? 'Cloud server' : 'Home Mac', { devices, reached: devices.length > 0, next: 2 + devices.length })
@@ -84,6 +85,10 @@ const fresh = (seed) => {
   if (seed === 'domain_unreachable') s.server.problem = { kind: 'domainUnreachable' }
   if (seed === 'address_unknown') s.server.address = null
   if (seed === 'phone_on_vpn') { s.server.devices.push({ id: 'd-new', kind: 'phone', name: 'Phone', ip: '10.94.0.5', state: 'connected', at: now(), paired: false, code: 'seed' }); s.server.next += 1 }
+  if (seed === 'phones_mixed') {
+    const phone = (id, name, ip, extra) => ({ id, kind: 'phone', name, ip, state: 'away', at: now() - 3 * HOUR, paired: true, ...extra })
+    s.server.devices = [officePc(), phone('d-pixel-8', 'Pixel 8', '10.94.0.3', { old: PUBLIC_NEXT }), phone('d-galaxy', 'Galaxy S24', '10.94.0.4'), phone('d-new', 'Phone', '10.94.0.5', { state: 'connected', at: now(), paired: false, code: 'seed' })]
+  }
   if (seed === 'new_code_unpaired') Object.assign(s.server.devices.find((d) => d.kind === 'phone'), { name: 'Phone', paired: false })
   if (seed === 'address_changed' || seed === 'new_code_unpaired') { s.server.address = PUBLIC_NEXT; s.server.problem = { kind: 'addressChanged', from: PUBLIC }; lose(); s.server.devices.forEach((d) => { d.old = PUBLIC }) }
   if (seed === 'away') { s.server.problem = { kind: 'away' }; lose() }
