@@ -11,6 +11,8 @@ import { useNodeStore } from '~/stores/nodeStore'
 export const useNodeAutoUpdateStore = defineStore('nodeAutoUpdate', () => {
   const nodes = useNodeStore()
   const entries = ref<NodeAutoUpdateEntries>({})
+  /** controlled-paired-nodes-950: the switch's last change was not saved, by desktop entry; the row says it in a note. */
+  const saveFailed = ref<Record<string, boolean>>({})
   let listening = false
 
   /** Desktop only: a browser window has no desktop shell to keep the switch or run the updates. */
@@ -50,5 +52,5 @@ export const useNodeAutoUpdateStore = defineStore('nodeAutoUpdate', () => {
     await window.electronAPI.recheckNodeAutoUpdate(entryId)
   }
 
-  return { entries, supported, initialize, outcomeOf, isEnabled, setEnabled, markRead, recheck }
+  return { entries, saveFailed, supported, initialize, outcomeOf, isEnabled, setEnabled, markRead, recheck }
 })

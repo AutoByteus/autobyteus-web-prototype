@@ -6,7 +6,7 @@
 - Requested by: Solution Designer (run `solution_designer_9a251f95a3bb4457bc9fd6d1161a4fb0`), for the user, 2026-12-25
 - Request and requirements: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions/tickets/in-progress/autobyteus-950-controlled-node-actions/` (`product-design-request.md`, `requirements-doc.md` SR-003, `investigation-notes.md`)
 - Mode: Product Experience Design (changes the accepted Nodes page)
-- Status: `Awaiting User Review` (round 1: with the Solution Designer first)
+- Status: `Awaiting User Review` (round 3: with the Solution Designer first)
 
 ### Decision questions
 
@@ -40,6 +40,7 @@ Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server,
 - 2026-12-25 round 1 built and clicked through at 1440, 1100, 768 and 390 px, English and Chinese. Captures: `review-captures/round-1/` (not normative). Sent to the Solution Designer.
 - 2026-12-25 Solution Designer's review of round 1 (`product-design-review.md` in the request's folder): PD-1…PD-5, conditions on B-1 and B-5. All applied in round 2; captures `review-captures/round-2/`. Sent back to the Solution Designer.
 - 2026-12-25 Solution Designer satisfied with round 2 and shows it to the user. B-6 (no "Not reachable" note under a stopped computer) taken back at its word: today's note stays; follow-up F-4. Pictures R2-01…05 and R2-27…30 retaken.
+- 2026-12-25 round 3 requested: the logic stays, the look is not clean enough beside the approved Agent Runtimes page (PD-6…PD-10). Rebuilt as quiet columns, compared with that page at 1440 and 390 px, clicked through again. Captures `review-captures/round-3/`. Sent to the Solution Designer.
 
 ## Integration And Cleanup
 

@@ -4,16 +4,30 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 
 ## Status And User Confirmation
 
-- Status: `Ready for User Review`. Not approved. Final normative screenshots (`VIS-*`) follow the user's approval; until then the pictures are the review captures of round 2, `review-captures/round-2/R2-*`; `round-1/` holds the first round and today's page (`R1-00`).
+- Status: `Ready for User Review`. Not approved. Final normative screenshots (`VIS-*`) follow the user's approval; until then the pictures are the review captures of round 3, `review-captures/round-3/R3-*`. Rounds 1 and 2 are history; `round-1/R1-00` is today's page.
 - Request / ticket: `controlled-paired-nodes-950`, package `autobyteus-950-controlled-node-actions`
 - Requirements: `requirements-doc.md` SR-003; UC-001…008, REQ-001…005, AC-001…007
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: `http://127.0.0.1:3950/nodes?nodeTab=manage` (see "How to open it")
 - Explicit user-confirmation reference: none yet
-- Review: Solution Designer's round 1 (`product-design-review.md`, PD-1…PD-5) is applied; see "Changes In Round 2"
+- Review: Solution Designer's rounds 1 and 2 (`product-design-review.md`, PD-1…PD-10) are applied; see "Changes In Round 3"
 - Final check date: after approval
 
+## Changes In Round 3
+
+The logic of round 2 stays; the look is new. The measure is the approved Agent Runtimes page (`tickets/done/runtime-accounts-redesign-498/visual-references/VIS-02-several-en-1440.png`); R3-01 and R3-02 stand both pages side by side.
+
+| ID | Change | Pictures |
+| --- | --- | --- |
+| PD-6 | Each fact once: the list's title says "controlled" or "paired"; the rows have no such mark | R3-03…R3-07 |
+| PD-7 | A healthy row is two lines, 72 px high (about 180 before). Column headings carry the labels, so "Server", "Update automatically" and its explanation do not repeat | R3-01…R3-07 |
+| PD-8 | No filled marks and no icons. One small dot per row; blue words do something, dark grey words end something | R3-03…R3-07 |
+| PD-9 | Unpair and Remove: a title and two short lines | R3-20…R3-29 |
+| PD-10 | Only a problem, an update or something he just did adds a line, in one form for all: a small coloured dot, the words, the link | R3-30…R3-36 |
+
 ## Changes In Round 2
+
+Its logic and words of asking to pair stay. Marks, icons and the "Ends, Stays, To undo" table are replaced by round 3.
 
 | ID | Change | Pictures |
 | --- | --- | --- |
@@ -37,15 +51,16 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 
 **The four answers**
 
-1. **Two halves with the same form.** Left: control, whose node it is, and what control gives (server version, updates). Right: pairing, and what pairing gives (the agents). Each half starts with one mark that is always there, also when the answer is no: `Controlled` or `Not controlled`; `Paired` or `Not paired`. Control has a key and is blue; pairing has the pairing icon and is green. The place is the same in both lists, so he can compare rows by looking down one column.
-2. **The row moves only when the node accepted the code, and then says so.** It scrolls into view, is highlighted for 2.5 s and has the focus. One line under it: "You now control workshop-pc. It moved here from Paired nodes and is still paired."
-3. **Open and Remove are words**, top right, on every node this app controls, also when it does not answer or needs connecting. The other actions stand after the fact they change: `Unpair` after Paired, `Pair` after Not paired, `Control` after Not controlled.
-4. **Unpair and Remove answer the same three questions**: Ends, Stays, To undo.
+1. **The list says whether he controls the node, the columns say the rest.** Controlled nodes: Node, Version, Auto-update, Pairing. Paired nodes: Node, Owner, Agents. The columns and the actions stand in the same place in both lists.
+2. **The row moves only when the node accepted the code, and then says so.** It scrolls into view, is highlighted for 2.5 s and has the focus. One line under it: "You now control workshop-pc. It is still paired."
+3. **Open and Remove are words at the end of every row** under Controlled nodes, also when the node does not answer or needs connecting. The rows of Paired nodes have Control and Unpair in the same place.
+4. **Unpair and Remove cannot be mixed up.** On a controlled node Unpair stands beside "Paired", in the Pairing column, and asks there; Remove stands at the row's end and asks in a dialog. Each question says in one line what ends and in one line what he can do after it.
 
 **Alternatives considered, not built**
 
 - One list with filters, or a third section "Controlled and paired": it changes a page he knows, and a node would still change its section.
-- Renaming Paired nodes to "Paired, not controlled": the marks in the row say it now; other texts and extensions name the section "Paired nodes".
+- Marks in the row for controlled and paired (rounds 1 and 2): they repeat the title on every row.
+- Renaming Paired nodes to "Paired, not controlled": the line under the title says it; other texts and extensions name the section "Paired nodes".
 - One sentence per row ("You control this node, and it is paired"): he would have to read each row instead of seeing it.
 - A question "Is this node yours?" when it moves: a non-goal (DEC-001, DEC-003).
 
@@ -61,89 +76,105 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 | ID | UI/UX obligation | Where |
 | --- | --- | --- |
 | REQ-001, AC-001, AC-004 | Open and Remove on every row under Controlled nodes, whatever the pairing record says | Rows A1–A8 |
-| REQ-002, AC-001 | A controlled row says "Your node", never a teammate's | Rows A1–A8 |
-| REQ-002, AC-005 | Unpair says that the node stays in the list | Unpair, controlled |
+| REQ-002, AC-001 | A controlled row says nothing about an owner, so never a teammate's | Rows A1–A8 |
+| REQ-002, AC-005 | Unpair says that he still controls the node and can pair it again | Unpair, controlled |
 | REQ-003, REQ-004 | The record is corrected without any word or click in the UI; the row looks the same before and after | workshop-pc in both starting states: its record says `teammate` |
 | REQ-005, AC-007, UC-007 | A node he does not control: whose it is when known, no Open, no Remove | Rows B1, B2 |
 | UC-001 | The move from Paired nodes to Controlled nodes | UXJ-1, UXJ-2 |
 
 **Quoted texts that change** (accepted by the Solution Designer; `requirements-doc.md` gets them after the user's approval):
 
-- AC-005: "It stays in your Nodes list, and you can pair it again." becomes Stays: "You still control it, and it stays in Controlled nodes." and To undo: "Pair it again with one click."
-- AC-007: "Teammate · …" becomes the mark "Not controlled", with "bob@example.com's node" when the account is known, and nothing about the owner when it is not.
-- AC-001: "Agents on both nodes can work together." is no longer a line in each row. It is the lead of Paired nodes, and the tooltip of the mark Paired.
+- AC-005: "It stays in your Nodes list, and you can pair it again." becomes "You still control it and can pair it again."
+- AC-007: "Teammate · …" becomes the Owner column: the account when it is known, "You" for his own, "–" when it is not known.
+- AC-001: "Agents on both nodes can work together." is no longer a line in each row. The line under Paired nodes says it, and so does the tooltip of "Paired".
 
 ## Row Specification
 
 ### What each kind of row shows
 
-| Row | Example | Left: control | Right: pairing | Top right |
+"Quiet" means: no third line.
+
+| Row | Example | Columns | Actions | Under the row |
 | --- | --- | --- | --- | --- |
-| A1 Controlled and paired | workshop-pc | `Controlled` Your node; server version, update | `Paired` Unpair; agents | Open, Remove |
-| A2 Same, paired over a private network | cellar-nas | as A1 | `Paired` over Tailscale, Unpair; agents | Open, Remove |
-| A3 Controlled, not paired | render-box | as A1 | `Not paired` [Pair] | Open, Remove |
-| A4 Controlled, does not answer | attic-server | `Controlled` Your node | `Paired` Unpair; Connection details | Open, Remove; below: "Not reachable. …" [Check again] |
-| A5 Needs connecting (code missing or revoked) | lab-pc | `Needs connecting` Your node | `Paired` Unpair; agents | Open, Remove; below: the access-code notice, unchanged |
-| A6 This computer's own node, in another node's window | Embedded Node | `Controlled` Your node | as its pairing | Open |
-| A7 A computer made With AutoByteus, running | Invoices `computer` | as A1 | as A1 | Open, Remove |
-| A8 The same, stopped | Books `computer` Stopped, grey dot | `Controlled` Your node | `Paired` Unpair; Connection details | Open (starts it), Remove; below: "Not reachable. …" [Check again], as today |
-| B1 Paired only, on another person's account | bob-laptop | `Not controlled` bob@example.com's node | `Paired` over Tailscale, Unpair; agents | none |
-| B2 Paired only, owner not known (paired by request, by address) | erin-pc; workshop-pc before the code | `Not controlled` Control | `Paired` Unpair; agents | none |
-| B3 Paired only, his own by its record | den-mac | `Not controlled` Your node, Control | `Paired` Unpair; agents | none |
-| B1b As B1, while his own account is not known (private network off) | bob-laptop, seed `network_off` | `Not controlled` bob@example.com's node, Control | `Paired` over Tailscale, "Tailscale is not on", Unpair; agents | none |
-| B4 Paired only, on his own account, record says teammate | — | `Not controlled` On your account, Control | `Paired` over Tailscale, Unpair | none |
-| Paired before node keys (either list) | seed `after_update` | as its list | `Paired before the update` [Pair again], and today's waiting and older-version texts | as its list |
+| A1 Controlled and paired | workshop-pc | version; switch; Paired Unpair, under it "2 Agents ›" | Open, Remove | quiet |
+| A1u The same, with an update | docker | under the version "Update to {version}" | Open, Remove | quiet |
+| A2 Paired over a private network | cellar-nas | as A1; "over Tailscale" is in the connection details and the tooltip of "Paired" | Open, Remove | quiet |
+| A3 Controlled, not paired | render-box | Pairing: Not paired Pair | Open, Remove | quiet |
+| A4 Does not answer | attic-server | version "–", no switch; "Connection details ›" | Open, Remove | "Not reachable. No answer from that address. Check again" |
+| A5 Needs connecting (code missing or revoked) | lab-pc | version "–", no switch | Open, Remove | "Needs connecting. Paste an access code from lab-pc. How to get one", field, Connect |
+| A6 This computer's own node, in another node's window | Embedded Node | version "–"; its pairing | Open | quiet |
+| A7 A computer made With AutoByteus, running | Invoices | after the name the plain word "computer" | Open, Remove | quiet |
+| A8 The same, stopped | Books | "computer · Stopped", grey dot | Open (starts it), Remove | today's "Not reachable. … Check again" |
+| B1 Paired only, on another person's account | bob-laptop | Owner bob@example.com; "2 Agents ›" | Unpair | quiet |
+| B2 Paired only, owner not known | erin-pc; workshop-pc before the code | Owner "–" | Control, Unpair | quiet |
+| B3 Paired only, his own by its record or its account | den-mac | Owner You | Control, Unpair | quiet |
+| B1b As B1, his own account not known (private network off) | bob-laptop, seed `network_off` | Owner bob@example.com | Control, Unpair | "Tailscale is not on" |
+| Paired before node keys (either list) | seed `after_update` | in the Pairing or Agents column: "Paired before the update", under it "Pair again", or today's waiting and older-version texts | as its list, without Unpair | quiet |
 
-A computer made With AutoByteus keeps the label and the state where they are today: after the name, on its line. The "Not reachable" note stands below a stopped computer's row, and Check again asks it again, as today.
+### Whose node it is (Paired nodes only), in this order
 
-### Whose node it is, in this order
+1. Its record says `own`, or its account is the user's own: **You**.
+2. Its record has another account, or the user's own is not known now: **the account**.
+3. Otherwise **–** (read as "Not known"): a request and Accept do not say whose node it is.
 
-1. The app has an entry for it (Controlled nodes): **Your node**.
-2. Its record says `own`: **Your node**.
-3. Its record has an account, and it is the user's own: **On your account**.
-4. Its record has another account, or the user's own is not known now: **{account}'s node**.
-5. Otherwise nothing: a request and Accept do not say whose node it is.
+### Look
 
-### The marks
-
-| Mark | Icon | Background / text | Tooltip |
-| --- | --- | --- | --- |
-| Controlled | key | blue-50 / blue-700 | This AutoByteus can open it, change its settings and update it. |
-| Needs connecting | key | amber-50 / amber-800 | This AutoByteus has no access to it now. Paste a new access code below. |
-| Not controlled | key | slate-100 / slate-600 | This AutoByteus cannot open it or change its settings. |
-| Paired | pairing | emerald-50 / emerald-700 | Agents on both nodes can work together. |
-| Not paired | pairing | slate-100 / slate-600 | none |
-| Paired before the update; {provider} is not on | none | amber-50 / amber-800 | none |
-
-- The control mark appears once the desktop has said whether it holds the access. No mark is shown that then changes.
-- A mark is 13 px, weight 500, radius 6 px, padding 2 × 8 px, icon 14 px. The text after it is 13 px slate-600.
+| Part | Value |
+| --- | --- |
+| Column headings | 12 px, weight 500, slate-500; full-width line under them; hidden from screen readers, each value has its own label |
+| Row | 12 px above and below, thin slate-100 line between rows; no hover fill |
+| First line | 28 px: name 16 px semibold slate-900, values 14 px slate-900, "Not paired" and "computer" slate-500 |
+| Second line | 20 px: address mono 12 px slate-500, agents 14 px slate-500 with a small arrow, "Update to …" |
+| Dot before the name | 8 px: green reachable, hollow grey not reachable, red another node answers, grey stopped, a turning ring while checking |
+| To do something | 14 px, weight 500, blue-700, underlined on hover: Open, Pair, Pair again, Control, Update to …, Check again, How to get one, Copy command |
+| To end something | the same in slate-600, red-700 on hover: Remove, Unpair, Cancel |
+| Under the row | from the name's left edge: 6 px dot and text 14 px; amber-700 needs a look, slate-600 information, green-700 done, red-700 error; its link right after the text; no box |
+| Details | open under the row without a box of their own |
 
 ### The actions
 
-| Action | Look | Shown when | Click |
-| --- | --- | --- | --- |
-| Open | bordered button, icon and word, 32 px high | in Controlled nodes, where the app can open windows | opens the node's window, as today |
-| Remove | quiet button, trash icon and word, red on hover | in Controlled nodes, not on this computer's own node | the Remove dialog |
-| Unpair | blue link after the pairing text | paired | the question below the row; the link is hidden while it is open |
-| Pair / Pair again | bordered button, 28 px high | controlled and not paired / paired before the update | as today |
-| Control | blue link after the owner's text | in Paired nodes, in a desktop window; hidden only when its account is known to be another person's, which needs the user's own account | the access-code form below the row |
+| Action | Shown when | Click |
+| --- | --- | --- |
+| Open | in Controlled nodes, where the app can open windows | opens the node's window, as today |
+| Remove | in Controlled nodes, not on this computer's own node | the Remove dialog |
+| Unpair | paired | the question under it; on a controlled node the link is hidden while it is open |
+| Pair / Pair again | controlled and not paired / paired before the update | as today |
+| Control | in Paired nodes, in a desktop window; hidden only when its account is known to be another person's, which needs the user's own account | the access-code form under the row |
+| Update to {version}, the switch | as today | as today |
 
-- The name is still clicked to rename it. The agents' toggle and Connection details are as today.
+- Every function of today's row is still there: rename (click the name), the agents list, connection details, version, update, update automatically.
+- The switch's label is its column heading. "Update automatically. Keep this node on this app's version." is its tooltip, and its accessible name is "Update automatically: {name}".
+- "Updated automatically to {version}" is shown on the visit on which it is new; after that the version says it. A failed automatic update stays, as today.
+- "Checking {name}… up to 20 seconds." appears only when a check takes longer than 3 s; before that the turning ring says it.
 - The note "Agents here can't work with … yet" is not shown any more: "Not paired" says it.
+
+### Notices of `node-connect-start-952` in this row
+
+Its notices take the form of "Under the row". Its texts and conditions do not change.
+
+| Its notice | Form here |
+| --- | --- |
+| Needs connecting, with a code | built here, with its texts (`nodes.nodeCode.needsText`, `howTo`, `way.*`): "How to get one" stands right after the sentence; the three ways open under it |
+| Needs connecting. [Connect] (Docker node on this computer) | amber dot, "Needs connecting.", link Connect |
+| Stopped. [Start] | grey dot, "Stopped.", link Start |
+| Starting {name}… / connecting | the turning ring in place of the dot, slate-600 |
+| Could not start or connect. … | amber dot, the text, its links (Try again, Show details) |
+| {name} is connected / is running | green dot, the text |
+| Not reachable. … Docker is not running … | as A4 |
 
 ## Journey Inventory
 
 | Journey | Start | End | Pictures |
 | --- | --- | --- | --- |
-| UXJ-1 Control on a paired row | workshop-pc in Paired nodes, paired by request | in Controlled nodes, still paired | R2-06…R2-14; R1-08, R1-09, R1-20 |
-| UXJ-2 Add node with the code of a paired node | the same | the same | R1-23, R1-24 |
-| UXJ-3 Unpair, then pair again | workshop-pc controlled and paired | paired again; it never left Controlled nodes | R2-17; R1-13, R1-14, R1-18, R1-21 |
-| UXJ-4 Open | workshop-pc controlled | its window | R1-15 |
-| UXJ-5 Remove | workshop-pc controlled | in no list | R2-18; R1-16, R1-19, R1-22 |
+| UXJ-1 Control on a paired row | workshop-pc in Paired nodes, paired by request | in Controlled nodes, still paired | R3-08…R3-19 |
+| UXJ-2 Add node with the code of a paired node | the same | the same | R1-23 (the hint; the form is not changed) |
+| UXJ-3 Unpair, then pair again | workshop-pc controlled and paired | paired again; it never left Controlled nodes | R3-20…R3-23, R3-28, R3-29 |
+| UXJ-4 Open | workshop-pc controlled | its window | — |
+| UXJ-5 Remove | workshop-pc controlled | in no list | R3-24…R3-27 |
 
 ### UXJ-1
 
-1. `Control` on the row in Paired nodes. Below the row: "Is workshop-pc yours? Paste its access code." and, smaller, "Make one on its computer: in AutoByteus under Nodes → This node → Create access code, or for a Docker node with `autobyteus-docker access-code`." The field has the focus. Button Control, disabled while the field is empty; Cancel; under the field "It then moves to Controlled nodes and stays paired."
+1. `Control` on the row in Paired nodes. Under the row: "Paste an access code from workshop-pc. How to get one". The field has the focus. Button Control, disabled while the field is empty; Cancel. "How to get one" opens three lines: in an AutoByteus that controls it, for a Docker node, for a server install.
 2. A wrong code: red border and today's error under the field ("This is not an access code. …", a code for another node, a used or expired code). The form has no address field, so it never shows an error about a typed address. The row stays where it is and the code stays in the field.
 3. A good code: "Connecting to workshop-pc as its owner…". The row stays in Paired nodes until the node accepted the code.
 4. Accepted: the row is in Controlled nodes, in view, highlighted for 2.5 s, with the focus and the green line (`role="status"`). The green line goes when he leaves the page or unpairs.
@@ -156,11 +187,11 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 
 | ID | From | Action | Feedback | Result |
 | --- | --- | --- | --- | --- |
-| TR-1 | Paired only | Control | form below the row, focus in the field | — |
+| TR-1 | Paired only | Control | form under the row, focus in the field; an open Unpair question closes | — |
 | TR-2 | TR-1 | Control with a good code | "Connecting to … as its owner…" | Controlled and paired; row moved (UXJ-1, step 4) |
 | TR-3 | TR-1 | refused code | red error under the field | unchanged |
 | TR-4 | TR-1 | Cancel or Esc | form closes, focus back on Control | unchanged; not while connecting |
-| TR-5 | Paired | Unpair | question below the row, focus on Cancel | — |
+| TR-5 | Paired | Unpair | question under Unpair, focus on Cancel; an open Control form closes | — |
 | TR-6 | TR-5 | Unpair | "Unpairing…" in place of the link | controlled: `Not paired` [Pair], same place; else the row leaves Paired nodes |
 | TR-7 | TR-5 | Cancel or Esc | question closes, focus back on Unpair | unchanged |
 | TR-8 | Controlled | Remove | dialog, focus on Remove (as today) | removed: in no list, and unpaired |
@@ -172,9 +203,19 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 
 | Place | English | Chinese |
 | --- | --- | --- |
-| Controlled nodes | Your nodes. You can open them, change their settings and update them. | 你的节点。你可以打开它们、更改设置并更新它们。 |
-| Paired nodes | Agents on these nodes and on this node can work together, but you don't control them. Paired nodes that you control are in the list above. | 这些节点与本节点上的智能体可以协作，但你不控制它们。你控制的已配对节点在上方列表中。 |
+| Controlled nodes | You can open, change and update these nodes. | 你可以打开、更改和更新这些节点。 |
+| Paired nodes | You don't control these nodes. Their agents and this node's agents can work together. | 你不控制这些节点。它们的智能体可以与本节点的智能体协作。 |
 | Paired nodes, empty | No paired nodes that you don't control. | 没有你不控制的已配对节点。 |
+
+### In the rows
+
+| Place | English | Chinese |
+| --- | --- | --- |
+| Column headings | Node, Version, Auto-update, Pairing, Owner, Agents | 节点、版本、自动更新、配对、所有者、智能体 |
+| Owner | You; Not known (read aloud for "–") | 你；未知 |
+| After the move | You now control {name}. It is still paired. | 你现在可以控制 {name}。它仍保持配对。 |
+| Paste a code | Paste an access code from {name}. How to get one | 请粘贴来自 {name} 的访问码。如何获取 |
+| No agents, no version | No agents shared; Unknown | 未共享智能体；未知 |
 
 ### Asking to pair, and pairing by address
 
@@ -194,15 +235,15 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 
 ### Unpair and Remove
 
-| Question | Ends | Stays | To undo |
-| --- | --- | --- | --- |
-| Unpair {name}? — controlled | Agents on the two nodes stop working together. | You still control it, and it stays in Controlled nodes. | Pair it again with one click. |
-| Unpair {name}? — not controlled | Agents on the two nodes stop working together. / It leaves Paired nodes. | The node itself, with everything on it. | Ask to pair again, and accept on {name}. |
-| Remove {name} from this AutoByteus? — paired | You no longer control it. / Agents on the two nodes stop working together. | The node itself, with everything on it. | Add it again with a new access code, then pair it. |
-| — not paired | You no longer control it. | the same | Add it again with a new access code. |
-| — needs connecting | It leaves Controlled nodes. (and the pairing line when paired) | the same | as above |
+| Question | First line | Second line |
+| --- | --- | --- |
+| Unpair {name}? — controlled | Agents on the two nodes stop working together. | You still control it and can pair it again. |
+| Unpair {name}? — not controlled | Agents on the two nodes stop working together. | To pair again, ask again and accept on {name}. |
+| Remove {name} from this AutoByteus? — paired | You lose control of it, and the pairing ends. | To add it again, you need a new access code. |
+| — not paired | You lose control of it. | the same |
+| — needs connecting | It leaves your list, and the pairing ends. (not paired: It leaves your list.) | the same |
 
-All texts, with the Chinese ones, are in `localization/messages/{en,zh-CN}/privateNetworkNodes.ts`: `nodes.row.*`, `nodes.takeControl.*`, `nodes.change.*`, `nodes.nodeCode.readPaired`, `nodes.sections.*Lead`, `nodes.sections.pairedEmpty`, `nodes.pairByAddress.*`, `nodes.privateNetwork.requests.agents`.
+All texts, with the Chinese ones, are in `localization/messages/{en,zh-CN}/privateNetworkNodes.ts`: `nodes.row.*`, `nodes.takeControl.label`, `nodes.change.*`, `nodes.nodeCode.*`, `nodes.sections.*Lead`, `nodes.sections.pairedEmpty`, `nodes.pairByAddress.*`, `nodes.privateNetwork.requests.agents`.
 
 ### Form And Input Validation
 
@@ -214,20 +255,21 @@ Widths are those of the Nodes card, not the window.
 
 | Card width | Layout |
 | --- | --- |
-| 40rem and more (window from about 1030 px with the left panel open) | name and actions on the first line; the two halves side by side, equal |
-| 36rem to 40rem | name and actions on the first line; control above pairing |
-| under 36rem (phone width) | name, then Open and Remove, then control, then pairing |
+| 60rem and more (window 1440 px: card 1052 px) | table: Node 1.5fr, Version 1fr, Auto-update 6rem, Pairing 1.2fr, actions 7.75rem; gaps 1.5rem |
+| 44rem to 60rem (window 1100 px: card 713 px) | the same table, tighter: Node 1fr, Version 7rem, Auto-update 4.75rem, Pairing 9.25rem, actions 7.75rem; gaps 0.75rem |
+| under 44rem (small windows, phones) | no headings; name and actions on the first line, the address under them, then each value with its label (12 px, slate-400), as Agent Runtimes does; a long name takes a second line |
 
 - Desktop app, any node's window: as described.
-- A browser window: the app's own list does not exist there, so every paired node is `Not controlled`, without `Control` (R2-34).
+- A browser window: the app's own list does not exist there, so every paired node is under Paired nodes, with Unpair and without Control (R3-35). There is no Auto-update column.
 
 ## Accessibility And Keyboard Behavior
 
-- Tab order in a row: name, Open, Remove, Control, the update controls, Unpair or Pair, the agents' toggle.
+- Tab order in a row: name, Update, the switch, Unpair or Pair, the agents, Open, Remove; in Paired nodes: name, the agents, Control, Unpair.
 - Accessible names carry the node's name: "Open workshop-pc", "Remove workshop-pc", "Unpair workshop-pc", "Control workshop-pc".
 - After the move the focus is on the row itself (`tabindex="-1"`); Tab goes on to its name.
-- Marks are words with an icon; colour is never the only sign.
-- The Unpair question is an `alertdialog` with its title as its name.
+- Every state is in words; the dot has the state as its label, and colour is never the only sign.
+- Each value has its column's name as a label for screen readers.
+- The Unpair question is an `alertdialog` with its title as its name and its two lines as its description.
 
 ## Motion And Transitions
 
@@ -239,8 +281,11 @@ Traceability only.
 
 | Component | Change |
 | --- | --- |
-| `components/settings/nodes/NodeRow.vue` | the row's grid, the two halves, the actions |
-| `NodeControlIcon.vue`, `NodeEndsStays.vue`, `NodeTakeControl.vue` (same folder) | new: key icon; the Ends, Stays, To undo lines; the access-code form |
+| `components/settings/nodes/NodeList.vue` | the column headings and widths of both lists; the look of a line and of a link |
+| `NodeRow.vue` (same folder) | the row's cells, the actions, the Unpair question, the notes |
+| `NodeRowNote.vue`, `NodeCodeForm.vue`, `NodeTakeControl.vue` | new: the form of every note under a row; the access-code form of Needs connecting and Control |
+| `NodeServerUpdate.vue`, `NodeAutoUpdate.vue`, `NodeAccessNotice.vue`, `NodeConnectionDetails.vue` | the version, the switch and the notes as separate parts; no boxes |
+| `RemoteCollaborationOfferToggle.vue` | removed: the row shows the agents itself |
 | `NodeChangeDialog.vue`, `AddNodePanel.vue`, `PrivateNetworkCard.vue` | Remove's text; the hint for a paired node's code; one text for every pair request |
 | `stores/nodeListStore.ts`, `composables/useAddWithAccessCode.ts` | the row waits, moves, scrolls, takes the focus |
 
@@ -277,6 +322,7 @@ The row must be the anchor of its hidden labels (`position: relative`): otherwis
 Object.entries({ 'autobyteus.prototype.scenario': 'nodes_user', 'autobyteus.prototype.context': 'electron_internal', 'autobyteus.localization.preference-mode': 'en', 'autobyteus.prototype.nodePairs': 'all' }).forEach(([k, v]) => localStorage.setItem(k, v)); location.reload()
 ```
 
+- Problems and updates: remove `nodePairs`, set `autobyteus.prototype.scenario` = `nodes_states`, `nodes_update_running`, `nodes_auto_failed` or `nodes_update_refused`.
 - `nodePairs` = `all`: every kind of row. `paired_first`: workshop-pc is paired and not controlled yet, for the journeys.
 - Chinese: `autobyteus.localization.preference-mode` = `zh-CN`.
 - Paired before the update: remove `nodePairs`, set `autobyteus.prototype.pairing` = `after_update`.
@@ -294,6 +340,8 @@ abps_eyJub2RlSWQiOiJzcnZfdzBya3NoMHBQY0QzczFnblE3UmYyTG05UGRadDRXbkszeCIsImFkZHJ
 After approval.
 
 ## Findings Outside This Scope
+
+- The two add forms are not changed. Each stands between a list's title and its rows, so the first node starts about 270 px below the title at 1440 px, and the hint of Add a node takes two lines. `node-connect-start-952` shortens that hint to one.
 
 Follow-ups of the Solution Designer: F-2, Add node ignores a typed name when the node is already paired; F-3, "Needs connecting" says "does not control … yet" also when the access was revoked. F-4, a stopped computer says both "Stopped" and "Not reachable", and its row is not asked again when it runs. (F-1 came into scope as PD-2.)
 
