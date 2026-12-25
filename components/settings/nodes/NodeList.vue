@@ -20,7 +20,7 @@
         <NodeRow v-for="row in controlled" :key="row.key" :row="row" @guide="emit('guide')" />
       </ul>
     </div>
-    <p v-else class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="node-list-empty">{{ t('nodes.sections.controlledEmpty') }}</p>
+    <p v-else class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="node-list-empty">{{ t(access.supported() ? 'nodes.sections.controlledEmpty' : 'nodes.sections.controlledEmptyBrowser') }}</p>
   </section>
 
   <section class="nodes-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="paired-list-card">

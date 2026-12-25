@@ -152,7 +152,7 @@
         <p :id="`node-unpair-title-${row.key}`" class="nr-line font-medium text-slate-900">{{ t(k('dialog.offTitle'), { name: row.name }) }}</p>
         <div :id="`node-unpair-text-${row.key}`" class="leading-5 text-slate-600">
           <p>{{ t(legacy ? 'nodes.change.removeEntry' : 'nodes.change.endsPairing') }}</p>
-          <p>{{ !ownerActions ? t('nodes.change.undoUnpairPaired', { name: row.name }) : t(needsConnecting ? 'nodes.change.staysNeedsConnecting' : 'nodes.change.staysControlled') }}</p>
+          <p>{{ !ownerActions ? t('nodes.change.undoUnpairPaired', { name: row.name }) : t(needsConnecting ? 'nodes.change.staysNeedsConnecting' : view.reachable === false ? 'nodes.change.staysNoAnswer' : 'nodes.change.staysControlled') }}</p>
         </div>
         <div class="mt-2 flex gap-2">
           <button type="button" class="h-8 rounded-md bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" :data-testid="`node-unpair-yes-${row.key}`" @click="unpair">{{ t('nodes.privateNetwork.unpair') }}</button>

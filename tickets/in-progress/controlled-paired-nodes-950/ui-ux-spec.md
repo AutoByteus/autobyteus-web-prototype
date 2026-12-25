@@ -24,6 +24,8 @@ What was approved for the Nodes page before (`tickets/done/extensions-ui-516`, `
 | PD-15 | A row in Paired nodes that was paired before the update has Unpair, so it can leave the list | R3-32, R3-42 |
 | PD-16 | A computer made here has no Remove: the app adds a running one again by itself. Delete in Computers ends it and takes its row away | R3-03…R3-07, R3-43 |
 | PD-17 | Paired nodes, empty: "No other paired nodes." | R3-44 |
+| Walk 1 | Unpair on a controlled node that does not answer (also a stopped computer): "You still control it. Pair it again when it answers.", as Pair is grey until then | R3-46 |
+| Walk 2 | Controlled nodes, empty, in a browser window: not "No nodes yet", as he may have some in the app | R3-35, R3-45 |
 
 Pictures of round 3 not named in this table for PD-16 were taken before it: they may still show Remove on Invoices and Books.
 
@@ -227,6 +229,7 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | Place | English | Chinese |
 | --- | --- | --- |
 | Controlled nodes | You can open, change and update these nodes. | 你可以打开、更改和更新这些节点。 |
+| Controlled nodes, empty, in a browser window | The nodes you control are listed in the AutoByteus app. | 你控制的节点列在 AutoByteus 应用中。 |
 | Paired nodes | You don't control these nodes. Their agents and this node's agents can work together. | 你不控制这些节点。它们的智能体可以与本节点的智能体协作。 |
 | Paired nodes, in a browser window | Their agents and this node's agents can work together. Open and change nodes in the AutoByteus app. | 它们的智能体可以与本节点的智能体协作。请在 AutoByteus 应用中打开和更改节点。 |
 | Paired nodes, empty | No other paired nodes. | 没有其他已配对的节点。 |
@@ -264,6 +267,7 @@ The code is recognized while it is in Add node: "This code is for workshop-pc, w
 | --- | --- | --- |
 | Unpair {name}? — controlled | Agents on the two nodes stop working together. | You still control it and can pair it again. |
 | — controlled, needs connecting | the same | It stays in your list. Connect it before you pair it again. (它会留在你的列表中。重新配对前，请先连接它。) |
+| — controlled, does not answer | the same | You still control it. Pair it again when it answers. (你仍然控制它。等它有应答后可以重新配对。) |
 | Unpair {name}? — not controlled | Agents on the two nodes stop working together. | To pair again, ask again and accept on {name}. |
 | — not controlled, paired before the update | It leaves your list. | the same |
 | Remove {name} from this AutoByteus? — paired | You lose control of it, and the pairing ends. | To add it again, you need a new access code. |
