@@ -43,6 +43,13 @@ Invented by hand: node names (workshop-pc, cellar-nas, render-box, attic-server,
 - 2026-12-25 round 3 requested: the logic stays, the look is not clean enough beside the approved Agent Runtimes page (PD-6…PD-10). Rebuilt as quiet columns, compared with that page at 1440 and 390 px, clicked through again. Captures `review-captures/round-3/`. Sent to the Solution Designer.
 - 2026-12-25 Solution Designer: round 3 passes and goes to the user. Two corrections made: PD-11 (a false note for about 0.8 s after Unpair, measured by recording the row's text every 15 ms; gone, also after Unpair and Pair again) and PD-12 (where the code is made).
 
+## Open: tell `node-connect-start-952`
+
+Not delivered on 2026-12-25: neither its designer's run nor its Solution Designer's run was active. Whichever design is integrated second takes these over:
+
+- `nodes.nodeCode.way.appText`, both languages, as in this ticket's catalogs (PD-12). Its worktree still has "In an AutoByteus that controls it: …" in both catalogs and in its `ui-ux-spec.md`.
+- Its notices in the form of this ticket's `ui-ux-spec.md`, section "Notices of `node-connect-start-952` in this row".
+
 ## Integration And Cleanup
 
 - Integration: `Pending` (after the user's approval)
