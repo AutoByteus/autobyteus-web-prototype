@@ -1,7 +1,7 @@
 <template>
   <!-- Everything he can evaluate or improve (REQ-022), agents and teams apart. A row is dragged to the message field or clicked; both do the same. -->
   <section class="flex min-h-[18rem] flex-1 flex-col" data-testid="builder-list">
-    <h2 class="px-5 text-sm font-semibold text-gray-900">{{ t('agentBuilder.way.improve') }}</h2>
+    <h2 class="px-5 text-sm font-medium leading-5 text-gray-700">{{ t('agentBuilder.ask.which') }}</h2>
     <div class="flex shrink-0 items-center gap-2 px-5 pb-1.5 pt-2.5">
       <!-- The app's switch between two lists (VaultChoiceTabs.vue). -->
       <div class="inline-flex shrink-0 gap-0.5 rounded-lg bg-gray-100 p-0.5" role="tablist" :aria-label="t('agentBuilder.list.title')" @keydown.left.prevent="step" @keydown.right.prevent="step">

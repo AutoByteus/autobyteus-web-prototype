@@ -266,17 +266,18 @@ export const KNOWN = {
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review. In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.', why: 'In both tasks it did what you asked for. Nothing else got worse.' }
-/** The page's ideas (utils/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`). */
+/** The page's ideas (utils/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`); `only`: for these. */
 export const ASKED = [
-  { match: /feedback I gave|struggled or needed/i, own: ['agent-writer', 'agent-researcher', 'team-product'], change: 'I wrote a new version that does it right from the start.' },
-  { match: /answers shorter/i, own: ['agent-writer'], change: 'I wrote a new version. It answers in fewer words, and nothing important is missing.' },
-  { match: /hand over work/i, own: ['team-product'], change: 'I wrote a new version. Each member now says what the next one needs to know.' },
-  { match: /instructions are well structured/i, change: 'I wrote a new version. Its instructions said the same thing in several places; now each thing stands there once.', why: 'Its instructions are a third shorter, and it did both tasks as well as before.' },
-  { match: /only when it really needs/i, change: 'I wrote a new version. It asks only when it cannot go on without you, and otherwise says what it assumed.', why: 'It asked one question instead of five. Both results are as good as before.' },
-  { match: /less time and fewer tokens/i, change: 'I wrote a new version. It reads only what a task needs.', why: 'It needed about half the time and half the tokens. Both results are as good as before.' },
-  { match: /teach it this/i, change: 'I wrote a new version that knows what you taught it.', why: 'It used in both tasks what you taught it. Nothing else got worse.' },
-  { match: /makes the most mistakes/i, change: 'I found the member with the most mistakes and wrote clearer instructions for it. The others stay as they are.' },
-  { match: /do the same work twice/i, change: 'I wrote a new version. Each part of the work now belongs to one member only.', why: 'No part of the work was done twice, and both results are as good as before.' },
+  { match: /feedback I gave|where it struggled/i, own: ['agent-writer', 'agent-researcher', 'team-product'], change: 'I wrote a new version that does it right from the start.' },
+  { match: /answers are too long/i, own: ['agent-writer'], change: 'I wrote a new version. It answers in fewer words, and nothing important is missing.' },
+  { match: /work well together/i, own: ['team-product'], change: 'Not well enough yet: they do not tell each other everything. I wrote a new version. Each member now says what the next one needs to know.' },
+  { match: /instructions clean/i, change: 'Its instructions said the same thing in several places. I wrote a new version, where each thing stands once.', why: 'Its instructions are a third shorter, and it did both tasks as well as before.' },
+  { match: /too many questions/i, change: 'I wrote a new version. It asks only when it cannot go on without you, and otherwise says what it assumed.', why: 'It asked one question instead of five. Both results are as good as before.' },
+  { match: /too slow/i, change: 'I wrote a new version. It reads only what a task needs.', why: 'It needed about half the time and half the tokens. Both results are as good as before.' },
+  { match: /teach it something new/i, change: 'I wrote a new version that knows what you taught it.', why: 'It used in both tasks what you taught it. Nothing else got worse.' },
+  { match: /most mistakes/i, only: ['team-product'], change: 'The researcher makes the most mistakes: it does not say which problem is the worst. I wrote clearer instructions for it. The writer stays as it is.', why: 'The researcher now names the worst problem first. The rest is as good as before.' },
+  { match: /most mistakes/i, change: 'I found the member with the most mistakes and wrote clearer instructions for it. The others stay as they are.' },
+  { match: /same work twice/i, change: 'Yes, they do. I wrote a new version, where each part of the work belongs to one member only.', why: 'No part of the work was done twice, and both results are as good as before.' },
 ]
 
 /** What it found in the earlier chats: a short page it publishes before it changes or tests anything. */
@@ -359,7 +360,7 @@ export const TEXT = {
   /** The idea "Teach it this:", sent as it is. */
   teachWhat: 'What should it learn?',
   unfinished: /:\s*$/,
-  learns: /feedback I gave|struggled or needed/i,
+  learns: /feedback I gave|where it struggled/i,
   /** The names it gives to its steps. */
   plan: {
     learn: 'Learn what you need', write: (team) => (team ? 'Write the team' : 'Write the agent'), test: 'Test it', correct: 'Correct it', add: (team) => (team ? 'Add it to your teams' : 'Add it to your agents'),

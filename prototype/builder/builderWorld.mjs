@@ -92,11 +92,13 @@ const introText = (work) => {
   const found = foundOf(work)
   return `${scripts().KNOWN[id]?.intro ?? T().read(name, Boolean(work.wished))}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
 }
+/** Not every question asks for a test only: "Do the members work well together?" is one of the page's ideas for improving. */
+const onlyTests = (text) => T().wantsEvaluation.test(text) && !scripts().ASKED.some((entry) => entry.match.test(text))
 /** One of the page's ideas, or other words of his: what its new version does then, and why it is better. The agents with texts of their own keep them for what they show. */
 const wish = (work, text) => {
   const known = scripts().COMPARISONS[scripts().KNOWN[work.subject?.id]?.script]
   const own = (entry) => entry.own?.includes(work.subject?.id)
-  const asked = scripts().ASKED.find((entry) => entry.match.test(text) && !own(entry))
+  const asked = scripts().ASKED.find((entry) => entry.match.test(text) && !own(entry) && (!entry.only || entry.only.includes(work.subject?.id)))
   work.wished = asked ? { change: asked.change, why: asked.why ?? scripts().UNKNOWN.why } : known || !text ? null : { change: scripts().UNKNOWN.change, why: scripts().UNKNOWN.why }
 }
 const lookSteps = (work, then) => {
@@ -191,7 +193,7 @@ const nextSteps = (work, text) => {
   if (named) return namedSteps(work, { now: named[1], before: named[2] })
   if (T().again.test(text) && evaluatedBefore(work.subject)) return againSteps(work)
   // A question about it is a wish to know, not to change.
-  if (T().wantsEvaluation.test(text)) return [planned(['test']), ...evaluateSteps(work, { only: T().changesNothing.test(text) })]
+  if (onlyTests(text)) return [planned(['test']), ...evaluateSteps(work, { only: T().changesNothing.test(text) })]
   if (T().unfinished.test(text)) return [ask(T().teachWhat, null)]
   wish(work, text)
   return [planned(improveKeys(work)), ...improveSteps(work)]
@@ -486,12 +488,12 @@ export const startWithTarget = (target, text, more = {}) => {
   entry(work, 'user', { text: T().order(target, text), files: more.files }, now)
   const only = T().changesNothing.test(text)
   const named = T().betterThan.exec(text)
-  // "Teach it this:" and nothing behind it.
+  // "I want to teach it something new:" and nothing behind it.
   if (T().unfinished.test(text)) { enqueue(work, [ask(T().teachWhat, null)], now); world().works.push(work); save(); return work.id }
   // Nothing to learn from without earlier chats: then it tests first.
   const learns = T().learns.test(text) && !scripts().FOUND[target.id]
   if (!learns) wish(work, text)
-  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !learns && !T().wantsEvaluation.test(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
+  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !learns && !onlyTests(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
     : [planned(['look', 'test']), ...lookSteps(work, 'test'), ...evaluateSteps(work, { only })], now)
   world().works.push(work); save()
   return work.id

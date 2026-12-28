@@ -366,9 +366,9 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     draft.value.context.requirement = whole
     focusField.value += 1
   }
-  /** Another agent or team, or none. An idea that does not fit it goes, his own words stay. */
+  /** Another agent or team, or none. An idea nobody changed was meant for the one before and goes; his own words stay. */
   const put = (subject: BuilderTarget | null, { focus = true } = {}) => {
-    if (ideaInField.value && !ideasFor(subject?.kind ?? null).includes(ideaInField.value)) { draft.value.context.requirement = ownWords(); draft.value.idea = null }
+    if (ideaInField.value && subject?.id !== draft.value.subject?.id) { draft.value.context.requirement = ownWords(); draft.value.idea = null }
     draft.value.subject = subject
     if (focus) focusField.value += 1
   }
