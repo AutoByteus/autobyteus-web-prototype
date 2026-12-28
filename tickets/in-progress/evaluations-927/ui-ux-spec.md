@@ -4,15 +4,15 @@
 
 - Status: `Ready for User Review`. The page is settled; the user's final approval is still to come
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
-- Requirements: SR-041
+- Requirements: SR-042
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, then a larger, more stylish font and a diagram drawn in code; of that: "This is great", now without the info button, always there, good at every window size, and Improve says that he may leave it to the agent; that page is accepted (SR-037). New since then, on his wish: ideas to click, and a tab that shows the progress and the results (SR-038); then the app's own tabs at the right with one additional tab, and more ideas for improving, first of all learning from his feedback (SR-039, SR-040). The ideas as cards with a picture and two to five words he did not like: "It looks like a button the user can click, instead of like questions or ideas"; now they are whole sentences (SR-041)
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, then a larger, more stylish font and a diagram drawn in code; of that: "This is great", now without the info button, always there, good at every window size, and Improve says that he may leave it to the agent; that page is accepted (SR-037). New since then, on his wish: ideas to click, and a tab that shows the progress and the results (SR-038); then the app's own tabs at the right with one additional tab, and more ideas for improving, first of all learning from his feedback (SR-039, SR-040). The ideas as cards with a picture and two to five words he did not like: "It looks like a button the user can click, instead of like questions or ideas"; now they are whole sentences (SR-041). They stood in the tab at the right; he wants them "at the bottom of the main area, the main chat area, like earlier": below the message field (SR-042)
 - Last check in the browser: 2026-12-28, English and Chinese, from 780 x 900 to 1920 x 1080; every sentence was clicked and sent once in both languages
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, `personal` `cc9e01d7` merged on 2026-12-28, branch `design/evaluations-927`
 
 ## In short
 
-One menu item, **Agent Builder**. It is New chat's page with another title: the same message field, and beside it the app's tabs with one more, **Builder**. There stand ideas to click and all agents and teams the user has. He drags one into the field to have it evaluated and improved, or writes what a new one should do. After sending, it is an ordinary conversation of the app; the same tab then shows the steps of the work and the results. The builder works to the end by itself and asks, in plain text, only what the user must decide.
+One menu item, **Agent Builder**. It is New chat's page with another title: the same message field, and beside it the app's tabs with one more, **Builder**. There stand all agents and teams the user has. Below the field stand sentences to click, for somebody who does not know what to ask for. He drags one into the field to have it evaluated and improved, or writes what a new one should do. After sending, it is an ordinary conversation of the app; the same tab then shows the steps of the work and the results. The builder works to the end by itself and asks, in plain text, only what the user must decide.
 
 The builder is not part of the app. It is the agent or team with the category `agent-builder`, today the Agent Package Creator Team from the package `autobyteus-agents`. The page knows an agent, an order and a state, and nothing about how evaluating works.
 
@@ -23,10 +23,11 @@ The builder is not part of the app. It is the agent or team with the category `a
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
 | D2a | Create and Improve, one short sentence each, as a small diagram each, on a pale blue ground at the top of the page, apart from title and field. Always there, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place; plain dark text did not catch the eye; an info button to hide them is not needed |
-| D2b | Ideas in the tab Builder: whole sentences as a person would say them, shown as plain text. A click writes the sentence into the field. None below the field | A user who does not know what "improve" means reads them and thinks "yes, that is my problem". What he sees is exactly what he gets, and nothing looks like a button (DEC-028) |
+| D2b | Sample questions below the message field: whole sentences as a person would say them, shown as plain text, four at first. A click writes the sentence into the field | A user who does not know what "improve" means reads them and thinks "yes, that is my problem". What he sees is exactly what he gets, and nothing looks like a button. They stand where he writes, not at the side (DEC-028) |
+| D2c | They begin at the same edge as the text in the field, without a heading | The field asks "What is your task?" or "What bothers you?", and the sentences below answer. Centred they looked scattered; "For example" above them said nothing new |
 | D3 | An arrow at the title only when there are several builders | With one there is nothing to choose (REQ-015) |
 | D4 | One tab more in the app's own right side: **Builder**, first and open from the start, on the main page and in the conversations. All other tabs stay | "You can have just one additional tab, but you also don't lose the functionality from the other tabs" (DEC-031) |
-| D4a | On the main page it shows ideas for creating and, below them, all agents and teams. With one in the field: ideas for improving it, in place of the list | He sees what he can improve (DEC-022), and never two things at once that do not fit together |
+| D4a | On the main page it is the list of all agents and teams, always. The one in the field is marked, another click or drop replaces it | He sees what he can improve (DEC-022), and changing his mind needs no extra link |
 | D5 | The chosen agent stands in the field as an item with ×. Then sending needs no text | Fastest way to a result (REQ-004) |
 | D6 | The app's own button opens and closes the right side. There is no second panel and no second button | REQ-018 |
 | D7 | A team as builder is set up as in New chat, with the app's own line and drawer for the members | The user knows it from there (REQ-024) |
@@ -35,13 +36,13 @@ The builder is not part of the app. It is the agent or team with the category `a
 | D9 | The conversations stand under the menu item, one row each, with the app's dots | Visible from every page (REQ-014) |
 | D10 | Without a builder, one sentence with two links stands in place of the field | The page installs nothing (DEC-025) |
 
-Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; two paragraphs that explain creating and improving; two cards for them, which looked clickable; an own state "needs you"; an own panel with an own button for the agents; three examples below the field; a tab named Progress; ideas as cards with a picture and a short label; the headings "Create" and "Improve" in the tab. Compared as pictures and not taken: the sentences in quotation marks (restless), with thin lines between them (like a settings menu), with a line at their left (without a meaning).
+Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; two paragraphs that explain creating and improving; two cards for them, which looked clickable; an own state "needs you"; an own panel with an own button for the agents; three examples below the field; a tab named Progress; ideas as cards with a picture and a short label; the ideas in the tab Builder, in place of the list or above it; a link "Choose another one"; the headings "Create" and "Improve" in the tab. Compared as pictures and not taken: the sentences in quotation marks (restless), with thin lines between them (like a settings menu), with a line at their left (without a meaning).
 
 ## Surfaces
 
 | ID | What | Where | Pictures |
 | --- | --- | --- | --- |
-| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120, 122 to 125, 132 to 134, 136 |
+| UIS-101 | Main page | `/agent-builder` | VIS-101 to 105, 109, 110, 118 to 120, 122 to 125, 132 to 134, 136 to 139 |
 | UIS-102 | Member settings (the app's drawer) | on UIS-101 | VIS-111 |
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
@@ -50,7 +51,7 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 ## Main page
 
-Title and field stand together in the middle, as in New chat; what one can do here stands apart from them at the top. Title and field meet a little above half the height (1 to 1.3): an agent in the field, or a long text, makes the field longer downwards, and nothing above it moves. In a low window (from 600 px) all of it fits; below that the page scrolls.
+Title and field stand together; what one can do here stands apart from them at the top, the sentences right below. The field begins at a fixed height, 36 % of the page and 36 px: an agent in the field, a long text or more sentences make the page longer downwards, and nothing above moves. That is a little higher than before (about 35 px at 900), so that all eight sentences are seen at 1440 x 900. In a low window the gaps get smaller, and the page scrolls: at 1280 x 600 the first three sentences are seen, with an agent in the field the first two (VIS-138).
 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
@@ -98,72 +99,59 @@ Title and field stand together in the middle, as in New chat; what one can do he
 - While the member settings are open, they lie over the right side. Afterwards it is as he left it.
 - Nowhere else in the app is there a tab Builder, and none without a builder.
 
-### Tab Builder on the main page
+**Sentences.** Below the members line (or below the field, when there is no such line), beginning at the same edge as the text in the field.
 
-A quiet question, and below it what people answer. No other text.
+| In the field | Seen at once | After "More" |
+| --- | --- | --- |
+| nothing | Create a video producer for short product videos. | no "More" |
+| | Create a team that researches a topic and writes a report. | |
+| | Create an assistant that sorts my email and drafts answers. | |
+| | I do the same task every week: … | |
+| an agent | Learn from the feedback I gave it in the past. | Its answers are too long. |
+| | Find where it struggled, and make it work the first time. | It is too slow and costs too much. |
+| | Are its instructions clean? Remove what is not needed. | I want to teach it something new: … |
+| | It asks me too many questions. | How good is it? Only test it, change nothing. |
+| a team | Learn from the feedback I gave it in the past. | Which member makes the most mistakes? |
+| | Find where it struggled, and make it work the first time. | Do members do the same work twice? |
+| | Are its instructions clean? Remove what is not needed. | It is too slow and costs too much. |
+| | Do the members work well together? | How good is it? Only test it, change nothing. |
 
-**Nothing in the field** (VIS-101)
+What he sees is what a click writes.
 
-- "What do you want to create?" and four sentences.
-- "Which agent or team should get better?" and all agents and teams of the node. A switch, Agents or Agent Teams, and the search stand in one row, the list below. At 1440 x 900 eleven agents are visible without scrolling.
+*Look.* They read as text, not as buttons: no box, no border, no picture, no bold word, no grid, no heading.
 
-**An agent or a team in the field** (VIS-102, VIS-125)
-
-- Its picture and name, and below it the link "Choose another one": it takes the agent out, the list is back with the cursor in the search. The × in the field does the same.
-- "What should be better?" and eight sentences, the most important ones first.
-
-**Sentences.** What he sees is what a click writes.
-
-| In the field | Sentences, in this order |
-| --- | --- |
-| nothing | Create a video producer for short product videos. |
-| | Create a team that researches a topic and writes a report. |
-| | Create an assistant that sorts my email and drafts answers. |
-| | I do the same task every week: … |
-| an agent or a team | Learn from the feedback I gave it in the past. |
-| | Find where it struggled, and make it work the first time. |
-| | Are its instructions clean? Remove what is not needed. |
-| then, for an agent | It asks me too many questions. |
-| | Its answers are too long. |
-| | It is too slow and costs too much. |
-| | I want to teach it something new: … |
-| | How good is it? Only test it, change nothing. |
-| then, for a team | Do the members work well together? |
-| | Which member makes the most mistakes? |
-| | Do members do the same work twice? |
-| | It is too slow and costs too much. |
-| | How good is it? Only test it, change nothing. |
-
-**Look.** They read as text, not as buttons: no box, no border, no picture, no bold word, no grid.
-
-- 15 px, `gray-900`, lines 22 px, 16 px of room between two sentences, at most two lines each; at the usual width each has one.
-- The questions above them: 14 px medium, `gray-700`. Dark enough to be read at once, and quieter than the sentences.
-- Only under the pointer, and with the keyboard's focus, does a line show that it can be clicked: a very light grey ground.
-- The agents below look different: a picture, a name in medium, a description.
+- 15 px, `gray-900`, lines 22 px, 10 px of room between two sentences, at most two lines each; at the usual width each has one.
+- Only under the pointer, and with the keyboard's focus, does a line show that it can be clicked: a very light grey ground as wide as the field.
+- "More" with a small arrow down stands as the last line, `gray-600`. It is replaced by the other four (VIS-137); there is no "Less". In a low window the page scrolls until the last one is seen.
 - The sentence that stands in the field has no mark; he sees it there. Screen readers are told.
 
-**Behaviour**
+*Behaviour*
 
 - A click writes the sentence and puts the cursor at its end. **It never sends** (VIS-124).
+- They stay when there is text in the field, so nothing jumps.
 - Another sentence replaces the first one, as long as he did not change it.
 - His own words stay. The sentence is added on a new line below them (VIS-132).
 - A sentence he did not change goes when the agent it was for is taken out or replaced by another one. What he wrote or changed stays.
 - The two with "…" end with a colon in the field and wait for his words. If he sends them so, the builder asks: "What should it learn?"
 - The builder answers a question that he sends, and still improves where it finds a reason: "Which member makes the most mistakes?" does not mean "only test it".
+- Without a builder there are none.
+
+### Tab Builder on the main page
+
+Only the list: the question "Which agent or team should get better?" (14 px medium, `gray-700`), a switch, Agents or Agent Teams, and the search in one row, the agents and teams below. At 1440 x 900 fifteen agents are visible without scrolling. It stays the same when one of them is in the field.
 
 **List.** By name: own agents, those of packages, and the builder too. The app's Daily Assistant is left out.
 
 - A row: picture, name, description, each cut off at one line. Pointing at a cut row shows the whole text beside the list.
-- Click or drop puts it into the field. While he drags, the field gets a blue border, stronger above the place where he can drop; anywhere left of the right side counts.
+- Click or drop puts it into the field. The one in the field is marked: pale blue ground, its name blue. Another click or drop replaces it; the × in the field takes it out. While he drags, the field gets a blue border, stronger above the place where he can drop; anywhere left of the right side counts.
 - Search looks in the open part, in names and descriptions. No match there, but in the other: "Show 1 under Agent Teams". Nowhere: "No match". Agents or Agent Teams is remembered.
-- In a low window the list keeps 288 px and the whole tab scrolls.
 
-**Narrow window** (less than about 890 px for this page, menu not counted). As in New chat, the app closes the right side and leaves its button in the corner. Nobody would look for ideas there, so below the members line a link says what is behind it: "Ideas and your agents", or with an agent in the field "Ideas for improving it" (VIS-110).
+**Narrow window** (less than about 890 px for this page, menu not counted). As in New chat, the app closes the right side and leaves its button in the corner. The sentences are seen at once below the field; after them a blue link, "Your agents and teams", leads to the list (VIS-110).
 
 - Link and button open the tabs over the page, the rest dimmed (VIS-109). A click beside it or Escape closes them.
-- Choosing an agent there leaves it open and shows the ideas for it at once (VIS-134). A click on an idea closes it; the text stands in the field.
-- While he drags out of it, it makes way for the field. After the drop it is closed, and the link leads to the ideas.
-- In a wide window there is no such link. The phone is out of scope: there the menu item is absent.
+- Choosing an agent there closes it: the agent is in the field, with the cursor behind it, and the sentences for improving it stand below (VIS-134).
+- While he drags out of it, it makes way for the field. After the drop it is closed.
+- In a wide window there is no such link. The phone app is out of scope: there the menu item is absent. In a browser as narrow as a phone the page works the same way (VIS-139).
 
 ## No builder on this node
 
@@ -249,7 +237,7 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 | UXJ-104 | **Several at once.** Two conversations work while a third asks; he moves between them in the menu | `at_work` | Each has its own dot and its own result |
 | UXJ-105 | **Another builder.** Arrow, House Style Builder, send | `builderPackage` = `two` | The conversation is with this agent; no members line |
 | UXJ-106 | **First time without the package.** Add it in Settings, Import Package, back to Agent Builder | `builderPackage` = `missing` | The field is there |
-| UXJ-108 | **With an idea.** Documentation Writer into the field, "Learn from the feedback I gave it in the past." (or "How good is it? Only test it, change nothing."), send. Follow the steps in the tab, open "What I found", Escape | `empty` | Improved, or only tested: "Test results" |
+| UXJ-108 | **With a sentence.** Documentation Writer into the field, "Learn from the feedback I gave it in the past." (or "How good is it? Only test it, change nothing."), send. Follow the steps in the tab, open "What I found", Escape | `empty` | Improved, or only tested: "Test results" |
 | UXJ-107 | **Stop and go on; after a restart; without a login** | `at_work`, `restarted`, `could_not_run` | The work goes on after his message |
 
 ## Words
@@ -261,9 +249,9 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its drawings and font, the tab Builder with ideas, list and steps, and the sentence without a builder (`components/builder/`). Changed in the app's own parts: one more tab that stays in sight (`TabList`, `RightSideTabs`, `RightSidebarStrip`), and New chat's frame can start open (`WorkspaceToolShell`). Sizes and colours are taken from New chat and the app's right side; the switch between Agents and Agent Teams is that of the Key Vault.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its drawings and font, the sentences, the tab Builder with the list and the steps, and the sentence without a builder (`components/builder/`). Changed in the app's own parts: one more tab that stays in sight (`TabList`, `RightSideTabs`, `RightSidebarStrip`), and New chat's frame can start open (`WorkspaceToolShell`). Sizes and colours are taken from New chat and the app's right side; the switch between Agents and Agent Teams is that of the Key Vault.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
-- Keyboard: sentences, rows and results are buttons, reached with Tab after the tabs. Arrow keys change the tab, switch between Agents and Agent Teams and move in the builder menu; Enter on a row or an idea chooses it, and the focus goes to the field. In a narrow window it goes to the first idea after an agent was chosen. Escape closes the menu, the tabs over the page, the drawer and the dialog; the focus returns.
+- Keyboard: sentences, rows and results are buttons. The sentences are reached with Tab after the members line; after "More" the first new one has the focus. Arrow keys change the tab, switch between Agents and Agent Teams and move in the builder menu; Enter on a row or a sentence chooses it, and the focus goes to the field. Escape closes the menu, the tabs over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
 - Motion: only the app's own, and none when the user wants less.
 
@@ -281,7 +269,7 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 | UC-008, REQ-012, AC-010 | Conversation: no login |
 | UC-009, UC-011, REQ-010, AC-008 | Rows; after a restart; stop; delete |
 | UC-016, REQ-020, AC-015 | No builder on this node; UXJ-106 |
-| REQ-026, AC-021, DEC-028 | Ideas; UXJ-108 |
+| REQ-026, AC-021, DEC-028 | Sentences; UXJ-108 |
 | REQ-027, AC-022, DEC-030 | Tab Builder in a conversation; UXJ-101, 107, 108 |
 | REQ-016, DEC-028, DEC-029, AC-023 | Conversation: test copies are two command steps; the rest is the app's inside |
 | REQ-018, DEC-031 | Right side |
@@ -291,20 +279,20 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 
 ## Pictures
 
-In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
+In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 122, 123, 138 and 139 as they say. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
 
 | ID | Shows |
 | --- | --- |
-| VIS-101 | Main page: ideas for creating, agents to improve |
-| VIS-102 | An agent in the field: ideas for improving it |
+| VIS-101 | Main page: sentences for creating below the field, his agents at the right |
+| VIS-102 | An agent in the field: sentences for improving it, the agent marked in the list |
 | VIS-103 | The list of Agent Teams |
 | VIS-104 | Right side closed |
 | VIS-105 | Several builders, menu open |
 | VIS-106 | No builder on this node |
 | VIS-107 | Agent Packages with the address filled in |
 | VIS-108 | Conversation with the team at "Do you want to keep the new version?", with both results in the tab Builder |
-| VIS-109 | Narrow window, Builder opened over the page |
-| VIS-110 | Narrow window: the link below the field |
+| VIS-109 | Narrow window, the list opened over the page |
+| VIS-110 | Narrow window: sentences and the link to his agents |
 | VIS-111 | Member settings, the reviewer with another model |
 | VIS-112 | Conversation while the builder works; a step runs, "What I found" is there |
 | VIS-113 | The builder's page with old beside new, opened from Results |
@@ -319,24 +307,27 @@ In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738. Th
 | VIS-122 | Main page on a large screen, 1920 × 1080 |
 | VIS-123 | Main page where there is no room side by side, 780 × 900 |
 | VIS-124 | After a click on the first sentence for creating |
-| VIS-125 | A team in the field, with its ideas |
+| VIS-125 | A team in the field, with its sentences |
 | VIS-126 | Conversation, just started |
 | VIS-127 | Conversation, finished |
 | VIS-128 | Conversation, stopped |
 | VIS-129 | Narrow window, conversation with Builder opened |
 | VIS-130 | Conversation in Chinese |
 | VIS-131 | The builder's page "What I found", opened from Results |
-| VIS-132 | His own words, and an idea added below them |
+| VIS-132 | His own words, and a sentence added below them |
 | VIS-133 | Another tab chosen: Builder stays in sight |
-| VIS-134 | Narrow window: ideas for the agent he chose |
+| VIS-134 | Narrow window: an agent in the field |
 | VIS-135 | Conversation with the right side collapsed |
-| VIS-136 | Ideas for improving in Chinese |
+| VIS-136 | All sentences for improving, in Chinese |
+| VIS-137 | All sentences for improving, after "More" |
+| VIS-138 | Low window, 1280 × 600 |
+| VIS-139 | As narrow as a phone, 390 × 844 |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
 ## Not real in the reference
 
-- The builder is scripted. The listed agents, the meeting example and the mail example have texts of their own; any other sentence gets general ones. Each idea has its own short answer; "What I found" stays the same for an agent, whatever idea was sent. A test takes seconds.
+- The builder is scripted. The listed agents, the meeting example and the mail example have texts of their own; any other sentence gets general ones. Each sentence has its own short answer; "What I found" stays the same for an agent, whatever was sent. A test takes seconds.
 - The steps are scripted with the conversation, too. The app needs a way for the builder to write them; there is none today.
 - No test copy is started, and importing the package downloads nothing.
 - The settings of a conversation always name `prototype-workspace`, also when he chose another workspace.

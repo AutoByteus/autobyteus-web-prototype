@@ -1,6 +1,6 @@
 <template>
   <!-- New chat's page for the Agent Builder: its message field with everything in it. The app's tools beside it have one more tab, Builder,
-       with ideas and the agents and teams he has (BuilderStart.vue). One of them is put into the field by a click, or by dragging it
+       with the agents and teams he has (BuilderList.vue). One of them is put into the field by a click, or by dragging it
        anywhere onto this page. -->
   <div
     class="relative flex h-full min-h-0 min-w-0 flex-1 bg-white "
@@ -17,11 +17,11 @@
     >
       <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves.
            What one can do here stands apart from them, at the top of the page. -->
-      <div class="flex flex-[1_0_0] flex-col items-center px-4 sm:px-6">
+      <div class="flex min-h-[36%] shrink-0 flex-col items-center px-4 sm:px-6">
         <BuilderInfo />
-        <BuilderTitle class="relative mt-auto pt-8" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <BuilderTitle class="relative mt-auto pt-8 [@media(max-height:700px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
-      <div class="flex flex-[1.3_0_0] flex-col items-center px-4 pb-10 pt-10 sm:px-6 [@media(max-height:700px)]:pb-2">
+      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-9 sm:px-6 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:pt-3">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -69,8 +69,9 @@
             @layout="membersLayout = $event"
           />
           <!-- No room beside the page: the tab Builder is behind one button in the corner, so the page says what is there. -->
-          <p v-if="side?.over.value" class="mt-4 text-center">
-            <button type="button" class="rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" aria-haspopup="dialog" data-testid="builder-open-side" @click="openSide">{{ t(draft.subject ? 'agentBuilder.side.improve' : 'agentBuilder.side.start') }}</button>
+          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-3 [@media(max-height:700px)]:mt-1.5" :kind="draft.subject?.kind ?? null" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
+          <p v-if="side?.over.value" class="mt-3 px-[0.8125rem]">
+            <button type="button" class="rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" aria-haspopup="dialog" data-testid="builder-open-side" @click="openSide">{{ t('agentBuilder.side') }}</button>
           </p>
         </div>
         <BuilderPackage v-else />
@@ -91,6 +92,7 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
 import RunMembersLine from '~/components/run-settings/RunMembersLine.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import BuilderIdeas from './BuilderIdeas.vue'
 import BuilderInfo from './BuilderInfo.vue'
 import BuilderPackage from './BuilderPackage.vue'
 import BuilderTitle from './BuilderTitle.vue'

@@ -4,10 +4,10 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder and the ideas in it (SR-039 to SR-041); the user's final approval comes through the Solution Designer. Not merged before that
+- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-041
-- In scope: main page with message field, builder's name and members; the tab Builder in the app's right side, with ideas, agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-042
+- In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder in the app's right side, with agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
 ## Design & Repository Context
@@ -44,7 +44,8 @@
 | Three examples below the field; the tab Progress with steps and results | `06318479` | The Solution Designer: "Very good." The analysis should be a result as well, early |
 | "What I found" as the first result | `ccd790e7` | The user wants the app's own tabs at the right with one additional tab, and more ideas |
 | The tab Builder: ideas, list, steps and results; "What I found" begins with his feedback | `5eb63f3f`, `ec93c412` | The tab is right. The ideas are not: "looks like a button the user can click, instead of like questions or ideas" |
-| The ideas as whole sentences in plain text, chosen by the Solution Designer from four ways (A to D) | the commit after `ec93c412` | With the user |
+| The ideas as whole sentences in plain text, chosen by the Solution Designer from four ways (A to D) | `74c2b236`; `7073018e` starts with the example conversations | The sentences are right, their place is not: "put the question at the bottom of the main area, the main chat area, like earlier" |
+| The sentences below the message field, the tab only with agents and teams | the commit after `7073018e` | With the user |
 
 ## When it is approved
 
@@ -55,4 +56,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (36 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (39 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root

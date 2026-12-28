@@ -1,7 +1,8 @@
 <template>
-  <!-- Everything he can evaluate or improve (REQ-022), agents and teams apart. A row is dragged to the message field or clicked; both do the same. -->
-  <section class="flex min-h-[18rem] flex-1 flex-col" data-testid="builder-list">
-    <h2 class="px-5 text-sm font-medium leading-5 text-gray-700">{{ t('agentBuilder.ask.which') }}</h2>
+  <!-- The tab Builder on the main page: everything he can evaluate or improve (REQ-022), agents and teams apart. A row is dragged to the
+       message field or clicked; both do the same. The one in the field is marked, another one takes its place. -->
+  <section class="flex h-full flex-col bg-white pt-5" data-testid="builder-list">
+    <h2 class="px-5 text-sm font-medium leading-5 text-gray-700">{{ t('agentBuilder.list.question') }}</h2>
     <div class="flex shrink-0 items-center gap-2 px-5 pb-1.5 pt-2.5">
       <!-- The app's switch between two lists (VaultChoiceTabs.vue). -->
       <div class="inline-flex shrink-0 gap-0.5 rounded-lg bg-gray-100 p-0.5" role="tablist" :aria-label="t('agentBuilder.list.title')" @keydown.left.prevent="step" @keydown.right.prevent="step">
@@ -31,19 +32,21 @@
           <button
             type="button"
             draggable="true"
-            class="flex w-full cursor-grab items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 active:cursor-grabbing"
+            :aria-pressed="subject.id === chosen ? 'true' : 'false'"
+            class="flex w-full cursor-grab items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 active:cursor-grabbing"
+            :class="subject.id === chosen ? 'bg-blue-50' : 'hover:bg-gray-100'"
             :data-testid="`builder-subject-${subject.id}`"
             @mouseenter="showTip($event, subject)"
             @mouseleave="hideTip"
             @focus="showTip($event, subject)"
             @blur="hideTip"
-            @click="hideTip(); emit('choose', subject)"
+            @click="hideTip(); choose(subject)"
             @dragstart="onDragStart($event, subject)"
             @dragend="onDragEnd"
           >
             <BuilderAvatar :target="subject" size="header" />
             <span class="min-w-0 flex-1">
-              <span data-cut class="block truncate text-sm font-medium leading-5 text-gray-900">{{ subject.name }}</span>
+              <span data-cut class="block truncate text-sm font-medium leading-5" :class="subject.id === chosen ? 'text-blue-800' : 'text-gray-900'">{{ subject.name }}</span>
               <span v-if="subject.description" data-cut class="block truncate text-xs leading-4 text-gray-500">{{ subject.description }}</span>
             </span>
           </button>
@@ -65,17 +68,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderAvatar from './BuilderAvatar.vue'
+import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
 import { useLocalization } from '~/composables/useLocalization'
 import type { BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 
-const props = defineProps<{ subjects: readonly BuilderTarget[] }>()
-const emit = defineEmits<{ (event: 'choose', subject: BuilderTarget): void; (event: 'drag', subject: BuilderTarget | null): void }>()
 const { t } = useLocalization()
 const store = useAgentBuilderStore()
+const side = inject(START_SURFACE_SIDE, null)
+const chosen = computed(() => store.draft.subject?.id ?? null)
+/** Over the page (narrow window) the list has done its work and makes way for the field. */
+const choose = (subject: BuilderTarget) => { side?.closeDrawer(); store.put(subject) }
 type Kind = BuilderTarget['kind']
 /** The list he used last. */
 const LIST_KEY = 'autobyteus.agentBuilder.list'
@@ -87,14 +93,13 @@ const panelRef = ref<HTMLElement | null>(null)
 const label = (kind: Kind) => t(kind === 'team' ? 'agentBuilder.list.teams' : 'agentBuilder.list.agents')
 const found = (kind: Kind) => {
   const wanted = query.value.trim().toLowerCase()
-  return props.subjects.filter((entry) => entry.kind === kind && (!wanted || `${entry.name} ${entry.description ?? ''}`.toLowerCase().includes(wanted)))
+  return store.subjects.filter((entry) => entry.kind === kind && (!wanted || `${entry.name} ${entry.description ?? ''}`.toLowerCase().includes(wanted)))
 }
 const tabs = computed<{ name: Kind; label: string }[]>(() => [{ name: 'agent', label: label('agent') }, { name: 'team', label: label('team') }])
 const items = computed(() => found(shown.value))
 const step = () => { shown.value = other.value; document.getElementById(`builder-tab-${shown.value}`)?.focus() }
 watch(() => [shown.value, query.value], () => { hideTip(); panelRef.value?.scrollTo({ top: 0 }) })
-/** The list goes as soon as an agent is in the field, and with it the row that was dragged: then no `dragend` comes. */
-const onDragEnd = () => { store.carrying = false; emit('drag', null) }
+const onDragEnd = () => { store.carrying = false; store.dragged = null }
 
 const tip = ref<{ subject: BuilderTarget; top: number; right: number } | null>(null)
 let wait: ReturnType<typeof setTimeout> | undefined
@@ -123,6 +128,6 @@ const onDragStart = (event: DragEvent, subject: BuilderTarget) => {
   event.dataTransfer.setDragImage(card, 18, 22)
   // Only after the browser took its picture of the card, else the drag ends at once.
   setTimeout(() => { card.remove(); if (store.dragged) store.carrying = true }, 0)
-  emit('drag', subject)
+  store.dragged = subject
 }
 </script>
