@@ -98,6 +98,8 @@ const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
   // shared-file-system-834 (design): what Remove stops, and what stays.
   : item.id === 'shared-file-system' ? t('extensions.remove.text.shared-file-system', { node: nodeName.value })
   : item.id === 'computer-engine' ? (computers.kept.length ? t('computerEngine.removeWithKept', { node: nodeName.value }) : t('computerEngine.removeNoKept', { node: nodeName.value }))
+  // autobyteus-vpn-945 (design): the extension says what Remove ends (its devices by name).
+  : extensionStatusOf(item, String(resolvedLocale.value ?? 'en')).removeWarning ? extensionStatusOf(item, String(resolvedLocale.value ?? 'en')).removeWarning!
   : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
 
 watch(() => store.logFor, async (value) => { copied.value = false; if (value) { await nextTick(); logClose.value?.focus(); } });

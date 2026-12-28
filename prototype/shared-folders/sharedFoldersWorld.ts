@@ -265,6 +265,8 @@ export function seededComputers(seed: string): ManagedComputer[] {
   if (seed === 'none' || seed === 'windows') return []
   const research: ManagedComputer = { id: 'cmp_4e1a7c9b20', name: 'Research', kind: 'plain', kept: true, state: 'running', folders: [SHARED_NAME, 'Scans'] }
   const books: ManagedComputer = { id: 'cmp_9d2b6f0e13', name: 'Books', kind: 'autobyteus', kept: true, state: 'stopped', folders: ['Tax 2025', 'Photos 2019'], newRelease: '1.6.1', nodeId: 'srv_b00ksC0mput3rW1thAbQ7Rf2Lm9PdZt4Wn' }
+  // controlled-paired-nodes-950 (design): a second computer with AutoByteus, running, for the Nodes page's rows.
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('autobyteus.prototype.nodePairs') === 'all') return [research, books, { id: 'cmp_2f7c4b8e16', name: 'Invoices', kind: 'autobyteus', kept: true, state: 'running', folders: [], nodeId: 'srv_1nv01c3sC0mpD3s1gnQ7Rf2Lm9PdZt4WnK' }]
   if (seed === 'idle') return [{ ...research, state: 'stopped' }, books]
   if (seed === 'kept_full') {
     return [research, books,

@@ -2,15 +2,17 @@
   <!-- Nodes › Phone Setup (autobyteus-395): connect a phone to the window's node, one tab per way to connect. -->
   <section class="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="phones-panel">
     <div class="px-6 pb-6 pt-6">
-      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-        <div class="min-w-[16rem] max-w-xl flex-1">
+      <!-- phone-vpn-path-951 (design): beside the title when the card has room for both, else under it and on the left like the rest. -->
+      <div class="phones-head">
+      <div class="phones-head-row">
+        <div class="min-w-0 max-w-xl flex-1">
           <h3 class="text-lg font-semibold leading-7 text-slate-900">{{ t('settings.components.settings.phone.panel.title') }}</h3>
           <p class="mt-0.5 text-sm leading-6 text-slate-500" data-testid="phones-subtitle">
             {{ subtitle.before }}<span class="font-medium text-slate-700">{{ store.nodeName }}</span>{{ subtitle.after }}
           </p>
         </div>
-        <div class="max-w-xs flex-shrink-0 sm:text-right" data-testid="phone-access">
-          <div class="flex items-center gap-3 sm:justify-end">
+        <div class="phones-access" data-testid="phone-access">
+          <div class="phones-access-switch flex items-center gap-3">
             <span id="phone-access-label" class="text-sm font-medium text-slate-900">{{ t('settings.components.settings.phone.access.label') }}</span>
             <span class="text-sm font-medium" :class="store.phoneAccessEnabled ? 'text-emerald-700' : 'text-slate-500'" data-testid="phone-access-state">
               {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.on') : t('settings.components.settings.phone.access.off') }}
@@ -33,6 +35,7 @@
             {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.onLine') : t('settings.components.settings.phone.access.offLine') }}
           </p>
         </div>
+      </div>
       </div>
 
       <p v-if="store.loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="phones-load-error">{{ store.loadError }}</p>
@@ -59,22 +62,25 @@
               :aria-selected="store.selectedWay === way"
               :aria-controls="`phone-panel-${way}`"
               :tabindex="store.selectedWay === way ? 0 : -1"
-              class="flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              class="flex max-w-full items-center gap-2 rounded-[1.25rem] px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               :class="store.selectedWay === way ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
               :data-testid="`phone-tab-${way}`"
               @click="store.selectWay(way)"
               @keydown="onTabKey($event, way)"
             >
               <span class="h-2 w-2 flex-shrink-0 rounded-full" :class="store.readiness[way].ready ? 'bg-emerald-500' : 'bg-slate-300'" aria-hidden="true" />
-              {{ t(`settings.components.settings.phone.way.${way}`) }}
-              <span v-if="store.recommendedWay === way" class="rounded-full bg-blue-50 px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 text-blue-700" data-testid="phone-recommended">
+              <!-- autobyteus-vpn-945 (design): a VPN's name can be long; on a phone "Recommended" goes under it instead of out of the box. -->
+              <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">{{ way === 'vpn' && vpnName ? vpnName : t(`settings.components.settings.phone.way.${way}`) }}
+              <span v-if="recommendedWay === way" class="whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 text-blue-700" data-testid="phone-recommended">
                 {{ t('settings.components.settings.phone.tabs.recommended') }}
-              </span>
+              </span></span>
             </button>
           </div>
         </div>
 
-        <PhoneWayTab v-if="store.blockedReason !== 'wsl_nat'" :key="store.selectedWay" :way="store.selectedWay" />
+        <!-- autobyteus-vpn-945 (design): with our own VPN as the node's provider, the VPN tab is that VPN. -->
+        <VpnPhoneSetup v-if="vpnName && store.selectedWay === 'vpn' && store.blockedReason !== 'wsl_nat'" :name="vpnName" :show-at-once="route.query.way === 'vpn'" />
+        <PhoneWayTab v-else-if="store.blockedReason !== 'wsl_nat'" :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
 
@@ -86,6 +92,10 @@
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
 import ConnectedPhones from '~/components/settings/phone/ConnectedPhones.vue';
+import VpnPhoneSetup from '~/components/settings/phone/VpnPhoneSetup.vue';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { AB_VPN_ID } from '~/stores/ownVpnStore';
+import { extensionTextOf } from '~/types/extensions';
 import PhoneWayTab from '~/components/settings/phone/PhoneWayTab.vue';
 import WslNetworkSetupCard from '~/components/settings/phone/WslNetworkSetupCard.vue';
 import { phoneSetupTextKey } from '~/utils/phoneAccess/phoneSetupTextKey';
@@ -94,13 +104,22 @@ import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 import type { ConnectionWay } from '~/types/remoteAccess';
 import { CONNECTION_WAY_TABS } from '~/utils/phoneAccess/phoneConnectionWays';
 
-const { t } = useLocalization();
+const { t, resolvedLocale } = useLocalization();
 const store = usePhoneAccessStore();
+const route = useRoute();
+/** autobyteus-vpn-945 (design): our own VPN's name while it is this node's provider and on; the tab carries it. */
+const extensions = useExtensionsStore();
+const vpnName = computed(() => {
+  const item = extensions.networkExtension;
+  return item?.id === AB_VPN_ID && item.enabled ? extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name : null;
+});
+
+const recommendedWay = computed(() => (vpnName.value && store.readiness.vpn.ready ? 'vpn' : store.recommendedWay));
 
 const NAME_MARK = '⁣';
 /** The subtitle around the node's name, so the name can be set in its own weight. */
 const subtitle = computed(() => {
-  const [before = '', after = ''] = t('settings.components.settings.phone.panel.subtitle', { name: NAME_MARK }).split(NAME_MARK);
+  const [before = '', after = ''] = t(vpnName.value && store.selectedWay === 'vpn' ? 'phoneVpn.subtitle' : 'settings.components.settings.phone.panel.subtitle', { name: NAME_MARK }).split(NAME_MARK);
   return { before, after };
 });
 
@@ -127,8 +146,10 @@ function onTabKey(event: KeyboardEvent, way: ConnectionWay): void {
   void nextTick(() => document.getElementById(`phone-tab-${nextWay}`)?.focus());
 }
 
-onMounted(() => {
-  void store.load();
+onMounted(async () => {
+  await Promise.all([store.load(), extensions.refresh().catch(() => undefined)]);
+  // With our VPN as the provider its tab opens first; "Next: connect AutoByteus" on the VPN's page opens it too.
+  if (vpnName.value && (route.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
 });
 
 // Leaving the page discards the shown code (REQ-015).
@@ -136,3 +157,13 @@ onBeforeUnmount(() => {
   void store.discardCode();
 });
 </script>
+
+<style scoped>
+.phones-head { container-type: inline-size; }
+.phones-head-row { display: flex; flex-direction: column; gap: 0.75rem; }
+@container (min-width: 40rem) {
+  .phones-head-row { flex-direction: row; align-items: flex-start; justify-content: space-between; column-gap: 2rem; }
+  .phones-access { max-width: 20rem; flex-shrink: 0; text-align: right; }
+  .phones-access-switch { justify-content: flex-end; }
+}
+</style>

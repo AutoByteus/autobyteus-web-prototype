@@ -1196,3 +1196,22 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - A node in Docker: context `electron_external`. Windows: `autobyteus.prototype.computerEngine` = `windows`.
 - Workspace menu: a new chat → the workspace button → Shared File System.
 - Reset: remove `autobyteus.prototype.sharedFsWorld`, or change the starting state.
+
+## autobyteus-vpn-945 (Settings → Extensions → AutoByteus WireGuard VPN)
+
+- Local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.abVpn` = a starting state (none: not installed); reload; `/settings?section=extensions` → Network providers.
+- All starting states, the example codes and the phone app's states: `tickets/done/autobyteus-vpn-945/product-ticket.md`, section Review.
+- Reset: remove `autobyteus.prototype.abVpnWorld`, or change the starting state.
+
+## token-area-687 (the Token tab; Settings → Token Statistics)
+
+- Token tab: Workspace → `supplier-review` → Research Assistant → a conversation → Token (at phone width: the chart icon in the right strip). Team and Org: `prototype-workspace` → Product Review Team → "Review the pricing page copy"; Product Launch Org → "Coordinate the synthetic launch review" → analyst.
+- Token Statistics: `/settings?section=token-usage`. The gray line about billing: Last 3 months. "Not recorded": Custom, a month before it. Untracked usage: Custom from May 2026.
+- Starting states: `prototype-scenarios.md`, section "Starting states of token-area-687". Chinese: Settings → Language.
+- Reset: clear the site's local storage and reload.
+
+## controlled-paired-nodes-950 (Nodes → Manage Nodes)
+
+- Local storage `autobyteus.prototype.context` = `electron_internal`, `autobyteus.prototype.scenario` = `nodes_user`, `autobyteus.prototype.nodePairs` = a starting state; reload; `/nodes?nodeTab=manage`.
+- Starting states: `all` one row of every kind (Books, a stopped computer, starts with Open); `paired_first` workshop-pc is paired and not controlled yet: Control on its row, or Add node, with the example access code of the ticket's `ui-ux-spec.md`.
+- Reset: reload; or remove `autobyteus.prototype.nodePairs`.

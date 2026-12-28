@@ -3,11 +3,11 @@
        switched to "Visible on my VPN" answer), in neither Controlled nodes nor Paired nodes. The VPN says nothing about who owns
        a node, so every row offers both: Control takes the node's access code (which carries its VPN address); Pair asks its
        owner, who accepts. Same rows, buttons and inline access-code form as Found on your local network. -->
-  <section class="vf-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="vpn-found-card">
+  <section id="found-on-vpn" ref="card" class="vf-section scroll-mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="vpn-found-card">
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
       <div class="min-w-0">
         <h3 class="text-base font-semibold text-slate-900">{{ t('nodes.ownVpn.foundTitle') }}</h3>
-        <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.ownVpn.foundLead') }}</p>
+        <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ isAbVpn ? t('nodes.abVpn.foundLead') : t('nodes.ownVpn.foundLead') }}</p>
       </div>
       <button
         v-if="vpn.lookState !== 'tooLarge' && vpn.lookState !== 'rangeUnknown'"
@@ -24,7 +24,7 @@
     <p v-if="vpn.lookState === 'rangeUnknown'" class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-range-unknown">{{ t('nodes.ownVpn.rangeUnknownLook') }}</p>
     <p v-else-if="vpn.lookState === 'tooLarge'" class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-too-large">{{ t('nodes.ownVpn.tooLarge', { range: range }) }}</p>
     <p v-else-if="vpn.looking && !shown.length" class="flex items-center justify-center gap-2 border-t border-slate-100 px-5 py-6 text-sm text-slate-500" role="status" data-testid="vpn-found-looking">
-      <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.ownVpn.looking', { range: range }) }}
+      <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ range ? t('nodes.ownVpn.looking', { range: range }) : t('nodes.abVpn.looking') }}
     </p>
     <ul v-else-if="shown.length" class="divide-y divide-slate-100 border-t border-slate-100" data-testid="vpn-found">
       <li v-for="node in shown" :key="node.nodeId" class="px-5 py-3.5" :data-testid="`vpn-found-${node.name}`">
@@ -72,18 +72,19 @@
         </form>
       </li>
     </ul>
-    <p v-else class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-empty">{{ t('nodes.ownVpn.empty') }}</p>
+    <p v-else class="border-t border-slate-100 px-5 py-6 text-center text-sm text-slate-500" data-testid="vpn-found-empty">{{ isAbVpn ? t('nodes.abVpn.empty') : t('nodes.ownVpn.empty') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { useOwnVpnStore, type FoundOnVpn } from '~/stores/ownVpnStore'
+import { useExtensionsStore } from '~/stores/extensionsStore'
+import { AB_VPN_ID, useOwnVpnStore, type FoundOnVpn } from '~/stores/ownVpnStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 const { t } = useLocalization()
@@ -93,11 +94,18 @@ const nodeStore = useNodeStore()
 const list = useNodeListStore()
 const BUTTON = 'h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
 const plain = (url: string | null | undefined): string => String(url ?? '').replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+/** autobyteus-vpn-945 (design): our own VPN knows its devices, so nothing is searched and no range is named. */
+const isAbVpn = computed(() => useExtensionsStore().networkExtension?.id === AB_VPN_ID)
 const range = computed(() => vpn.status?.vpn?.range ?? '')
 /** Minus the nodes this app controls and the nodes this node is paired with. */
 const shown = computed(() => vpn.found.filter((node) => !nodeStore.nodes.some((entry) => entry.nodeId === node.nodeId)
   && !list.rows.some((row) => row.nodeId === node.nodeId
     || [row.windowAddress, row.peer?.address].some((url) => url && plain(url) === plain(node.address)))))
+
+/** autobyteus-vpn-945 (design): "Show the nodes on this VPN" on the VPN's page comes here, once the lists above are read. */
+const card = ref<HTMLElement | null>(null)
+const route = useRoute()
+onMounted(() => { if (route.hash === '#found-on-vpn') setTimeout(() => card.value?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 900) })
 
 const pairError = reactive<Record<string, string>>({})
 async function pair(node: FoundOnVpn): Promise<void> {

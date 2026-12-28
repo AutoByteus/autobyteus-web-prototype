@@ -41,6 +41,8 @@ const props = defineProps<{ extensionId: string; title: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const windowNode = useWindowNodeContextStore();
+const route = useRoute();
+const router = useRouter();
 const frame = ref<HTMLIFrameElement | null>(null);
 const height = ref(120);
 const sized = ref(false);
@@ -59,6 +61,20 @@ const bridge = connectExtensionPage({
   ownComputer: () => windowNode.isEmbeddedWindow,
   pickFolder,
   statusChanged: () => { void store.refresh(); },
+  // autobyteus-vpn-945 (design): two of AutoByteus's own pages, and a small file saved to this computer.
+  openPage: (page) => { void navigateTo(page === 'phoneSetup' ? '/nodes?nodeTab=phoneSetup&way=vpn' : '/nodes?nodeTab=manage#found-on-vpn'); },
+  // phone-vpn-path-951 (design): "Add a phone" or a phone's "New code" pressed in Phone Setup opens it here, once: going back to this page later doesn't make a new code.
+  open: () => {
+    const { add, renew, ...query } = route.query;
+    if (route.query.extension !== props.extensionId || (add !== 'phone' && typeof renew !== 'string')) return null;
+    void router.replace({ query });
+    return add === 'phone' ? { panel: 'addPhone' } : { panel: 'newCode', device: String(renew) };
+  },
+  saveFile: (fileName, content) => {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+    Object.assign(document.createElement('a'), { href: url, download: fileName }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   resize: (next) => { height.value = next; sized.value = true; },
   // Contract §5 `openUrl` (autobyteus-661): the desktop's main process opens it; a browser window opens a new tab.
   openUrl: (url) => {

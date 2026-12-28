@@ -99,6 +99,8 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const requestOf = ref<Record<string, { requestId: string; address: string; nodeId: string | null }>>({})
   let poll: ReturnType<typeof setInterval> | null = null
 
+  /** The private network was read at least once (its state, and the owner's account when it is on). */
+  const known = computed(() => overview.value !== null)
   const state = computed<PrivateNetworkState>(() => overview.value?.state ?? 'notSetUp')
   const joined = computed(() => state.value === 'joined')
   /** Ready for discovery and pairing over the private network: joined and held by no Tailscale condition. */
@@ -324,7 +326,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
-    state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress, wslNat,
+    known, state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress, wslNat,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow, readMachines,

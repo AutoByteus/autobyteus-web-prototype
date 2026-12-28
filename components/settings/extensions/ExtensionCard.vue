@@ -86,7 +86,7 @@
         <p
           v-else-if="installed && shownMessage"
           class="mt-3 flex items-center gap-2 text-sm"
-          :class="item.enabled && !item.ready && !item.starting ? 'text-amber-800' : 'text-gray-500'"
+          :class="item.enabled && !item.ready && !item.starting && !item.needsSetup ? 'text-amber-800' : 'text-gray-500'"
           :data-testid="`extension-message-${item.id}`"
           aria-live="polite"
         >
@@ -263,6 +263,8 @@ const pill = computed<{ label: string; class: string; dot?: string }>(() => {
     case 'failed': return { label: t('extensions.state.failed'), class: 'bg-red-50 text-red-700', dot: 'bg-red-500' };
     case 'installed':
       if (!item.enabled) return { label: t('extensions.state.off'), class: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' };
+      // autobyteus-vpn-945 (design): right after Install nothing is wrong: neutral, not amber.
+      if (!item.ready && item.needsSetup) return { label: t('extensions.state.notSetUp'), class: 'bg-gray-100 text-gray-700' };
       if (!item.ready) return { label: t('extensions.state.notReady'), class: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' };
       return { label: t('extensions.state.on'), class: 'bg-green-50 text-green-700', dot: 'bg-green-500' };
   }

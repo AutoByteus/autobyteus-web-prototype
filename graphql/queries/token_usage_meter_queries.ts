@@ -136,3 +136,13 @@ export const GET_AGENT_ORG_MEMBER_TOKEN_USAGE_SUMMARY = gql`
     }
   }
 `;
+
+/** token-area-687 (design): an Org's roll-up (data contract C-5: "a Team, Org or delegating run's figures are the server's sums"). */
+export const GET_AGENT_ORG_RUN_TOKEN_USAGE_SUMMARY = gql`
+  ${TOKEN_USAGE_RUN_SUMMARY_FIELDS}
+  query GetAgentOrgRunTokenUsageSummary($orgRunId: String!) {
+    getAgentOrgRunTokenUsageSummary(orgRunId: $orgRunId) {
+      ...TokenUsageRunSummaryFields
+    }
+  }
+`;

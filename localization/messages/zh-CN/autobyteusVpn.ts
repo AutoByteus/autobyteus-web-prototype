@@ -1,0 +1,38 @@
+import type { TranslationCatalog } from '../../runtime/types';
+
+// autobyteus-vpn-945 （设计）：“节点”页面和手机设置中我们自己的 VPN（autobyteus-945）。产品名称来自扩展。
+const autobyteusVpnMessages = {
+  'nodes.abVpn.foundLead': "你的 VPN 上、且不在以上两个列表中的 AutoByteus 节点。用访问码控制它，或与它配对。",
+  'nodes.abVpn.notSetUp': "尚未设置。",
+  'nodes.abVpn.looking': "正在查找你 VPN 上的节点…",
+  'nodes.abVpn.empty': "你的 VPN 上没有其他节点。",
+  'nodes.abVpn.findableHelp': "此 VPN 上你的其他节点能看到此节点，并可以请求配对。只有你添加的设备在此 VPN 上。",
+  'nodes.providerSwitch.leadSetup': "{{node}} 将停止使用 {{from}}。之后请在 {{to}} 的设置中启动或加入 VPN。",
+  'nodes.providerSwitch.farAway': "此窗口通过 {{from}} 访问 {{node}}，切换后会在你设置 {{to}} 之前断开。请直接在 {{node}} 上切换。",
+  'nodes.providerSwitch.ends': "所有设备的 VPN 都会断开：{{names}}。",
+  'phoneVpn.notReady': "此节点尚未加入 VPN。",
+  'phoneVpn.open': "打开 {{name}}",
+  'phoneVpn.scanWith': "用 AutoByteus 扫描",
+  'phoneVpn.step2of2': "第 2 步，共 2 步",
+  'phoneVpn.title': "连接 AutoByteus",
+  'phoneVpn.open1': "在手机上打开 AutoByteus。",
+  'phoneVpn.noApp': "还没有应用？用手机相机扫描即可在浏览器中连接。",
+  'phoneVpn.open2': "点按 Scan，扫描此二维码；如果已显示 {{node}}，点按 Connect。",
+  'phoneVpn.cantReach': "手机连接不到 {{node}}？",
+  'phoneVpn.cantReach1': "让 WireGuard 的开关保持打开，不要打开 Tailscale。",
+  'phoneVpn.cantReach2': "在 AutoByteus 中点按 Scan again，扫描此二维码。",
+  'phoneVpn.waitsForApp': "手机已在你的 VPN 上。现在请在手机上连接 AutoByteus。",
+  'phoneVpn.offOne': "{{phone}} 现在不在你的 VPN 上。请打开它的 WireGuard 中的开关。",
+  'phoneVpn.offMany': "{{phone}} 现在不在你的 VPN 上。请打开它们的 WireGuard 中的开关。",
+  'phoneVpn.needOne': "{{phone}} 需要新的 WireGuard 二维码。",
+  'phoneVpn.none': "你的 VPN 上还没有手机。",
+  'phoneVpn.add': "添加手机",
+  'phoneVpn.elsewhere': "手机必须先加入你的 VPN。请先在 {{server}} 上添加它。",
+  'phoneVpn.paired': "{{phone}} 已连接到 {{node}}。",
+  'phoneVpn.pairedMany': "{{phone}} 已连接到 {{node}}。",
+  'phoneVpn.newCode': "新的二维码",
+  'phoneVpn.codeOver': "二维码已过期。",
+  'phoneVpn.another': "添加另一部手机",
+  'phoneVpn.subtitle': "把手机连接到 {{name}}，在家和外出都能用。",
+} satisfies TranslationCatalog;
+export default autobyteusVpnMessages;

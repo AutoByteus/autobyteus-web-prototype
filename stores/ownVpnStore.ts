@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { callExtensionAction } from '~/services/extensions/extensionActionClient'
 import { deriveNodeEndpoints } from '~/utils/nodeEndpoints'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useExtensionsStore } from '~/stores/extensionsStore'
+import { AB_VPN_ID } from '~/prototype/autobyteus-vpn/productName.mjs'
 
 /**
  * own-vpn-736 (design): the "Your VPN" network provider (`private-network-own-vpn`, autobyteus-736 mode 1) as the Nodes page
@@ -12,6 +14,8 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
  * design's, not a production contract (the node's server and the provider decide them in 736's design).
  */
 export const OWN_VPN_ID = 'private-network-own-vpn'
+/** autobyteus-vpn-945 (design): our own VPN (autobyteus-945). The Nodes page treats its nodes as it treats those of Your VPN. */
+export { AB_VPN_ID } from '~/prototype/autobyteus-vpn/productName.mjs'
 
 export type OwnVpnState = 'notInstalled' | 'off' | 'standby' | 'starting' | 'noVpn' | 'vpnOff' | 'changed' | 'found' | 'using'
 /** A VPN this computer is on. `range` is null when neither the interface's netmask nor the VPN's routes say it (Solution Designer C1). */
@@ -27,6 +31,9 @@ export interface SwitchPreview {
   /** `several`: how many VPNs are connected when none is chosen yet (the card offers them after the switch). */
   vpn: { connected: boolean; address: string | null; range: string | null; several: number; offers?: { address: string; range: string | null }[] } | null
   pairedOver: { nodeId: string; name: string }[]
+  /** autobyteus-vpn-945: this node runs our VPN, which ends for these devices. */
+  endsFor?: string[]
+  runsVpn?: boolean
 }
 
 export const useOwnVpnStore = defineStore('ownVpn', () => {
@@ -41,10 +48,17 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
   const switchFor = ref<string | null>(null)
 
   const base = (): string => useWindowNodeContextStore().nodeBaseUrl
-  const act = async <T>(action: string, input: Record<string, unknown> = {}): Promise<T> => await callExtensionAction(base(), OWN_VPN_ID, action, { json: input }) as T
+  const act = async <T>(action: string, input: Record<string, unknown> = {}): Promise<T> => await callExtensionAction(base(), onAbVpn() ? AB_VPN_ID : OWN_VPN_ID, action, { json: input }) as T
+  /** autobyteus-vpn-945: the node's provider is our own VPN; its status tells whether the node is on it, and its address. */
+  const onAbVpn = (): boolean => useExtensionsStore().networkExtension?.id === AB_VPN_ID
 
   async function refresh(): Promise<void> {
     try {
+      if (onAbVpn()) {
+        const s = await act<{ online?: boolean; ip: string | null }>('status')
+        status.value = { state: s.online ? 'using' : 'off', ready: Boolean(s.online), message: '', vpn: s.ip ? { address: s.ip, range: null, interface: '', searchable: true } : null, used: Boolean(s.online), offers: [], previous: null }
+        return
+      }
       status.value = await act<OwnVpnStatus>('status')
     } catch {
       status.value = null

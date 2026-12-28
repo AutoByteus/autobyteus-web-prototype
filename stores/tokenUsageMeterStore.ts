@@ -4,6 +4,7 @@ import { getApolloClient } from '~/utils/apolloClient';
 import {
   GET_AGENT_RUN_TOKEN_USAGE_SUMMARY,
   GET_AGENT_ORG_MEMBER_TOKEN_USAGE_SUMMARY,
+  GET_AGENT_ORG_RUN_TOKEN_USAGE_SUMMARY,
   GET_STANDALONE_RUN_TOKEN_USAGE_SUMMARY,
   GET_TEAM_MEMBER_TOKEN_USAGE_SUMMARY,
   GET_TEAM_RUN_TOKEN_USAGE_SUMMARY,
@@ -465,6 +466,17 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     return getRunSummary(agentRunId);
   }
 
+  /** token-area-687: an Org's roll-up over its members and their delegated runs. */
+  const orgSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
+  const getOrgSummary = (orgRunId: string | null | undefined): TokenUsageRunSummary | null => orgSummaries[normalizedId(orgRunId)] ?? null;
+  async function fetchOrgRunSummary(orgRunIdValue: string): Promise<TokenUsageRunSummary | null> {
+    const orgRunId = normalizedId(orgRunIdValue);
+    const { data } = await getApolloClient().query({ query: GET_AGENT_ORG_RUN_TOKEN_USAGE_SUMMARY, variables: { orgRunId }, fetchPolicy: 'network-only' });
+    const summary = data?.getAgentOrgRunTokenUsageSummary as TokenUsageRunSummary | undefined;
+    if (summary) orgSummaries[orgRunId] = summary;
+    return getOrgSummary(orgRunId);
+  }
+
   const hasAnyUsage = computed(() => Object.keys(runSummaries).length > 0
     || Object.keys(standaloneRunSummaries).length > 0
     || Object.keys(teamAggregateEntries).length > 0
@@ -493,5 +505,7 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     fetchTeamRunSummary,
     fetchTeamMemberSummary,
     fetchAgentOrgMemberSummary,
+    getOrgSummary,
+    fetchOrgRunSummary,
   };
 });

@@ -34,6 +34,9 @@ import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, mod
 // vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → API Keys while that page is open.
 import { answerProviderKeys, answersProviderKeys } from '~/prototype/provider-keys/providerKeysPage'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
+// token-area-687 (design): the usage and cost of the example runs, one row per runtime and model.
+import { USAGE_READS, usageReadDelayMs, withUsageFigures } from '~/prototype/spend/usageWorld'
+import { withStatistics } from '~/prototype/spend/statisticsWorld'
 import { demoFileText, demoModelNames, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 import { remoteStopResult } from '~/prototype/remote-runs/remoteRunsFixture'
 import { seedTaskKeys } from '~/prototype/task-keys/taskKeysFixture'
@@ -58,7 +61,7 @@ type OperationRequest = { query?: any, mutation?: any, variables?: Record<string
 /** extensions-nodes-baseline-refresh-736: the design's starting-state keys of the simulated extensions and private network. */
 const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   extensions: 'autobyteus.prototype.extensions', catalog: 'autobyteus.prototype.catalog', pairing: 'autobyteus.prototype.pairing',
-  localDiscovery: 'autobyteus.prototype.localDiscovery', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
+  localDiscovery: 'autobyteus.prototype.localDiscovery', nodePairs: 'autobyteus.prototype.nodePairs', thisComputerNetwork: 'autobyteus.prototype.thisComputerNetwork',
   // own-vpn-736 (design): the VPN this computer is on, and Your VPN on this node.
   ownVpn: 'autobyteus.prototype.ownVpn',
   // computers-baseline-refresh-808: the Computer Engine on this computer's node.
@@ -71,6 +74,8 @@ const PRIVATE_NETWORK_SEEDS: Record<string, string> = {
   wslNetworking: 'autobyteus.prototype.wslNetworking',
   // shared-file-system-834 (design): the shares of the owner's nodes (prototype/shared-file-system/sharedFileSystemWorld.mjs).
   sharedFs: 'autobyteus.prototype.sharedFs',
+  // autobyteus-vpn-945 (design): our own VPN (prototype/autobyteus-vpn/autobyteusVpnWorld.mjs).
+  abVpn: 'autobyteus.prototype.abVpn',
 }
 /**
  * extensions-nodes-baseline-refresh-736: the operations of Settings → Extensions and Manage Nodes (source 032c69e8e1). Like the
@@ -81,7 +86,7 @@ const PRIVATE_NETWORK_MUTATIONS = ['InstallExtension', 'UpdateExtension', 'Remov
   'AcceptPairRequest', 'RejectPairRequest', 'CancelPairRequest', 'PairWithNode', 'CreatePairingGrant', 'UnpairPeerNode']
 const REJECTING_OPERATIONS = new Set([...MODEL_ROUTING_QUERIES, ...MODEL_ROUTING_MUTATIONS, 'GetExtensions', 'GetExtensionLog', ...PRIVATE_NETWORK_MUTATIONS, ...APPLICATIONS_SETTINGS_QUERIES, ...APPLICATIONS_SETTINGS_MUTATIONS,
   // Settings → Token Statistics → Runs reads both of these at once and shows the first refusal.
-  'GetTokenUsageTaskStatisticsInPeriod', 'GetUsageStatisticsInPeriod'])
+  'GetTokenUsageTaskStatisticsInPeriod', 'GetTokenUsageAnalytics', ...Object.keys(USAGE_READS)])
 const settle = (name: string | null | undefined, request: OperationRequest, result: { data: any, errors?: any[] }) => {
   if (!name || !REJECTING_OPERATIONS.has(name) || !result.errors?.length || request.errorPolicy === 'all') return result
   throw Object.assign(new Error(result.errors.map((error: any) => error.message).join('\n')), { graphQLErrors: result.errors })
@@ -294,6 +299,9 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   data = forDesignOrgSchema(name, normalizeRunSectionHistory(name, data))
   const runSectionDelay = runSectionReadDelayMs(name, state)
   if (runSectionDelay) await new Promise(done => setTimeout(done, runSectionDelay))
+  if (usageReadDelayMs(name)) await new Promise(done => setTimeout(done, usageReadDelayMs(name)))
+  data = withUsageFigures(name, request.variables || {}, data)
+  data = withStatistics(name, request.variables || {}, data, scenario)
   // WEB-BASELINE-REFRESH-011: a scripted read failure (for example the Embedding status) answers as GraphQL errors.
   if (data?.__projectError) return settle(name, request, { data: null, errors: [data.__projectError] })
   return { data: data ? structuredClone(data) : {} }

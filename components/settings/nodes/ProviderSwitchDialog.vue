@@ -10,7 +10,7 @@
         <p v-if="!preview" class="mt-3 flex items-center gap-2 text-sm text-gray-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('extensions.page.loading') }}</p>
         <template v-else>
           <p v-if="blocked" id="provider-switch-lead" class="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-5 text-amber-900" data-testid="provider-switch-no-vpn">
-            <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ t('nodes.providerSwitch.noVpn', { node: nodeName }) }}
+            <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ farAway ? t('nodes.providerSwitch.farAway', { node: nodeName, from: fromName, to: toName }) : t('nodes.providerSwitch.noVpn', { node: nodeName }) }}
           </p>
           <template v-else>
             <p id="provider-switch-lead" class="mt-2 text-sm leading-6 text-gray-600">{{ lead }}</p>
@@ -34,8 +34,10 @@
           <p v-if="error" class="mt-3 text-sm text-red-600" role="alert" data-testid="provider-switch-error">{{ error }}</p>
         </template>
         <div class="mt-6 flex justify-end gap-2">
-          <button ref="cancelButton" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :disabled="switching" @click="close">{{ t('extensions.dialog.cancel') }}</button>
+          <button ref="cancelButton" type="button" class="flex-shrink-0 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :disabled="switching" @click="close">{{ t('extensions.dialog.cancel') }}</button>
+          <!-- autobyteus-vpn-945 (design): nothing to confirm when the switch must happen on that computer itself. -->
           <button
+            v-if="!farAway"
             type="button"
             class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50"
             :disabled="!preview || blocked || switching || (vpnChoices.length > 1 && !chosenVpn)"
@@ -58,7 +60,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { OWN_VPN_ID, useOwnVpnStore, type SwitchPreview } from '~/stores/ownVpnStore'
+import { AB_VPN_ID, OWN_VPN_ID, useOwnVpnStore, type SwitchPreview } from '~/stores/ownVpnStore'
 import { isPrivateNetworkAddress, usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useThisNodeAccessStore } from '~/stores/thisNodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -88,9 +90,15 @@ const nodeName = computed(() => nodeStore.nodes.find((entry) => entry.id === win
 /** The connected VPNs to choose from in the dialog (only when several are connected and none is chosen yet). */
 const vpnChoices = computed(() => (vpn.switchFor === OWN_VPN_ID ? preview.value?.vpn?.offers ?? [] : []))
 const chosenVpn = ref<string | null>(null)
-const blocked = computed(() => vpn.switchFor === OWN_VPN_ID && !preview.value?.vpn?.connected)
+/**
+ * autobyteus-vpn-945 (design): our VPN is started or joined after the switch, so a window that reaches its node over the old network
+ * could no longer do it: the switch happens on that computer itself.
+ */
+const farAway = computed(() => vpn.switchFor === AB_VPN_ID && windowOnOldNetwork.value && Boolean(extensions.itemOf(AB_VPN_ID)?.needsSetup))
+const blocked = computed(() => farAway.value || vpn.switchFor === OWN_VPN_ID && !preview.value?.vpn?.connected)
 const lead = computed(() => {
   const v = preview.value?.vpn
+  if (vpn.switchFor === AB_VPN_ID && extensions.itemOf(AB_VPN_ID)?.needsSetup) return t('nodes.providerSwitch.leadSetup', { node: nodeName.value, from: fromName.value, to: toName.value })
   if (vpn.switchFor !== OWN_VPN_ID) return t('nodes.providerSwitch.leadBack', { node: nodeName.value, from: fromName.value, to: toName.value })
   // Several VPNs connected and none chosen yet: the switch turns Your VPN on; the card then offers each (C7).
   if (v && v.several > 1) return t('nodes.providerSwitch.leadSeveral', { node: nodeName.value, from: fromName.value, count: v.several })
@@ -120,6 +128,7 @@ const windowOnOldNetwork = computed(() => {
   if (preview.value.from === 'private-network-tailscale') return isPrivateNetworkAddress(url)
   // Over Your VPN: an address in its range, or its own VPN address when the range is not known.
   const host = hostOf(url)
+  if (preview.value.from === AB_VPN_ID) return host.startsWith('10.94.0.')
   return preview.value.from === OWN_VPN_ID && (inRange(host, preview.value.vpn?.range) || host === preview.value.vpn?.address)
 })
 const changes = computed(() => {
@@ -127,6 +136,8 @@ const changes = computed(() => {
   if (!p) return []
   const from = fromName.value
   const lines: { key: string; text: string; warn: boolean }[] = []
+  // autobyteus-vpn-945 (design): this node runs the VPN: it ends for every device.
+  if (p.endsFor?.length) lines.push({ key: 'ends', text: t('nodes.providerSwitch.ends', { from, names: p.endsFor.join(', ') }), warn: true })
   if (windowOnOldNetwork.value) lines.push({ key: 'remote', text: t('nodes.providerSwitch.remote', { node: nodeName.value, from }), warn: true })
   if (p.pairedOver.length) lines.push({ key: 'paired', text: t('nodes.providerSwitch.paired', { from, names: p.pairedOver.map((peer) => peer.name).join(', ') }), warn: false })
   if (reachedOverOld.value.length) lines.push({ key: 'controlled', text: t('nodes.providerSwitch.controlled', { from, names: reachedOverOld.value.join(', ') }), warn: false })

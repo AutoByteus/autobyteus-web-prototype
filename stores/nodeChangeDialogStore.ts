@@ -88,7 +88,9 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     if (!subject) return
     try {
       const next = await connector.plan('disconnect', subject.target, subject.here)
-      if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
+      if (next.steps.length) await connector.run(next)
+      if (next.phase === 'done') list.pairingEnded(key)
+      else list.askAgain(key)
     } catch {
       list.askAgain(key)
     }

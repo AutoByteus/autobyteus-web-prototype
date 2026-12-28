@@ -36,7 +36,10 @@ import computerEnginePage from '~/prototype/extensions/pages/computer-engine/ind
 import computerEngineWindowsPage from '~/prototype/extensions/pages/computer-engine-windows/index.html?raw'
 // shared-file-system-834 (design): Shared File System's own page.
 import sharedFileSystemPage from '~/prototype/extensions/pages/shared-file-system/index.html?raw'
-const EXTENSION_PAGES: Record<string, string> = { 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage, 'shared-file-system': sharedFileSystemPage }
+// autobyteus-vpn-945 (design): our own VPN's page; its name comes from one place (productName.mjs).
+import abVpnPage from '~/prototype/extensions/pages/private-network-autobyteus/index.html?raw'
+import { AB_VPN_ID, AB_VPN_NAME, TRADEMARK } from '~/prototype/autobyteus-vpn/productName.mjs'
+const EXTENSION_PAGES: Record<string, string> = { [AB_VPN_ID]: abVpnPage.replaceAll('{{PRODUCT}}', AB_VPN_NAME).replaceAll('{{TRADEMARK}}', TRADEMARK), 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage, 'shared-file-system': sharedFileSystemPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
@@ -232,6 +235,14 @@ const clone = <T>(value: T): T => {
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, clone(entry)])) as T
   }
   return value
+}
+// token-area-687 (design): the folder of the token area's example runs, beside the captured one.
+for (const snapshot of Object.values(snapshots)) {
+  const held = snapshot.state?.workspace
+  if (!held?.workspaces?.['workspace-prototype']) continue
+  const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('prototype-workspace', 'supplier-review').replaceAll('workspace-prototype', 'workspace-supplier-review'))
+  for (const map of ['workspaces', 'workspaceMetadataById', 'workspaceMetadataLoadStateById']) if (held[map]?.['workspace-prototype']) held[map]['workspace-supplier-review'] = copy(held[map]['workspace-prototype'])
+  if (held.workspaceMetadataIdsByRootPath) held.workspaceMetadataIdsByRootPath['/synthetic/supplier-review'] = 'workspace-supplier-review'
 }
 // vault-settings-baseline-refresh-779: the captured catalogs predate the media models that Basics' "Default media models" reads.
 for (const snapshot of Object.values(snapshots)) {
@@ -1118,7 +1129,7 @@ export default defineNuxtPlugin({
           // voice-input-providers-853, shared-file-system-834: Voice Input's and Shared File System's pages offer Copy. A `data:` document is not a secure context, so it
           // would have no clipboard, unlike the page the node serves; `srcdoc` has one, in the same sandboxed frame.
           const src = pageFrameSrc(value)
-          if (src !== value && /\/rest\/extensions\/(voice-input|shared-file-system)\/ui\/index\.html$/.test(String(value))) {
+          if (src !== value && /\/rest\/extensions\/(voice-input|shared-file-system|private-network-autobyteus)\/ui\/index\.html$/.test(String(value))) {
             this.srcdoc = decodeURIComponent(src.slice(src.indexOf(',') + 1))
             return
           }

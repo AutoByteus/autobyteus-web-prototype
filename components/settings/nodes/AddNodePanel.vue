@@ -48,7 +48,7 @@
           @input="onCode"
         >
         <p v-if="codeError" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-code-error">{{ codeError }}</p>
-        <p v-else-if="codeRead && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ t('nodes.nodeCode.readOk', { address: codeRead.address }) }}</p>
+        <p v-else-if="codeRead && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ pairedName ? t('nodes.nodeCode.readPaired', { name: pairedName }) : t('nodes.nodeCode.readOk', { address: codeRead.address }) }}</p>
       </div>
       <button
         type="submit"
@@ -105,6 +105,8 @@ const codeRead = computed(() => {
   const reading = draft.code.trim() ? readAccessCode(draft.code) : null
   return reading?.ok ? reading.fields : null
 })
+/** controlled-paired-nodes-950: the code is for a node already in Paired nodes: said before Add, as its row will move. */
+const pairedName = computed(() => store.rows.find((row) => row.nodeId === codeRead.value?.nodeId && !row.entryIds.length && row.peer?.paired)?.name ?? '')
 /** The code carries a private-network address, and this computer's node is not on the private network (REQ-010, G1). */
 const needsJoin = computed(() => network.needsJoinFor(codeRead.value?.address))
 

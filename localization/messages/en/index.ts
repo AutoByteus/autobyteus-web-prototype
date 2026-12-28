@@ -25,6 +25,7 @@ import remoteCollaborationSettingsMessages from './remoteCollaborationSettings';
 import nodesPageMessages from './nodesPage';
 import privateNetworkNodesMessages from './privateNetworkNodes';
 import ownVpnMessages from './ownVpn';
+import autobyteusVpnMessages from './autobyteusVpn';
 import remoteRunsMessages from './remoteRuns';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
@@ -58,6 +59,7 @@ import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import windowsSetupMessages from './windowsSetup';
 import windowsNetworkSetupMessages from './windowsNetworkSetup';
+import tokenAreaMessages from './tokenArea';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const enMessages: TranslationCatalog = {
@@ -88,6 +90,7 @@ const enMessages: TranslationCatalog = {
   ...nodesPageMessages,
   ...privateNetworkNodesMessages,
   ...ownVpnMessages,
+  ...autobyteusVpnMessages,
   ...remoteRunsMessages,
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
@@ -120,6 +123,7 @@ const enMessages: TranslationCatalog = {
   ...agentPackageDefinitionsMessages,
   ...windowsSetupMessages,
   ...windowsNetworkSetupMessages,
+  ...tokenAreaMessages,
 };
 
 export default enMessages;

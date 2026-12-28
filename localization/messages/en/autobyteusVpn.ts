@@ -1,0 +1,38 @@
+import type { TranslationCatalog } from '../../runtime/types';
+
+// autobyteus-vpn-945 (design): our own VPN on the Nodes page and in Phone Setup (autobyteus-945). Its product name comes from the extension.
+const autobyteusVpnMessages = {
+  'nodes.abVpn.foundLead': "AutoByteus nodes on your VPN that are in neither list above. Control one with its access code, or pair with it.",
+  'nodes.abVpn.notSetUp': "Not set up yet.",
+  'nodes.abVpn.looking': "Looking for nodes on your VPN…",
+  'nodes.abVpn.empty': "No other nodes on your VPN.",
+  'nodes.abVpn.findableHelp': "Your other nodes on this VPN see this node and can ask to pair. Only devices you added are on it.",
+  'nodes.providerSwitch.leadSetup': "{{node}} will stop using {{from}}. Then start or join the VPN in the settings of {{to}}.",
+  'nodes.providerSwitch.farAway': "This window reaches {{node}} through {{from}}, so it would be cut off before you can set up {{to}}. Switch on {{node}} itself.",
+  'nodes.providerSwitch.ends': "The VPN ends for every device: {{names}}.",
+  'phoneVpn.notReady': "This node is not on the VPN yet.",
+  'phoneVpn.open': "Open {{name}}",
+  'phoneVpn.scanWith': "Scan with AutoByteus",
+  'phoneVpn.step2of2': "Step 2 of 2",
+  'phoneVpn.title': "Connect AutoByteus",
+  'phoneVpn.open1': "Open AutoByteus on the phone.",
+  'phoneVpn.noApp': "No app yet? Scan with the phone’s camera to connect in the browser.",
+  'phoneVpn.open2': "Tap Scan and scan this code, or tap Connect if it shows {{node}}.",
+  'phoneVpn.cantReach': "The phone can’t reach {{node}}?",
+  'phoneVpn.cantReach1': "Leave the switch in WireGuard on, and don’t open Tailscale.",
+  'phoneVpn.cantReach2': "In AutoByteus, tap Scan again and scan this code.",
+  'phoneVpn.waitsForApp': "The phone is on your VPN. Now connect AutoByteus on it.",
+  'phoneVpn.offOne': "{{phone}} is not on your VPN now. Turn on the switch in WireGuard on it.",
+  'phoneVpn.offMany': "{{phone}} are not on your VPN now. Turn on the switch in WireGuard on them.",
+  'phoneVpn.needOne': "{{phone}} needs a new WireGuard code.",
+  'phoneVpn.none': "No phone is on your VPN yet.",
+  'phoneVpn.add': "Add a phone",
+  'phoneVpn.elsewhere': "The phone must be on your VPN. Add it on {{server}} first.",
+  'phoneVpn.paired': "{{phone}} is connected to {{node}}.",
+  'phoneVpn.pairedMany': "{{phone}} are connected to {{node}}.",
+  'phoneVpn.newCode': "New code",
+  'phoneVpn.codeOver': "The code expired.",
+  'phoneVpn.another': "Add another phone",
+  'phoneVpn.subtitle': "Connect a phone to {{name}}, at home and away.",
+} satisfies TranslationCatalog;
+export default autobyteusVpnMessages;

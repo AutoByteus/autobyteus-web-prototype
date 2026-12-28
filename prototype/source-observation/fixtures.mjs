@@ -125,7 +125,9 @@ export const scenarioCatalog = Object.freeze({
 /** The node this window is bound to: the embedded node, or Docker 8001 in the external window of the Nodes scenarios. */
 // extensions-nodes-baseline-refresh-516: a window opened on "Office Mac" (another computer) in the `remote_*` phone states.
 // voice-input-providers-853 (design): the window opened on linux-box is bound to linux-box.
-export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
+// controlled-paired-nodes-950 (design): the window opened on workshop-pc.
+export const boundNodeIdOf = (state) => state.hostContext === 'electron_external' && state.windowEntry === 'remote-workshop-pc' ? NODE_IDS.WORKSHOP
+  : state.hostContext === 'electron_external' && state.windowEntry === 'remote-linux-box' ? NODE_IDS.LINUX
   : state.hostContext === 'electron_external' && phoneStateOf(state.phonePairing).startsWith('remote_') ? NODE_IDS.OFFICE
   : state.hostContext === 'electron_external' && String(state.scenario).startsWith('nodes_') ? NODE_IDS.D1 : NODE_IDS.E
 /** The simulated network of nodes (prototype/nodes/network-world.mjs), one per caller and scenario, reset with the scenario. */
@@ -141,6 +143,8 @@ export const networkWorldOf = (state) => {
       thisComputerNetwork: state.thisComputerNetwork || '', legacyScenario: state.scenario,
       // own-vpn-736 (design)
       ownVpn: state.ownVpn || '',
+      // autobyteus-vpn-945 (design)
+      abVpn: state.abVpn || '',
       // computers-baseline-refresh-808
       computerEngine: state.computerEngine || '',
       // windows-first-run-792 (design): the computer the app runs on; whether that Linux PC has QEMU now (its desktop); the
@@ -150,6 +154,8 @@ export const networkWorldOf = (state) => {
       onEngineChange: (installed) => { try { const raw = globalThis.name === 'autobyteus-desktop-app' ? globalThis.localStorage?.getItem('autobyteus.prototype.hostComputer') : null; if (raw) globalThis.localStorage.setItem('autobyteus.prototype.hostComputer', JSON.stringify({ ...JSON.parse(raw), engine: installed ? 'installed' : '' })) } catch { /* no desktop */ } },
       // shared-folders-808 (design)
       computerNodes: state.computerNodes || '',
+      // controlled-paired-nodes-950 (design)
+      nodePairs: state.nodePairs || '',
       // windows-sr014-792 (design, DS-B12)
       wslNetworking: state.wslNetworking || '',
     })
@@ -284,6 +290,9 @@ const tempWorkspace = {
   kind: 'temp',
   isTemp: true,
 }
+
+// token-area-687 (design): the folder of the token area's example runs (prototype/spend/spendRuns.ts).
+const supplierWorkspace = { ...workspace, workspaceId: 'workspace-supplier-review', name: 'supplier-review', displayName: 'supplier-review', workspaceRootPath: '/synthetic/supplier-review', absolutePath: '/synthetic/supplier-review' }
 
 // applications-baseline-refresh-732: the synthetic applications live in prototype/applications/applicationsWorld.mjs.
 const application = APPLICATIONS[0]
@@ -1064,7 +1073,7 @@ export function fixtureContext(state) {
   const agents = empty ? [] : withDefinitionIssues(state, 'agents', [agent, secondAgent, dailyAssistant, ...(showInternal ? [internalAgent, modelRouterAgent] : [])])
   const teams = empty ? [] : withDefinitionIssues(state, 'teams', [team])
   const applications = empty ? [] : catalogApplicationsOf(state, APPLICATIONS)
-  const workspaces = empty ? [] : [workspace, tempWorkspace]
+  const workspaces = empty ? [] : [workspace, supplierWorkspace, tempWorkspace]
   const skills = empty ? [] : [skill]
   const tools = empty ? [] : [tool]
   const orgs = empty ? [] : withDefinitionIssues(state, 'orgs', [org])

@@ -60,17 +60,16 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
-import { toQrCodeDataUrl } from '~/services/qr/qrCodeDataUrlService';
+import { usePhoneCode } from '~/composables/usePhoneCode';
 import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 import { wslFirewallCommand } from '~/utils/phoneAccess/wslFirewallCommand';
 
 const { t } = useLocalization();
 const store = usePhoneAccessStore();
 
-const code = computed(() => store.code);
-const expired = computed(() => store.codePhase === 'expired');
+const { code, expired, qrDataUrl, secondsLeft, timeLeft } = usePhoneCode();
 const aboutOpen = ref(false);
 const firewallCommand = computed(() => wslFirewallCommand(store.yourAutoByteusPort));
 const firewallCopied = ref(false);
@@ -79,7 +78,6 @@ function copyFirewall(): void {
   firewallCopied.value = true;
   setTimeout(() => { firewallCopied.value = false; }, 1800);
 }
-const qrDataUrl = ref<string | null>(null);
 
 const resultLine = computed(() => {
   const shown = code.value;
@@ -88,33 +86,4 @@ const resultLine = computed(() => {
   if (shown.way === 'company_address') return t('settings.components.settings.phone.code.line.company_address', { address: shown.address });
   return t(`settings.components.settings.phone.code.line.${shown.way}`);
 });
-
-// The timer ticks once a second from the code's own expiry; at 0:00 the store marks it expired (no request).
-const secondsLeft = ref(0);
-let ticker: ReturnType<typeof setInterval> | null = null;
-const stopTicker = (): void => {
-  if (ticker) clearInterval(ticker);
-  ticker = null;
-};
-const tick = (): void => {
-  const expiresAt = code.value ? Date.parse(code.value.expiresAt) : 0;
-  secondsLeft.value = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-  if (secondsLeft.value === 0) {
-    stopTicker();
-    store.markCodeExpired();
-  }
-};
-const timeLeft = computed(() => `${Math.floor(secondsLeft.value / 60)}:${String(secondsLeft.value % 60).padStart(2, '0')}`);
-
-watch(() => code.value?.sessionId, async () => {
-  stopTicker();
-  const shown = code.value;
-  qrDataUrl.value = shown ? await toQrCodeDataUrl(shown.qrText) : null;
-  if (shown && store.codePhase === 'shown') {
-    tick();
-    ticker = setInterval(tick, 1000);
-  }
-}, { immediate: true });
-
-onBeforeUnmount(stopTicker);
 </script>
