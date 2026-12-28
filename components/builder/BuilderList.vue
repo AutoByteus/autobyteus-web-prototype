@@ -1,11 +1,10 @@
 <template>
   <!-- The tab Builder on the main page: everything he can evaluate or improve (REQ-022), agents and teams apart. A row is dragged to the
        message field or clicked; both do the same. The one in the field is marked, another one takes its place. -->
-  <section class="flex h-full flex-col bg-white pt-5" data-testid="builder-list">
-    <h2 class="px-5 text-sm font-medium leading-5 text-gray-700">{{ t('agentBuilder.list.question') }}</h2>
-    <div class="flex shrink-0 items-center gap-2 px-5 pb-1.5 pt-2.5">
+  <section class="flex h-full flex-col bg-white pt-4" data-testid="builder-list">
+    <div class="flex shrink-0 items-center gap-2 px-5 pb-2">
       <!-- The app's switch between two lists (VaultChoiceTabs.vue). -->
-      <div class="inline-flex shrink-0 gap-0.5 rounded-lg bg-gray-100 p-0.5" role="tablist" :aria-label="t('agentBuilder.list.title')" @keydown.left.prevent="step" @keydown.right.prevent="step">
+      <div class="inline-flex h-9 shrink-0 gap-0.5 rounded-lg bg-gray-100 p-0.5" role="tablist" :aria-label="t('agentBuilder.list.title')" @keydown.left.prevent="step" @keydown.right.prevent="step">
         <button
           v-for="tab in tabs"
           :id="`builder-tab-${tab.name}`"
@@ -15,15 +14,15 @@
           :aria-selected="tab.name === shown ? 'true' : 'false'"
           aria-controls="builder-list-panel"
           :tabindex="tab.name === shown ? 0 : -1"
-          class="whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-medium leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          class="whitespace-nowrap rounded-md px-2.5 text-sm font-medium leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           :class="tab.name === shown ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'"
           :data-testid="`builder-tab-${tab.name}`"
           @click="shown = tab.name"
         >{{ tab.label }}</button>
       </div>
-      <div class="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
+      <div class="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
         <Icon icon="heroicons:magnifying-glass" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-        <input v-model="query" type="search" class="w-full min-w-0 border-0 bg-transparent px-0 py-1.5 text-sm leading-5 text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0" :placeholder="t('agentBuilder.list.search')" :aria-label="t('agentBuilder.list.search')" data-testid="builder-list-search">
+        <input v-model="query" type="search" class="w-full min-w-0 border-0 bg-transparent px-0 py-0 text-sm leading-5 text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0" :placeholder="t('agentBuilder.list.search')" :aria-label="t('agentBuilder.list.search')" data-testid="builder-list-search">
       </div>
     </div>
     <div id="builder-list-panel" ref="panelRef" class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1" role="tabpanel" :aria-labelledby="`builder-tab-${shown}`" @scroll.passive="tip = null">

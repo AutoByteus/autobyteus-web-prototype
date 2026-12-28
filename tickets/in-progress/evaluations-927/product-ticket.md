@@ -45,7 +45,8 @@
 | "What I found" as the first result | `ccd790e7` | The user wants the app's own tabs at the right with one additional tab, and more ideas |
 | The tab Builder: ideas, list, steps and results; "What I found" begins with his feedback | `5eb63f3f`, `ec93c412` | The tab is right. The ideas are not: "looks like a button the user can click, instead of like questions or ideas" |
 | The ideas as whole sentences in plain text, chosen by the Solution Designer from four ways (A to D) | `74c2b236`; `7073018e` starts with the example conversations | The sentences are right, their place is not: "put the question at the bottom of the main area, the main chat area, like earlier" |
-| The sentences below the message field, the tab only with agents and teams | the commit after `7073018e` | With the user |
+| The sentences below the message field, the tab only with agents and teams | `489cae6b` | The sentences are right; the question above the list goes: "Just remove the 'Which agent or team should get better?'. That text." |
+| The list without a heading, switch and search as one row | the commit after `489cae6b` | With the user |
 
 ## When it is approved
 

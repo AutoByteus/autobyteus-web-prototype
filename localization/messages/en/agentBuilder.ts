@@ -7,7 +7,6 @@ export default {
   'agentBuilder.way.improveText': 'Drag and drop an agent or agent team. Say what bothers you, or let it decide.',
   'agentBuilder.tab': 'Builder',
   'agentBuilder.side': 'Your agents and teams',
-  'agentBuilder.list.question': 'Which agent or team should get better?',
   'agentBuilder.ideas.more': 'More',
   'agentBuilder.ideas.video': 'Create a video producer for short product videos.',
   'agentBuilder.ideas.research': 'Create a team that researches a topic and writes a report.',
