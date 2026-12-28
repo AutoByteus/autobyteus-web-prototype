@@ -16,8 +16,8 @@
  * before it is compared. A builder that is a single agent works without that step.
  *
  * Starting state, no visible control: localStorage `autobyteus.prototype.builder` =
- *   '' (nothing yet) | 'at_work' (one asks whether to keep the new version, two work, two are finished) | 'restarted' (the app
- *   was restarted during two tests) | 'could_not_run' (one test lacks a login, one waits for free memory).
+ *   not set or 'at_work' (one asks whether to keep the new version, two work, two are finished) | 'empty' (no conversation yet) |
+ *   'restarted' (the app was restarted during two tests) | 'could_not_run' (one test lacks a login, one waits for free memory).
  * What was done is kept in `autobyteus.prototype.builderWorld`; an example world nobody touched starts anew after some
  * minutes, so that its tests are seen working.
  */
@@ -325,14 +325,20 @@ const hold = (work, now) => {
 
 const createWorld = (seed) => {
   const now = Date.now()
-  const works = seed ? examples(now, seed) : []
+  const works = seed === 'empty' ? [] : examples(now, seed)
   return { form: FORM, seed, language, serial: 1, createdAt: now, touched: false, noLogin: seed === 'could_not_run', works, created: works.filter((work) => !work.draft).map((work) => work.subject).filter((subject) => subject?.id.startsWith('built-')) }
 }
+/** A browser that began when "not set" still meant empty, and where he already started something: his conversations stay, the examples come beside them. */
+const withExamples = (old, seed) => {
+  const next = createWorld(seed)
+  return { ...old, seed, works: [...next.works, ...old.works], created: [...next.created, ...(old.created ?? [])] }
+}
 const world = () => {
-  const seed = read(SEED_KEY) || ''
+  const seed = read(SEED_KEY) || 'at_work'
   if (!memory) {
     try { memory = JSON.parse(read(WORLD_KEY) || 'null') } catch { memory = null }
     if (memory && !memory.touched && (Date.now() - memory.createdAt > RENEW_AFTER || memory.language !== language)) memory = null
+    if (memory?.touched && memory.form === FORM && memory.seed === '' && seed === 'at_work') { memory = withExamples(memory, seed); save() }
   }
   if (!memory || memory.form !== FORM || memory.seed !== seed) { memory = createWorld(seed); save() }
   return memory

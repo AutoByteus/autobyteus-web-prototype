@@ -243,13 +243,13 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 
 | ID | Journey | Start (see `prototype-scenarios.md`) | End |
 | --- | --- | --- | --- |
-| UXJ-101 | **Improve one he has.** Drag or click Documentation Writer, send without text. The builder says what it saw in earlier chats. The agent is evaluated, a new version is written, the reviewer checks it, old and new are compared. Answer "Yes" | nothing yet, or `at_work` with this conversation ready at the question | "Done. Documentation Writer works like this from your next chat on." |
-| UXJ-102 | **Create one.** Write "I want an agent that turns my meeting notes into tasks", answer the question. It is created, evaluated, improved and added | nothing yet | "Meeting Tasks is ready. You find it under Agents." |
+| UXJ-101 | **Improve one he has.** Drag or click Documentation Writer, send without text. The builder says what it saw in earlier chats. The agent is evaluated, a new version is written, the reviewer checks it, old and new are compared. Answer "Yes" | `empty`, or `at_work` with this conversation ready at the question | "Done. Documentation Writer works like this from your next chat on." |
+| UXJ-102 | **Create one.** Write "I want an agent that turns my meeting notes into tasks", answer the question. It is created, evaluated, improved and added | `empty` | "Meeting Tasks is ready. You find it under Agents." |
 | UXJ-103 | **Another model for the reviewer.** Customize members, agent_package_reviewer, Model, Done, send. The conversation's settings show each member with its own | any | Both members run with their own model |
 | UXJ-104 | **Several at once.** Two conversations work while a third asks; he moves between them in the menu | `at_work` | Each has its own dot and its own result |
 | UXJ-105 | **Another builder.** Arrow, House Style Builder, send | `builderPackage` = `two` | The conversation is with this agent; no members line |
 | UXJ-106 | **First time without the package.** Add it in Settings, Import Package, back to Agent Builder | `builderPackage` = `missing` | The field is there |
-| UXJ-108 | **With an idea.** Documentation Writer into the field, "Learn from the feedback I gave it in the past." (or "How good is it? Only test it, change nothing."), send. Follow the steps in the tab, open "What I found", Escape | nothing yet | Improved, or only tested: "Test results" |
+| UXJ-108 | **With an idea.** Documentation Writer into the field, "Learn from the feedback I gave it in the past." (or "How good is it? Only test it, change nothing."), send. Follow the steps in the tab, open "What I found", Escape | `empty` | Improved, or only tested: "Test results" |
 | UXJ-107 | **Stop and go on; after a restart; without a login** | `at_work`, `restarted`, `could_not_run` | The work goes on after his message |
 
 ## Words
