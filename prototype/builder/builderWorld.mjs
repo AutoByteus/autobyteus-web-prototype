@@ -76,10 +76,11 @@ const cost = (work) => T().cost(accountsOf(work))
 /** The builder's answer after an evaluation, in its own words: the verdict, why, what it did not try, the model, and the file. */
 const resultText = (work, { script, compare, names, file }) => {
   const content = (compare ? scripts().COMPARISONS : scripts().TESTS)[script]
+  const reason = script === 'asked' && work.wished ? work.wished.why : content.why
   const models = modelsOf(work)
   const model = models.length > 1 ? models.map((entry) => `${entry.member}: ${entry.llmModelIdentifier}`).join(', ') : models[0].llmModelIdentifier
   return [
-    sentence((names ? T().namedVerdict(names) : T().verdict[content.verdict]).replace(/^(.*)([.。])$/, '**$1**$2'), content.why),
+    sentence((names ? T().namedVerdict(names) : T().verdict[content.verdict]).replace(/^(.*)([.。])$/, '**$1**$2'), reason),
     T().details(content.untested, model),
     `[${T()[compare ? 'seeBoth' : 'seeOne']}](${file})`,
   ].join('\n\n')
@@ -89,7 +90,14 @@ const foundOf = (work, id = work.subject.id) => (scripts().FOUND[id] ? { id, lan
 const introText = (work) => {
   const { id, name } = work.subject
   const found = foundOf(work)
-  return `${scripts().KNOWN[id]?.intro ?? T().read(name)}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
+  return `${scripts().KNOWN[id]?.intro ?? T().read(name, Boolean(work.wished))}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
+}
+/** One of the page's ideas, or other words of his: what its new version does then, and why it is better. The agents with texts of their own keep them for what they show. */
+const wish = (work, text) => {
+  const known = scripts().COMPARISONS[scripts().KNOWN[work.subject?.id]?.script]
+  const own = (entry) => entry.own?.includes(work.subject?.id)
+  const asked = scripts().ASKED.find((entry) => entry.match.test(text) && !own(entry))
+  work.wished = asked ? { change: asked.change, why: asked.why ?? scripts().UNKNOWN.why } : known || !text ? null : { change: scripts().UNKNOWN.change, why: scripts().UNKNOWN.why }
 }
 const lookSteps = (work, then) => {
   const found = foundOf(work)
@@ -113,7 +121,7 @@ const evaluateSteps = (work, { told = false, only = false } = {}) => {
 }
 const compareSteps = (work, names = null) => {
   const known = knownOf(work)
-  const script = scripts().COMPARISONS[known.script] ? known.script : 'any'
+  const script = work.wished && !names ? 'asked' : scripts().COMPARISONS[known.script] ? known.script : 'any'
   const test = testStep(work, { script, compare: true, names })
   const better = !names && scripts().COMPARISONS[script].verdict === 'better'
   return [
@@ -126,7 +134,7 @@ const compareSteps = (work, names = null) => {
 const reviewSteps = (work) => (work.builder && work.builder.kind !== 'team' ? [] : [{ wait: 3500, review: 'asked', then: 'review' }, { wait: 5000, review: 'passed', then: 'compare' }])
 const improveSteps = (work) => {
   const review = reviewSteps(work)
-  return [...review, { ...say(T().comparing(knownOf(work).change, work.draft ? null : work.subject.name), review.length ? 1200 : 3500), then: 'compare' }, ...compareSteps(work)]
+  return [...review, { ...say(T().comparing(work.wished?.change ?? knownOf(work).change, work.draft ? null : work.subject.name), review.length ? 1200 : 3500), then: 'compare' }, ...compareSteps(work)]
 }
 /** The names of its steps, as far as it knows them now. */
 const improveKeys = (work) => [work.draft ? 'correct' : 'improve', ...(reviewSteps(work).length ? ['review'] : []), 'compare', ...(work.draft ? [] : ['decide'])]
@@ -184,6 +192,8 @@ const nextSteps = (work, text) => {
   if (T().again.test(text) && evaluatedBefore(work.subject)) return againSteps(work)
   // A question about it is a wish to know, not to change.
   if (T().wantsEvaluation.test(text)) return [planned(['test']), ...evaluateSteps(work, { only: T().changesNothing.test(text) })]
+  if (T().unfinished.test(text)) return [ask(T().teachWhat, null)]
+  wish(work, text)
   return [planned(improveKeys(work)), ...improveSteps(work)]
 }
 
@@ -476,7 +486,12 @@ export const startWithTarget = (target, text, more = {}) => {
   entry(work, 'user', { text: T().order(target, text), files: more.files }, now)
   const only = T().changesNothing.test(text)
   const named = T().betterThan.exec(text)
-  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !T().wantsEvaluation.test(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
+  // "Teach it this:" and nothing behind it.
+  if (T().unfinished.test(text)) { enqueue(work, [ask(T().teachWhat, null)], now); world().works.push(work); save(); return work.id }
+  // Nothing to learn from without earlier chats: then it tests first.
+  const learns = T().learns.test(text) && !scripts().FOUND[target.id]
+  if (!learns) wish(work, text)
+  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !learns && !T().wantsEvaluation.test(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
     : [planned(['look', 'test']), ...lookSteps(work, 'test'), ...evaluateSteps(work, { only })], now)
   world().works.push(work); save()
   return work.id

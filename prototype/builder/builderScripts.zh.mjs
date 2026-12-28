@@ -182,6 +182,10 @@ export const COMPARISONS = {
     runs: [{ request: '评审这个价格页面。我们应该先改什么？', before: REVIEW_PRICING_MAIN, output: REVIEW_PRICING }, { request: '评审我们的注册页面。', before: REVIEW_SIGNUP_MAIN, output: REVIEW_SIGNUP }],
     verdict: 'better', why: '它现在会说先改什么，而且正是让你失去客户的那个问题。以前，这个问题排在一串没有顺序的清单里的第四位。', untested: ['需要登录的页面'],
   },
+  asked: {
+    runs: [{ request: '一个普通任务', before: EXAMPLE, output: EXAMPLE }, { request: '一个缺少信息的任务', before: EXAMPLE, output: EXAMPLE }],
+    verdict: 'better', why: '', untested: ['长文字'],
+  },
   any: {
     runs: [{ request: '一个普通任务', before: EXAMPLE, output: EXAMPLE }, { request: '一个缺少信息的任务', before: EXAMPLE, output: EXAMPLE }],
     verdict: 'same', why: '两个版本都同样好地完成了两个任务。用词不同，内容没有差别。', untested: ['长文字'],
@@ -190,41 +194,48 @@ export const COMPARISONS = {
 
 export const KNOWN = {
   'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
-  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。在你最近的四次对话中，你两次请它把发布说明写短一些。', change: '我写了一个新版本。它每处改动只写一行，并先说明在哪里能看到。' },
+  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。在你最近的四次对话中，你两次请它把发布说明写短一些，它还试了四次才找到改动清单。', change: '我写了一个新版本。它每处改动只写一行，先说明在哪里能看到，也知道改动清单在哪里。' },
   'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。到目前为止你和它只有一次对话，没有出现问题。', change: '我按你说的写了一个新版本。',
     noTools: '它在测试中没有浏览器、图像和视频工具，所以我只能评估它怎样策划视频。' },
   'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。在最近的三次评审中，研究员没有告诉写作者哪个问题最严重。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
 }
-export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。' }
+export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。', why: '两个任务中它都做到了你的要求，其他方面没有变差。' }
+export const ASKED = [
+  { match: /以前给它的反馈|试了好几次/, own: ['agent-writer', 'agent-researcher', 'team-product'], change: '我写了一个新版本，让它从一开始就做对。' },
+  { match: /回答更短/, own: ['agent-writer'], change: '我写了一个新版本。它用更少的话回答，重要内容都还在。' },
+  { match: /交接工作/, own: ['team-product'], change: '我写了一个新版本。每个成员现在都会告诉下一个成员需要知道什么。' },
+  { match: /指令结构/, change: '我写了一个新版本。原来的指令在几处重复同样的内容，现在每件事只写一次。', why: '指令短了三分之一，两个任务都做得和以前一样好。' },
+  { match: /真正需要我回答/, change: '我写了一个新版本。只有没有你就无法继续时它才问，否则会说明自己的假设。', why: '它只问了一个问题，而不是五个。两个结果都和以前一样好。' },
+  { match: /更少的时间和/, change: '我写了一个新版本。它只读任务需要的内容。', why: '时间和 token 都减少了大约一半，两个结果都和以前一样好。' },
+  { match: /教它这个/, change: '我写了一个新版本，它学会了你教的内容。', why: '两个任务中它都用上了你教的内容，其他方面没有变差。' },
+  { match: /犯的错误最多/, change: '我找到了犯错最多的成员，给它写了更清楚的指令。其他成员保持不变。' },
+  { match: /重复做同一件事/, change: '我写了一个新版本。现在每部分工作只由一个成员负责。', why: '没有任何工作做两遍，两个结果都和以前一样好。' },
+]
 
 export const FOUND = {
   'agent-writer': {
     from: '来自你和它最近的四次对话。',
-    well: ['清单上的每处改动都写进了说明，没有遗漏。', '改动可能带来问题时它会提醒，例如新的日期格式。'],
-    wrong: [
-      { what: '说明太长。你两次要求：“请短一些。”', seen: ['2.2 版发布说明', '2.3 版发布说明'] },
-      { what: '开头是感谢和空泛的句子。你删掉了第一段。', seen: ['2.3 版发布说明'] },
-      { what: '它写“在多个方面得到了改进”，却没有说在应用的哪里。', seen: ['指南：导出到表格'] },
+    feedback: [
+      { what: '你想要更短的说明。你两次要求：“请短一些。”', seen: ['2.2 版发布说明', '2.3 版发布说明'] },
+      { what: '你不要开场白。你删掉了第一段。', seen: ['2.3 版发布说明'] },
     ],
-    change: ['每处改动只写一行，不写开场白。', '每行先说明在哪里能看到这处改动。', '提醒保留。'],
+    struggled: [
+      { what: '它试了四次才找到改动清单。', worked: '读取项目文件夹中的 CHANGELOG.md。', seen: ['2.3 版发布说明'] },
+      { what: '指南写了三遍，因为没有说明在应用的哪里。', worked: '先写出菜单的名称。', seen: ['指南：导出到表格'] },
+    ],
+    change: ['每处改动只写一行，不写开场白。', '每行先说明在哪里能看到这处改动。', '先读取 CHANGELOG.md。'],
   },
   'agent-researcher': {
     from: '来自你和它最近的五次对话。',
-    well: ['它回答的正是你问的，用词清楚。', '它说的内容大多正确。'],
-    wrong: [
-      { what: '它只笼统地说明来源。你两次问某个数字出自哪里。', seen: ['太阳能屋顶的费用', '三座城市的房租'] },
-      { what: '有一个开放时间是它猜的，却没有说明。', seen: ['星期一开放的博物馆'] },
-    ],
-    change: ['每个说法都附上出处的链接。', '没有找到时会说明。'],
+    feedback: [{ what: '你想知道数字出自哪里。你问了两次。', seen: ['太阳能屋顶的费用', '三座城市的房租'] }],
+    struggled: [{ what: '它为开放时间搜索了五次，其中一个是猜的。', worked: '直接打开博物馆自己的页面。', seen: ['星期一开放的博物馆'] }],
+    change: ['每个说法都附上出处的链接。', '先打开原始页面，没有找到时会说明。'],
   },
   'team-product': {
     from: '来自它最近的三次评审。',
-    well: ['研究员能找到让你失去客户的问题。', '写作者没有遗漏。'],
-    wrong: [
-      { what: '研究员没有告诉写作者哪个问题最严重。', seen: ['首页评审', '联系表单评审'] },
-      { what: '评审结尾没有建议。你问：“那现在怎么办？”', seen: ['首页评审'] },
-    ],
-    change: ['问题按顺序排列，损失最大的在最前。', '评审最后给出一条建议。'],
+    feedback: [{ what: '你想知道先做什么。你问：“那现在怎么办？”', seen: ['首页评审'] }],
+    struggled: [{ what: '写作者三次询问研究员哪个问题最严重。', worked: '按损失大小排列的问题清单。', seen: ['首页评审', '联系表单评审'] }],
+    change: ['研究员按顺序交接问题，损失最大的在最前。', '评审最后给出一条建议。'],
   },
 }
 
@@ -250,6 +261,10 @@ export const IDEAS = [
     match: /整理.*邮件/, script: 'mail', name: '邮件助手', description: '整理你的邮件，并起草回复。',
     question: '它可以自己发送回复，还是只为你起草？', test: '我给它几封编造的邮件，看它起草的回复。', change: '',
   },
+  {
+    match: /每周/, script: 'any', name: '每周任务', description: '替你完成每周都要做的事。',
+    question: '你具体做什么，在哪一天，最后想得到什么？', test: '我让它完成编造的两周工作，再看结果。', change: '',
+  },
 ]
 export const ANY_IDEA = { script: 'any', question: '谁会看它的成果，它绝对不能做什么？', test: '我给它两个编造的任务，看它怎样完成。', change: '' }
 
@@ -267,9 +282,12 @@ export const TEXT = {
   namedDone: '我没有改动任何内容。',
   goesOnFrom: (at, total) => `我中途停下了。现在从任务 ${at}/${total} 继续。`,
   keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
-  page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务', titleFound: (name) => `${name}：我的发现`, well: '做得好的地方', wrong: '出了什么问题', seen: (chats) => `见于${chats.map((chat) => `“${chat}”`).join('和')}`, change: '我会怎样改' },
-  read: (name) => `我看过“${name}”是怎样工作的了。你和它还没有过对话，所以我从测试开始。`,
+  page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务', titleFound: (name) => `${name}：我的发现`, feedback: '你的反馈', struggled: '它在哪里遇到困难', worked: (what) => `有效的做法：${what}`, seen: (chats) => `见于${chats.map((chat) => `“${chat}”`).join('和')}`, change: '我会怎样改' },
+  read: (name, wished) => `我看过“${name}”是怎样工作的了。你和它还没有过对话${wished ? '' : '，所以我从测试开始'}。`,
   whatBetter: '哪里应该更好？',
+  teachWhat: '它应该学会什么？',
+  unfinished: /[：:]\s*$/,
+  learns: /以前给它的反馈|试了好几次/,
   plan: {
     learn: '了解你的需要', write: (team) => (team ? '编写团队' : '编写智能体'), test: '测试', correct: '修正', add: (team) => (team ? '加到你的团队中' : '加到你的智能体中'),
     look: '查看你以前的对话', improve: '编写新版本', review: '检查新版本', compare: '测试新旧版本', decide: '由你决定',

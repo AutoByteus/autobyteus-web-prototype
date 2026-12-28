@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import WorkspaceAdaptiveLayout from '~/components/layout/WorkspaceAdaptiveLayout.vue'
 import { useWorkspaceFileContentVisible } from '~/composables/workspace/useWorkspaceFileContentVisible'
-import { useRightSideTabs } from '~/composables/useRightSideTabs'
+import { useBuilderSide } from '~/composables/useBuilderSide'
 import { useLocalization } from '~/composables/useLocalization'
 import { builderRunId, useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
@@ -19,7 +19,7 @@ const { t } = useLocalization()
 const store = useAgentBuilderStore()
 const selection = useAgentSelectionStore()
 const center = useWorkspaceCenterViewStore()
-const { setActiveTab } = useRightSideTabs()
+const { showBuilder } = useBuilderSide()
 const showFileContent = useWorkspaceFileContentVisible()
 store.refresh()
 
@@ -34,8 +34,7 @@ watch(id, (next) => {
   shown = builderRunId(next)
   selection.selectRunWithoutShellNavigation(shown, kind)
   center.showChat()
-  // Also where the window is too narrow for the panel and only its icons show.
-  setActiveTab('steps')
+  showBuilder()
 }, { immediate: true })
 onBeforeUnmount(() => {
   // The next conversation may be selected already.

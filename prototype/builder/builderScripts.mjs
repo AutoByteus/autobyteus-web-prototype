@@ -244,6 +244,11 @@ export const COMPARISONS = {
     ],
     verdict: 'better', why: 'It now says what to fix first, and that is the problem that costs customers. Before, the same problem stood fourth in a list without an order.', untested: ['Pages behind a sign-in'],
   },
+  /** Something he asked for, with any agent; the reason comes from ASKED. */
+  asked: {
+    runs: [{ request: 'An ordinary task', before: EXAMPLE, output: EXAMPLE }, { request: 'A task in which something is missing', before: EXAMPLE, output: EXAMPLE }],
+    verdict: 'better', why: '', untested: ['Long texts'],
+  },
   any: {
     runs: [{ request: 'An ordinary task', before: EXAMPLE, output: EXAMPLE }, { request: 'A task in which something is missing', before: EXAMPLE, output: EXAMPLE }],
     verdict: 'same', why: 'Both versions did both tasks equally well. The words differ, the content does not.', untested: ['Long texts'],
@@ -255,42 +260,50 @@ export const COMPARISONS = {
  */
 export const KNOWN = {
   'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you. In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
-  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides. In your last four chats you asked it twice to shorten the notes.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.' },
+  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides. In your last four chats you asked it twice to shorten the notes, and it needed four tries to find the list of changes.', change: 'I wrote a new version. It gives each change one line, starts with the place where you see it, and knows where the list of changes is.' },
   'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product. In your one chat with it so far, nothing went wrong.', change: 'I wrote a new version that does it the way you say.',
     noTools: 'It has no browser, image or video tools in a test, so I can only evaluate how it plans a video.' },
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review. In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
-export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.' }
+export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.', why: 'In both tasks it did what you asked for. Nothing else got worse.' }
+/** The page's ideas (components/builder/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`). */
+export const ASKED = [
+  { match: /feedback I gave|struggled or needed/i, own: ['agent-writer', 'agent-researcher', 'team-product'], change: 'I wrote a new version that does it right from the start.' },
+  { match: /answers shorter/i, own: ['agent-writer'], change: 'I wrote a new version. It answers in fewer words, and nothing important is missing.' },
+  { match: /hand over work/i, own: ['team-product'], change: 'I wrote a new version. Each member now says what the next one needs to know.' },
+  { match: /instructions are well structured/i, change: 'I wrote a new version. Its instructions said the same thing in several places; now each thing stands there once.', why: 'Its instructions are a third shorter, and it did both tasks as well as before.' },
+  { match: /only when it really needs/i, change: 'I wrote a new version. It asks only when it cannot go on without you, and otherwise says what it assumed.', why: 'It asked one question instead of five. Both results are as good as before.' },
+  { match: /less time and fewer tokens/i, change: 'I wrote a new version. It reads only what a task needs.', why: 'It needed about half the time and half the tokens. Both results are as good as before.' },
+  { match: /teach it this/i, change: 'I wrote a new version that knows what you taught it.', why: 'It used in both tasks what you taught it. Nothing else got worse.' },
+  { match: /makes the most mistakes/i, change: 'I found the member with the most mistakes and wrote clearer instructions for it. The others stay as they are.' },
+  { match: /do the same work twice/i, change: 'I wrote a new version. Each part of the work now belongs to one member only.', why: 'No part of the work was done twice, and both results are as good as before.' },
+]
 
 /** What it found in the earlier chats: a short page it publishes before it changes or tests anything. */
 export const FOUND = {
   'agent-writer': {
     from: 'From your last four chats with it.',
-    well: ['Every change on your list is in the notes. Nothing is missing.', 'It warns when a change can break something, such as a new date format.'],
-    wrong: [
-      { what: 'The notes are too long. You asked twice: "Shorter, please."', seen: ['Release notes 2.2', 'Release notes 2.3'] },
-      { what: 'They begin with thanks and general sentences. You deleted the first paragraph.', seen: ['Release notes 2.3'] },
-      { what: 'It writes "improved in a number of ways" and does not say where in the app.', seen: ['Guide: export to a spreadsheet'] },
+    feedback: [
+      { what: 'You want shorter notes. You asked for it twice: "Shorter, please."', seen: ['Release notes 2.2', 'Release notes 2.3'] },
+      { what: 'You want no introduction. You deleted the first paragraph.', seen: ['Release notes 2.3'] },
     ],
-    change: ['One line for each change, and no introduction.', 'Each line starts with the place where you see the change.', 'The warnings stay.'],
+    struggled: [
+      { what: 'It needed four tries to find the list of changes.', worked: 'reading CHANGELOG.md in the project folder.', seen: ['Release notes 2.3'] },
+      { what: 'It wrote the guide three times, because it did not say where things are in the app.', worked: 'naming the menu first.', seen: ['Guide: export to a spreadsheet'] },
+    ],
+    change: ['One line for each change, and no introduction.', 'Each line starts with the place where you see the change.', 'It reads CHANGELOG.md first.'],
   },
   'agent-researcher': {
     from: 'From your last five chats with it.',
-    well: ['It answers what you asked, in clear words.', 'Most of what it says is right.'],
-    wrong: [
-      { what: 'It names its sources only in general. You asked twice where a number comes from.', seen: ['Costs of a solar roof', 'Rents in three cities'] },
-      { what: 'It guessed one opening time and did not say so.', seen: ['Museums on a Monday'] },
-    ],
-    change: ['Every claim links to the place where it stands.', 'It says when it found nothing.'],
+    feedback: [{ what: 'You want to know where a number comes from. You asked for it twice.', seen: ['Costs of a solar roof', 'Rents in three cities'] }],
+    struggled: [{ what: 'It searched five times for the opening times, and guessed one of them.', worked: 'opening the page of the museum itself.', seen: ['Museums on a Monday'] }],
+    change: ['Every claim links to the place where it stands.', 'It opens the original page first, and says when it found nothing.'],
   },
   'team-product': {
     from: 'From its last three reviews.',
-    well: ['The researcher finds the problems that cost customers.', 'The writer leaves nothing out.'],
-    wrong: [
-      { what: 'The researcher does not tell the writer which problem is the worst.', seen: ['Review of the start page', 'Review of the contact form'] },
-      { what: 'The review ends without a recommendation. You asked: "And what now?"', seen: ['Review of the start page'] },
-    ],
-    change: ['The problems stand in order, the most expensive one first.', 'The review ends with one recommendation.'],
+    feedback: [{ what: 'You want to know what to do first. You asked: "And what now?"', seen: ['Review of the start page'] }],
+    struggled: [{ what: 'The writer asked the researcher three times which problem is the worst.', worked: 'a list in the order of what the problems cost.', seen: ['Review of the start page', 'Review of the contact form'] }],
+    change: ['The researcher hands over the problems in order, the most expensive one first.', 'The review ends with one recommendation.'],
   },
 }
 
@@ -317,6 +330,10 @@ export const IDEAS = [
     match: /sorts? my e?-?mail/i, script: 'mail', name: 'Email Assistant', description: 'Sorts your email and drafts the answers.',
     question: 'May it send an answer itself, or only draft it for you?', test: 'I give it invented mails and read its drafts.', change: '',
   },
+  {
+    match: /every week/i, script: 'any', name: 'Weekly Task', description: 'Does for you what you do every week.',
+    question: 'What exactly do you do, on which day, and what do you want to have in the end?', test: 'I let it do two invented weeks and read the results.', change: '',
+  },
 ]
 export const ANY_IDEA = { script: 'any', question: 'Who reads the result, and what should it never do?', test: 'I give it two invented tasks and read what it does.', change: '' }
 
@@ -336,9 +353,13 @@ export const TEXT = {
   namedDone: 'I changed nothing.',
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
-  page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task', titleFound: (name) => `${name}: what I found`, well: 'What it did well', wrong: 'What went wrong', seen: (chats) => `Seen in ${chats.map((chat) => `"${chat}"`).join(' and ')}`, change: 'What I would change' },
-  read: (name) => `I have read how ${name} works. You have no earlier chats with it, so I start with tests.`,
+  page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task', titleFound: (name) => `${name}: what I found`, feedback: 'Your feedback', struggled: 'Where it struggled', worked: (what) => `What worked: ${what}`, seen: (chats) => `Seen in ${chats.map((chat) => `"${chat}"`).join(' and ')}`, change: 'What I would change' },
+  read: (name, wished) => `I have read how ${name} works. You have no earlier chats with it${wished ? ' yet' : ', so I start with tests'}.`,
   whatBetter: 'What should be better?',
+  /** The idea "Teach it this:", sent as it is. */
+  teachWhat: 'What should it learn?',
+  unfinished: /:\s*$/,
+  learns: /feedback I gave|struggled or needed/i,
   /** The names it gives to its steps. */
   plan: {
     learn: 'Learn what you need', write: (team) => (team ? 'Write the team' : 'Write the agent'), test: 'Test it', correct: 'Correct it', add: (team) => (team ? 'Add it to your teams' : 'Add it to your agents'),

@@ -26,8 +26,8 @@
 
     <!-- Tab Content -->
     <div data-test="right-side-tab-content-shell" class="flex-1 min-h-0 overflow-hidden relative">
-      <div v-if="effectiveActiveTab === 'steps'" class="h-full min-h-0">
-        <BuilderProgress />
+      <div v-if="effectiveActiveTab === 'builder'" class="h-full min-h-0">
+        <BuilderTab />
       </div>
       <div v-if="effectiveActiveTab === 'projects'" class="h-full min-h-0" data-test="right-side-projects-panel">
         <ProjectsPanel />
@@ -94,7 +94,7 @@ import { START_SURFACE_WORKSPACE } from '~/composables/layout/useStartSurfaceToo
 import { useRightPanel } from '~/composables/useRightPanel';
 import { useRightPanelOpenFileAutoSwitch } from '~/composables/useRightPanelOpenFileAutoSwitch';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
-import BuilderProgress from '~/components/builder/BuilderProgress.vue';
+import BuilderTab from '~/components/builder/BuilderTab.vue';
 import TabList from '~/components/tabs/TabList.vue';
 import CollaborationOverviewPanel from '~/components/workspace/collaboration/CollaborationOverviewPanel.vue';
 import TerminalPanel from '~/components/workspace/tools/TerminalPanel.vue';

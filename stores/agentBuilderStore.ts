@@ -27,6 +27,8 @@ import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { AIMessage, Message, UserMessage } from '~/types/conversation'
 import type { AIResponseSegment } from '~/types/segments'
 import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
+import { ideasFor, type IdeaKey } from '~/components/builder/builderIdeas'
+import { DEFAULT_CHAT_AGENT_DEFINITION_ID } from '~/utils/chat/chatDefaults'
 import { BUILDER_RUN_PREFIX, isBuilderRun } from '~/utils/builderRuns'
 
 export const builderRunId = (workId: string) => `${BUILDER_RUN_PREFIX}${workId}`
@@ -124,6 +126,8 @@ export interface BuilderDraft {
   /** The agent or team he put into the field. */
   subject: BuilderTarget | null
   context: AgentContext
+  /** The idea he clicked, below his own words if there were any. As long as the field holds exactly `whole`, it is not his yet. */
+  idea: { key: IdeaKey; own: string; whole: string } | null
   workspace: RunWorkspaceChoice
   projectId: string | null
   autoExecuteTools: boolean
@@ -135,7 +139,7 @@ const newDraft = (): BuilderDraft => {
   const id = `temp-agent-builder-${++drafts}`
   const context = builderContext(id)
   Object.assign(context.config, { runtimeKind: '', llmModelIdentifier: '' })
-  return { id, subject: null, context, workspace: { kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID }, projectId: null, autoExecuteTools: true, members: {} }
+  return { id, subject: null, context, idea: null, workspace: { kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID }, projectId: null, autoExecuteTools: true, members: {} }
 }
 
 /** evaluations-927 (design): the conversations with the Agent Builder (prototype/builder/builderWorld.mjs), shown as runs of the app. */
@@ -342,5 +346,32 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     draft.value = next
   }
 
-  return { builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, isWorking, refresh, byId, byRun, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  /** All he can improve; the app's own Daily Assistant is not his to change. */
+  const subjects = computed<BuilderTarget[]>(() => [
+    ...agents.sharedAgentDefinitions.filter((entry) => entry.id !== DEFAULT_CHAT_AGENT_DEFINITION_ID).map((entry) => ({ kind: 'agent' as const, id: entry.id, name: entry.name, description: entry.description })),
+    ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name, description: entry.description })),
+  ].sort((a, b) => a.name.localeCompare(b.name)))
+  /** On its way from the list to the field; `carrying` once the browser has its picture. */
+  const dragged = ref<BuilderTarget | null>(null)
+  const carrying = ref(false)
+  /** The page puts the cursor into the field each time this changes. */
+  const focusField = ref(0)
+  const ideaInField = computed(() => (draft.value.idea && draft.value.context.requirement === draft.value.idea.whole ? draft.value.idea.key : null))
+  /** The words that are his: all of the field without an idea nobody changed. */
+  const ownWords = () => (ideaInField.value ? draft.value.idea!.own : draft.value.context.requirement)
+  const writeIdea = (key: IdeaKey, text: string) => {
+    const own = ownWords()
+    const whole = own.trim() ? `${own.trimEnd()}\n${text}` : text
+    draft.value.idea = { key, own, whole }
+    draft.value.context.requirement = whole
+    focusField.value += 1
+  }
+  /** Another agent or team, or none. An idea that does not fit it goes, his own words stay. */
+  const put = (subject: BuilderTarget | null, { focus = true } = {}) => {
+    if (ideaInField.value && !ideasFor(subject?.kind ?? null).includes(ideaInField.value)) { draft.value.context.requirement = ownWords(); draft.value.idea = null }
+    draft.value.subject = subject
+    if (focus) focusField.value += 1
+  }
+
+  return { subjects, dragged, carrying, focusField, ideaInField, writeIdea, put, builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, isWorking, refresh, byId, byRun, show, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

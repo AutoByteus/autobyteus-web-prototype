@@ -21,18 +21,18 @@ section h1{font-size:18px;margin:0 0 8px}section h2{font-size:15px;margin:14px 0
 section p,section ul,section ol{margin:0 0 10px}section ul,section ol{padding-left:20px}
 table{border-collapse:collapse;font-size:14px}th,td{padding:5px 8px 5px 0;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
 a{color:#1d4ed8}
-.found{max-width:680px}.found>p{margin:-14px 0 28px;color:#4b5563}.found h2{margin:28px 0 8px}.found ul,.found ol{margin:0;padding-left:22px}.found li{margin:0 0 8px}.found li .task{margin-top:1px}
+.found{max-width:680px}.found>p{margin:-14px 0 28px;color:#4b5563}.found h2{margin:28px 0 8px}.found ul,.found ol{margin:0;padding-left:22px}.found li{margin:0 0 8px}.found li p{margin:0}.found li .task{margin-top:1px}
 </style></head><body><h1>${plain(title)}</h1>
 ${body}
 </body></html>`
 
-/** What it found in the earlier chats: what went well, what went wrong and where it saw it, what it would change. */
+/** What it found in the earlier chats: what he corrected, where it struggled and what worked in the end, each with the chats; then what it would change. */
 export const foundPage = ({ words, language, name, found }) => {
-  const list = (items) => `<ul>${items.map((item) => `<li>${plain(item)}</li>`).join('')}</ul>`
-  const wrong = found.wrong.map(({ what, seen }) => `<li>${plain(what)}<p class="task">${plain(words.seen(seen))}</p></li>`).join('')
+  const seen = (entry) => `<p class="task">${plain(words.seen(entry.seen))}</p>`
+  const list = (items) => `<ul>${items.map((item) => (typeof item === 'string' ? `<li>${plain(item)}</li>` : `<li>${plain(item.what)}${item.worked ? `<p>${plain(words.worked(item.worked))}</p>` : ''}${seen(item)}</li>`)).join('')}</ul>`
   return page(language, words.titleFound(name), `<div class="found"><p>${plain(found.from)}</p>
-<h2>${plain(words.well)}</h2>${list(found.well)}
-<h2>${plain(words.wrong)}</h2><ol>${wrong}</ol>
+<h2>${plain(words.feedback)}</h2>${list(found.feedback)}
+<h2>${plain(words.struggled)}</h2>${list(found.struggled)}
 <h2>${plain(words.change)}</h2>${list(found.change)}</div>`)
 }
 

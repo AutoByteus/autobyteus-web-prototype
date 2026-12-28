@@ -1,15 +1,15 @@
 <template>
-  <!-- New chat's page for the Agent Builder: its message field with everything in it, and beside it the agents and teams he has. One
-       of them is put into the field by dragging it anywhere left of the list, or by a click. -->
+  <!-- New chat's page for the Agent Builder: its message field with everything in it. The app's tools beside it have one more tab, Builder,
+       with ideas and the agents and teams he has (BuilderStart.vue). One of them is put into the field by a click, or by dragging it
+       anywhere onto this page. -->
   <div
-    ref="pageRef"
-    class="relative flex h-full min-h-0 min-w-0 flex-1 bg-white max-md:flex-col max-md:overflow-y-auto"
+    class="relative flex h-full min-h-0 min-w-0 flex-1 bg-white "
     :class="[membersLayout.open ? 'lg:pr-[var(--members-panel-width)]' : '', membersLayout.resizing ? '' : 'transition-[padding] duration-200 ease-out motion-reduce:transition-none']"
-    :style="{ '--members-panel-width': `${membersLayout.width}px` }"
+    :style="{ '--members-panel-width': `${Math.max(0, membersLayout.width - (side?.width.value ?? 0))}px` }"
     data-testid="builder-main"
   >
     <div
-      class="relative flex min-w-0 flex-1 flex-col md:overflow-y-auto"
+      class="relative flex min-w-0 flex-1 flex-col overflow-y-auto"
       @dragenter.capture="over"
       @dragover.capture="over"
       @dragleave="leave"
@@ -27,7 +27,7 @@
             :key="draft.id"
             ref="composerRef"
             class="transition-shadow"
-            :class="dragged ? (above ? '!border-blue-500 !ring-4 !ring-blue-500/30' : '!border-blue-400 !ring-2 !ring-blue-500/20') : ''"
+            :class="store.dragged ? (above ? '!border-blue-500 !ring-4 !ring-blue-500/30' : '!border-blue-400 !ring-2 !ring-blue-500/20') : ''"
             :target="target"
             :placeholder="t(draft.subject ? 'agentBuilder.field.better' : 'agentBuilder.field.empty')"
             :skill-options="builder?.kind === 'team' ? null : options.skillOptions.value"
@@ -41,7 +41,7 @@
               <span class="inline-flex max-w-full items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 py-1 pl-1.5 pr-1 text-sm font-medium text-gray-900" data-testid="builder-chip">
                 <BuilderAvatar :target="draft.subject" size="small" />
                 <span class="min-w-0 truncate">{{ draft.subject.name }}</span>
-                <button type="button" class="shrink-0 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" :aria-label="t('agentBuilder.field.remove', { name: draft.subject.name })" data-testid="builder-chip-remove" @click="put(null)"><Icon icon="heroicons:x-mark" class="h-3.5 w-3.5" aria-hidden="true" /></button>
+                <button type="button" class="shrink-0 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" :aria-label="t('agentBuilder.field.remove', { name: draft.subject.name })" data-testid="builder-chip-remove" @click="store.put(null)"><Icon icon="heroicons:x-mark" class="h-3.5 w-3.5" aria-hidden="true" /></button>
               </span>
             </template>
             <!-- From here on as in New chat (ChatNewSurface.vue). -->
@@ -68,18 +68,19 @@
             @reset-all="draft.members = {}"
             @layout="membersLayout = $event"
           />
-          <!-- Last, so that nothing else moves when they go: with text in the field they are not needed. -->
-          <BuilderExamples v-if="!draft.context.requirement.trim()" class="mt-5" :subject="draft.subject?.kind ?? null" @choose="fill" />
+          <!-- No room beside the page: the tab Builder is behind one button in the corner, so the page says what is there. -->
+          <p v-if="side?.over.value" class="mt-4 text-center">
+            <button type="button" class="rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" aria-haspopup="dialog" data-testid="builder-open-side" @click="openSide">{{ t(draft.subject ? 'agentBuilder.side.improve' : 'agentBuilder.side.start') }}</button>
+          </p>
         </div>
         <BuilderPackage v-else />
       </div>
     </div>
-    <BuilderPanel v-if="store.canBuild" :page="pageRef" :away="membersLayout.open" :subjects="own" :chosen="draft.subject?.id ?? null" @choose="put" @drag="(subject) => { dragged = subject }" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -90,17 +91,17 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
 import RunMembersLine from '~/components/run-settings/RunMembersLine.vue'
 import BuilderAvatar from './BuilderAvatar.vue'
-import BuilderExamples from './BuilderExamples.vue'
 import BuilderInfo from './BuilderInfo.vue'
 import BuilderPackage from './BuilderPackage.vue'
-import BuilderPanel from './BuilderPanel.vue'
 import BuilderTitle from './BuilderTitle.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
+import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
 import { useLocalization } from '~/composables/useLocalization'
-import type { Builder, BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
+import type { Builder } from '~/prototype/builder/builderWorld.mjs'
 import { sameRunWorkspaceChoice } from '~/services/workspace/runWorkspaceChoice'
 import { startModelCatalog } from '~/services/runSettings/startModelCatalog'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
@@ -112,7 +113,6 @@ import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
 import type { AgentConfigOverride } from '~/types/agent/TeamRunConfig'
 import type { RunMemberSettingChange, RunMemberSettingReset } from '~/types/runSettings/RunSettings'
 import { effectiveAutoExecuteTools, isAutoApproveLockedForRuntime } from '~/utils/agentRunRuntimeDraftPolicy'
-import { DEFAULT_CHAT_AGENT_DEFINITION_ID } from '~/utils/chat/chatDefaults'
 import { readChatLastModel, type ChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 import { explicitChatModelConfig } from '~/utils/runSettings/explicitModelConfig'
@@ -133,37 +133,33 @@ const workspaces = useWorkspaceStore()
 const projectsTree = useProjectsTreeStore()
 const catalog = useChatModelCatalog()
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
-const pageRef = ref<HTMLElement | null>(null)
+const side = inject(START_SURFACE_SIDE, null)
+const { setActiveTab } = useRightSideTabs()
+const openSide = () => { setActiveTab('builder'); side?.open() }
 const draft = computed(() => store.draft)
 const config = computed(() => draft.value.context.config)
 const project = computed(() => (draft.value.projectId ? projectsTree.projectById(draft.value.projectId) : null))
 
-/** All he can evaluate or improve; the app's own Daily Assistant is not his to change. */
-const own = computed<BuilderTarget[]>(() => [
-  ...agents.sharedAgentDefinitions.filter((entry) => entry.id !== DEFAULT_CHAT_AGENT_DEFINITION_ID).map((entry) => ({ kind: 'agent' as const, id: entry.id, name: entry.name, description: entry.description })),
-  ...teams.sharedAgentTeamDefinitions.map((entry) => ({ kind: 'team' as const, id: entry.id, name: entry.name, description: entry.description })),
-].sort((a, b) => a.name.localeCompare(b.name)))
-/** After a panel that lay over the page gave the focus back. */
-const focus = () => { setTimeout(() => composerRef.value?.focus(), 0) }
-/** An example is his text from then on: he changes it, he sends it. */
-const fill = (text: string) => { draft.value.context.requirement = text; void nextTick(() => composerRef.value?.focusEnd()) }
-const put = (subject: BuilderTarget | null) => { draft.value.subject = subject; focus() }
+/** Behind the text, and after a panel that lay over the page gave the focus back. */
+const focus = () => { setTimeout(() => composerRef.value?.focusEnd(), 0) }
+watch(() => store.focusField, focus)
 
 /** What is on its way from the list; a file that is dragged over the field stays the field's own. */
-const dragged = ref<BuilderTarget | null>(null)
 const above = ref(false)
-const over = (event: DragEvent) => { if (!dragged.value || !store.canBuild) return; event.preventDefault(); event.stopPropagation(); above.value = true }
+const over = (event: DragEvent) => { if (!store.dragged || !store.canBuild) return; event.preventDefault(); event.stopPropagation(); above.value = true }
 const leave = (event: DragEvent) => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) above.value = false }
 const drop = (event: DragEvent) => {
-  if (!dragged.value || !store.canBuild) return
+  if (!store.dragged || !store.canBuild) return
   event.preventDefault()
   event.stopPropagation()
-  put(dragged.value)
+  store.put(store.dragged)
+  side?.closeDrawer()
   if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
-  dragged.value = null
+  store.dragged = null
+  store.carrying = false
   above.value = false
 }
-watch(dragged, () => { above.value = false })
+watch(() => store.dragged, () => { above.value = false })
 
 /** Ours at first; his choice is kept. */
 const builder = computed(() => store.builders.find((entry) => entry.id === store.chosenBuilder) ?? store.builders[0] ?? null)

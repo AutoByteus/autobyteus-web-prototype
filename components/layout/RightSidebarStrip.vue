@@ -73,7 +73,7 @@ const selectTab = (tabName: TabName, event: MouseEvent) => {
 
 const getIcon = (name: TabName): string => {
   switch (name) {
-    case 'steps': return 'heroicons:clipboard-document-check';
+    case 'builder': return 'heroicons:wrench-screwdriver';
     case 'projects': return 'heroicons:briefcase';
     case 'files': return 'heroicons:document-text';
     case 'teamMembers': return 'heroicons:user-group';

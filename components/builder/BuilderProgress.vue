@@ -1,5 +1,5 @@
 <template>
-  <!-- The tab Progress (REQ-027): the builder's own steps, and the files it published. The app adds no word of its own. -->
+  <!-- The tab Builder in a conversation (REQ-027): the builder's own steps, and the files it published. The app adds no word of its own. -->
   <div class="h-full overflow-y-auto bg-white px-5 py-5" data-testid="builder-progress">
     <p v-if="!work?.steps.length" class="py-1 text-sm text-gray-500">{{ t('agentBuilder.progress.none') }}</p>
     <ol v-else>
@@ -63,6 +63,6 @@ const open = async (path: string) => {
   // Escape closes the file only, not the drawer it stands in where the window is narrow.
   const onKeydown = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); enlarged.exitZenMode() } }
   window.addEventListener('keydown', onKeydown, true)
-  const stop = watch(() => enlarged.isZenMode, () => { stop(); window.removeEventListener('keydown', onKeydown, true); if (activeTab.value === 'files' && runId.value === from) setActiveTab('steps') })
+  const stop = watch(() => enlarged.isZenMode, () => { stop(); window.removeEventListener('keydown', onKeydown, true); if (activeTab.value === 'files' && runId.value === from) setActiveTab('builder') })
 }
 </script>
