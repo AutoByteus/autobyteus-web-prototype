@@ -27,7 +27,7 @@ import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { AIMessage, Message, UserMessage } from '~/types/conversation'
 import type { AIResponseSegment } from '~/types/segments'
 import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
-import { ideasFor, type IdeaKey } from '~/components/builder/builderIdeas'
+import { ideasFor, type IdeaKey } from '~/utils/builderIdeas'
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID } from '~/utils/chat/chatDefaults'
 import { BUILDER_RUN_PREFIX, isBuilderRun } from '~/utils/builderRuns'
 

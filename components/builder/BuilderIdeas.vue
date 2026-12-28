@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
-import { FIRST_IDEAS, IDEA_ICONS, ideasFor, type IdeaKey } from './builderIdeas'
+import { FIRST_IDEAS, IDEA_ICONS, ideasFor, type IdeaKey } from '~/utils/builderIdeas'
 import { useLocalization } from '~/composables/useLocalization'
 
 /** `kind`: what stands in the field. `current`: the idea that stands there as it was written. */

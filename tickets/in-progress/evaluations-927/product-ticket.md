@@ -4,10 +4,10 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review`. The main page is accepted (SR-037), examples and the tab Progress (SR-038) are new; the user's final approval comes through the Solution Designer. Not merged before that
+- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder and the ideas in it (SR-039, SR-040); the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-038
-- In scope: main page with message field, builder's name, examples, members and panel; a node without a builder; the conversation with the tab Progress; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-040
+- In scope: main page with message field, builder's name and members; the tab Builder in the app's right side, with ideas, agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
 ## Design & Repository Context
@@ -15,6 +15,7 @@
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
 - Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/evaluations-927` / `design/evaluations-927`, not pushed
 - Accepted design base: `0c0a91d75a3c446bfacba2137461f912ff108ac4` (`origin/personal`, 2026-12-23)
+- `origin/personal` `cc9e01d7` merged on 2026-12-28 (`d83229a4`). It brought one difference there: a tab Token at the right
 - Source compared (read only): `autobyteus-web` at `origin/personal` `8a5a843427`. No baseline refresh needed.
 - Mock data: every agent, question, output and verdict was invented for this reference. Nothing was copied. The names of our package, team and its two members are the real, public ones.
 - Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`.
@@ -41,7 +42,8 @@
 | Create and Improve as two drawn scenes with their own font | `8e098f77` | The user: "This is great." He wants the info button away, every window size to look good, and Improve to say that the agent may decide itself |
 | No info button, sizes for every window, new Improve sentence | `ee7e000a` | The main page is accepted (SR-037) |
 | Three examples below the field; the tab Progress with steps and results | `06318479` | The Solution Designer: "Very good." The analysis should be a result as well, early |
-| "What I found" as the first result | the commit after `06318479` | With the user |
+| "What I found" as the first result | `ccd790e7` | The user wants the app's own tabs at the right with one additional tab, and more ideas |
+| The tab Builder: ideas, list, steps and results; "What I found" begins with his feedback | `5eb63f3f` and the commit after it | With the user |
 
 ## When it is approved
 
@@ -52,4 +54,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (31 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (36 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root

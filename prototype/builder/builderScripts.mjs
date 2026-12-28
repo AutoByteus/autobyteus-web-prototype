@@ -266,7 +266,7 @@ export const KNOWN = {
   'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review. In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.', why: 'In both tasks it did what you asked for. Nothing else got worse.' }
-/** The page's ideas (components/builder/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`). */
+/** The page's ideas (utils/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`). */
 export const ASKED = [
   { match: /feedback I gave|struggled or needed/i, own: ['agent-writer', 'agent-researcher', 'team-product'], change: 'I wrote a new version that does it right from the start.' },
   { match: /answers shorter/i, own: ['agent-writer'], change: 'I wrote a new version. It answers in fewer words, and nothing important is missing.' },
