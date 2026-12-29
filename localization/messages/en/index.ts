@@ -46,7 +46,7 @@ import runSettingsMessages from './runSettings';
 import reconnectMessages from './reconnect';
 import turnFailureMessages from './turnFailure';
 import personalSettingsMessages from './personalSettings';
-import mobileNodeDesktopMessages from './mobileNodeDesktop';
+import mobileDesktopViewerMessages from './mobileDesktopViewer';
 import mobileSettingsMessages from './mobileSettings';
 import mobileAccountsMessages from './mobileAccounts';
 import voiceInputMessages from './voiceInput';
@@ -109,7 +109,7 @@ const enMessages: TranslationCatalog = {
   ...reconnectMessages,
   ...turnFailureMessages,
   ...personalSettingsMessages,
-  ...mobileNodeDesktopMessages,
+  ...mobileDesktopViewerMessages,
   ...mobileSettingsMessages,
   ...mobileAccountsMessages,
   ...voiceInputMessages,

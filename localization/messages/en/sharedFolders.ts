@@ -102,6 +102,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.empty': 'A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they need one. Make one here to keep it, with its logins.',
   'computers.note.createdStopped': '{{max}} computers are running, so it was made stopped. Start it when one stops.',
   'computers.note.runningFull': '{{max}} computers are running, the most at a time. Stop one first.',
+  'computers.refused': 'Not done: {{message}}',
   'computers.form.newTitle': 'New computer',
   'computers.form.editTitle': 'Edit {{name}}',
   'computers.form.name': 'Name',

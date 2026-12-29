@@ -99,6 +99,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'computers.empty': '电脑是带浏览器的 Linux 桌面，智能体在其中浏览网页和工作。智能体需要时会自己创建。在这里新建的电脑会保留下来，连同其中的登录。',
   'computers.note.createdStopped': '已有 {{max}} 台电脑在运行，因此它以停止状态创建。等有电脑停止后再启动它。',
   'computers.note.runningFull': '已有 {{max}} 台电脑在运行，这是同时运行的上限。请先停止一台。',
+  'computers.refused': '未完成：{{message}}',
   'computers.form.newTitle': '新建电脑',
   'computers.form.editTitle': '编辑 {{name}}',
   'computers.form.name': '名称',

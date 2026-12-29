@@ -206,6 +206,22 @@ One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it 
 
 Scripted outcomes: Install and Update take 1.2 s; Remove 0.6 s; a folder installs as the title of its last folder name (`dist`, `build`, `out` skipped); a file installs as the title of its name without version and extension, and a second file of an application already installed from a file asks to replace it. Scenarios that also apply: `loading` (the section waits 1.5 s), `apps_disabled` (Applications is off), `nodes_access` with context `electron_external` (this desktop does not control the window's node: the owner note).
 
+## Starting states of phone-computers-baseline-correction-1016 (source `554a1c0a34`: the phone's Computers, and a chat's Open button)
+
+The same key as the desktop's Computers tab, `autobyteus.prototype.computers`; set it, then reload; a reload also resets what was started. On the phone the computer belongs to **Daily Assistant** ("Summarize the 1.6 release notes for the pilot customers"), whose last answer then has the `create_computer` card with **Open**. On the desktop it belongs to the Research Assistant chat "Compare current navigation states" (prototype-workspace).
+
+| Value | What the phone shows |
+| --- | --- |
+| (none) | Computers says "This run has no computers."; no card |
+| `phone` | The agent's computer and Research running, Books and Invoices stopped, the node desktop. Start on Invoices: running after 2.5 s; on Books: a download first (about 11.5 s) |
+| `phone_states` | Every state: stopping, starting, two downloads, the agent's computer stopped (Open goes to the list) |
+| `phone_full` · `phone_start_refused` | Start refused: four are running · the node's own words |
+| `computers` · `checking` · `computers_error` · `node_error` · `both_errors` | A second computer starting · Checking… · the error rows with Retry |
+| `node_desktop` | Nothing but the node desktop: its viewer opens at once |
+| `computer_gone` · `busy` | "This computer was removed" · "Too many viewers on this node right now" |
+
+The scenarios `mobile_node_desktop` and `mobile_node_desktop_busy` still work without this key.
+
 ## Starting states of computers-baseline-refresh-808 (source `a8d348cd22`: the workspace's Computers tab)
 
 One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it to reset. It seeds the bound node beneath the
