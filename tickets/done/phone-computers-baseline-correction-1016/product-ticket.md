@@ -19,4 +19,5 @@
 - Accepted base: `cc9e01d7`
 - Product acceptance: accepted by the Product UI/UX Designer, 2026-12-29. Checked in the browser at 390 px in English and Chinese (the card's Open, the viewer, Back to the chat); eight source files compared with the pin; all data invented
 - Baseline report: `ui-baseline-report.md`
-- Integration target and result: `personal`; fast-forward of `personal`, see the closing commit
+- Integration target and result: `personal`; `Completed` 2026-12-29, fast-forward cc9e01d7 -> f9bb58c4, then this closing commit
+- Cleanup: server on port 4016 stopped, worktree and branch removed after this commit
