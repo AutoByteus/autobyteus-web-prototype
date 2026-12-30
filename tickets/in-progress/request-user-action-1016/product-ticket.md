@@ -2,7 +2,7 @@
 
 ## Identity And Scope
 
-- Ticket / request ID: request-user-action-1016 (package `autobyteus-1016-request-user-action`, SR-003)
+- Ticket / request ID: request-user-action-1016 (package `autobyteus-1016-request-user-action`, SR-010)
 - Title: The request_user_action card and the "waiting for you" marks
 - Status: `Awaiting User Review`
 - Scope: the card of the three actions and its states, his answer in the chat, the marks in every run list, the closed list's
@@ -17,20 +17,15 @@
 - Accepted base: 358e1f29 (`personal`), with the phone Computers correction this design's Show needs
 - Source pin: 554a1c0a34 (autobyteus-web)
 - Runtime: `pnpm dev --port 4016`, http://127.0.0.1:4016 (`/workspace`, `/mobile`, `/projects`), kept running during the review;
-  on the home network http://192.168.2.158:4016 through a forwarder (`~/.cache/rua1016/lan.mjs`), stopped after the review
+  on the home network port 4016 of this computer through a forwarder (`~/.cache/rua1016/lan.mjs`), stopped after the review
 - Integration: Pending. Cleanup: Pending.
 
 ## Design
 
-- The card's look is open: three directions, one to be chosen (revision 4). The former plain card is refused and gone. What it
-  does is the same in all three (`composables/useUserRequestCard.ts`):
-  - A "Message box" (`RequestBoxCard.vue`): one white box like the message box, an amber head with the hand and the question,
-    rows with a radio or a check box, thin lines, the round Send in the corner; own words are written straight into the box.
-  - B "Note" (`RequestNoteCard.vue`): a warm amber sheet, large question, white tiles with letters (one) or check boxes
-    (several), files as sheets, a black Send with its word.
-  - C "Conversation" (`RequestReplyCard.vue`): no frame; the question in large type, blue replies, Send comes beside the picked
-    one; several questions one at a time, what he answered stays above and a click changes it.
-  - In all: Send is pale until there is something to send; pressed pale it says "Please answer". A dead connection is said beside Send.
+- Specification: `ui-ux-spec.md`; final screens: `visual-references/` (45 screens, each in English and Chinese).
+- The card (`RequestCard.vue`, behaviour in `composables/useUserRequestCard.ts`) is direction A "Message box" of revision 4 with four
+  corrections: a picked required choice stays picked and a double click never undoes itself; Enter picks and, on a picked choice,
+  goes on; Send is pale only while pressing it sends nothing; no line above Send and the two buttons of a review.
 - Closed: one small gray line without a box: "Asked 1 question", "Asked: Sign in to LinkedIn". On the computer a click opens
   the activity; on the phone it is plain text.
 - His message: the question in gray, the answer under it; a message from the box ends with his own words.
@@ -40,13 +35,10 @@
 
 ## Simulation
 
-- State and script: `prototype/user-requests/`. Ten agents wait at the start; each answers after a few seconds; the logo
+- State and script: `prototype/user-requests/`. Eleven agents wait at the start; each answers after a few seconds; the logo
   agent asks a second time. Tabs of one browser follow each other. A new tab with no other tab open starts again.
 - Seeds for pictures (localStorage): `autobyteus.design.userRequest.next` = `not_sent` | `unknown` | `slow`;
   `autobyteus.design.userRequest.only` = example keys, comma separated.
-
-- Review page `/review-1016` (design-only; goes with the two directions not chosen, with `plugins/98.card-review.client.ts` and
-  `prototype/user-requests/cardDirection.ts`): the app in one frame per direction, named `card-a|b|c`; three more examples there only.
 
 ## Checked In The Browser
 
@@ -56,7 +48,9 @@ Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Revis
 (all three views of the list, folded and unfolded; the narrowest list; a stopped agent; screen-reader text of missing answers).
 Not checked: a real phone.
 Revision 4: all three directions, each example, empty and filled, 1560/1440 px and 390 px; English and Chinese; hover, keyboard,
-missing answers, sending, not sent, sent, six questions by keyboard, Start again, the page over the home network. Pictures: `review-4/`.
+missing answers, sending, not sent, sent, six questions by keyboard. The pictures and the two other directions are in the history (2e34e971).
+Revision 5: every final screen in both languages; one, six and optional questions, files; double clicks, Space, Enter and Shift+Enter;
+the hands in all views and on the phone, English and Chinese (eleven, none on a heading); no console errors.
 
 ## Review
 
@@ -76,3 +70,6 @@ missing answers, sending, not sent, sent, six questions by keyboard, Start again
 - 2026-12-30, the founder, through the Solution Designer (revision 4): the card is refused ("it doesn't have any style at all",
   "pretty ugly"). Three directions side by side, A recommended. Directly to me the same day: read the design yourself so that
   layout and colour are clean. He chooses; the specification comes after that.
+- 2026-12-30, Solution Designer (revision 5): direction A chosen, four corrections, B, C and the review page removed, specification and
+  final screens written. The user's word: "After you review, if it's a pass, then it's an automatic pass from my side." Waiting for
+  that review; integration and cleanup after it.
