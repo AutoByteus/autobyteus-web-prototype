@@ -16,9 +16,10 @@
 - Branch: design/request-user-action-1016
 - Accepted base: 358e1f29 (`personal`), with the phone Computers correction this design's Show needs
 - Source pin: 554a1c0a34 (autobyteus-web)
-- Runtime: `pnpm dev --port 4016`, http://127.0.0.1:4016 (`/workspace`, `/mobile`, `/projects`), kept running during the review;
-  on the home network port 4016 of this computer through a forwarder (`~/.cache/rua1016/lan.mjs`), stopped after the review
-- Integration: Pending. Cleanup: Pending.
+- Runtime: `pnpm dev --port 4016`, `/workspace`, `/mobile`, `/projects`
+- Integration: `Completed`. b63ca31a is on `personal`, local and `origin`; checked there from the normal entry points on both
+  devices (eleven hands, a choice sent, the closed line and his message, the card with Show).
+- Cleanup: the server and the forwarder on port 4016 are stopped; worktree and branch are removed after this record.
 
 ## Design
 
