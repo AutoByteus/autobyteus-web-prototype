@@ -36,6 +36,7 @@ import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, mod
 import { answerProviderKeys, answersProviderKeys } from '~/prototype/provider-keys/providerKeysPage'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
 import { withComputerCard } from '~/prototype/computers/computerCard'
+import { withDesktopRunActivity } from '~/prototype/run-activity/desktopRunActivity'
 // token-area-687 (design): the usage and cost of the example runs, one row per runtime and model.
 import { USAGE_READS, usageReadDelayMs, withUsageFigures } from '~/prototype/spend/usageWorld'
 import { withStatistics } from '~/prototype/spend/statisticsWorld'
@@ -257,6 +258,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   data = withMobileRuns(name, request.variables || {}, data ? structuredClone(data) : data)
   // phone-computers-baseline-correction-1016: the card of a computer the chat's agent made.
   data = withComputerCard(name, request.variables || {}, data)
+  // phone-activity-details-baseline-correction-1047: a stored chat with a call in every ended state, on the desktop.
+  data = withDesktopRunActivity(name, request.variables || {}, data)
   // delegated-runtime-model-routing (design-only): the Model Router's conversation (an internal agent's run opened by its ID).
   if (designOnlyLayersEnabled()) data = data ? withModelRouting(name, request.variables || {}, structuredClone(data), state) : data
   // memory-baseline-refresh-554: agents, runs, teams and orgs of the Memory page (the source ships the page; no longer a design-only layer).

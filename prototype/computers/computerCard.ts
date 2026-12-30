@@ -22,6 +22,12 @@ export const withComputerCard = (name: string, variables: Record<string, any>, d
       { kind: 'tool', invocationId: made.invocationId, toolName: made.toolName, type: 'tool_call', status: 'success', contextText: '', arguments: made.arguments, logs: [], result: made.result, error: null, ts: Date.parse(ts) / 1000 }] } }
 }
 
+/** The phone's Activity: the call's row, with the ID of its card. */
+export const withPhoneComputerActivity = (runId: string, activities: any[], at: number): any[] => {
+  const made = runId === PHONE_RUN.runId ? call() : null
+  return made ? [...activities, { kind: 'tool', type: 'tool_call', status: 'success', contextText: '', logs: [], error: null, ts: Math.floor(at / 1000) + 85, ...made }] : activities
+}
+
 /** The phone's chat (the conversation the store holds): the card in the agent's last answer. */
 export const withPhoneComputerCard = (conversation: any): any => {
   const made = conversation?.id === PHONE_RUN.runId ? call() : null

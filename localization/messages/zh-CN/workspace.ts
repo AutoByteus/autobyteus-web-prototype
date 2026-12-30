@@ -118,6 +118,14 @@ const messages = {
     "{{count}} 个已覆盖",
   "workspace.components.workspace.config.TeamScopeConfigEditor.customized": "已自定义",
   "workspace.components.workspace.config.TeamScopeConfigEditor.inherited": "已继承",
+  "workspace.components.mobile.views.MobileActivityDetail.logs":
+    "日志（{{count}}）",
+  "workspace.components.mobile.views.MobileActivityDetail.status":
+    "状态",
+  "workspace.components.mobile.views.MobileActivityDetail.call":
+    "调用",
+  "workspace.components.mobile.views.MobileActivityDetail.no_longer_available":
+    "此活动已不可用。",
   "workspace.components.progress.CompactionActivityItem.memory_compaction":
     "记忆压缩",
   "workspace.components.progress.BackgroundTaskPanel.title":
@@ -157,11 +165,11 @@ const messages = {
   "workspace.components.progress.SystemInstructionActivityItem.aria_label":
     "{{title}}。{{source}}。{{availability}}。捕获于 {{time}}。{{count}} 个字符。",
   "workspace.components.progress.SystemInstructionActivityItem.source.native":
-    "由 AutoByteus 提供 · Native 已配置系统提示词",
+    "由 AutoByteus 提供 · AutoByteus 已配置系统提示词",
   "workspace.components.progress.SystemInstructionActivityItem.source.claude":
-    "由 AutoByteus 提供 · Claude SDK systemPrompt",
+    "由 AutoByteus 提供 · Claude Agent SDK systemPrompt",
   "workspace.components.progress.SystemInstructionActivityItem.source.codex":
-    "由 AutoByteus 提供 · Codex baseInstructions",
+    "由 AutoByteus 提供 · Codex App Server baseInstructions",
   "workspace.components.progress.SystemInstructionActivityItem.source.grok":
     "由 AutoByteus 提供 · Grok Build rules",
   "workspace.components.progress.SystemInstructionActivityItem.source.unknown":
@@ -368,6 +376,7 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.loading_video": "正在加载视频…",
   "workspace.components.conversation.segments.MediaSegment.play_audio": "播放音频",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "正在加载音频…",
+  "workspace.components.progress.ToolActivityItem.note": "说明",
   "workspace.components.progress.ToolActivityItem.interrupted_note": "工具执行已中断。",
   // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
   "workspace.agentOrg.history.error": "错误",

@@ -203,6 +203,9 @@ const MARKDOWN_ANSWER = [
 
 const TERMINAL_LOG = ['9f3a1c2 Keep export filters when leaving the screen', '4b7d0e8 Format invoice currency by customer country', 'c21e5a9 Name the failing row in import errors', 'a07f6b3 Update connector minimum to 2.4', '5de8c40 Fix the intro typo in the release notes']
 
+/** A call the user stopped, and what it had printed until then: long enough that its Logs start closed (over 4,000 characters). */
+const LINK_CHECK = { command: 'cd docs && pnpm run docs:links --all --report', logs: Array.from({ length: 78 }, (_, i) => `Checked page ${String(i + 1).padStart(2, '0')} of 140: ${6 + (i * 7) % 19} links, all of them answer`) }
+
 /**
  * The invented conversation of the rich run, as the conversation store holds it (`Conversation`): a user message with
  * attachments, then an agent answer with every segment type, a second user message, and an agent turn with an inter-agent
@@ -234,12 +237,14 @@ export const richConversation = (runId, at) => {
         segments: [
           { type: 'think', content: 'The pilot customers care about the new date and the migration steps. I should read the changelog first, then look at the latest commits, fix the typo and write the summary.' },
           { type: 'text', content: 'I’ll start by reading the changelog and the commit history.' },
-          { type: 'tool_call', invocationId: 'mx-rich-t1', toolName: 'read_file', ...tool({ arguments: { path: 'docs/release-notes-1.6.md' }, status: 'success', result: 'Read 84 lines.' }) },
-          { type: 'tool_call', invocationId: 'mx-rich-t2', toolName: 'fetch_url', ...tool({ arguments: { url: 'https://example.com/status/1.6' }, status: 'error', error: 'The request timed out after 30 seconds.' }) },
-          { type: 'terminal_command', invocationId: 'mx-rich-t3', toolName: 'run_terminal_command', command: 'git log --oneline -5', description: 'Show the five latest commits', ...tool({ arguments: { command: 'git log --oneline -5' }, status: 'success', logs: TERMINAL_LOG, result: { stdout: TERMINAL_LOG.join('\n'), exit_code: 0 } }) },
-          { type: 'edit_file', invocationId: 'mx-rich-t4', toolName: 'edit_file', path: 'docs/release-notes-1.6.md', language: 'markdown', originalContent: '@@ -1,3 +1,3 @@\n-# Release 1.6 — whats new\n+# Release 1.6 — what’s new\n \n This release keeps your filters.', ...tool({ arguments: { path: 'docs/release-notes-1.6.md' }, status: 'success', result: 'Edited docs/release-notes-1.6.md.' }) },
-          { type: 'write_file', invocationId: 'mx-rich-t5', toolName: 'write_file', path: 'docs/pilot-summary.md', language: 'markdown', originalContent: '# Pilot summary\n\nThree changes, one new date: Thursday, 12 March.\n', ...tool({ arguments: { path: 'docs/pilot-summary.md' }, status: 'success', result: 'Wrote docs/pilot-summary.md.' }) },
-          { type: 'terminal_command', invocationId: 'mx-rich-t6', toolName: 'run_terminal_command', command: 'pnpm run upgrade:check --target 1.6', description: 'Run the upgrade check', ...tool({ arguments: { command: 'pnpm run upgrade:check --target 1.6' }, status: 'executing', logs: ['Checking connector version…'] }) },
+          { type: 'tool_call', invocationId: 'c1e07a-rich-t1', toolName: 'read_file', ...tool({ arguments: { path: 'docs/release-notes-1.6.md' }, status: 'success', result: 'Read 84 lines.' }) },
+          { type: 'tool_call', invocationId: '8b42d9-rich-t2', toolName: 'fetch_url', ...tool({ arguments: { url: 'https://example.com/status/1.6' }, status: 'error', error: 'The request timed out after 30 seconds.' }) },
+          { type: 'terminal_command', invocationId: '5f9e13-rich-t3', toolName: 'run_terminal_command', command: 'git log --oneline -5', description: 'Show the five latest commits', ...tool({ arguments: { command: 'git log --oneline -5' }, status: 'success', logs: TERMINAL_LOG, result: { stdout: TERMINAL_LOG.join('\n'), exit_code: 0 } }) },
+          { type: 'edit_file', invocationId: 'e07ab4-rich-t4', toolName: 'edit_file', path: 'docs/release-notes-1.6.md', language: 'markdown', originalContent: '@@ -1,3 +1,3 @@\n-# Release 1.6 — whats new\n+# Release 1.6 — what’s new\n \n This release keeps your filters.', ...tool({ arguments: { path: 'docs/release-notes-1.6.md' }, status: 'success', result: 'Edited docs/release-notes-1.6.md.' }) },
+          { type: 'write_file', invocationId: '29d6c8-rich-t5', toolName: 'write_file', path: 'docs/pilot-summary.md', language: 'markdown', originalContent: '# Pilot summary\n\nThree changes, one new date: Thursday, 12 March.\n', ...tool({ arguments: { path: 'docs/pilot-summary.md' }, status: 'success', result: 'Wrote docs/pilot-summary.md.' }) },
+          // The product's own words for a stopped call (`TOOL_EXECUTION_INTERRUPTED_TEXT` of the node).
+          { type: 'terminal_command', invocationId: '7c15be-rich-t7', toolName: 'run_terminal_command', command: LINK_CHECK.command, description: 'Check every link', ...tool({ arguments: { command: LINK_CHECK.command }, status: 'interrupted', logs: LINK_CHECK.logs, error: 'Tool execution interrupted.' }) },
+          { type: 'terminal_command', invocationId: 'a43f70-rich-t6', toolName: 'run_terminal_command', command: 'pnpm run upgrade:check --target 1.6', description: 'Run the upgrade check', ...tool({ arguments: { command: 'pnpm run upgrade:check --target 1.6' }, status: 'executing', logs: ['Checking connector version…'] }) },
           { type: 'text', content: MARKDOWN_ANSWER },
           { type: 'media', mediaType: 'image', urls: ['/rest/media/images/release-1-6-banner.svg'] },
           { type: 'error', code: 'PROVIDER_OVERLOADED', message: 'The model provider is busy. Try again in a moment.', details: 'Request mx-synthetic-0042 was refused with status 529.', providerStatus: 529, providerCode: 'overloaded', providerRequestId: 'req-synthetic-0042' },
@@ -274,19 +279,24 @@ export const activitiesFor = (node, at) => {
   })
   if (node.id === 'mx-ptm-0001') {
     return [
-      tool(1, 'delegate_task', 'tool_call', '/software_engineering_team', 'success', { recipient_address: '/software_engineering_team' }),
-      tool(2, 'delegate_task', 'tool_call', '/marketing_team on docker', 'success', { recipient_address: '/marketing_team', node: 'docker' }),
+      // The chat's two cards and their rows are the same calls (one invocation ID each, as in the product).
+      tool(1, 'delegate_task', 'tool_call', '/software_engineering_team', 'success', { recipient_address: '/software_engineering_team', description: 'Image context files don’t reach the model on the first turn' }, { invocationId: 'mx-ptm-d1', result: 'Started Software Engineering Team.' }),
+      tool(2, 'delegate_task', 'tool_call', '/marketing_team on docker', 'success', { recipient_address: '/marketing_team', node: 'docker', description: 'Plan the 1.6 launch campaign' }, { invocationId: 'mx-ptm-d2', result: 'Started Marketing Team on node docker.' }),
       tool(3, 'delegate_task', 'tool_call', '/support_team on office-mac', 'success', { recipient_address: '/support_team', node: 'office-mac' }),
     ]
   }
   if (node.id === RICH_RUN_ID) {
+    // The chat's own calls, each with the ID of its card; an edit and a written file also name what they wrote.
+    const calls = richConversation(node.id, at).messages.flatMap((message) => message.segments ?? []).filter((segment) => segment.invocationId)
+    const compaction = (n, seconds, phase, extra) => ({
+      kind: 'compaction', activityId: `compaction:operation:mx-rich-c${n}`, compactionOperationId: `mx-rich-c${n}`, phase, turnId: `turn-${n}`, ts: Math.floor(at / 1000) + seconds,
+      rawTraceCount: 46, summarizerProvider: 'Mock provider', ...extra })
     return [
-      tool(1, 'read_file', 'tool_call', 'docs/release-notes-1.6.md', 'success', { path: 'docs/release-notes-1.6.md' }),
-      tool(2, 'fetch_url', 'tool_call', 'https://example.com/status/1.6', 'error', { url: 'https://example.com/status/1.6' }, { error: 'The request timed out after 30 seconds.' }),
-      tool(3, 'run_terminal_command', 'terminal_command', 'git log --oneline -5', 'success', { command: 'git log --oneline -5' }, { logs: TERMINAL_LOG, result: { stdout: TERMINAL_LOG.join('\n'), exit_code: 0 } }),
-      tool(4, 'edit_file', 'edit_file', 'docs/release-notes-1.6.md', 'success', { path: 'docs/release-notes-1.6.md' }),
-      tool(5, 'write_file', 'write_file', 'docs/pilot-summary.md', 'success', { path: 'docs/pilot-summary.md' }),
-      tool(6, 'run_terminal_command', 'terminal_command', 'pnpm run upgrade:check --target 1.6', 'executing', { command: 'pnpm run upgrade:check --target 1.6' }, { logs: ['Checking connector version…'] }),
+      ...calls.map((call, i) => tool(i + 1, call.toolName, call.type, call.arguments.path ?? call.arguments.url ?? call.arguments.command, call.status,
+        { ...call.arguments, ...(call.type === 'edit_file' ? { patch: call.originalContent } : call.type === 'write_file' ? { content: call.originalContent } : {}) },
+        { invocationId: call.invocationId, logs: call.logs, result: call.result, error: call.error, ts: Math.floor(at / 1000) + 10 + i * 6 })),
+      compaction(1, 60, 'failed', { completionStatus: 'incomplete', errorMessage: 'The summary ended too early. The memory was left as it was.' }),
+      compaction(2, 76, 'completed', { completionStatus: 'complete', compactedBlockCount: 3, summaryCharCount: 2184, summaryTokenCount: 545 }),
     ]
   }
   if (node.kind === 'member' || node.kind === 'agent') {

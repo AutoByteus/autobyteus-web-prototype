@@ -211,6 +211,8 @@ const buildUserContextFilePaths = (entry: RunProjectionConversationEntry): Conte
 const inferToolStatus = (entry: RunProjectionConversationEntry): ToolInvocationStatus => {
   const result = asRecord(entry.toolResult);
   if (result.status === 'denied' && (result.provider_state === 'ERROR' || result.provider_state === 'DONE')) return 'denied';
+  // The node's own text for a call the user stopped (`TOOL_EXECUTION_INTERRUPTED_TEXT`): Stopped, not Failed.
+  if (entry.toolError === 'Tool execution interrupted.') return 'interrupted';
   if (entry.toolError) {
     return 'error';
   }

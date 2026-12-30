@@ -11,12 +11,12 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="truncate text-sm font-bold text-gray-800">{{ $t('workspace.components.progress.CompactionActivityItem.memory_compaction') }}</span>
-            <span class="font-mono text-xs text-gray-600">#{{ shortId }}</span>
+            <span class="shrink-0 whitespace-nowrap font-mono text-xs text-gray-600">#{{ shortId }}</span>
           </div>
           <p class="mt-0.5 line-clamp-2 text-xs text-gray-600">{{ activity.phase === 'stopped' ? 'Stopped' : activity.message }}</p>
         </div>
       </div>
-      <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide shadow-sm" :class="statusChipClasses">
+      <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide shadow-sm" :class="statusChipClasses">
         {{ presentation.label }}
       </span>
     </div>
@@ -36,7 +36,7 @@
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
-import { getCompactionPhasePresentation } from '~/utils/compactionActivityPresentation';
+import { compactionActivityDetailRows, getCompactionPhasePresentation } from '~/utils/compactionActivityPresentation';
 
 const props = defineProps<{
   activity: CompactionActivity;
@@ -88,32 +88,6 @@ const iconClasses = computed(() => [
 const statusChipClasses = computed(() => currentTone.value.chip);
 const containerClasses = computed(() => props.isHighlighted ? currentTone.value.highlight : `hover:shadow-md ${currentTone.value.border}`);
 
-const formatNumber = (value: number | null | undefined): string | null =>
-  typeof value === 'number' && Number.isFinite(value) ? String(value) : null;
-
-const detailRows = computed(() => {
-  const rows: Array<{ label: string; value: string }> = [];
-  const add = (label: string, value: string | null | undefined) => {
-    if (value) rows.push({ label, value });
-  };
-
-  add('Turn', props.activity.turnId ?? null);
-  add('Task', props.activity.compactionTaskId ?? null);
-  add('Provider', props.activity.provider ?? null);
-  add('Boundary', props.activity.boundaryKey ?? null);
-  add('Source', props.activity.sourceSurface ?? null);
-  add('Run', props.activity.compactionRunId ?? null);
-  add('Agent', props.activity.compactionAgentName ?? null);
-  add('Model', props.activity.compactionModelIdentifier);
-  add('Summarizer provider', props.activity.summarizerProvider);
-  add('Completion', props.activity.completionStatus);
-  add('Summary characters', formatNumber(props.activity.summaryCharCount));
-  add('Summary tokens (estimated)', formatNumber(props.activity.summaryTokenCount));
-  add('Raw traces', formatNumber(props.activity.rawTraceCount));
-  add('Compacted blocks', formatNumber(props.activity.compactedBlockCount));
-  add('Facts', formatNumber(props.activity.semanticFactCount));
-  add('Error', props.activity.errorMessage ?? null);
-
-  return rows;
-});
+// The detail rows' one owner, shared with the phone's detail screen (autobyteus-590 D-4).
+const detailRows = computed(() => compactionActivityDetailRows(props.activity));
 </script>

@@ -42,6 +42,10 @@ export interface RunProjectionCompactionActivityEntry {
   selectedBlockCount?: number | null;
   compactedBlockCount?: number | null;
   rawTraceCount?: number | null;
+  summaryCharCount?: number | null;
+  summaryTokenCount?: number | null;
+  summarizerProvider?: string | null;
+  completionStatus?: string | null;
   semanticFactCount?: number | null;
   compactionAgentDefinitionId?: string | null;
   compactionAgentName?: string | null;
@@ -210,6 +214,10 @@ const toCompactionActivity = (entry: RunProjectionCompactionActivityEntry): Comp
     selectedBlockCount: entry.selectedBlockCount ?? null,
     compactedBlockCount: entry.compactedBlockCount ?? null,
     rawTraceCount: entry.rawTraceCount ?? null,
+    summaryCharCount: entry.summaryCharCount ?? null,
+    summaryTokenCount: entry.summaryTokenCount ?? null,
+    summarizerProvider: entry.summarizerProvider ?? null,
+    completionStatus: entry.completionStatus ?? null,
     semanticFactCount: entry.semanticFactCount ?? null,
     compactionAgentDefinitionId: entry.compactionAgentDefinitionId ?? null,
     compactionAgentName: entry.compactionAgentName ?? null,
