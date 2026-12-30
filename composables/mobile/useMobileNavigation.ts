@@ -88,6 +88,9 @@ export function useMobileNavigation() {
   /** The Activity row whose details are open (autobyteus-590 D-6), or null. */
   const openActivityItemId = computed(() => (screen.value === 'activity' ? one(route.query.activityItem) || null : null));
 
+  /** closed-request-card-1047 (design): the call whose details are open over the chat, from its card, or null. */
+  const openCallId = computed(() => (screen.value === 'run' ? one(route.query.activityItem) || null : null));
+
   /** The run list row the route names (an agent run or a Team subject), or null. */
   const openRowKey = computed(() => one(route.query.row) || null);
 
@@ -120,6 +123,7 @@ export function useMobileNavigation() {
       : screen.value === 'applications' || screen.value === 'accounts' ? { ...subjectKeys() }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
+      : openCallId.value ? { ...subjectKeys(), screen: 'run' }
         : screen.value === 'run' || screen.value === 'new' ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
     await router.replace({ path: route.path, query: parent });
@@ -208,9 +212,11 @@ export function useMobileNavigation() {
   /** Opens an Activity row's details over the Activity list (a history entry; Back returns to the list). */
   const openActivityItem = (input: { activityId: string }) =>
     push({ ...subjectKeys(), screen: 'activity', activityItem: input.activityId });
+  /** A tool card's details over the chat, which stays as it is under them; Back returns to it. */
+  const openCallDetails = (callId: string) => push({ ...subjectKeys(), screen: 'run', activityItem: callId });
 
   return {
-    screen, openRowKey, openApplicationId, openApplications, openAccounts, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, openActivityItemId, desktopFullScreen,
+    screen, openRowKey, openCallId, openCallDetails, openApplicationId, openApplications, openAccounts, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, openActivityItemId, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference, openActivityItem,
     openDesktopFullScreen, openDesktopTarget, openComputer, openNodeDesktop, toComputersList,
   };

@@ -35,6 +35,9 @@
     <div v-show="isExpanded" class="px-4 pb-4">
       <div class="pt-2 space-y-3 border-t border-gray-100 mt-1">
         
+        <!-- closed-request-card-1047 (design): what the agent asked, written out above the raw arguments -->
+        <AskedRequest v-if="asked" class="pb-1 pt-1 text-gray-900" :asked="asked" />
+
         <!-- Arguments Section -->
         <div v-if="sections.arguments">
           <div 
@@ -131,7 +134,9 @@
 import { ref, computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { ToolActivity } from '~/types/activity/RunActivity';
+import AskedRequest from '~/components/conversation/segments/userRequest/AskedRequest.vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { askedRequestOfCall } from '~/utils/userRequests/askedRequest';
 import {
   toolActivityDetailSections,
   toolActivityStatusPresentation,
@@ -163,6 +168,8 @@ const toggleExpand = () => {
 const toggleSection = (section: keyof typeof sectionStates) => {
   sectionStates[section] = !sectionStates[section];
 };
+
+const asked = computed(() => askedRequestOfCall(props.activity));
 
 const shortId = computed(() => props.activity.invocationId.slice(0, 6));
 

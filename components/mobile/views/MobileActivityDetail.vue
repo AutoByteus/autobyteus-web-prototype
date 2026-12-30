@@ -16,7 +16,11 @@
               <Icon :icon="toolStatus.icon" class="h-4 w-4" aria-hidden="true" />{{ toolStatus.label }}
             </dd>
           </div>
-          <div v-if="fullSummary">
+          <div v-if="asked">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $t('workspace.components.mobile.views.MobileActivityDetail.call') }}</dt>
+            <dd class="mt-1 text-slate-900"><AskedRequest :asked="asked" /></dd>
+          </div>
+          <div v-else-if="fullSummary">
             <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $t('workspace.components.mobile.views.MobileActivityDetail.call') }}</dt>
             <dd
               class="mt-1 whitespace-pre-wrap break-words text-slate-800"
@@ -78,6 +82,7 @@
 import { computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import AskedRequest from '~/components/conversation/segments/userRequest/AskedRequest.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import {
@@ -89,6 +94,7 @@ import {
 } from '~/utils/activity/toolActivityPresentation';
 import { compactionActivityDetailRows, getCompactionPhasePresentation } from '~/utils/compactionActivityPresentation';
 import { getToolDisplaySummary } from '~/utils/toolDisplaySummary';
+import { askedRequestOfCall } from '~/utils/userRequests/askedRequest';
 
 const props = defineProps<{ runId: string; activityId: string }>();
 defineEmits<{ (event: 'back'): void }>();
@@ -115,6 +121,8 @@ const toolStatus = computed(() => toolActivityStatusPresentation(activity.value?
 const fullSummary = computed(() => (activity.value?.kind === 'tool'
   ? getToolDisplaySummary(activity.value.toolName, activity.value.arguments, { preferCompactPath: false })
   : null));
+/** closed-request-card-1047 (design): what the agent asked, written out; its raw arguments say the same and start closed. */
+const asked = computed(() => (activity.value?.kind === 'tool' ? askedRequestOfCall(activity.value) : null));
 const sections = computed(() => (activity.value?.kind === 'tool' ? toolActivityDetailSections(activity.value, t) : []));
 
 const compactionStatus = computed(() => getCompactionPhasePresentation(activity.value?.kind === 'compaction' ? activity.value.phase : 'requested'));
@@ -124,7 +132,7 @@ const compactionRows = computed(() => (activity.value?.kind === 'compaction' ? c
 const OPEN_UP_TO_CHARS = 4000;
 const toggled = reactive<Partial<Record<ToolActivityDetailSectionKey, boolean>>>({});
 const isOpen = (section: ToolActivityDetailSection): boolean =>
-  toggled[section.key] ?? (section.key === 'error' || section.text.length <= OPEN_UP_TO_CHARS);
+  toggled[section.key] ?? (section.key === 'error' || (section.text.length <= OPEN_UP_TO_CHARS && !(asked.value && section.key === 'arguments')));
 const toggle = (section: ToolActivityDetailSection): void => { toggled[section.key] = !isOpen(section); };
 
 const sectionTitle = (section: ToolActivityDetailSection): string => {

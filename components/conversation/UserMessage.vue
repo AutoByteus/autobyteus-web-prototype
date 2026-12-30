@@ -21,7 +21,7 @@
         />
         <!-- closed-request-card-1047 (design): his answer to a request reads as any message of his. Answers to several
              questions carry the questions' numbers; with words of his own only what he answered is listed. -->
-        <div v-if="message.requestAnswer" class="space-y-2 break-words leading-6 text-gray-900" data-testid="user-request-answer">
+        <div v-if="message.requestAnswer" class="space-y-3 break-words leading-6 text-gray-900" data-testid="user-request-answer">
           <p v-if="message.requestAnswer.parts.length === 1" class="whitespace-pre-wrap">{{ message.requestAnswer.parts[0]!.answer }}</p>
           <ol v-else class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">
             <li v-for="part in givenAnswers" :key="part.number" class="contents">

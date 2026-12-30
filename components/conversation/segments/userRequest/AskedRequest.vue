@@ -13,8 +13,8 @@
         </div>
       </li>
     </ol>
-    <ul v-else-if="asked.kind === 'files'" class="space-y-1 break-all font-mono text-[0.8125rem]">
-      <li v-for="path in asked.paths" :key="path">{{ path }}</li>
+    <ul v-else-if="asked.kind === 'files'" class="space-y-1 font-mono [overflow-wrap:anywhere] text-[0.8125rem]">
+      <li v-for="path in asked.paths" :key="path" :title="path">{{ shortPathOf(path) }}</li>
     </ul>
     <p v-else>{{ asked.name }}</p>
   </div>
@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AskedRequest } from '~/utils/userRequests/askedRequest'
+import { shortPathOf, type AskedRequest } from '~/utils/userRequests/askedRequest'
 
 const props = defineProps<{ asked: AskedRequest }>()
 const several = computed(() => props.asked.kind === 'questions' && props.asked.questions.length > 1)

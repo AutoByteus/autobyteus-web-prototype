@@ -25,9 +25,16 @@ export const askedRequestOf = (args: Record<string, any> | null | undefined): As
   return args?.action === 'other' && args.action_name?.trim?.() ? { kind: 'act', name: args.action_name.trim() } : null
 }
 
+export const askedRequestOfCall = (call: { toolName: string; arguments?: Record<string, any> | null }): AskedRequest | null => (
+  call.toolName.trim().toLowerCase() === REQUEST_TOOL ? askedRequestOf(call.arguments) : null
+)
+
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ')
 
 export const fileNameOf = (path: string): string => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+
+/** With its folder, as the cards of the file tools name a file. */
+export const shortPathOf = (path: string): string => path.split(/[\\/]/).filter(Boolean).slice(-2).join('/') || path
 
 /** One line for a card: the question, or all of them with their numbers; the files' names; the act. Its place cuts it. */
 export const askedLine = (asked: AskedRequest): string => {
