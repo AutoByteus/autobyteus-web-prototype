@@ -42,7 +42,7 @@
               :tabindex="question.multiple || place === stopOf(index, question.choices) ? 0 : -1"
               :disabled="draft.sending"
               :data-question="index"
-              class="inline-flex max-w-full items-center gap-2 rounded-md border px-3 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+              class="inline-flex max-w-full items-center gap-2 rounded-md border px-3 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
               :class="[
                 phone ? 'min-h-11 py-2' : 'min-h-9 py-1.5',
                 isPicked(index, choice) ? 'border-blue-600 bg-blue-50 text-blue-900'

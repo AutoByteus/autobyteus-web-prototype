@@ -2,7 +2,7 @@
 
 ## Identity And Scope
 
-- Ticket / request ID: request-user-action-1016 (package `autobyteus-1016-request-user-action`, SR-002)
+- Ticket / request ID: request-user-action-1016 (package `autobyteus-1016-request-user-action`, SR-003)
 - Title: The request_user_action card and the "waiting for you" marks
 - Status: `Awaiting User Review`
 - Scope: the card of the three actions and its states, his answer in the chat, the marks in every run list, the closed list's
@@ -43,3 +43,10 @@
 1440 px and 390 px, English and Chinese; a tablet width; a window shortened as by the phone's keyboard. All cards and states,
 the message box with a half-filled form, both delivery failures, Show and files with the way back, marks down to a delegated
 Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Not checked: a real phone.
+
+## Review
+
+- 2026-12-30, Solution Designer: every screen looked at. Correction: a choice's red border goes at once when it is answered
+  (done). Decided: nothing answered sends "No answer"; a stopped agent keeps card and mark; a hand on every row above; the
+  hand on the list's heading. Recorded in SR-003.
+- Open: the founder tries it, and looks at the hands on every row above. Specification and final screens only after his word.
