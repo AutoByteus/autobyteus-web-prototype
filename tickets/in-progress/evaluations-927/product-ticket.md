@@ -4,9 +4,9 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); the user's final approval comes through the Solution Designer. Not merged before that
+- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); on 2026-12-30 (SR-072) their look, the narrow window and the sharing out of the height; the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-042
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-072
 - In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder in the app's right side, with agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
@@ -18,7 +18,7 @@
 - `origin/personal` `cc9e01d7` merged on 2026-12-28 (`d83229a4`). It brought one difference there: a tab Token at the right
 - Source compared (read only): `autobyteus-web` at `origin/personal` `8a5a843427`. No baseline refresh needed.
 - Mock data: every agent, question, output and verdict was invented for this reference. Nothing was copied. The names of our package, team and its two members are the real, public ones.
-- Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`.
+- Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`. During the choice of the look: `~/.cache/ev927/ways.mjs` serves the same page with ways B and C at 127.0.0.1:3928 and 3929; stop it after his choice.
 - Integration: `Pending`. Cleanup: `Pending`.
 
 ## Review
@@ -46,15 +46,17 @@
 | The tab Builder: ideas, list, steps and results; "What I found" begins with his feedback | `5eb63f3f`, `ec93c412` | The tab is right. The ideas are not: "looks like a button the user can click, instead of like questions or ideas" |
 | The ideas as whole sentences in plain text, chosen by the Solution Designer from four ways (A to D) | `74c2b236`; `7073018e` starts with the example conversations | The sentences are right, their place is not: "put the question at the bottom of the main area, the main chat area, like earlier" |
 | The sentences below the message field, the tab only with agents and teams | `489cae6b` | The sentences are right; the question above the list goes: "Just remove the 'Which agent or team should get better?'. That text." |
-| The list without a heading, switch and search as one row | the commit after `489cae6b` | With the user |
+| The list without a heading, switch and search as one row | `990fc206` | The user: the sentences more noticeable, "for example, color"; no link below them in a narrow window; the empty height at the bottom shared out |
+| Three ways for the sentences (A on the page, B and C beside it), no link, height shared out, "More" changes the four sentences; a look into earlier chats only when asked (DEC-048), the real tool names | the commit after `990fc206` | With the user |
 
 ## When it is approved
 
 1. Fetch and merge `origin/personal`; look at the affected pages again.
 2. Remove `pages/evaluations.vue` (the address of rounds 1 and 2).
 3. Record the approval here and in `ui-ux-spec.md`, take pictures again where something changed.
-4. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
+4. With his choice of the look: put it into `BuilderIdeas.vue` when it is not A, delete `review-ways/`, stop `ways.mjs`.
+5. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (39 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (44 pictures) · `review-ways/` (the three looks, until his choice) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root

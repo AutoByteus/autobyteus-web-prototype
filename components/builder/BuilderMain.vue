@@ -10,18 +10,21 @@
   >
     <div
       class="relative flex min-w-0 flex-1 flex-col overflow-y-auto"
+      :class="$style.page"
       @dragenter.capture="over"
       @dragover.capture="over"
       @dragleave="leave"
       @drop.capture="drop"
     >
-      <!-- Title and field meet at a fixed height: what is put into the field makes it longer downwards, and nothing above it moves.
-           What one can do here stands apart from them, at the top of the page. -->
-      <div class="flex min-h-[36%] shrink-0 flex-col items-center px-4 sm:px-6">
+      <!-- Title and field meet at a height that follows only from the window's: what is put into the field makes it longer downwards, and
+           nothing above it moves. The free height is shared out: above what one can do here, between it and the title, and at the end. -->
+      <div class="flex shrink-0 flex-col items-center px-4 sm:px-6" :class="$style.top">
+        <div class="grow-[2]" />
         <BuilderInfo />
-        <BuilderTitle class="relative mt-auto pt-8 [@media(max-height:700px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <div class="grow-[3]" />
+        <BuilderTitle class="relative pt-8 [@media(min-height:701px)_and_(max-height:760px)]:pt-6 [@media(max-height:700px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
-      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-9 sm:px-6 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:pt-3">
+      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:701px)_and_(max-height:760px)]:pt-8 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:pt-3">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -68,11 +71,7 @@
             @reset-all="draft.members = {}"
             @layout="membersLayout = $event"
           />
-          <!-- No room beside the page: the tab Builder is behind one button in the corner, so the page says what is there. -->
           <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-3 [@media(max-height:700px)]:mt-1.5" :kind="draft.subject?.kind ?? null" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
-          <p v-if="side?.over.value" class="mt-3 px-[0.8125rem]">
-            <button type="button" class="rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" aria-haspopup="dialog" data-testid="builder-open-side" @click="openSide">{{ t('agentBuilder.side') }}</button>
-          </p>
         </div>
         <BuilderPackage v-else />
       </div>
@@ -99,7 +98,6 @@ import BuilderTitle from './BuilderTitle.vue'
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
 import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
-import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
 import { useLocalization } from '~/composables/useLocalization'
@@ -136,8 +134,6 @@ const projectsTree = useProjectsTreeStore()
 const catalog = useChatModelCatalog()
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 const side = inject(START_SURFACE_SIDE, null)
-const { setActiveTab } = useRightSideTabs()
-const openSide = () => { setActiveTab('builder'); side?.open() }
 const draft = computed(() => store.draft)
 const config = computed(() => draft.value.context.config)
 const project = computed(() => (draft.value.projectId ? projectsTree.projectById(draft.value.projectId) : null))
@@ -226,6 +222,14 @@ onMounted(() => {
   if (!workspaces.workspacesFetched) void workspaces.fetchAllWorkspaces().catch(() => undefined)
 })
 </script>
+
+<style module>
+.page { container-type: inline-size; }
+/* What remains below is what an agent in the field and its sentences need; a higher window gives a third of what it has more to the end. */
+.top { min-height: calc(66% - 12.3rem); }
+/* Here the field's lower row takes two lines. */
+@container (max-width: 47.5rem) { .top { min-height: calc(66% - 14.5rem); } }
+</style>
 
 <style scoped>
 /* Where the field is narrow, the runtime's name gives way before the model's. */

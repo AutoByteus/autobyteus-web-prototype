@@ -256,21 +256,22 @@ export const COMPARISONS = {
 }
 
 /**
- * The agents that exist. `intro`: what the builder says after it read one; `change`: what its new version does differently.
+ * The agents that exist. `intro`: what the builder says after it read one; `saw`: what it adds only when he asked it to look into the earlier
+ * chats (DEC-048); `change`: what its new version does differently, `learned`: the same after such a look.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you. In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
-  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides. In your last four chats you asked it twice to shorten the notes, and it needed four tries to find the list of changes.', change: 'I wrote a new version. It gives each change one line, starts with the place where you see it, and knows where the list of changes is.' },
-  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product. In your one chat with it so far, nothing went wrong.', change: 'I wrote a new version that does it the way you say.',
+  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', saw: 'In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', saw: 'In your last four chats you asked it twice to shorten the notes, and it needed four tries to find the list of changes.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.', learned: 'I wrote a new version. It gives each change one line, starts with the place where you see it, and knows where the list of changes is.' },
+  'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', saw: 'In your one chat with it so far, nothing went wrong, so I start with tests.', change: 'I wrote a new version that does it the way you say.',
     noTools: 'It has no browser, image or video tools in a test, so I can only evaluate how it plans a video.' },
-  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review. In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
+  'team-product': { script: 'review', intro: 'In Product Review Team, a researcher looks at a page and a writer writes the review.', saw: 'In its last three reviews, the researcher did not tell the writer which problem is the worst.', change: 'I wrote a new version. The writer now orders the problems by what they cost you, and ends with one recommendation.' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: 'I wrote a new version that does it the way you say.', why: 'In both tasks it did what you asked for. Nothing else got worse.' }
-/** The page's ideas (utils/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`); `only`: for these. */
+/** The page's ideas (utils/builderIdeas.ts), for all but the agents that have a text of their own for them (`own`); `only`: for these. `script`: the comparison it ends with. */
 export const ASKED = [
-  { match: /feedback I gave|where it struggled/i, own: ['agent-writer', 'agent-researcher', 'team-product'], change: 'I wrote a new version that does it right from the start.' },
   { match: /answers are too long/i, own: ['agent-writer'], change: 'I wrote a new version. It answers in fewer words, and nothing important is missing.' },
-  { match: /work well together/i, own: ['team-product'], change: 'Not well enough yet: they do not tell each other everything. I wrote a new version. Each member now says what the next one needs to know.' },
+  { match: /work well together/i, only: ['team-product'], script: 'review', change: 'Not well enough yet: the researcher does not tell the writer which problem is the worst. I wrote a new version. The researcher now hands them over in order, and the review ends with one recommendation.' },
+  { match: /work well together/i, change: 'Not well enough yet: they do not tell each other everything. I wrote a new version. Each member now says what the next one needs to know.' },
   { match: /instructions clean/i, change: 'Its instructions said the same thing in several places. I wrote a new version, where each thing stands once.', why: 'Its instructions are a third shorter, and it did both tasks as well as before.' },
   { match: /too many questions/i, change: 'I wrote a new version. It asks only when it cannot go on without you, and otherwise says what it assumed.', why: 'It asked one question instead of five. Both results are as good as before.' },
   { match: /too slow/i, change: 'I wrote a new version. It reads only what a task needs.', why: 'It needed about half the time and half the tokens. Both results are as good as before.' },
@@ -280,7 +281,7 @@ export const ASKED = [
   { match: /same work twice/i, change: 'Yes, they do. I wrote a new version, where each part of the work belongs to one member only.', why: 'No part of the work was done twice, and both results are as good as before.' },
 ]
 
-/** What it found in the earlier chats: a short page it publishes before it changes or tests anything. */
+/** What it found in the earlier chats, when he asked it to look there: a short page it publishes before it changes or tests anything. */
 export const FOUND = {
   'agent-writer': {
     from: 'From your last four chats with it.',
@@ -355,12 +356,15 @@ export const TEXT = {
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
   keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task', titleFound: (name) => `${name}: what I found`, feedback: 'Your feedback', struggled: 'Where it struggled', worked: (what) => `What worked: ${what}`, seen: (chats) => `Seen in ${chats.map((chat) => `"${chat}"`).join(' and ')}`, change: 'What I would change' },
-  read: (name, wished) => `I have read how ${name} works. You have no earlier chats with it${wished ? ' yet' : ', so I start with tests'}.`,
+  read: (name) => `I have read how ${name} works.`,
+  noChats: 'You have no earlier chats with it, so I start with tests.',
+  improving: 'I am writing a new version.',
   whatBetter: 'What should be better?',
   /** The idea "Teach it this:", sent as it is. */
   teachWhat: 'What should it learn?',
   unfinished: /:\s*$/,
-  learns: /feedback I gave|where it struggled/i,
+  /** Only then does it look into the earlier chats (DEC-048). */
+  learns: /feedback I gave|where it struggled|(earlier|past) (chats|conversations)/i,
   /** The names it gives to its steps. */
   plan: {
     learn: 'Learn what you need', write: (team) => (team ? 'Write the team' : 'Write the agent'), test: 'Test it', correct: 'Correct it', add: (team) => (team ? 'Add it to your teams' : 'Add it to your agents'),
@@ -400,7 +404,7 @@ export const TEXT = {
   tellMe: 'Tell me in your own words what it should do.',
   welcome: 'You are welcome.',
   examples: {
-    writer: 'Its release notes are too long. Nobody reads them.', team: 'Is the branch short-reviews better than main?',
+    writer: 'Learn from the feedback I gave it in the past.', team: 'Is the branch short-reviews better than main?',
     meeting: 'I want an agent that turns my meeting notes into a list of who does what.', meetingAnswer: 'It should ask me.', finder: 'Fact Finder', facts: 'I cannot check where it has its facts from.',
     factsDescription: 'Answers questions from the web, with its sources.', mail: 'I need an agent that answers customer mails.', mailAnswer: 'It leaves money to me.', yes: 'Yes, keep it.',
   },

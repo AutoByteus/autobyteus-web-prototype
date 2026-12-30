@@ -5,9 +5,12 @@
  * at the end of a message what only the user can answer. The page knows nothing of how it works (REQ-019): this file plays the agent of the
  * package, in seconds instead of an hour, and could play it in another way without a change of the page.
  *
- * It tests in temporary copies of the app's own server on this computer, one for each version (DEC-024). Every conversation
- * has its own, so nothing waits for another. The app starts and removes a copy through a tool, `start_test_copy` and
- * `stop_test_copy` (DEC-029, working names); in a copy the builder calls the API with a command (REQ-016). Both are illustrative.
+ * It tests in evaluation instances, temporary copies of the app's own server on this computer, one for each version (DEC-024). Every
+ * conversation has its own, so nothing waits for another. The app starts and removes one through its tools `start_evaluation_instance`
+ * and `stop_evaluation_instance`; in it the builder calls the API with its skill's script (REQ-016).
+ *
+ * It looks into the earlier chats with an agent only when he asks for it, as with "Learn from the feedback I gave it in the past."
+ * (DEC-048); only then is there a page "What I found".
  *
  * The builder says which steps it goes through and publishes its files (REQ-027): `plan` in a step below sets the list, `then`
  * the step it is at from now on (null: all done), `insert` and `drop` change the list on the way. The app only shows them.
@@ -27,7 +30,7 @@ import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 26
+const FORM = 27
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -85,12 +88,12 @@ const resultText = (work, { script, compare, names, file }) => {
     `[${T()[compare ? 'seeBoth' : 'seeOne']}](${file})`,
   ].join('\n\n')
 }
-/** What it says after it looked at the earlier chats. When they show something, it publishes that first, as a short page. */
-const foundOf = (work, id = work.subject.id) => (scripts().FOUND[id] ? { id, language, path: `${BUILDER_FOLDER}/${work.id}/what-i-found.html` } : null)
-const introText = (work) => {
-  const { id, name } = work.subject
+/** What it says after it read the agent, and after it looked at the earlier chats, too. When they show something, it publishes that first, as a short page. */
+const introText = (work) => scripts().KNOWN[work.subject.id]?.intro ?? T().read(work.subject.name)
+const foundOf = (work) => { const { id } = work.subject; return scripts().FOUND[id] ? { id, language, path: `${BUILDER_FOLDER}/${work.id}/what-i-found.html` } : null }
+const lookText = (work) => {
   const found = foundOf(work)
-  return `${scripts().KNOWN[id]?.intro ?? T().read(name, Boolean(work.wished))}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
+  return `${sentence(introText(work), scripts().KNOWN[work.subject.id]?.saw ?? T().noChats)}${found ? `\n\n[${T().seeFound}](${found.path})` : ''}`
 }
 /** Not every question asks for a test only: "Do the members work well together?" is one of the page's ideas for improving. */
 const onlyTests = (text) => T().wantsEvaluation.test(text) && !scripts().ASKED.some((entry) => entry.match.test(text))
@@ -99,23 +102,23 @@ const wish = (work, text) => {
   const known = scripts().COMPARISONS[scripts().KNOWN[work.subject?.id]?.script]
   const own = (entry) => entry.own?.includes(work.subject?.id)
   const asked = scripts().ASKED.find((entry) => entry.match.test(text) && !own(entry) && (!entry.only || entry.only.includes(work.subject?.id)))
-  work.wished = asked ? { change: asked.change, why: asked.why ?? scripts().UNKNOWN.why } : known || !text ? null : { change: scripts().UNKNOWN.change, why: scripts().UNKNOWN.why }
+  work.wished = asked ? { change: asked.change, why: asked.why ?? scripts().UNKNOWN.why, script: asked.script } : known || !text ? null : { change: scripts().UNKNOWN.change, why: scripts().UNKNOWN.why }
 }
 const lookSteps = (work, then) => {
   const found = foundOf(work)
-  return [...(found ? [{ wait: 1800, found }] : []), { ...say(introText(work), found ? 900 : 1800), then }]
+  return [...(found ? [{ wait: 1800, found }] : []), { ...say(lookText(work), found ? 900 : 1800), then }]
 }
 const testStep = (work, test) => {
   work.pages = (work.pages ?? 0) + 1
   return { names: null, ...test, file: `${BUILDER_FOLDER}/${work.id}/${test.compare ? 'old-and-new' : 'evaluation'}${work.pages > 1 ? `-${work.pages}` : ''}.html` }
 }
 /** To the end without a word from him: evaluated, improved where it finds a reason, compared. */
-const evaluateSteps = (work, { told = false, only = false } = {}) => {
+const evaluateSteps = (work, { told = false, only = false, intro = null } = {}) => {
   const known = knownOf(work)
   const weak = !only && scripts().TESTS[known.script].verdict !== 'good' && scripts().COMPARISONS[known.script]
   const test = testStep(work, { script: known.script, compare: false })
   return [
-    ...(told ? [] : [say(sentence(T().evaluating, known.noTools, cost(work)), 1200)]),
+    ...(told ? [] : [say(sentence(intro, T().evaluating, known.noTools, cost(work)), intro ? 1800 : 1200)]),
     { wait: 1200, test },
     { ...say(resultText(work, test)), ...(weak ? { insert: improveKeys(work), then: improveKeys(work)[0] } : { then: work.draft ? 'add' : null }) },
     ...(only ? [say(T().namedDone, 0)] : weak ? improveSteps(work) : [settle(say(T().noOffer, 0))]),
@@ -123,7 +126,7 @@ const evaluateSteps = (work, { told = false, only = false } = {}) => {
 }
 const compareSteps = (work, names = null) => {
   const known = knownOf(work)
-  const script = work.wished && !names ? 'asked' : scripts().COMPARISONS[known.script] ? known.script : 'any'
+  const script = work.wished && !names ? work.wished.script ?? 'asked' : scripts().COMPARISONS[known.script] ? known.script : 'any'
   const test = testStep(work, { script, compare: true, names })
   const better = !names && scripts().COMPARISONS[script].verdict === 'better'
   return [
@@ -134,13 +137,20 @@ const compareSteps = (work, names = null) => {
 }
 /** In a team, the reviewer checks the new version first. */
 const reviewSteps = (work) => (work.builder && work.builder.kind !== 'team' ? [] : [{ wait: 3500, review: 'asked', then: 'review' }, { wait: 5000, review: 'passed', then: 'compare' }])
+const changeOf = (work) => work.wished?.change ?? (work.learned && knownOf(work).learned) ?? knownOf(work).change
 const improveSteps = (work) => {
   const review = reviewSteps(work)
-  return [...review, { ...say(T().comparing(work.wished?.change ?? knownOf(work).change, work.draft ? null : work.subject.name), review.length ? 1200 : 3500), then: 'compare' }, ...compareSteps(work)]
+  return [...review, { ...say(T().comparing(changeOf(work), work.draft ? null : work.subject.name), review.length ? 1200 : 3500), then: 'compare' }, ...compareSteps(work)]
 }
 /** The names of its steps, as far as it knows them now. */
 const improveKeys = (work) => [work.draft ? 'correct' : 'improve', ...(reviewSteps(work).length ? ['review'] : []), 'compare', ...(work.draft ? [] : ['decide'])]
 const planned = (keys, more = {}) => ({ wait: 900, plan: keys, ...more })
+/** He asked it to look into the earlier chats. Without any there is nothing to learn from: then it tests first. */
+const learnSteps = (work) => {
+  const learned = Boolean(foundOf(work))
+  Object.assign(work, { wished: null, learned })
+  return learned ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)] : [planned(['look', 'test']), ...lookSteps(work, 'test'), ...evaluateSteps(work)]
+}
 const namedSteps = (work, names) => [planned(['read', 'both', 'report'], { names }), { ...say(sentence(T().comparingNamed(names), cost(work))), then: 'both' }, ...compareSteps(work, names)]
 /** He changed it himself: compared with what was evaluated last time. */
 const againSteps = (work) => {
@@ -195,6 +205,8 @@ const nextSteps = (work, text) => {
   // A question about it is a wish to know, not to change.
   if (onlyTests(text)) return [planned(['test']), ...evaluateSteps(work, { only: T().changesNothing.test(text) })]
   if (T().unfinished.test(text)) return [ask(T().teachWhat, null)]
+  if (T().learns.test(text)) return learnSteps(work)
+  work.learned = false
   wish(work, text)
   return [planned(improveKeys(work)), ...improveSteps(work)]
 }
@@ -236,14 +248,14 @@ const examples = (now, seed) => {
   const known = scripts().KNOWN
   const told = (work, text, at) => entry(work, 'builder', { text }, at)
   // One of his own improved, old and new compared: he decides.
-  const writer = make('w-writer', now - 64 * MINUTE, { subject: WRITER, target: WRITER, sentence: words.writer })
+  const writer = make('w-writer', now - 64 * MINUTE, { subject: WRITER, target: WRITER, sentence: words.writer, learned: true })
   entry(writer, 'user', { text: T().order(WRITER, words.writer) }, now - 64 * MINUTE)
   entry(writer, 'builder', { found: foundOf(writer) }, now - 64 * MINUTE)
-  told(writer, introText(writer), now - 64 * MINUTE)
+  told(writer, lookText(writer), now - 64 * MINUTE)
   setPlan(writer, ['look', 'improve', 'review', 'compare', 'decide'], seed === 'at_work' ? 'decide' : 'compare')
   entry(writer, 'builder', { review: 'asked' }, now - 63 * MINUTE)
   entry(writer, 'builder', { review: 'passed' }, now - 62 * MINUTE)
-  told(writer, T().comparing(known[WRITER.id].change, WRITER.name), now - 62 * MINUTE)
+  told(writer, T().comparing(changeOf(writer), WRITER.name), now - 62 * MINUTE)
   const [writerTest, writerResult, ...writerRest] = compareSteps(writer)
   // Two versions he names, at work.
   const team = make('w-team', now - 5 * MINUTE, { subject: TEAM, target: TEAM, sentence: words.team })
@@ -287,10 +299,10 @@ const examples = (now, seed) => {
   // Earlier.
   const finder = { kind: 'agent', id: 'built-w-facts', name: words.finder, description: words.factsDescription, members: [] }
   const facts = make('w-facts', now - DAY, { target: finder, subject: finder, sentence: words.facts })
-  setPlan(facts, ['look', 'improve', 'review', 'compare', 'decide'], null)
+  setPlan(facts, ['improve', 'review', 'compare', 'decide'], null)
   const compared = testStep(facts, { script: 'sources', compare: true })
   entry(facts, 'user', { text: T().order(finder, words.facts) }, now - DAY)
-  entry(facts, 'builder', { found: foundOf(facts, 'agent-researcher') }, now - DAY)
+  told(facts, sentence(introText(facts), T().improving), now - DAY)
   entry(facts, 'builder', { review: 'asked' }, now - DAY)
   entry(facts, 'builder', { review: 'passed' }, now - DAY)
   told(facts, T().comparing(known['agent-researcher'].change, finder.name), now - DAY)
@@ -408,6 +420,8 @@ const resultsOf = (work, now) => {
     return { path: test.file, name: named[name] > 1 ? `${name} ${named[name]}` : name }
   })]
 }
+/** The answer of the app's tool, as far as somebody who opens the row needs it. */
+const instanceOf = (side) => ({ instanceId: `evaluation-${side + 1}`, address: `http://127.0.0.1:${53120 + side}`, memoryFolder: `/synthetic/evaluation-instances/evaluation-${side + 1}/memory` })
 /** What a line looks like in a conversation: words and tool calls, as from any agent. */
 const partsOf = (work, line, now) => {
   if (line.text) return [{ type: 'text', text: line.text }]
@@ -433,17 +447,17 @@ const partsOf = (work, line, now) => {
       { type: 'text', text: words.task(at + 1, content.runs.length, run.request) },
       // The two versions are not equally fast.
       ...versions.map((version, side) => commandStep(
-        `${line.id}-${at}-${side}`, `say.mjs --port ${53120 + side} --text-file tasks/${at + 1}.md`,
+        `${line.id}-${at}-${side}`, `instance.mjs say --instance ${version}.json --text-file tasks/${at + 1}.md`,
         at < done ? 'success' : state === 'stopped' ? 'interrupted' : spent > (side ? 0.8 : 0.92) ? 'success' : 'executing',
         test.compare && !side ? run.before : run.output,
       )),
     ]
   })
   return [
-    ...versions.map((version, side) => toolRow(`${line.id}-start-${side}`, 'start_test_copy', { name: version }, started ? 'success' : 'executing', { url: `http://127.0.0.1:${53120 + side}` })),
+    ...versions.map((version, side) => toolRow(`${line.id}-start-${side}`, 'start_evaluation_instance', { agentPackages: [`${BUILDER_FOLDER}/${work.id}/${version}`] }, started ? 'success' : 'executing', instanceOf(side))),
     ...tasks,
     ...(state === 'done' ? [
-      ...versions.map((version, side) => toolRow(`${line.id}-end-${side}`, 'stop_test_copy', { name: version }, 'success', { stopped: true, data_deleted: true })),
+      ...versions.map((_, side) => toolRow(`${line.id}-end-${side}`, 'stop_evaluation_instance', { instanceId: instanceOf(side).instanceId }, 'success', { stopped: true })),
       fileTool(`${line.id}-page`, test.file, fileText(test.file)),
       publishStep(`${line.id}-publish`, test.file, resultsOf(work, now).find((result) => result.path === test.file).name),
     ] : []),
@@ -496,11 +510,10 @@ export const startWithTarget = (target, text, more = {}) => {
   const named = T().betterThan.exec(text)
   // "I want to teach it something new:" and nothing behind it.
   if (T().unfinished.test(text)) { enqueue(work, [ask(T().teachWhat, null)], now); world().works.push(work); save(); return work.id }
-  // Nothing to learn from without earlier chats: then it tests first.
-  const learns = T().learns.test(text) && !scripts().FOUND[target.id]
+  const learns = T().learns.test(text)
   if (!learns) wish(work, text)
-  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : text && !learns && !onlyTests(text) ? [planned(['look', ...improveKeys(work)]), ...lookSteps(work, 'improve'), ...improveSteps(work)]
-    : [planned(['look', 'test']), ...lookSteps(work, 'test'), ...evaluateSteps(work, { only })], now)
+  enqueue(work, named ? namedSteps(work, { now: named[1], before: named[2] }) : learns ? learnSteps(work) : text && !onlyTests(text) ? [planned(improveKeys(work)), say(sentence(introText(work), T().improving), 1800), ...improveSteps(work)]
+    : [planned(['test']), ...evaluateSteps(work, { only, intro: introText(work) })], now)
   world().works.push(work); save()
   return work.id
 }

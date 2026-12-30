@@ -6,7 +6,6 @@ export default {
   'agentBuilder.way.improve': '改进',
   'agentBuilder.way.improveText': '把智能体或智能体团队拖进来。\n说说哪里不满意，或让它自己决定。',
   'agentBuilder.tab': 'Builder',
-  'agentBuilder.side': '你的智能体和团队',
   'agentBuilder.ideas.more': '更多',
   'agentBuilder.ideas.video': '创建一个制作产品短视频的智能体。',
   'agentBuilder.ideas.research': '创建一个团队，研究一个主题并写成报告。',

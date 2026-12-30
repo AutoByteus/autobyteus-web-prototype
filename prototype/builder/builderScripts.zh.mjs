@@ -193,17 +193,17 @@ export const COMPARISONS = {
 }
 
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
-  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。在你最近的四次对话中，你两次请它把发布说明写短一些，它还试了四次才找到改动清单。', change: '我写了一个新版本。它每处改动只写一行，先说明在哪里能看到，也知道改动清单在哪里。' },
-  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。到目前为止你和它只有一次对话，没有出现问题。', change: '我按你说的写了一个新版本。',
+  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', saw: '在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
+  'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', saw: '在你最近的四次对话中，你两次请它把发布说明写短一些，它还试了四次才找到改动清单。', change: '我写了一个新版本。它每处改动只写一行，并且先说明在哪里能看到。', learned: '我写了一个新版本。它每处改动只写一行，先说明在哪里能看到，也知道改动清单在哪里。' },
+  'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', saw: '到目前为止你和它只有一次对话，没有出现问题，所以我从测试开始。', change: '我按你说的写了一个新版本。',
     noTools: '它在测试中没有浏览器、图像和视频工具，所以我只能评估它怎样策划视频。' },
-  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。在最近的三次评审中，研究员没有告诉写作者哪个问题最严重。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
+  'team-product': { script: 'review', intro: '在“Product Review Team”中，一位研究员查看页面，一位写作者写评审。', saw: '在最近的三次评审中，研究员没有告诉写作者哪个问题最严重。', change: '我写了一个新版本。写作者现在按问题让你损失多少来排序，最后给出一条建议。' },
 }
 export const UNKNOWN = { script: 'any', intro: '', change: '我按你说的写了一个新版本。', why: '两个任务中它都做到了你的要求，其他方面没有变差。' }
 export const ASKED = [
-  { match: /以前给它的反馈|哪里遇到困难/, own: ['agent-writer', 'agent-researcher', 'team-product'], change: '我写了一个新版本，让它从一开始就做对。' },
   { match: /回答太长/, own: ['agent-writer'], change: '我写了一个新版本。它用更少的话回答，重要内容都还在。' },
-  { match: /配合得好/, own: ['team-product'], change: '还不够好：成员之间没有把该说的都告诉对方。我写了一个新版本，每个成员现在都会告诉下一个成员需要知道什么。' },
+  { match: /配合得好/, only: ['team-product'], script: 'review', change: '还不够好：研究员没有告诉写作者哪个问题最严重。我写了一个新版本。研究员现在按顺序交接问题，评审最后给出一条建议。' },
+  { match: /配合得好/, change: '还不够好：成员之间没有把该说的都告诉对方。我写了一个新版本，每个成员现在都会告诉下一个成员需要知道什么。' },
   { match: /指令清楚/, change: '它的指令在几处重复同样的内容。我写了一个新版本，每件事只写一次。', why: '指令短了三分之一，两个任务都做得和以前一样好。' },
   { match: /问题太多/, change: '我写了一个新版本。只有没有你就无法继续时它才问，否则会说明自己的假设。', why: '它只问了一个问题，而不是五个。两个结果都和以前一样好。' },
   { match: /太慢/, change: '我写了一个新版本。它只读任务需要的内容。', why: '时间和 token 都减少了大约一半，两个结果都和以前一样好。' },
@@ -284,11 +284,13 @@ export const TEXT = {
   goesOnFrom: (at, total) => `我中途停下了。现在从任务 ${at}/${total} 继续。`,
   keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
   page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务', titleFound: (name) => `${name}：我的发现`, feedback: '你的反馈', struggled: '它在哪里遇到困难', worked: (what) => `有效的做法：${what}`, seen: (chats) => `见于${chats.map((chat) => `“${chat}”`).join('和')}`, change: '我会怎样改' },
-  read: (name, wished) => `我看过“${name}”是怎样工作的了。你和它还没有过对话${wished ? '' : '，所以我从测试开始'}。`,
+  read: (name) => `我看过“${name}”是怎样工作的了。`,
+  noChats: '你和它还没有过对话，所以我从测试开始。',
+  improving: '我正在编写新版本。',
   whatBetter: '哪里应该更好？',
   teachWhat: '它应该学会什么？',
   unfinished: /[：:]\s*$/,
-  learns: /以前给它的反馈|哪里遇到困难/,
+  learns: /以前给它的反馈|哪里遇到困难|以前的(对话|聊天)/,
   plan: {
     learn: '了解你的需要', write: (team) => (team ? '编写团队' : '编写智能体'), test: '测试', correct: '修正', add: (team) => (team ? '加到你的团队中' : '加到你的智能体中'),
     look: '查看你以前的对话', improve: '编写新版本', review: '检查新版本', compare: '测试新旧版本', decide: '由你决定',
@@ -322,7 +324,7 @@ export const TEXT = {
   tellMe: '请用你自己的话告诉我，它应该做什么。',
   welcome: '不客气。',
   examples: {
-    writer: '它的发布说明太长，没有人看。', team: 'short-reviews 分支比 main 更好吗？',
+    writer: '从我以前给它的反馈中学习。', team: 'short-reviews 分支比 main 更好吗？',
     meeting: '我想要一个智能体，把会议记录整理成谁做什么的清单。', meetingAnswer: '它应该问我。', finder: 'Fact Finder', facts: '我无法查证它的事实从哪里来。',
     factsDescription: '根据网上的资料回答问题，并附上来源。', mail: '我需要一个回答客户邮件的智能体。', mailAnswer: '退款由我决定。', yes: '好，就这样。',
   },

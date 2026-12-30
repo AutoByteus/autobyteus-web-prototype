@@ -3,7 +3,7 @@
 ## evaluations-927 (design, not in the app yet: the main menu's Agent Builder, `/agent-builder`; autobyteus-927)
 
 - Journeys and decisions: `tickets/in-progress/evaluations-927/ui-ux-spec.md`; starting states: `prototype-scenarios.md`.
-- The builder is the app's Agent Package Creator Team, scripted in `prototype/builder/`; its conversations are shown as the app's own team or agent runs (`stores/agentBuilderStore.ts`). It names test copies only as command steps; none is started. Tests take seconds here.
+- The builder is the app's Agent Package Creator Team, scripted in `prototype/builder/`; its conversations are shown as the app's own team or agent runs (`stores/agentBuilderStore.ts`). It names the evaluation instances only as steps; none is started. It looks into earlier chats only after a sentence that asks for it. Tests take seconds here.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
 
 ## token-area-baseline-refresh-687 (Settings → Key Vault, Agent Runtimes, Model Routing, Token Statistics; the Token tab; the failed-turn card and the automatic-switch notice; these reflect `autobyteus-web@c13b29eb61`, 1.5.20-beta.8)
