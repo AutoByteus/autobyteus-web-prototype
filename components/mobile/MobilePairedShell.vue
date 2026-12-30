@@ -284,6 +284,7 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-files'],
 .mobile-split [data-testid='mobile-messages'],
 .mobile-split [data-testid='mobile-activity'],
+.mobile-split [data-testid='mobile-activity-detail'],
 .mobile-split [data-testid='mobile-run-settings'],
 .mobile-split [data-testid='mobile-computers'],
 .mobile-split [data-testid='mobile-desktop-viewer'],

@@ -1,0 +1,18 @@
+Compared with autobyteus-web at 8121047481 (git show). The last nine were already the source's.
+
+identical                                            components/progress/ToolActivityItem.vue
+identical                                            components/progress/CompactionActivityItem.vue
+identical                                            components/progress/SystemInstructionActivityItem.vue
+identical                                            components/mobile/views/MobileRunActivityItem.vue
+identical                                            components/mobile/views/MobileBackgroundTasks.vue
+identical                                            composables/useBackgroundTaskPanelView.ts
+identical but for the import path of MobileScreenBar components/mobile/views/MobileActivityDetail.vue
+identical but for the import path of MobileScreenBar components/mobile/views/MobileActivity.vue
+identical                                            components/progress/ActivityFeed.vue
+identical                                            components/progress/RunActivityItem.vue
+identical                                            utils/activity/toolActivityPresentation.ts
+identical                                            utils/compactionActivityPresentation.ts
+identical                                            utils/toolDisplaySummary.ts
+identical                                            types/activity/RunActivity.ts
+identical                                            services/activity/runActivityPresentation.ts
+identical (other folder)                             components/mobile/MobileScreenBar.vue
