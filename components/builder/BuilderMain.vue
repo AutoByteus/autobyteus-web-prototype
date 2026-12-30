@@ -19,9 +19,9 @@
       <!-- Title and field meet at a height that follows only from the window's: what is put into the field makes it longer downwards, and
            nothing above it moves. The free height is shared out: above what one can do here, between it and the title, and at the end. -->
       <div class="flex shrink-0 flex-col items-center px-4 sm:px-6" :class="$style.top">
-        <div class="grow-[2]" />
+        <div class="grow-[4]" />
         <BuilderInfo />
-        <div class="grow-[3]" />
+        <div class="grow-[5]" />
         <BuilderTitle class="relative pt-8 [@media(min-height:701px)_and_(max-height:760px)]:pt-6 [@media(max-height:700px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
       <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:701px)_and_(max-height:760px)]:pt-8 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:pt-3">
@@ -226,9 +226,9 @@ onMounted(() => {
 <style module>
 .page { container-type: inline-size; }
 /* What remains below is what an agent in the field and its sentences need; a higher window gives a third of what it has more to the end. */
-.top { min-height: calc(66% - 12.3rem); }
+.top { min-height: calc(64% - 12rem); }
 /* Here the field's lower row takes two lines. */
-@container (max-width: 47.5rem) { .top { min-height: calc(66% - 14.5rem); } }
+@container (max-width: 47.5rem) { .top { min-height: calc(64% - 14.2rem); } }
 </style>
 
 <style scoped>

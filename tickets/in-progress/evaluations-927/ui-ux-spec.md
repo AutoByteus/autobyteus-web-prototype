@@ -4,9 +4,9 @@
 
 - Status: `Ready for User Review`. The page is settled; the user's final approval is still to come
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
-- Requirements: SR-072 (DEC-048, DEC-050, DEC-051)
+- Requirements: SR-073 (DEC-048, DEC-050 to DEC-052)
 - Review URL: `http://127.0.0.1:3927/agent-builder`
-- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, then a larger, more stylish font and a diagram drawn in code; of that: "This is great", now without the info button, always there, good at every window size, and Improve says that he may leave it to the agent; that page is accepted (SR-037). New since then, on his wish: ideas to click, and a tab that shows the progress and the results (SR-038); then the app's own tabs at the right with one additional tab, and more ideas for improving, first of all learning from his feedback (SR-039, SR-040). The ideas as cards with a picture and two to five words he did not like: "It looks like a button the user can click, instead of like questions or ideas"; now they are whole sentences (SR-041). They stood in the tab at the right; he wants them "at the bottom of the main area, the main chat area, like earlier": below the message field (SR-042). Of the question above the list in the tab: "The UI in this area is so strange. Just remove the 'Which agent or team should get better?'. That text."; it is removed. On 2026-12-30: the sentences are to be more noticeable, "for example, color, etc."; the link "Your agents and teams" in a narrow window goes, "there was already … a collapse button on the top right corner"; and the height is to be shared out better: "at the bottom, there are a lot of empty space … in the upper area, it looks like … content has squeezed". The look of the sentences is his choice from three ways (Sentences, below); way A stands here
+- User confirmation: `Pending`. So far his words on single points, through the Solution Designer: the New chat page with this title (SR-025), no install button (SR-026), plain questions (SR-027), one button for the panel (SR-028), a team is set up like a team (SR-029), "by" and the builder's name (SR-030), one short sentence each for Create and Improve (SR-033). From himself: this text flat, readable (not grey) and at the top of the page, title and field in the middle as before, an info button on the right, then a larger, more stylish font and a diagram drawn in code; of that: "This is great", now without the info button, always there, good at every window size, and Improve says that he may leave it to the agent; that page is accepted (SR-037). New since then, on his wish: ideas to click, and a tab that shows the progress and the results (SR-038); then the app's own tabs at the right with one additional tab, and more ideas for improving, first of all learning from his feedback (SR-039, SR-040). The ideas as cards with a picture and two to five words he did not like: "It looks like a button the user can click, instead of like questions or ideas"; now they are whole sentences (SR-041). They stood in the tab at the right; he wants them "at the bottom of the main area, the main chat area, like earlier": below the message field (SR-042). Of the question above the list in the tab: "The UI in this area is so strange. Just remove the 'Which agent or team should get better?'. That text."; it is removed. On 2026-12-30: the sentences are to be more noticeable, "for example, color, etc."; the link "Your agents and teams" in a narrow window goes, "there was already … a collapse button on the top right corner"; and the height is to be shared out better: "at the bottom, there are a lot of empty space … in the upper area, it looks like … content has squeezed". Of the page that answered this he saw way A of the sentences and said nothing against it. Of its top: "It makes your eye looks not so clean … if the font itself becomes a little bit more recognizable, the font has more styles, I think maybe we don't need the pictures … We can make it as a completely white background" (SR-073). The font of Create and Improve is his choice from three ways (Info, below); way A stands here
 - Last check in the browser: 2026-12-30, English and Chinese, from 390 x 844 to 2560 x 1300. The builder's answers to the sentences for improving, to other words and to none were read in both languages
 - Source: `autobyteus-web` at `origin/personal` `8a5a843427`. Design repository `autobyteus-web-design`, base `0c0a91d7`, `personal` `cc9e01d7` merged on 2026-12-28, branch `design/evaluations-927`
 
@@ -22,8 +22,8 @@ The builder is not part of the app. It is the agent or team with the category `a
 | --- | --- | --- |
 | D1 | The middle is New chat's page: message field, model, approval, workspace, files | Nothing new to learn (DEC-004) |
 | D2 | Below the title, in small text: "by" and the builder's name, always | He sees who does the work (DEC-026) |
-| D2a | Create and Improve, one short sentence each, as a small diagram each, on a pale blue ground at the top of the page, apart from title and field. Always there, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place; plain dark text did not catch the eye; an info button to hide them is not needed |
-| D2b | Sample questions below the message field: whole sentences as a person would say them, four at a time, in blue and in the font of Create and Improve, without a box. A click writes the sentence into the field | A user who does not know what "improve" means reads them and thinks "yes, that is my problem". What he sees is exactly what he gets. Plain black text was not noticed as something to click; boxes looked like buttons (DEC-051). They stand where he writes, not at the side (DEC-028) |
+| D2a | Create and Improve, one short sentence each, as text only, on the white page at the top, apart from title and field; the two words large and in a font of their own. Always there, also without a builder | Without them a user asks why there is a second chat; but "nobody wants to read so many words" (DEC-027). As cards above the field they looked like buttons; in grey below a title at the top they were hard to read, and the title had left its place; plain dark text in the app's font did not catch the eye; drawings on a blue ground did, but made the page restless (DEC-052); an info button to hide them is not needed |
+| D2b | Sample questions below the message field: whole sentences as a person would say them, four at a time, in blue and in the font of the two sentences at the top, without a box. A click writes the sentence into the field | A user who does not know what "improve" means reads them and thinks "yes, that is my problem". What he sees is exactly what he gets. Plain black text was not noticed as something to click; boxes looked like buttons (DEC-051). They stand where he writes, not at the side (DEC-028) |
 | D2c | They begin at the same edge as the text in the field, without a heading | The field asks "What is your task?" or "What bothers you?", and the sentences below answer. Centred they looked scattered; "For example" above them said nothing new |
 | D2d | "More" puts the other four in the place of the first four, and the first ones again | The page keeps its length: nothing moves, and nothing opens below the edge of the window |
 | D2e | The free height is shared out: above Create and Improve, between them and the title, above the field, and at the end | Before, the height was all at the end, and the upper part looked squeezed |
@@ -38,7 +38,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | D9 | The conversations stand under the menu item, one row each, with the app's dots | Visible from every page (REQ-014) |
 | D10 | Without a builder, one sentence with two links stands in place of the field | The page installs nothing (DEC-025) |
 
-Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; two paragraphs that explain creating and improving; two cards for them, which looked clickable; an own state "needs you"; an own panel with an own button for the agents; three examples below the field; a tab named Progress; ideas as cards with a picture and a short label; the ideas in the tab Builder, in place of the list or above it; a link "Choose another one"; a link "Your agents and teams" in a narrow window; the headings "Create" and "Improve" in the tab. Compared as pictures and not taken: the sentences in quotation marks (restless), with thin lines between them (like a settings menu), with a line at their left (without a meaning).
+Tried and dropped, on the user's word: a list of evaluations with result pages; a page with two boxes; cards for progress and verdict; answer buttons; two computers with a sign-in; a button that installs the package; two paragraphs that explain creating and improving; two cards for them, which looked clickable; an own state "needs you"; an own panel with an own button for the agents; three examples below the field; a tab named Progress; ideas as cards with a picture and a short label; the ideas in the tab Builder, in place of the list or above it; a link "Choose another one"; a link "Your agents and teams" in a narrow window; the headings "Create" and "Improve" in the tab; the two drawings, the blue ground and its dots at the top of the page. Compared as pictures and not taken: the sentences in quotation marks (restless), with thin lines between them (like a settings menu), with a line at their left (without a meaning), in the app's own font (less noticeable), in dark grey with a pale blue line below (restless). For the words Create and Improve: violet (too near to the blue), green (means "done" in the app).
 
 ## Surfaces
 
@@ -55,17 +55,19 @@ Tried and dropped, on the user's word: a list of evaluations with result pages; 
 
 Title and field stand together; what one can do here stands apart from them at the top, the sentences right below.
 
-**Height.** Where the field begins follows only from the height and width of the page, so an agent in the field or a long text makes the page longer downwards and nothing above moves. The part above the field is at least 66 % of the page less 197 px high, then 40 px to the field. That leaves below it what an agent in the field, the sentences and "More" need. Where the field's lower row takes two lines (page up to 760 px wide), it is 35 px less. The free height in the upper part goes above Create and Improve (two parts) and between them and the title (three parts).
+**Height.** Where the field begins follows only from the height and width of the page, so an agent in the field or a long text makes the page longer downwards and nothing above moves. The part above the field is at least 64 % of the page less 192 px high, then 40 px to the field. That leaves below it what an agent in the field, the sentences and "More" need. Where the field's lower row takes two lines (page up to 760 px wide), it is 35 px less. The free height in the upper part goes above Create and Improve (four parts) and between them and the title (five parts).
 
-| Page, nothing in the field | Above the drawings | To the title | Field begins | Free at the end | With an agent |
+| Page, nothing in the field | Above the words | From their sentences to the title | Field begins | Free at the end | With an agent |
 | --- | --- | --- | --- | --- | --- |
-| 805 x 819 (his window; VIS-140, 141) | 55 px | 61 px | 384 px (before: 331) | 109 px (before: 164) | 33 px |
-| 665 x 900 (VIS-101, 102) | 63 | 72 | 402 | 142 | 66 |
-| 1257 x 819, right side closed (VIS-142) | 55 | 61 | 384 | 109 | 33 |
-| 805 x 720 (VIS-143) | 36 | 24 | 319 | 75 | 0, all seen |
-| 1145 x 1080 (VIS-122, 144) | 117 | 153 | 556 | 198 | 122 |
+| 1189 x 862, right side closed (his window; VIS-145) | 90 px | 99 px | 400 px | 136 px | 60 px |
+| 805 x 819 (his window; VIS-140, 141) | 77 | 84 | 372 | 121 | 45 |
+| 1257 x 819, right side closed (VIS-142) | 77 | 84 | 372 | 121 | 45 |
+| 665 x 900 (VIS-101, 102) | 74 | 80 | 389 | 155 | 79 |
+| 805 x 720 (VIS-143) | 53 | 45 | 301 | 93 | 17 |
+| 1145 x 1080 (VIS-122, 144) | 152 | 176 | 539 | 215 | 139 |
+| 547 x 738 (VIS-110, 134) | 39 | 28 | 277 | 105 | 29 |
 
-Up to 760 px high the gaps get smaller, up to 700 px smaller again, and the page scrolls when it has to: at 1280 x 600 the first three sentences are seen, with an agent in the field the first two (VIS-138).
+Up to 760 px high the gaps get smaller, up to 700 px smaller again, and the page scrolls when it has to: at 1280 x 600 all four sentences are seen, with an agent in the field too, and only "More" lies below the edge (VIS-138).
 
 **Title.** "Agent Builder" where New chat has its agent's name, in the same type. Below it `text-sm`, grey: "by Agent Package Creator Team". The name comes from the agent or team with the category and is never a fixed text.
 
@@ -73,26 +75,31 @@ Up to 760 px high the gaps get smaller, up to 700 px smaller again, and the page
 - Several: a grey arrow at the title opens a menu with each builder's picture, name and description; the chosen one has a check mark. Ours is first and is chosen at first; after that the page keeps his last choice, as it does with runtime and model (REQ-015). The line names the chosen one. Choosing another one clears the settings of single members.
 - None: no such line.
 
-**Info: Create and Improve.** Two small scenes side by side at the top of the page, each with its word and its sentence below:
+**Info: Create and Improve.** Text on the white page, side by side at the top, each word centred above its sentence. No drawing, no coloured ground, no box, line or shadow (DEC-052):
 
-- **Create** "Describe your task and get an agent or agent team." Drawing: a speech bubble, an arrow, a blue robot with two pale ones behind it.
-- **Improve** "Drag and drop an agent or agent team. Say what bothers you, or let it decide." Drawing: a grey robot with the mouse pointer on it, an arrow, the same robot in blue with a green arrow up.
-- The drawings are SVG in the code (`BuilderInfoDrawing.vue`), 216 px wide, hidden from screen readers; the sentences say the same.
-- Font: Bricolage Grotesque, only here. The word 24 px bold in `gray-900`, the sentence 16 px medium in `gray-700`, lines 22 px. The Latin part is a file in the app (`assets/fonts/`, 41 KB, nothing is loaded from the network); its Open Font License is in `public/THIRD_PARTY_NOTICES/`. Chinese uses the system's font in the same sizes.
-- Ground: pale blue (`#e3eeff`) at the top edge with a fine grid of dots, fading into the white page within 320 px. The info is always there; there is no button to hide it. No box, border or shadow around a scene, no change under the pointer: it is a picture, not a button, and a click does nothing.
+- **Create** "Describe your task and get an agent or agent team."
+- **Improve** "Drag and drop an agent or agent team. Say what bothers you, or let it decide."
+- *Look (way A, recommended; his choice is open).* The word in **Fraunces**, a serif font with soft, full shapes, 44 px, weight 600, letters a little closer (-0.025 em), `gray-900`. It stands nowhere else in the app, so the two words catch the eye by their shape. The sentence in Bricolage Grotesque, the font of the sample sentences, 17 px medium, `gray-700`, 6 px below the word.
+- The words are dark: blue is for what can be clicked. Nothing changes under the pointer, and a click does nothing.
+- The Latin part of both fonts is a file in the app (`assets/fonts/`, 36 KB and 41 KB; nothing is loaded from the network); their Open Font Licenses are in `public/THIRD_PARTY_NOTICES/`. Chinese uses the system's fonts in the same sizes: Songti for the word, the usual one for the sentence.
+- Always there, also with an agent in the field and without a builder; no button hides it.
 - Sizes follow the width of the page itself, without the menu and the right side:
 
   | Page | Layout |
   | --- | --- |
-  | from 960 px, window at least 860 px high | side by side, at most 832 px; drawing 248 px, word 28 px, sentence 17 px |
-  | 577 to 959 px | side by side, at most 720 px; drawing 216 px, word 24 px, sentence 16 px |
-  | 433 to 576 px | side by side; drawing 176 px, word 22 px, sentence 15 px |
-  | up to 432 px | one below the other, the drawing (120 px) left of its words; word 20 px, sentence 15 px |
-  | window up to 700 px high | 20 px from the top instead of 36; drawing at most 152 px, word 20 px, sentence 15 px |
+  | from 625 px | side by side, at most 768 px, 24 px between them; word 44 px, sentence 17 px |
+  | about 480 to 624 px | side by side, 16 px between them; word 36 px, sentence 15 px |
+  | narrower | one below the other, 20 px between them; word 32 px, sentence 15 px |
+  | window up to 700 px high | at least 20 px from the top instead of 36; word 32 px, sentence 15 px |
 
-- Title and field stand in their usual place. Only where the window is too low for both do they stand a little lower, 32 px below the info.
 - Nothing more is said here: nothing about agents, tests, versions or comments.
-- It stays when an agent is in the field, and without a builder.
+
+*The two other ways,* pictures in `review-ways/`, on the real page at `127.0.0.1:3928` and `:3929` during the review. Only the two words differ:
+
+| Way | Look | Why it is not the recommended one |
+| --- | --- | --- |
+| B | Bricolage Grotesque, weight 800, dark: the font of the sentences, only much heavier | One font less, modern and strong; but nearer to the title "Agent Builder", so it has less character of its own |
+| C | As A, in a warm red-brown (`#c2410c`) | Catches the eye most; but a second colour beside the blue makes the white page less calm, and one may take the words for links |
 
 **Message field.** New chat's field, unchanged, with the cursor in it.
 
@@ -132,18 +139,11 @@ Up to 760 px high the gaps get smaller, up to 700 px smaller again, and the page
 
 What he sees is what a click writes.
 
-*Look (way A, recommended; his choice is open).* One sees at once that they are examples to click, and still they read as text: no box, no border, no ground, no picture, no grid, no heading.
+*Look.* One sees at once that they are examples to click, and still they read as text: no box, no border, no ground, no picture, no grid, no heading.
 
-- `blue-700`, the app's colour for what can be clicked, in the font of Create and Improve (Bricolage Grotesque; Chinese: the system's), 17 px medium. On a page up to 576 px wide 15 px, as the sentences of Create and Improve there. Lines 22 px, 10 px of room between two sentences; each stands on one line, on a very narrow page on two.
+- `blue-700`, the app's colour for what can be clicked, in the font of the two sentences at the top (Bricolage Grotesque; Chinese: the system's), 17 px medium. On a narrow page 15 px, as those at the top. Lines 22 px, 10 px of room between two sentences; each stands on one line, on a very narrow page on two.
 - Under the pointer a sentence is underlined, as the app's links are. Only the words can be clicked, not the empty room beside them. The keyboard's focus shows a thin blue frame.
 - "More" with a small round arrow stands as the last line, 15 px, `gray-600`, in the app's font. It puts the other four in the place of these (VIS-137), and the next click brings the first ones back. The page gets no longer, and nothing moves.
-
-*The two other ways,* pictures in `review-ways/`, on the real page at `127.0.0.1:3928` and `:3929` during the review:
-
-| Way | Look | Why it is not the recommended one |
-| --- | --- | --- |
-| B | The same blue, in the app's own font, 15 px medium | Quieter, and nearest to "Customize members" right above; it is less noticeable |
-| C | Dark grey in the font of Create and Improve, with a pale blue line below; blue under the pointer | Reads most like text, but four long lines make the place restless |
 
 - The sentence that stands in the field has no mark; he sees it there. Screen readers are told.
 
@@ -271,7 +271,7 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 
 ## Look, keyboard, motion
 
-- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its drawings and font, the sentences, the tab Builder with the list and the steps, and the sentence without a builder (`components/builder/`). Changed in the app's own parts: one more tab that stays in sight (`TabList`, `RightSideTabs`, `RightSidebarStrip`), and New chat's frame can start open (`WorkspaceToolShell`). Sizes and colours are taken from New chat and the app's right side; the switch between Agents and Agent Teams is that of the Key Vault.
+- Everything comes from the app: `ChatComposer`, model menu, `RunMembersLine`, the drawer, `StatusDot`, dialog, run view. New are the title with its line and menu, the info with its two fonts, the sentences, the tab Builder with the list and the steps, and the sentence without a builder (`components/builder/`). Changed in the app's own parts: one more tab that stays in sight (`TabList`, `RightSideTabs`, `RightSidebarStrip`), and New chat's frame can start open (`WorkspaceToolShell`). Sizes and colours are taken from New chat and the app's right side; the switch between Agents and Agent Teams is that of the Key Vault.
 - Menu icon: `heroicons:wrench-screwdriver`, after Agent Orgs.
 - Keyboard: sentences, rows and results are buttons. The sentences are reached with Tab after the members line; after "More" the first new one has the focus. Arrow keys change the tab, switch between Agents and Agent Teams and move in the builder menu; Enter on a row or a sentence chooses it, and the focus goes to the field. Escape closes the menu, the tabs over the page, the drawer and the dialog; the focus returns.
 - Icon buttons have a name for screen readers; chosen rows and tabs say so.
@@ -301,7 +301,7 @@ The same tab, first and in front whenever he opens a conversation of the Agent B
 
 ## Pictures
 
-In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 140 to 142: 1580 x 819, the size of his window; 122, 123, 138, 139, 143 and 144 as they say. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
+In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 140 to 142: 1580 x 819, the size of his window; 122, 123, 138, 139 and 143 to 145 as they say. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
 
 | ID | Shows |
 | --- | --- |
@@ -349,6 +349,7 @@ In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 14
 | VIS-142 | The size of his window, right side closed |
 | VIS-143 | A lower window, 1580 × 720, an agent in the field |
 | VIS-144 | Large screen, 1920 × 1080, an agent in the field |
+| VIS-145 | His latest window, 1512 × 862, right side closed, nothing in the field |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
@@ -363,5 +364,5 @@ Only examples, not required: all agents and teams besides ours, all conversation
 
 ## Open
 
-- The user's choice of the look of the sentences (A, B or C) and his final approval.
+- The user's choice of the font of Create and Improve (A, B or C) and his final approval.
 - For the architecture phase: "working" must also cover the time in which the agents work in the evaluation instances and the builder itself waits. The page only needs the state.

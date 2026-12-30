@@ -40,7 +40,7 @@ const shown = (key: IdeaKey) => t(`agentBuilder.ideas.${key}`).trim().replace(/:
 </script>
 
 <style module>
-/* The font of Create and Improve at the top of the page; its file comes with BuilderInfo.vue. Chinese takes the system's. */
+/* The font of the two sentences at the top of the page; its file comes with BuilderInfo.vue. Chinese takes the system's. */
 .sentence { font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; font-weight: 500; }
 /* Little room (the page is the container, BuilderMain.vue): as large as the sentences of Create and Improve there, each still on one line. */
 @container (max-width: 36rem) { .sentence { font-size: 0.9375rem; } }
