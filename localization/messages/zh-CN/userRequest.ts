@@ -1,11 +1,6 @@
 /** request-user-action-1016 (design): the card of `request_user_action` and the "needs you" mark. */
 export default {
   'userRequest.waiting': '需要你',
-  'userRequest.asked.answer_questions.one': '问了 1 个问题',
-  'userRequest.asked.answer_questions.many': '问了 {{count}} 个问题',
-  'userRequest.asked.review_files.one': '请你审阅 1 个文件',
-  'userRequest.asked.review_files.many': '请你审阅 {{count}} 个文件',
-  'userRequest.asked.other': '请你：{{name}}',
   'userRequest.answer_questions.many': '回答 {{count}} 个问题',
   'userRequest.review_files.one': '审阅 1 个文件',
   'userRequest.review_files.many': '审阅 {{count}} 个文件',

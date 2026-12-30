@@ -24,7 +24,7 @@ const TEMP_ROOT = '/synthetic/temp_workspace'
 
 /** Minutes since each run was last active (the existing runs and the added ones). */
 const ACTIVITY = {
-  'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
+  'rua-newsletter': 2, 'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
   'rs-run-onboarding': 1, 'rs-team-pricing': 4, 'rs-run-export': 9, 'run-research-001': 14, 'rs-org-beta': 22,
   'rs-run-notes': 38, 'rs-run-temp-dates': 55, 'team-run-001': 95, 'org-run-001': 140, 'rs-run-sources': 60 * 5,
   'rs-run-glossary': 60 * 26, 'rs-run-metrics': 60 * 50, 'rs-run-screens': 60 * 24 * 4, 'rs-run-faq': 60 * 24 * 9,
@@ -41,6 +41,7 @@ const AGENT_RUNS = [
   { runId: 'rs-run-faq', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Draft answers for the pricing FAQ' },
   { runId: 'rs-run-notes', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write the 1.7 release notes' },
   // request-user-action-1016 (design): agents that wait for the user (prototype/user-requests/userRequestsFixture.ts).
+  { runId: 'rua-newsletter', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Write the spring newsletter', live: 'idle' },
   { runId: 'rua-party', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Plan Mia’s birthday party', live: 'idle' },
   { runId: 'rua-logo', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Make a logo for the bakery', live: 'idle' },
   { runId: 'rua-signin', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Publish the job offer', live: 'idle' },

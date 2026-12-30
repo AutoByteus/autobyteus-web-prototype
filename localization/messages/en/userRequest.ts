@@ -1,11 +1,6 @@
 /** request-user-action-1016 (design): the card of `request_user_action` and the "needs you" mark. */
 export default {
   'userRequest.waiting': 'Needs you',
-  'userRequest.asked.answer_questions.one': 'Asked 1 question',
-  'userRequest.asked.answer_questions.many': 'Asked {{count}} questions',
-  'userRequest.asked.review_files.one': 'Asked for a review of 1 file',
-  'userRequest.asked.review_files.many': 'Asked for a review of {{count}} files',
-  'userRequest.asked.other': 'Asked: {{name}}',
   'userRequest.answer_questions.many': 'Answer {{count}} questions',
   'userRequest.review_files.one': 'Review 1 file',
   'userRequest.review_files.many': 'Review {{count}} files',

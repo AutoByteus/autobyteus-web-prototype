@@ -19,6 +19,10 @@ const toolArguments = (entry: Extract<Entry, { kind: 'request' }>): Record<strin
   return JSON.parse(JSON.stringify(rest))
 }
 
+const toolSegment = ({ id, call }: Extract<Entry, { kind: 'tool' }>): any => ({
+  type: 'tool_call', invocationId: id, toolName: call.tool, arguments: { ...call.args }, status: call.error ? 'error' : 'success', logs: [], result: call.result ?? null, error: call.error ?? null,
+})
+
 const messagesOf = (example: Example): any[] => {
   const messages: any[] = []
   for (const entry of stateOf(example).entries) {
@@ -29,6 +33,7 @@ const messagesOf = (example: Example): any[] => {
       continue
     }
     const segment = entry.kind === 'agent' ? { type: 'text', content: entry.text }
+      : entry.kind === 'tool' ? toolSegment(entry)
       : { type: 'tool_call', invocationId: entry.request.id, toolName: 'request_user_action', arguments: toolArguments(entry), status: 'success', logs: [], result: 'Shown to the user.', error: null }
     const last = messages.at(-1)
     if (last?.type === 'ai') last.segments.push(segment)
@@ -50,6 +55,10 @@ const draw = (context: any, example: Example): void => {
   const activities = useAgentActivityStore()
   const known = new Set((activities.getActivities?.(runId) ?? []).map((item: any) => item.invocationId))
   for (const entry of stateOf(example).entries) {
+    if (entry.kind === 'tool' && !known.has(entry.id)) {
+      const { type, ...call } = toolSegment(entry)
+      activities.addToolActivity(runId, { ...call, kind: 'tool', type, activityId: entry.id, contextText: '', timestamp: new Date(entry.ts) } as any)
+    }
     if (entry.kind !== 'request' || known.has(entry.request.id)) continue
     activities.addToolActivity(runId, { kind: 'tool', activityId: entry.request.id, invocationId: entry.request.id, toolName: 'request_user_action', type: 'tool_call', status: 'success',
       contextText: '', arguments: toolArguments(entry), logs: [], result: 'Shown to the user.', error: null, timestamp: new Date(entry.ts) } as any)

@@ -11,13 +11,16 @@ export type UserRequest =
   | { id: string; action: 'review_files'; reference_files: string[] }
   | { id: string; action: 'other'; action_name: string; computer_id?: string }
 /** One thing the user gave back: what was asked, and his answer. */
-export type AnswerPart = { ask: string; answer: string }
+export type AnswerPart = { ask: string; answer: string; left?: boolean }
 export type Entry =
   | { kind: 'user'; id: string; ts: number; text: string; parts?: AnswerPart[]; words?: string }
   | { kind: 'agent'; id: string; ts: number; text: string }
   | { kind: 'request'; id: string; ts: number; request: UserRequest }
+  | { kind: 'tool'; id: string; ts: number; call: ToolUse }
+/** closed-request-card-1047 (design): a call of another tool, or a refused one, beside the requests. */
+export type ToolUse = { tool: string; args: Record<string, unknown>; result?: string; error?: string }
 /** What an agent does in one turn. */
-export type Turn = Array<{ say: string } | { ask: UserRequest }>
+export type Turn = Array<{ say: string } | { ask: UserRequest } | { use: ToolUse } | { given: AnswerPart[]; words?: string } | { wrote: string }>
 
 export type Example = {
   key: string
@@ -48,6 +51,54 @@ export const DESIGN_ADDRESS = 'http://design.example:4016/'
 const THANKS = L('Thank you. That is all I needed.', '谢谢，我需要的都有了。')
 
 export const EXAMPLES: Example[] = [
+  // closed-request-card-1047: a longer conversation. Every kind of request is over, among other tools' calls; the last one is open.
+  {
+    key: 'newsletter', title: 'Write the spring newsletter', desktop: 'rua-newsletter', phone: 'mx-rua-newsletter', agentName: 'Research Assistant', above: [],
+    asked: L('Write the spring newsletter for our garden club.', '为我们的园艺俱乐部写一份春季通讯。'),
+    start: [
+      { use: { tool: 'read_file', args: { path: `${ROOT}/newsletter/last-year.md` }, result: L('# Spring newsletter\n\nThe garden opens on 1 April.', '# 春季通讯\n\n花园 4 月 1 日开放。') } },
+      { use: { tool: 'request_user_action', args: { action: 'answer_questions', questions: [] }, error: 'questions: give one to ten questions.' } },
+      { ask: { id: 'newsletter-1', action: 'answer_questions', questions: [
+        { text: L('Last year the newsletter went out on a Friday, and few people read it before Monday. Should it go out on a Sunday this time?', '去年的通讯在周五发出，周一之前很少有人读。这次改在周日发出吗？'), choices: [L('Yes, on Sunday', '好，周日发'), L('No, keep Friday', '不，仍在周五')] },
+      ] } },
+      { given: [{ ask: '', answer: L('Yes, on Sunday', '好，周日发') }] },
+      { use: { tool: 'Bash', args: { command: 'ls -la newsletter/pictures' }, result: 'tulips.jpg\nshed.jpg\nmembers.jpg' } },
+      { use: { tool: 'read_file', args: { path: `${ROOT}/newsletter/dates.md` }, result: L('Plant market: 18 April', '植物集市：4 月 18 日') } },
+      { ask: { id: 'newsletter-2', action: 'answer_questions', questions: [
+        { text: L('Which picture should stand at the top?', '最上面放哪张照片？'), choices: [L('The tulips', '郁金香'), L('The new shed', '新的工具房'), L('The members at work', '劳动中的会员')] },
+        { text: L('Who writes the greeting?', '由谁写开头的问候？') },
+        { text: L('Is there a date I should leave out?', '有需要略去的日期吗？'), optional: true },
+        { text: L('Which parts should it have?', '通讯要包含哪些部分？'), multiple: true, choices: [L('Dates', '活动日期'), L('Plant of the month', '本月植物'), L('New members', '新会员'), L('For sale', '转让')] },
+      ] } },
+      { given: [
+        { ask: '', answer: L('The members at work', '劳动中的会员') },
+        { ask: '', answer: L('Anna. She did it last year too, and everybody liked it.', '安娜。去年也是她写的，大家都很喜欢。') },
+        { ask: '', answer: L('No answer', '未回答'), left: true },
+        { ask: '', answer: L('Dates, Plant of the month', '活动日期、本月植物') },
+      ] },
+      { use: { tool: 'write_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } },
+      { ask: { id: 'newsletter-3', action: 'review_files', reference_files: [`${ROOT}/newsletter/spring.md`, `${ROOT}/newsletter/invitation.md`] } },
+      { given: [{ ask: '', answer: L('The first sentence is too long.', '第一句太长了。') }] },
+      { use: { tool: 'edit_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } },
+      { ask: { id: 'newsletter-4', action: 'review_files', reference_files: [`${ROOT}/newsletter/spring.md`] } },
+      { given: [{ ask: '', answer: L('Looks good', '没问题') }] },
+      { ask: { id: 'newsletter-5', action: 'other', action_name: L('Confirm the sender address in your mailbox', '在邮箱中确认发件地址') } },
+      { given: [{ ask: '', answer: L('Done', '完成') }] },
+      { ask: { id: 'newsletter-6', action: 'answer_questions', questions: [{ text: L('Should I also print it for the notice board?', '要不要也打印一份贴在公告栏？'), choices: [L('Yes', '要'), L('No', '不用')] }] } },
+      { wrote: L('First tell me how many people get it by e-mail.', '先告诉我有多少人会收到邮件。') },
+      { use: { tool: 'Bash', args: { command: 'wc -l newsletter/addresses.csv' }, result: '214 newsletter/addresses.csv' } },
+      { say: L('214 people get it by e-mail. Before I send it, I need a few decisions about the plant market.', '有 214 人会收到邮件。发送之前，关于植物集市还需要你决定几件事。') },
+      { ask: { id: 'newsletter-7', action: 'answer_questions', questions: [
+        { text: L('Last year the market opened at nine, but most helpers could only come at ten, so the first hour was hard. When should it open this year?', '去年集市九点开始，但多数帮手十点才能到，第一个小时很吃力。今年几点开始？'), choices: [L('At nine', '九点'), L('At ten', '十点')] },
+        { text: L('The school offered us its yard. It has more room than our garden, but no water nearby. Where should the market be?', '学校愿意把操场借给我们，地方比花园大，但附近没有水。集市在哪里办？'), choices: [L('In our garden', '我们的花园'), L('In the school yard', '学校操场')] },
+        { text: L('How much should a table cost for people who are not members? Last year it was 10 euros.', '非会员的摊位费是多少？去年是 10 欧元。') },
+        { text: L('Two members asked whether they may sell honey and jam, although it is a plant market. May they?', '两位会员问能不能卖蜂蜜和果酱，虽然这是植物集市。可以吗？'), choices: [L('Yes', '可以'), L('No', '不可以')] },
+        { text: L('Who takes the calls on that day? The number will stand in the newsletter, so please ask the person first.', '当天由谁接电话？号码会写在通讯里，请先征求本人同意。'), optional: true },
+        { text: L('Is there anything else people should know, for example about parking or dogs?', '还有什么要告诉大家的，比如停车或带狗？'), optional: true },
+      ] } },
+    ],
+    next: [[{ use: { tool: 'edit_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } }, { say: L('Thank you. The newsletter goes out on Sunday.', '谢谢。通讯周日发出。') }]],
+  },
   {
     key: 'party', title: 'Plan Mia’s birthday party', desktop: 'rua-party', phone: 'mx-rua-party', agentName: 'Research Assistant', above: [],
     asked: L('Plan Mia’s birthday party.', '帮我安排米娅的生日聚会。'),

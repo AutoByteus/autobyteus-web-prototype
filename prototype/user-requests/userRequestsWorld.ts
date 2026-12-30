@@ -27,10 +27,16 @@ const read = (key: string): string | null => { try { return localStorage.getItem
 
 let entryCount = 0
 const entryId = (key: string): string => `${key}-e${now().toString(36)}${++entryCount}`
-const entriesOf = (example: Example, turn: Turn, ts: number): Entry[] => turn.map((step, index) => ('ask' in step
-  ? { kind: 'request', id: entryId(example.key), ts: ts + index, request: step.ask }
-  : { kind: 'agent', id: entryId(example.key), ts: ts + index, text: step.say }))
-const lastRequestId = (turn: Turn): string | null => turn.flatMap((step) => ('ask' in step ? [step.ask.id] : [])).at(-1) ?? null
+const entriesOf = (example: Example, turn: Turn, start: number): Entry[] => turn.map((step, index): Entry => {
+  const [id, ts] = [entryId(example.key), start + index]
+  if ('ask' in step) return { kind: 'request', id, ts, request: step.ask }
+  if ('use' in step) return { kind: 'tool', id, ts, call: step.use }
+  if ('wrote' in step) return { kind: 'user', id, ts, text: step.wrote }
+  if ('given' in step) return { kind: 'user', id, ts, text: textOf(step.given, step.words ?? ''), parts: step.given, words: step.words ?? '' }
+  return { kind: 'agent', id, ts, text: step.say }
+})
+/** The request the turn ends with waiting: the last one, unless he answered it or wrote after it. */
+const lastRequestId = (turn: Turn): string | null => turn.reduce<string | null>((open, step) => ('ask' in step ? step.ask.id : 'given' in step || 'wrote' in step ? null : open), null)
 
 const freshState = (): Record<string, ExampleState> => {
   const only = read(SEED_ONLY)?.split(',')
