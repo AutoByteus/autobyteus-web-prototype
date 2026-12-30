@@ -1,8 +1,11 @@
 /** request-user-action-1016 (design): the card of `request_user_action` and the "needs you" mark. */
 export default {
   'userRequest.waiting': '需要你',
-  'userRequest.closed': '已结束',
-  'userRequest.answer_questions.one': '回答 1 个问题',
+  'userRequest.asked.answer_questions.one': '问了 1 个问题',
+  'userRequest.asked.answer_questions.many': '问了 {{count}} 个问题',
+  'userRequest.asked.review_files.one': '请你审阅 1 个文件',
+  'userRequest.asked.review_files.many': '请你审阅 {{count}} 个文件',
+  'userRequest.asked.other': '请你：{{name}}',
   'userRequest.answer_questions.many': '回答 {{count}} 个问题',
   'userRequest.review_files.one': '审阅 1 个文件',
   'userRequest.review_files.many': '审阅 {{count}} 个文件',
@@ -17,6 +20,8 @@ export default {
   'userRequest.openFile': '打开 {{name}}',
   'userRequest.looksGood': '没问题',
   'userRequest.noAnswer': '未回答',
+  'userRequest.askForChanges': '需要修改',
+  'userRequest.back': '返回',
   'userRequest.change': '需要改什么？',
   'userRequest.notSent': '未发送：未连接到节点。请重试。',
   'userRequest.unknown': '发送时与节点的连接中断。如果对话中没有出现你的回答，请重新发送。',

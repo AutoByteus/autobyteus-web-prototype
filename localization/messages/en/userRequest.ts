@@ -1,8 +1,11 @@
 /** request-user-action-1016 (design): the card of `request_user_action` and the "needs you" mark. */
 export default {
   'userRequest.waiting': 'Needs you',
-  'userRequest.closed': 'No longer open',
-  'userRequest.answer_questions.one': 'Answer 1 question',
+  'userRequest.asked.answer_questions.one': 'Asked 1 question',
+  'userRequest.asked.answer_questions.many': 'Asked {{count}} questions',
+  'userRequest.asked.review_files.one': 'Asked for a review of 1 file',
+  'userRequest.asked.review_files.many': 'Asked for a review of {{count}} files',
+  'userRequest.asked.other': 'Asked: {{name}}',
   'userRequest.answer_questions.many': 'Answer {{count}} questions',
   'userRequest.review_files.one': 'Review 1 file',
   'userRequest.review_files.many': 'Review {{count}} files',
@@ -17,6 +20,8 @@ export default {
   'userRequest.openFile': 'Open {{name}}',
   'userRequest.looksGood': 'Looks good',
   'userRequest.noAnswer': 'No answer',
+  'userRequest.askForChanges': 'Ask for changes',
+  'userRequest.back': 'Back',
   'userRequest.change': 'What should change?',
   'userRequest.notSent': 'Not sent: not connected to the node. Try again.',
   'userRequest.unknown': 'The connection was lost while sending. If your answer does not appear in the chat, send it again.',

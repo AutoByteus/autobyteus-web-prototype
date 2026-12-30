@@ -91,6 +91,21 @@ export const EXAMPLES: Example[] = [
     next: [[{ say: L('I am signed in now. The job offer is published.', '已登录，招聘信息已发布。') }]],
   },
   {
+    key: 'heating', title: 'Compare the offers for the new heating', desktop: 'rua-heating', phone: 'mx-rua-heating', agentName: 'Documentation Writer', above: [],
+    asked: L('Compare the offers for the new heating.', '比较一下新暖气的几份报价。'),
+    start: [
+      { say: L('I compared the three offers. The prices are close to each other.', '我比较了三份报价，价格相差不大。') },
+      { ask: { id: 'heating-1', action: 'answer_questions', questions: [
+        { text: L('Which offer should I accept?', '要接受哪一份报价？'), choices: [
+          L('The heat pump from the local company, with ten years of service included', '本地公司的热泵，含十年维护服务'),
+          L('The cheaper heat pump, without service, but it can be installed this month', '较便宜的热泵，不含维护，但本月就能安装'),
+          L('None of them yet: ask two more companies', '都先不接受：再询问两家公司'),
+        ] },
+      ] } },
+    ],
+    next: [[{ say: L('Thank you. I will write to the company today.', '谢谢，我今天就给公司写信。') }]],
+  },
+  {
     key: 'confirm', title: 'Order new paper', desktop: 'rua-confirm', phone: 'mx-rua-confirm', agentName: 'Documentation Writer', above: [],
     asked: L('Order new paper.', '订购新的打印纸。'),
     start: [

@@ -22,21 +22,27 @@
 
 ## Design
 
-- Card: white, amber border, amber hand and the request's name. It takes the place of the tool call's own line while open;
-  afterwards it is that line, quiet: gray hand, the name, the questions or file names. The same for every reason.
-- Questions: choices as buttons with a circle (one) or a box (several); own words in a field that grows. "optional" and
-  "pick one or more" in gray behind the question. Send marks what is missing and goes to the first.
-- Review: the files, one field "What should change?", one button: "Looks good", or "Send" once he writes.
-- `other`: Done, and Show before it when a computer is named.
+- Card: one quiet white card with the app's gray border; the amber hand in its left margin is its only accent. It takes the
+  place of the tool call's own line while open. One question is its own heading; from two on "Answer 2 questions".
+- Closed: one small gray line without a box: "Asked 1 question", "Asked for a review of 2 files", "Asked: Sign in to
+  LinkedIn". A click opens the activity (on the phone its screen).
+- Questions: the question in medium weight, its field or choices close under it, a clearly larger space to the next. A picked
+  choice has a blue tint and a check mark and keeps its size. Choices with a long one among them stand one under the other in
+  full width. "optional" stands at the end of the question's line; "Please answer" comes in the same place, kept free, so
+  nothing moves; with one question it stands beside Send, so the heading keeps the whole line.
+- Review: the files as plain links, then "Looks good" and "Ask for changes". The second opens the field with Send and Back;
+  what he typed stays, and is sent only while the field is open.
+- `other`: the name and the buttons on one line, the card only as wide as they need; a long name (or the phone) puts the buttons
+  below. With a computer Show is the main button and Done the second; without one Done is the main one.
 - His message: the question in gray, the answer under it; a message from the box ends with his own words.
-- Mark: the row of the agent that asked says "Needs you" (需要你) with the hand, at its end in the place of the age; the
-  title gives way, the words never. The rows above it have the hand alone, after the name. In a list narrower than 290 px
-  the words stand without the hand. The status dot stays. The same words replace the status in the chat's heading, on a
-  Task and on the phone. The strip and the phone's back button carry a small badge when another agent waits.
+- Mark: the row of the agent that asked says "Needs you" (需要你) at its end in the place of the age; the title gives way, the
+  words never. A row above it has the hand after its name only while it is folded and so hides that agent. No hand beside the
+  words, neither in rows nor in the headings nor on a Task. On a waiting row the red stop square comes on hover and keyboard
+  focus only. The list's heading, the strip and the phone's back button carry the hand while another agent waits.
 
 ## Simulation
 
-- State and script: `prototype/user-requests/`. Nine agents wait at the start; each answers after a few seconds; the logo
+- State and script: `prototype/user-requests/`. Ten agents wait at the start; each answers after a few seconds; the logo
   agent asks a second time. Tabs of one browser follow each other. A new tab with no other tab open starts again.
 - Seeds for pictures (localStorage): `autobyteus.design.userRequest.next` = `not_sent` | `unknown` | `slow`;
   `autobyteus.design.userRequest.only` = example keys, comma separated.
@@ -45,13 +51,18 @@
 
 1440 px and 390 px, English and Chinese; a tablet width; a window shortened as by the phone's keyboard. All cards and states,
 the message box with a half-filled form, both delivery failures, Show and files with the way back, marks down to a delegated
-Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Not checked: a real phone.
+Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Revision 2 looked at again in full
+(all three views of the list, folded and unfolded; the narrowest list; a stopped agent; screen-reader text of missing answers).
+Not checked: a real phone.
 
 ## Review
 
 - 2026-12-30, Solution Designer: every screen looked at. Correction: a choice's red border goes at once when it is answered
   (done). Decided: nothing answered sends "No answer"; a stopped agent keeps card and mark; a hand on every row above; the
   hand on the list's heading. Recorded in SR-003.
-- Open: the founder tries it, and looks at the hands on every row above. Specification and final screens only after his word.
+- Open: the founder tries it. Specification and final screens only after his word.
 - 2026-12-30, the founder, through the Solution Designer (revision 1): the waiting agent's own row says it in words, not only
   with the hand. Done: "Needs you" on that row, and the same words everywhere instead of "Waiting for you".
+- 2026-12-30, the founder, through the Solution Designer (revision 2): cleaner look and clearer logic; the design above. It
+  settles the hands on the rows above. Rows lying over each other in an earlier picture were the 200 ms of the list's
+  existing fold motion: measured, no overlap after it.

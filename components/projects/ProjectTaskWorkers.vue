@@ -32,10 +32,7 @@
         >{{ initials }}</span>
         <span class="min-w-0 truncate" :class="[root.kind === 'team' ? 'font-semibold' : 'font-medium', presentation.muted ? 'text-slate-400' : 'text-slate-700']" data-testid="project-task-root-name">{{ displayName }}</span>
         <span class="ml-auto inline-flex flex-shrink-0 items-center gap-1.5 pl-2" :class="presentation.state === 'failed' ? 'font-medium text-red-600' : 'text-slate-500'" data-testid="project-task-root-status">
-          <template v-if="waits">
-            <Icon icon="heroicons:hand-raised-20-solid" class="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-            <span class="font-medium text-amber-700" data-test="task-root-waiting">{{ t('userRequest.waiting') }}</span>
-          </template>
+          <span v-if="waits" class="font-medium text-amber-700" data-test="task-root-waiting">{{ t('userRequest.waiting') }}</span>
           <template v-else>
           <Icon v-if="presentation.state === 'failed'" icon="heroicons:exclamation-circle-20-solid" class="h-3.5 w-3.5" aria-hidden="true" />
           <StatusDot v-else :status="presentation.state as AgentStatus" />

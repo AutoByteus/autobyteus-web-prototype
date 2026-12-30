@@ -21,7 +21,6 @@
         <StatusDot class="mr-1.5" :status="display.row.status" :background-tasks-running="display.row.backgroundTasksRunning" />
         <span class="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[0.5625rem] font-semibold text-gray-600">{{ initials(display.row.address) }}</span>
         <span class="truncate">{{ label(display.row.address) }}</span>
-        <WaitingMark :waiting="waitsAt(display.row.agentRunId) && !needsYou(display.row.agentRunId)" />
         <span
           v-if="display.row.leaving"
           class="ml-1.5 inline-block flex-none rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -64,7 +63,7 @@
         <TeamAggregateStatusDot class="mr-1.5" :status="display.row.status" :background-tasks-running="display.row.backgroundTasksRunning" />
         <Icon icon="heroicons:user-group-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
         <span class="truncate font-semibold">{{ label(display.row.address) }}</span>
-        <WaitingMark :waiting="waitsAt(display.row.teamRunId)" />
+        <WaitingMark :waiting="hidesWaiting(display.row)" />
         <span
           v-if="display.row.leaving"
           class="ml-1.5 inline-block flex-none rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -138,12 +137,14 @@ const { onBeforeLeave, onLeaveSettled } = useLeavingTreeRows(
   (tree) => tree.previousElementSibling?.querySelector<HTMLElement>('[data-test^="agent-org-run-open-"]') ?? null)
 const isMemberSelected = (address: string, agentRunId?: string) => props.state.isAgentOrgMemberSelected?.(props.run.rootRunId, address, agentRunId) ?? false
 const isTeamExpanded = (address: string) => props.state.isAgentOrgTeamExpanded?.(props.run.rootRunId, address) ?? false
+/** request-user-action-1016 (design): a folded Team hides an agent that waits. */
+const hidesWaiting = (row: OrgTeamRow) => !isTeamExpanded(row.address) && waitsAt(row.teamRunId)
 const label = memberDisplayName
 const initials = (address: string) => label(address).split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('')
 const agentStatusLabelKey = (status: AgentStatus) => `workspace.history.hierarchy.status.${status}`
 const teamStatusLabelKey = (status: TeamStatus) => `workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.team_status_${status}`
-const agentRowLabel = (row: OrgAgentRow) => `${label(row.address)}, ${agentActivityLabel(row, t, () => t(agentStatusLabelKey(row.status)))}${waitsAt(row.agentRunId) ? `, ${t('userRequest.waiting')}` : ''}, ${row.address}, ${row.agentRunId}`
-const teamRowLabel = (row: OrgTeamRow) => `${label(row.address)}. ${agentActivityLabel(teamActivityOf(row.status, row.backgroundTasksRunning), t, () => t(teamStatusLabelKey(row.status)))}${waitsAt(row.teamRunId) ? `, ${t('userRequest.waiting')}` : ''}`
+const agentRowLabel = (row: OrgAgentRow) => `${label(row.address)}, ${agentActivityLabel(row, t, () => t(agentStatusLabelKey(row.status)))}${needsYou(row.agentRunId) ? `, ${t('userRequest.waiting')}` : ''}, ${row.address}, ${row.agentRunId}`
+const teamRowLabel = (row: OrgTeamRow) => `${label(row.address)}. ${agentActivityLabel(teamActivityOf(row.status, row.backgroundTasksRunning), t, () => t(teamStatusLabelKey(row.status)))}${hidesWaiting(row) ? `, ${t('userRequest.waiting')}` : ''}`
 const teamArrowLabel = (address: string) => t(isTeamExpanded(address) ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: label(address) })
 const rowStyle = (depth: number) => ({ paddingLeft: `calc((${depth} + 1) * 0.875rem)` })
 

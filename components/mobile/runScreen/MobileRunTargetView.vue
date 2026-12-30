@@ -6,8 +6,7 @@
         <WaitingBadge v-if="anotherWaits" place="right-1 top-1.5" />
       </button>
       <div class="flex h-12 min-w-0 flex-1 items-center gap-2 px-2" data-testid="mobile-run-title">
-        <Icon v-if="waits" icon="heroicons:hand-raised-20-solid" class="-mx-0.5 h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
-        <span v-else class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
+        <span v-if="!waits" class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-base font-semibold leading-5" data-testid="mobile-run-name">{{ displayName }}</span>
           <span class="flex min-w-0 items-center gap-1.5">

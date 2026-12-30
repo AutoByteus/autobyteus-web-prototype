@@ -70,7 +70,7 @@
         >
           <template #fallback><span>{{ avatars.getTeamMemberInitials(row.row) }}</span></template>
         </DefinitionAvatar>
-        <span class="flex min-w-0 flex-1 items-center"><span class="truncate">{{ displayName }}</span><WaitingMark :waiting="waits && !asks" /></span>
+        <span class="flex min-w-0 flex-1 items-center"><span class="truncate">{{ displayName }}</span><WaitingMark :waiting="hides && !asks" /></span>
         <span
           v-if="row.leaving"
           class="ml-1.5 flex-shrink-0 rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -177,15 +177,15 @@ const identityLabel = computed(() => t('workspace.history.hierarchy.identity', {
   address: props.row.memberAddress,
 }));
 
-/** request-user-action-1016 (design): this agent, or one it delegated to, waits for the user. */
-const waits = computed(() => waitsAt(props.row.agentRunId));
+/** request-user-action-1016 (design): this agent waits for the user; or its row is folded and hides one that does. */
+const hides = computed(() => props.hasChildren && !props.expanded && waitsAt(props.row.agentRunId));
 const asks = computed(() => needsYou(props.row.agentRunId));
 const accessibleLabel = computed(() => t('workspace.history.hierarchy.tree_item', {
   role: roleLabel.value,
   name: displayName.value,
   address: props.row.memberAddress,
   level: props.row.depth + 1,
-  status: waits.value ? `${statusLabel.value}, ${t('userRequest.waiting')}` : statusLabel.value,
+  status: asks.value || hides.value ? `${statusLabel.value}, ${t('userRequest.waiting')}` : statusLabel.value,
 }));
 
 const disclosureLabel = computed(() => t(

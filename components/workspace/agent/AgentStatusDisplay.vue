@@ -1,9 +1,6 @@
 <template>
   <!-- request-user-action-1016 (design): the agent waits for the user; that says more than Idle. -->
-  <div v-if="waiting" class="flex flex-shrink-0 items-center" data-test="agent-status-waiting">
-    <Icon icon="heroicons:hand-raised-20-solid" class="h-4 w-4 text-amber-500" aria-hidden="true" />
-    <span class="ml-1.5 whitespace-nowrap text-sm font-medium text-amber-700">{{ t('userRequest.waiting') }}</span>
-  </div>
+  <span v-if="waiting" class="flex-shrink-0 whitespace-nowrap text-sm font-medium text-amber-700" data-test="agent-status-waiting">{{ t('userRequest.waiting') }}</span>
   <div v-else :class="containerClasses" :title="`Agent Status: ${visuals.text}`">
     <div :class="dotClasses"></div>
     <span :class="textClasses">{{ visuals.text }}</span>
@@ -12,7 +9,6 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from 'vue';
-import { Icon } from '@iconify/vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useStatusVisuals } from '~/composables/useStatusVisuals';
 

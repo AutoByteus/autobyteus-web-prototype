@@ -76,6 +76,7 @@ export const MOBILE_RUNS = [
   { id: 'mx-rua-logo', kind: 'agent', name: 'Research Assistant', summary: 'Make a logo for the bakery', status: 'idle', minutes: 5 },
   { id: 'mx-rua-signin', kind: 'agent', name: 'Research Assistant', summary: 'Publish the job offer', status: 'idle', minutes: 12 },
   { id: 'mx-rua-letter', kind: 'agent', name: 'Documentation Writer', summary: 'Write to the landlord about the heating', status: 'idle', minutes: 18 },
+  { id: 'mx-rua-heating', kind: 'agent', name: 'Documentation Writer', summary: 'Compare the offers for the new heating', status: 'idle', minutes: 15 },
   { id: 'mx-rua-confirm', kind: 'agent', name: 'Documentation Writer', summary: 'Order new paper', status: 'idle', minutes: 45 },
   { id: 'mx-rua-lamp', kind: 'agent', name: 'Documentation Writer', summary: 'Write the shop page for the lamp', status: 'idle', minutes: 1200 },
   { id: 'mx-da-0001', kind: 'agent', name: 'Daily Assistant', summary: 'Summarize the 1.6 release notes for the pilot customers', status: 'idle', minutes: 6 },

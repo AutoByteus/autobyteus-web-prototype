@@ -15,7 +15,7 @@ import { reactive } from 'vue'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
 type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null }
-export type RequestDraft = { answers: Record<number, string | string[]>; review: string; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
+export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
 const SEED_ONLY = 'autobyteus.design.userRequest.only'
@@ -69,7 +69,11 @@ export const anyWaits = (exceptRunId?: string | null): boolean => {
   const open = exampleOfRun(exceptRunId)
   return EXAMPLES.some((example) => example !== open && waits(example))
 }
-export const draftOf = (requestId: string): RequestDraft => (drafts[requestId] ??= { answers: {}, review: '', sending: false, missing: [], failed: null })
+export const draftOf = (requestId: string): RequestDraft => {
+  drafts[requestId] ??= { answers: {}, review: '', changing: false, sending: false, missing: [], failed: null }
+  // Read back: the assignment itself gives the plain object, whose changes the card would not see.
+  return drafts[requestId]!
+}
 
 // --- The two devices ---------------------------------------------------------------------------------
 

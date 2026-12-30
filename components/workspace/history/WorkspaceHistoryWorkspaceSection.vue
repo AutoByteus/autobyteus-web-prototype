@@ -28,7 +28,7 @@
         >{{ folderOwnerInitials }}</span>
         <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
         <span class="truncate">{{ folderOwner?.name ?? workspaceNode.workspaceName }}</span>
-        <WaitingMark :waiting="sectionWaits(workspaceNode, workspaceTeams)" />
+        <WaitingMark :waiting="!state.isWorkspaceExpanded(workspacePresentationId) && sectionWaits(workspaceNode, workspaceTeams)" />
       </button>
     </div>
 

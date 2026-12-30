@@ -58,7 +58,7 @@
           icon-class="h-3.5 w-3.5" alt="" aria-hidden="true"
         />
         <span class="min-w-0 flex-1">
-          <span class="flex min-w-0 items-center"><span class="truncate" :class="entry.kind === 'agent' ? 'font-medium' : 'font-semibold'" data-test="run-list-row-name">{{ entry.name }}</span><WaitingMark :waiting="waitsAt(entry.runId) && !needsYou(entry.runId)" /></span>
+          <span class="flex min-w-0 items-center"><span class="truncate" :class="entry.kind === 'agent' ? 'font-medium' : 'font-semibold'" data-test="run-list-row-name">{{ entry.name }}</span><WaitingMark :waiting="hasRowsUnder && !rowExpanded && waitsAt(entry.runId) && !needsYou(entry.runId)" /></span>
           <span class="block truncate text-[0.6875rem] font-normal leading-4" :class="selected ? 'text-indigo-700' : 'text-gray-500'" data-test="run-list-row-title">{{ label }}</span>
         </span>
       </button>

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="transient-execution-row relative flex min-h-7 w-full cursor-pointer items-center rounded-md text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+    class="transient-execution-row group/delegated-row relative flex min-h-7 w-full cursor-pointer items-center rounded-md text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     :class="rowClasses"
     :style="rowStyle"
     data-test="workspace-team-transient-execution-row"
@@ -108,7 +108,20 @@
       </span>
       <!-- No visible "Started by" line; the starter stays in the accessible label. -->
       <span class="min-w-0 flex-1" :class="{ 'font-semibold': row.memberKind === 'agent_team' }">
-        <span class="flex min-w-0 items-center"><span class="truncate">{{ row.displayName }}</span><WaitingMark :waiting="waits && !asks" /><NeedsYou v-if="asks" class="ml-auto pl-2" /></span>
+        <span class="flex min-w-0 items-center"><span class="truncate">{{ row.displayName }}</span><WaitingMark :waiting="hides && !asks" />
+          <span v-if="asks" class="ml-auto flex flex-shrink-0 items-center gap-1 pl-2 font-normal">
+            <DelegatedStopButton
+              v-if="stopRoot && stopReference"
+              class="!h-5 !w-5 transition-[opacity,color,background-color] md:opacity-0 md:group-hover/delegated-row:opacity-100 md:group-focus-visible/delegated-row:opacity-100 md:group-has-[:focus-visible]/delegated-row:opacity-100"
+              :root="stopRoot"
+              :reference="stopReference"
+              :name="row.displayName"
+              @started="stopError = false"
+              @failed="stopError = true"
+            />
+            <NeedsYou />
+          </span>
+        </span>
         <span
           v-if="row.leaving"
           class="mt-0.5 inline-block rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -171,7 +184,7 @@
     </div>
     <!-- SR-007: a running copy has the same stop icon as a running run. -->
     <DelegatedStopButton
-      v-if="stopRoot && stopReference"
+      v-if="stopRoot && stopReference && !asks"
       class="mr-1 self-center"
       :root="stopRoot"
       :reference="stopReference"
@@ -300,8 +313,8 @@ const identityLabel = computed(() => {
   return remote.value ? `${base} · ${t('remote.row.accessible', { node: remote.value.nodeName })}` : base;
 });
 
-/** request-user-action-1016 (design): this run's agent, or one under it, waits for the user. */
-const waits = computed(() => waitsAt(props.row.memberKind === 'agent_team' ? props.row.teamRunIdForNode ?? props.row.teamRunId : props.row.agentRunId));
+/** request-user-action-1016 (design): this run's agent waits for the user; or its row is folded and hides one that does. */
+const hides = computed(() => props.hasChildren && !props.expanded && waitsAt(props.row.memberKind === 'agent_team' ? props.row.teamRunIdForNode ?? props.row.teamRunId : props.row.agentRunId));
 const asks = computed(() => props.row.memberKind === 'agent' && needsYou(props.row.agentRunId));
 const accessibleLabel = computed(() => {
   const label = t('workspace.history.hierarchy.tree_item', {
@@ -311,7 +324,7 @@ const accessibleLabel = computed(() => {
     level: props.row.depth + 1,
     status: startedByLabel.value ? `${statusLabel.value}, ${startedByLabel.value}` : statusLabel.value,
   });
-  const withMark = waits.value ? `${label}, ${t('userRequest.waiting')}` : label;
+  const withMark = asks.value || hides.value ? `${label}, ${t('userRequest.waiting')}` : label;
   const withNode = remote.value ? `${withMark}, ${t('remote.row.accessible', { node: remote.value.nodeName })}` : withMark;
   return props.task
     ? `${withNode}, ${t('workspace.history.delegatedRunTask.accessible', { title: taskWorkerTaskLabel(props.task) })}`

@@ -37,7 +37,7 @@
         <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2" :class="[dotClass, open ? 'ring-blue-50' : 'ring-white']" data-testid="mobile-run-status-dot" :data-status="presentation.kind === 'background' ? 'background' : shownStatus" />
       </span>
       <span class="min-w-0 flex-1">
-        <span class="flex min-w-0 items-center"><span class="truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span><WaitingMark :waiting="waits && !asks" /></span>
+        <span class="flex min-w-0 items-center"><span class="truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span><WaitingMark :waiting="hides && !asks" /></span>
         <span v-if="row.title" class="block truncate text-[0.8125rem] leading-[1.125rem] text-slate-500" data-testid="mobile-run-title">{{ row.title }}</span>
         <span v-if="row.remote" class="mt-1 flex items-center gap-2" data-testid="mobile-run-remote-line">
           <RemoteNodeChip :node-name="row.remote.nodeName" />
@@ -91,13 +91,13 @@ const dotClass = computed(() => presentation.value.dotClass);
 const disclosureNoun = computed(() => (props.row.avatar === 'agent' ? 'delegated work' : 'members'));
 const initials = computed(() => props.row.name.replace(/[_-]+/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2)
   .map((word) => word[0]?.toUpperCase() ?? '').join('') || 'AI');
-/** request-user-action-1016 (design): this run's agent, or one under it, waits for the user. */
+/** request-user-action-1016 (design): this run's agent waits for the user; or its row is folded and hides one that does. */
 const { waitsAt, needsYou } = useWaitingForYou();
 const openId = computed(() => (props.row.open as unknown as { id: string }).id);
-const waits = computed(() => waitsAt(openId.value));
+const hides = computed(() => props.row.hasChildren && !props.row.expanded && waitsAt(openId.value));
 const asks = computed(() => needsYou(openId.value));
 const accessibleLabel = computed(() => [
-  props.row.name, waits.value ? t('userRequest.waiting') : '', props.row.title, props.row.remote ? `Runs on ${props.row.remote.nodeName}` : '',
+  props.row.name, asks.value || hides.value ? t('userRequest.waiting') : '', props.row.title, props.row.remote ? `Runs on ${props.row.remote.nodeName}` : '',
   unreachable.value ? 'Not reachable' : mobileRunActivityLabel({ status: props.row.status, backgroundTasksRunning: props.row.backgroundTasksRunning }, t),
 ].filter(Boolean).join(', '));
 </script>

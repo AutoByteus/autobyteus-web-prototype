@@ -34,7 +34,7 @@
       >
         <Icon icon="heroicons:briefcase" class="mr-1.5 h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
         <span class="truncate">{{ entry.project.name }}</span>
-        <WaitingMark :waiting="sectionWaits(entry.node, entry.teams)" />
+        <WaitingMark :waiting="!expanded && sectionWaits(entry.node, entry.teams)" />
       </button>
       <button
         type="button"
