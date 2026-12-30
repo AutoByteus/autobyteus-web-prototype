@@ -16,7 +16,8 @@
 - Branch: design/request-user-action-1016
 - Accepted base: 358e1f29 (`personal`), with the phone Computers correction this design's Show needs
 - Source pin: 554a1c0a34 (autobyteus-web)
-- Runtime: `pnpm dev --port 4016`, http://127.0.0.1:4016 (`/workspace`, `/mobile`, `/projects`), kept running during the review
+- Runtime: `pnpm dev --port 4016`, http://127.0.0.1:4016 (`/workspace`, `/mobile`, `/projects`), kept running during the review;
+  on the home network http://192.168.2.158:4016 through a forwarder (`~/.cache/rua1016/lan.mjs`), stopped after the review
 - Integration: Pending. Cleanup: Pending.
 
 ## Design
@@ -28,8 +29,10 @@
 - Review: the files, one field "What should change?", one button: "Looks good", or "Send" once he writes.
 - `other`: Done, and Show before it when a computer is named.
 - His message: the question in gray, the answer under it; a message from the box ends with his own words.
-- Mark: one amber hand after the name on the agent and on every row above it. Where a status is written in words, "Waiting
-  for you" takes its place. The strip and the phone's back button carry a small badge when another agent waits.
+- Mark: the row of the agent that asked says "Needs you" (需要你) with the hand, at its end in the place of the age; the
+  title gives way, the words never. The rows above it have the hand alone, after the name. In a list narrower than 290 px
+  the words stand without the hand. The status dot stays. The same words replace the status in the chat's heading, on a
+  Task and on the phone. The strip and the phone's back button carry a small badge when another agent waits.
 
 ## Simulation
 
@@ -50,3 +53,5 @@ Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Not c
   (done). Decided: nothing answered sends "No answer"; a stopped agent keeps card and mark; a hand on every row above; the
   hand on the list's heading. Recorded in SR-003.
 - Open: the founder tries it, and looks at the hands on every row above. Specification and final screens only after his word.
+- 2026-12-30, the founder, through the Solution Designer (revision 1): the waiting agent's own row says it in words, not only
+  with the hand. Done: "Needs you" on that row, and the same words everywhere instead of "Waiting for you".

@@ -21,13 +21,14 @@
         <StatusDot class="mr-1.5" :status="display.row.status" :background-tasks-running="display.row.backgroundTasksRunning" />
         <span class="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[0.5625rem] font-semibold text-gray-600">{{ initials(display.row.address) }}</span>
         <span class="truncate">{{ label(display.row.address) }}</span>
-        <WaitingMark :waiting="waitsAt(display.row.agentRunId)" />
+        <WaitingMark :waiting="waitsAt(display.row.agentRunId) && !needsYou(display.row.agentRunId)" />
         <span
           v-if="display.row.leaving"
           class="ml-1.5 inline-block flex-none rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
           data-test="workspace-member-leaving"
           :title="t('workspace.history.hierarchy.leaving_title')"
         >{{ t('workspace.history.hierarchy.leaving') }}</span>
+        <NeedsYou v-if="needsYou(display.row.agentRunId)" class="ml-auto pl-2 pr-2" />
       </button>
       <!-- An Org's own Team: the row selects it (and folds it, as before); its arrow only folds (autobyteus-751). -->
       <div
@@ -92,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue'
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
 import { useWaitingForYou } from '~/composables/useWaitingForYou'
 import { computed, watch } from 'vue'
@@ -119,7 +121,7 @@ import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks'
 import type { TaskWorkerTask } from '~/types/project'
 import { agentActivityLabel } from '~/utils/agentActivityPresentation'
 
-const { waitsAt } = useWaitingForYou()
+const { waitsAt, needsYou } = useWaitingForYou()
 
 const props = defineProps<{
   run: AgentOrgRunHistoryItem

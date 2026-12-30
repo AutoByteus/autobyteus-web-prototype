@@ -108,7 +108,7 @@
       </span>
       <!-- No visible "Started by" line; the starter stays in the accessible label. -->
       <span class="min-w-0 flex-1" :class="{ 'font-semibold': row.memberKind === 'agent_team' }">
-        <span class="flex min-w-0 items-center"><span class="truncate">{{ row.displayName }}</span><WaitingMark :waiting="waits" /></span>
+        <span class="flex min-w-0 items-center"><span class="truncate">{{ row.displayName }}</span><WaitingMark :waiting="waits && !asks" /><NeedsYou v-if="asks" class="ml-auto pl-2" /></span>
         <span
           v-if="row.leaving"
           class="mt-0.5 inline-block rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -187,6 +187,7 @@
 </template>
 
 <script setup lang="ts">
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
@@ -211,7 +212,7 @@ import { agentActivityLabel } from '~/utils/agentActivityPresentation';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 
-const { waitsAt } = useWaitingForYou();
+const { waitsAt, needsYou } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore();
 
@@ -301,6 +302,7 @@ const identityLabel = computed(() => {
 
 /** request-user-action-1016 (design): this run's agent, or one under it, waits for the user. */
 const waits = computed(() => waitsAt(props.row.memberKind === 'agent_team' ? props.row.teamRunIdForNode ?? props.row.teamRunId : props.row.agentRunId));
+const asks = computed(() => props.row.memberKind === 'agent' && needsYou(props.row.agentRunId));
 const accessibleLabel = computed(() => {
   const label = t('workspace.history.hierarchy.tree_item', {
     role: roleLabel.value,

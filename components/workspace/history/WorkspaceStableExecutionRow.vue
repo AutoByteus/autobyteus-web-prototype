@@ -70,7 +70,7 @@
         >
           <template #fallback><span>{{ avatars.getTeamMemberInitials(row.row) }}</span></template>
         </DefinitionAvatar>
-        <span class="flex min-w-0 flex-1 items-center"><span class="truncate">{{ displayName }}</span><WaitingMark :waiting="waits" /></span>
+        <span class="flex min-w-0 flex-1 items-center"><span class="truncate">{{ displayName }}</span><WaitingMark :waiting="waits && !asks" /></span>
         <span
           v-if="row.leaving"
           class="ml-1.5 flex-shrink-0 rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -79,8 +79,9 @@
         >{{ t('workspace.history.hierarchy.leaving') }}</span>
       </div>
 
+      <NeedsYou v-if="asks" class="ml-2" />
       <span
-        v-if="inspectionAttempt?.state === 'loading'"
+        v-else-if="inspectionAttempt?.state === 'loading'"
         class="member-age ml-2 flex-shrink-0 text-xs font-medium text-indigo-700"
         role="status"
       >{{ t('workspace.task_monitor.loading') }}</span>
@@ -109,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
@@ -127,7 +129,7 @@ import { agentActivityLabel } from '~/utils/agentActivityPresentation';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 
-const { waitsAt } = useWaitingForYou();
+const { waitsAt, needsYou } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore();
 
@@ -177,6 +179,7 @@ const identityLabel = computed(() => t('workspace.history.hierarchy.identity', {
 
 /** request-user-action-1016 (design): this agent, or one it delegated to, waits for the user. */
 const waits = computed(() => waitsAt(props.row.agentRunId));
+const asks = computed(() => needsYou(props.row.agentRunId));
 const accessibleLabel = computed(() => t('workspace.history.hierarchy.tree_item', {
   role: roleLabel.value,
   name: displayName.value,

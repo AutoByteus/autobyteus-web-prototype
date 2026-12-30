@@ -1,6 +1,6 @@
-/** request-user-action-1016 (design): the card of `request_user_action` and the "waiting for you" mark. */
+/** request-user-action-1016 (design): the card of `request_user_action` and the "needs you" mark. */
 export default {
-  'userRequest.waiting': '等待你',
+  'userRequest.waiting': '需要你',
   'userRequest.closed': '已结束',
   'userRequest.answer_questions.one': '回答 1 个问题',
   'userRequest.answer_questions.many': '回答 {{count}} 个问题',

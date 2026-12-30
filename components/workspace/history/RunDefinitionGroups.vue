@@ -83,7 +83,7 @@
           <span class="truncate">
             {{ formatRunLabel(run.summary) }}
           </span>
-          <WaitingMark :waiting="waitsAt(run.runId)" />
+          <WaitingMark :waiting="waitsAt(run.runId) && !needsYou(run.runId)" />
         </div>
         <div class="ml-2 flex flex-shrink-0 items-center gap-1">
           <button
@@ -130,7 +130,8 @@
           >
             <Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" />
           </button>
-          <span class="text-xs text-gray-400">
+          <NeedsYou v-if="needsYou(run.runId)" class="ml-0.5" />
+          <span v-else class="text-xs text-gray-400">
             {{ formatRelativeTime(run.lastActivityAt) }}
           </span>
         </div>
@@ -320,6 +321,7 @@
 </template>
 
 <script setup lang="ts">
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
@@ -367,7 +369,7 @@ import { useApplicationRunOwner } from '~/composables/applications/useApplicatio
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 import { useLocalization } from '~/composables/useLocalization';
 
-const { anyOf, waitsAt } = useWaitingForYou();
+const { anyOf, waitsAt, needsYou } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore();
 

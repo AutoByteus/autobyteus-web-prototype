@@ -39,13 +39,15 @@
       >
         <Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" />
       </button>
-      <span class="text-xs text-gray-400" data-test="run-list-age">{{ age }}</span>
+      <NeedsYou v-if="needsYou" class="ml-0.5" />
+      <span v-else class="text-xs text-gray-400" data-test="run-list-age">{{ age }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue'
 
 withDefaults(defineProps<{
   stoppable?: boolean
@@ -56,6 +58,8 @@ withDefaults(defineProps<{
   busyDelete?: boolean
   labels: Readonly<{ stop: string; archive: string; delete: string }>
   age: string
-}>(), { stoppable: false, archivable: false, deletable: false, busyStop: false, busyArchive: false, busyDelete: false })
+  /** request-user-action-1016 (design): the run's agent asked the user for something. */
+  needsYou?: boolean
+}>(), { stoppable: false, archivable: false, deletable: false, busyStop: false, busyArchive: false, busyDelete: false, needsYou: false })
 const emit = defineEmits<{ (event: 'stop'): void; (event: 'archive'): void; (event: 'delete'): void }>()
 </script>

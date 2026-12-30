@@ -37,14 +37,15 @@
         <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2" :class="[dotClass, open ? 'ring-blue-50' : 'ring-white']" data-testid="mobile-run-status-dot" :data-status="presentation.kind === 'background' ? 'background' : shownStatus" />
       </span>
       <span class="min-w-0 flex-1">
-        <span class="flex min-w-0 items-center"><span class="truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span><WaitingMark :waiting="waits" /></span>
+        <span class="flex min-w-0 items-center"><span class="truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span><WaitingMark :waiting="waits && !asks" /></span>
         <span v-if="row.title" class="block truncate text-[0.8125rem] leading-[1.125rem] text-slate-500" data-testid="mobile-run-title">{{ row.title }}</span>
         <span v-if="row.remote" class="mt-1 flex items-center gap-2" data-testid="mobile-run-remote-line">
           <RemoteNodeChip :node-name="row.remote.nodeName" />
           <span v-if="!row.remote.reachable" class="min-w-0 truncate text-xs font-medium text-red-700" data-testid="mobile-run-unreachable">Not reachable</span>
         </span>
       </span>
-      <span v-if="row.depth === 0 && age" class="mt-0.5 flex-shrink-0 text-xs text-slate-400" data-testid="mobile-run-age">{{ age }}</span>
+      <NeedsYou v-if="asks" class="mt-0.5 !text-[0.8125rem]" />
+      <span v-else-if="row.depth === 0 && age" class="mt-0.5 flex-shrink-0 text-xs text-slate-400" data-testid="mobile-run-age">{{ age }}</span>
     </button>
     <button
       v-if="row.hasChildren && row.fold"
@@ -64,6 +65,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
@@ -90,8 +92,10 @@ const disclosureNoun = computed(() => (props.row.avatar === 'agent' ? 'delegated
 const initials = computed(() => props.row.name.replace(/[_-]+/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2)
   .map((word) => word[0]?.toUpperCase() ?? '').join('') || 'AI');
 /** request-user-action-1016 (design): this run's agent, or one under it, waits for the user. */
-const { waitsAt } = useWaitingForYou();
-const waits = computed(() => waitsAt((props.row.open as unknown as { id: string }).id));
+const { waitsAt, needsYou } = useWaitingForYou();
+const openId = computed(() => (props.row.open as unknown as { id: string }).id);
+const waits = computed(() => waitsAt(openId.value));
+const asks = computed(() => needsYou(openId.value));
 const accessibleLabel = computed(() => [
   props.row.name, waits.value ? t('userRequest.waiting') : '', props.row.title, props.row.remote ? `Runs on ${props.row.remote.nodeName}` : '',
   unreachable.value ? 'Not reachable' : mobileRunActivityLabel({ status: props.row.status, backgroundTasksRunning: props.row.backgroundTasksRunning }, t),
