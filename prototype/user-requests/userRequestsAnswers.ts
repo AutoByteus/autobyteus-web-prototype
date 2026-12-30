@@ -21,6 +21,8 @@ export const activitiesOf = (example: Example): any[] => stateOf(example).entrie
 })
 
 const DEFINITIONS: Record<string, string> = { 'Research Assistant': 'agent-researcher', 'Documentation Writer': 'agent-writer' }
+/** The examples outside the first workspace. */
+const FOLDERS: Record<string, string> = { thanks: '/synthetic/temp_workspace' }
 
 /** The logo has the colour he picked. */
 const logoColour = (): string => {
@@ -70,7 +72,7 @@ export const withUserRequests = (name: string, variables: Record<string, any>, d
   }
   if (name === 'GetAgentRunResumeConfig' && data.getAgentRunResumeConfig && DEFINITIONS[example.agentName]) {
     return { ...data, getAgentRunResumeConfig: { ...data.getAgentRunResumeConfig, runId: variables.runId, isActive: true,
-      metadataConfig: { ...data.getAgentRunResumeConfig.metadataConfig, agentDefinitionId: DEFINITIONS[example.agentName] } } }
+      metadataConfig: { ...data.getAgentRunResumeConfig.metadataConfig, agentDefinitionId: DEFINITIONS[example.agentName], ...(FOLDERS[example.key] ? { workspaceRootPath: FOLDERS[example.key] } : {}) } } }
   }
   if (name === 'GetAgentRunCollaboration' && String(variables.runId).startsWith('rua-')) return { agentRunCollaboration: null }
   return data

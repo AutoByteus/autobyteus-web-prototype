@@ -48,9 +48,9 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     return Array.isArray(answer) && answer.includes(choice)
   }
   const missing = computed(() => questions.value.flatMap((question, index) => (question.optional || isAnswered(index) ? [] : [index])))
-  /** Whether Send has something to send: every answer that is needed, and at least one. */
+  /** Whether pressing Send sends: every answer that is needed is there. With only optional ones it sends "No answer". */
   const ready = computed(() => {
-    if (questions.value.length) return !missing.value.length && questions.value.some((_, index) => isAnswered(index))
+    if (questions.value.length) return !missing.value.length
     return !draft.value.changing || Boolean(draft.value.review.trim())
   })
 
@@ -64,6 +64,23 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     // In the order the agent listed them, whatever the order he picked them in.
     draft.value.answers[index] = choices.filter((item) => next.includes(item))
     answered(index)
+  }
+  /** A click picks. A second one takes the answer away only where he may leave it out or pick several; the second of a double click does nothing. */
+  let last = { choice: '', at: 0 }
+  const clickChoice = (event: MouseEvent, index: number, choice: string) => {
+    const now = { choice: `${index} ${choice}`, at: Date.now() }
+    const double = event.detail > 0 && last.choice === now.choice && (event.detail > 1 || now.at - last.at < 500)
+    last = event.detail ? now : { choice: '', at: 0 }
+    if (!double) pick(index, choice, !(questions.value[index]!.multiple || questions.value[index]!.optional))
+  }
+  /** Enter picks, and on a picked choice it goes on as in a field; Space presses the choice. */
+  const onChoiceKey = (event: KeyboardEvent, index: number, choice: string) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      if (event.repeat) return
+      if (isPicked(index, choice)) goOn(index)
+      else pick(index, choice)
+    } else if (!questions.value[index]!.multiple) moveChoice(event, index)
   }
   const moveChoice = (event: KeyboardEvent, index: number) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
@@ -79,14 +96,17 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const grow = (field: HTMLTextAreaElement) => { field.style.height = 'auto'; if (field.scrollHeight) field.style.height = `${field.scrollHeight}px` }
   const vAutoGrow = { mounted: grow }
 
-  /** Enter goes to the next question, and sends from the last one; Shift+Enter is a new line. On the phone it is a new line, as in the message box. */
-  const onEnter = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || phone) return
-    event.preventDefault()
-    const index = Number((event.target as HTMLElement).dataset.question)
+  /** To the next question, and from the last one Send. */
+  const goOn = (index: number) => {
     const next = [...(root.value?.querySelectorAll<HTMLElement>('textarea, [role="radio"][tabindex="0"], [role="checkbox"]') ?? [])].find((stop) => Number(stop.dataset.question) > index)
     if (next) next.focus()
     else void submit()
+  }
+  /** Enter in a field goes on; Shift+Enter is a new line. On the phone it is a new line, as in the message box. */
+  const onEnter = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || phone) return
+    event.preventDefault()
+    if (!event.repeat) goOn(Number((event.target as HTMLElement).dataset.question))
   }
 
   const describedBy = (index: number) => (isMissing(index) ? missingId(index) : undefined)
@@ -104,7 +124,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     return {
       'type': 'button' as const, 'role': multiple ? 'checkbox' : 'radio', 'aria-checked': isPicked(index, choice), 'aria-describedby': describedBy(index),
       'tabindex': multiple || choices[stop] === choice ? 0 : -1, 'disabled': draft.value.sending, 'data-question': index, 'data-testid': 'user-request-choice',
-      'onClick': () => pick(index, choice), 'onKeydown': (event: KeyboardEvent) => { if (!multiple) moveChoice(event, index) },
+      'onClick': (event: MouseEvent) => clickChoice(event, index, choice), 'onKeydown': (event: KeyboardEvent) => onChoiceKey(event, index, choice),
     }
   }
   const fieldAttrs = (index: number) => {

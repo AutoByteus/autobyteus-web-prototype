@@ -24,7 +24,7 @@ const TEMP_ROOT = '/synthetic/temp_workspace'
 
 /** Minutes since each run was last active (the existing runs and the added ones). */
 const ACTIVITY = {
-  'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-trip': 8, 'rua-topics': 26, 'rua-menu': 34,
+  'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
   'rs-run-onboarding': 1, 'rs-team-pricing': 4, 'rs-run-export': 9, 'run-research-001': 14, 'rs-org-beta': 22,
   'rs-run-notes': 38, 'rs-run-temp-dates': 55, 'team-run-001': 95, 'org-run-001': 140, 'rs-run-sources': 60 * 5,
   'rs-run-glossary': 60 * 26, 'rs-run-metrics': 60 * 50, 'rs-run-screens': 60 * 24 * 4, 'rs-run-faq': 60 * 24 * 9,
@@ -48,12 +48,7 @@ const AGENT_RUNS = [
   { runId: 'rua-heating', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Compare the offers for the new heating', live: 'idle' },
   { runId: 'rua-confirm', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Order new paper', live: 'idle' },
   { runId: 'rua-lamp', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write the shop page for the lamp', live: 'idle' },
-  // request-user-action-1016: three more only in the frames of its review page.
-  ...(typeof window !== 'undefined' && /^card-[abc]/.test(window.name) ? [
-    { runId: 'rua-trip', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Book the train to Hamburg', live: 'idle' },
-    { runId: 'rua-topics', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Plan the next newsletter', live: 'idle' },
-    { runId: 'rua-menu', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Make the menu for the café', live: 'idle' },
-  ] : []),
+  { runId: 'rua-thanks', root: TEMP_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Write a thank-you card for Anna', live: 'idle' },
   { runId: 'rs-run-temp-dates', root: TEMP_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Quick question about date formats' },
 ]
 

@@ -1,5 +1,5 @@
-<!-- request-user-action-1016 (design): Send, as in the message box: a round blue button that is pale until there is something
-     to send. Pale, it still answers a press: the card then says what is missing. -->
+<!-- request-user-action-1016 (design): Send, as in the message box: a round blue button. It is pale only while pressing
+     it sends nothing; the card then says what is missing. With only optional questions it is never pale. -->
 <template>
   <button
     type="submit"

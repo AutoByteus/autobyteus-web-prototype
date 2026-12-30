@@ -3,8 +3,7 @@
        of the tool call's own line; afterwards one small line says what was asked. -->
   <ToolCallSegment v-if="segment.status !== 'success' || !request" :segment="segment" :conversation-id="conversationId" />
 
-  <!-- Three directions until one is chosen (prototype/user-requests/cardDirection.ts). -->
-  <component :is="CARDS[cardDirection]" v-else-if="open" ref="cardRef" :card="card" :data-action="request.action" />
+  <RequestCard v-else-if="open" ref="cardRef" :card="card" :data-action="request.action" />
 
   <!-- On the phone it is plain text: his message under it shows what he answered, and the phone's activity has no details. -->
   <component
@@ -28,10 +27,7 @@ import { Icon } from '@iconify/vue';
 import type { ToolCallSegment as ToolCall } from '~/types/segments';
 import type { UserRequest } from '~/prototype/user-requests/userRequestsFixture';
 import ToolCallSegment from '~/components/conversation/segments/ToolCallSegment.vue';
-import RequestBoxCard from '~/components/conversation/segments/userRequest/RequestBoxCard.vue';
-import RequestNoteCard from '~/components/conversation/segments/userRequest/RequestNoteCard.vue';
-import RequestReplyCard from '~/components/conversation/segments/userRequest/RequestReplyCard.vue';
-import { cardDirection } from '~/prototype/user-requests/cardDirection';
+import RequestCard from '~/components/conversation/segments/userRequest/RequestCard.vue';
 import { openRequestIdOf } from '~/prototype/user-requests/userRequestsWorld';
 import { askedLine } from '~/utils/userRequests/requestAnswers';
 import { useUserRequestCard } from '~/composables/useUserRequestCard';
@@ -46,7 +42,6 @@ import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absolut
 const props = defineProps<{ segment: ToolCall; conversationId: string }>();
 const emit = defineEmits<{ (event: 'file-path-action', action: ConversationFileLink): void }>();
 
-const CARDS = { a: RequestBoxCard, b: RequestNoteCard, c: RequestReplyCard };
 const { t } = useLocalization();
 const phone = isMobileRemoteAccessRuntime();
 const request = computed<UserRequest | null>(() => {

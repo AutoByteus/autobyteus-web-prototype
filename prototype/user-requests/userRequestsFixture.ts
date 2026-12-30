@@ -5,8 +5,6 @@
  * worlds list runs under their own ids), sharing one conversation, so a computer tab and a phone tab follow each other.
  * The agents' words come in the interface's language of the page's start, so the cards can be judged in both.
  */
-import { inReview } from './cardDirection'
-
 export type RequestQuestion = { text: string; choices?: string[]; multiple?: boolean; optional?: boolean }
 export type UserRequest =
   | { id: string; action: 'answer_questions'; questions: RequestQuestion[] }
@@ -49,7 +47,7 @@ export const DESIGN_ADDRESS = 'http://design.example:4016/'
 
 const THANKS = L('Thank you. That is all I needed.', '谢谢，我需要的都有了。')
 
-const ALL: Example[] = [
+export const EXAMPLES: Example[] = [
   {
     key: 'party', title: 'Plan Mia’s birthday party', desktop: 'rua-party', phone: 'mx-rua-party', agentName: 'Research Assistant', above: [],
     asked: L('Plan Mia’s birthday party.', '帮我安排米娅的生日聚会。'),
@@ -116,38 +114,18 @@ const ALL: Example[] = [
     ],
     next: [[{ say: L('The payment went through. The paper arrives on Friday.', '付款成功，打印纸周五送到。') }]],
   },
+  // Only optional questions: Send works at once and says "No answer".
   {
-    key: 'trip', title: 'Book the train to Hamburg', desktop: 'rua-trip', phone: 'mx-rua-trip', agentName: 'Research Assistant', above: [],
-    asked: L('Book the train to Hamburg.', '订去汉堡的火车票。'),
+    key: 'thanks', title: 'Write a thank-you card for Anna', desktop: 'rua-thanks', phone: 'mx-rua-thanks', agentName: 'Research Assistant', above: [],
+    asked: L('Write a thank-you card for Anna.', '给安娜写一张感谢卡。'),
     start: [
-      { say: L('There are seats on every train on Thursday.', '周四每班火车都有座位。') },
-      { ask: { id: 'trip-1', action: 'answer_questions', questions: [
-        { text: L('When do you want to leave?', '你想什么时候出发？'), choices: [L('In the morning', '上午'), L('At noon', '中午'), L('In the evening', '晚上')] },
-        { text: L('Who travels with you?', '谁和你同行？') },
+      { say: L('I can write it now. Two things may help me.', '我现在就可以写，下面两件事会有帮助。') },
+      { ask: { id: 'thanks-1', action: 'answer_questions', questions: [
+        { text: L('Which tone do you like?', '喜欢哪种语气？'), optional: true, choices: [L('Warm', '温暖'), L('Funny', '幽默'), L('Formal', '正式')] },
+        { text: L('Is there a moment I should mention?', '有想提到的事情吗？'), optional: true },
       ] } },
     ],
-    next: [[{ say: L('Thank you. I will book the seats.', '谢谢，我现在就订座位。') }]],
-  },
-  {
-    key: 'topics', title: 'Plan the next newsletter', desktop: 'rua-topics', phone: 'mx-rua-topics', agentName: 'Documentation Writer', above: [],
-    asked: L('Plan the next newsletter.', '策划下一期简报。'),
-    start: [
-      { say: L('I found four topics that fit.', '我找到四个合适的主题。') },
-      { ask: { id: 'topics-1', action: 'answer_questions', questions: [
-        { text: L('Which topics should be in it?', '要包含哪些主题？'), multiple: true,
-          choices: [L('The new office', '新办公室'), L('An interview with the founders', '创始人访谈'), L('Summer opening hours', '夏季营业时间'), L('Questions from readers', '读者来信')] },
-      ] } },
-    ],
-    next: [[{ say: L('Thank you. I will write a first version.', '谢谢，我来写初稿。') }]],
-  },
-  {
-    key: 'menu', title: 'Make the menu for the café', desktop: 'rua-menu', phone: 'mx-rua-menu', agentName: 'Documentation Writer', above: [],
-    asked: L('Make the menu for the café.', '为咖啡馆制作菜单。'),
-    start: [
-      { say: L('Both menus are ready.', '两份菜单都做好了。') },
-      { ask: { id: 'menu-1', action: 'review_files', reference_files: [`${ROOT}/cafe/breakfast-menu.md`, `${ROOT}/cafe/lunch-menu.md`] } },
-    ],
-    next: [[{ say: L('Thank you. They go to the printer today.', '谢谢，今天就送去印刷。') }]],
+    next: [[{ say: L('Thank you. The card is written.', '谢谢，卡片写好了。') }]],
   },
   // A Team's member; on the phone a member of the Release Team.
   {
@@ -185,16 +163,12 @@ const ALL: Example[] = [
     next: [[{ say: L('A good name. The page is finished.', '好名字，页面已完成。') }]],
   },
 ]
-/** Three examples exist only for the review page of the card's directions; the lists stay as they were reviewed. */
-export const EXAMPLES = ALL.filter((example) => inReview || !['trip', 'topics', 'menu'].includes(example.key))
 export const FALLBACK_REPLY = L('Noted. I will take that into account.', '好的，我会考虑进去。')
 
 /** The files the examples name (`GetFileContent` answers them). */
 export const FILES: Record<string, string> = {
   'bakery/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="LOGO"/><path d="M60 150c0-48 24-78 60-78s60 30 60 78z" fill="#fff"/><path d="M90 108l18 30M120 96l6 42M150 108l-12 30" stroke="LOGO" stroke-width="7" stroke-linecap="round"/></svg>',
   'letters/letter-to-the-landlord.md': '# Heating in the living room\n\nDear Mrs. Winter,\n\nthe heating in our living room has not been warm since Monday, 12 January. In the other rooms it works.\n\nCould you please send somebody to look at it this week? I am at home on Thursday and Friday from 2 pm.\n\nThank you and kind regards\n',
-  'cafe/breakfast-menu.md': '# Breakfast\n\n- Porridge with apple\n- Two eggs and bread\n- Coffee or tea\n',
-  'cafe/lunch-menu.md': '# Lunch\n\n- Tomato soup\n- Pasta with mushrooms\n- Green salad\n',
   'beta/announcement.md': '# The beta starts on Monday\n\nFrom Monday you can try the new version before everybody else.\n',
   'beta/questions-and-answers.md': '# Questions and answers\n\n**Does the beta cost anything?** No.\n\n**Can I go back?** Yes, at any time.\n',
   'beta/invitation-list.md': '# Invitation list\n\n- The first pilot group\n- Everybody who asked for the beta\n',

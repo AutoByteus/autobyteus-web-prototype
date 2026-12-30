@@ -12,15 +12,14 @@
  *   localStorage 'autobyteus.design.userRequest.only' = '<example keys, comma separated>'  only these wait at the start
  */
 import { reactive } from 'vue'
-import { cardDirection, inReview } from './cardDirection'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
 type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null }
-export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; step: number; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
+export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
 const SEED_ONLY = 'autobyteus.design.userRequest.only'
-const STORE_KEY = `autobyteus.design.userRequest.state.${cardDirection}`
+const STORE_KEY = 'autobyteus.design.userRequest.state'
 const WORK_MS = 3500
 const now = (): number => Date.now()
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
@@ -71,15 +70,14 @@ export const anyWaits = (exceptRunId?: string | null): boolean => {
   return EXAMPLES.some((example) => example !== open && waits(example))
 }
 export const draftOf = (requestId: string): RequestDraft => {
-  drafts[requestId] ??= { answers: {}, review: '', changing: false, step: 0, sending: false, missing: [], failed: null }
+  drafts[requestId] ??= { answers: {}, review: '', changing: false, sending: false, missing: [], failed: null }
   // Read back: the assignment itself gives the plain object, whose changes the card would not see.
   return drafts[requestId]!
 }
 
 // --- The two devices ---------------------------------------------------------------------------------
 
-// The review page's frames keep to themselves: a closed one would hand its answers on to the next.
-const channel = typeof BroadcastChannel === 'undefined' || inReview ? null : new BroadcastChannel('autobyteus-design-user-requests')
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('autobyteus-design-user-requests')
 const snapshot = () => JSON.parse(JSON.stringify(requestsWorld))
 const keep = (): void => { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(requestsWorld)) } catch { /* the tab keeps no copy */ } }
 const tell = (): void => { keep(); channel?.postMessage({ type: 'state', state: snapshot() }) }

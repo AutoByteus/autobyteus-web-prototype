@@ -1,4 +1,4 @@
-<!-- request-user-action-1016 (design), direction A "Message box": the request is a box of the same kind as the message box
+<!-- request-user-action-1016 (design): the card of an open request. It is a box of the same kind as the message box
      under it. One frame, thin lines inside, rows to pick from, the round Send in its corner; an own answer is written straight
      into the box. The amber head names what is asked. -->
 <template>
@@ -73,24 +73,24 @@
         </li>
       </ul>
       <div v-if="card.files.length && card.draft.changing" class="scroll-my-4 border-t border-gray-100" data-testid="user-request-question">
-        <div class="px-4 pb-2 pt-3">
+        <div class="px-4 pb-1 pt-3">
           <textarea v-auto-grow v-bind="card.fieldAttrs(0)" :placeholder="card.t('userRequest.change')" :aria-label="card.t('userRequest.change')" :class="[FIELD, 'w-full']" />
         </div>
       </div>
 
-      <UserRequestNotice v-if="card.draft.failed && !foot" class="border-t border-gray-100 px-4 py-2.5" :failed="card.draft.failed" />
+      <UserRequestNotice v-if="card.draft.failed && !foot" class="px-4 pb-2.5" :class="{ 'pt-2.5': card.request?.action === 'other' }" :failed="card.draft.failed" />
 
-      <!-- The foot: what is missing on the left, Send in the corner -->
-      <div v-if="foot" class="flex items-center gap-2 border-t border-gray-100 px-2.5 py-2" data-send-row>
+      <!-- What is missing on the left, Send in the corner: no line above it, as in the message box -->
+      <div v-if="foot" class="flex items-center gap-2 px-2.5 pb-2.5" :class="lastIsList ? 'pt-2' : ''" data-send-row>
         <UserRequestNotice v-if="card.draft.failed" class="min-w-0 flex-1 pl-1.5" :failed="card.draft.failed" />
-        <span v-else-if="single0Missing" :id="card.missingId(0)" class="pl-1.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</span>
+        <span v-else-if="firstMissing" :id="card.missingId(0)" class="pl-1.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</span>
         <template v-if="card.files.length">
           <button type="button" :class="[BUTTON, QUIET, 'ml-auto']" :disabled="card.draft.sending" data-testid="user-request-change" @click="card.toggleChange()">{{ card.t(card.draft.changing ? 'userRequest.back' : 'userRequest.askForChanges') }}</button>
           <button v-if="!card.draft.changing" type="submit" :class="[BUTTON, PRIMARY]" :disabled="card.draft.sending" data-testid="user-request-send">{{ card.t(card.draft.sending ? 'userRequest.sending' : 'userRequest.looksGood') }}</button>
         </template>
         <RequestSendButton v-if="!card.files.length || card.draft.changing" :class="{ 'ml-auto': !card.files.length }" :card="card" :ready="card.ready" :label="card.t('userRequest.send')" />
       </div>
-      <p v-else-if="single0Missing" :id="card.missingId(0)" class="px-4 pb-2.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</p>
+      <p v-else-if="firstMissing" :id="card.missingId(0)" class="px-4 pb-2.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</p>
     </form>
   </section>
 </template>
@@ -111,7 +111,9 @@ const SECONDARY = 'border border-gray-200 bg-white text-gray-800 enabled:hover:b
 const QUIET = 'text-gray-700 enabled:hover:bg-gray-100'
 /** One question in his own words has Send beside the words; an action has its buttons in the head. */
 const foot = computed(() => props.card.files.length > 0 || (props.card.questions.length > 0 && !(props.card.single && !props.card.questions[0]!.choices)))
-const single0Missing = computed(() => (props.card.single || props.card.files.length > 0) && props.card.isMissing(0))
+/** Rows and choices keep a small space to Send; under a field the field's own is enough. */
+const lastIsList = computed(() => (props.card.files.length ? !props.card.draft.changing : Boolean(props.card.questions.at(-1)?.choices)))
+const firstMissing = computed(() => (props.card.single || props.card.files.length > 0) && props.card.isMissing(0))
 const hint = (index: number): string => {
   const question = props.card.questions[index]!
   return [question.multiple && props.card.t('userRequest.multiple'), question.optional && props.card.t('userRequest.optional')].filter(Boolean).join(' · ')
