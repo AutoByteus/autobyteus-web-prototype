@@ -79,6 +79,12 @@ export const MOBILE_RUNS = [
   { id: 'mx-rua-heating', kind: 'agent', name: 'Documentation Writer', summary: 'Compare the offers for the new heating', status: 'idle', minutes: 15 },
   { id: 'mx-rua-confirm', kind: 'agent', name: 'Documentation Writer', summary: 'Order new paper', status: 'idle', minutes: 45 },
   { id: 'mx-rua-lamp', kind: 'agent', name: 'Documentation Writer', summary: 'Write the shop page for the lamp', status: 'idle', minutes: 1200 },
+  // request-user-action-1016: three more only in the frames of its review page.
+  ...(typeof window !== 'undefined' && /^card-[abc]/.test(window.name) ? [
+    { id: 'mx-rua-trip', kind: 'agent', name: 'Research Assistant', summary: 'Book the train to Hamburg', status: 'idle', minutes: 8 },
+    { id: 'mx-rua-topics', kind: 'agent', name: 'Documentation Writer', summary: 'Plan the next newsletter', status: 'idle', minutes: 26 },
+    { id: 'mx-rua-menu', kind: 'agent', name: 'Documentation Writer', summary: 'Make the menu for the café', status: 'idle', minutes: 34 },
+  ] : []),
   { id: 'mx-da-0001', kind: 'agent', name: 'Daily Assistant', summary: 'Summarize the 1.6 release notes for the pilot customers', status: 'idle', minutes: 6 },
   {
     id: 'mx-org-0001', kind: 'org', name: 'Product Launch Org', summary: 'Prepare the 1.6 launch', status: 'running', minutes: 24,

@@ -1,0 +1,188 @@
+import { computed, nextTick, reactive, useId, type ComputedRef, type Ref } from 'vue'
+import type { RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
+import { deliverAnswer, draftOf, exampleOfRun, travel } from '~/prototype/user-requests/userRequestsWorld'
+import { filledIn, requestName } from '~/utils/userRequests/requestAnswers'
+import { useLocalization } from '~/composables/useLocalization'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
+import { useComputerFocus } from '~/composables/useComputerFocus'
+import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation'
+import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal'
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
+import { determineFilePreviewType } from '~/utils/fileExplorer/fileTypePolicy'
+import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction'
+
+/**
+ * request-user-action-1016 (design): what the card of an open request does, whatever it looks like: picking, writing, what
+ * is missing, Send, the files, the agent's computer. The `…Attrs` give a control its state, its keys and its words for a
+ * screen reader; the card gives it its look.
+ */
+type Options = {
+  request: ComputedRef<UserRequest | null>
+  runId: () => string
+  root: Ref<HTMLElement | null>
+  openFile: (action: ConversationFileLink) => void
+}
+
+export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }: Options) => {
+  const { t } = useLocalization()
+  const phone = isMobileRemoteAccessRuntime()
+  const titleId = `user-request-${useId()}`
+  const questionId = (index: number) => `${titleId}-q${index}`
+  const fieldId = (index: number) => `${titleId}-f${index}`
+  const missingId = (index: number) => `${titleId}-m${index}`
+
+  const questions = computed<RequestQuestion[]>(() => (request.value?.action === 'answer_questions' ? request.value.questions : []))
+  const files = computed<string[]>(() => (request.value?.action === 'review_files' ? request.value.reference_files : []))
+  const computerId = computed(() => (request.value?.action === 'other' ? request.value.computer_id ?? null : null))
+  const name = computed(() => (request.value ? requestName(request.value, t) : ''))
+  const single = computed(() => questions.value.length === 1)
+  const draft = computed(() => draftOf(request.value?.id ?? ''))
+
+  const isMissing = (index: number) => draft.value.missing.includes(index)
+  const isAnswered = (index: number) => {
+    const answer = draft.value.answers[index]
+    return Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim())
+  }
+  const isPicked = (index: number, choice: string) => {
+    const answer = draft.value.answers[index]
+    return Array.isArray(answer) && answer.includes(choice)
+  }
+  const missing = computed(() => questions.value.flatMap((question, index) => (question.optional || isAnswered(index) ? [] : [index])))
+  /** Whether Send has something to send: every answer that is needed, and at least one. */
+  const ready = computed(() => {
+    if (questions.value.length) return !missing.value.length && questions.value.some((_, index) => isAnswered(index))
+    return !draft.value.changing || Boolean(draft.value.review.trim())
+  })
+
+  // --- Picking and writing ---
+  const answered = (index: number) => { draft.value.missing = draft.value.missing.filter((item) => item !== index); draft.value.failed = null }
+  const pick = (index: number, choice: string, keep = false) => {
+    const { choices = [], multiple } = questions.value[index]!
+    const before = choices.filter((item) => isPicked(index, item))
+    if (keep && before.includes(choice)) return
+    const next = before.includes(choice) ? before.filter((item) => item !== choice) : multiple ? [...before, choice] : [choice]
+    // In the order the agent listed them, whatever the order he picked them in.
+    draft.value.answers[index] = choices.filter((item) => next.includes(item))
+    answered(index)
+  }
+  const moveChoice = (event: KeyboardEvent, index: number) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+    const choices = questions.value[index]?.choices ?? []
+    if (!step) return
+    event.preventDefault()
+    const button = event.currentTarget as HTMLButtonElement
+    const buttons = [...(button.closest('[role="radiogroup"]')?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])]
+    const next = (buttons.indexOf(button) + step + choices.length) % choices.length
+    pick(index, choices[next]!, true)
+    buttons[next]?.focus()
+  }
+  const grow = (field: HTMLTextAreaElement) => { field.style.height = 'auto'; if (field.scrollHeight) field.style.height = `${field.scrollHeight}px` }
+  const vAutoGrow = { mounted: grow }
+
+  /** Enter goes to the next question, and sends from the last one; Shift+Enter is a new line. On the phone it is a new line, as in the message box. */
+  const onEnter = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || phone) return
+    event.preventDefault()
+    const index = Number((event.target as HTMLElement).dataset.question)
+    const next = [...(root.value?.querySelectorAll<HTMLElement>('textarea, [role="radio"][tabindex="0"], [role="checkbox"]') ?? [])].find((stop) => Number(stop.dataset.question) > index)
+    if (next) next.focus()
+    else void submit()
+  }
+
+  const describedBy = (index: number) => (isMissing(index) ? missingId(index) : undefined)
+  const groupAttrs = (index: number) => {
+    const question = questions.value[index]!
+    if (!question.choices) return { 'data-testid': 'user-request-question' }
+    return {
+      'role': question.multiple ? 'group' : 'radiogroup', 'aria-labelledby': questionId(index), 'aria-describedby': describedBy(index),
+      'aria-invalid': isMissing(index) || undefined, 'aria-required': question.multiple || question.optional ? undefined : true, 'data-testid': 'user-request-question',
+    }
+  }
+  const choiceAttrs = (index: number, choice: string) => {
+    const { choices = [], multiple } = questions.value[index]!
+    const stop = Math.max(0, choices.findIndex((item) => isPicked(index, item)))
+    return {
+      'type': 'button' as const, 'role': multiple ? 'checkbox' : 'radio', 'aria-checked': isPicked(index, choice), 'aria-describedby': describedBy(index),
+      'tabindex': multiple || choices[stop] === choice ? 0 : -1, 'disabled': draft.value.sending, 'data-question': index, 'data-testid': 'user-request-choice',
+      'onClick': () => pick(index, choice), 'onKeydown': (event: KeyboardEvent) => { if (!multiple) moveChoice(event, index) },
+    }
+  }
+  const fieldAttrs = (index: number) => {
+    const review = !questions.value.length
+    return {
+      'id': fieldId(index), 'rows': 1, 'value': review ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
+      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
+      'data-question': index, 'data-testid': 'user-request-field',
+      'onInput': (event: Event) => {
+        const field = event.target as HTMLTextAreaElement
+        if (review) draft.value.review = field.value
+        else draft.value.answers[index] = field.value
+        answered(index)
+        grow(field)
+      },
+      'onKeydown': onEnter,
+    }
+  }
+
+  // --- Files and the computer ---
+  const fileName = (path: string) => path.split('/').filter(Boolean).at(-1) ?? path
+  const fileAttrs = (path: string) => ({
+    'type': 'button' as const, 'title': path, 'aria-label': t('userRequest.openFile', { name: fileName(path) }), 'data-testid': 'user-request-file',
+    'onClick': () => emitFile({ kind: 'absolute', id: path, rawCandidate: path, normalizedCandidate: path, sourceKind: 'inline-code', displayLabel: fileName(path), previewType: determineFilePreviewType(path) } as ConversationFileLink),
+  })
+  const { setActiveTab } = useRightSideTabs()
+  const revealTool = useWorkspaceToolReveal()
+  const { openComputer } = useComputerFocus()
+  const phoneNavigation = phone ? useMobileNavigation() : null
+  const show = () => {
+    if (!computerId.value) return
+    if (phoneNavigation) void phoneNavigation.openComputer(computerId.value)
+    else void openComputer(computerId.value, (tab) => (revealTool ? revealTool(tab) : setActiveTab(tab)))
+  }
+
+  // --- The two ways of a review ---
+  const keepSendInView = async () => {
+    await nextTick()
+    root.value?.querySelector('[data-send-row]')?.scrollIntoView({ block: 'nearest' })
+  }
+  /** Opens the field, or goes back to the two ways; what he typed stays until he sends something. */
+  const toggleChange = async () => {
+    draft.value.changing = !draft.value.changing
+    draft.value.missing = []
+    draft.value.failed = null
+    if (draft.value.changing) await focusQuestion(0)
+    else { await nextTick(); root.value?.querySelector<HTMLElement>('[data-testid="user-request-change"]')?.focus({ preventScroll: true }) }
+    await keepSendInView()
+  }
+
+  // --- Send ---
+  const focusQuestion = async (index: number) => {
+    await nextTick()
+    const field = root.value?.querySelector<HTMLElement>(`textarea[data-question="${index}"], [data-question="${index}"][tabindex="0"]`)
+    field?.focus({ preventScroll: true })
+    field?.closest('[data-testid="user-request-question"]')?.scrollIntoView({ block: 'nearest' })
+  }
+  const submit = async () => {
+    const asked = request.value
+    const example = exampleOfRun(runId())
+    if (!asked || !example || draft.value.sending) return
+    const parts = filledIn(asked, draft.value, t)
+    draft.value.missing = asked.action === 'review_files' && draft.value.changing && !parts.length ? [0] : missing.value
+    if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
+    // Nothing filled in: every question was optional, the files are fine, or the thing is done.
+    if (!parts.length) parts.push({ ask: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review_files: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
+    const mine = draft.value
+    mine.sending = true
+    mine.failed = null
+    const outcome = await travel()
+    mine.sending = false
+    if (outcome !== 'arrived') { mine.failed = outcome; void keepSendInView(); return }
+    deliverAnswer(example, parts, '', asked.action !== 'review_files' || !mine.changing)
+  }
+
+  return reactive({
+    t, phone, titleId, questionId, fieldId, missingId, request, questions, files, computerId, name, single, draft, missing, ready,
+    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
+  })
+}
+export type UserRequestCard = ReturnType<typeof useUserRequestCard>

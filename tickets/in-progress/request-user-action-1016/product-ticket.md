@@ -22,23 +22,21 @@
 
 ## Design
 
-- Card: one quiet white card with the app's gray border; the amber hand in its left margin is its only accent. It takes the
-  place of the tool call's own line while open. One question is its own heading; from two on "Answer 2 questions".
-- Closed: one small gray line without a box: "Asked 1 question", "Asked for a review of 2 files", "Asked: Sign in to
-  LinkedIn". On the computer a click opens the activity; on the phone it is plain text.
-- Questions: the question in medium weight, its field or choices close under it, a clearly larger space to the next. A picked
-  choice has a blue tint and a check mark and keeps its size. Choices with a long one among them stand one under the other in
-  full width. "optional" stands at the end of the question's line; "Please answer" comes in the same place, kept free, so
-  nothing moves; with one question it stands beside Send, so the heading keeps the whole line.
-- Review: the files as plain links, then "Looks good" and "Ask for changes". The second opens the field with Send and Back;
-  what he typed stays, and is sent only while the field is open.
-- `other`: the name and the buttons on one line, the card only as wide as they need; a long name (or the phone) puts the buttons
-  below. With a computer Show is the main button and Done the second; without one Done is the main one.
+- The card's look is open: three directions, one to be chosen (revision 4). The former plain card is refused and gone. What it
+  does is the same in all three (`composables/useUserRequestCard.ts`):
+  - A "Message box" (`RequestBoxCard.vue`): one white box like the message box, an amber head with the hand and the question,
+    rows with a radio or a check box, thin lines, the round Send in the corner; own words are written straight into the box.
+  - B "Note" (`RequestNoteCard.vue`): a warm amber sheet, large question, white tiles with letters (one) or check boxes
+    (several), files as sheets, a black Send with its word.
+  - C "Conversation" (`RequestReplyCard.vue`): no frame; the question in large type, blue replies, Send comes beside the picked
+    one; several questions one at a time, what he answered stays above and a click changes it.
+  - In all: Send is pale until there is something to send; pressed pale it says "Please answer". A dead connection is said beside Send.
+- Closed: one small gray line without a box: "Asked 1 question", "Asked: Sign in to LinkedIn". On the computer a click opens
+  the activity; on the phone it is plain text.
 - His message: the question in gray, the answer under it; a message from the box ends with his own words.
-- Mark: the row of the agent that asked says "Needs you" (需要你) at its end in the place of the age; the title gives way, the
-  words never. A row above it has the hand after its name only while it is folded and so hides that agent. No hand beside the
-  words, neither in rows nor in the headings nor on a Task. On a waiting row the red stop square comes on hover and keyboard
-  focus only. The list's heading, the strip and the phone's back button carry the hand while another agent waits.
+- Mark (approved by the founder, 2026-12-30): the hand alone, directly after the name, in every list and on a Task's page; on
+  the row of the agent that waits and on a row folded over one, never twice on a row. Age and stop square stay as they were. No
+  hand on the list's heading; the closed list's strip and the phone's way back have one. Tooltip and screen reader: "Needs you".
 
 ## Simulation
 
@@ -47,6 +45,9 @@
 - Seeds for pictures (localStorage): `autobyteus.design.userRequest.next` = `not_sent` | `unknown` | `slow`;
   `autobyteus.design.userRequest.only` = example keys, comma separated.
 
+- Review page `/review-1016` (design-only; goes with the two directions not chosen, with `plugins/98.card-review.client.ts` and
+  `prototype/user-requests/cardDirection.ts`): the app in one frame per direction, named `card-a|b|c`; three more examples there only.
+
 ## Checked In The Browser
 
 1440 px and 390 px, English and Chinese; a tablet width; a window shortened as by the phone's keyboard. All cards and states,
@@ -54,6 +55,8 @@ the message box with a half-filled form, both delivery failures, Show and files 
 Team's member, stop, archive, reload, two tabs, keyboard only, long texts. Revision 2 looked at again in full
 (all three views of the list, folded and unfolded; the narrowest list; a stopped agent; screen-reader text of missing answers).
 Not checked: a real phone.
+Revision 4: all three directions, each example, empty and filled, 1560/1440 px and 390 px; English and Chinese; hover, keyboard,
+missing answers, sending, not sent, sent, six questions by keyboard, Start again, the page over the home network. Pictures: `review-4/`.
 
 ## Review
 
@@ -68,3 +71,8 @@ Not checked: a real phone.
   existing fold motion: measured, no overlap after it.
 - 2026-12-30, Solution Designer: look and logic of f1030a6c approved. One change: the phone's closed line is plain text, no tap
   and no arrow (done). The phone activity's missing details are his follow-up FU-003. The founder looks at the design now.
+- 2026-12-30, the founder, through the Solution Designer (revision 3): likes the small hands; the hand instead of "Needs you"
+  everywhere, none on the list's heading (done, bc86f3d7).
+- 2026-12-30, the founder, through the Solution Designer (revision 4): the card is refused ("it doesn't have any style at all",
+  "pretty ugly"). Three directions side by side, A recommended. Directly to me the same day: read the design yourself so that
+  layout and colour are clean. He chooses; the specification comes after that.
