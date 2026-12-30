@@ -165,18 +165,20 @@
     </form>
   </section>
 
-  <button
+  <!-- On the phone it is plain text: his message under it shows what he answered, and the phone's activity has no details. -->
+  <component
+    :is="phone ? 'p' : 'button'"
     v-else
-    type="button"
-    class="flex max-w-full items-center gap-1.5 rounded text-left text-xs leading-5 text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:max-w-xl"
-    :class="phone ? 'min-h-11' : 'my-2 py-0.5'"
+    :type="phone ? undefined : 'button'"
+    class="my-2 flex max-w-full items-center gap-1.5 py-0.5 text-left text-xs leading-5 text-gray-500 sm:max-w-xl"
+    :class="phone ? '' : 'rounded hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'"
     data-testid="user-request-closed"
-    @click="openActivity"
+    v-on="phone ? {} : { click: openActivity }"
   >
     <Icon icon="heroicons:hand-raised-20-solid" class="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-    <span class="min-w-0 truncate">{{ closedLine }}</span>
-    <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-  </button>
+    <span class="min-w-0" :class="phone ? 'break-words' : 'truncate'">{{ closedLine }}</span>
+    <Icon v-if="!phone" icon="heroicons:chevron-right-20-solid" class="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -342,11 +344,10 @@ const submit = async () => {
 };
 
 // --- Closed ---
-/** The whole request, in the activity: the tab beside the chat, or the phone's screen. */
+/** The whole request, in the activity beside the chat (computer only). */
 const openActivity = () => {
   const runId = activeContextStore.activeAgentContext?.state.runId;
   if (runId) useAgentActivityStore().setHighlightedActivity(runId, props.segment.invocationId);
-  if (phoneNavigation) void phoneNavigation.openView('activity');
-  else setActiveTab('progress');
+  setActiveTab('progress');
 };
 </script>

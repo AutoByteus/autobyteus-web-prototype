@@ -25,7 +25,7 @@
 - Card: one quiet white card with the app's gray border; the amber hand in its left margin is its only accent. It takes the
   place of the tool call's own line while open. One question is its own heading; from two on "Answer 2 questions".
 - Closed: one small gray line without a box: "Asked 1 question", "Asked for a review of 2 files", "Asked: Sign in to
-  LinkedIn". A click opens the activity (on the phone its screen).
+  LinkedIn". On the computer a click opens the activity; on the phone it is plain text.
 - Questions: the question in medium weight, its field or choices close under it, a clearly larger space to the next. A picked
   choice has a blue tint and a check mark and keeps its size. Choices with a long one among them stand one under the other in
   full width. "optional" stands at the end of the question's line; "Please answer" comes in the same place, kept free, so
@@ -66,3 +66,5 @@ Not checked: a real phone.
 - 2026-12-30, the founder, through the Solution Designer (revision 2): cleaner look and clearer logic; the design above. It
   settles the hands on the rows above. Rows lying over each other in an earlier picture were the 200 ms of the list's
   existing fold motion: measured, no overlap after it.
+- 2026-12-30, Solution Designer: look and logic of f1030a6c approved. One change: the phone's closed line is plain text, no tap
+  and no arrow (done). The phone activity's missing details are his follow-up FU-003. The founder looks at the design now.
