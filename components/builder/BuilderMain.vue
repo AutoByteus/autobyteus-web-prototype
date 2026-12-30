@@ -22,9 +22,9 @@
         <div class="grow-[4]" />
         <BuilderInfo />
         <div class="grow-[5]" />
-        <BuilderTitle class="relative pt-8 [@media(min-height:701px)_and_(max-height:760px)]:pt-6 [@media(max-height:700px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <BuilderTitle class="relative pt-8 [@media(min-height:720px)_and_(max-height:800px)]:pt-6 [@media(max-height:719px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
-      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:701px)_and_(max-height:760px)]:pt-8 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:pt-3">
+      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:720px)_and_(max-height:800px)]:pb-4 [@media(min-height:720px)_and_(max-height:800px)]:pt-8 [@media(max-height:719px)]:pb-2 [@media(max-height:719px)]:pt-3">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -71,7 +71,7 @@
             @reset-all="draft.members = {}"
             @layout="membersLayout = $event"
           />
-          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-3 [@media(max-height:700px)]:mt-1.5" :kind="draft.subject?.kind ?? null" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
+          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-8 [@media(min-height:720px)_and_(max-height:800px)]:mt-6 [@media(max-height:719px)]:mt-3" :kind="draft.subject?.kind ?? null" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
         </div>
         <BuilderPackage v-else />
       </div>
@@ -225,10 +225,15 @@ onMounted(() => {
 
 <style module>
 .page { container-type: inline-size; }
-/* What remains below is what an agent in the field and its sentences need; a higher window gives a third of what it has more to the end. */
-.top { min-height: calc(64% - 12rem); }
+/* A little more than half of the free height goes above the field. The second value leaves below it what an agent in the field, its sentences
+   and More need, so that a lower window does not scroll. */
+.top { min-height: min(64% - 12rem, 100% - 30.375rem); }
+@media (max-height: 800px) { .top { min-height: min(64% - 12rem, 100% - 28.875rem); } }
 /* Here the field's lower row takes two lines. */
-@container (max-width: 47.5rem) { .top { min-height: calc(64% - 14.2rem); } }
+@container (max-width: 47.5rem) {
+  .top { min-height: min(64% - 14.2rem, 100% - 32.25rem); }
+  @media (max-height: 800px) { .top { min-height: min(64% - 14.2rem, 100% - 30.75rem); } }
+}
 </style>
 
 <style scoped>

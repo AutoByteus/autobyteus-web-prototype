@@ -6,7 +6,7 @@
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
 - Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); on 2026-12-30 (SR-072) their look, the narrow window and the sharing out of the height, then (SR-073) a white page with Create and Improve as text only; the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-073
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-076
 - In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder in the app's right side, with agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
@@ -18,7 +18,7 @@
 - `origin/personal` `cc9e01d7` merged on 2026-12-28 (`d83229a4`). It brought one difference there: a tab Token at the right
 - Source compared (read only): `autobyteus-web` at `origin/personal` `8a5a843427`. No baseline refresh needed.
 - Mock data: every agent, question, output and verdict was invented for this reference. Nothing was copied. The names of our package, team and its two members are the real, public ones.
-- Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`. During the choice of the look: `~/.cache/ev927/ways.mjs` serves the same page with ways B and C at 127.0.0.1:3928 and 3929; stop it after his choice. For comparison the version with drawings (`30865716`) runs at 127.0.0.1:3930 from the detached worktree `../evaluations-927-drawings`; stop the server and remove the worktree after his choice.
+- Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`. 
 - Integration: `Pending`. Cleanup: `Pending`.
 
 ## Review
@@ -48,16 +48,16 @@
 | The sentences below the message field, the tab only with agents and teams | `489cae6b` | The sentences are right; the question above the list goes: "Just remove the 'Which agent or team should get better?'. That text." |
 | The list without a heading, switch and search as one row | `990fc206` | The user: the sentences more noticeable, "for example, color"; no link below them in a narrow window; the empty height at the bottom shared out |
 | Three ways for the sentences (A on the page, B and C beside it), no link, height shared out, "More" changes the four sentences; a look into earlier chats only when asked (DEC-048), the real tool names | `30865716` | "More" is accepted; nothing said against way A of the sentences. The drawings and the blue ground go: "It makes your eye looks not so clean"; a white page, and a font with more style |
-| Create and Improve as text only on a white page, three ways for the font (A on the page, B and C beside it), the height shared out anew | the commit after `30865716` | With the user |
+| Create and Improve as text only on a white page, three ways for the font (A on the page, B and C beside it), the height shared out anew | `43c512d5` | The font is left to us: A. The sentences: lower, not blue, lighter |
+| The sentences as plain dark text in the app's font, lower, highlighted in grey under the pointer; on the way a serif font, blue with an underline and an arrow in front, all refused by the user; the two short texts at the top in the app's font too | the commit after `43c512d5` | With the user |
 
 ## When it is approved
 
 1. Fetch and merge `origin/personal`; look at the affected pages again.
 2. Remove `pages/evaluations.vue` (the address of rounds 1 and 2).
 3. Record the approval here and in `ui-ux-spec.md`, take pictures again where something changed.
-4. With his choice of the font: put it into `BuilderInfo.vue` when it is not A (with B, delete the Fraunces font and its license), delete `review-ways/`, stop `ways.mjs`, stop the server on 3930 and remove the worktree `evaluations-927-drawings`.
-5. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
+4. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (45 pictures) · `review-ways/` (the three fonts, until his choice) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (47 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
