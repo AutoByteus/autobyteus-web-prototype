@@ -2,7 +2,7 @@
 
 ## Status
 
-- Status: `Ready for User Review`. The first page is accepted; the conversations are new since 2026-12-30 and were made right after the Solution Designer's logic review (SR-080, SR-081); the user's final approval is still to come
+- Status: `Ready for User Review`. The first page is accepted; the conversations are new since 2026-12-30 and passed the Solution Designer's logic review (SR-080, SR-081); the user's final approval is still to come
 - Request / ticket: autobyteus-927, design ticket `evaluations-927`, package `agent-evaluation-place-927`
 - Requirements: SR-081 (DEC-048, DEC-050 to DEC-063). REQ-027, steps and results in the tab Builder, is withdrawn
 - Review URL: `http://127.0.0.1:3927/agent-builder`
@@ -37,7 +37,7 @@ The builder is not part of the app. It is the agent or team with the category `a
 | D8a | The conversation itself says where the work stands and gives the results, as sentences and links | A list of steps at the right said the same again with less detail, and the app has no way to get it (DEC-057) |
 | D8b | He can write while the builder works: with text in the field the button sends, without text it stops | The app's own way (autobyteus-925). He need not stop the work to say something |
 | D9 | The conversations stand under the menu item, one row each, by the app's own rule for run rows: a single agent as an agent, a team as a team with its members below it | Visible from every page (REQ-014); he knows such rows from Workspaces, and nothing of the team is hidden (DEC-063) |
-| D9a | Only the open conversation is unfolded; it folds again when he opens another one, unless he unfolded it with the arrow | These rows stand in the main menu. In Workspaces an opened team stays unfolded; here every unfolded team would push two rows more of the menu out of sight |
+| D9a | An opened team stays unfolded until he folds it | The rule of Workspaces; one rule in both places |
 | D9b | The age stands at the right of a row | Two conversations about the same agent have the same name; the age tells them apart, as in Workspaces |
 | D10 | Without a builder, one sentence with two links stands in place of the field | The page installs nothing (DEC-025) |
 
@@ -52,7 +52,7 @@ Tried and dropped, on the user's word: the tab Builder in a conversation, with t
 | UIS-103 | Main page without a builder | `/agent-builder` | VIS-106 |
 | UIS-104 | Agent Packages with the address filled in | `/settings?section=agent-packages&source=<address>` | VIS-107 |
 | UIS-105 | Conversation | `/agent-builder/<id>` | VIS-108, 112 to 116, 121, 126 to 131, 135, 148 to 152, 154, 156, 158 |
-| UIS-106 | Rows in the left menu | every page | all; a team unfolded: VIS-112, 151, 152; a single agent: VIS-148, 149; two about the same agent: VIS-153; under the pointer: VIS-157; the delete question: VIS-117 |
+| UIS-106 | Rows in the left menu | every page | all; a team unfolded: VIS-112, 151, 152; three unfolded: VIS-159; a single agent: VIS-148, 149; two about the same agent: VIS-153; under the pointer: VIS-157; the delete question: VIS-117 |
 
 ## Main page
 
@@ -224,12 +224,12 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 - One row for each conversation. Its name is the agent's or team's he wants to improve, or else what he wrote first.
 - **A single agent as builder:** dot, name, age. No arrow, nothing below (VIS-148).
-- **A team as builder:** a small arrow at the left edge, dot, the people sign, name, age. Unfolded, its members stand below it with their own dots, drawn by the app's own list of members (`WorkspaceTeamExecutionTree`); the one he sees is highlighted.
+- **A team as builder:** a small arrow at the left edge, dot, name, age. No people sign: arrow and members say "team", as in Workspaces, and the name has the room. Unfolded, its members stand below it with their own dots, drawn by the app's own list of members (`WorkspaceTeamExecutionTree`); the one he sees is highlighted.
   - Opening the conversation unfolds it, also when he opens it by sending the first message; the coordinator is chosen.
   - A click on a member opens that member's conversation.
   - The arrow only folds and unfolds; it opens nothing. A click on the row of the open conversation does the same.
-  - A conversation he has not opened is folded. When he opens another one, the one before folds again, unless he unfolded it with the arrow (D9a).
-- With one unfolded and four folded the menu shows its other places down to Nodes or Memory at 1512 x 862, and scrolls for the rest (VIS-112, 153). The names of the members are never cut off.
+  - A conversation he has not opened is folded. An opened one stays unfolded until he folds it, also when he opens another one (D9a, VIS-159). The page keeps this until it is loaded again.
+- The menu above Workspaces scrolls, as today. At 1512 x 862 it shows the other places down to Memory with one team unfolded (VIS-156), and all five conversations and Projects with three (VIS-159). The names of the members are never cut off.
 - The dot is the app's: blue working, green idle, grey offline. For a team it is the highest state of all members: blue also while only the reviewer works (VIS-151).
 - The age, "now", "4m", "1d", stands at the right, as in the app's run rows. A member's age shows only under the pointer.
 - In the place: the newest five, those that work and the open one, then "Earlier" for all others. On every other page: those that work, and those with a message in the last 24 hours.
@@ -291,7 +291,7 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 
 ## Pictures
 
-In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 140 to 142: 1580 x 819, the size of his window; 122, 123, 138, 139 and 143 to 147 as they say; 151 to 158: 1512 x 862. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
+In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 140 to 142: 1580 x 819, the size of his window; 122, 123, 138, 139 and 143 to 147 as they say; 151 to 159: 1512 x 862. They show the current state and are taken again for the final approval only where something changes. VIS-001 to VIS-083 showed earlier designs and are deleted.
 
 | ID | Shows |
 | --- | --- |
@@ -353,6 +353,7 @@ In `visual-references/`. Window 1440 x 900; 109, 110, 129 and 134: 870 x 738; 14
 | VIS-156 | Writing while it works: the button sends |
 | VIS-157 | A row under the pointer: the bin in place of the age |
 | VIS-158 | "add it now" in the middle of the work |
+| VIS-159 | Three opened conversations, all unfolded |
 
 Only examples, not required: all agents and teams besides ours, all conversations, tasks, outputs and verdicts, model names, dates, the contents of Workspaces.
 
@@ -368,5 +369,5 @@ Only examples, not required: all agents and teams besides ours, all conversation
 ## Open
 
 - The user's final approval.
-- A wish for the builder's skill, not for the page: ask before keeping a new version also when he only wrote the agent's name. Until then REQ-006 holds only with an agent in the field (DEC-061).
+- Outside this ticket, noted by the Solution Designer for the builder's skill (package `autobyteus-agents`): ask before keeping a new version also when he only wrote the agent's name (until then REQ-006 holds only with an agent in the field, DEC-061); and whether it asks with `request_user_action`.
 - For the architecture phase: "working" must also cover the time in which the agents work in the evaluation instances and the builder itself waits. The page only needs the state.

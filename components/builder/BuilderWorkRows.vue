@@ -1,6 +1,6 @@
 <template>
-  <!-- His conversations with the Agent Builder, under its row, as the app's run rows: an agent's with its dot; a team's with the team's
-       sign and an arrow, and its members below it while it is unfolded. From every page those that work or answered within a day; in the
+  <!-- His conversations with the Agent Builder, under its row, as the app's run rows: an agent's with its dot; a team's with an
+       arrow as well, and its members below it while it is unfolded. From every page those that work or answered within a day; in the
        place the latest ones, and the others by "Earlier". -->
   <ul v-if="shown.length" class="builder-rows" data-test="builder-work-rows" :aria-label="t('agentBuilder.rows.aria')">
     <li v-for="{ work, team, unfolded } in shown" :key="work.id" class="mt-px first:mt-0.5">
@@ -19,7 +19,6 @@
             <TeamAggregateStatusDot v-if="team" :status="store.statusOf(work) as TeamStatus" />
             <StatusDot v-else :status="store.statusOf(work)" />
           </span>
-          <Icon v-if="team" icon="heroicons:user-group-20-solid" class="-mr-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate">{{ nameOf(work) }}</span>
           <span class="sr-only">{{ statusText(work) }}</span>
           <WaitingMark :waiting="handAt(builderRunId(work.id), Boolean(team) && !unfolded)" />
@@ -97,11 +96,11 @@ const all = ref(false)
 const inPlace = computed(() => route.path.startsWith('/agent-builder'))
 const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : ''))
 
-/** The open conversation is unfolded, the others are folded; what he does with the arrow holds, until he opens the conversation. */
-const byArrow = ref<Record<string, boolean>>({})
-const fold = (id: string, unfolded: boolean) => { byArrow.value = { ...byArrow.value, [id]: unfolded } }
-watch(openId, (id) => { if (byArrow.value[id] === false) { const { [id]: _, ...others } = byArrow.value; byArrow.value = others } })
-const isUnfolded = (id: string) => byArrow.value[id] ?? id === openId.value
+/** As in Workspaces: opening a conversation unfolds it, and it stays so until he folds it. */
+const unfoldedRows = ref<Record<string, boolean>>({})
+const fold = (id: string, unfolded: boolean) => { unfoldedRows.value = { ...unfoldedRows.value, [id]: unfolded } }
+watch(openId, (id) => { if (id) fold(id, true) }, { immediate: true })
+const isUnfolded = (id: string) => unfoldedRows.value[id] ?? false
 
 const shown = computed(() => store.works
   .filter((work, index) => work.state === 'working' || (inPlace.value ? all.value || index < RECENT || work.id === openId.value : Date.now() - work.lastAt < DAY))

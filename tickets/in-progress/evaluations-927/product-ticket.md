@@ -53,7 +53,8 @@
 | Create and Improve as text only on a white page, three ways for the font (A on the page, B and C beside it), the height shared out anew | `43c512d5` | The font is left to us: A. The sentences: lower, not blue, lighter |
 | The sentences as plain dark text in the app's font, lower, highlighted in grey under the pointer; on the way a serif font, blue with an underline and an arrow in front, all refused by the user; the two short texts at the top in the app's font too | `087b2228` | "The first page is good." Of the tab Builder in a conversation: "It's kind of really strange … I don't know what to show on the right side to be honest" |
 | Conversations as any other: no tab Builder, no steps, no results; the verdict and the links stand in the conversation | `fc7cf6b8` | Logic review by the Solution Designer (SR-080): not passed, seven points. The user: "if it's a team, I think it should show as a team" |
-| The seven points: a team with its members in the menu; no "@" menu on the first page; the order asks before a new version is kept; an agent from a package gets a second agent; a true delete question; the age at the rows; writing while it works | the commit after `abc1fe3e` | With the Solution Designer |
+| The seven points: a team with its members in the menu; no "@" menu on the first page; the order asks before a new version is kept; an agent from a package gets a second agent; a true delete question; the age at the rows; writing while it works | `0856a9db` | Passed the second logic review, with two small corrections. The user confirms the rule: "just like … the left side, like a run tree, like an agent run" |
+| No people sign in a team's row; an opened team stays unfolded until he folds it | the commit after `0856a9db` | With the Solution Designer, then the user for his final yes |
 
 ## When it is approved
 
@@ -64,4 +65,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (58 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (59 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
