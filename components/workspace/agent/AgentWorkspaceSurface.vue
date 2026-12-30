@@ -15,7 +15,7 @@
         <h4 class="truncate text-base font-medium text-gray-800" :title="headerFullTitle" data-test="agent-workspace-title">{{ headerTitle }}</h4>
         <!-- autobyteus-278: the node that runs this run, next to its name. -->
         <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" size="header" />
-        <AgentStatusDisplay :status="target.context.state.currentStatus" :waiting="openRequestIdOf(target.context.state.runId) !== null" />
+        <AgentStatusDisplay :status="target.context.state.currentStatus" />
       </div>
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
@@ -55,7 +55,6 @@ import { computed, ref, watch } from 'vue'
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget'
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'
 import AgentStatusDisplay from '~/components/workspace/agent/AgentStatusDisplay.vue'
-import { useWaitingForYou } from '~/composables/useWaitingForYou'
 import WorkspaceHeaderActions from '~/components/workspace/common/WorkspaceHeaderActions.vue'
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
@@ -65,8 +64,6 @@ import { useRemoteRunView } from '~/composables/remoteRuns/useRemoteRunView'
 import { useStandaloneRunTitle } from '~/composables/chat/useStandaloneRunTitle'
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu'
 import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
-
-const { openRequestIdOf } = useWaitingForYou()
 
 const props = withDefaults(defineProps<{
   target: ActiveAgentWorkspaceTarget

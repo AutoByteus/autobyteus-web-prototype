@@ -6,12 +6,12 @@
         <WaitingBadge v-if="anotherWaits" place="right-1 top-1.5" />
       </button>
       <div class="flex h-12 min-w-0 flex-1 items-center gap-2 px-2" data-testid="mobile-run-title">
-        <span v-if="!waits" class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
+        <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-base font-semibold leading-5" data-testid="mobile-run-name">{{ displayName }}</span>
           <span class="flex min-w-0 items-center gap-1.5">
             <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" />
-            <span class="min-w-0 truncate text-xs leading-4" :class="waits ? 'font-medium text-amber-700' : 'text-slate-500'" data-testid="mobile-run-subtitle">{{ subtitle }}</span>
+            <span class="min-w-0 truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-subtitle">{{ subtitle }}</span>
           </span>
         </span>
       </div>
@@ -88,12 +88,11 @@ const recoveryStates = useTeamStreamRecoveryStore();
 const recoveryNotice = computed(() => props.target.kind === 'standalone_team_member'
   && recoveryStates.stateOf(props.target.team.rootRunId) === 'exhausted'
   ? t('workspace.team.recovery.exhausted') : null);
-/** request-user-action-1016 (design): this agent waits: the line says so instead of its status. The way back carries the mark while another one does. */
-const { openRequestIdOf, anyWaits } = useWaitingForYou();
-const waits = computed(() => openRequestIdOf(props.target.context.state.runId) !== null);
+const subtitle = computed(() => subjectLine.value.subtitle);
+/** request-user-action-1016 (design): the way back carries the hand while another agent waits. */
+const { anyWaits } = useWaitingForYou();
 const anotherWaits = computed(() => anyWaits(props.target.context.state.runId));
 const backLabel = computed(() => (anotherWaits.value ? `Back to runs. ${t('userRequest.waiting')}` : 'Back to runs'));
-const subtitle = computed(() => (waits.value ? [t('userRequest.waiting'), props.parentName ? `in ${props.parentName}` : ''].filter(Boolean).join(' · ') : subjectLine.value.subtitle));
 
 /**
  * Messages for every target with a messages view, as the desktop's tab (autobyteus-565 DEC-001): a Team's or an Org's

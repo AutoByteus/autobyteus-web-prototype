@@ -83,6 +83,7 @@
           <span class="truncate">
             {{ formatRunLabel(run.summary) }}
           </span>
+          <WaitingMark :waiting="handAt(run.runId)" />
         </div>
         <div class="ml-2 flex flex-shrink-0 items-center gap-1">
           <button
@@ -90,8 +91,7 @@
             type="button"
             data-test="terminate-agent-run"
             :data-run-id="run.runId"
-            class="inline-flex h-5 w-5 items-center justify-center rounded text-red-500 transition-[opacity,color,background-color] hover:bg-red-50 hover:text-red-600 disabled:text-gray-400 disabled:hover:text-gray-400 disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
-            :class="{ 'md:opacity-0 md:group-hover/run-row:opacity-100 md:group-focus-visible/run-row:opacity-100 md:group-has-[:focus-visible]/run-row:opacity-100': needsYou(run.runId) }"
+            class="inline-flex h-5 w-5 items-center justify-center rounded text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:text-gray-400 disabled:hover:text-gray-400 disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
             :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.terminate_run')"
             :aria-label="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.terminate_run')"
             :disabled="state.isRunTerminating(run.runId)"
@@ -130,8 +130,7 @@
           >
             <Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" />
           </button>
-          <NeedsYou v-if="needsYou(run.runId)" class="ml-0.5" />
-          <span v-else class="text-xs text-gray-400">
+          <span class="text-xs text-gray-400">
             {{ formatRelativeTime(run.lastActivityAt) }}
           </span>
         </div>
@@ -253,7 +252,7 @@
                 :background-tasks-running="teamRunBackgroundTasks(team)"
               />
               <span class="truncate font-medium">{{ formatTeamRunLabel(team) }}</span>
-              <WaitingMark :waiting="!state.isTeamExpanded(team.teamRunId) && waitsAt(team.teamRunId)" />
+              <WaitingMark :waiting="handAt(team.teamRunId, !state.isTeamExpanded(team.teamRunId))" />
             </button>
 
             <div class="ml-2 flex flex-shrink-0 items-center gap-1">
@@ -321,7 +320,6 @@
 </template>
 
 <script setup lang="ts">
-import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
@@ -369,7 +367,7 @@ import { useApplicationRunOwner } from '~/composables/applications/useApplicatio
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 import { useLocalization } from '~/composables/useLocalization';
 
-const { anyOf, waitsAt, needsYou } = useWaitingForYou();
+const { anyOf, handAt } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore();
 

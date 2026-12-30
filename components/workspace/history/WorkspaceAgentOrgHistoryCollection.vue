@@ -68,7 +68,7 @@
             >
               <span class="mr-1.5 h-2 w-2 flex-none rounded-full" :class="run.isActive ? 'bg-emerald-500' : 'bg-gray-300'" :aria-label="run.isActive ? t('workspace.agentOrg.history.running') : t('workspace.agentOrg.history.stopped')" />
               <span class="truncate font-medium">{{ runLabel(run, group.name) }}</span>
-              <WaitingMark :waiting="!isRunExpanded(run.rootRunId) && waitsAt(run.rootRunId)" />
+              <WaitingMark :waiting="handAt(run.rootRunId, !isRunExpanded(run.rootRunId))" />
             </button>
             <div class="ml-2 flex flex-none items-center gap-1">
               <button
@@ -134,7 +134,7 @@ import type { AgentOrgHistoryDefinitionGroup, AgentOrgRunHistoryItem } from '~/s
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue'
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore'
 
-const { anyOf, waitsAt } = useWaitingForYou()
+const { anyOf, handAt } = useWaitingForYou()
 
 const definitionAvatars = useDefinitionAvatarStore()
 

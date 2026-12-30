@@ -58,7 +58,7 @@
           icon-class="h-3.5 w-3.5" alt="" aria-hidden="true"
         />
         <span class="min-w-0 flex-1">
-          <span class="flex min-w-0 items-center"><span class="truncate" :class="entry.kind === 'agent' ? 'font-medium' : 'font-semibold'" data-test="run-list-row-name">{{ entry.name }}</span><WaitingMark :waiting="hasRowsUnder && !rowExpanded && waitsAt(entry.runId) && !needsYou(entry.runId)" /></span>
+          <span class="flex min-w-0 items-center"><span class="truncate" :class="entry.kind === 'agent' ? 'font-medium' : 'font-semibold'" data-test="run-list-row-name">{{ entry.name }}</span><WaitingMark :waiting="handAt(entry.runId, hasRowsUnder && !rowExpanded)" /></span>
           <span class="block truncate text-[0.6875rem] font-normal leading-4" :class="selected ? 'text-indigo-700' : 'text-gray-500'" data-test="run-list-row-title">{{ label }}</span>
         </span>
       </button>
@@ -72,7 +72,6 @@
         :busy-delete="busy.remove"
         :labels="actionLabels"
         :age="age"
-        :needs-you="needsYou(entry.runId)"
         @stop="stop"
         @archive="archive"
         @delete="remove"
@@ -117,7 +116,6 @@
 </template>
 
 <script setup lang="ts">
-import NeedsYou from '~/components/workspace/common/NeedsYou.vue';
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
 import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
@@ -146,7 +144,7 @@ import type { RunListEntry } from '~/utils/runListProjection'
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue'
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore'
 
-const { waitsAt, needsYou } = useWaitingForYou();
+const { handAt } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore()
 

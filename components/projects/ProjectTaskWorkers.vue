@@ -31,13 +31,11 @@
           aria-hidden="true"
         >{{ initials }}</span>
         <span class="min-w-0 truncate" :class="[root.kind === 'team' ? 'font-semibold' : 'font-medium', presentation.muted ? 'text-slate-400' : 'text-slate-700']" data-testid="project-task-root-name">{{ displayName }}</span>
+        <WaitingMark :waiting="waits" />
         <span class="ml-auto inline-flex flex-shrink-0 items-center gap-1.5 pl-2" :class="presentation.state === 'failed' ? 'font-medium text-red-600' : 'text-slate-500'" data-testid="project-task-root-status">
-          <span v-if="waits" class="font-medium text-amber-700" data-test="task-root-waiting">{{ t('userRequest.waiting') }}</span>
-          <template v-else>
           <Icon v-if="presentation.state === 'failed'" icon="heroicons:exclamation-circle-20-solid" class="h-3.5 w-3.5" aria-hidden="true" />
           <StatusDot v-else :status="presentation.state as AgentStatus" />
           {{ t(TASK_ROOT_STATE_LABEL_KEYS[presentation.state]) }}
-          </template>
         </span>
         <Icon v-if="presentation.openable" icon="heroicons:chevron-right-20-solid" class="h-3.5 w-3.5 flex-shrink-0 text-slate-300 group-hover/root:text-slate-500" aria-hidden="true" />
         <!-- A root that cannot be opened keeps the chevron's space, so every status lines up. -->
@@ -53,6 +51,7 @@ import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import StatusDot from '~/components/workspace/common/StatusDot.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
 import { useWaitingForYou } from '~/composables/useWaitingForYou'
 import { useTaskRootNavigation } from '~/composables/projects/useTaskRootNavigation'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'

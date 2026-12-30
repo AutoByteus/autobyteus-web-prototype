@@ -1,7 +1,5 @@
 <template>
-  <!-- request-user-action-1016 (design): the agent waits for the user; that says more than Idle. -->
-  <span v-if="waiting" class="flex-shrink-0 whitespace-nowrap text-sm font-medium text-amber-700" data-test="agent-status-waiting">{{ t('userRequest.waiting') }}</span>
-  <div v-else :class="containerClasses" :title="`Agent Status: ${visuals.text}`">
+  <div :class="containerClasses" :title="`Agent Status: ${visuals.text}`">
     <div :class="dotClasses"></div>
     <span :class="textClasses">{{ visuals.text }}</span>
   </div>
@@ -9,19 +7,15 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from 'vue';
-import { useLocalization } from '~/composables/useLocalization';
 import { useStatusVisuals } from '~/composables/useStatusVisuals';
 
 const props = withDefaults(defineProps<{
   status: string;
   variant?: 'default' | 'compact';
-  waiting?: boolean;
 }>(), {
   variant: 'default',
-  waiting: false,
 });
 
-const { t } = useLocalization();
 const { status, variant } = toRefs(props);
 const { visuals } = useStatusVisuals(status);
 
