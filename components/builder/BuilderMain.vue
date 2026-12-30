@@ -35,7 +35,6 @@
             :placeholder="t(draft.subject ? 'agentBuilder.field.better' : 'agentBuilder.field.empty')"
             :skill-options="builder?.kind === 'team' ? null : options.skillOptions.value"
             :skills-all-installed="options.skillsAllInstalled.value"
-            :mention-source="mentionSource"
             :sendable="Boolean(draft.subject)"
             :send-blocked-reason="config.llmModelIdentifier ? null : t('chat.model.chooseModel')"
             autofocus
@@ -99,7 +98,6 @@ import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
 import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
-import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
 import { useLocalization } from '~/composables/useLocalization'
 import type { Builder } from '~/prototype/builder/builderWorld.mjs'
 import { sameRunWorkspaceChoice } from '~/services/workspace/runWorkspaceChoice'
@@ -164,10 +162,7 @@ const builder = computed(() => store.builders.find((entry) => entry.id === store
 const chooseBuilder = (choice: Builder) => { if (choice.id !== builder.value?.id) draft.value.members = {}; store.chosenBuilder = choice.id; focus() }
 const team = computed(() => (builder.value?.kind === 'team' ? teams.agentTeamDefinitions.find((entry) => entry.id === builder.value!.id) ?? null : null))
 const options = useChatComposerOptions(computed(() => (builder.value?.kind === 'agent' ? builder.value.id : null)))
-const mentionSource = computed<MentionCandidateSource | null>(() => (builder.value ? {
-  kind: 'draft', focusedName: team.value?.coordinatorMemberName || builder.value.name,
-  target: builder.value.kind === 'team' ? { kind: 'team', teamDefinitionId: builder.value.id } : { kind: 'agent', agentDefinitionId: builder.value.id },
-} : null))
+/* No `@` here: it would hand the task to the agent he names. An agent he wants to improve is dragged or clicked into the field, or named in his words. */
 
 const target = computed<ComposerTarget>(() => ({
   key: draft.value.id, context: draft.value.context, draftOwner: buildAgentDraftContextFileOwner(draft.value.id), access: 'draft',

@@ -260,7 +260,7 @@ export const COMPARISONS = {
  * chats (DEC-048); `change`: what its new version does differently, `learned`: the same after such a look.
  */
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', saw: 'In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
+  'agent-researcher': { script: 'sources', noTools: 'It has no browser tool in a test, so I cannot check how it reads pages in a browser.', intro: 'Research Assistant looks things up and sums them up for you.', improved: 'Looks things up and sums them up, with a link for every claim.', saw: 'In your last five chats you asked it twice where a number comes from.', change: 'I wrote a new version. It links every claim to the place where it read it, and says when it found nothing.' },
   'agent-writer': { script: 'notes', intro: 'Documentation Writer writes release notes and short guides.', saw: 'In your last four chats you asked it twice to shorten the notes, and it needed four tries to find the list of changes.', change: 'I wrote a new version. It gives each change one line, and starts with the place where you see it.', learned: 'I wrote a new version. It gives each change one line, starts with the place where you see it, and knows where the list of changes is.' },
   'product-video-producer': { script: 'plan', intro: 'Product Video Producer makes short videos about a product.', saw: 'In your one chat with it so far, nothing went wrong, so I start with tests.', change: 'I wrote a new version that does it the way you say.',
     noTools: 'It has no browser, image or video tools in a test, so I can only evaluate how it plans a video.' },
@@ -342,7 +342,7 @@ export const ANY_IDEA = { script: 'any', question: 'Who reads the result, and wh
 /** The builder's own sentences and the answers to click. */
 export const TEXT = {
   /** The fixed order the page gives for an agent he chose; what he wrote goes before it, such as "change nothing". */
-  order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason.${text ? ` This comes first:\n\n${text}` : ''}`,
+  order: (target, text) => `${target.name}: evaluate this ${target.kind}, and improve it where you find a reason. Keep a new version only if I say yes.${text ? ` This comes first:\n\n${text}` : ''}`,
   goodIdea: 'Good idea.',
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}** is ready: ${subject.members.join(', ').replace(/, ([^,]+)$/, ' and $1')}. You find it under Agent Teams. Tell me here when something bothers you.` : `**${subject.name}** is ready. You find it under Agents. Tell me here when something bothers you.`),
   task: (at, total, request) => `Task ${at} of ${total}: ${request}`,
@@ -354,7 +354,9 @@ export const TEXT = {
   seeFound: 'See what I found',
   namedDone: 'I changed nothing.',
   goesOnFrom: (at, total) => `I had to stop. I go on with task ${at} of ${total}.`,
-  keptCopy: (name, from) => `Done. ${name} works like this from your next chat on. It came from the package ${from}, so I keep the new version as your own copy. An update of the package does not change it.`,
+  /** A package's agent stays, so the new version is one of his own beside it. */
+  improvedName: (name, at) => `${name} (improved${at ? ` ${at}` : ''})`,
+  keptCopy: (kept, name, from) => `Done. The new version is **${kept.name}**. You find it under ${kept.kind === 'team' ? 'Agent Teams' : 'Agents'}, and it is yours. ${name} stays there as it was: it belongs to the package ${from}, and the next update would overwrite a change.`,
   page: { title: (name) => `${name}: old and new`, titleOne: (name) => `${name}: what it wrote`, old: 'Old version', now: 'New version', task: 'Task', titleFound: (name) => `${name}: what I found`, feedback: 'Your feedback', struggled: 'Where it struggled', worked: (what) => `What worked: ${what}`, seen: (chats) => `Seen in ${chats.map((chat) => `"${chat}"`).join(' and ')}`, change: 'What I would change' },
   read: (name) => `I have read how ${name} works.`,
   noChats: 'You have no earlier chats with it, so I start with tests.',
@@ -368,7 +370,7 @@ export const TEXT = {
   creating: 'Clear. I am creating it.',
   /** After the first draft; it goes on by itself. */
   drafted: 'The first draft is written. I evaluate it now, improve it where I find a reason, and then add it to your agents.',
-  earlier: 'If you want it earlier, stop me and write "add it now".',
+  earlier: 'If you want it earlier, write "add it now".',
   /** `accounts`: those he signs in to; none when API keys are used. */
   cost: (accounts) => (!accounts.length ? 'It can take an hour or more, and runs on your API key.' : `It can take an hour or more, and uses your ${accounts.join(' and ')} ${accounts.length > 1 ? 'accounts' : 'account'}.`),
   evaluating: 'I give it a few invented tasks in a temporary copy of the app on this computer, and read what it does.',
@@ -379,14 +381,22 @@ export const TEXT = {
   noMemory: 'There is not enough free memory on this computer to start the two test copies. I try again in a few minutes.',
   noOffer: 'I would leave it like this. Use it, and tell me here when something bothers you.',
   /** `name` only for one he has: a new one is not in use yet. */
-  comparing: (change, name) => `${change} Now the old and the new version get the same tasks, each in a temporary copy of the app on this computer.${name ? ` ${name} stays as it is until you say yes.` : ''}`,
+  comparing: (change, name, from) => `${change} Now the old and the new version get the same tasks, each in a temporary copy of the app on this computer.${!name ? '' : from ? ` ${name} belongs to the package ${from} and stays as it is. If you like the new version, it becomes an agent of your own.` : ` ${name} stays as it is until you say yes.`}`,
   keep: 'Do you want to keep the new version?',
   notBetter: (name) => `The new version is not better, so ${name} stays as it is.`,
   /** Between the builder's two members. */
   review: {
     asked: (name) => `The new version of ${name} is written. Please check it before I compare it with the old one.`,
     passed: () => 'Passed. The new rule is clear, and nothing from the old version is lost.',
+    draftAsked: (name) => `The first draft of ${name} is written. Please check it before I evaluate it.`,
+    draftPassed: () => 'Passed. The instructions are clear and short, and nothing is missing.',
   },
+  /** To him, when he writes to the reviewer. */
+  reviewerSays: 'I check what agent_package_creator writes, before it goes on. Write to agent_package_creator when something should be different.',
+  readFile: 'The file, as it was when the reviewer read it.',
+  /** To a message in the middle of the work. */
+  takesIn: 'Thank you, I take that into account and go on.',
+  goesOnTesting: 'I go on testing it. When I find something better, I ask you first.',
   comparingAgain: 'I compare it with the version I evaluated last time. Both get the same tasks.',
   againDone: { better: 'Your change helped. It already works like this, so there is nothing to keep.', same: 'Your change made no difference here. It works as you left it.' },
   comparingNamed: ({ before, now }) => `I give ${before} and ${now} the same tasks and compare what they do.`,

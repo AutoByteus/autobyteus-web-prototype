@@ -44,7 +44,7 @@ export default {
   'agentBuilder.delete.action': 'Delete',
   'agentBuilder.delete.actionFor': 'Delete: {{title}}',
   'agentBuilder.delete.title': 'Delete this conversation?',
-  'agentBuilder.delete.text': 'The files written for it go too. Your agents and teams stay.',
+  'agentBuilder.delete.text': 'This can\'t be undone. Your agents, teams and files stay.',
   'agentBuilder.delete.stopAndDelete': 'Stop and delete',
   'agentBuilder.delete.cancel': 'Cancel',
 } as const;

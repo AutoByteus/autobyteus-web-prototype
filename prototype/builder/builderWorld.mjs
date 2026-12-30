@@ -27,7 +27,7 @@ import * as ZH from './builderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.builder'
 const WORLD_KEY = 'autobyteus.prototype.builderWorld'
-const FORM = 28
+const FORM = 29
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const RENEW_AFTER = 5 * MINUTE
@@ -35,12 +35,17 @@ const RENEW_AFTER = 5 * MINUTE
 const PREPARE = 2_500
 const PER_RUN = 10_000
 const SLOW_RUN = 3 * MINUTE
+/** The reviewer's look at a version, long enough to be opened meanwhile. */
+const REVIEW = 9_000
 
 export const AGENT_BUILDER = { kind: 'agent', id: 'autobyteus-agent-builder', name: 'Agent Builder' }
 /** Where the builder writes its files: the folder of its runs. */
 export const BUILDER_FOLDER = '/synthetic/prototype-workspace/agent-builder'
-/** The agents of the example that came with a GitHub package: a new version becomes the user's own copy (DEC-018). */
-export const PACKAGED = { 'agent-researcher': 'autobyteus-agents' }
+/** The agents and teams of the example that came with a GitHub package: a new version becomes an agent of its own, the package's stays (DEC-018). */
+export const PACKAGED = { 'agent-researcher': 'autobyteus-agents', 'agent-package-creator': 'autobyteus-agents', 'team-agent-package-creator': 'autobyteus-agents' }
+const packageOf = (work) => (work.kept ? null : PACKAGED[work.subject?.id] ?? null)
+/** After his yes to a new version of a package's agent, the conversation is about the new one. */
+const nameOf = (work) => (work.kept ?? work.subject)?.name
 
 const read = (key) => { try { return localStorage.getItem(key) } catch { return null } }
 const save = () => { try { localStorage.setItem(WORLD_KEY, JSON.stringify(memory)) } catch { /* this page only */ } }
@@ -61,7 +66,7 @@ const T = () => scripts().TEXT
 const scriptsOf = (card) => (card.language === 'zh' ? ZH : EN)
 
 // ---- What the builder does, step by step ----
-// A step: { wait, say?, ask?, create?, found?, review?, test?, settle? }, one after the other. `ask` names what the user's next message answers.
+// A step: { wait, say?, ask?, create?, found?, review?, test?, settle?, keep? }, one after the other. `ask` names what the user's next message answers.
 const knownOf = (work) => {
   const { KNOWN, IDEAS, ANY_IDEA, UNKNOWN } = scripts()
   return (work.subject && KNOWN[work.subject.id]) || (work.idea !== null && work.idea !== undefined ? (IDEAS[work.idea] ?? { ...ANY_IDEA, change: UNKNOWN.change }) : UNKNOWN)
@@ -129,15 +134,17 @@ const compareSteps = (work, names = null) => {
   return [
     { wait: 1200, test },
     say(resultText(work, test)),
-    names ? say(T().namedDone, 0) : better ? settle(ask(T().keep, 'keep', 0)) : settle(say(T().notBetter(work.subject.name), 0)),
+    names ? say(T().namedDone, 0) : better ? settle(ask(T().keep, 'keep', 0)) : settle(say(T().notBetter(nameOf(work)), 0)),
   ]
 }
-/** In a team, the reviewer checks the new version first. */
-const reviewSteps = (work) => (work.builder && work.builder.kind !== 'team' ? [] : [{ wait: 3500, review: 'asked' }, { wait: 5000, review: 'passed' }])
+/** In a team, the reviewer checks what the creator wrote, before it goes on: a first draft, and every new version. */
+const reviewSteps = (work, draft = false) => (work.builder && work.builder.kind !== 'team' ? [] : [{ wait: draft ? 1200 : 3500, review: draft ? 'draftAsked' : 'asked' }, { wait: REVIEW, review: draft ? 'draftPassed' : 'passed' }])
 const changeOf = (work) => work.wished?.change ?? (work.learned && knownOf(work).learned) ?? knownOf(work).change
+/** `Its own` stays until his yes; a package's stays anyway. */
+const comparingText = (work) => T().comparing(changeOf(work), work.draft ? null : nameOf(work), packageOf(work))
 const improveSteps = (work) => {
   const review = reviewSteps(work)
-  return [...review, say(T().comparing(changeOf(work), work.draft ? null : work.subject.name), review.length ? 1200 : 3500), ...compareSteps(work)]
+  return [...review, say(comparingText(work), review.length ? 1200 : 3500), ...compareSteps(work)]
 }
 /** He asked it to look into the earlier chats. Without any there is nothing to learn from: then it tests first. */
 const learnSteps = (work) => {
@@ -173,10 +180,10 @@ const nextSteps = (work, text) => {
   const no = T().no.test(text)
   const yes = !no && T().yes.test(text)
   const { phase, held } = work
-  const name = work.subject?.name
-  const kept = () => say(PACKAGED[work.subject.id] ? T().keptCopy(name, PACKAGED[work.subject.id]) : T().keptNew(name))
+  const name = nameOf(work)
+  const kept = () => (packageOf(work) ? { wait: 1500, keep: true } : say(T().keptNew(name)))
   const stays = () => say(T().stays)
-  if (phase === 'describe') return [say(T().creating, 1200), { wait: 4500, create: true }, say(sentence(T().drafted, knownOf(work).test, cost(work), T().earlier), 900)]
+  if (phase === 'describe') return [say(T().creating, 1200), { wait: 4500, create: true }, ...reviewSteps(work, true), say(sentence(T().drafted, knownOf(work).test, cost(work), T().earlier), 900)]
   if (phase === 'keep' && (yes || no)) return [no ? say(T().keptOld(name)) : kept()]
   if (phase === 'login') {
     if (work.draft && no) return [settle()]
@@ -214,7 +221,25 @@ const make = (id, at, more = {}) => ({ id, subject: null, idea: null, wish: '', 
 const testRun = (test, startedAt, more = {}) => ({ from: 0, startedAt, perRun: PER_RUN, language, ...test, ...more })
 const writeAgent = (work, at) => entry(work, 'builder', { file: { path: `${BUILDER_FOLDER}/${work.id}/${work.subject.kind}.md`, content: agentFile(work.subject) } }, at)
 /** From now on it stands under Agents or Agent Teams, and in the page's list. */
-const add = (work, at) => { work.draft = false; world().created.push(work.subject); entry(work, 'builder', { text: T().created(work.subject) }, at) }
+const add = (work, at) => {
+  // Added in the middle of the work: from now on it changes only after his yes.
+  const before = comparingText(work)
+  work.draft = false
+  work.queue = work.queue.map((step) => (step.say === before ? { ...step, say: comparingText(work) } : step))
+  world().created.push(work.subject)
+  entry(work, 'builder', { text: T().created(work.subject) }, at)
+}
+
+/** A package's agent stays as it is: an update of the package would overwrite a change. The new version stands beside it, under a name he can tell apart. */
+const keepCopy = (work, at) => {
+  const { subject } = work
+  const taken = new Set(world().created.map((entry) => entry.name))
+  let name = T().improvedName(subject.name)
+  for (let at = 2; taken.has(name); at += 1) name = T().improvedName(subject.name, at)
+  work.kept = { kind: subject.kind, id: `kept-${work.id}`, name, description: scripts().KNOWN[subject.id]?.improved ?? subject.description ?? '', members: subject.id === 'team-agent-package-creator' ? ['agent_package_creator', 'agent_package_reviewer'] : subject.members ?? [] }
+  world().created.push(work.kept)
+  entry(work, 'builder', { text: T().keptCopy(work.kept, subject.name, PACKAGED[subject.id]) }, at)
+}
 
 const examples = (now, seed) => {
   const words = T().examples
@@ -227,7 +252,7 @@ const examples = (now, seed) => {
   told(writer, lookText(writer), now - 64 * MINUTE)
   entry(writer, 'builder', { review: 'asked' }, now - 63 * MINUTE)
   entry(writer, 'builder', { review: 'passed' }, now - 62 * MINUTE)
-  told(writer, T().comparing(changeOf(writer), WRITER.name), now - 62 * MINUTE)
+  told(writer, comparingText(writer), now - 62 * MINUTE)
   const [writerTest, writerResult, ...writerRest] = compareSteps(writer)
   // Two versions he names, at work.
   const team = make('w-team', now - 5 * MINUTE, { subject: TEAM, target: TEAM, sentence: words.team })
@@ -262,6 +287,8 @@ const examples = (now, seed) => {
   entry(meeting, 'user', { text: words.meetingAnswer }, now - 2 * MINUTE)
   told(meeting, T().creating, now - 2 * MINUTE)
   writeAgent(meeting, now - 2 * MINUTE)
+  entry(meeting, 'builder', { review: 'draftAsked' }, now - 2 * MINUTE)
+  entry(meeting, 'builder', { review: 'draftPassed' }, now - MINUTE - 30_000)
   told(meeting, sentence(T().drafted, idea.test, cost(meeting), T().earlier), now - 2 * MINUTE)
   const [meetingTest, ...meetingRest] = evaluateSteps(meeting, { told: true })
   entry(meeting, 'builder', { test: testRun(meetingTest.test, now - MINUTE, { perRun: SLOW_RUN }) }, now - MINUTE)
@@ -287,6 +314,8 @@ const examples = (now, seed) => {
   told(mail, sentence(T().goodIdea, reply.question), now - 5 * DAY)
   entry(mail, 'user', { text: words.mailAnswer }, now - 5 * DAY)
   writeAgent(mail, now - 5 * DAY)
+  entry(mail, 'builder', { review: 'draftAsked' }, now - 5 * DAY)
+  entry(mail, 'builder', { review: 'draftPassed' }, now - 5 * DAY)
   entry(mail, 'builder', { test: testRun(evaluated, now - 5 * DAY - 40 * MINUTE) }, now - 5 * DAY)
   told(mail, resultText(mail, evaluated), now - 5 * DAY)
   told(mail, T().created(mail.subject), now - 5 * DAY)
@@ -298,8 +327,11 @@ const loginText = (work, test) => sentence(T().login.why(accountsOf(work)[0] ?? 
 const hold = (work, now) => {
   const test = testsOf(work).at(-1)
   const { script, compare, names, file } = test
-  Object.assign(work, { phase: 'goOn', held: { test: { script, compare, names, file, from: doneOf(test, now) }, steps: work.queue }, queue: [] })
-  test.stoppedDone = work.held.test.from
+  const from = doneOf(test, now)
+  // After a message of his in the middle of it, the rest of the tasks waits in the queue already.
+  const steps = test.until === undefined ? work.queue : work.queue.map((step) => (step.test?.continued ? { ...step, test: { ...step.test, from } } : step))
+  Object.assign(work, { phase: 'goOn', held: { test: test.until === undefined ? { script, compare, names, file, from } : null, steps }, queue: [] })
+  test.stoppedDone = from
   test.stoppedAt = now
 }
 
@@ -333,13 +365,17 @@ const find = (id) => world().works.find((work) => work.id === id) ?? null
 
 // ---- Evaluations ----
 const contentOf = (test) => (test.compare ? scriptsOf(test).COMPARISONS : scriptsOf(test).TESTS)[test.script]
-const lastsOf = (test) => PREPARE + (contentOf(test).runs.length - test.from) * test.perRun
+/** One line of the conversation holds the tasks up to the one at work when he wrote in between; the others follow below his words. */
+const untilOf = (test) => test.until ?? contentOf(test).runs.length
+const prepareOf = (test) => (test.continued ? 0 : PREPARE)
+const lastsOf = (test) => (test.endsAt ? test.endsAt - test.startedAt : prepareOf(test) + (untilOf(test) - test.from) * test.perRun)
 const testStateOf = (test, now) => (test.stoppedAt ? 'stopped' : now - test.startedAt >= lastsOf(test) ? 'done' : 'running')
 const doneOf = (test, now) => {
-  const total = contentOf(test).runs.length
+  const total = untilOf(test)
   if (test.stoppedDone !== undefined) return test.stoppedDone
   if (testStateOf(test, now) === 'done') return total
-  return Math.min(total, test.from + Math.max(0, Math.floor((now - test.startedAt - PREPARE) / test.perRun)))
+  if (test.endsAt) return total - 1
+  return Math.min(total, test.from + Math.max(0, Math.floor((now - test.startedAt - prepareOf(test)) / test.perRun)))
 }
 const testsOf = (work) => work.log.filter((line) => line.test).map((line) => line.test)
 
@@ -360,10 +396,12 @@ const advance = (work, now) => {
     }
     work.queue = work.queue.slice(1)
     if (step.say) entry(work, 'builder', { text: step.say }, now)
+    if (step.add) { add(work, now); entry(work, 'builder', { text: T().goesOnTesting }, now) }
     if (step.ask) work.phase = step.ask
     if (step.found) entry(work, 'builder', { found: step.found }, now)
     if (step.review) entry(work, 'builder', { review: step.review }, now)
-    if (step.create) { work.subject = newSubject(work); work.draft = true; writeAgent(work, now); work.queue = [work.queue[0], ...evaluateSteps(work, { told: true })] }
+    if (step.create) { work.subject = newSubject(work); work.draft = true; writeAgent(work, now); work.queue = [...work.queue, ...evaluateSteps(work, { told: true })] }
+    if (step.keep) keepCopy(work, now)
     if (step.settle) { if (work.draft) add(work, now); else work.queue = [...step.settle, ...work.queue] }
     if (step.test) entry(work, 'builder', { test: testRun(step.test, now) }, now)
     work.nextAt = now + (work.queue[0]?.wait ?? 0)
@@ -384,7 +422,7 @@ const partsOf = (work, line, now) => {
   if (line.found) return [fileTool(line.id, line.found.path, fileText(line.found.path))]
   if (line.review) {
     const content = scripts().TEXT.review[line.review](work.subject?.name ?? '')
-    return line.review === 'asked'
+    return line.review.endsWith('sked')
       ? [{ type: 'tool', id: line.id, name: 'send_message_to', arguments: { recipient_address: '/agent_package_reviewer', content }, status: 'success', result: { accepted: true }, message: content }]
       : [{ type: 'message', id: line.id, text: content }]
   }
@@ -394,8 +432,8 @@ const partsOf = (work, line, now) => {
   const done = doneOf(test, now)
   const words = scriptsOf(test).TEXT
   const versions = test.compare ? (test.names ? [test.names.before, test.names.now] : ['old', 'new']) : ['current']
-  const started = state !== 'running' || now - test.startedAt >= PREPARE
-  const spent = state === 'running' ? ((now - test.startedAt - PREPARE) % test.perRun) / test.perRun : 0
+  const started = state !== 'running' || Boolean(test.endsAt) || now - test.startedAt >= prepareOf(test)
+  const spent = state === 'running' ? ((now - test.startedAt - prepareOf(test)) % test.perRun) / test.perRun : 0
   const tasks = !started ? [] : content.runs.slice(test.from, done + (state === 'done' ? 0 : 1)).flatMap((run, index) => {
     const at = test.from + index
     return [
@@ -409,21 +447,52 @@ const partsOf = (work, line, now) => {
     ]
   })
   return [
-    ...versions.map((version, side) => toolRow(`${line.id}-start-${side}`, 'start_evaluation_instance', { agentPackages: [`${BUILDER_FOLDER}/${work.id}/${version}`] }, started ? 'success' : 'executing', instanceOf(side))),
+    ...(test.continued ? [] : versions).map((version, side) => toolRow(`${line.id}-start-${side}`, 'start_evaluation_instance', { agentPackages: [`${BUILDER_FOLDER}/${work.id}/${version}`] }, started ? 'success' : 'executing', instanceOf(side))),
     ...tasks,
-    ...(state === 'done' ? [
+    ...(state === 'done' && test.until === undefined ? [
       ...versions.map((_, side) => toolRow(`${line.id}-end-${side}`, 'stop_evaluation_instance', { instanceId: instanceOf(side).instanceId }, 'success', { stopped: true })),
       fileTool(`${line.id}-page`, test.file, fileText(test.file)),
     ] : []),
   ]
 }
 
+/** The reviewer's own conversation: the creator's request, what it reads, and its answer; and what the user wrote to it himself. */
+const reviewerLog = (work, now, works) => {
+  const lines = []
+  work.log.forEach((line, index) => {
+    if (!line.review?.endsWith('sked')) return
+    const words = scripts().TEXT
+    const answered = work.log.slice(index + 1).find((next) => next.review?.endsWith('assed'))
+    const spent = now - line.at
+    const status = (after) => (answered || spent >= after ? 'success' : works ? 'executing' : 'interrupted')
+    const read = (id, path, after) => ({ ...toolRow(id, 'read_file', { path }, status(after), words.readFile), reader: true })
+    const folder = `${BUILDER_FOLDER}/${work.id}`
+    const file = `${work.subject?.kind ?? 'agent'}.md`
+    const draft = line.review === 'draftAsked'
+    lines.push({ id: `${line.id}-r`, from: 'builder', at: line.at, files: [], parts: [
+      { type: 'message', id: `${line.id}-in`, sender: 'creator', text: words.review[line.review](work.subject?.name ?? '') },
+      ...(draft ? [read(`${line.id}-r1`, `${folder}/${file}`, 5000)] : [read(`${line.id}-r1`, `${folder}/old/${file}`, 3500), ...(answered || spent >= 3500 ? [read(`${line.id}-r2`, `${folder}/new/${file}`, 7500)] : [])]),
+    ] })
+    if (answered) {
+      const content = words.review[answered.review](work.subject?.name ?? '')
+      lines.push({ id: `${answered.id}-r`, from: 'builder', at: answered.at, files: [], parts: [{ ...toolRow(`${answered.id}-out`, 'send_message_to', { recipient_address: '/agent_package_creator', content }, 'success', { accepted: true }) }] })
+    }
+  })
+  const aside = (work.aside ?? []).filter((line) => line.at <= now).map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], parts: [{ type: 'text', text: line.text }] }))
+  return [...lines, ...aside].sort((a, b) => a.at - b.at)
+}
+
 const present = (work, now) => {
   const test = testsOf(work).at(-1)
   // What the app knows of every conversation: it works or not (DEC-016). It cannot tell a question from a finished answer.
-  const state = (test && testStateOf(test, now) === 'running') || work.queue.length ? 'working' : 'idle'
+  const works = Boolean((test && testStateOf(test, now) === 'running') || work.queue.length)
+  // While the reviewer checks, the creator waits for its answer: its own turn has ended.
+  const checks = Boolean(work.log.findLast((line) => line.review)?.review.endsWith('sked')) && works
+  const answers = (work.aside ?? []).some((line) => line.at > now)
+  const state = works || answers ? 'working' : 'idle'
+  const last = Math.max(work.log.at(-1)?.at ?? work.createdAt, ...(work.aside ?? []).filter((line) => line.at <= now).map((line) => line.at))
   return {
-    id: work.id, state, reviewing: work.log.at(-1)?.review === 'asked' && state === 'working', offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, members: work.members ?? {}, target: work.target ?? null, sentence: work.sentence ?? work.wish,
+    id: work.id, state, reviewing: checks || answers, creating: works && (!checks || Boolean(work.queue[0]?.say)), lastAt: state === 'working' ? now : Math.min(now, last), reviewer: reviewerLog(work, now, works), offline: Boolean(work.restarted), createdAt: work.createdAt, builder: work.builder ?? null, model: work.model ?? null, members: work.members ?? {}, target: work.target ?? null, sentence: work.sentence ?? work.wish,
     log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], parts: partsOf(work, line, now) })),
   }
 }
@@ -437,7 +506,8 @@ export const listWorks = (now = Date.now()) => {
 
 const touch = () => { world().touched = true }
 const nextId = () => `w-${Date.now().toString(36)}${world().serial++}`
-const namedIn = (text, targets) => targets.find((target) => text.toLowerCase().includes(target.name.toLowerCase()))
+/** The longest name first: "Research Assistant (improved)" is not "Research Assistant". */
+const namedIn = (text, targets) => [...targets].sort((a, b) => b.name.length - a.name.length).find((target) => text.toLowerCase().includes(target.name.toLowerCase()))
 
 /** One sentence starts a conversation: about an agent it names, else about a new one. */
 export const startWithWords = (text, targets, more = {}) => {
@@ -474,11 +544,37 @@ export const answer = (id, text, files = []) => {
   touch()
   const now = Date.now()
   entry(work, 'user', { text, files }, now)
+  const test = testsOf(work).at(-1)
+  const tests = Boolean(test) && testStateOf(test, now) === 'running'
+  // It works: his message goes into its turn, after the step at work, and the work goes on (autobyteus-925).
+  if (tests || work.queue.length) {
+    const wanted = work.draft && T().addNow.test(text)
+    const reply = wanted ? { wait: 900, add: true } : say(T().takesIn, 900)
+    if (tests && test.until === undefined) {
+      const { script, compare, names, file } = test
+      const until = Math.min(untilOf(test), doneOf(test, now) + 1)
+      Object.assign(test, { until, endsAt: now + 1500 })
+      work.queue = [reply, { wait: 600, test: { script, compare, names, file, from: until, continued: true } }, ...work.queue]
+    } else work.queue = [reply, ...work.queue]
+    if (!tests) work.nextAt = now + 900
+    save()
+    return
+  }
   // He wants the new one before it is evaluated.
   if (work.draft && T().addNow.test(text)) { add(work, now); if (work.phase) Object.assign(work, { phase: null, held: null }); save(); return }
   const steps = nextSteps(work, text)
   Object.assign(work, { restarted: false, phase: null })
   enqueue(work, steps, now)
+  save()
+}
+/** The team's reviewer answers for itself; the work goes on beside it. */
+export const answerReviewer = (id, text, files = []) => {
+  const work = find(id)
+  if (!work) return
+  touch()
+  const now = Date.now()
+  work.restarted = false
+  work.aside = [...(work.aside ?? []), { id: `${work.id}-a${now}`, from: 'user', at: now, text, files }, { id: `${work.id}-b${now}`, from: 'builder', at: now + 2000, text: T().reviewerSays }]
   save()
 }
 /** Stop, as in every conversation: what it does ends, and it says nothing about it. */
@@ -488,8 +584,9 @@ export const stopWork = (id) => {
   touch()
   const now = Date.now()
   const test = testsOf(work).at(-1)
+  if (work.aside) work.aside = work.aside.filter((line) => line.at <= now)
   if (test && testStateOf(test, now) === 'running') hold(work, now)
-  else Object.assign(work, { phase: 'goOn', held: { test: null, steps: work.queue }, queue: [] })
+  else if (work.queue.length) Object.assign(work, { phase: 'goOn', held: { test: null, steps: work.queue }, queue: [] })
   save()
 }
 export const deleteWork = (id) => { touch(); world().works = world().works.filter((work) => work.id !== id); save() }

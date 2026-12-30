@@ -193,7 +193,7 @@ export const COMPARISONS = {
 }
 
 export const KNOWN = {
-  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', saw: '在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
+  'agent-researcher': { script: 'sources', noTools: '它在测试中没有浏览器工具，所以我无法检查它怎样在浏览器中阅读页面。', intro: '“Research Assistant”为你查找资料并做总结。', improved: '查找资料并做总结，每个说法都附有链接。', saw: '在你最近的五次对话中，你两次问它某个数字出自哪里。', change: '我写了一个新版本。它给每个说法附上出处的链接，没有找到时会说明。' },
   'agent-writer': { script: 'notes', intro: '“Documentation Writer”写发布说明和简短的指南。', saw: '在你最近的四次对话中，你两次请它把发布说明写短一些，它还试了四次才找到改动清单。', change: '我写了一个新版本。它每处改动只写一行，并且先说明在哪里能看到。', learned: '我写了一个新版本。它每处改动只写一行，先说明在哪里能看到，也知道改动清单在哪里。' },
   'product-video-producer': { script: 'plan', intro: '“Product Video Producer”制作关于产品的短视频。', saw: '到目前为止你和它只有一次对话，没有出现问题，所以我从测试开始。', change: '我按你说的写了一个新版本。',
     noTools: '它在测试中没有浏览器、图像和视频工具，所以我只能评估它怎样策划视频。' },
@@ -270,7 +270,7 @@ export const IDEAS = [
 export const ANY_IDEA = { script: 'any', question: '谁会看它的成果，它绝对不能做什么？', test: '我给它两个编造的任务，看它怎样完成。', change: '' }
 
 export const TEXT = {
-  order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。${text ? `以下面的话为准：\n\n${text}` : ''}`,
+  order: (target, text) => `${target.name}：评估这个${target.kind === 'team' ? '团队' : '智能体'}，有理由改进时就改进。我同意之后，才能保留新版本。${text ? `以下面的话为准：\n\n${text}` : ''}`,
   goodIdea: '好主意。',
   created: (subject) => (subject.kind === 'team' ? `**${subject.name}**已创建，成员：${subject.members.join('、')}。你可以在“智能体团队”中找到它。有不满意的地方就在这里告诉我。` : `**${subject.name}**已创建。你可以在“智能体”中找到它。有不满意的地方就在这里告诉我。`),
   task: (at, total, request) => `任务 ${at}/${total}：${request}`,
@@ -282,7 +282,8 @@ export const TEXT = {
   seeFound: '查看我的发现',
   namedDone: '我没有改动任何内容。',
   goesOnFrom: (at, total) => `我中途停下了。现在从任务 ${at}/${total} 继续。`,
-  keptCopy: (name, from) => `好了。从你的下一次聊天开始，“${name}”就这样工作。它来自智能体包 ${from}，所以新版本保存为你自己的副本，智能体包更新不会改变它。`,
+  improvedName: (name, at) => `${name}（改进版${at ? ` ${at}` : ''}）`,
+  keptCopy: (kept, name, from) => `好了。新版本是**${kept.name}**，你可以在“${kept.kind === 'team' ? '智能体团队' : '智能体'}”中找到它，它是你自己的。“${name}”仍在那里，保持原样：它属于智能体包 ${from}，改动会被下一次更新覆盖。`,
   page: { title: (name) => `${name}：新旧对比`, titleOne: (name) => `${name}：它写了什么`, old: '旧版本', now: '新版本', task: '任务', titleFound: (name) => `${name}：我的发现`, feedback: '你的反馈', struggled: '它在哪里遇到困难', worked: (what) => `有效的做法：${what}`, seen: (chats) => `见于${chats.map((chat) => `“${chat}”`).join('和')}`, change: '我会怎样改' },
   read: (name) => `我看过“${name}”是怎样工作的了。`,
   noChats: '你和它还没有过对话，所以我从测试开始。',
@@ -293,7 +294,7 @@ export const TEXT = {
   learns: /以前给它的反馈|哪里遇到困难|以前的(对话|聊天)/,
   creating: '明白了，我来创建。',
   drafted: '初稿写好了。我现在评估它，有理由改进时就改进，然后把它加到你的智能体中。',
-  earlier: '想提前使用，先让我停下，再写“现在就加”。',
+  earlier: '想提前使用，就写“现在就加”。',
   cost: (accounts) => (!accounts.length ? '可能需要一小时或更久，费用计入你的 API 密钥。' : `可能需要一小时或更久，会使用你的 ${accounts.join(' 和 ')} 账户。`),
   evaluating: '我在这台电脑上启动应用的一个临时副本，让它在其中完成几个编造的任务，再看结果。',
   login: {
@@ -302,13 +303,19 @@ export const TEXT = {
   },
   noMemory: '这台电脑的可用内存不足，无法启动两个测试副本。几分钟后我再试。',
   noOffer: '我建议保持这样。先用起来，有不满意的地方就在这里告诉我。',
-  comparing: (change, name) => `${change}现在新旧两个版本会做同样的任务，各自在这台电脑上的一个应用临时副本中运行。${name ? `在你同意之前，“${name}”保持不变。` : ''}`,
+  comparing: (change, name, from) => `${change}现在新旧两个版本会做同样的任务，各自在这台电脑上的一个应用临时副本中运行。${!name ? '' : from ? `“${name}”属于智能体包 ${from}，保持不变。你满意的话，新版本会成为你自己的一个智能体。` : `在你同意之前，“${name}”保持不变。`}`,
   keep: '要保留新版本吗？',
   notBetter: (name) => `新版本没有更好，所以“${name}”保持不变。`,
   review: {
     asked: (name) => `“${name}”的新版本写好了。请先检查，然后我再把它和旧版本比较。`,
     passed: () => '通过。新规则很清楚，旧版本的内容没有丢失。',
+    draftAsked: (name) => `“${name}”的初稿写好了。请先检查，然后我再评估它。`,
+    draftPassed: () => '通过。指令清楚、简短，没有遗漏。',
   },
+  reviewerSays: 'agent_package_creator 写好之后，由我检查，然后它再继续。想改什么，请写给 agent_package_creator。',
+  readFile: '审阅者读到的文件内容。',
+  takesIn: '谢谢，我会考虑这一点，然后继续。',
+  goesOnTesting: '我继续测试它。发现更好的做法时，我会先问你。',
   comparingAgain: '我把它和上次评估的版本比较，让两者做同样的任务。',
   againDone: { better: '你的改动有用。它已经这样工作，不需要再保留。', same: '你的改动在这里没有带来差别。它保持你改好的样子。' },
   comparingNamed: ({ before, now }) => `我让 ${before} 和 ${now} 做同样的任务，然后比较结果。`,

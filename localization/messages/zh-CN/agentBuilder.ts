@@ -44,7 +44,7 @@ export default {
   'agentBuilder.delete.action': '删除',
   'agentBuilder.delete.actionFor': '删除：{{title}}',
   'agentBuilder.delete.title': '删除这个对话？',
-  'agentBuilder.delete.text': '为它写下的文件也会一并删除。你的智能体和团队会保留。',
+  'agentBuilder.delete.text': '删除后无法恢复。你的智能体、团队和文件都会保留。',
   'agentBuilder.delete.stopAndDelete': '停止并删除',
   'agentBuilder.delete.cancel': '取消',
 } as const;

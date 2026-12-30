@@ -285,6 +285,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
       modelConfigEditability: { editable: true, reason: null },
     } }
   }
+  if (name === 'GetRunTree' && isBuilderRun(request.variables?.runId)) data = { runTree: { kind: request.variables.kind, runId: request.variables.runId, rows: useAgentBuilderStore().treeRowsOf(request.variables.runId) } }
   if (name === 'GetTeamRunResumeConfig' && isBuilderRun(request.variables?.teamRunId)) {
     const executionTree = useAgentBuilderStore().treeOf(request.variables.teamRunId)
     const isActive = useAgentBuilderStore().isWorking(request.variables.teamRunId)
