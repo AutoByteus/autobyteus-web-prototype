@@ -15,7 +15,7 @@
         <h4 class="truncate text-base font-medium text-gray-800" :title="memberName">{{ memberName }}</h4>
         <!-- autobyteus-278: the node that runs this member's Team, next to its name. -->
         <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" size="header" />
-        <AgentStatusDisplay :status="target.context.state.currentStatus" />
+        <AgentStatusDisplay :status="target.context.state.currentStatus" :waiting="openRequestIdOf(target.context.state.runId) !== null" />
       </div>
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
@@ -52,12 +52,15 @@ import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWo
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'
 import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
 import AgentStatusDisplay from '~/components/workspace/agent/AgentStatusDisplay.vue'
+import { useWaitingForYou } from '~/composables/useWaitingForYou'
 import WorkspaceHeaderActions from '~/components/workspace/common/WorkspaceHeaderActions.vue'
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue'
 import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue'
 import { useRemoteRunView } from '~/composables/remoteRuns/useRemoteRunView'
+
+const { openRequestIdOf } = useWaitingForYou()
 
 type TeamTarget = Extract<ActiveAgentWorkspaceTarget,
   { kind: 'standalone_team_member' | 'agent_org_team_member' | 'agent_org_task_team_member' }>

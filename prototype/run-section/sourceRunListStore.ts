@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue';
+import { waitsAt } from '~/prototype/user-requests/userRequestsWorld';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { topLevelRunSources } from '~/stores/topLevelRunSources';
 import { buildRunListEntries, type RunListEntry } from '~/utils/runListProjection';
@@ -28,8 +29,10 @@ export const useSourceRunList = () => {
   });
 
   const olderShown = ref(false);
-  const olderEntries = computed(() => entries.value.slice(RUN_LIST_SHOWN));
-  const shownEntries = computed(() => olderShown.value ? entries.value : entries.value.slice(0, RUN_LIST_SHOWN));
+  // request-user-action-1016 (design): a run that waits for the user is always listed, also beyond the newest five.
+  const listed = (entry: RunListEntry, index: number): boolean => index < RUN_LIST_SHOWN || waitsAt(entry.runId);
+  const olderEntries = computed(() => entries.value.filter((entry, index) => !listed(entry, index)));
+  const shownEntries = computed(() => olderShown.value ? entries.value : entries.value.filter(listed));
   // Nothing left beyond the newest five (an archive, Archive all older): the fold closes.
   watch(() => olderEntries.value.length === 0, (none) => { if (none) olderShown.value = false; });
   const setOlderShown = (shown: boolean): void => { olderShown.value = shown && olderEntries.value.length > 0; };

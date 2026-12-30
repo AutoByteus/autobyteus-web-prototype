@@ -92,15 +92,17 @@
         data-nav-key="workspaces"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isWorkspacesActive ? 'bg-gray-100 text-gray-900' : ''"
-        :title="runSectionLabel"
-        :aria-label="runSectionLabel"
+        :title="runSectionTitle"
+        :aria-label="runSectionTitle"
         :aria-current="isWorkspacesActive ? 'location' : undefined"
         @click="handleWorkspacesClick($event)"
       >
         <Icon icon="ph:tree-view" class="h-5 w-5" />
+        <!-- request-user-action-1016 (design): an agent in the closed list waits for the user. -->
+        <WaitingBadge v-if="anotherWaits" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ runSectionLabel }}
+          {{ runSectionTitle }}
         </div>
       </button>
     </div>
@@ -129,6 +131,9 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
+import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
+import { useWaitingForYou } from '~/composables/useWaitingForYou';
+import { useActiveContextStore } from '~/stores/activeContextStore';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue';
@@ -161,6 +166,11 @@ const shownStopping = computed(() => Boolean(applicationRuns.frontId) && applica
 const runSectionMode = useRunSectionModeStore();
 const RUN_SECTION_LABELS = { runs: 'runList.title', workspaces: 'shell.navigation.workspaces', projects: 'shell.navigation.projects' } as const;
 const runSectionLabel = computed(() => t(RUN_SECTION_LABELS[runSectionMode.mode]));
+const { anyWaits } = useWaitingForYou();
+const activeContext = useActiveContextStore();
+/** Any agent but the one whose chat is on screen. */
+const anotherWaits = computed(() => anyWaits(activeContext.activeWorkspaceTarget?.context.state.runId));
+const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
 const {
   primaryNavItems,
   resolvePrimaryRoute,

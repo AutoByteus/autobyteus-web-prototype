@@ -1,0 +1,157 @@
+/**
+ * request-user-action-1016 (design): what the node keeps about open requests, scripted beneath the UI.
+ *
+ * - One open request per agent. Send, Done, a review's answer and a chat message close it and reach the agent as the
+ *   user's message; the agent works for a few seconds and answers, or asks the next thing.
+ * - Every open tab of this browser follows (a computer tab and a phone tab are "two devices"). A reload keeps the state;
+ *   an address opened in a new tab with no other tab open starts the examples again.
+ * - What the user filled in belongs to the tab, as the message box's draft does.
+ *
+ * Hidden seeds (no visible control), starting facts for pictures:
+ *   localStorage 'autobyteus.design.userRequest.next' = 'not_sent' | 'unknown' | 'slow'   the next answer does not arrive, or takes long
+ *   localStorage 'autobyteus.design.userRequest.only' = '<example keys, comma separated>'  only these wait at the start
+ */
+import { reactive } from 'vue'
+import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
+
+type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null }
+export type RequestDraft = { answers: Record<number, string | string[]>; review: string; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
+
+const SEED_NEXT = 'autobyteus.design.userRequest.next'
+const SEED_ONLY = 'autobyteus.design.userRequest.only'
+const STORE_KEY = 'autobyteus.design.userRequest.state'
+const WORK_MS = 3500
+const now = (): number => Date.now()
+const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+const read = (key: string): string | null => { try { return localStorage.getItem(key) } catch { return null } }
+
+let entryCount = 0
+const entryId = (key: string): string => `${key}-e${now().toString(36)}${++entryCount}`
+const entriesOf = (example: Example, turn: Turn, ts: number): Entry[] => turn.map((step, index) => ('ask' in step
+  ? { kind: 'request', id: entryId(example.key), ts: ts + index, request: step.ask }
+  : { kind: 'agent', id: entryId(example.key), ts: ts + index, text: step.say }))
+const lastRequestId = (turn: Turn): string | null => turn.flatMap((step) => ('ask' in step ? [step.ask.id] : [])).at(-1) ?? null
+
+const freshState = (): Record<string, ExampleState> => {
+  const only = read(SEED_ONLY)?.split(',')
+  return Object.fromEntries(EXAMPLES.map((example, index) => {
+    const at = now() - (index + 2) * 60_000
+    const waits = !only || only.includes(example.key)
+    const start = waits ? example.start : [{ say: FALLBACK_REPLY }]
+    return [example.key, { rev: 1, status: 'idle', turns: 0, answeredAt: null, open: waits ? lastRequestId(start) : null,
+      entries: [{ kind: 'user', id: entryId(example.key), ts: at - 30_000, text: example.asked }, ...entriesOf(example, start, at)] }]
+  }))
+}
+
+export const requestsWorld = reactive<{ examples: Record<string, ExampleState>; removed: string[] }>({ examples: {}, removed: [] })
+const drafts = reactive<Record<string, RequestDraft>>({})
+
+const byRun = new Map<string, Example>(EXAMPLES.flatMap((example) => [[example.desktop, example], [example.phone, example]] as const))
+export const exampleOfRun = (runId: string | null | undefined): Example | null => byRun.get(String(runId ?? '')) ?? null
+export const stateOf = (example: Example): ExampleState => requestsWorld.examples[example.key]!
+
+// --- What the UI asks ------------------------------------------------------------------------------------
+
+const removed = (id: string): boolean => requestsWorld.removed.includes(id)
+const waits = (example: Example): boolean => Boolean(stateOf(example)?.open) && ![example.desktop, example.phone, ...example.above].some(removed)
+/** The open request of the agent of this run, or null. */
+export const openRequestIdOf = (runId: string | null | undefined): string | null => {
+  const example = exampleOfRun(runId)
+  return example && waits(example) ? stateOf(example).open : null
+}
+/** Whether this run's agent waits, or an agent under this run does. */
+export const waitsAt = (runId: string | null | undefined): boolean => {
+  const id = String(runId ?? '')
+  return Boolean(id) && EXAMPLES.some((example) => waits(example) && (example.desktop === id || example.phone === id || example.above.includes(id)))
+}
+/** Whether any agent waits, other than the one whose chat is open. */
+export const anyWaits = (exceptRunId?: string | null): boolean => {
+  const open = exampleOfRun(exceptRunId)
+  return EXAMPLES.some((example) => example !== open && waits(example))
+}
+export const draftOf = (requestId: string): RequestDraft => (drafts[requestId] ??= { answers: {}, review: '', sending: false, missing: [], failed: null })
+
+// --- The two devices ---------------------------------------------------------------------------------
+
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('autobyteus-design-user-requests')
+const snapshot = () => JSON.parse(JSON.stringify(requestsWorld))
+const keep = (): void => { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(requestsWorld)) } catch { /* the tab keeps no copy */ } }
+const tell = (): void => { keep(); channel?.postMessage({ type: 'state', state: snapshot() }) }
+const change = (example: Example, write: (state: ExampleState) => void): void => { const state = stateOf(example); write(state); state.rev += 1; tell() }
+
+const adopt = (incoming: { examples: Record<string, ExampleState>; removed: string[] }): void => {
+  for (const [key, state] of Object.entries(incoming.examples)) if ((requestsWorld.examples[key]?.rev ?? 0) < state.rev) requestsWorld.examples[key] = state
+  requestsWorld.removed = [...new Set([...requestsWorld.removed, ...incoming.removed])]
+  keep()
+}
+
+// --- What happens ------------------------------------------------------------------------------------------
+
+/** The agent's turn after a message of the user: the next of its script, or a short word when he wrote something the script does not know. */
+const work = async (example: Example, scripted: boolean): Promise<void> => {
+  await pause(WORK_MS)
+  const state = stateOf(example)
+  if (state.status !== 'running') return
+  const turn = (scripted ? example.next[state.turns] : undefined) ?? [{ say: FALLBACK_REPLY }]
+  change(example, (next) => {
+    next.entries.push(...entriesOf(example, turn, now()))
+    next.open = lastRequestId(turn)
+    next.turns += 1
+    next.status = 'idle'
+  })
+}
+
+const textOf = (parts: AnswerPart[], words: string): string => [...parts.map((part) => `${part.ask}\n${part.answer}`), ...(words ? [words] : [])].join('\n\n')
+
+/** The user's message reaches the agent: the request closes, the agent works. */
+export const deliverAnswer = (example: Example, parts: AnswerPart[], words: string, scripted: boolean): void => {
+  const open = stateOf(example).open
+  change(example, (state) => {
+    state.entries.push({ kind: 'user', id: entryId(example.key), ts: now(), text: textOf(parts, words), ...(parts.length ? { parts, words } : {}) })
+    state.open = null
+    state.status = 'running'
+    state.answeredAt = now()
+  })
+  if (open) delete drafts[open]
+  void work(example, scripted)
+}
+
+/** How long the message takes to its node, and whether it arrives (the hidden seed). */
+export const travel = async (): Promise<'arrived' | 'not_sent' | 'unknown'> => {
+  const seed = read(SEED_NEXT)
+  if (seed) localStorage.removeItem(SEED_NEXT)
+  await pause(seed === 'slow' ? 60_000 : 700)
+  return seed === 'not_sent' || seed === 'unknown' ? seed : 'arrived'
+}
+
+/** He stops the agent: its request stays open, and his answer starts it again, as a message does. */
+export const stopExample = (example: Example): void => change(example, (state) => { state.status = 'offline' })
+
+/** A run was archived or deleted, its Task closed, its member removed: its requests are gone everywhere. */
+export const dropRuns = (runIds: readonly string[]): void => {
+  const ids = runIds.filter((id) => id && !removed(id))
+  if (!ids.length) return
+  requestsWorld.removed = [...requestsWorld.removed, ...ids]
+  tell()
+}
+
+export const requestOf = (example: Example, requestId: string): UserRequest | null => {
+  const entry = stateOf(example).entries.find((item) => item.kind === 'request' && item.request.id === requestId)
+  return entry?.kind === 'request' ? entry.request : null
+}
+
+// --- Start --------------------------------------------------------------------------------------------------
+
+const kept = (() => { try { return JSON.parse(sessionStorage.getItem(STORE_KEY) ?? 'null') } catch { return null } })()
+requestsWorld.examples = kept?.examples && EXAMPLES.every((example) => kept.examples[example.key]) ? kept.examples : freshState()
+requestsWorld.removed = kept?.removed ?? []
+if (channel) {
+  channel.onmessage = ({ data }) => {
+    if (data?.type === 'state') adopt(data.state)
+    // A fresh tab holds revision 1 of everything, so it changes nothing here and takes over what is newer.
+    if (data?.type === 'hello') channel.postMessage({ type: 'state', state: snapshot() })
+  }
+  channel.postMessage({ type: 'hello' })
+}
+// A reload in the middle of a turn: the agent finishes it.
+window.setTimeout(() => { for (const example of EXAMPLES) if (stateOf(example).status === 'running' && now() - (stateOf(example).answeredAt ?? 0) > 500) void work(example, true) }, 400)

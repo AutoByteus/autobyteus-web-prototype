@@ -1,3 +1,4 @@
+import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers'
 import type { FileRelativeResourceContext } from '~/stores/fileExplorerState'
 import type { MarkdownImageResourceResolution } from '~/utils/markdownImageResource'
 
@@ -51,7 +52,7 @@ export const buildWorkspaceContentUrl = (
   workspaceRelativePath: string,
 ): string => {
   const normalizedRestBase = restBaseUrl.replace(/\/+$/, '')
-  return `${normalizedRestBase}/workspaces/${encodeURIComponent(workspaceId)}/content?path=${encodeURIComponent(workspaceRelativePath)}`
+  return exampleFileUrl(workspaceRelativePath) ?? `${normalizedRestBase}/workspaces/${encodeURIComponent(workspaceId)}/content?path=${encodeURIComponent(workspaceRelativePath)}`
 }
 
 /** A relative reference in a workspace document, resolved to a path in the same workspace, or why it cannot be. */

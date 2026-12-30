@@ -2,11 +2,15 @@
   <!-- workspace-tree-vs-chooser (REQ-006, UXJ-001): the run section's header: the view's name and one "View" menu
        choosing how the runs are shown. The menu holds the three views only (no add actions). -->
   <div class="flex items-center justify-between border-t border-gray-200 px-3 py-2">
-    <h2
-      id="run-section-title"
-      class="-ml-1 min-w-0 flex-1 truncate px-2 py-1 text-sm font-semibold leading-5 text-gray-900"
-      data-test="run-section-title"
-    >{{ titleOf(modeStore.mode) }}</h2>
+    <!-- request-user-action-1016 (design): the header stays while the list scrolls, so it carries the mark too. -->
+    <div class="-ml-1 flex min-w-0 flex-1 items-center px-2 py-1">
+      <h2
+        id="run-section-title"
+        class="min-w-0 truncate text-sm font-semibold leading-5 text-gray-900"
+        data-test="run-section-title"
+      >{{ titleOf(modeStore.mode) }}</h2>
+      <WaitingMark :waiting="anotherWaits" />
+    </div>
     <div ref="rootRef" class="relative flex-shrink-0">
       <button
         ref="triggerRef"
@@ -54,9 +58,12 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
+import { useWaitingForYou } from '~/composables/useWaitingForYou'
+import { useActiveContextStore } from '~/stores/activeContextStore'
 import { useRunSectionModeStore, type RunSectionMode } from '~/stores/runSectionModeStore'
 
 const VIEWS: readonly { mode: RunSectionMode; icon: string }[] = [
@@ -71,6 +78,10 @@ const TITLE_KEYS: Record<RunSectionMode, string> = {
 }
 
 const { t } = useLocalization()
+const { anyWaits } = useWaitingForYou()
+const activeContext = useActiveContextStore()
+/** Any agent but the one whose chat is on screen: its card is in front of him. */
+const anotherWaits = computed(() => anyWaits(activeContext.activeWorkspaceTarget?.context.state.runId))
 const modeStore = useRunSectionModeStore()
 const titleOf = (mode: RunSectionMode): string => t(TITLE_KEYS[mode])
 

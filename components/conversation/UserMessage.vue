@@ -19,7 +19,15 @@
           :skill-names="skillRequest.skillNames"
           :sent-text="message.text"
         />
-        <div v-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
+        <!-- request-user-action-1016 (design): what he gave back to a request: what was asked in gray, his answer under it. -->
+        <div v-if="message.requestAnswer" class="space-y-2 break-words leading-6 text-gray-900" data-testid="user-request-answer">
+          <div v-for="(part, index) in message.requestAnswer.parts" :key="index">
+            <p class="text-gray-500">{{ part.ask }}</p>
+            <p class="whitespace-pre-wrap">{{ part.answer }}</p>
+          </div>
+          <p v-if="message.requestAnswer.words" class="whitespace-pre-wrap">{{ message.requestAnswer.words }}</p>
+        </div>
+        <div v-else-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
           v-for="(part, index) in displayParts"
           :key="index"
         ><span

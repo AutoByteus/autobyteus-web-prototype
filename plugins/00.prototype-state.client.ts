@@ -1,4 +1,5 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
+import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers'
 import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { nodeAnswers } from '~/prototype/phone-accounts/phoneConnection'
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
@@ -914,7 +915,7 @@ export default defineNuxtPlugin({
           // run-section-baseline-refresh-775: Stop on a run of the run section's world (`rs-*`) runs the stop's own code; its
           // world records it (prototype/run-section/runSectionWorld.mjs), so the run's status and rows follow.
           if (((store.$id === 'agentRun' && actionName === 'terminateRun') || (store.$id === 'agentTeamRun' && actionName === 'terminateTeamRun'))
-            && String(args[0] ?? '').startsWith('rs-')) {
+            && /^(rs|rua)-/.test(String(args[0] ?? ''))) {
             return originalAction.apply(store, args)
           }
           if (scenario() === 'loading' && (actionName === 'fetchAllWorkspaces' || actionName === 'fetchAllAgentDefinitions')) {
@@ -924,6 +925,10 @@ export default defineNuxtPlugin({
           // semantic-memory-view-554 (design): a semantic memory folder's files and its name search are read through the
           // source's own actions too (answered locally by GetFileContent and SearchFiles in utils/apolloClient.ts).
           if (store.$id === 'fileExplorer' && (actionName === 'fetchFileContent' || actionName === 'searchFiles') && String(args[1] ?? '').startsWith('semantic_ws_')) {
+            return originalAction.apply(store, args)
+          }
+          // request-user-action-1016 (design): a file an example agent asked to review.
+          if (store.$id === 'fileExplorer' && actionName === 'fetchFileContent' && exampleFileUrl(String(args[0] ?? ''))) {
             return originalAction.apply(store, args)
           }
           if (store.$id === 'fileExplorer' && (actionName === 'fetchFileContent' || actionName === 'searchFiles') && window.location.pathname === '/mobile') {

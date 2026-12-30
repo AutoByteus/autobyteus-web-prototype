@@ -20,6 +20,7 @@ import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SK
 import { recordTeamLaunch, withLaunchedTeam } from '~/prototype/run-settings/launchedTeamFixture'
 import { recordOrgLaunch, recordOrgTermination, withLaunchedOrg } from '~/prototype/run-settings/launchedOrgFixture'
 import { withAgentReconnect } from '~/prototype/agent-reconnect/agentReconnectFixture'
+import { withUserRequests } from '~/prototype/user-requests/userRequestsAnswers'
 import { isFailureRun, readingOf, withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
 import { switchProposalAnswer } from '~/prototype/turn-failure/switchProposalSimulation'
 import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shared/design-only-layers'
@@ -269,6 +270,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   // ios-demo-mode-279: the demo's sample names (sample models, the demo folder) and its folder's files.
   if (isIosDemo() && data) data = demoModelNames(data)
   if (isIosDemo() && name === 'GetFileContent') data = { fileContent: demoFileText(String(request.variables?.filePath ?? '')) }
+  // request-user-action-1016 (design): the agents that wait for the user (prototype/user-requests/).
+  if (designOnlyLayersEnabled()) data = withUserRequests(name, request.variables || {}, data)
   // semantic-memory-view-554 (design): a semantic memory folder (a read-only workspace): its files and a name search inside it.
   const semanticAgent = agentIdOfSemanticWorkspace(String(request.variables?.workspaceId ?? ''))
   if (semanticAgent && name === 'GetFileContent') {
@@ -316,6 +319,8 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.
   await new Promise<void>(done => setTimeout(done, 40))
   const state = fixtureState()
+  // request-user-action-1016 (design): a stopped, archived or deleted run of the examples.
+  if (designOnlyLayersEnabled() && /^(Terminate|Archive|Delete)/.test(name)) withUserRequests(name, request.variables || {}, null)
   if (MODEL_ROUTING_MUTATIONS.has(name)) {
     // model-routing-telemetry-314 (design, D-9): changing the router's launch takes a moment (open requests settle, the
     // run stops, the switch commits); the page shows "Switching the router to …" meanwhile.

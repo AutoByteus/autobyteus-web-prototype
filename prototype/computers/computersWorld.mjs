@@ -138,6 +138,11 @@ const startedNow = (computer, now) => {
   return computer
 }
 
+/** request-user-action-1016 (design): the computer an example agent named, listed in its own run without a Computers starting state. */
+const shown = new Map()
+export const showComputer = (computerId, runIds) => { for (const runId of runIds) shown.set(runId, computerId) }
+const SHOWN_OWNER = { kind: 'run', runId: 'mx-rua-signin', agentName: 'Research Assistant', conversation: 'Publish the job offer', application: null }
+
 /** One computer as the node lists it to the phone (`utils/computersClient.ts` `NodeComputer`). */
 const nodeComputer = (computer, owner) => ({
   computerId: computer.computerId, kind: computer.kind ?? 'plain', state: computer.state, owner,
@@ -181,6 +186,9 @@ export const computersRestAnswer = (storage, pathname, search, now = Date.now(),
   const isNodeDesktop = /\/rest\/node-desktop$/.test(pathname)
   if (!isComputers && !isNodeDesktop) return null
   const w = computersWorld(storage)
+  const asked = new URLSearchParams(search).get('runId')
+  if (isComputers && shown.has(asked)) return { status: 200, json: { computers: [{ computerId: shown.get(asked), state: 'ready' }] }, delayMs: 0 }
+  if (!w && isComputers && !asked && shown.size) return { status: 200, json: { ...NO_COMPUTERS, computers: [nodeComputer({ computerId: [...shown.values()][0], state: 'ready' }, SHOWN_OWNER)] }, delayMs: 0 }
   if (!w) return isComputers ? { status: 200, json: NO_COMPUTERS, delayMs: 0 } : null
   if (isNodeDesktop) {
     if (w.nodeDesktopFailures > 0) { w.nodeDesktopFailures -= 1; return { status: 500, json: { error: 'unavailable' }, delayMs: w.delayMs } }
@@ -200,7 +208,7 @@ export const computersRestAnswer = (storage, pathname, search, now = Date.now(),
 export const designScreens = new Set()
 
 export const computerStreamAnswer = (storage, computerId) => {
-  if (designScreens.has(computerId)) return { picture: 'computer' }
+  if (designScreens.has(computerId) || [...shown.values()].includes(computerId)) return { picture: 'computer' }
   const w = computersWorld(storage)
   if (w?.kept.some((candidate) => candidate.computerId === computerId && candidate.state === 'ready')) return { picture: 'computer' }
   const computer = w?.computers.find((candidate) => candidate.computerId === computerId && !candidate.removed)

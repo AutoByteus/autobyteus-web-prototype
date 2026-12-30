@@ -28,6 +28,7 @@
         >{{ folderOwnerInitials }}</span>
         <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
         <span class="truncate">{{ folderOwner?.name ?? workspaceNode.workspaceName }}</span>
+        <WaitingMark :waiting="sectionWaits(workspaceNode, workspaceTeams)" />
       </button>
     </div>
 
@@ -54,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
+import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import RunDefinitionGroups from '~/components/workspace/history/RunDefinitionGroups.vue';
@@ -68,6 +71,8 @@ import type {
   TeamTreeNode,
   WorkspaceHistoryWorkspaceNode,
 } from '~/stores/runHistoryTypes';
+
+const { sectionWaits } = useWaitingForYou();
 
 const props = defineProps<{
   workspaceNode: WorkspaceHistoryWorkspaceNode;

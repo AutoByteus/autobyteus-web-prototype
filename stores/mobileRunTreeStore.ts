@@ -6,6 +6,7 @@ import {
 import { hasBeenStopped } from '~/prototype/mobile-runs/runSettingsFixture'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
+import { exampleOfRun, stateOf, waitsAt } from '~/prototype/user-requests/userRequestsWorld'
 import { teamActivityOf, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus'
 import type { MobileRunTreeRow } from '~/utils/mobile/mobileRunListRows'
 import { DEMO_RUNS, isIosDemo } from '~/prototype/ios-demo/iosDemo'
@@ -57,8 +58,10 @@ export const useMobileRunTreeStore = defineStore('mobileRunTree', () => {
   const parentOf = (id: string): MobileRunNode | null => all.value.find((node) => node.children?.some((child) => child.id === id)) ?? null
   const isNodeReachable = (node?: string): boolean => !node || !UNREACHABLE_NODES.has(node)
 
-  const shown = computed(() => (olderShown.value ? runs.value : runs.value.slice(0, MOBILE_VISIBLE_RUNS)))
-  const older = computed(() => runs.value.slice(MOBILE_VISIBLE_RUNS))
+  // request-user-action-1016 (design): a run that waits for the user is always listed, also beyond the newest five.
+  const listed = (node: MobileRunNode, index: number): boolean => index < MOBILE_VISIBLE_RUNS || waitsAt(node.id)
+  const shown = computed(() => (olderShown.value ? runs.value : runs.value.filter(listed)))
+  const older = computed(() => runs.value.filter((node, index) => !listed(node, index)))
 
   /** Agent runs and delegated agents start unfolded, a Team's or an Org's members as the phone folds them (org runs open). */
   const defaultExpanded = (node: MobileRunNode, depth: number): boolean => (depth === 0 ? node.kind !== 'team' : node.kind === 'agent')
@@ -75,7 +78,11 @@ export const useMobileRunTreeStore = defineStore('mobileRunTree', () => {
   }
   const contexts = useAgentContextsStore()
   /** A run stopped from the phone's Settings shows Stopped from then on (the node stopped it). */
-  const statusOf = (node: MobileRunNode): string => (hasBeenStopped(node.id) ? 'offline' : node.status)
+  const statusOf = (node: MobileRunNode): string => {
+    if (hasBeenStopped(node.id)) return 'offline'
+    const example = demo ? null : exampleOfRun(node.id)
+    return example ? stateOf(example).status : node.status
+  }
   /**
    * A row's running background tasks (autobyteus-448), where the product reads them: a listed agent run's from its live
    * context in this window (none until it is opened), a delegated row's from the run-status answer, a Team's as the sum

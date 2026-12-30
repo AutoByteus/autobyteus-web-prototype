@@ -1,16 +1,18 @@
 <template>
   <section class="fixed inset-0 z-10 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-run-screen" data-state="open">
     <header class="relative flex h-14 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
-      <button type="button" class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" v-if="!split" aria-label="Back to runs" data-testid="mobile-run-back" @click="$emit('back')">
+      <button type="button" class="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" v-if="!split" :aria-label="backLabel" data-testid="mobile-run-back" @click="$emit('back')">
         <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6" aria-hidden="true" />
+        <WaitingBadge v-if="anotherWaits" place="right-1 top-1.5" />
       </button>
       <div class="flex h-12 min-w-0 flex-1 items-center gap-2 px-2" data-testid="mobile-run-title">
-        <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
+        <Icon v-if="waits" icon="heroicons:hand-raised-20-solid" class="-mx-0.5 h-4 w-4 flex-shrink-0 text-amber-500" aria-hidden="true" />
+        <span v-else class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-base font-semibold leading-5" data-testid="mobile-run-name">{{ displayName }}</span>
           <span class="flex min-w-0 items-center gap-1.5">
             <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" />
-            <span class="min-w-0 truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-subtitle">{{ subtitle }}</span>
+            <span class="min-w-0 truncate text-xs leading-4" :class="waits ? 'font-medium text-amber-700' : 'text-slate-500'" data-testid="mobile-run-subtitle">{{ subtitle }}</span>
           </span>
         </span>
       </div>
@@ -48,6 +50,8 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
+import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
+import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
 import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue';
 import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
@@ -85,7 +89,12 @@ const recoveryStates = useTeamStreamRecoveryStore();
 const recoveryNotice = computed(() => props.target.kind === 'standalone_team_member'
   && recoveryStates.stateOf(props.target.team.rootRunId) === 'exhausted'
   ? t('workspace.team.recovery.exhausted') : null);
-const subtitle = computed(() => subjectLine.value.subtitle);
+/** request-user-action-1016 (design): this agent waits: the line says so instead of its status. The way back carries the mark while another one does. */
+const { openRequestIdOf, anyWaits } = useWaitingForYou();
+const waits = computed(() => openRequestIdOf(props.target.context.state.runId) !== null);
+const anotherWaits = computed(() => anyWaits(props.target.context.state.runId));
+const backLabel = computed(() => (anotherWaits.value ? `Back to runs. ${t('userRequest.waiting')}` : 'Back to runs'));
+const subtitle = computed(() => (waits.value ? [t('userRequest.waiting'), props.parentName ? `in ${props.parentName}` : ''].filter(Boolean).join(' · ') : subjectLine.value.subtitle));
 
 /**
  * Messages for every target with a messages view, as the desktop's tab (autobyteus-565 DEC-001): a Team's or an Org's
