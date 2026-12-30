@@ -70,7 +70,7 @@
         >
           <template #fallback><span>{{ avatars.getTeamMemberInitials(row.row) }}</span></template>
         </DefinitionAvatar>
-        <span class="min-w-0 flex-1 truncate">{{ displayName }}</span>
+        <span class="flex min-w-0 flex-1 items-center"><span class="truncate">{{ displayName }}</span><WaitingMark :waiting="hand" /></span>
         <span
           v-if="row.leaving"
           class="ml-1.5 flex-shrink-0 rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -109,6 +109,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
+import { useWaitingForYou } from '~/composables/useWaitingForYou';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -124,6 +126,8 @@ import { teamOfAgentRun } from '~/prototype/team-member-stop/teamStopWorld';
 import { agentActivityLabel } from '~/utils/agentActivityPresentation';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
+
+const { handAt } = useWaitingForYou();
 
 const definitionAvatars = useDefinitionAvatarStore();
 
@@ -171,12 +175,14 @@ const identityLabel = computed(() => t('workspace.history.hierarchy.identity', {
   address: props.row.memberAddress,
 }));
 
+/** request-user-action-1016 (design): the hand: this row's agent waits for the user, or the row is folded over one that does. */
+const hand = computed(() => handAt(props.row.agentRunId, props.hasChildren && !props.expanded));
 const accessibleLabel = computed(() => t('workspace.history.hierarchy.tree_item', {
   role: roleLabel.value,
   name: displayName.value,
   address: props.row.memberAddress,
   level: props.row.depth + 1,
-  status: statusLabel.value,
+  status: hand.value ? `${statusLabel.value}, ${t('userRequest.waiting')}` : statusLabel.value,
 }));
 
 const disclosureLabel = computed(() => t(

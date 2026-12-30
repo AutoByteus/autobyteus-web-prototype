@@ -1,6 +1,36 @@
 # UI Baseline Report
 
-## Scoped refresh `token-area-baseline-refresh-687` (read this first)
+## Correction `phone-computers-baseline-correction-1016` (read this first)
+
+**The phone's Computers (the way in, the list, the viewer of one computer, its clipboard and full screen) and the Open button on a chat's `create_computer` card now match `autobyteus-web` at `554a1c0a34e575a048332c5f3b2c16540f72a4b6`, in English and zh-CN, at 390 px; the button also at 1440 px.** Every other surface keeps its pin.
+
+- Status: `Completed`, a candidate: the ticket worktree's uncommitted changes, no commit by the Bootstrapper. Integration into `personal` follows the Product UI/UX Designer's acceptance.
+- Request: Correction, two items, for the design ticket `request-user-action-1016` (package `autobyteus-1016-request-user-action`). Design repository `/Users/normy/autobyteus_org/autobyteus-web-design`; worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-computers-baseline-correction-1016`, branch `design/phone-computers-baseline-correction-1016`, accepted base `cc9e01d7`. The source was read through git (`git archive`); its checkout was not touched.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4016`; `http://127.0.0.1:4016/mobile` at 390 px. Starting states: `prototype-scenarios.md`, `ui-reference-runbook.md` (sections of this ticket).
+
+| Item | What was wrong | Now | Compared with the source |
+| --- | --- | --- | --- |
+| COR-1 | One screen, the node desktop, offered only when the node has one | **Computers** in the ⋮ menu of every chat on the paired node: the list (the chat's own computers, the kept ones, the node desktop) with Start, downloads and refusals; a computer's viewer with zoom in both modes, Control, keyboard, clipboard and full screen; Back goes viewer → list → chat | 31 phone cases in each language: 62 of 62 identical |
+| COR-2 | "Open computer", missing on the phone | **Open** / **打开**; on the phone it opens that computer's viewer over the chat, on the desktop the Computers tab. Not offered for a chat on another node | 8 phone cases in each language that start at or test the card or a refused stream: 16 of 16 identical; the button at 1440 px in both languages: identical |
+
+Every element was compared (class, box, text, colours, aria, focus) and the address. Of the 78 pairs of phone pictures 71 are pixel-identical; in the other 7 nothing of the interface differs: the example chat behind the menu (2), the card at another part of a pixel in the chat (4; identical at the same place on a white ground), and 4 pixels by 1 of 255 (1). List: `evidence/phone-computers-baseline-correction-1016/results.txt`; pairs in `screenshots/` (left the copy, right the source). In the copy alone: a reload on an open computer and Back twice, the phone without a connection and Retry, a chat on another node (no Computers), the iPad's right pane, the demo, two fingers in Control, and the picture viewer that shares the zoom.
+
+**Files.** 17 of the source's files: 13 byte-identical, 4 with only an import path changed (`copied-files-audit.txt`). Merged by hand, because they also carry accepted designs: `useMobileNavigation.ts`, `MobilePairedShell.vue`, `MobileRunTargetView.vue`, `utils/desktopStreamClient.ts`, and three texts per language. Removed: `MobileNodeDesktop.vue`, `MobileNodeDesktopClipboard.vue`, `mobileNodeDesktop.ts`.
+
+**Beneath the screens.** `stores/nodeComputersStore.ts` is the source's `managedComputersStore` without what only the desktop's Computer Engine card does; it has its own name because the accepted `shared-folders-808` design uses the source's. `prototype/computers/computersWorld.mjs` answers the list, Start and the screens; `prototype/computers/computerCard.ts` puts the card into one chat on the phone (Daily Assistant) and one on the desktop (Research Assistant). A started computer runs after 2.5 s, one with a download after about 11.5 s; the texts say the real durations.
+
+**Data.** Every computer, ID, name, download, refusal and screen is invented in those files (the kept names are those of `shared-folders-808`); nothing was read from a real node, and none is needed. A reload resets it.
+
+**Kept, no source equivalent:** the folding message box, Applications and Accounts on the phone, the iPad layout, the demo, and the desktop's Computers tab of `shared-folders-808`.
+
+**Know before accepting**
+1. The agent's card shows only while a Computers starting state gives the agent a computer (for example `phone`). Without one, Computers is still in the menu and says "This run has no computers."
+2. Seen on the way, not changed: the desktop's Computers tab lists computers by name (the accepted design); the app lists them oldest first.
+3. For the comparison the source's chat got the same card placed in its open conversation, because the comparison node does not serve the app's newer way of loading a chat. The card itself is the app's own file.
+4. The viewer can also show an application's computer in the app; the copy's Applications do not open it (out of scope).
+5. The iPhone's and Android's own soft keyboards were not tested; the code that reacts to them is the app's own.
+
+## Scoped refresh `token-area-baseline-refresh-687`
 
 **Settings → Key Vault, Agent Runtimes, Model Routing and Token Statistics, the Token tab (agent, Team, Org), and in a conversation the failed-turn card, the router's line, the Switch model picker and the automatic-switch notice now reflect `autobyteus-web` at `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (1.5.20-beta.8), in English and zh-CN, at 1440 and 390 px width.** Every other surface keeps its pin.
 

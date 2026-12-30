@@ -1,0 +1,23 @@
+# Files copied from autobyteus-web at 554a1c0a34e575a048332c5f3b2c16540f72a4b6, compared by content
+import lines only (2)  components/mobile/views/MobileComputers.vue
+> import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+> import { useManagedComputersStore } from '~/stores/nodeComputersStore';
+import lines only (1)  components/mobile/views/MobileComputerRow.vue
+> import { isKept, shownStateOf, useManagedComputersStore, type ShownState } from '~/stores/nodeComputersStore';
+import lines only (1)  components/mobile/views/MobileDesktopViewer.vue
+> import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+identical  components/mobile/views/MobileDesktopViewerClipboard.vue
+identical  components/conversation/ToolCallIndicator.vue
+identical  components/mobile/runScreen/MobileRunMenu.vue
+identical  composables/mobile/useControlTouchGestures.ts
+identical  composables/mobile/useKeyboardHeight.ts
+identical  composables/usePictureZoom.ts
+identical  composables/useVncSession.ts
+identical  composables/useDesktopConnection.ts
+import lines only (1)  composables/useListedComputers.ts
+> import { useManagedComputersStore } from '~/stores/nodeComputersStore';
+identical  utils/computerTitle.ts
+identical  utils/computersClient.ts
+identical  utils/computerToolResult.ts
+identical  localization/messages/en/mobileDesktopViewer.ts
+identical  localization/messages/zh-CN/mobileDesktopViewer.ts

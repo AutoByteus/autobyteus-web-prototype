@@ -1,5 +1,6 @@
 import { computed } from 'vue';
-import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router';
+import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw, type Router } from 'vue-router';
+import { NODE_DESKTOP_TARGET, type NodeDesktopTarget } from '~/utils/desktopStreamClient';
 
 /** The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. */
 /** applications-on-phone-781: `applications` (the node's installed applications) and `app` (one open, `app=<id>`). */
@@ -8,8 +9,9 @@ export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' |
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
 const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app', 'accounts'];
-/** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure'] as const;
+/** `full=1`: the desktop viewer's in-page full screen, its own entry, so Back leaves full screen first. */
+/** `computerId`, `nodeDesktop=1`: a viewer on the Computers screen (`screen=desktop`, itself the list): a computer's, or the node desktop's (autobyteus-996). */
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'app', 'configure', 'computerId', 'nodeDesktop'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -24,6 +26,17 @@ const pick = (query: LocationQuery, keys: readonly string[]): Record<string, str
 /** Keys this owner does not write (`unsupported`, `pairing`): kept on the list entry, never carried forward. */
 const foreignOf = (query: LocationQuery): LocationQueryRaw => Object.fromEntries(Object.entries(query)
   .filter(([key]) => !(SCREEN_KEYS as readonly string[]).includes(key) && !(SUBJECT_KEYS as readonly string[]).includes(key)));
+
+/** The walk back from a viewer to the Computers list that is under way, per router: a second call cannot step back twice. */
+const returningToComputers = new WeakMap<Router, Promise<void>>();
+const sharedWalk = (walks: WeakMap<Router, Promise<void>>, router: Router, start: () => Promise<void>): Promise<void> => {
+  let walk = walks.get(router);
+  if (!walk) {
+    walk = start().finally(() => walks.delete(router));
+    walks.set(router, walk);
+  }
+  return walk;
+};
 
 /** The subject a run screen opens: exactly one of an Org's route keys or a run list row (agent run or Team subject). */
 export type MobileRunSubject = { orgQuery: Record<string, string>; rowKey?: never } | { rowKey: string; orgQuery?: never };
@@ -56,6 +69,13 @@ export function useMobileNavigation() {
   const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
   /** DEC-016: the open application's Configure, an entry above it (`configure=1`), so Back closes it first. */
   const applicationConfigureOpen = computed(() => screen.value === 'app' && one(route.query.configure) === '1');
+  /** The desktop whose viewer is open on the Computers screen, or null there (its list) and elsewhere. */
+  const openDesktopTarget = computed<NodeDesktopTarget | null>(() => {
+    if (screen.value !== 'desktop') return null;
+    const computerId = one(route.query.computerId);
+    if (computerId) return { kind: 'computer', computerId };
+    return one(route.query.nodeDesktop) === '1' ? NODE_DESKTOP_TARGET : null;
+  });
   const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
   const openReference = computed(() => {
     if (screen.value !== 'messages') return null;
@@ -72,6 +92,14 @@ export function useMobileNavigation() {
   const hasEntryBelow = (): boolean => Boolean(router.options.history.state?.back);
   const push = (query: LocationQueryRaw) => router.push({ path: route.path, query });
 
+  /** The Computers screen's entries: its list, and a viewer over it (or over the conversation, from a tool card). */
+  const computersQuery = (): Record<string, string> => ({ ...subjectKeys(), screen: 'desktop' });
+  const viewerQueryOf = (target: NodeDesktopTarget): Record<string, string> => ({
+    ...computersQuery(), ...(target.kind === 'computer' ? { computerId: target.computerId } : { nodeDesktop: '1' }),
+  });
+  /** The open viewer of the Computers screen, without full screen. */
+  const desktopViewerQuery = (): Record<string, string> => (openDesktopTarget.value ? viewerQueryOf(openDesktopTarget.value) : computersQuery());
+
   /** One step back; a screen entered without an entry under it (a reload, a link) goes to its parent instead. */
   const back = async (): Promise<void> => {
     if (hasEntryBelow()) {
@@ -80,7 +108,9 @@ export function useMobileNavigation() {
     }
     const parent: LocationQueryRaw = openFilePath.value || openNodeFilePath.value || openContextFileEntry.value
       ? { ...subjectKeys(), screen: 'files' }
-      : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
+      : desktopFullScreen.value ? desktopViewerQuery()
+      // A computer's viewer goes to the list; the node desktop's, like the list itself, to the run.
+      : openDesktopTarget.value?.kind === 'computer' ? computersQuery()
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: one(route.query.app) }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
       : screen.value === 'applications' || screen.value === 'accounts' ? { ...subjectKeys() }
@@ -133,8 +163,34 @@ export function useMobileNavigation() {
   const openAccounts = () => (screen.value === 'accounts' ? Promise.resolve() : push({ ...subjectKeys(), screen: 'accounts' }));
   const openApplication = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id });
   const openApplicationConfigure = (id: string) => push({ ...subjectKeys(), screen: 'app', app: id, configure: '1' });
-  /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
-  const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
+  /** Full screen is an entry above the desktop viewer; leaving it is `back()`. */
+  const openDesktopFullScreen = () => push({ ...desktopViewerQuery(), full: '1' });
+  /** A computer's viewer, an entry above the current screen: the Computers list, or the conversation its card is in. */
+  const openComputer = (computerId: string) => push(viewerQueryOf({ kind: 'computer', computerId }));
+  /** The node desktop's viewer: above the list, or in its place (`replace`: the list had nothing else to offer). */
+  const openNodeDesktop = async (input: { replace?: boolean } = {}): Promise<void> => {
+    const query = viewerQueryOf(NODE_DESKTOP_TARGET);
+    await (input.replace ? router.replace({ path: route.path, query }) : push(query));
+  };
+  /** Whether the entry below is the Computers list itself (vue-router's history state holds its full path). */
+  const listIsBelow = (): boolean => {
+    const below = router.options.history.state?.back;
+    if (typeof below !== 'string') return false;
+    const { query } = router.resolve(below);
+    return one(query.screen) === 'desktop' && !one(query.computerId) && !one(query.nodeDesktop) && !one(query.full);
+  };
+  const leaveDesktopViewer = async (): Promise<void> => {
+    if (!openDesktopTarget.value) return;
+    // Full screen is an entry of its own over the viewer's: out of both.
+    if (desktopFullScreen.value && hasEntryBelow()) await backThen();
+    if (listIsBelow()) await backThen();
+    else await router.replace({ path: route.path, query: computersQuery() });
+  };
+  /**
+   * From a viewer to the Computers list: back to it when it is the entry below, else in the viewer's place, so the list is
+   * never there twice and one ← from it reaches the run. A call while one walks back gets that walk.
+   */
+  const toComputersList = (): Promise<void> => sharedWalk(returningToComputers, router, leaveDesktopViewer);
   const openFile = (input: { workspaceId: string; path: string }) =>
     push({ ...subjectKeys(), screen: 'files', workspace: input.workspaceId, file: input.path });
   /** Opens a node file by its absolute path on the Files screen (a history entry; Back closes it). */
@@ -148,7 +204,7 @@ export function useMobileNavigation() {
   return {
     screen, openRowKey, openApplicationId, openApplications, openAccounts, openApplication, applicationConfigureOpen, openApplicationConfigure, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
-    openDesktopFullScreen,
+    openDesktopFullScreen, openDesktopTarget, openComputer, openNodeDesktop, toComputersList,
   };
 }
 

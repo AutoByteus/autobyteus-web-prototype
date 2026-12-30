@@ -24,6 +24,7 @@ const TEMP_ROOT = '/synthetic/temp_workspace'
 
 /** Minutes since each run was last active (the existing runs and the added ones). */
 const ACTIVITY = {
+  'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
   'rs-run-onboarding': 1, 'rs-team-pricing': 4, 'rs-run-export': 9, 'run-research-001': 14, 'rs-org-beta': 22,
   'rs-run-notes': 38, 'rs-run-temp-dates': 55, 'team-run-001': 95, 'org-run-001': 140, 'rs-run-sources': 60 * 5,
   'rs-run-glossary': 60 * 26, 'rs-run-metrics': 60 * 50, 'rs-run-screens': 60 * 24 * 4, 'rs-run-faq': 60 * 24 * 9,
@@ -39,6 +40,15 @@ const AGENT_RUNS = [
   { runId: 'rs-run-screens', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'List the screens without empty states' },
   { runId: 'rs-run-faq', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Draft answers for the pricing FAQ' },
   { runId: 'rs-run-notes', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write the 1.7 release notes' },
+  // request-user-action-1016 (design): agents that wait for the user (prototype/user-requests/userRequestsFixture.ts).
+  { runId: 'rua-party', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Plan Mia’s birthday party', live: 'idle' },
+  { runId: 'rua-logo', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Make a logo for the bakery', live: 'idle' },
+  { runId: 'rua-signin', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Publish the job offer', live: 'idle' },
+  { runId: 'rua-letter', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write to the landlord about the heating', live: 'idle' },
+  { runId: 'rua-heating', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Compare the offers for the new heating', live: 'idle' },
+  { runId: 'rua-confirm', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Order new paper', live: 'idle' },
+  { runId: 'rua-lamp', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write the shop page for the lamp', live: 'idle' },
+  { runId: 'rua-thanks', root: TEMP_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Write a thank-you card for Anna', live: 'idle' },
   { runId: 'rs-run-temp-dates', root: TEMP_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Quick question about date formats' },
 ]
 
@@ -63,7 +73,7 @@ const LIVE = {
 const FAILED = new Set(['rs-run-export'])
 
 /** The runs started under a Project (GetProjectRunHistory). */
-const PROJECT_RUNS = { 'project-prototype-launch': { agentRunIds: ['rs-run-onboarding', 'run-research-001', 'rs-run-notes'], teamRunIds: ['team-run-001'] } }
+const PROJECT_RUNS = { 'project-prototype-launch': { agentRunIds: ['rs-run-onboarding', 'run-research-001', 'rs-run-notes', 'rua-lamp'], teamRunIds: ['team-run-001'] } }
 
 const ORG_RUN = 'rs-org-beta'
 
@@ -80,9 +90,13 @@ const worldOf = (state) => {
 }
 
 // runs-side-panel-775: seed `calm` starts with no run running (a run starts when the user sends it a message).
-const isLive = (world, runId) => (world.working?.get(runId) ?? 0) > Date.now() || (!world.stopped.has(runId) && world.seed !== 'calm')
+const isLive = (world, runId) => (designStatuses.has(runId) ? designStatuses.get(runId) !== 'offline' : (world.working?.get(runId) ?? 0) > Date.now() || (!world.stopped.has(runId) && world.seed !== 'calm'))
 const workingNow = (world, agentRunId) => (world.working?.get(agentRunId) ?? 0) > Date.now()
-const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (workingNow(world, agentRunId)
+/** request-user-action-1016 (design): the example agents' statuses, as their world holds them (prototype/user-requests/). */
+export const designStatuses = new Map()
+const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (designStatuses.has(agentRunId) && isLive(world, ownerRunId)
+  ? { status: designStatuses.get(agentRunId), backgroundTasksRunning: 0 }
+  : workingNow(world, agentRunId)
   ? { status: 'running', backgroundTasksRunning: 0 }
   : (world.seed !== 'calm' && isLive(world, ownerRunId) ? LIVE[agentRunId] : undefined))
 
@@ -101,7 +115,7 @@ const agentHistoryRun = (world, item) => {
   const live = item.live && isLive(world, item.runId)
   return {
     runId: item.runId, displayName: null, summary: item.summary, createdAt: CREATED, lastActivityAt: ago(ACTIVITY[item.runId] ?? 0),
-    archivedAt: null, terminatedAt: null, status: live ? 'RUNNING' : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
+    archivedAt: null, terminatedAt: null, status: live ? (designStatuses.get(item.runId) ?? 'running').toUpperCase() : 'IDLE', lastTurnFailed: FAILED.has(item.runId),
     isActive: Boolean(live), shouldConnectStream: false, statusSource: live ? 'live' : 'stored', hasCollaboration: false, application: null,
   }
 }

@@ -1,3 +1,4 @@
+import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers';
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport';
 
 /**
@@ -17,7 +18,7 @@ export type LoadedNodeFile =
 
 /** The node-file URL for one absolute path. */
 export const nodeFileContentUrl = (restBaseUrl: string, absolutePath: string): string =>
-  `${restBaseUrl.replace(/\/$/, '')}/node-files/content?path=${encodeURIComponent(absolutePath)}`;
+  exampleFileUrl(absolutePath) ?? `${restBaseUrl.replace(/\/$/, '')}/node-files/content?path=${encodeURIComponent(absolutePath)}`;
 
 const REFUSAL_BY_CODE: Readonly<Record<string, NodeFileRefusal>> = {
   NODE_FILE_NOT_FOUND: 'not-found',

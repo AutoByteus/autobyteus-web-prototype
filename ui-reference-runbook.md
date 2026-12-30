@@ -6,6 +6,20 @@
 - The builder is the app's Agent Package Creator Team, scripted in `prototype/builder/`; its conversations are shown as the app's own team or agent runs with the app's normal tabs (`stores/agentBuilderStore.ts`). It names the evaluation instances only as steps; none is started. It looks into earlier chats only after a sentence that asks for it. Tests take seconds here.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
 
+## phone-computers-baseline-correction-1016 (the phone's Computers, and a chat's Open button; reflects `origin/personal@554a1c0a34`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4016
+```
+
+Open <http://127.0.0.1:4016/mobile> at 390 px, run `localStorage.setItem('autobyteus.prototype.computers', 'phone')` in the console, reload.
+
+- **From the chat**: Daily Assistant → the `create_computer` card at the end → **Open**. ← goes back to the chat.
+- **From the menu**: the chat's ⋮ → **Computers** → a running computer; **Start** on a stopped one. In the viewer: double tap or two fingers to zoom, **View only** / **Control**, Keyboard, Clipboard, full screen.
+- **Desktop**: <http://127.0.0.1:4016/workspace>, starting state `computers`, prototype-workspace → Research Assistant → "Compare current navigation states" → **Open** on the card shows the Computers tab.
+- Other starting states: `prototype-scenarios.md`. Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`. Restart the dev server after editing files under `prototype/` or `plugins/`.
+
 ## token-area-baseline-refresh-687 (Settings → Key Vault, Agent Runtimes, Model Routing, Token Statistics; the Token tab; the failed-turn card and the automatic-switch notice; these reflect `autobyteus-web@c13b29eb61`, 1.5.20-beta.8)
 
 ```bash

@@ -7,14 +7,24 @@ import { isNeedsConnectingClose } from '~/utils/nodeCredentialRefusal';
  * The client contract of the node's desktop streams, one viewer each:
  * - the node desktop (the agent's virtual desktop inside a Docker node): `GET <rest>/node-desktop` → `{ available }`,
  *   stream `<nodeDesktopWs>?mode=view|control[&access_token=]`;
- * - a computer's screen: `GET <rest>/computers?runId=` → `{ computers }`, stream
- *   `<computerDesktopWs>?computerId=<id>&mode=view|control[&access_token=]`.
- * Only this file knows the routes, their queries and their close codes.
+ * - a computer's screen (its list is `utils/computersClient.ts`'s), stream
+ *   `<computerDesktopWs>?computerId=<id>&mode=view|control[&access_token=]`;
+ * - a computer of an open application, through its page: `<the page's stream address>?mode=view|control`. The address is
+ *   under the page's path (`utils/application/applicationHostTransport.ts` builds it) and holds the page pass, which is
+ *   the credential: no `access_token` goes beside it, and the address is never logged (autobyteus-986).
+ * Only this file knows the queries and close codes of these streams, and the routes of the first two.
  */
 export type DesktopMode = 'view' | 'control';
 
-/** Which screen a viewer shows: the node desktop or one computer's. */
-export type DesktopTarget = Readonly<{ kind: 'node' }> | Readonly<{ kind: 'computer'; computerId: string }>;
+/** A desktop of the node itself: its node desktop or one of its computers. */
+export type NodeDesktopTarget =
+  | Readonly<{ kind: 'node' }>
+  | Readonly<{ kind: 'computer'; computerId: string }>;
+
+/** Which screen a viewer shows: a desktop of the node, or an application's computer at its page's address. */
+export type DesktopTarget =
+  | NodeDesktopTarget
+  | Readonly<{ kind: 'application-computer'; streamUrl: string }>;
 
 /** `gone`: the computer was removed (or is not ready); its tile has nothing more to show. */
 export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-many' | 'disconnected' | 'unreachable' | 'closed';
@@ -22,10 +32,7 @@ export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-m
 /** How a stream ended: the viewer state and the localization key of the text the viewer shows. */
 export type DesktopStreamEnd = Readonly<{ state: DesktopViewerState; messageKey: string }>;
 
-/** A computer of a run as the node lists it; only a `ready` one has a screen to connect to. */
-export type RunComputer = Readonly<{ computerId: string; state: 'starting' | 'ready' }>;
-
-export const NODE_DESKTOP_TARGET: DesktopTarget = Object.freeze({ kind: 'node' });
+export const NODE_DESKTOP_TARGET: NodeDesktopTarget = Object.freeze({ kind: 'node' });
 
 const MESSAGE_KEY_PREFIX = 'workspace.components.workspace.tools.DesktopTile';
 
@@ -43,30 +50,17 @@ export async function fetchNodeDesktop(endpoints: NodeEndpoints): Promise<{ avai
   return { available: body.available === true };
 }
 
-const isRunComputer = (value: unknown): value is RunComputer => {
-  if (!value || typeof value !== 'object') return false;
-  const { computerId, state } = value as Record<string, unknown>;
-  return typeof computerId === 'string' && computerId.length > 0 && (state === 'starting' || state === 'ready');
-};
-
-/** The computers the run created on this node, oldest first; an unknown run has none. */
-export async function fetchRunComputers(endpoints: NodeEndpoints, runId: string): Promise<RunComputer[]> {
-  const response = await authorizedFetch(`${endpoints.rest}/computers?runId=${encodeURIComponent(runId)}`);
-  if (!response.ok) {
-    throw new Error(`The node answered ${response.status} for the run's computers.`);
-  }
-  const body = (await response.json()) as { computers?: unknown };
-  return Array.isArray(body.computers)
-    ? body.computers.filter(isRunComputer).map(({ computerId, state }) => ({ computerId, state }))
-    : [];
-}
-
 export function desktopStreamUrl(
   endpoints: NodeEndpoints,
   target: DesktopTarget,
   mode: DesktopMode,
   credential: string | null,
 ): string {
+  if (target.kind === 'application-computer') {
+    const pageStream = new URL(target.streamUrl);
+    pageStream.searchParams.set('mode', mode);
+    return pageStream.toString();
+  }
   const url = new URL(target.kind === 'node' ? endpoints.nodeDesktopWs : endpoints.computerDesktopWs);
   if (target.kind === 'computer') url.searchParams.set('computerId', target.computerId);
   url.searchParams.set('mode', mode);
@@ -116,4 +110,26 @@ export function viewerStateForClose(
       // 1005 (server shutdown) and any unlisted code.
       return ended('disconnected', 'desktop_disconnected');
   }
+}
+
+// The design's own Computers tab (shared-folders-808) still asks for one run's computers.
+/** A computer of a run as the node lists it; only a `ready` one has a screen to connect to. */
+export type RunComputer = Readonly<{ computerId: string; state: 'starting' | 'ready' }>;
+
+const isRunComputer = (value: unknown): value is RunComputer => {
+  if (!value || typeof value !== 'object') return false;
+  const { computerId, state } = value as Record<string, unknown>;
+  return typeof computerId === 'string' && computerId.length > 0 && (state === 'starting' || state === 'ready');
+};
+
+/** The computers the run created on this node, oldest first; an unknown run has none. */
+export async function fetchRunComputers(endpoints: NodeEndpoints, runId: string): Promise<RunComputer[]> {
+  const response = await authorizedFetch(`${endpoints.rest}/computers?runId=${encodeURIComponent(runId)}`);
+  if (!response.ok) {
+    throw new Error(`The node answered ${response.status} for the run's computers.`);
+  }
+  const body = (await response.json()) as { computers?: unknown };
+  return Array.isArray(body.computers)
+    ? body.computers.filter(isRunComputer).map(({ computerId, state }) => ({ computerId, state }))
+    : [];
 }

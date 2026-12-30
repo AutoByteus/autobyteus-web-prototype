@@ -75,6 +75,8 @@ export interface UserMessage extends Message {
   pendingInput?: { runInstanceId: string; state: "queued" | "held" | "forwarded" };
   type: 'user';
   text: string;
+  /** request-user-action-1016 (design): the message answers a request; `text` holds the same lines. */
+  requestAnswer?: { parts: Array<{ ask: string; answer: string }>; words: string } | null;
   contextFilePaths?: ContextAttachment[];
   /** Names of the collaborators mentioned with `@` in this local send; shown as inline chips. */
   mentionNames?: string[];

@@ -1,0 +1,87 @@
+# Design copy beside autobyteus-web@554a1c0a34, 390 x 844: every element (class, box, text, colours, aria, focus) and the address.
+# Pictures of the 78 phone pairs: 71 pixel-identical. The other 7:
+#   card, card-back (4): identical with the card at the same place on a white ground; in the chat it sits at another part of a pixel.
+#   menu (2): the chat behind the menu differs (example data); the menu itself is identical.
+#   start-running zh-CN (1): 4 pixels by 1 of 255.
+SAME back-to-list en elements=63/63 ?screen=desktop
+SAME card en elements=10/10 ?screen=run
+SAME card-back en elements=10/10 ?screen=run
+SAME checking en elements=8/8 ?screen=desktop
+SAME clipboard en elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME clipboard-sent en elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME clipboard-typed en elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME full en elements=9/9 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME full-back en elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME full-busy en elements=8/8 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME full-control en elements=11/11 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME list en elements=63/63 ?screen=desktop
+SAME list-both-errors en elements=13/13 ?screen=desktop
+SAME list-empty en elements=8/8 ?screen=desktop
+SAME list-error en elements=20/20 ?screen=desktop
+SAME list-error-retry en elements=29/29 ?screen=desktop
+SAME list-node-error en elements=10/10 ?screen=desktop
+SAME list-node-retry en elements=17/17 ?screen=desktop
+SAME list-starting en elements=39/39 ?screen=desktop
+SAME list-states en elements=71/71 ?screen=desktop
+SAME menu en elements=16/16 ?screen=run
+SAME open-from-card en elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME open-from-card-gone en elements=17/17 ?screen=desktop&computerId=cmp_3d9c07e5f2
+SAME open-from-card-stopped en elements=71/71 ?screen=desktop
+SAME start en elements=62/62 ?screen=desktop
+SAME start-download en elements=63/63 ?screen=desktop
+SAME start-full en elements=68/68 ?screen=desktop
+SAME start-refused en elements=20/20 ?screen=desktop
+SAME start-running en elements=64/64 ?screen=desktop
+SAME viewer en elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-busy en elements=18/18 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-control en elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-control-zoomed en elements=22/22 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-gone en elements=17/17 ?screen=desktop&computerId=cmp_3d9c07e5f2
+SAME viewer-kept en elements=19/19 ?screen=desktop&computerId=cmp_4e1a7c9b20
+SAME viewer-keyboard en elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-node en elements=19/19 ?screen=desktop&nodeDesktop=1
+SAME viewer-node-direct en elements=19/19 ?screen=desktop&nodeDesktop=1
+SAME viewer-zoom en elements=20/20 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME back-to-list zh-CN elements=63/63 ?screen=desktop
+SAME card zh-CN elements=10/10 ?screen=run
+SAME card-back zh-CN elements=10/10 ?screen=run
+SAME checking zh-CN elements=8/8 ?screen=desktop
+SAME clipboard zh-CN elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME clipboard-sent zh-CN elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME clipboard-typed zh-CN elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME full zh-CN elements=9/9 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME full-back zh-CN elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME full-busy zh-CN elements=8/8 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME full-control zh-CN elements=11/11 ?screen=desktop&computerId=cmp_7f3a91c2d4&full=1
+SAME list zh-CN elements=63/63 ?screen=desktop
+SAME list-both-errors zh-CN elements=13/13 ?screen=desktop
+SAME list-empty zh-CN elements=8/8 ?screen=desktop
+SAME list-error zh-CN elements=20/20 ?screen=desktop
+SAME list-error-retry zh-CN elements=29/29 ?screen=desktop
+SAME list-node-error zh-CN elements=10/10 ?screen=desktop
+SAME list-node-retry zh-CN elements=17/17 ?screen=desktop
+SAME list-starting zh-CN elements=39/39 ?screen=desktop
+SAME list-states zh-CN elements=71/71 ?screen=desktop
+SAME menu zh-CN elements=16/16 ?screen=run
+SAME open-from-card zh-CN elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME open-from-card-gone zh-CN elements=17/17 ?screen=desktop&computerId=cmp_3d9c07e5f2
+SAME open-from-card-stopped zh-CN elements=71/71 ?screen=desktop
+SAME start zh-CN elements=62/62 ?screen=desktop
+SAME start-download zh-CN elements=63/63 ?screen=desktop
+SAME start-full zh-CN elements=68/68 ?screen=desktop
+SAME start-refused zh-CN elements=20/20 ?screen=desktop
+SAME start-running zh-CN elements=64/64 ?screen=desktop
+SAME viewer zh-CN elements=19/19 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-busy zh-CN elements=18/18 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-control zh-CN elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-control-zoomed zh-CN elements=22/22 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-gone zh-CN elements=17/17 ?screen=desktop&computerId=cmp_3d9c07e5f2
+SAME viewer-kept zh-CN elements=19/19 ?screen=desktop&computerId=cmp_4e1a7c9b20
+SAME viewer-keyboard zh-CN elements=21/21 ?screen=desktop&computerId=cmp_7f3a91c2d4
+SAME viewer-node zh-CN elements=19/19 ?screen=desktop&nodeDesktop=1
+SAME viewer-node-direct zh-CN elements=19/19 ?screen=desktop&nodeDesktop=1
+SAME viewer-zoom zh-CN elements=20/20 ?screen=desktop&computerId=cmp_7f3a91c2d4
+
+# 1440 x 900: the card in a chat, its Open button (also hovered); a click opens the Computers tab on both sides
+SAME desk-card en elements=10/10
+SAME desk-card zh-CN elements=10/10

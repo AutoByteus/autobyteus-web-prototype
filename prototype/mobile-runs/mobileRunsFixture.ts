@@ -8,6 +8,7 @@
  * and its stand-ins of the product's run list, run tree and run status stores), the answer of an opened run
  * (`withMobileRuns`, answered like every other stored run), and the peers the paired node knows.
  */
+import { withPhoneComputerCard } from '~/prototype/computers/computerCard'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import { DEMO_FILES, demoNode, demoAgentActivities, demoAgentEntries, demoActivities, demoBackgroundTasks, demoConversation, demoMemberActivities, demoMemberEntries, demoParticipantMessages, demoSearch, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 import {
@@ -111,7 +112,7 @@ export const conversationOf = (runId: string): any | null => {
   const node = worldNode(runId)
   if (!node || node.id !== RICH_RUN_ID) return null
   const conversation = richConversation(node.id, Date.now() - node.minutes * 60_000)
-  return isIosDemo() ? demoConversation(conversation) : conversation
+  return isIosDemo() ? demoConversation(conversation) : withPhoneComputerCard(conversation)
 }
 export const activitiesOf = (runId: string): Array<Record<string, any>> => {
   const node = worldNode(runId)

@@ -42,6 +42,12 @@
               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
               @file-path-action="emit('file-path-action', $event)"
             />
+            <UserRequestSegment
+              v-else-if="segment.type === 'tool_call' && segment.toolName === 'request_user_action'"
+              :segment="segment"
+              :conversation-id="runId"
+              @file-path-action="emit('file-path-action', $event)"
+            />
             <ToolCallSegment
               v-else-if="segment.type === 'tool_call'"
               :segment="segment"
@@ -81,6 +87,7 @@ import type { AIMessage } from '~/types/conversation';
 import TextSegment from '~/components/conversation/segments/TextSegment.vue';
 import TerminalCommandSegment from '~/components/conversation/segments/TerminalCommandSegment.vue';
 import ThinkSegment from '~/components/conversation/segments/ThinkSegment.vue';
+import UserRequestSegment from '~/components/conversation/segments/UserRequestSegment.vue';
 import ToolCallSegment from '~/components/conversation/segments/ToolCallSegment.vue';
 import WriteFileCommandSegment from '~/components/conversation/segments/WriteFileCommandSegment.vue';
 import InterAgentMessageSegment from '~/components/conversation/segments/InterAgentMessageSegment.vue';

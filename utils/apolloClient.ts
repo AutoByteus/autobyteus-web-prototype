@@ -20,6 +20,7 @@ import { operationFixture, baseState, DELEGATED_MUTATIONS, PROJECT_MUTATIONS, SK
 import { recordTeamLaunch, withLaunchedTeam } from '~/prototype/run-settings/launchedTeamFixture'
 import { recordOrgLaunch, recordOrgTermination, withLaunchedOrg } from '~/prototype/run-settings/launchedOrgFixture'
 import { withAgentReconnect } from '~/prototype/agent-reconnect/agentReconnectFixture'
+import { withUserRequests } from '~/prototype/user-requests/userRequestsAnswers'
 import { isFailureRun, readingOf, withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
 import { switchProposalAnswer } from '~/prototype/turn-failure/switchProposalSimulation'
 import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shared/design-only-layers'
@@ -34,6 +35,7 @@ import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, mod
 // vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → API Keys while that page is open.
 import { answerProviderKeys, answersProviderKeys } from '~/prototype/provider-keys/providerKeysPage'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
+import { withComputerCard } from '~/prototype/computers/computerCard'
 // token-area-687 (design): the usage and cost of the example runs, one row per runtime and model.
 import { USAGE_READS, usageReadDelayMs, withUsageFigures } from '~/prototype/spend/usageWorld'
 import { withStatistics } from '~/prototype/spend/statisticsWorld'
@@ -257,6 +259,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   if (designOnlyLayersEnabled()) data = data ? withDelegatedCopyTasks(name, request.variables || {}, structuredClone(data), scenario) : data
   // The phone's synthetic world (prototype/source-observation/mobile-world.mjs): the runs its list opens.
   data = withMobileRuns(name, request.variables || {}, data ? structuredClone(data) : data)
+  // phone-computers-baseline-correction-1016: the card of a computer the chat's agent made.
+  data = withComputerCard(name, request.variables || {}, data)
   // delegated-runtime-model-routing (design-only): the Model Router's conversation (an internal agent's run opened by its ID).
   if (designOnlyLayersEnabled()) data = data ? withModelRouting(name, request.variables || {}, structuredClone(data), state) : data
   // memory-baseline-refresh-554: agents, runs, teams and orgs of the Memory page (the source ships the page; no longer a design-only layer).
@@ -286,6 +290,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
     const isActive = useAgentBuilderStore().isWorking(request.variables.teamRunId)
     if (executionTree) data = { getTeamRunResumeConfig: { teamRunId: request.variables.teamRunId, isActive, executionTree: JSON.parse(JSON.stringify(executionTree)), closedTaskExecutions: [], remoteTaskExecutions: [], modelConfigEditability: isActive ? { editable: false, reason: 'RUN_ACTIVE' } : { editable: true, reason: null } } }
   }
+  // request-user-action-1016 (design): the agents that wait for the user (prototype/user-requests/).
+  if (designOnlyLayersEnabled()) data = withUserRequests(name, request.variables || {}, data)
   // semantic-memory-view-554 (design): a semantic memory folder (a read-only workspace): its files and a name search inside it.
   const semanticAgent = agentIdOfSemanticWorkspace(String(request.variables?.workspaceId ?? ''))
   if (semanticAgent && name === 'GetFileContent') {
@@ -338,6 +344,8 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.
   await new Promise<void>(done => setTimeout(done, 40))
   const state = fixtureState()
+  // request-user-action-1016 (design): a stopped, archived or deleted run of the examples.
+  if (designOnlyLayersEnabled() && /^(Terminate|Archive|Delete)/.test(name)) withUserRequests(name, request.variables || {}, null)
   if (MODEL_ROUTING_MUTATIONS.has(name)) {
     // model-routing-telemetry-314 (design, D-9): changing the router's launch takes a moment (open requests settle, the
     // run stops, the switch commits); the page shows "Switching the router to …" meanwhile.

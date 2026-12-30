@@ -1,7 +1,10 @@
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
+import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers'
 import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
 import { isBuilderRun } from '~/utils/builderRuns'
+import { nodeAnswers } from '~/prototype/phone-accounts/phoneConnection'
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
 import { mobileNodeResponse } from '~/prototype/mobile-runs/mobileNodeRest'
 import { createUploadedContextAttachment, inferContextAttachmentType } from '~/utils/contextFiles/contextAttachmentModel'
@@ -91,7 +94,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
 // token-area-baseline-refresh-687: Token Statistics asks for its range, filters and state (the token_* scenarios) as the source does.
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'agentBuilder'])
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'nodeComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'agentBuilder'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -930,7 +933,7 @@ export default defineNuxtPlugin({
           // run-section-baseline-refresh-775: Stop on a run of the run section's world (`rs-*`) runs the stop's own code; its
           // world records it (prototype/run-section/runSectionWorld.mjs), so the run's status and rows follow.
           if (((store.$id === 'agentRun' && actionName === 'terminateRun') || (store.$id === 'agentTeamRun' && actionName === 'terminateTeamRun'))
-            && String(args[0] ?? '').startsWith('rs-')) {
+            && /^(rs|rua)-/.test(String(args[0] ?? ''))) {
             return originalAction.apply(store, args)
           }
           if (scenario() === 'loading' && (actionName === 'fetchAllWorkspaces' || actionName === 'fetchAllAgentDefinitions')) {
@@ -944,6 +947,10 @@ export default defineNuxtPlugin({
           }
           // evaluations-927 (design): a file the Agent Builder wrote opens like any file.
           if (store.$id === 'fileExplorer' && actionName === 'fetchFileContent' && builderFileText(String(args[0] ?? ''))) return originalAction.apply(store, args)
+          // request-user-action-1016 (design): a file an example agent asked to review.
+          if (store.$id === 'fileExplorer' && actionName === 'fetchFileContent' && exampleFileUrl(String(args[0] ?? ''))) {
+            return originalAction.apply(store, args)
+          }
           if (store.$id === 'fileExplorer' && (actionName === 'fetchFileContent' || actionName === 'searchFiles') && window.location.pathname === '/mobile') {
             return originalAction.apply(store, args)
           }
@@ -1142,7 +1149,9 @@ export default defineNuxtPlugin({
       const resolved = new URL(url, window.location.href)
       // computers-baseline-refresh-808: the Computers tab's questions to the node (the run's computers, the node desktop)
       // answer from the synthetic computers world (prototype/computers/computersWorld.mjs), as on the source side.
-      const computersAnswer = computersRestAnswer(localStorage, resolved.pathname, resolved.search)
+      // A phone whose node does not answer gets none of them either (phone-computers-baseline-correction-1016).
+      if (/\/rest\/(computers|node-desktop)(\/|$)/.test(resolved.pathname) && isMobileRemoteAccessRuntime() && !nodeAnswers()) return Promise.reject(new TypeError('Failed to fetch'))
+      const computersAnswer = computersRestAnswer(localStorage, resolved.pathname, resolved.search, Date.now(), { method: String(init?.method ?? 'GET').toUpperCase() })
       if (computersAnswer) {
         return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(computersAnswer.json), { status: computersAnswer.status, headers: { 'content-type': 'application/json' } })), computersAnswer.delayMs))
       }

@@ -46,8 +46,9 @@ import workspaceMessages from './workspace';
 import runSettingsMessages from './runSettings';
 import reconnectMessages from './reconnect';
 import turnFailureMessages from './turnFailure';
+import userRequestMessages from './userRequest';
 import personalSettingsMessages from './personalSettings';
-import mobileNodeDesktopMessages from './mobileNodeDesktop';
+import mobileDesktopViewerMessages from './mobileDesktopViewer';
 import mobileSettingsMessages from './mobileSettings';
 import mobileAccountsMessages from './mobileAccounts';
 import voiceInputMessages from './voiceInput';
@@ -110,8 +111,9 @@ const zhCnMessages: TranslationCatalog = {
   ...runSettingsMessages,
   ...reconnectMessages,
   ...turnFailureMessages,
+  ...userRequestMessages,
   ...personalSettingsMessages,
-  ...mobileNodeDesktopMessages,
+  ...mobileDesktopViewerMessages,
   ...mobileSettingsMessages,
   ...mobileAccountsMessages,
   ...voiceInputMessages,
