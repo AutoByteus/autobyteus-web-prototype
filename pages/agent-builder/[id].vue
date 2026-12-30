@@ -1,5 +1,5 @@
 <template>
-  <!-- A piece of work is an ordinary conversation: the app's own run view, as for a chat. -->
+  <!-- A piece of work is an ordinary conversation: the app's own run view with its own right side, as for a chat (REQ-018). -->
   <div v-if="opened" class="flex h-full min-h-0 w-full flex-col bg-gray-100" data-testid="builder-conversation"><WorkspaceAdaptiveLayout :show-file-content="showFileContent" /></div>
   <p v-else class="p-8 text-sm text-gray-600" role="status">{{ t('agentBuilder.missing') }}</p>
 </template>
@@ -8,7 +8,6 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import WorkspaceAdaptiveLayout from '~/components/layout/WorkspaceAdaptiveLayout.vue'
 import { useWorkspaceFileContentVisible } from '~/composables/workspace/useWorkspaceFileContentVisible'
-import { useBuilderSide } from '~/composables/useBuilderSide'
 import { useLocalization } from '~/composables/useLocalization'
 import { builderRunId, useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
@@ -19,7 +18,6 @@ const { t } = useLocalization()
 const store = useAgentBuilderStore()
 const selection = useAgentSelectionStore()
 const center = useWorkspaceCenterViewStore()
-const { showBuilder } = useBuilderSide()
 const showFileContent = useWorkspaceFileContentVisible()
 store.refresh()
 
@@ -34,7 +32,6 @@ watch(id, (next) => {
   shown = builderRunId(next)
   selection.selectRunWithoutShellNavigation(shown, kind)
   center.showChat()
-  showBuilder()
 }, { immediate: true })
 onBeforeUnmount(() => {
   // The next conversation may be selected already.

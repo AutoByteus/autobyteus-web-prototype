@@ -1,7 +1,7 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue';
 import { useBrowserShellStore } from '~/stores/browserShellStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
-import { builderPage, isBuilderRun } from '~/utils/builderRuns';
+import { builderPage } from '~/utils/builderRuns';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import {
   getWorkspaceToolOrder,
@@ -43,12 +43,8 @@ export function useRightSideTabs() {
     return target && 'collaborationMessages' in target ? target.collaborationMessages : null;
   });
 
-  /** evaluations-927 (design): the Agent Builder's main page and its conversations have the tab Builder, first and open from the start (REQ-018). */
-  const ofBuilder = computed(() => {
-    if (builderPage.value) return builderPage.value.ready;
-    const target = activeContextStore.activeWorkspaceTarget;
-    return isBuilderRun(messages.value ? messages.value.rootRunId : target?.context.state.runId);
-  });
+  /** evaluations-927 (design): the Agent Builder's main page has the tab Builder, first and open from the start (REQ-018). Its conversations are as any other. */
+  const ofBuilder = computed(() => Boolean(builderPage.value?.ready));
 
   const tabLabels = computed<Record<TabName, string>>(() => {
     resolvedLocale.value;

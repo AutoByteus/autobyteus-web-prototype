@@ -1,29 +1,29 @@
 import { onBeforeUnmount, watch } from 'vue'
 import { useStartSurfaceTools } from '~/composables/layout/useStartSurfaceTools'
 import { useRightPanel } from '~/composables/useRightPanel'
-import { useRightSideTabs, type TabName } from '~/composables/useRightSideTabs'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { insideBuilder } from '~/utils/builderRuns'
 
-let before: { visible: boolean; tab: TabName } | null = null
-let pages = 0
-
 /**
- * evaluations-927 (design): the app's right side while a page of the Agent Builder is open (REQ-018). Open or closed is one choice for its main
- * page and its conversations, open at first; the tab Builder is open each time he comes. Elsewhere the right side is as he left it there.
+ * evaluations-927 (design): the app's right side while the Agent Builder's main page is open (REQ-018): open at first, with the tab Builder each
+ * time he comes, and open or closed as he left it here. What the page does by itself says nothing about the rest of the app: a conversation, also
+ * one of the Agent Builder, has its right side as every conversation. When he opens or closes it himself, that counts there too, as in New chat.
  */
 export function useBuilderSide() {
   const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
   const { activeTab, setActiveTab } = useRightSideTabs()
   const { startToolsOpen, writeStored } = useStartSurfaceTools('builder')
-  if (!pages) before = { visible: isRightPanelVisible.value, tab: activeTab.value }
-  pages += 1
+  const before = { visible: isRightPanelVisible.value, tab: activeTab.value }
+  let ours = isRightPanelVisible.value
   insideBuilder.value = true
-  /** The tab Builder, also where the window is too narrow for the panel and only its button or icons show. */
-  const showBuilder = () => { setRightPanelVisible(startToolsOpen.value); setActiveTab('builder') }
-  watch(isRightPanelVisible, (visible) => writeStored(visible))
+  /** The tab Builder, also where the window is too narrow for the panel and only its button shows. */
+  const showBuilder = () => { ours = startToolsOpen.value; setRightPanelVisible(ours); setActiveTab('builder') }
+  watch(isRightPanelVisible, (visible) => {
+    writeStored(visible)
+    if (visible !== ours) before.visible = visible
+    ours = visible
+  })
   onBeforeUnmount(() => {
-    pages -= 1
-    if (pages || !before) return
     insideBuilder.value = false
     setRightPanelVisible(before.visible)
     if (activeTab.value === 'builder') setActiveTab(before.tab)

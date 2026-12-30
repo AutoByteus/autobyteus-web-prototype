@@ -13,9 +13,7 @@ export type WorkPart =
   | { type: 'message'; id: string; text: string }
 export interface WorkLine { id: string; from: 'user' | 'builder'; at: number; files: any[]; parts: WorkPart[] }
 export interface WorkStart { builder: Builder | null; model: { runtimeKind: string; llmModelIdentifier: string; llmConfig?: Record<string, unknown> | null; autoExecuteTools?: boolean } | null; /** What single members of a team run with, by address. */ members?: Record<string, AgentConfigOverride>; files?: any[] }
-/** A step the builder named; it is at the one that is `running`, or `waiting` while the conversation does not work. */
-export interface WorkStep { text: string; state: 'done' | 'running' | 'waiting' | 'next' }
-export interface Work { id: string; /** What the builder says it goes through (REQ-027). */ steps: WorkStep[]; /** The files it published, under its own short names. */ results: { path: string; name: string }[]; /** The agent or team he chose; null for a new one. */ target: BuilderTarget | null; /** What he wrote; may be empty with a target. */ sentence: string; state: WorkState; /** The app was restarted since. */ offline: boolean; createdAt: number; builder: WorkStart['builder']; model: WorkStart['model']; members: Record<string, AgentConfigOverride>; /** The team's reviewer checks something. */ reviewing: boolean; log: WorkLine[] }
+export interface Work { id: string; /** The agent or team he chose; null for a new one. */ target: BuilderTarget | null; /** What he wrote; may be empty with a target. */ sentence: string; state: WorkState; /** The app was restarted since. */ offline: boolean; createdAt: number; builder: WorkStart['builder']; model: WorkStart['model']; members: Record<string, AgentConfigOverride>; /** The team's reviewer checks something. */ reviewing: boolean; log: WorkLine[] }
 export const AGENT_BUILDER: BuilderTarget
 export const BUILDER_FOLDER: string
 export const PACKAGED: Record<string, string>

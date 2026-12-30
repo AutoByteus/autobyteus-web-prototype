@@ -291,12 +291,6 @@ export const TEXT = {
   teachWhat: '它应该学会什么？',
   unfinished: /[：:]\s*$/,
   learns: /以前给它的反馈|哪里遇到困难|以前的(对话|聊天)/,
-  plan: {
-    learn: '了解你的需要', write: (team) => (team ? '编写团队' : '编写智能体'), test: '测试', correct: '修正', add: (team) => (team ? '加到你的团队中' : '加到你的智能体中'),
-    look: '查看你以前的对话', improve: '编写新版本', review: '检查新版本', compare: '测试新旧版本', decide: '由你决定',
-    read: '阅读两个版本', both: ({ before, now }) => `测试 ${before} 和 ${now}`, report: '比较回答',
-  },
-  results: { found: '我的发现', one: '测试结果', both: '新旧对比', named: ({ before, now }) => `${before} 和 ${now}` },
   creating: '明白了，我来创建。',
   drafted: '初稿写好了。我现在评估它，有理由改进时就改进，然后把它加到你的智能体中。',
   earlier: '想提前使用，先让我停下，再写“现在就加”。',

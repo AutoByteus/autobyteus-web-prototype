@@ -281,7 +281,7 @@ export const ASKED = [
   { match: /same work twice/i, change: 'Yes, they do. I wrote a new version, where each part of the work belongs to one member only.', why: 'No part of the work was done twice, and both results are as good as before.' },
 ]
 
-/** What it found in the earlier chats, when he asked it to look there: a short page it publishes before it changes or tests anything. */
+/** What it found in the earlier chats, when he asked it to look there: a short page it writes before it changes or tests anything. */
 export const FOUND = {
   'agent-writer': {
     from: 'From your last four chats with it.',
@@ -365,14 +365,6 @@ export const TEXT = {
   unfinished: /:\s*$/,
   /** Only then does it look into the earlier chats (DEC-048). */
   learns: /feedback I gave|where it struggled|(earlier|past) (chats|conversations)/i,
-  /** The names it gives to its steps. */
-  plan: {
-    learn: 'Learn what you need', write: (team) => (team ? 'Write the team' : 'Write the agent'), test: 'Test it', correct: 'Correct it', add: (team) => (team ? 'Add it to your teams' : 'Add it to your agents'),
-    look: 'Look at your earlier chats', improve: 'Write a new version', review: 'Check the new version', compare: 'Test old and new', decide: 'Your decision',
-    read: 'Read both versions', both: ({ before, now }) => `Test ${before} and ${now}`, report: 'Compare the answers',
-  },
-  /** The names it gives to the files it publishes. */
-  results: { found: 'What I found', one: 'Test results', both: 'Old and new', named: ({ before, now }) => `${before} and ${now}` },
   creating: 'Clear. I am creating it.',
   /** After the first draft; it goes on by itself. */
   drafted: 'The first draft is written. I evaluate it now, improve it where I find a reason, and then add it to your agents.',

@@ -1,4 +1,4 @@
-/** `builder` (evaluations-927, design): only on the Agent Builder's main page and in its conversations. */
+/** `builder` (evaluations-927, design): only on the Agent Builder's main page. */
 export type WorkspaceToolName = 'builder' | 'projects' | 'files' | 'teamMembers' | 'terminal' | 'progress' | 'usage' | 'artifacts' | 'browser' | 'computers'
 
 /** Projects comes first, before Files (projects-always-on D-002). */

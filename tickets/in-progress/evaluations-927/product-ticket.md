@@ -4,10 +4,10 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); on 2026-12-30 (SR-072) their look, the narrow window and the sharing out of the height, then (SR-073) a white page with Create and Improve as text only; the user's final approval comes through the Solution Designer. Not merged before that
+- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); on 2026-12-30 (SR-072) their look, the narrow window and the sharing out of the height, then (SR-073) a white page with Create and Improve as text only; then the sentences in plain dark text; the first page is accepted (`087b2228`); conversations are now the app's normal view, without steps and results (DEC-057); the user's final approval comes through the Solution Designer. Not merged before that
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-076
-- In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder in the app's right side, with agents and teams, and in a conversation steps and results; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-078
+- In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder with agents and teams in the app's right side, on the main page only; conversations in the app's normal view; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
 ## Design & Repository Context
@@ -49,7 +49,8 @@
 | The list without a heading, switch and search as one row | `990fc206` | The user: the sentences more noticeable, "for example, color"; no link below them in a narrow window; the empty height at the bottom shared out |
 | Three ways for the sentences (A on the page, B and C beside it), no link, height shared out, "More" changes the four sentences; a look into earlier chats only when asked (DEC-048), the real tool names | `30865716` | "More" is accepted; nothing said against way A of the sentences. The drawings and the blue ground go: "It makes your eye looks not so clean"; a white page, and a font with more style |
 | Create and Improve as text only on a white page, three ways for the font (A on the page, B and C beside it), the height shared out anew | `43c512d5` | The font is left to us: A. The sentences: lower, not blue, lighter |
-| The sentences as plain dark text in the app's font, lower, highlighted in grey under the pointer; on the way a serif font, blue with an underline and an arrow in front, all refused by the user; the two short texts at the top in the app's font too | the commit after `43c512d5` | With the user |
+| The sentences as plain dark text in the app's font, lower, highlighted in grey under the pointer; on the way a serif font, blue with an underline and an arrow in front, all refused by the user; the two short texts at the top in the app's font too | `087b2228` | "The first page is good." Of the tab Builder in a conversation: "It's kind of really strange … I don't know what to show on the right side to be honest" |
+| Conversations as any other: no tab Builder, no steps, no results; the verdict and the links stand in the conversation | the commit after `087b2228` | With the user |
 
 ## When it is approved
 
@@ -60,4 +61,4 @@
 
 ## Artifacts
 
-- `ui-ux-spec.md` · `visual-references/` (47 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root
+- `ui-ux-spec.md` · `visual-references/` (50 pictures) · `prototype-scenarios.md` and `ui-reference-runbook.md` in the repository root

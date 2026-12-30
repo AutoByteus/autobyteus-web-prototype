@@ -1,6 +1,6 @@
 import type { BuilderTarget } from '~/prototype/builder/builderWorld.mjs'
 
-/** The ideas of the tab Builder (REQ-026), in the order they stand: what to create, or what to improve about the agent or team in the field. */
+/** The sample sentences below the message field (REQ-026), in the order they stand: what to create, or what to improve about the agent or team in the field. */
 const CREATE = ['video', 'research', 'email', 'weekly'] as const
 const FIRST = ['feedback', 'mistakes', 'clean'] as const
 const AGENT = ['questions', 'shorter', 'faster', 'teach', 'test'] as const

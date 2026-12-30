@@ -13,7 +13,7 @@ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
 const readStored = (key: string, first: boolean): boolean => {
   try { return first ? localStorage.getItem(key) !== '0' : localStorage.getItem(key) === '1' } catch { return first }
 }
-/** The Agent Builder (evaluations-927, design) keeps its own choice, and is open at first (REQ-018). */
+/** The Agent Builder's main page (evaluations-927, design) keeps its own choice, and is open at first (REQ-018). */
 export type StartToolsOf = 'chat' | 'builder'
 const KEYS: Record<StartToolsOf, string> = { chat: 'autobyteus.chat.startToolsOpen', builder: 'autobyteus.agentBuilder.toolsOpen' }
 const stored: Record<StartToolsOf, Ref<boolean>> = { chat: ref(readStored(KEYS.chat, false)), builder: ref(readStored(KEYS.builder, true)) }

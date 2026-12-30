@@ -6,5 +6,5 @@ export const isBuilderRun = (runId: string | null | undefined): boolean => Boole
 
 /** Set while the Agent Builder's main page is open; `ready` when there is a builder on this node, else the tab Builder is absent there. */
 export const builderPage = ref<null | { ready: boolean }>(null)
-/** A page of the Agent Builder is open: what happens to the right side there says nothing about New chat's. */
+/** The Agent Builder's main page is open: what happens to the right side there says nothing about New chat's. */
 export const insideBuilder = ref(false)
