@@ -5,23 +5,23 @@ an example in them is listed under "Implementation Fidelity Boundary".
 
 ## Status And User Confirmation
 
-- Status: `Ready for review`. The marks are approved by the user (2026-12-30, SR-007). The card's look is direction A; his word
-  of 2026-12-30, "After you review, if it's a pass, then it's an automatic pass from my side.", makes the Solution
-  Designer's pass on these screens his approval (DEC-017).
+- Status: `Approved`
 - Request / ticket: `request-user-action-1016`, package `autobyteus-1016-request-user-action`
 - Related requirements revision: SR-010 (baseline SR-007)
 - Related IDs: REQ-002 to REQ-011, REQ-015, REQ-016; AC-001 to AC-009, AC-015 to AC-017; QR-001; DEC-003 to DEC-006, DEC-009 to DEC-017
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`
-- Review URL: http://127.0.0.1:4016 and, on the home network, port 4016 of this computer (`/workspace`, `/mobile`, `/projects/project-prototype-launch`)
-- Explicit user-confirmation reference: pending the Solution Designer's pass
+- Reviewed at `/workspace`, `/mobile` and `/projects/project-prototype-launch` of the reference; the server is stopped, see "Linked UI Reference Evidence" to start it
+- Explicit user-confirmation reference: the marks, the user, 2026-12-30 (SR-007). The card and these screens: the user,
+  2026-12-30, "After you review, if it's a pass, then it's an automatic pass from my side."; the Solution Designer's pass of
+  2026-12-30 on d0e4c2ab is therefore his approval (DEC-017)
 - Final check date: 2026-12-30
 
 ## Repository And Baseline Provenance
 
 - Source: autobyteus-web, pinned at 554a1c0a34
 - Accepted design base: 358e1f29 (`personal`)
-- UI reference: branch `design/request-user-action-1016`, 6de5197c for the interface
-- Ticket folder: `tickets/in-progress/request-user-action-1016/` (after integration `tickets/done/request-user-action-1016/`)
+- UI reference: 6de5197c for the interface, approved at d0e4c2ab, integrated into `personal`
+- Ticket folder: `tickets/done/request-user-action-1016/`
 - Baseline report: `ui-baseline-report.md` in the design repository, with the accepted designs since
 
 ## Problem And Design Rationale
@@ -156,9 +156,10 @@ window, its head is at the top, not its end (VIS-005, VIS-107).
 | TR-003 | Choice picked, optional question or several choices | Click or Space again | It is taken away. The second click of one double click does nothing in any question, so a double click never undoes itself. |
 | TR-004 | A required answer is missing | Send | Nothing is sent. Every missing question says "Please answer" and the first one has the focus; Send stays pale. The words go when that question is answered. |
 | TR-005 | Nothing answered, all questions optional | Send, full blue | Sends "No answer". |
-| TR-006 | Everything needed is there | Send, "Looks good", "Done" | Choices and fields are locked and Send turns, "Sending…"; then TR-011. |
+| TR-006 | Everything needed is there | Send, "Looks good", "Done" | Choices and fields are locked and Send turns, "Sending…"; then TR-011. His message already stands under the card while it is being sent, as every message of his does today, and goes again if it did not arrive. |
 | TR-007 | Sending | No connection to the node | All answers stay, "Not sent: not connected to the node. Try again.", Send works. |
 | TR-008 | Sending | The connection breaks on the way | All answers stay, "The connection was lost while sending. If your answer does not appear in the chat, send it again." |
+| TR-019 | Sending | The node refuses the answer, for example because the agent can no longer be written to | As TR-007: all answers stay and Send works. The text is the node's own reason. |
 | TR-009 | Half filled | He goes to another chat or page | Everything is there when he comes back; not after the app was closed. |
 | TR-010 | Card open | He sends a message from the message box | One message: what he had filled in, then his words. The card closes. The text of an open "Ask for changes" goes along; after "Back" it does not (DEC-014). |
 | TR-011 | Open | The message is on its way to the agent | The card becomes the closed line, his message stands under it, the hands go. Sending from one device closes it on all. |
@@ -185,8 +186,9 @@ window, its head is at the top, not its end (VIS-005, VIS-107).
 | Nothing filled in | Send pale; full blue when every question is optional | answer, or write in the message box | VIS-001, 005, 007 |
 | Partly filled in | Send pale until no required answer is missing | | VIS-008 |
 | Missing after Send | "Please answer": one question, left of Send, or under the field when he answers in his own words; several, in place of the hint on the right | answer it | VIS-002, 006, 104 |
-| Sending | locked, choices at 60 %, Send turns; a button with a word reads "Sending…" | | VIS-013 |
+| Sending | locked, choices at 60 %, Send turns; a button with a word reads "Sending…"; his message already stands under the card | | VIS-013, for the card itself; it does not show the message |
 | Not delivered | the notice left of Send; under the head for "other", where it may take two lines | Send again | VIS-014, 015, 113 |
+| Refused by the node | same place, look and behavior as "Not sent", with the node's own reason as the text; the answers stay | Send again, or write in the message box | as VIS-014, 113 |
 | Closed | gray line | | VIS-016, 029, 114 |
 | File or computer is gone | The app's own message of that view, as today; the card stays | answer all the same | — |
 | The call was refused | The tool call's line as today; no card, no hand | | — |
@@ -208,6 +210,7 @@ window, its head is at the top, not its end (VIS-005, VIS-107).
 | Nothing answered | No answer | 未回答 |
 | Missing | Please answer | 请回答 |
 | Not sent | Not sent: not connected to the node. Try again. | 未发送：未连接到节点。请重试。 |
+| Refused by the node | the node's own reason | the node's own reason |
 | Connection lost | The connection was lost while sending. If your answer does not appear in the chat, send it again. | 发送时与节点的连接中断。如果对话中没有出现你的回答，请重新发送。 |
 | Closed, questions | Asked 1 question / Asked {n} questions | 问了 {n} 个问题 |
 | Closed, files | Asked for a review of 1 file / … {n} files | 请你审阅 {n} 个文件 |
@@ -254,7 +257,7 @@ window, its head is at the top, not its end (VIS-005, VIS-107).
 | --- | --- | --- | --- |
 | Open requests | which run waits, with which request | `prototype/user-requests/userRequestsWorld.ts` in this browser | the node (REQ-011, REQ-012) |
 | The way up from a waiting run | the runs, Teams, Orgs, folder and Project over it | written into each example | the node |
-| Sending | arrived, not sent, unknown | a pause; seeds in localStorage | the way of any message he sends |
+| Sending | arrived, not sent, refused with a reason, unknown | a pause, without his message under the card and without a refusal; seeds in localStorage | the way of any message he sends |
 | The agent's next turn | | a short script per example | the agent |
 | The structure of his answer | question and answer apart, to show them in gray and black | kept with the message | the architecture's decision; the look is required (VIS-016 to VIS-018) |
 
@@ -310,11 +313,11 @@ panel alone, from a taller window); phone 390×844 at double density (VIS-102 ta
 
 ## Open Decisions And Risks
 
-- None in the design. The pass on the corrected card is outstanding (see Status).
+- None.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `No`, pending the Solution Designer's pass
+- User confirmation is recorded: `Yes`
 - Repository, source pin and reference revision recorded: `Yes`
 - Ticket record, folder and artifacts agree: `Yes`
 - Every in-scope journey specified: `Yes`

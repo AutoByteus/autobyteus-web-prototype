@@ -4,7 +4,7 @@
 
 - Ticket / request ID: request-user-action-1016 (package `autobyteus-1016-request-user-action`, SR-010)
 - Title: The request_user_action card and the "waiting for you" marks
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Scope: the card of the three actions and its states, his answer in the chat, the marks in every run list, the closed list's
   strip, a Task and the phone's way back; computer and phone, English and Chinese.
 - Non-goals: applications' own chats, system notifications, a page that lists all open requests.
@@ -57,7 +57,6 @@ the hands in all views and on the phone, English and Chinese (eleven, none on a 
 - 2026-12-30, Solution Designer: every screen looked at. Correction: a choice's red border goes at once when it is answered
   (done). Decided: nothing answered sends "No answer"; a stopped agent keeps card and mark; a hand on every row above; the
   hand on the list's heading. Recorded in SR-003.
-- Open: the founder tries it. Specification and final screens only after his word.
 - 2026-12-30, the founder, through the Solution Designer (revision 1): the waiting agent's own row says it in words, not only
   with the hand. Done: "Needs you" on that row, and the same words everywhere instead of "Waiting for you".
 - 2026-12-30, the founder, through the Solution Designer (revision 2): cleaner look and clearer logic; the design above. It
@@ -71,5 +70,6 @@ the hands in all views and on the phone, English and Chinese (eleven, none on a 
   "pretty ugly"). Three directions side by side, A recommended. Directly to me the same day: read the design yourself so that
   layout and colour are clean. He chooses; the specification comes after that.
 - 2026-12-30, Solution Designer (revision 5): direction A chosen, four corrections, B, C and the review page removed, specification and
-  final screens written. The user's word: "After you review, if it's a pass, then it's an automatic pass from my side." Waiting for
-  that review; integration and cleanup after it.
+  final screens written. The user's word: "After you review, if it's a pass, then it's an automatic pass from my side."
+- 2026-12-30, Solution Designer: pass on d0e4c2ab, by the user's word above also his approval. Two additions to the specification
+  without a screen: the node refuses the answer; his message stands under the card while it is being sent.
