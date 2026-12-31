@@ -4,16 +4,16 @@
 
 - Ticket / request ID: `evaluations-927` (package `agent-evaluation-place-927`, Project Task autobyteus-927)
 - Requester: Solution Designer, run `solution_designer_c5316dad9e0a4180b9bb4b6fdadb8bf9`
-- Status: `Awaiting User Review`. The page itself is accepted (SR-037); new are the app's own right side with the tab Builder, and sample questions below the message field (SR-039 to SR-042); on 2026-12-30 (SR-072) their look, the narrow window and the sharing out of the height, then (SR-073) a white page with Create and Improve as text only; then the sentences in plain dark text; the first page is accepted (`087b2228`); conversations are now the app's normal view, without steps and results (DEC-057), and since SR-081 with the team's members in the menu; the user's final approval comes through the Solution Designer. Not merged before that
+- Status: `Completed`. Approved by the user on 2026-12-31 (DEC-064), as it is in `92af6daf`
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
-- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-081
+- Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/requirements-doc.md`, SR-084
 - In scope: main page with message field, builder's name and members; sample questions below the field; the tab Builder with agents and teams in the app's right side, on the main page only; conversations in the app's normal view; a node without a builder; the rows in the left menu; stop, restart, delete; English and Chinese. Desktop.
 - Not in scope: phone, schedules, Agent Orgs, the builder's own way of working.
 
 ## Design & Repository Context
 
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design` (default branch `personal`, remote `origin`)
-- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/evaluations-927` / `design/evaluations-927`, not pushed
+- Ticket worktree / branch: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/evaluations-927` / `design/evaluations-927`, both removed after the integration
 - Accepted design base: `0c0a91d75a3c446bfacba2137461f912ff108ac4` (`origin/personal`, 2026-12-23)
 - `origin/personal` `cc9e01d7` merged on 2026-12-28 (`d83229a4`). It brought one difference there: a tab Token at the right
 - `origin/personal` `e7851bae` merged on 2026-12-30 (`abc1fe3e`): the app's questions to the user with the hand at the rows, phone computers
@@ -21,12 +21,12 @@
 - Source compared (read only): `autobyteus-web` at `origin/personal` `8a5a843427`. No baseline refresh needed.
 - Mock data: every agent, question, output and verdict was invented for this reference. Nothing was copied. The names of our package, team and its two members are the real, public ones.
 - Runtime: dev server `127.0.0.1:3927` from this worktree, log `~/.cache/ev927/dev.log`. 
-- Integration: `Pending`. Cleanup: `Pending`.
+- Integration and cleanup: see Finalization.
 
 ## Review
 
-- URL: `http://127.0.0.1:3927/agent-builder`
-- Tailscale Serve entry 8454 → 127.0.0.1:3927 is this ticket's; Tailscale itself is off. When the ticket closes: `tailscale serve --https=8454 off`, only this entry.
+- URL during the review: `http://127.0.0.1:3927/agent-builder`
+- Tailscale Serve entry 8454 → 127.0.0.1:3927 was this ticket's; ended with the ticket.
 
 | Round | Commit | Result |
 | --- | --- | --- |
@@ -54,14 +54,13 @@
 | The sentences as plain dark text in the app's font, lower, highlighted in grey under the pointer; on the way a serif font, blue with an underline and an arrow in front, all refused by the user; the two short texts at the top in the app's font too | `087b2228` | "The first page is good." Of the tab Builder in a conversation: "It's kind of really strange … I don't know what to show on the right side to be honest" |
 | Conversations as any other: no tab Builder, no steps, no results; the verdict and the links stand in the conversation | `fc7cf6b8` | Logic review by the Solution Designer (SR-080): not passed, seven points. The user: "if it's a team, I think it should show as a team" |
 | The seven points: a team with its members in the menu; no "@" menu on the first page; the order asks before a new version is kept; an agent from a package gets a second agent; a true delete question; the age at the rows; writing while it works | `0856a9db` | Passed the second logic review, with two small corrections. The user confirms the rule: "just like … the left side, like a run tree, like an agent run" |
-| No people sign in a team's row; an opened team stays unfolded until he folds it | the commit after `0856a9db` | With the Solution Designer, then the user for his final yes |
+| No people sign in a team's row; an opened team stays unfolded until he folds it | `92af6daf` | Approved by the user, 2026-12-31 |
 
-## When it is approved
+## Finalization, 2026-12-31
 
-1. Fetch and merge `origin/personal`; look at the affected pages again.
-2. Remove `pages/evaluations.vue` (the address of rounds 1 and 2).
-3. Record the approval here and in `ui-ux-spec.md`, take pictures again where something changed.
-4. Push to `personal`, move this folder to `tickets/done/`, end the Serve entry and the dev server, remove worktree and branches.
+- `origin/personal` `dd0bcd9e` merged (`a5ee325b`): finished request cards, the phone's Activity. All 59 pictures taken again and compared: only clock times and running signs differ. The journeys were clicked through again.
+- autobyteus-925 and autobyteus-1016 compared with the app's `origin/personal` `92f0f92b86`: the rule for Send and Stop, Enter, and the hand at a row are the same here.
+- `pages/evaluations.vue` (the address of rounds 1 and 2) is removed.
 
 ## Artifacts
 

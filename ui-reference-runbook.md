@@ -1,8 +1,9 @@
 # UI Reference Runbook
 
-## evaluations-927 (design, not in the app yet: the main menu's Agent Builder, `/agent-builder`; autobyteus-927)
+## evaluations-927 (approved 2026-12-31, not in the app yet: the main menu's Agent Builder, `/agent-builder`; autobyteus-927)
 
-- Journeys and decisions: `tickets/in-progress/evaluations-927/ui-ux-spec.md`; starting states: `prototype-scenarios.md`.
+- Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3927`, <http://127.0.0.1:3927/agent-builder>.
+- Journeys and decisions: `tickets/done/evaluations-927/ui-ux-spec.md`; starting states: `prototype-scenarios.md`.
 - The builder is the app's Agent Package Creator Team, scripted in `prototype/builder/`; its conversations are shown as the app's own team or agent runs with the app's normal tabs (`stores/agentBuilderStore.ts`). It names the evaluation instances only as steps; none is started. It looks into earlier chats only after a sentence that asks for it. Tests take seconds here.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
 
