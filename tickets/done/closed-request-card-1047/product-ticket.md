@@ -3,9 +3,9 @@
 ## Identity And Scope
 
 - Ticket / request ID: closed-request-card-1047
-- Package: `autobyteus-1047-closed-request-card`, requirements SR-029 (Draft, waits for this design)
+- Package: `autobyteus-1047-closed-request-card`, requirements SR-029
 - Title: A finished `request_user_action` is an ordinary tool call card, and under "You" is only his answer; a review can have links, a review and an act a description
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Requested by: the Solution Designer, with the user's words
 - In scope: the finished call in the chat, his answer in the chat, what a card opens; links in the form of a review; a description for a review and an act; on the computer and the phone
 - Non-goals: the form for questions, the hands in the lists, the other tools' cards apart from their tap on the phone, the details screen's own look
@@ -37,7 +37,7 @@
 - Revision 3 (2db41cb2): passed the Solution Designer's review, 2026-12-31
 - Revision 4, asked by the user, 2026-12-31: "every question … should give recommended answers": a mark at the choice, or a button under the field
 - Revision 5, by the user after trying it, 2026-12-31: "it should pre-select for me ... it should pre-fill for me": already picked or filled in; his answer only after Send
-- Confirmation: pending. The Solution Designer checks against the requirements first, then the user sees it
+- Confirmation: 2026-12-31, the pass of d348c35e by the Solution Designer, to whom the user gave the approval: "if it's a pass from you, it's automatically a pass from me, then you don't need me anymore"
 
 ## Checks (in the browser, English and Chinese, 390, 1180 and 1440 px)
 
@@ -49,6 +49,7 @@
 - Revision 3: both examples, frame by frame: no form appears and shrinks, the chat stays where he reads, also in a low window and further up; words, choices, both boxes in use, an answer on its way, answer by form and by box; the first card opened
 - Revision 4: long choices, several picks, one and six questions, taken, changed, emptied, own words, by keyboard, the largest text, the opened card, his message without the mark, a replaced form
 - Revision 5: Send alone, changed, emptied, taken back, double press, a chat message beside the form, a replaced form, several picks, the largest text; the half second for every form that appears
+- Final check, 2026-12-31: from the phone's list and the computer's Workspaces: choices, a field, a link, an act, two requests in a row; each answered, its card opened, and Back
 - Not checked: a real phone; a screen reader by ear
 
 ## Integration And Cleanup

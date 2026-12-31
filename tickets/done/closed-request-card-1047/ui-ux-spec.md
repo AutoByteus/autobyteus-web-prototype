@@ -5,24 +5,25 @@ example in them is listed under "Implementation Fidelity Boundary".
 
 ## Status And User Confirmation
 
-- Status: `Awaiting User Review`
+- Status: `Completed`
 - Request / ticket: `closed-request-card-1047`, package `autobyteus-1047-closed-request-card`
 - Related requirements revision: SR-029 (Draft)
 - Related IDs: REQ-001 to REQ-007, REQ-009; AC-001 to AC-008, AC-010; UC-001 to UC-009; DEC-001 to DEC-004, DEC-006 to DEC-010; REQ-014, AC-014, UC-011, DEC-015
 - Changes the approved specification of `request-user-action-1016`; see "What Changes In The Earlier Specification"
-- Explicit user-confirmation reference: pending. His direction, 2026-12-30: "it should return to the original … just like how it was
+- Explicit user-confirmation reference: 2026-12-31, the Solution Designer's pass of d348c35e, which the user made his own approval: "after you finish reviewing the UI, the logic and the cleanliness of the UI, if it's a pass from you, it's automatically a pass from me".
+  His direction, 2026-12-30: "it should return to the original … just like how it was
   rendered normally. And the user's answer was rendered as a user's answer normally"
 - Parts: A, the finished call and his answer, passed the Solution Designer's review on 2026-12-31 (dce3a857). B, links and a description in the form,
   was tried in the running page and passed (26d3a3a0). C, two requests in a row, passed (2db41cb2).
-  D, the recommended answer, passed as a mark (36b4e7f3); that it is already picked or filled in waits for it
-- Final check date: pending
+  D, the recommended answer, passed as a mark (36b4e7f3); already picked or filled in, passed (d348c35e)
+- Final check date: 2026-12-31
 
 ## Repository And Baseline Provenance
 
 - Design repository: `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `design/closed-request-card-1047`
 - Accepted design base: 3085d597 (`personal`)
 - Source: autobyteus-web; the phone's details screen and the Activity items pinned at 8121047481
-- Ticket folder: `tickets/in-progress/closed-request-card-1047/`
+- Ticket folder: `tickets/done/closed-request-card-1047/`
 - Baseline report: `ui-baseline-report.md` in the design repository, with the accepted designs since
 
 ## Problem And Design Rationale
@@ -391,13 +392,12 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 
 ## Open Decisions And Risks
 
-- The Solution Designer's review of part D, and the user's confirmation of A to D.
 - Two calls of one turn more than half a second apart: the first is a form for that time, then TR-003 holds. The half second stays; the live check measures how far apart real calls are.
 - Decided on 2026-12-31: words in a form are not kept over a reload of the page, as today. On Windows, whether `localhost` of the node's own Linux opens in the Windows browser is checked in the architecture.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `No`, pending
+- User confirmation is recorded: `Yes`
 - Every in-scope journey, surface and state is specified: `Yes`
 - Reference, screens and this text agree: `Yes`
 - Illustrative details and mocked boundaries are named: `Yes`
