@@ -10,11 +10,13 @@ const iso = (ts: number): string => new Date(ts).toISOString()
 const RESULT = 'Shown to the user.'
 
 const conversationOf = (example: Example): any[] => stateOf(example).entries.map((entry) => {
+  if (entry.kind === 'tool') return { kind: 'tool_call', invocationId: entry.id, toolName: entry.call.tool, toolArgs: plain(entry.call.args), toolResult: entry.call.result ?? null, toolError: entry.call.error ?? null, ts: iso(entry.ts) }
   if (entry.kind !== 'request') return { kind: 'message', role: entry.kind === 'user' ? 'user' : 'assistant', content: entry.text, ts: iso(entry.ts) }
   const { id, ...toolArgs } = plain(entry.request)
   return { kind: 'tool_call', invocationId: id, toolName: 'request_user_action', toolArgs, toolResult: RESULT, ts: iso(entry.ts) }
 })
 export const activitiesOf = (example: Example): any[] => stateOf(example).entries.flatMap((entry) => {
+  if (entry.kind === 'tool') return [{ kind: 'tool', invocationId: entry.id, toolName: entry.call.tool, type: 'tool_call', status: entry.call.error ? 'error' : 'success', contextText: '', arguments: plain(entry.call.args), logs: [], result: entry.call.result ?? null, error: entry.call.error ?? null, ts: iso(entry.ts) }]
   if (entry.kind !== 'request') return []
   const { id, ...args } = plain(entry.request)
   return [{ kind: 'tool', invocationId: id, toolName: 'request_user_action', type: 'tool_call', status: 'success', contextText: '', arguments: args, logs: [], result: RESULT, error: null, ts: iso(entry.ts) }]

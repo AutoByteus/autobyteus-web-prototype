@@ -76,7 +76,7 @@ export interface UserMessage extends Message {
   type: 'user';
   text: string;
   /** request-user-action-1016 (design): the message answers a request; `text` holds the same lines. */
-  requestAnswer?: { parts: Array<{ ask: string; answer: string }>; words: string } | null;
+  requestAnswer?: { parts: Array<{ ask: string; answer: string; left?: boolean }>; words: string } | null;
   contextFilePaths?: ContextAttachment[];
   /** Names of the collaborators mentioned with `@` in this local send; shown as inline chips. */
   mentionNames?: string[];

@@ -7,17 +7,21 @@ import { watch } from 'vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
 import { useAgentActivityStore } from '~/stores/agentActivityStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
-import { designStatuses } from '~/prototype/run-section/runSectionWorld.mjs'
+import { designStatuses, designWaiting } from '~/prototype/run-section/runSectionWorld.mjs'
 import { teamOfAgentRun, memberOf } from '~/prototype/team-member-stop/teamStopWorld'
 import { COMPUTER_ID, EXAMPLES, type Entry, type Example } from './userRequestsFixture'
 import { showComputer } from '~/prototype/computers/computersWorld.mjs'
 import { filledIn } from '~/utils/userRequests/requestAnswers'
-import { deliverAnswer, draftOf, exampleOfRun, requestOf, requestsWorld, stateOf, travel } from './userRequestsWorld'
+import { answerNotArrived, deliverAnswer, draftOf, exampleOfRun, lookedAt, requestOf, requestsWorld, stateOf, takeReplacedWords, travel } from './userRequestsWorld'
 
 const toolArguments = (entry: Extract<Entry, { kind: 'request' }>): Record<string, unknown> => {
   const { id, ...rest } = entry.request
   return JSON.parse(JSON.stringify(rest))
 }
+
+const toolSegment = ({ id, call }: Extract<Entry, { kind: 'tool' }>): any => ({
+  type: 'tool_call', invocationId: id, toolName: call.tool, arguments: { ...call.args }, status: call.error ? 'error' : 'success', logs: [], result: call.result ?? null, error: call.error ?? null,
+})
 
 const messagesOf = (example: Example): any[] => {
   const messages: any[] = []
@@ -29,6 +33,7 @@ const messagesOf = (example: Example): any[] => {
       continue
     }
     const segment = entry.kind === 'agent' ? { type: 'text', content: entry.text }
+      : entry.kind === 'tool' ? toolSegment(entry)
       : { type: 'tool_call', invocationId: entry.request.id, toolName: 'request_user_action', arguments: toolArguments(entry), status: 'success', logs: [], result: 'Shown to the user.', error: null }
     const last = messages.at(-1)
     if (last?.type === 'ai') last.segments.push(segment)
@@ -41,15 +46,25 @@ const statusOf = (example: Example): AgentStatus => ({ running: AgentStatus.Runn
 
 const draw = (context: any, example: Example): void => {
   const runId = context.state.runId
-  const shell = context.state.conversation ?? {}
-  context.state.conversation = { ...shell, id: runId, messages: messagesOf(example), userRequestRevision: stateOf(example).rev }
+  // The same conversation goes on, as in the app: a new one would take the chat to its end while he reads further up.
+  const next = { id: runId, messages: messagesOf(example), userRequestRevision: stateOf(example).rev }
+  if (context.state.conversation) Object.assign(context.state.conversation, next)
+  else context.state.conversation = next
   context.state.currentStatus = statusOf(example)
   context.state.markEventMonitorPresentationChanged?.()
+  // closed-request-card-1047: words typed in a form that a later request replaced go on in the message box,
+  // before what he has written there, so the cursor stays at the end of his own line.
+  const words = takeReplacedWords(example)
+  if (words) context.requirement = [words, String(context.requirement ?? '')].filter(Boolean).join('\n')
   // The phone opens a run with its own default name.
   if (context.config && [undefined, '', 'Agent', 'Research Assistant'].includes(context.config.agentDefinitionName?.trim())) context.config.agentDefinitionName = example.title ? example.agentName : context.config.agentDefinitionName || example.agentName
   const activities = useAgentActivityStore()
   const known = new Set((activities.getActivities?.(runId) ?? []).map((item: any) => item.invocationId))
   for (const entry of stateOf(example).entries) {
+    if (entry.kind === 'tool' && !known.has(entry.id)) {
+      const { type, ...call } = toolSegment(entry)
+      activities.addToolActivity(runId, { ...call, kind: 'tool', type, activityId: entry.id, contextText: '', timestamp: new Date(entry.ts) } as any)
+    }
     if (entry.kind !== 'request' || known.has(entry.request.id)) continue
     activities.addToolActivity(runId, { kind: 'tool', activityId: entry.request.id, invocationId: entry.request.id, toolName: 'request_user_action', type: 'tool_call', status: 'success',
       contextText: '', arguments: toolArguments(entry), logs: [], result: 'Shown to the user.', error: null, timestamp: new Date(entry.ts) } as any)
@@ -60,6 +75,8 @@ const draw = (context: any, example: Example): void => {
 const reportStatus = (): void => {
   for (const example of EXAMPLES) {
     designStatuses.set(example.desktop, stateOf(example).status)
+    if (stateOf(example).open) designWaiting.add(example.desktop)
+    else designWaiting.delete(example.desktop)
     const team = teamOfAgentRun(example.desktop)
     const member = team ? memberOf(team, example.desktop) : null
     if (member && member.status !== 'offline') member.status = stateOf(example).status
@@ -88,9 +105,10 @@ const sendFromBox = async (context: any, example: Example, t: (key: string, valu
     context.requirement = typed
     context.contextFilePaths = files
     context.messageNotDelivered = outcome
+    answerNotArrived(example, requestId)
     return
   }
-  deliverAnswer(example, request && draft ? filledIn(request, draft, t) : [], words, false)
+  deliverAnswer(example, request && draft ? filledIn(request, draft, t) : [], words, false, requestId)
 }
 
 export const installUserRequests = (t: (key: string, values?: Record<string, unknown>) => string): void => {
@@ -114,6 +132,7 @@ export const installUserRequests = (t: (key: string, values?: Record<string, unk
     const context = contextNow()
     const example = exampleOfRun(context?.state.runId)
     if (!example) return
+    lookedAt(example)
     if (context.state.conversation?.userRequestRevision !== stateOf(example).rev) draw(context, example)
     else if (context.state.currentStatus !== statusOf(example)) context.state.currentStatus = statusOf(example)
   }, { immediate: true })

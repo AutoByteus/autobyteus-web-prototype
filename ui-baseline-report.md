@@ -1,6 +1,34 @@
 # UI Baseline Report
 
-## Correction `phone-computers-baseline-correction-1016` (read this first)
+## Correction `phone-activity-details-baseline-correction-1047` (read this first)
+
+**The phone's Activity (its rows, the details of one row, the way there and back) and the computer's Activity items of a tool call and of a memory compaction now match `autobyteus-web` at `8121047481133c241c7db6618b8fc26bf8b3eb9a`, in English and zh-CN, at 390 px and at 1440 px.** Every other surface keeps its pin.
+
+- Status: `Completed`, a candidate: the ticket worktree's uncommitted changes, no commit by the Bootstrapper. Integration into `personal` follows the Product UI/UX Designer's acceptance.
+- Request: Correction of PH-08 and PR-06 (the phone's Activity), three items, for the design ticket `closed-request-card-1047` (package `autobyteus-1047-closed-request-card`). Design repository `/Users/normy/autobyteus_org/autobyteus-web-design`; worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-activity-details-baseline-correction-1047`, branch `design/phone-activity-details-baseline-correction-1047`, accepted base `e7851bae`. The source was read through git (`git archive`); its checkout was not touched.
+- Run: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4057`; `http://127.0.0.1:4057/mobile` at 390 px → Daily Assistant ("Summarize the 1.6 release notes…") → ⋮ → Activity. The computer's: `prototype-scenarios.md`, `ui-reference-runbook.md` (sections of this ticket).
+
+| Item | What was wrong | Now | Compared with the source (each language) |
+| --- | --- | --- | --- |
+| COR-1, the phone's rows | No shared summary of the call, a status word for a success, "Show details" in the row, the row not a button | The source's rows: the call's summary, a check icon for a success, icon and word for any other status, the whole row opens its details | 7 lists: top, end, keyboard focus, a call that ends while the list is open, the remaining statuses, a background task opened (2) |
+| COR-2, the details of one row | Absent | The source's screen: a successful call, a failed one, one with logs, an edit, a written file, a stopped one (its long Logs start closed), a running one, a compaction that completed and one that failed, "no longer available". Back by ← and by the system's Back returns to the list where it was | 24 cases, with sections closed and opened again, a call that ends or disappears while its details are open, Enter on a row, both ways back |
+| COR-3, the computer's items | A stopped call had no note and read "Unknown"; a compaction's number could wrap; label sizes fixed in px | The source's items | 10 panels: closed, all sections open, a stopped call, both compactions, collapsed, highlighted (4), the remaining statuses |
+
+Result: 82 comparisons in both languages and 14 more at the phone's largest text size, **96 of 96 the same in every element** (class, box, text, colours, fonts, aria, focus) and in the address. Of the 96 pairs of pictures 92 are pixel-identical; two differ by 13 pixels of at most 8 of 255 (drawing noise), two show the chat behind Back, which holds another conversation on the comparison side. Evidence: `evidence/phone-activity-details-baseline-correction-1047/` (`results.txt`, `copied-files-audit.txt`, 19 pairs in `screenshots/`, left the copy, right the source). At 1180 px (iPad, landscape) the details take the right pane on both sides. In the copy alone: a reload on open details and ← twice, the details of the Project Task Manager's calls, the demo, and that request_user_action, Accounts, Applications and Computers still open on the phone.
+
+**Files.** Copied from the source: six byte-identical, `MobileActivity.vue` and `MobileActivityDetail.vue` with one import path changed. Merged by hand, because they also carry accepted designs: `useMobileNavigation.ts` (`activityItem`), one line of the iPad layout in `MobilePairedShell.vue`, and the texts in `localization/messages/{en,zh-CN}/workspace.ts`.
+
+**Also corrected, because they stand in the same Activity list:** a background task opens on a tap (`MobileBackgroundTasks.vue`), and the system instructions row (its text size on the phone, and the names AutoByteus, Claude Agent SDK and Codex App Server in it). The computer shows that row too.
+
+**Data.** All of it is invented, by hand, in `prototype/source-observation/mobile-world.mjs`; nothing was read from a real run, no live service is needed, a reload resets it. Tool names, arguments, logs, results, errors and numbers are illustrative; labels and status words are the source's. The rows of the Daily Assistant's Activity are now made from its chat's own cards, with the same ID, as in the product. The chat therefore gained one card (a stopped link check) and two compaction notices. For the computer, `prototype/run-activity/desktopRunActivity.ts` puts the same calls into one stored chat, only while a starting state asks for it.
+
+**Know before accepting**
+1. In the app the red line under a stopped call's row says "Tool execution interrupted." although its details show the same as a neutral note. Copied as it is.
+2. The statuses Review, Denied, Approved and Parsed, a queued compaction and the system instructions row were compared by placing them on both sides; the example runs do not contain them.
+3. For the comparison both sides were given the same list of activities, because the comparison node does not serve the app's newer way of loading a run.
+4. Not changed, out of scope: the computer's **Background Tasks** panel above Activity differs from the app (its count, its texts, why a task ended). It needs a correction of its own if a design touches it.
+
+## Correction `phone-computers-baseline-correction-1016`
 
 **The phone's Computers (the way in, the list, the viewer of one computer, its clipboard and full screen) and the Open button on a chat's `create_computer` card now match `autobyteus-web` at `554a1c0a34e575a048332c5f3b2c16540f72a4b6`, in English and zh-CN, at 390 px; the button also at 1440 px.** Every other surface keeps its pin.
 

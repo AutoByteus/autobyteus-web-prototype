@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- closed-request-card-1047 (design): the invented website the example agents ask the user to look at. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden club</title>
+<style>
+  body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#1f2d1f;background:#fbfaf5}
+  header{background:#2f5d3a;color:#fff;padding:56px 24px 48px}
+  .in{max-width:640px;margin:0 auto} h1{margin:0;font-size:34px;line-height:1.2} header p{margin:10px 0 0;opacity:.9}
+  main{padding:32px 24px 64px} h2{font-size:21px;margin:0 0 8px} table{border-collapse:collapse;width:100%}
+  td{padding:10px 0;border-bottom:1px solid #dfe5d8} td:last-child{text-align:right;color:#4b5f4b}
+  label{display:block;margin:0 0 16px} input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;font:inherit;border:1px solid #b9c5b3;border-radius:8px;background:#fff}
+  button{font:inherit;color:#fff;background:#2f5d3a;border:0;border-radius:8px;padding:10px 20px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1></h1><p></p></div></header>
+<main><div class="in"><h2></h2><div id="body"></div></div></main>
+<script>
+  let zh = false
+  try { zh = localStorage.getItem('autobyteus.localization.preference-mode') === 'zh-CN' } catch {}
+  const L = (en, cn) => (zh ? cn : en)
+  const table = (rows) => '<table>' + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '</table>'
+  const pages = {
+    'sign-up': [L('Come to the open day', '来参加开放日'), L('18 April, from ten o’clock.', '4 月 18 日，十点开始。'), L('Sign up', '报名'),
+      `<form onsubmit="return false"><label>${L('Your name', '你的姓名')}<input></label><label>${L('How many people come with you?', '有几位同行？')}<input inputmode="numeric"></label><button>${L('Send', '提交')}</button></form>`],
+    prices: [L('Plants for sale', '植物出售'), L('Every Saturday from nine to twelve.', '每周六九点到十二点。'), L('Prices', '价格'),
+      table([[L('Tomato', '番茄'), L('2 euros', '2 欧元')], [L('Lavender', '薰衣草'), L('4 euros', '4 欧元')], [L('Apple tree', '苹果树'), L('25 euros', '25 欧元')]])],
+    trip: [L('Trip to the botanical garden', '植物园之行'), L('In May, by train. The day follows.', '五月，乘火车前往，日期待定。'), L('The plan', '安排'),
+      table([[L('Train', '火车'), '9:12'], [L('Tour of the glasshouses', '参观温室'), '11:00'], [L('Way back', '返回'), '16:40']])],
+    start: [L('Our garden club', '我们的园艺俱乐部'), L('The plant market is on 18 April, from ten o’clock.', '植物集市在 4 月 18 日，十点开始。'), L('Dates', '活动日期'),
+      table([[L('The garden opens', '花园开放'), L('1 April', '4 月 1 日')], [L('Plant market', '植物集市'), L('18 April', '4 月 18 日')], [L('Summer party', '夏日聚会'), L('20 June', '6 月 20 日')]])],
+  }
+  const [title, line, heading, body] = pages[new URLSearchParams(location.search).get('page')] ?? pages.start
+  document.documentElement.lang = zh ? 'zh' : 'en'
+  document.title = title
+  document.querySelector('h1').textContent = title
+  document.querySelector('header p').textContent = line
+  document.querySelector('h2').textContent = heading
+  document.getElementById('body').innerHTML = body
+</script>
+</body>
+</html>

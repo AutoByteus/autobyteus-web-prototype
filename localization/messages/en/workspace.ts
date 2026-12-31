@@ -118,6 +118,14 @@ const messages = {
     "{{count}} overridden",
   "workspace.components.workspace.config.TeamScopeConfigEditor.customized": "Customized",
   "workspace.components.workspace.config.TeamScopeConfigEditor.inherited": "Inherited",
+  "workspace.components.mobile.views.MobileActivityDetail.logs":
+    "Logs ({{count}})",
+  "workspace.components.mobile.views.MobileActivityDetail.status":
+    "Status",
+  "workspace.components.mobile.views.MobileActivityDetail.call":
+    "Call",
+  "workspace.components.mobile.views.MobileActivityDetail.no_longer_available":
+    "This activity is no longer available.",
   "workspace.components.progress.CompactionActivityItem.memory_compaction":
     "Memory compaction",
   "workspace.components.progress.BackgroundTaskPanel.title":
@@ -157,11 +165,11 @@ const messages = {
   "workspace.components.progress.SystemInstructionActivityItem.aria_label":
     "{{title}}. {{source}}. {{availability}}. Captured {{time}}. {{count}} characters.",
   "workspace.components.progress.SystemInstructionActivityItem.source.native":
-    "AutoByteus-supplied · Native configured system prompt",
+    "AutoByteus-supplied · AutoByteus configured system prompt",
   "workspace.components.progress.SystemInstructionActivityItem.source.claude":
-    "AutoByteus-supplied · Claude SDK systemPrompt",
+    "AutoByteus-supplied · Claude Agent SDK systemPrompt",
   "workspace.components.progress.SystemInstructionActivityItem.source.codex":
-    "AutoByteus-supplied · Codex baseInstructions",
+    "AutoByteus-supplied · Codex App Server baseInstructions",
   "workspace.components.progress.SystemInstructionActivityItem.source.grok":
     "AutoByteus-supplied · Grok Build rules",
   "workspace.components.progress.SystemInstructionActivityItem.source.unknown":
@@ -369,6 +377,7 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.loading_video": "Loading video…",
   "workspace.components.conversation.segments.MediaSegment.play_audio": "Play audio",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "Loading audio…",
+  "workspace.components.progress.ToolActivityItem.note": "Note",
   "workspace.components.progress.ToolActivityItem.interrupted_note": "Tool execution interrupted.",
   // run-section-baseline-refresh-775: the run section's entries at 2102e534b9.
   "workspace.agentOrg.history.error": "Error",

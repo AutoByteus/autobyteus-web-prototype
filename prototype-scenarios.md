@@ -206,6 +206,23 @@ One key next to `autobyteus.prototype.scenario`; set it, then reload; remove it 
 
 Scripted outcomes: Install and Update take 1.2 s; Remove 0.6 s; a folder installs as the title of its last folder name (`dist`, `build`, `out` skipped); a file installs as the title of its name without version and extension, and a second file of an application already installed from a file asks to replace it. Scenarios that also apply: `loading` (the section waits 1.5 s), `apps_disabled` (Applications is off), `nodes_access` with context `electron_external` (this desktop does not control the window's node: the owner note).
 
+## Starting states of phone-activity-details-baseline-correction-1047 (source `8121047481`: Activity)
+
+**On the phone** none is needed: Daily Assistant ("Summarize the 1.6 release notes for the pilot customers") → Activity.
+
+| Row | State |
+| --- | --- |
+| `read_file`, `edit_file`, `write_file` | A successful call |
+| `fetch_url` | A failed call |
+| `git log --oneline -5` | One with logs |
+| `pnpm run docs:links` | A stopped call; its 78 log lines start closed |
+| `pnpm run upgrade:check` | A running call |
+| Memory compaction (two) | One that failed, one that completed |
+
+"This activity is no longer available.": open `/mobile?row=agent:mx-da-0001&screen=activity&activityItem=gone`, an address whose activity the run no longer has.
+
+**On the computer** `autobyteus.prototype.runActivity` = `examples` puts the same calls, without the running one, into the Research Assistant chat "Compare current navigation states" and its Activity. Without the key that chat stays as it was.
+
 ## Starting states of phone-computers-baseline-correction-1016 (source `554a1c0a34`: the phone's Computers, and a chat's Open button)
 
 The same key as the desktop's Computers tab, `autobyteus.prototype.computers`; set it, then reload; a reload also resets what was started. On the phone the computer belongs to **Daily Assistant** ("Summarize the 1.6 release notes for the pilot customers"), whose last answer then has the `create_computer` card with **Open**. On the desktop it belongs to the Research Assistant chat "Compare current navigation states" (prototype-workspace).

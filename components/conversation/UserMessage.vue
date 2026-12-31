@@ -19,12 +19,15 @@
           :skill-names="skillRequest.skillNames"
           :sent-text="message.text"
         />
-        <!-- request-user-action-1016 (design): what he gave back to a request: what was asked in gray, his answer under it. -->
-        <div v-if="message.requestAnswer" class="space-y-2 break-words leading-6 text-gray-900" data-testid="user-request-answer">
-          <div v-for="(part, index) in message.requestAnswer.parts" :key="index">
-            <p class="text-gray-500">{{ part.ask }}</p>
-            <p class="whitespace-pre-wrap">{{ part.answer }}</p>
-          </div>
+        <!-- closed-request-card-1047 (design): his answer to a request reads as any message of his. Answers to several
+             questions carry the questions' numbers; with words of his own only what he answered is listed. -->
+        <div v-if="message.requestAnswer" class="space-y-3 break-words leading-6 text-gray-900" data-testid="user-request-answer">
+          <p v-if="message.requestAnswer.parts.length === 1" class="whitespace-pre-wrap">{{ message.requestAnswer.parts[0]!.answer }}</p>
+          <ol v-else class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">
+            <li v-for="part in givenAnswers" :key="part.number" class="contents">
+              <span class="tabular-nums">{{ part.number }}.</span><span class="whitespace-pre-wrap">{{ part.answer }}</span>
+            </li>
+          </ol>
           <p v-if="message.requestAnswer.words" class="whitespace-pre-wrap">{{ message.requestAnswer.words }}</p>
         </div>
         <div v-else-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
@@ -124,6 +127,11 @@ const skillRequest = computed(() => skillRequestInstruction.parse(props.message.
 // `@` mentions: the server appends a `[Mentioned agents]` note (earlier messages carry `[Mentioned collaborators]`); show the words with inline `@Name` chips.
 const presentation = computed(() => presentSentUserMessage(props.message.text ?? '', props.message.mentionNames ?? []));
 const displayText = computed(() => presentation.value.text);
+/** The answers with their questions' numbers; beside his own words without the questions he left out. */
+const givenAnswers = computed(() => {
+  const given = props.message.requestAnswer;
+  return (given?.parts ?? []).map((part, index) => ({ ...part, number: index + 1 })).filter((part) => !given?.words || !part.left);
+});
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
 /**

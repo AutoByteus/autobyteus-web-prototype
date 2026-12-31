@@ -1,4 +1,5 @@
 import { TOOL_SUMMARY_ARGUMENT_KEYS } from '@autobyteus/agent-presentation-contracts';
+import { askedLine, askedRequestOfCall } from '~/utils/userRequests/askedRequest';
 
 export type ToolDisplaySummaryKind = 'command' | 'file' | 'text';
 
@@ -134,6 +135,14 @@ export const getToolDisplaySummary = (
 ): ToolDisplaySummary | null => {
   const args = normalizeToolArguments(rawArgs);
   const fallbackText = normalizeFallbackText(options.fallbackText, toolName);
+
+  // closed-request-card-1047 (design): what the agent asked the user stands where another card has its command.
+  const asked = askedRequestOfCall({ toolName, arguments: args });
+  if (asked) {
+    const text = askedLine(asked);
+    const title = asked.kind === 'review' ? [...asked.links, ...asked.paths].join('\n') : text;
+    return { kind: asked.kind === 'review' && !asked.links.length ? 'file' : 'text', text, title };
+  }
 
   const commandText = pickFirstString(args, KEYS.command)
     || (isCommandToolName(toolName) ? fallbackText : '');

@@ -152,6 +152,9 @@ export const iosSeedNodes = (start: string): Array<{ id: string; name: string; r
 const DROPPED_SEGMENTS = new Set(['error', 'system_task_notification'])
 type Segment = Record<string, any>
 
+/** A failed or a stopped call: the demo shows neither. */
+const unfinished = (segment: Segment): boolean => segment.status === 'error' || segment.status === 'interrupted'
+
 const finishTool = (segment: Segment): Segment => (segment.status === 'executing'
   ? { ...segment, status: 'success', logs: ['Checking connector version…', 'Connector 2.4 found. Ready to upgrade to 1.6.'], result: { stdout: 'Connector 2.4 found. Ready to upgrade to 1.6.', exit_code: 0 } }
   : segment)
@@ -173,11 +176,11 @@ export function demoConversation(conversation: any): any {
   return {
     ...conversation,
     messages: conversation.messages.map((message: any) => (message.segments
-      ? { ...message, segments: message.segments.filter((segment: Segment) => !DROPPED_SEGMENTS.has(segment.type) && segment.status !== 'error').map(finishTool).map(namedSender).map(rewordSegment) }
+      ? { ...message, segments: message.segments.filter((segment: Segment) => !DROPPED_SEGMENTS.has(segment.type) && !unfinished(segment)).map(finishTool).map(namedSender).map(rewordSegment) }
       : message)),
   }
 }
-export const demoActivities = (activities: Segment[]): Segment[] => activities.filter((item) => item.status !== 'error').map(finishTool)
+export const demoActivities = (activities: Segment[]): Segment[] => activities.filter((item) => item.kind !== 'compaction' && !unfinished(item)).map(finishTool)
 export const demoBackgroundTasks = (tasks: Segment[]): Segment[] => tasks.filter((task) => task.status !== 'failed')
 
 /** The conversation's picture in the demo: an invented chart (no real data). */

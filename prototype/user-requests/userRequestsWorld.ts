@@ -11,10 +11,10 @@
  *   localStorage 'autobyteus.design.userRequest.next' = 'not_sent' | 'unknown' | 'slow'   the next answer does not arrive, or takes long
  *   localStorage 'autobyteus.design.userRequest.only' = '<example keys, comma separated>'  only these wait at the start
  */
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
-type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null }
+type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null; arrived?: boolean }
 export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
@@ -27,10 +27,16 @@ const read = (key: string): string | null => { try { return localStorage.getItem
 
 let entryCount = 0
 const entryId = (key: string): string => `${key}-e${now().toString(36)}${++entryCount}`
-const entriesOf = (example: Example, turn: Turn, ts: number): Entry[] => turn.map((step, index) => ('ask' in step
-  ? { kind: 'request', id: entryId(example.key), ts: ts + index, request: step.ask }
-  : { kind: 'agent', id: entryId(example.key), ts: ts + index, text: step.say }))
-const lastRequestId = (turn: Turn): string | null => turn.flatMap((step) => ('ask' in step ? [step.ask.id] : [])).at(-1) ?? null
+const entriesOf = (example: Example, turn: Turn, start: number): Entry[] => turn.map((step, index): Entry => {
+  const [id, ts] = [entryId(example.key), start + index]
+  if ('ask' in step) return { kind: 'request', id, ts, request: step.ask }
+  if ('use' in step) return { kind: 'tool', id, ts, call: step.use }
+  if ('wrote' in step) return { kind: 'user', id, ts, text: step.wrote }
+  if ('given' in step) return { kind: 'user', id, ts, text: textOf(step.given, step.words ?? ''), parts: step.given, words: step.words ?? '' }
+  return { kind: 'agent', id, ts, text: step.say }
+})
+/** The request the turn ends with waiting: the last one, unless he answered it or wrote after it. */
+const lastRequestId = (turn: Turn): string | null => turn.reduce<string | null>((open, step) => ('ask' in step ? step.ask.id : 'given' in step || 'wrote' in step ? null : open), null)
 
 const freshState = (): Record<string, ExampleState> => {
   const only = read(SEED_ONLY)?.split(',')
@@ -38,7 +44,7 @@ const freshState = (): Record<string, ExampleState> => {
     const at = now() - (index + 2) * 60_000
     const waits = !only || only.includes(example.key)
     const start = waits ? example.start : [{ say: FALLBACK_REPLY }]
-    return [example.key, { rev: 1, status: 'idle', turns: 0, answeredAt: null, open: waits ? lastRequestId(start) : null,
+    return [example.key, { rev: 1, status: waits && example.later ? 'running' : 'idle', turns: 0, answeredAt: null, open: waits ? lastRequestId(start) : null,
       entries: [{ kind: 'user', id: entryId(example.key), ts: at - 30_000, text: example.asked }, ...entriesOf(example, start, at)] }]
   }))
 }
@@ -69,6 +75,43 @@ export const anyWaits = (exceptRunId?: string | null): boolean => {
   const open = exampleOfRun(exceptRunId)
   return EXAMPLES.some((example) => example !== open && waits(example))
 }
+
+// --- Which form stands in the chat (closed-request-card-1047) ----------------------------------------------
+/** A request becomes a form when no other one has followed it for this long; so two made at the same moment show one form. */
+const FORM_AFTER_MS = 500
+const shown = reactive<Record<string, string | null>>({})
+/** Forms that have just appeared: their Send is ready at once, and a press meant for something else must not answer them. */
+const settling = reactive(new Set<string>())
+export const shownRequestIdOf = (runId: string | null | undefined): string | null => {
+  const [example, open] = [exampleOfRun(runId), openRequestIdOf(runId)]
+  return example && open && shown[example.key] === open ? open : null
+}
+export const isSettling = (requestId: string): boolean => settling.has(requestId)
+const followForm = (example: Example): void => {
+  shown[example.key] = stateOf(example).open
+  watch(() => stateOf(example).open, (open) => {
+    const show = (id: string): void => {
+      settling.add(id)
+      window.setTimeout(() => settling.delete(id), FORM_AFTER_MS)
+      shown[example.key] = id
+    }
+    if (open && shown[example.key]) { show(open); return }
+    shown[example.key] = null
+    if (open) window.setTimeout(() => { if (stateOf(example).open === open) show(open) }, FORM_AFTER_MS)
+  }, { flush: 'sync' })
+}
+/** What he had typed in a form that a later request replaced; it is handed over once, and the form's draft is gone. */
+export const takeReplacedWords = (example: Example): string => {
+  const state = stateOf(example)
+  return state.entries.flatMap((entry) => {
+    const draft = entry.kind === 'request' && entry.request.id !== state.open ? drafts[entry.request.id] : undefined
+    if (!draft || draft.sending || entry.kind !== 'request') return []
+    delete drafts[entry.request.id]
+    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => draft.answers[Number(index)]) : draft.changing ? [draft.review] : []
+    return words.flatMap((word) => (typeof word === 'string' && word.trim() ? [word.trim()] : []))
+  }).join('\n')
+}
+
 export const draftOf = (requestId: string): RequestDraft => {
   drafts[requestId] ??= { answers: {}, review: '', changing: false, sending: false, missing: [], failed: null }
   // Read back: the assignment itself gives the plain object, whose changes the card would not see.
@@ -96,6 +139,8 @@ const work = async (example: Example, scripted: boolean): Promise<void> => {
   await pause(WORK_MS)
   const state = stateOf(example)
   if (state.status !== 'running') return
+  // He answered before the agent's further calls came: they are its next turn.
+  if (example.later && !state.arrived) { change(example, (next) => { next.arrived = true; if (scripted && next.entries.some((entry) => entry.kind === 'request')) next.turns = 1 }); await arrive(example, example.later.turn); return }
   const turn = (scripted ? example.next[state.turns] : undefined) ?? [{ say: FALLBACK_REPLY }]
   change(example, (next) => {
     next.entries.push(...entriesOf(example, turn, now()))
@@ -105,20 +150,63 @@ const work = async (example: Example, scripted: boolean): Promise<void> => {
   })
 }
 
+/** Calls of one turn, a moment apart, as an agent makes them. */
+const arrive = async (example: Example, turn: Turn): Promise<void> => {
+  for (const step of turn) {
+    change(example, (next) => {
+      next.entries.push(...entriesOf(example, [step], now()))
+      if ('ask' in step) next.open = step.ask.id
+    })
+    await pause(200)
+  }
+  change(example, (next) => { next.status = 'idle' })
+}
+const begun = new Set<string>()
+/** He looks at the chat of an agent that still works: its further calls come after a while, sooner once he fills in its form. */
+export const lookedAt = (example: Example): void => {
+  const later = example.later
+  if (!later || stateOf(example).arrived || begun.has(example.key)) return
+  begun.add(example.key)
+  const first = stateOf(example).open
+  const come = (): void => {
+    if (timer) window.clearTimeout(timer)
+    stop()
+    const state = stateOf(example)
+    if (state.arrived || state.open !== first) return
+    change(example, (next) => { next.arrived = true })
+    void arrive(example, later.turn)
+  }
+  let timer = window.setTimeout(come, later.afterMs)
+  const stop = watch(() => {
+    const draft = first ? drafts[first] : undefined
+    return Boolean(draft && (draft.review || Object.values(draft.answers).some((answer) => answer.length)))
+  }, (filling) => {
+    if (!filling || !later.afterInputMs) return
+    window.clearTimeout(timer)
+    timer = window.setTimeout(come, later.afterInputMs)
+  })
+}
+
 const textOf = (parts: AnswerPart[], words: string): string => [...parts.map((part) => `${part.ask}\n${part.answer}`), ...(words ? [words] : [])].join('\n\n')
 
 /** The user's message reaches the agent: the request closes, the agent works. */
-export const deliverAnswer = (example: Example, parts: AnswerPart[], words: string, scripted: boolean): void => {
-  const open = stateOf(example).open
+export const deliverAnswer = (example: Example, parts: AnswerPart[], words: string, scripted: boolean, requestId = stateOf(example).open): void => {
+  const open = requestId
+  let late = false
   change(example, (state) => {
     state.entries.push({ kind: 'user', id: entryId(example.key), ts: now(), text: textOf(parts, words), ...(parts.length ? { parts, words } : {}) })
+    // Any message of his closes the open request, also an answer that was on its way when the agent asked again.
+    late = state.open !== requestId
     state.open = null
     state.status = 'running'
     state.answeredAt = now()
   })
   if (open) delete drafts[open]
-  void work(example, scripted)
+  void work(example, scripted && !late)
 }
+
+/** An answer did not arrive. When a later request took the form's place meanwhile, his words go on in the message box. */
+export const answerNotArrived = (example: Example, requestId: string | null): void => { if (requestId && stateOf(example).open !== requestId) change(example, () => {}) }
 
 /** How long the message takes to its node, and whether it arrives (the hidden seed). */
 export const travel = async (): Promise<'arrived' | 'not_sent' | 'unknown'> => {
@@ -149,6 +237,7 @@ export const requestOf = (example: Example, requestId: string): UserRequest | nu
 const kept = (() => { try { return JSON.parse(sessionStorage.getItem(STORE_KEY) ?? 'null') } catch { return null } })()
 requestsWorld.examples = kept?.examples && EXAMPLES.every((example) => kept.examples[example.key]) ? kept.examples : freshState()
 requestsWorld.removed = kept?.removed ?? []
+for (const example of EXAMPLES) followForm(example)
 if (channel) {
   channel.onmessage = ({ data }) => {
     if (data?.type === 'state') adopt(data.state)
@@ -158,4 +247,4 @@ if (channel) {
   channel.postMessage({ type: 'hello' })
 }
 // A reload in the middle of a turn: the agent finishes it.
-window.setTimeout(() => { for (const example of EXAMPLES) if (stateOf(example).status === 'running' && now() - (stateOf(example).answeredAt ?? 0) > 500) void work(example, true) }, 400)
+window.setTimeout(() => { for (const example of EXAMPLES) if (stateOf(example).status === 'running' && stateOf(example).answeredAt && now() - (stateOf(example).answeredAt ?? 0) > 500) void work(example, true) }, 400)

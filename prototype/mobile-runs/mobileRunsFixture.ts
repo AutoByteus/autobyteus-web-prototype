@@ -8,7 +8,7 @@
  * and its stand-ins of the product's run list, run tree and run status stores), the answer of an opened run
  * (`withMobileRuns`, answered like every other stored run), and the peers the paired node knows.
  */
-import { withPhoneComputerCard } from '~/prototype/computers/computerCard'
+import { withPhoneComputerActivity, withPhoneComputerCard } from '~/prototype/computers/computerCard'
 import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import { DEMO_FILES, demoNode, demoAgentActivities, demoAgentEntries, demoActivities, demoBackgroundTasks, demoConversation, demoMemberActivities, demoMemberEntries, demoParticipantMessages, demoSearch, isIosDemo } from '~/prototype/ios-demo/iosDemo'
 import {
@@ -71,7 +71,7 @@ const answerMobileRuns = (name: string, variables: Record<string, any>, data: an
     const ownWork = isIosDemo() ? demoAgentEntries(node, at) : null
     data.getRunProjection = { ...data.getRunProjection, runId: node.id, summary: node.summary, lastActivityAt: new Date(at).toISOString(),
       conversation: ownWork ?? projectionEntriesFor(node, at),
-      activities: isIosDemo() ? (demoAgentActivities(node, at) ?? demoActivities(activitiesFor(node, at))) : activitiesFor(node, at) }
+      activities: isIosDemo() ? (demoAgentActivities(node, at) ?? demoActivities(activitiesFor(node, at))) : withPhoneComputerActivity(node.id, activitiesFor(node, at), at) }
   }
   if (name === 'GetAgentRunResumeConfig' && data.getAgentRunResumeConfig) {
     data.getAgentRunResumeConfig = {

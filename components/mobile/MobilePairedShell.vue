@@ -71,6 +71,13 @@
         @back="navigation.back()"
       />
     </template>
+    <!-- closed-request-card-1047 (design): a tool card's details over the chat. The chat stays mounted, so Back finds the place. -->
+    <MobileActivityDetail
+      v-if="navigation.openCallId.value && viewTarget && !restoring"
+      :run-id="viewTarget.context.state.runId"
+      :activity-id="navigation.openCallId.value"
+      @back="navigation.back()"
+    />
     <MobileNewRun v-if="navigation.screen.value === 'new'" @close="navigation.back()" @launched="onLaunched" />
 
     <MobileConnectionSheet
@@ -110,6 +117,7 @@ import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
 import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';
 import MobileActivity from '~/components/mobile/views/MobileActivity.vue';
+import MobileActivityDetail from '~/components/mobile/views/MobileActivityDetail.vue';
 import MobileArtifacts from '~/components/mobile/views/MobileArtifacts.vue';
 import MobileFiles from '~/components/mobile/views/MobileFiles.vue';
 import MobileMessages from '~/components/mobile/views/MobileMessages.vue';
@@ -284,6 +292,7 @@ useMobileRouteRunSync(navigation);
 .mobile-split [data-testid='mobile-files'],
 .mobile-split [data-testid='mobile-messages'],
 .mobile-split [data-testid='mobile-activity'],
+.mobile-split [data-testid='mobile-activity-detail'],
 .mobile-split [data-testid='mobile-run-settings'],
 .mobile-split [data-testid='mobile-computers'],
 .mobile-split [data-testid='mobile-desktop-viewer'],

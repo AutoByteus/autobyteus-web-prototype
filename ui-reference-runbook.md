@@ -6,6 +6,17 @@
 - The builder is the app's Agent Package Creator Team, scripted in `prototype/builder/`; its conversations are shown as the app's own team or agent runs with the app's normal tabs (`stores/agentBuilderStore.ts`). It names the evaluation instances only as steps; none is started. It looks into earlier chats only after a sentence that asks for it. Tests take seconds here.
 - Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
 
+## phone-activity-details-baseline-correction-1047 (the phone's Activity and the details of a call, the computer's Activity items; reflects `origin/personal@8121047481`)
+
+```bash
+corepack pnpm install --ignore-workspace --frozen-lockfile
+corepack pnpm dev --port 4057
+```
+
+- **Phone**: <http://127.0.0.1:4057/mobile> at 390 px → Daily Assistant ("Summarize the 1.6 release notes…") → ⋮ → **Activity** → a row. ← returns to the list, then to the chat. No starting state is needed.
+- **Computer**: `localStorage.setItem('autobyteus.prototype.runActivity', 'examples')`, reload <http://127.0.0.1:4057/workspace> → prototype-workspace → Research Assistant → "Compare current navigation states" → **Activity**.
+- "No longer available": `prototype-scenarios.md`. Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`. Restart the dev server after editing files under `prototype/` or `plugins/`.
+
 ## phone-computers-baseline-correction-1016 (the phone's Computers, and a chat's Open button; reflects `origin/personal@554a1c0a34`)
 
 ```bash

@@ -1,7 +1,10 @@
 import { computed, nextTick, reactive, useId, type ComputedRef, type Ref } from 'vue'
 import type { RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
-import { deliverAnswer, draftOf, exampleOfRun, travel } from '~/prototype/user-requests/userRequestsWorld'
-import { filledIn, requestName } from '~/utils/userRequests/requestAnswers'
+import { answerNotArrived, deliverAnswer, draftOf, exampleOfRun, isSettling, travel } from '~/prototype/user-requests/userRequestsWorld'
+import { filledIn, requestName, startAnswer, withRecommendations } from '~/utils/userRequests/requestAnswers'
+import { shortAddressOf } from '~/utils/userRequests/askedRequest'
+import { openExternalLink } from '~/utils/externalLink'
+import { useAddressReach } from '~/composables/useAddressReach'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useComputerFocus } from '~/composables/useComputerFocus'
@@ -29,22 +32,33 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const titleId = `user-request-${useId()}`
   const questionId = (index: number) => `${titleId}-q${index}`
   const fieldId = (index: number) => `${titleId}-f${index}`
+  const markId = (index: number) => `${titleId}-r${index}`
   const missingId = (index: number) => `${titleId}-m${index}`
 
   const questions = computed<RequestQuestion[]>(() => (request.value?.action === 'answer_questions' ? request.value.questions : []))
-  const files = computed<string[]>(() => (request.value?.action === 'review_files' ? request.value.reference_files : []))
+  const files = computed<string[]>(() => (request.value?.action === 'review' ? request.value.reference_files ?? [] : []))
+  /** One or two sentences of the agent for a review or an act; questions explain themselves. */
+  const description = computed(() => (request.value && request.value.action !== 'answer_questions' ? request.value.description?.trim() ?? '' : ''))
+  const review = computed(() => request.value?.action === 'review')
+  /** The links he is asked to look at, and for one that does not open here the node it opens on. */
+  const { onlyOn } = useAddressReach()
+  const links = computed(() => (request.value?.action === 'review' ? request.value.links ?? [] : []).map((url) => ({ url, text: shortAddressOf(url), onlyOn: onlyOn(url, runId()) })))
   const computerId = computed(() => (request.value?.action === 'other' ? request.value.computer_id ?? null : null))
   const name = computed(() => (request.value ? requestName(request.value, t) : ''))
   const single = computed(() => questions.value.length === 1)
   const draft = computed(() => draftOf(request.value?.id ?? ''))
+  /** It has just appeared: no press for a moment. */
+  const settling = computed(() => isSettling(request.value?.id ?? ''))
 
   const isMissing = (index: number) => draft.value.missing.includes(index)
+  /** What the question holds now: his own answer, or the recommended one he has not touched. */
+  const answerOf = (index: number) => draft.value.answers[index] ?? startAnswer(questions.value[index])
   const isAnswered = (index: number) => {
-    const answer = draft.value.answers[index]
+    const answer = answerOf(index)
     return Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim())
   }
   const isPicked = (index: number, choice: string) => {
-    const answer = draft.value.answers[index]
+    const answer = answerOf(index)
     return Array.isArray(answer) && answer.includes(choice)
   }
   const missing = computed(() => questions.value.flatMap((question, index) => (question.optional || isAnswered(index) ? [] : [index])))
@@ -59,7 +73,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const pick = (index: number, choice: string, keep = false) => {
     const { choices = [], multiple } = questions.value[index]!
     const before = choices.filter((item) => isPicked(index, item))
-    if (keep && before.includes(choice)) return
+    if (keep && before.includes(choice)) { draft.value.answers[index] = before; return }
     const next = before.includes(choice) ? before.filter((item) => item !== choice) : multiple ? [...before, choice] : [choice]
     // In the order the agent listed them, whatever the order he picked them in.
     draft.value.answers[index] = choices.filter((item) => next.includes(item))
@@ -128,14 +142,14 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     }
   }
   const fieldAttrs = (index: number) => {
-    const review = !questions.value.length
+    const reviewing = !questions.value.length
     return {
-      'id': fieldId(index), 'rows': 1, 'value': review ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
-      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
+      'id': fieldId(index), 'rows': 1, 'value': reviewing ? draft.value.review : String(answerOf(index)), 'disabled': draft.value.sending,
+      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index) ?? (isRecommended(index) ? markId(index) : undefined), 'aria-required': questions.value[index]?.optional ? undefined : true,
       'data-question': index, 'data-testid': 'user-request-field',
       'onInput': (event: Event) => {
         const field = event.target as HTMLTextAreaElement
-        if (review) draft.value.review = field.value
+        if (reviewing) draft.value.review = field.value
         else draft.value.answers[index] = field.value
         answered(index)
         grow(field)
@@ -144,11 +158,39 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     }
   }
 
+  // --- The recommended answer in a field ---
+  const recommendedText = (index: number): string => { const answer = questions.value[index] ? startAnswer(questions.value[index]) : ''; return typeof answer === 'string' ? answer : '' }
+  /** The field still holds it, word for word: then its mark stands after it. */
+  const isRecommended = (index: number) => Boolean(recommendedText(index)) && answerOf(index) === recommendedText(index)
+  /** The end of such a field: emptied, a way back to the recommended answer; with text and the cursor in it, a way to empty it. */
+  const canRestore = (index: number) => Boolean(recommendedText(index)) && !isAnswered(index)
+  const canClear = (index: number) => Boolean(recommendedText(index)) && isAnswered(index)
+  const write = async (index: number, text: string | null) => {
+    if (draft.value.sending) return
+    if (text === null) delete draft.value.answers[index]
+    else draft.value.answers[index] = text
+    answered(index)
+    await nextTick()
+    const field = root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)
+    if (!field) return
+    grow(field)
+    // To empty it is to write something else; to take the recommendation back is not, so the phone's keyboard stays as it is.
+    if (text !== null || !phone) { field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length) }
+  }
+  const clear = (index: number) => write(index, '')
+  /** Not with the second press of a double one, which emptied the field. */
+  const restore = (event: MouseEvent, index: number) => { if (event.detail < 2) void write(index, null) }
+
   // --- Files and the computer ---
   const fileName = (path: string) => path.split('/').filter(Boolean).at(-1) ?? path
   const fileAttrs = (path: string) => ({
     'type': 'button' as const, 'title': path, 'aria-label': t('userRequest.openFile', { name: fileName(path) }), 'data-testid': 'user-request-file',
     'onClick': () => emitFile({ kind: 'absolute', id: path, rawCandidate: path, normalizedCandidate: path, sourceKind: 'inline-code', displayLabel: fileName(path), previewType: determineFilePreviewType(path) } as ConversationFileLink),
+  })
+  /** A link opens outside the app, as a link in the chat. */
+  const linkAttrs = (url: string, text: string) => ({
+    'href': url, 'target': '_blank', 'rel': 'noopener noreferrer', 'title': url, 'aria-label': t('userRequest.openFile', { name: text }), 'data-testid': 'user-request-link',
+    'onClick': (event: MouseEvent) => { event.preventDefault(); openExternalLink(url) },
   })
   const { setActiveTab } = useRightSideTabs()
   const revealTool = useWorkspaceToolReveal()
@@ -186,23 +228,23 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     const asked = request.value
     const example = exampleOfRun(runId())
     if (!asked || !example || draft.value.sending) return
-    const parts = filledIn(asked, draft.value, t)
-    draft.value.missing = asked.action === 'review_files' && draft.value.changing && !parts.length ? [0] : missing.value
+    const parts = filledIn(asked, withRecommendations(asked, draft.value), t)
+    draft.value.missing = review.value && draft.value.changing && !parts.length ? [0] : missing.value
     if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
     // Nothing filled in: every question was optional, the files are fine, or the thing is done.
-    if (!parts.length) parts.push({ ask: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review_files: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
+    if (!parts.length) parts.push({ ask: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
     const mine = draft.value
     mine.sending = true
     mine.failed = null
     const outcome = await travel()
     mine.sending = false
-    if (outcome !== 'arrived') { mine.failed = outcome; void keepSendInView(); return }
-    deliverAnswer(example, parts, '', asked.action !== 'review_files' || !mine.changing)
+    if (outcome !== 'arrived') { mine.failed = outcome; answerNotArrived(example, asked.id); void keepSendInView(); return }
+    deliverAnswer(example, parts, '', !review.value || !mine.changing, asked.id)
   }
 
   return reactive({
-    t, phone, titleId, questionId, fieldId, missingId, request, questions, files, computerId, name, single, draft, missing, ready,
-    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
+    t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, settling, missing, ready,
+    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, answerOf, markId, isRecommended, canClear, canRestore, clear, restore, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })
 }
 export type UserRequestCard = ReturnType<typeof useUserRequestCard>
