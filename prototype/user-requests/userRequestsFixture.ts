@@ -254,7 +254,7 @@ export const EXAMPLES: Example[] = [
     start: [
       { say: L('I can write it now. Two things may help me.', '我现在就可以写，下面两件事会有帮助。') },
       { ask: { id: 'thanks-1', action: 'answer_questions', questions: [
-        { text: L('Which tone do you like?', '喜欢哪种语气？'), optional: true, choices: [L('Warm', '温暖'), L('Funny', '幽默'), L('Formal', '正式')], recommended: L('Warm', '温暖') },
+        { text: L('Which tone do you like?', '喜欢哪种语气？'), optional: true, choices: [L('Warm', '温暖'), L('Funny', '幽默'), L('Formal', '正式')] },
         { text: L('Is there a moment I should mention?', '有想提到的事情吗？'), optional: true },
       ] } },
     ],

@@ -36,6 +36,7 @@
 - Revision 3, asked by the user, 2026-12-31: two requests in a row, neither answered, as examples to try; the look stays. What he typed in a replaced form goes into the message box
 - Revision 3 (2db41cb2): passed the Solution Designer's review, 2026-12-31
 - Revision 4, asked by the user, 2026-12-31: "every question … should give recommended answers": a mark at the choice, or a button under the field
+- Revision 5, by the user after trying it, 2026-12-31: "it should pre-select for me ... it should pre-fill for me": already picked or filled in; his answer only after Send
 - Confirmation: pending. The Solution Designer checks against the requirements first, then the user sees it
 
 ## Checks (in the browser, English and Chinese, 390, 1180 and 1440 px)
@@ -47,6 +48,7 @@
 - Revision 2: a link opens the page and the form keeps his words; by keyboard; `localhost` on the phone, in the app and in another node's window; two links and a file; 300 characters; not delivered; the largest text; each request opened afterwards
 - Revision 3: both examples, frame by frame: no form appears and shrinks, the chat stays where he reads, also in a low window and further up; words, choices, both boxes in use, an answer on its way, answer by form and by box; the first card opened
 - Revision 4: long choices, several picks, one and six questions, taken, changed, emptied, own words, by keyboard, the largest text, the opened card, his message without the mark, a replaced form
+- Revision 5: Send alone, changed, emptied, taken back, double press, a chat message beside the form, a replaced form, several picks, the largest text; the half second for every form that appears
 - Not checked: a real phone; a screen reader by ear
 
 ## Integration And Cleanup

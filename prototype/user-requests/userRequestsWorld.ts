@@ -15,7 +15,7 @@ import { reactive, watch } from 'vue'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
 type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null; arrived?: boolean }
-export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; taken?: number[]; failed: 'not_sent' | 'unknown' | null }
+export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
 const SEED_ONLY = 'autobyteus.design.userRequest.only'
@@ -80,7 +80,7 @@ export const anyWaits = (exceptRunId?: string | null): boolean => {
 /** A request becomes a form when no other one has followed it for this long; so two made at the same moment show one form. */
 const FORM_AFTER_MS = 500
 const shown = reactive<Record<string, string | null>>({})
-/** Forms that have just taken the place of another one: a press meant for the other one must not answer them. */
+/** Forms that have just appeared: their Send is ready at once, and a press meant for something else must not answer them. */
 const settling = reactive(new Set<string>())
 export const shownRequestIdOf = (runId: string | null | undefined): string | null => {
   const [example, open] = [exampleOfRun(runId), openRequestIdOf(runId)]
@@ -90,17 +90,16 @@ export const isSettling = (requestId: string): boolean => settling.has(requestId
 const followForm = (example: Example): void => {
   shown[example.key] = stateOf(example).open
   watch(() => stateOf(example).open, (open) => {
-    if (open && shown[example.key]) {
-      settling.add(open)
-      window.setTimeout(() => settling.delete(open), FORM_AFTER_MS)
-      shown[example.key] = open
-      return
+    const show = (id: string): void => {
+      settling.add(id)
+      window.setTimeout(() => settling.delete(id), FORM_AFTER_MS)
+      shown[example.key] = id
     }
+    if (open && shown[example.key]) { show(open); return }
     shown[example.key] = null
-    if (open) window.setTimeout(() => { if (stateOf(example).open === open) shown[example.key] = open }, FORM_AFTER_MS)
+    if (open) window.setTimeout(() => { if (stateOf(example).open === open) show(open) }, FORM_AFTER_MS)
   }, { flush: 'sync' })
 }
-const recommendedOf = (request: UserRequest, index: number): string | undefined => (request.action === 'answer_questions' ? request.questions[index]?.recommended : undefined)
 /** What he had typed in a form that a later request replaced; it is handed over once, and the form's draft is gone. */
 export const takeReplacedWords = (example: Example): string => {
   const state = stateOf(example)
@@ -108,7 +107,7 @@ export const takeReplacedWords = (example: Example): string => {
     const draft = entry.kind === 'request' && entry.request.id !== state.open ? drafts[entry.request.id] : undefined
     if (!draft || draft.sending || entry.kind !== 'request') return []
     delete drafts[entry.request.id]
-    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => (draft.answers[Number(index)] === recommendedOf(entry.request, Number(index)) ? '' : draft.answers[Number(index)])) : draft.changing ? [draft.review] : []
+    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => draft.answers[Number(index)]) : draft.changing ? [draft.review] : []
     return words.flatMap((word) => (typeof word === 'string' && word.trim() ? [word.trim()] : []))
   }).join('\n')
 }

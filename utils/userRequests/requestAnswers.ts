@@ -1,4 +1,4 @@
-import type { AnswerPart, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
+import type { AnswerPart, RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
 import type { RequestDraft } from '~/prototype/user-requests/userRequestsWorld'
 
 type Translate = (key: string, values?: Record<string, unknown>) => string
@@ -18,6 +18,19 @@ export const answerText = (draft: RequestDraft, index: number, t: Translate): st
   const answer = draft.answers[index]
   return Array.isArray(answer) ? answer.join(t('userRequest.listSeparator')) : (answer ?? '').trim()
 }
+
+/**
+ * closed-request-card-1047: what a question holds when its form opens: the answer the agent recommends. The draft has only what
+ * he picked or wrote himself, so a recommendation he did not touch is his answer with Send and in no other way.
+ */
+export const startAnswer = (question: RequestQuestion | undefined): string | string[] => {
+  const recommended = question?.recommended?.trim() ?? ''
+  if (!question?.choices) return recommended
+  return question.choices.includes(recommended) ? [recommended] : []
+}
+export const withRecommendations = (request: UserRequest, draft: RequestDraft): RequestDraft => (
+  request.action === 'answer_questions' ? { ...draft, answers: Object.fromEntries(request.questions.map((question, index) => [index, draft.answers[index] ?? startAnswer(question)])) } : draft
+)
 
 /**
  * What he filled in so far, as the lines of his message. As soon as one question is answered every question has its line,

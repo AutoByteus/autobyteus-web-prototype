@@ -1,7 +1,7 @@
 import { computed, nextTick, reactive, useId, type ComputedRef, type Ref } from 'vue'
 import type { RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
 import { answerNotArrived, deliverAnswer, draftOf, exampleOfRun, isSettling, travel } from '~/prototype/user-requests/userRequestsWorld'
-import { filledIn, requestName } from '~/utils/userRequests/requestAnswers'
+import { filledIn, requestName, startAnswer, withRecommendations } from '~/utils/userRequests/requestAnswers'
 import { shortAddressOf } from '~/utils/userRequests/askedRequest'
 import { openExternalLink } from '~/utils/externalLink'
 import { useAddressReach } from '~/composables/useAddressReach'
@@ -32,6 +32,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const titleId = `user-request-${useId()}`
   const questionId = (index: number) => `${titleId}-q${index}`
   const fieldId = (index: number) => `${titleId}-f${index}`
+  const markId = (index: number) => `${titleId}-r${index}`
   const missingId = (index: number) => `${titleId}-m${index}`
 
   const questions = computed<RequestQuestion[]>(() => (request.value?.action === 'answer_questions' ? request.value.questions : []))
@@ -46,16 +47,18 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const name = computed(() => (request.value ? requestName(request.value, t) : ''))
   const single = computed(() => questions.value.length === 1)
   const draft = computed(() => draftOf(request.value?.id ?? ''))
-  /** It has just taken another form's place: no press for a moment. */
+  /** It has just appeared: no press for a moment. */
   const settling = computed(() => isSettling(request.value?.id ?? ''))
 
   const isMissing = (index: number) => draft.value.missing.includes(index)
+  /** What the question holds now: his own answer, or the recommended one he has not touched. */
+  const answerOf = (index: number) => draft.value.answers[index] ?? startAnswer(questions.value[index])
   const isAnswered = (index: number) => {
-    const answer = draft.value.answers[index]
+    const answer = answerOf(index)
     return Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim())
   }
   const isPicked = (index: number, choice: string) => {
-    const answer = draft.value.answers[index]
+    const answer = answerOf(index)
     return Array.isArray(answer) && answer.includes(choice)
   }
   const missing = computed(() => questions.value.flatMap((question, index) => (question.optional || isAnswered(index) ? [] : [index])))
@@ -70,7 +73,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const pick = (index: number, choice: string, keep = false) => {
     const { choices = [], multiple } = questions.value[index]!
     const before = choices.filter((item) => isPicked(index, item))
-    if (keep && before.includes(choice)) return
+    if (keep && before.includes(choice)) { draft.value.answers[index] = before; return }
     const next = before.includes(choice) ? before.filter((item) => item !== choice) : multiple ? [...before, choice] : [choice]
     // In the order the agent listed them, whatever the order he picked them in.
     draft.value.answers[index] = choices.filter((item) => next.includes(item))
@@ -141,14 +144,13 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const fieldAttrs = (index: number) => {
     const reviewing = !questions.value.length
     return {
-      'id': fieldId(index), 'rows': 1, 'value': reviewing ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
-      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
+      'id': fieldId(index), 'rows': 1, 'value': reviewing ? draft.value.review : String(answerOf(index)), 'disabled': draft.value.sending,
+      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index) ?? (isRecommended(index) ? markId(index) : undefined), 'aria-required': questions.value[index]?.optional ? undefined : true,
       'data-question': index, 'data-testid': 'user-request-field',
       'onInput': (event: Event) => {
         const field = event.target as HTMLTextAreaElement
         if (reviewing) draft.value.review = field.value
         else draft.value.answers[index] = field.value
-        if (!field.value.trim()) setTaken(index, false)
         answered(index)
         grow(field)
       },
@@ -156,25 +158,28 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     }
   }
 
-  // --- The recommended answer of a question without choices ---
-  const setTaken = (index: number, taken: boolean) => { draft.value.taken = [...(draft.value.taken ?? []).filter((item) => item !== index), ...(taken ? [index] : [])] }
-  /** It stands at the field until he takes it, and again when he empties the field. */
-  const recommendation = (index: number): string => (questions.value[index]!.choices || draft.value.taken?.includes(index) ? '' : questions.value[index]!.recommended?.trim() ?? '')
-  const take = async (index: number) => {
-    draft.value.answers[index] = recommendation(index)
-    setTaken(index, true)
+  // --- The recommended answer in a field ---
+  const recommendedText = (index: number): string => { const answer = questions.value[index] ? startAnswer(questions.value[index]) : ''; return typeof answer === 'string' ? answer : '' }
+  /** The field still holds it, word for word: then its mark stands after it. */
+  const isRecommended = (index: number) => Boolean(recommendedText(index)) && answerOf(index) === recommendedText(index)
+  /** The end of such a field: emptied, a way back to the recommended answer; with text and the cursor in it, a way to empty it. */
+  const canRestore = (index: number) => Boolean(recommendedText(index)) && !isAnswered(index)
+  const canClear = (index: number) => Boolean(recommendedText(index)) && isAnswered(index)
+  const write = async (index: number, text: string | null) => {
+    if (draft.value.sending) return
+    if (text === null) delete draft.value.answers[index]
+    else draft.value.answers[index] = text
     answered(index)
     await nextTick()
     const field = root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)
     if (!field) return
     grow(field)
-    // On the phone the keyboard stays away: he may only want to go on.
-    if (!phone) { field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length) }
+    // To empty it is to write something else; to take the recommendation back is not, so the phone's keyboard stays as it is.
+    if (text !== null || !phone) { field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length) }
   }
-  const recommendationAttrs = (index: number) => ({
-    'type': 'button' as const, 'disabled': draft.value.sending, 'aria-label': t('userRequest.useRecommended', { answer: recommendation(index) }), 'data-testid': 'user-request-use-recommended',
-    'onClick': () => void take(index),
-  })
+  const clear = (index: number) => write(index, '')
+  /** Not with the second press of a double one, which emptied the field. */
+  const restore = (event: MouseEvent, index: number) => { if (event.detail < 2) void write(index, null) }
 
   // --- Files and the computer ---
   const fileName = (path: string) => path.split('/').filter(Boolean).at(-1) ?? path
@@ -223,7 +228,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     const asked = request.value
     const example = exampleOfRun(runId())
     if (!asked || !example || draft.value.sending) return
-    const parts = filledIn(asked, draft.value, t)
+    const parts = filledIn(asked, withRecommendations(asked, draft.value), t)
     draft.value.missing = review.value && draft.value.changing && !parts.length ? [0] : missing.value
     if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
     // Nothing filled in: every question was optional, the files are fine, or the thing is done.
@@ -239,7 +244,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
 
   return reactive({
     t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, settling, missing, ready,
-    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, recommendation, recommendationAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
+    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, answerOf, markId, isRecommended, canClear, canRestore, clear, restore, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })
 }
 export type UserRequestCard = ReturnType<typeof useUserRequestCard>

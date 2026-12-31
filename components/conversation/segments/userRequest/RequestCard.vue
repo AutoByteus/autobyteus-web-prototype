@@ -68,18 +68,17 @@
             <span class="min-w-0 break-words">{{ choice }}<RecommendedMark v-if="choice === question.recommended" /></span>
           </button>
         </div>
-        <div v-else class="flex items-end gap-2 pl-4 pr-2.5" :class="card.single ? 'py-2.5' : 'pb-3 pt-1'">
-          <textarea v-auto-grow v-bind="card.fieldAttrs(index)" :placeholder="card.t('userRequest.yourAnswer')" :aria-labelledby="card.questionId(index)" :class="[FIELD, card.single ? (card.phone ? 'my-2.5' : 'my-1.5') : '']" />
+        <div v-else class="group/field flex items-end gap-2 pl-4 pr-2.5" :class="card.single ? 'py-2.5' : 'pb-3 pt-1'">
+          <!-- The recommended answer is ordinary text in the field; an invisible copy under it carries the mark to the text's end. -->
+          <div class="grid min-w-0 flex-1" :class="card.single ? (card.phone ? 'my-2.5' : 'my-1.5') : ''">
+            <textarea v-auto-grow v-bind="card.fieldAttrs(index)" :placeholder="card.t('userRequest.yourAnswer')" :aria-labelledby="card.questionId(index)" :class="[FIELD, 'col-start-1 row-start-1 w-full self-start']" />
+            <p v-if="card.isRecommended(index)" class="pointer-events-none col-start-1 row-start-1 whitespace-pre-wrap break-words" :class="card.phone ? 'text-base leading-6' : 'text-sm leading-6'"><span class="invisible" aria-hidden="true">{{ card.answerOf(index) }}</span><RecommendedMark :id="card.markId(index)" /></p>
+          </div>
+          <div v-if="card.canRestore(index) || card.canClear(index)" class="flex h-6 flex-shrink-0 items-center justify-end" :class="[card.canClear(index) ? 'w-6' : '', card.single ? (card.phone ? 'my-2.5 mr-2' : 'my-1.5') : 'mr-1.5']">
+            <button v-if="card.canRestore(index)" type="button" :title="card.questions[index]!.recommended" :disabled="card.draft.sending" class="whitespace-nowrap rounded text-xs font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :class="card.phone ? '-my-3 py-3' : ''" data-testid="user-request-use-recommended" @mousedown="$event.detail > 1 && $event.preventDefault()" @click="card.restore($event, index)">{{ card.t('userRequest.useRecommended') }}</button>
+            <button v-else type="button" tabindex="-1" :title="card.t('userRequest.clear')" :aria-label="card.t('userRequest.clear')" :disabled="card.draft.sending" class="invisible flex flex-shrink-0 items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 group-focus-within/field:visible" :class="card.phone ? '-m-2.5 h-11 w-11' : 'h-6 w-6 rounded-full'" data-testid="user-request-clear" @mousedown.prevent @click="card.clear(index)"><Icon icon="heroicons:x-mark-20-solid" class="h-4 w-4" aria-hidden="true" /></button>
+          </div>
           <RequestSendButton v-if="card.single" data-send-row :card="card" :ready="card.ready" :label="card.t('userRequest.send')" />
-        </div>
-        <!-- The answer the agent recommends: a tap puts it into the empty field. Beside words of his own it is only there to read. -->
-        <div v-if="card.recommendation(index)" class="flex px-4 pb-3" :class="card.single ? '' : '-mt-1'">
-          <component
-            :is="card.isAnswered(index) ? 'p' : 'button'"
-            v-bind="card.isAnswered(index) ? {} : card.recommendationAttrs(index)"
-            class="min-w-0 break-words rounded-[1.125rem] border px-3.5 text-left text-sm leading-5 transition-colors"
-            :class="[card.phone ? 'py-[0.6875rem]' : 'py-1.5', card.isAnswered(index) ? 'border-transparent text-gray-600' : 'border-gray-200 bg-white text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 enabled:hover:bg-gray-25 disabled:opacity-60']"
-          >{{ card.recommendation(index) }}<RecommendedMark /></component>
         </div>
       </div>
 
