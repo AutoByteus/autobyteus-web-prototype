@@ -26,7 +26,7 @@
 ## Review
 
 - URL during the review: `http://127.0.0.1:3927/agent-builder`
-- Tailscale Serve entry 8454 → 127.0.0.1:3927 was this ticket's; ended with the ticket.
+- Tailscale Serve entry 8454 → 127.0.0.1:3927 is this ticket's and still there: Tailscale is off and refuses the change while it is off. Nothing answers on that port. When Tailscale is on again: `tailscale serve --https=8454 off`, only this entry.
 
 | Round | Commit | Result |
 | --- | --- | --- |
@@ -61,6 +61,8 @@
 - `origin/personal` `dd0bcd9e` merged (`a5ee325b`): finished request cards, the phone's Activity. All 59 pictures taken again and compared: only clock times and running signs differ. The journeys were clicked through again.
 - autobyteus-925 and autobyteus-1016 compared with the app's `origin/personal` `92f0f92b86`: the rule for Send and Stop, Enter, and the hand at a row are the same here.
 - `pages/evaluations.vue` (the address of rounds 1 and 2) is removed.
+- Integration: `Completed`. Pushed to `personal` as `4656ab8f`, the canonical checkout stands on the same revision; Agent Builder and a conversation were opened from the main menu on that revision.
+- Cleanup: `Completed` but for the Serve entry above. Dev server and its forwarder ended, worktree and the branches `design/evaluations-927` and `design/evaluations-927-round-2` removed.
 
 ## Artifacts
 
