@@ -148,12 +148,33 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
         const field = event.target as HTMLTextAreaElement
         if (reviewing) draft.value.review = field.value
         else draft.value.answers[index] = field.value
+        if (!field.value.trim()) setTaken(index, false)
         answered(index)
         grow(field)
       },
       'onKeydown': onEnter,
     }
   }
+
+  // --- The recommended answer of a question without choices ---
+  const setTaken = (index: number, taken: boolean) => { draft.value.taken = [...(draft.value.taken ?? []).filter((item) => item !== index), ...(taken ? [index] : [])] }
+  /** It stands at the field until he takes it, and again when he empties the field. */
+  const recommendation = (index: number): string => (questions.value[index]!.choices || draft.value.taken?.includes(index) ? '' : questions.value[index]!.recommended?.trim() ?? '')
+  const take = async (index: number) => {
+    draft.value.answers[index] = recommendation(index)
+    setTaken(index, true)
+    answered(index)
+    await nextTick()
+    const field = root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)
+    if (!field) return
+    grow(field)
+    // On the phone the keyboard stays away: he may only want to go on.
+    if (!phone) { field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length) }
+  }
+  const recommendationAttrs = (index: number) => ({
+    'type': 'button' as const, 'disabled': draft.value.sending, 'aria-label': t('userRequest.useRecommended', { answer: recommendation(index) }), 'data-testid': 'user-request-use-recommended',
+    'onClick': () => void take(index),
+  })
 
   // --- Files and the computer ---
   const fileName = (path: string) => path.split('/').filter(Boolean).at(-1) ?? path
@@ -218,7 +239,7 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
 
   return reactive({
     t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, settling, missing, ready,
-    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
+    isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, recommendation, recommendationAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })
 }
 export type UserRequestCard = ReturnType<typeof useUserRequestCard>

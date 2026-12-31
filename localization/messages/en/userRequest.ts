@@ -11,6 +11,8 @@ export default {
   'userRequest.opensOnlyOn': 'This address opens only on {{node}}.',
   'userRequest.optional': 'optional',
   'userRequest.multiple': 'pick one or more',
+  'userRequest.recommended': '(recommended)',
+  'userRequest.useRecommended': 'Use the recommended answer: {{answer}}',
   'userRequest.missing': 'Please answer',
   'userRequest.send': 'Send',
   'userRequest.sending': 'Sending…',

@@ -8,8 +8,9 @@
         <div>
           <p class="whitespace-pre-wrap">{{ question.text }}</p>
           <ul v-if="question.choices.length" class="mt-1 list-disc space-y-0.5 pl-5 text-gray-600">
-            <li v-for="choice in question.choices" :key="choice">{{ choice }}</li>
+            <li v-for="choice in question.choices" :key="choice">{{ choice }}<RecommendedMark v-if="choice === question.recommended" /></li>
           </ul>
+          <p v-else-if="question.recommended" class="mt-1 whitespace-pre-wrap text-gray-600">{{ question.recommended }}<RecommendedMark /></p>
         </div>
       </li>
     </ol>
@@ -34,6 +35,7 @@
 import { computed } from 'vue'
 import { openExternalLink } from '~/utils/externalLink'
 import { useAddressReach } from '~/composables/useAddressReach'
+import RecommendedMark from '~/components/conversation/segments/userRequest/RecommendedMark.vue'
 import AddressText from '~/components/conversation/segments/userRequest/AddressText.vue'
 import { shortPathOf, type AskedRequest } from '~/utils/userRequests/askedRequest'
 

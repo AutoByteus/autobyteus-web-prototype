@@ -5,7 +5,8 @@
  * worlds list runs under their own ids), sharing one conversation, so a computer tab and a phone tab follow each other.
  * The agents' words come in the interface's language of the page's start, so the cards can be judged in both.
  */
-export type RequestQuestion = { text: string; choices?: string[]; multiple?: boolean; optional?: boolean }
+/** `recommended` (closed-request-card-1047): the answer the agent advises; with choices it is one of them, word for word. */
+export type RequestQuestion = { text: string; choices?: string[]; recommended?: string; multiple?: boolean; optional?: boolean }
 export type UserRequest =
   | { id: string; action: 'answer_questions'; questions: RequestQuestion[] }
   | { id: string; action: 'review'; reference_files?: string[]; links?: string[]; description?: string }
@@ -98,10 +99,10 @@ export const EXAMPLES: Example[] = [
       { use: { tool: 'Bash', args: { command: 'wc -l newsletter/addresses.csv' }, result: '214 newsletter/addresses.csv' } },
       { say: L('214 people get it by e-mail. Before I send it, I need a few decisions about the plant market.', '有 214 人会收到邮件。发送之前，关于植物集市还需要你决定几件事。') },
       { ask: { id: 'newsletter-7', action: 'answer_questions', questions: [
-        { text: L('Last year the market opened at nine, but most helpers could only come at ten, so the first hour was hard. When should it open this year?', '去年集市九点开始，但多数帮手十点才能到，第一个小时很吃力。今年几点开始？'), choices: [L('At nine', '九点'), L('At ten', '十点')] },
-        { text: L('The school offered us its yard. It has more room than our garden, but no water nearby. Where should the market be?', '学校愿意把操场借给我们，地方比花园大，但附近没有水。集市在哪里办？'), choices: [L('In our garden', '我们的花园'), L('In the school yard', '学校操场')] },
-        { text: L('How much should a table cost for people who are not members? Last year it was 10 euros.', '非会员的摊位费是多少？去年是 10 欧元。') },
-        { text: L('Two members asked whether they may sell honey and jam, although it is a plant market. May they?', '两位会员问能不能卖蜂蜜和果酱，虽然这是植物集市。可以吗？'), choices: [L('Yes', '可以'), L('No', '不可以')] },
+        { text: L('Last year the market opened at nine, but most helpers could only come at ten, so the first hour was hard. When should it open this year?', '去年集市九点开始，但多数帮手十点才能到，第一个小时很吃力。今年几点开始？'), choices: [L('At nine', '九点'), L('At ten', '十点')], recommended: L('At ten', '十点') },
+        { text: L('The school offered us its yard. It has more room than our garden, but no water nearby. Where should the market be?', '学校愿意把操场借给我们，地方比花园大，但附近没有水。集市在哪里办？'), choices: [L('In our garden', '我们的花园'), L('In the school yard', '学校操场')], recommended: L('In our garden', '我们的花园') },
+        { text: L('How much should a table cost for people who are not members? Last year it was 10 euros.', '非会员的摊位费是多少？去年是 10 欧元。'), recommended: L('12 euros. The new tables cost a little more.', '12 欧元。新桌子要贵一点。') },
+        { text: L('Two members asked whether they may sell honey and jam, although it is a plant market. May they?', '两位会员问能不能卖蜂蜜和果酱，虽然这是植物集市。可以吗？'), choices: [L('Yes', '可以'), L('No', '不可以')], recommended: L('Yes', '可以') },
         { text: L('Who takes the calls on that day? The number will stand in the newsletter, so please ask the person first.', '当天由谁接电话？号码会写在通讯里，请先征求本人同意。'), optional: true },
         { text: L('Is there anything else people should know, for example about parking or dogs?', '还有什么要告诉大家的，比如停车或带狗？'), optional: true },
       ] } },
@@ -146,15 +147,15 @@ export const EXAMPLES: Example[] = [
     start: [{ say: L('I am comparing the days and writing the page for the members.', '我正在比较日期，并为会员写活动页面。') }],
     later: { afterMs: 3000, turn: [
       { ask: { id: 'trip-days', action: 'answer_questions', questions: [
-        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')] },
-        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？') },
+        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')], recommended: L('Sunday, 10 May', '5 月 10 日，星期日') },
+        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？'), recommended: L('Bring our own food. The café there is small.', '自己带。那里的咖啡馆很小。') },
       ] } },
       { ask: { id: 'trip-page', action: 'review', description: L('This is the page for the members. The day is still missing.', '这是给会员看的页面，日期还空着。'), links: [`${HERE}${PAGE}?page=trip`] } },
     ] },
     next: [
       [{ say: L('Thank you. I still need the day and the food from you.', '谢谢。日期和用餐的问题还需要你回答。') }, { ask: { id: 'trip-days-again', action: 'answer_questions', questions: [
-        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')] },
-        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？') },
+        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')], recommended: L('Sunday, 10 May', '5 月 10 日，星期日') },
+        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？'), recommended: L('Bring our own food. The café there is small.', '自己带。那里的咖啡馆很小。') },
       ] } }],
       [{ say: L('Thank you. I will book the trip today.', '谢谢，我今天就预订。') }],
     ],
@@ -165,8 +166,8 @@ export const EXAMPLES: Example[] = [
     start: [
       { say: L('I am writing the beginning. One question for the end:', '我正在写开头。结尾有一个问题：') },
       { ask: { id: 'speech-thanks', action: 'answer_questions', questions: [
-        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？') },
-        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')] },
+        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？'), recommended: L('The five founders, for the first spade in the ground', '五位创始人，感谢他们挖下第一锹') },
+        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')], recommended: L('Five minutes', '五分钟') },
       ] } },
     ],
     later: { afterMs: 25_000, afterInputMs: 5000, turn: [
@@ -174,8 +175,8 @@ export const EXAMPLES: Example[] = [
     ] },
     next: [
       [{ say: L('Thank you. Then only the end is open.', '谢谢，现在只差结尾。') }, { ask: { id: 'speech-thanks-again', action: 'answer_questions', questions: [
-        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？') },
-        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')] },
+        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？'), recommended: L('The five founders, for the first spade in the ground', '五位创始人，感谢他们挖下第一锹') },
+        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')], recommended: L('Five minutes', '五分钟') },
       ] } }],
       [{ say: L('Thank you. The speech is finished.', '谢谢，讲话稿写好了。') }],
     ],
@@ -186,12 +187,12 @@ export const EXAMPLES: Example[] = [
     start: [
       { say: L('I can book the room and order the food once I know a few things.', '知道下面几件事后，我就可以订场地和餐食。') },
       { ask: { id: 'party-1', action: 'answer_questions', questions: [
-        { text: L('Which day is the party?', '聚会在哪一天？') },
+        { text: L('Which day is the party?', '聚会在哪一天？'), recommended: L('Saturday, 14 March', '3 月 14 日，星期六') },
         { text: L('How many guests do you expect?', '大约有多少位客人？') },
-        { text: L('Where should it be?', '在哪里举办？'), choices: [L('At home', '家里'), L('In the garden', '花园'), L('In a rented room', '租用的场地')] },
-        { text: L('Is there a theme?', '有主题吗？'), optional: true },
+        { text: L('Where should it be?', '在哪里举办？'), choices: [L('At home', '家里'), L('In the garden', '花园'), L('In a rented room', '租用的场地')], recommended: L('In a rented room', '租用的场地') },
+        { text: L('Is there a theme?', '有主题吗？'), optional: true, recommended: L('Animals of the forest', '森林里的动物') },
         { text: L('Does anybody have an allergy?', '有人过敏吗？'), optional: true },
-        { text: L('What is the most you want to spend?', '预算最多是多少？'), optional: true },
+        { text: L('What is the most you want to spend?', '预算最多是多少？'), optional: true, recommended: L('About 250 euros. That is enough for the room, the food and a cake for twelve children.', '大约 250 欧元，够付场地、餐食和十二个孩子的蛋糕。') },
       ] } },
     ],
     next: [[{ say: L('Thank you. I will book the room now and send you the menu tomorrow.', '谢谢。我现在就去订场地，明天把菜单发给你。') }]],
@@ -202,7 +203,7 @@ export const EXAMPLES: Example[] = [
     start: [
       { say: L('The drawing is ready. Only the colour is open.', '图形已经画好，只差颜色。') },
       { ask: { id: 'logo-1', action: 'answer_questions', questions: [
-        { text: L('Which logo colour do you like best?', '你最喜欢哪种标志颜色？'), choices: [L('Deep blue', '深蓝'), L('Warm orange', '暖橙'), L('Forest green', '森林绿')] },
+        { text: L('Which logo colour do you like best?', '你最喜欢哪种标志颜色？'), choices: [L('Deep blue', '深蓝'), L('Warm orange', '暖橙'), L('Forest green', '森林绿')], recommended: L('Warm orange', '暖橙') },
       ] } },
     ],
     next: [
@@ -232,7 +233,7 @@ export const EXAMPLES: Example[] = [
           L('The heat pump from the local company, with ten years of service included', '本地公司的热泵，含十年维护服务'),
           L('The cheaper heat pump, without service, but it can be installed this month', '较便宜的热泵，不含维护，但本月就能安装'),
           L('None of them yet: ask two more companies', '都先不接受：再询问两家公司'),
-        ] },
+        ], recommended: L('The heat pump from the local company, with ten years of service included', '本地公司的热泵，含十年维护服务') },
       ] } },
     ],
     next: [[{ say: L('Thank you. I will write to the company today.', '谢谢，我今天就给公司写信。') }]],
@@ -253,7 +254,7 @@ export const EXAMPLES: Example[] = [
     start: [
       { say: L('I can write it now. Two things may help me.', '我现在就可以写，下面两件事会有帮助。') },
       { ask: { id: 'thanks-1', action: 'answer_questions', questions: [
-        { text: L('Which tone do you like?', '喜欢哪种语气？'), optional: true, choices: [L('Warm', '温暖'), L('Funny', '幽默'), L('Formal', '正式')] },
+        { text: L('Which tone do you like?', '喜欢哪种语气？'), optional: true, choices: [L('Warm', '温暖'), L('Funny', '幽默'), L('Formal', '正式')], recommended: L('Warm', '温暖') },
         { text: L('Is there a moment I should mention?', '有想提到的事情吗？'), optional: true },
       ] } },
     ],
@@ -265,8 +266,8 @@ export const EXAMPLES: Example[] = [
     asked: L('Prepare the text for the next version.', '准备下一个版本的文案。'),
     start: [{ ask: { id: 'features-1', action: 'answer_questions', questions: [
       { text: L('Which features do you want in the next version?', '下一个版本要包含哪些功能？'), multiple: true,
-        choices: [L('Dark mode', '深色模式'), L('Work without internet', '离线使用'), L('Shared folders', '共享文件夹'), L('Search in old chats', '搜索历史对话')] },
-      { text: L('What should the version be called?', '这个版本叫什么名字？') },
+        choices: [L('Dark mode', '深色模式'), L('Work without internet', '离线使用'), L('Shared folders', '共享文件夹'), L('Search in old chats', '搜索历史对话')], recommended: L('Work without internet', '离线使用') },
+      { text: L('What should the version be called?', '这个版本叫什么名字？'), recommended: L('Spring edition', '春季版') },
     ] } }],
     next: [[{ say: L('Thank you. I will write the text for these features.', '谢谢，我来为这些功能写文案。') }]],
   },
@@ -291,7 +292,7 @@ export const EXAMPLES: Example[] = [
   {
     key: 'lamp', title: 'Write the shop page for the lamp', desktop: 'rua-lamp', phone: 'mx-rua-lamp', agentName: 'Documentation Writer', above: [],
     asked: L('Write the shop page for the lamp.', '为这盏灯写商品页面。'),
-    start: [{ ask: { id: 'lamp-1', action: 'answer_questions', questions: [{ text: L('What is the lamp’s new name?', '这盏灯的新名字是什么？') }] } }],
+    start: [{ ask: { id: 'lamp-1', action: 'answer_questions', questions: [{ text: L('What is the lamp’s new name?', '这盏灯的新名字是什么？'), recommended: L('Moonrise', '月升') }] } }],
     next: [[{ say: L('A good name. The page is finished.', '好名字，页面已完成。') }]],
   },
 ]

@@ -3,7 +3,7 @@
 ## Identity And Scope
 
 - Ticket / request ID: closed-request-card-1047
-- Package: `autobyteus-1047-closed-request-card`, requirements SR-005 (Draft, waits for this design)
+- Package: `autobyteus-1047-closed-request-card`, requirements SR-029 (Draft, waits for this design)
 - Title: A finished `request_user_action` is an ordinary tool call card, and under "You" is only his answer; a review can have links, a review and an act a description
 - Status: `Awaiting User Review`
 - Requested by: the Solution Designer, with the user's words
@@ -34,6 +34,8 @@
 - Revision 2, added by the user, 2026-12-31: links beside files in one review (first asked as an action of its own, changed the same day), and an optional description
 - Revision 2 (26d3a3a0): tried by the Solution Designer in the running page, passed
 - Revision 3, asked by the user, 2026-12-31: two requests in a row, neither answered, as examples to try; the look stays. What he typed in a replaced form goes into the message box
+- Revision 3 (2db41cb2): passed the Solution Designer's review, 2026-12-31
+- Revision 4, asked by the user, 2026-12-31: "every question … should give recommended answers": a mark at the choice, or a button under the field
 - Confirmation: pending. The Solution Designer checks against the requirements first, then the user sees it
 
 ## Checks (in the browser, English and Chinese, 390, 1180 and 1440 px)
@@ -44,6 +46,7 @@
 - A Team member's chat, a running call, the largest phone text, a card by keyboard on the computer
 - Revision 2: a link opens the page and the form keeps his words; by keyboard; `localhost` on the phone, in the app and in another node's window; two links and a file; 300 characters; not delivered; the largest text; each request opened afterwards
 - Revision 3: both examples, frame by frame: no form appears and shrinks, the chat stays where he reads, also in a low window and further up; words, choices, both boxes in use, an answer on its way, answer by form and by box; the first card opened
+- Revision 4: long choices, several picks, one and six questions, taken, changed, emptied, own words, by keyboard, the largest text, the opened card, his message without the mark, a replaced form
 - Not checked: a real phone; a screen reader by ear
 
 ## Integration And Cleanup

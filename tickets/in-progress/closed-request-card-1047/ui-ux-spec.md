@@ -1,4 +1,4 @@
-# UI/UX Specification: `request_user_action`: links and a description in the form, the finished call, his answer
+# UI/UX Specification: `request_user_action`: links, a description and the recommended answer in the form, the finished call, his answer
 
 "He" is the user. "Computer" is the app in a window, "phone" the app under `/mobile`. The screens are normative; what is only an
 example in them is listed under "Implementation Fidelity Boundary".
@@ -7,13 +7,14 @@ example in them is listed under "Implementation Fidelity Boundary".
 
 - Status: `Awaiting User Review`
 - Request / ticket: `closed-request-card-1047`, package `autobyteus-1047-closed-request-card`
-- Related requirements revision: SR-005 (Draft)
-- Related IDs: REQ-001 to REQ-007, REQ-009; AC-001 to AC-008, AC-010; UC-001 to UC-009; DEC-001 to DEC-004, DEC-006 to DEC-010
+- Related requirements revision: SR-029 (Draft)
+- Related IDs: REQ-001 to REQ-007, REQ-009; AC-001 to AC-008, AC-010; UC-001 to UC-009; DEC-001 to DEC-004, DEC-006 to DEC-010; REQ-014, AC-014, UC-011, DEC-015
 - Changes the approved specification of `request-user-action-1016`; see "What Changes In The Earlier Specification"
 - Explicit user-confirmation reference: pending. His direction, 2026-12-30: "it should return to the original … just like how it was
   rendered normally. And the user's answer was rendered as a user's answer normally"
 - Parts: A, the finished call and his answer, passed the Solution Designer's review on 2026-12-31 (dce3a857). B, links and a description in the form,
-  was tried in the running page and passed (26d3a3a0). C, two requests in a row, waits for it
+  was tried in the running page and passed (26d3a3a0). C, two requests in a row, passed (2db41cb2).
+  D, the recommended answer, waits for it
 - Final check date: pending
 
 ## Repository And Baseline Provenance
@@ -40,7 +41,11 @@ example in them is listed under "Implementation Fidelity Boundary".
 - **The description stands directly under the name,** so he reads it before he opens or does anything. It is white, not amber: the amber head stays one line, the sign "you".
 - **Two requests in a row are a normal case.** Only the last one is a form, so there is one thing to answer and it stands at the end of the chat. The one before it is a plain card like any other: it
   was asked, and it is no longer waiting. A label such as "not answered" would ask him to do something about it, and there is nothing he can do there; the agent asks again if it still needs the answer.
+- **The recommended answer is marked with a word, "(recommended)", after the answer.** It is the way he knows from other assistants, it reads as part of the line, and a screen reader says it with the choice. It has no colour: blue means
+  picked, and almost every question has one, so coloured labels would fill the form.
+- **Without choices the recommended answer is a button under the field,** outlined like the quiet buttons of the app, not text inside the field: words in the field are his answer.
 - **What he typed is never lost, and never sent by itself.** Words typed in a form that is replaced go into the message box: he sees them, and sends or deletes them.
+- **Rejected for the recommendation:** the app's blue "Recommended" pill (looks picked in this form, and six of them are noise); the answer as gray text inside the field (looks filled in); a gray box under the field (looks like a second field); picking it for him.
 - **Rejected:** a form of its own for a website with a blue "Open" button (two or three links would give two or three blue buttons beside "Looks good"); the
   questions written out inside the card (the user: a normal card); a question under "You" in gray (it is not his); a check
   or a hand of its own for this tool (one card for all tools).
@@ -48,8 +53,8 @@ example in them is listed under "Implementation Fidelity Boundary".
 ## Scope And Experience Goal
 
 - Goal: he sees whose words are whose, finds what was asked with one tap, and can judge a running page from the form.
-- In scope: the finished call, his answer, what a card opens; links in the review form; a description for a review and for an act.
-- Non-goals: the form for questions, the hands, the other tools' cards apart from their tap on the phone, the details screen's own look.
+- In scope: the finished call, his answer, what a card opens; links in the review form; a description for a review and for an act; the recommended answer of a question.
+- Non-goals: the rest of the form for questions, the hands, the other tools' cards apart from their tap on the phone, the details screen's own look.
 
 ## Related Requirements And Acceptance Criteria
 
@@ -65,6 +70,7 @@ example in them is listed under "Implementation Fidelity Boundary".
 | REQ-006; AC-007 | Afterwards as every request | "Gray text", "The request written out" |
 | REQ-007; AC-008 | An address that opens only on the agent's computer | UIS-006, TR-012 |
 | REQ-009; AC-010 | A description under the name | UIS-006, UIS-007 |
+| REQ-014; AC-014 | The answer the agent recommends | UIS-008, TR-014 to TR-016 |
 | AC-005 | A reopened chat looks as it did live | UIS-001, UIS-002 |
 
 ## Visual Language
@@ -98,6 +104,11 @@ example in them is listed under "Implementation Fidelity Boundary".
 - **Link row that does not open here:** no arrow, no answer to the pointer, the globe `gray-400`; 2 px under the address the sentence, 14/20 px `gray-600`.
 - **Order and lines:** description, links, files; 1 px `gray-100` between all of them, as between files.
 - **Description in the form:** white, 14/20 px `gray-900`, 16 px left and right, 12 px above and below, line breaks kept, plain text without links. 300 characters are seven lines on the phone.
+- **The mark:** "(recommended)", 12 px `gray-600`, one space after the answer, never broken inside; when the line is full it goes to the next line. The answer itself looks like every other. On a picked choice the mark stays.
+- **Recommended answer of a question without choices:** a button directly under the field, its left edge under the field's: white, 1 px `gray-200`, corners 18 px, 14/20 px `gray-800`, 14 px left and right, 6 px above and below (phone 11 px, so 44 px and more high),
+  as wide as its text, at most as wide as the form; long text wraps, nothing is cut. 12 px to the end of the question. Under the pointer `gray-25`; the app's blue ring for the keyboard.
+- **The same beside words of his own:** no outline, `gray-600`, in the same place with the same measures, so nothing moves while he types.
+- **In the request written out:** the mark after the choice, or the recommended answer in `gray-600` 4 px under its question with the mark. Not in the card's gray text, not under "You".
 - **An act with a description:** the buttons leave the head and stand under the description on the right, 10 px from the edge and the end: "Show", then "Done", with their colours as before. Under them, when needed, the delivery notice.
 
 ### New Or Changed Components
@@ -108,7 +119,8 @@ example in them is listed under "Implementation Fidelity Boundary".
 | Summary of a call | Knows this tool; the card and the phone's Activity rows share it | `utils/toolDisplaySummary.ts`, `utils/userRequests/askedRequest.ts` |
 | His answer | Only his words, numbered when several | `components/conversation/UserMessage.vue` |
 | Request written out | New | `components/conversation/segments/userRequest/AskedRequest.vue` |
-| Request form | Links, description | `components/conversation/segments/userRequest/RequestCard.vue`, `composables/useUserRequestCard.ts` |
+| Recommended mark | New | `components/conversation/segments/userRequest/RecommendedMark.vue` |
+| Request form | Links, description, recommended answer | `components/conversation/segments/userRequest/RequestCard.vue`, `composables/useUserRequestCard.ts` |
 | Address | Breaks after its separators | `components/conversation/segments/userRequest/AddressText.vue` |
 | Where an address opens | New | `composables/useAddressReach.ts` |
 | Card on the phone | A tap opens the details | `components/conversation/ToolCallIndicator.vue`, `components/mobile/MobilePairedShell.vue`, `composables/mobile/useMobileNavigation.ts` |
@@ -124,6 +136,7 @@ example in them is listed under "Implementation Fidelity Boundary".
 | UXJ-003 | An agent asks for a review with a link | Try the page, say whether it is good | His verdict is in the chat | REQ-005, REQ-007 |
 | UXJ-004 | An agent asks for an act and says how | Do it as described | "Done" is in the chat | REQ-009 |
 | UXJ-005 | An agent asks twice in a row | Answer what is open, lose nothing | The second is answered; the first can be read, and is asked again if needed | TR-003, TR-013 |
+| UXJ-006 | An agent asks and has a view | Follow it with one tap, or answer freely | His answer is in the chat, without the mark | REQ-014 |
 
 ## Journey Details
 
@@ -134,6 +147,7 @@ example in them is listed under "Implementation Fidelity Boundary".
   had begun. "Looks good" sends that; "Ask for changes" opens the field. Then the form is the card with the address. (VIS-116, 119, 120)
 - **UXJ-004.** "Sign in to LinkedIn", under it "Use the account of the company …", under that "Show" and "Done". (VIS-123)
 - **UXJ-005.** He is writing in "Answer 2 questions". The agent asks again: a card stands there now, under it "Review 1 file"; his words are in the message box. He answers the review. (VIS-129, 130)
+- **UXJ-006.** "Plan Mia's birthday party", six questions. He taps "Saturday, 14 March (recommended)": it is in the field, he could change it. He writes the number of guests, which only he knows; picks the recommended room; writes "Pirates" instead of the recommended theme; leaves the rest. Under "You" stand only his answers. (VIS-134, 135)
 
 ## Screen And Surface Specification
 
@@ -146,6 +160,7 @@ example in them is listed under "Implementation Fidelity Boundary".
 | UIS-005 | Activity list on the phone | the chat's menu | The rows of this tool show what was asked, two lines at most, as the other tools' rows do | VIS-113 |
 | UIS-006 | Form of a review | the agent's chat | Open links and files; "Looks good" or "Ask for changes" | VIS-004, 006, 116 to 119, 126 |
 | UIS-007 | Form of an act with a description | the agent's chat | "Show", "Done" | VIS-005, 123, 125 |
+| UIS-008 | Form of questions with recommended answers | the agent's chat | See what the agent advises; take it or answer freely | VIS-009 to 011, 131 to 135, 137 |
 
 **When an address opens only on the agent's computer.** Its host is `localhost`, a name that ends in `.localhost`, `127.…`, `0.0.0.0` or `[::1]`. It opens only in the app's own window on that computer. Everywhere
 else the row says where it opens: on the phone, in the window of another node, and in the chat of an agent that another node runs. The name is that of the node the agent runs on, as the
@@ -186,6 +201,12 @@ and "Error" are open, as for any failed call.
 | TR-010 | Page open | He comes back | The form is as he left it, with the field and his words in it. |
 | TR-011 | Review open | "Looks good"; "Ask for changes", then Send | As for files today. |
 | TR-012 | Link that does not open here | Click or tap | Nothing; it is text, not a link. |
+| TR-014 | Question without choices, field empty | Tap, click or Enter on the recommended answer | It is the text of the field, and the button is gone. On the computer the cursor stands at its end; on the phone the keyboard stays away until he taps the field. He can change it like words of his own. Nothing is sent. |
+| TR-015 | The same | He writes his own words | The recommended answer stays to read, but is no button any more, so a tap cannot replace his words. |
+| TR-016 | Field with text, taken or his own | He empties the field | The recommended answer is a button again. |
+
+- Nothing is ever picked or filled in for him; Send is pale until he has answered what is needed. With choices, the mark changes nothing: he picks as always.
+- A question without `recommended` looks as before. A recommended answer that is none of the choices is refused by the tool; if one is ever stored, it is not shown.
 
 ### Two Requests In A Row
 
@@ -200,9 +221,9 @@ An agent has one open request at most; a new one replaces it. All of this holds 
     it goes to the new form as a whole, so Tab leads into it and keys he still types do nothing. The phone's keyboard closes. When he was in the message box, he stays there.
 - **What he had filled in, in the first form**
   - *His own words* go into the message box, one line for each field, before anything he had written there; the cursor stays where he writes. Nothing is sent. "Ask for changes" counts when its field is open.
-  - *Picked choices* go away. They mean nothing without their question, and one tap gives them again.
+  - *Picked choices, and a recommended answer he took and did not change,* go away. They mean little without their question, and one tap gives them again.
 - **His answer,** by the form or by the message box, belongs to the second request only. The first card stays as it is; opening it shows what was asked.
-- **His answer to the first is already on its way** when the second arrives: it arrives as his message under the new form, which stays open. If it does not arrive, his words go into the message box in the same way.
+- **His answer to the first is already on its way** when the second arrives: like any message of his it closes the open request, so the second becomes a card too; the agent has his answer with its question and can ask again. If it does not arrive, the second stays open and his words go into the message box in the same way.
 - **The agent asks the first again** later: that is a new request with a new, empty form.
 
 ## State Behavior
@@ -230,6 +251,8 @@ An agent has one open request at most; a new one replaces it. All of this holds 
 | Name, files (as today) | Review 1 file / Review {n} files | 审阅 1 个文件 / 审阅 {n} 个文件 |
 | An address that does not open here | This address opens only on {node}. | 这个地址只能在 {node} 上打开。 |
 | A link, for a screen reader (exists for files) | Open {address} | 打开 {address} |
+| The mark | (recommended) | (推荐) |
+| The recommended answer under a field, for a screen reader | Use the recommended answer: {answer} | 使用推荐的回答：{answer} |
 
 - **The rest exists.** "No answer" / 未回答, "Looks good" / 没问题 and "Done" / 完成 exist.
 - **Words that go:** "Asked 1 question", "Asked {n} questions", "Asked for a review of …", "Asked: {name}" and their Chinese.
@@ -250,8 +273,9 @@ An agent has one open request at most; a new one replaces it. All of this holds 
 - The card is a button as today: Tab reaches it, Enter and Space open it.
 - Numbered answers and questions are ordered lists; choices are a list under their question.
 - A link row is a link, named "Open {address}"; Tab reaches it, Enter opens it. An address that does not open here is text and no stop for Tab.
+- The mark is part of the choice's name: "Work without internet (recommended)". The recommended answer under a field is a button after the field: Tab reaches it, Enter or Space takes it. Enter in a field goes on to the next question, past the button.
 - A form that replaces another takes the focus as a whole when he was in the other one; a screen reader then says its name.
-- Text contrast as in the rest of the chat; choices in `gray-600` on white are above 4.5:1.
+- Text contrast as in the rest of the chat; choices and the mark in `gray-600` are above 4.5:1, on white and on the blue of a picked choice.
 
 ## Motion And Transitions
 
@@ -262,6 +286,7 @@ An agent has one open request at most; a new one replaces it. All of this holds 
 | Data | UI needs | In the reference | In the product |
 | --- | --- | --- | --- |
 | What was asked | the call's arguments | the example's arguments | the call's arguments, live and after a restart |
+| The recommended answer | one text for each question, with choices one of them | the examples' arguments | the call's arguments |
 | Where an address opens | whether this window is the app on the computer the agent runs on; that node's name | `useAddressReach.ts` | known today: the window's node, the run's node, the phone's paired node |
 | What the page shows | nothing | a small invented page, `public/garden-club/` | any page |
 | His answer | answers in the order of the questions, which of them he left out, his own words apart | kept with the message | the architecture's decision; the look is required |
@@ -273,7 +298,7 @@ An agent has one open request at most; a new one replaces it. All of this holds 
 - UIS-005, TR-011, TR-012: the closed line is now the card. TR-018: the card opens Activity on the computer and the details on the phone; no plain text any more.
 - Content: the four "Closed, …" rows go. "His message": no question, no name of the card; left-out questions as in the table above.
 - VIS-016, 017, 018, 029 and 114 of that ticket no longer hold.
-- "Review" (UIS-003, "Name, files", UXJ-002) now holds links too; "other" (UIS-004) with a description has its buttons under it. Everything else about the open form and the hands stays.
+- "Review" (UIS-003, "Name, files", UXJ-002) now holds links too; "other" (UIS-004) with a description has its buttons under it. "Answer questions" gets the recommended answer. Everything else about the open form and the hands stays.
 
 ## Differences From The Draft Requirements
 
@@ -283,7 +308,7 @@ An agent has one open request at most; a new one replaces it. All of this holds 
 3. **Added.** The request written out in the details and in Activity, also with its choices. "Arguments" alone is hard to read.
 4. **Added.** TR-008, the clicked call in view when another tab was open.
 
-1 to 4 were accepted on 2026-12-31. Part B has no difference.
+1 to 4 were accepted on 2026-12-31. Parts B to D have no difference.
 
 ## Final Visual Reference Inventory
 
@@ -299,6 +324,9 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 | VIS-006-review-opens-only-on | Computer, window of another node: an address that does not open here |
 | VIS-007-two-at-once | Computer: two requests of the same moment; the first one opened in Activity |
 | VIS-008-second-replaces-first | Computer: the second came while he wrote; his words are in the message box |
+| VIS-009-recommended-several | Computer: six questions, four with a recommended answer |
+| VIS-010-recommended-choice-picked | Computer: the recommended choice, picked |
+| VIS-011-recommended-pick-several | Computer: several picks, and a question without choices |
 | VIS-101-chat-questions | Phone: other tools' cards, a failed request, one question, four questions |
 | VIS-102-chat-files-act-message | Phone: files with a change, "Looks good", "Done" |
 | VIS-103-six-answered | Phone: six questions just answered, the fifth left out |
@@ -319,6 +347,11 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 | VIS-127-two-at-once | Phone: two requests of the same moment |
 | VIS-128-second-answered-first-asked-again | Phone: the second is answered, the agent asks the first again |
 | VIS-129-first-being-filled-in, VIS-130-second-replaces-first | Phone: he writes in the first form; the second has come |
+| VIS-131-recommended-choice | Phone: a question with long choices |
+| VIS-132-recommended-answer, VIS-133-recommended-answer-taken | Phone: a question without choices, before and after the tap |
+| VIS-134-recommended-several, VIS-135-recommended-several-partly-answered | Phone: six questions; one taken, one picked, one in his own words |
+| VIS-136-details-recommended | Phone: the opened card |
+| VIS-137-recommended-largest-text | Phone: the largest text |
 
 ## Linked UI Reference Evidence
 
@@ -326,6 +359,8 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
   `/mobile?row=agent:mx-rua-newsletter&screen=run`. A new tab with no other tab open starts again.
 - Part B: "Make a website for the garden club" (one link), "Repair the price list on the website" (`localhost`), "Prepare the open day" (two links and a file), "Publish the job offer" (an act with a description).
   Their links open a small invented page of the reference. The addresses follow the one the reference is opened with.
+- Recommended answer: with choices "Compare the offers for the new heating" (`rua-heating`), without "Write the shop page for the lamp" (`rua-lamp`), several "Plan Mia's birthday party" (`rua-party`); several picks: the writer of "Review the pricing page copy", computer.
+  Without one, as before: two questions of the party.
 - Two at the same moment: "Plan the trip to the botanical garden" (`rua-trip`, phone `mx-rua-trip`). The two requests come 3 seconds after the chat is opened.
 - The second while the first is open: "Write a speech for the anniversary" (`rua-speech`, phone `mx-rua-speech`). The second comes 5 seconds after he begins to fill in the form, or 25 seconds after
   the chat is opened. When he answers before that, it is simply the agent's next request.
@@ -343,18 +378,13 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 
 ## Out Of Scope
 
-- The form for questions, the hands, the details screen's own look, the summaries of other tools.
+- The rest of the form for questions, the hands, the details screen's own look, the summaries of other tools.
 
 ## Open Decisions And Risks
 
-- The Solution Designer's review of part C, and the user's confirmation of A, B and C.
-- An answer to the first request that is on its way when the second arrives: today any message of his closes the agent's open request, so it would close the second unanswered. The design needs the node to
-  know which request an answer belongs to, or at least that it was sent before the second was asked. For the architecture.
-- When an agent makes two calls one after the other with more than half a second between them, the first is a form for that time and then TR-003 holds. How far apart real calls of one turn are is for the architecture to
-  check; the half second is the design's choice, because every form waits that long.
-- TR-010 when the phone closes the app's page while he looks at the link: today a form's answers live only as long as the page (TR-009 of `request-user-action-1016`). A review now sends him out of
-  the app, so this happens more often. Recommended: keep what he typed over a reload of the page. For the Solution Designer to decide.
-- On Windows the node can run in its own Linux: whether its `localhost` opens in the Windows browser is for the architecture to check.
+- The Solution Designer's review of part D, and the user's confirmation of A to D.
+- Two calls of one turn more than half a second apart: the first is a form for that time, then TR-003 holds. The half second stays; the live check measures how far apart real calls are.
+- Decided on 2026-12-31: words in a form are not kept over a reload of the page, as today. On Windows, whether `localhost` of the node's own Linux opens in the Windows browser is checked in the architecture.
 
 ## Final Consistency Check
 

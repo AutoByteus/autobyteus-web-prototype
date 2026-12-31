@@ -65,12 +65,21 @@
                 <span v-else class="h-1.5 w-1.5 rounded-full bg-white" />
               </template>
             </span>
-            <span class="min-w-0 break-words">{{ choice }}</span>
+            <span class="min-w-0 break-words">{{ choice }}<RecommendedMark v-if="choice === question.recommended" /></span>
           </button>
         </div>
         <div v-else class="flex items-end gap-2 pl-4 pr-2.5" :class="card.single ? 'py-2.5' : 'pb-3 pt-1'">
           <textarea v-auto-grow v-bind="card.fieldAttrs(index)" :placeholder="card.t('userRequest.yourAnswer')" :aria-labelledby="card.questionId(index)" :class="[FIELD, card.single ? (card.phone ? 'my-2.5' : 'my-1.5') : '']" />
           <RequestSendButton v-if="card.single" data-send-row :card="card" :ready="card.ready" :label="card.t('userRequest.send')" />
+        </div>
+        <!-- The answer the agent recommends: a tap puts it into the empty field. Beside words of his own it is only there to read. -->
+        <div v-if="card.recommendation(index)" class="flex px-4 pb-3" :class="card.single ? '' : '-mt-1'">
+          <component
+            :is="card.isAnswered(index) ? 'p' : 'button'"
+            v-bind="card.isAnswered(index) ? {} : card.recommendationAttrs(index)"
+            class="min-w-0 break-words rounded-[1.125rem] border px-3.5 text-left text-sm leading-5 transition-colors"
+            :class="[card.phone ? 'py-[0.6875rem]' : 'py-1.5', card.isAnswered(index) ? 'border-transparent text-gray-600' : 'border-gray-200 bg-white text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 enabled:hover:bg-gray-25 disabled:opacity-60']"
+          >{{ card.recommendation(index) }}<RecommendedMark /></component>
         </div>
       </div>
 
@@ -126,6 +135,7 @@ import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import UserRequestNotice from '~/components/conversation/segments/UserRequestNotice.vue'
 import AddressText from '~/components/conversation/segments/userRequest/AddressText.vue'
+import RecommendedMark from '~/components/conversation/segments/userRequest/RecommendedMark.vue'
 import RequestSendButton from '~/components/conversation/segments/userRequest/RequestSendButton.vue'
 import type { UserRequestCard } from '~/composables/useUserRequestCard'
 

@@ -4,7 +4,7 @@
  */
 export const REQUEST_TOOL = 'request_user_action'
 
-export type AskedQuestion = { text: string; choices: string[] }
+export type AskedQuestion = { text: string; choices: string[]; recommended: string }
 export type AskedRequest =
   | { kind: 'questions'; questions: AskedQuestion[] }
   | { kind: 'review'; description: string; links: string[]; paths: string[] }
@@ -26,7 +26,7 @@ export const isLocalAddress = (url: string): boolean => {
 /** Null when the arguments are not a request the user could have seen (a refused call). */
 export const askedRequestOf = (args: Record<string, any> | null | undefined): AskedRequest | null => {
   if (args?.action === 'answer_questions' && Array.isArray(args.questions)) {
-    const questions = args.questions.filter((item: any) => item?.text?.trim?.()).map((item: any) => ({ text: item.text.trim(), choices: texts(item.choices) }))
+    const questions = args.questions.filter((item: any) => item?.text?.trim?.()).map((item: any) => ({ text: item.text.trim(), choices: texts(item.choices), recommended: typeof item.recommended === 'string' ? item.recommended.trim() : '' }))
     return questions.length ? { kind: 'questions', questions } : null
   }
   const description = typeof args?.description === 'string' ? args.description.trim() : ''

@@ -11,6 +11,8 @@ export default {
   'userRequest.opensOnlyOn': '这个地址只能在 {{node}} 上打开。',
   'userRequest.optional': '可选',
   'userRequest.multiple': '可多选',
+  'userRequest.recommended': '(推荐)',
+  'userRequest.useRecommended': '使用推荐的回答：{{answer}}',
   'userRequest.missing': '请回答',
   'userRequest.send': '发送',
   'userRequest.sending': '正在发送…',

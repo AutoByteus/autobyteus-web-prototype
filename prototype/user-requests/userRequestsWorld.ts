@@ -15,7 +15,7 @@ import { reactive, watch } from 'vue'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
 type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null; arrived?: boolean }
-export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
+export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; taken?: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
 const SEED_ONLY = 'autobyteus.design.userRequest.only'
@@ -100,6 +100,7 @@ const followForm = (example: Example): void => {
     if (open) window.setTimeout(() => { if (stateOf(example).open === open) shown[example.key] = open }, FORM_AFTER_MS)
   }, { flush: 'sync' })
 }
+const recommendedOf = (request: UserRequest, index: number): string | undefined => (request.action === 'answer_questions' ? request.questions[index]?.recommended : undefined)
 /** What he had typed in a form that a later request replaced; it is handed over once, and the form's draft is gone. */
 export const takeReplacedWords = (example: Example): string => {
   const state = stateOf(example)
@@ -107,7 +108,7 @@ export const takeReplacedWords = (example: Example): string => {
     const draft = entry.kind === 'request' && entry.request.id !== state.open ? drafts[entry.request.id] : undefined
     if (!draft || draft.sending || entry.kind !== 'request') return []
     delete drafts[entry.request.id]
-    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => draft.answers[Number(index)]) : draft.changing ? [draft.review] : []
+    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => (draft.answers[Number(index)] === recommendedOf(entry.request, Number(index)) ? '' : draft.answers[Number(index)])) : draft.changing ? [draft.review] : []
     return words.flatMap((word) => (typeof word === 'string' && word.trim() ? [word.trim()] : []))
   }).join('\n')
 }
@@ -192,15 +193,17 @@ const textOf = (parts: AnswerPart[], words: string): string => [...parts.map((pa
 /** The user's message reaches the agent: the request closes, the agent works. */
 export const deliverAnswer = (example: Example, parts: AnswerPart[], words: string, scripted: boolean, requestId = stateOf(example).open): void => {
   const open = requestId
+  let late = false
   change(example, (state) => {
     state.entries.push({ kind: 'user', id: entryId(example.key), ts: now(), text: textOf(parts, words), ...(parts.length ? { parts, words } : {}) })
-    // An answer on its way while the agent asks again leaves the new form open.
-    if (state.open === requestId) state.open = null
+    // Any message of his closes the open request, also an answer that was on its way when the agent asked again.
+    late = state.open !== requestId
+    state.open = null
     state.status = 'running'
     state.answeredAt = now()
   })
   if (open) delete drafts[open]
-  void work(example, scripted)
+  void work(example, scripted && !late)
 }
 
 /** An answer did not arrive. When a later request took the form's place meanwhile, his words go on in the message box. */
