@@ -1,6 +1,6 @@
 import { computed, nextTick, reactive, useId, type ComputedRef, type Ref } from 'vue'
 import type { RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
-import { deliverAnswer, draftOf, exampleOfRun, travel } from '~/prototype/user-requests/userRequestsWorld'
+import { answerNotArrived, deliverAnswer, draftOf, exampleOfRun, isSettling, travel } from '~/prototype/user-requests/userRequestsWorld'
 import { filledIn, requestName } from '~/utils/userRequests/requestAnswers'
 import { shortAddressOf } from '~/utils/userRequests/askedRequest'
 import { openExternalLink } from '~/utils/externalLink'
@@ -46,6 +46,8 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const name = computed(() => (request.value ? requestName(request.value, t) : ''))
   const single = computed(() => questions.value.length === 1)
   const draft = computed(() => draftOf(request.value?.id ?? ''))
+  /** It has just taken another form's place: no press for a moment. */
+  const settling = computed(() => isSettling(request.value?.id ?? ''))
 
   const isMissing = (index: number) => draft.value.missing.includes(index)
   const isAnswered = (index: number) => {
@@ -210,12 +212,12 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     mine.failed = null
     const outcome = await travel()
     mine.sending = false
-    if (outcome !== 'arrived') { mine.failed = outcome; void keepSendInView(); return }
-    deliverAnswer(example, parts, '', !review.value || !mine.changing)
+    if (outcome !== 'arrived') { mine.failed = outcome; answerNotArrived(example, asked.id); void keepSendInView(); return }
+    deliverAnswer(example, parts, '', !review.value || !mine.changing, asked.id)
   }
 
   return reactive({
-    t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, missing, ready,
+    t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, settling, missing, ready,
     isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })
 }

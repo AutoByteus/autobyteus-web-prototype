@@ -12,7 +12,8 @@ example in them is listed under "Implementation Fidelity Boundary".
 - Changes the approved specification of `request-user-action-1016`; see "What Changes In The Earlier Specification"
 - Explicit user-confirmation reference: pending. His direction, 2026-12-30: "it should return to the original … just like how it was
   rendered normally. And the user's answer was rendered as a user's answer normally"
-- Parts: A, the finished call and his answer, passed the Solution Designer's review on 2026-12-31 (dce3a857). B, links and a description in the form, waits for it
+- Parts: A, the finished call and his answer, passed the Solution Designer's review on 2026-12-31 (dce3a857). B, links and a description in the form,
+  was tried in the running page and passed (26d3a3a0). C, two requests in a row, waits for it
 - Final check date: pending
 
 ## Repository And Baseline Provenance
@@ -37,6 +38,9 @@ example in them is listed under "Implementation Fidelity Boundary".
 - **An address that opens only on the agent's computer is not a dead tap.** Where it does not open the row is no link, and says where it does.
 - **No mark on a link he has opened.** He has just been there, "opened" does not mean "checked", and file rows have none.
 - **The description stands directly under the name,** so he reads it before he opens or does anything. It is white, not amber: the amber head stays one line, the sign "you".
+- **Two requests in a row are a normal case.** Only the last one is a form, so there is one thing to answer and it stands at the end of the chat. The one before it is a plain card like any other: it
+  was asked, and it is no longer waiting. A label such as "not answered" would ask him to do something about it, and there is nothing he can do there; the agent asks again if it still needs the answer.
+- **What he typed is never lost, and never sent by itself.** Words typed in a form that is replaced go into the message box: he sees them, and sends or deletes them.
 - **Rejected:** a form of its own for a website with a blue "Open" button (two or three links would give two or three blue buttons beside "Looks good"); the
   questions written out inside the card (the user: a normal card); a question under "You" in gray (it is not his); a check
   or a hand of its own for this tool (one card for all tools).
@@ -119,6 +123,7 @@ example in them is listed under "Implementation Fidelity Boundary".
 | UXJ-002 | He reads "4. Yes" later | See what question 4 was | The request is open, with the same numbers | REQ-004, UC-004 |
 | UXJ-003 | An agent asks for a review with a link | Try the page, say whether it is good | His verdict is in the chat | REQ-005, REQ-007 |
 | UXJ-004 | An agent asks for an act and says how | Do it as described | "Done" is in the chat | REQ-009 |
+| UXJ-005 | An agent asks twice in a row | Answer what is open, lose nothing | The second is answered; the first can be read, and is asked again if needed | TR-003, TR-013 |
 
 ## Journey Details
 
@@ -128,6 +133,7 @@ example in them is listed under "Implementation Fidelity Boundary".
 - **UXJ-003.** "Review 1 link". He reads the description, taps the address; the page opens in the phone's browser, on the computer in his browser. He comes back to the app; the form is as he left it, also words he
   had begun. "Looks good" sends that; "Ask for changes" opens the field. Then the form is the card with the address. (VIS-116, 119, 120)
 - **UXJ-004.** "Sign in to LinkedIn", under it "Use the account of the company …", under that "Show" and "Done". (VIS-123)
+- **UXJ-005.** He is writing in "Answer 2 questions". The agent asks again: a card stands there now, under it "Review 1 file"; his words are in the message box. He answers the review. (VIS-129, 130)
 
 ## Screen And Surface Specification
 
@@ -169,7 +175,8 @@ and "Error" are open, as for any failed call.
 | --- | --- | --- | --- |
 | TR-001 | Form open | His answer is on its way to the agent (Send, "Looks good", "Done") | The form becomes the card in the same place; his message stands under it. |
 | TR-002 | Form open | He sends a message from the message box | The same. |
-| TR-003 | Form open | The agent asks again | The earlier request becomes the card; the new one is the open form. |
+| TR-003 | Form open | The agent asks again | The earlier request becomes the card where the form stood; the new form stands under it. See "Two requests in a row". |
+| TR-013 | No form open | The agent makes two or more requests at the same moment | All but the last are cards from the start; the last is the form. No form appears and shrinks. |
 | TR-004 | Chat on the phone | Tap on a card, any tool | That call's details open over the chat. |
 | TR-005 | Details opened from a card | The arrow, or the system's Back | The chat, at the same place. A quick second tap on the card does not need a second Back. |
 | TR-006 | Details, the page is reloaded | Back | The chat. |
@@ -180,6 +187,24 @@ and "Error" are open, as for any failed call.
 | TR-011 | Review open | "Looks good"; "Ask for changes", then Send | As for files today. |
 | TR-012 | Link that does not open here | Click or tap | Nothing; it is text, not a link. |
 
+### Two Requests In A Row
+
+An agent has one open request at most; a new one replaces it. All of this holds on the phone and on the computer.
+
+- **At the same moment (TR-013).** A new request first stands as the card, and becomes the form when no other request of that agent has followed for half a second. A chat that is opened later shows its form at once.
+- **While a form is open (TR-003).** Both change in one step, without a motion:
+  - *Place.* The card stands with its top where the form's top was; a form that began above the window leaves its card at the window's top. The new form follows. Only when its end is not in view does the chat move
+    up, just far enough, and never so far that its name leaves the window.
+  - *He reads further up* and the form is not in view: nothing moves. The app's round arrow "to the end" appears, as for any new message, and the hand stays.
+  - *A press meant for the first form* does not answer the second: for half a second the new form takes no click or tap. The focus does not go into its fields or buttons; when he was in the first form,
+    it goes to the new form as a whole, so Tab leads into it and keys he still types do nothing. The phone's keyboard closes. When he was in the message box, he stays there.
+- **What he had filled in, in the first form**
+  - *His own words* go into the message box, one line for each field, before anything he had written there; the cursor stays where he writes. Nothing is sent. "Ask for changes" counts when its field is open.
+  - *Picked choices* go away. They mean nothing without their question, and one tap gives them again.
+- **His answer,** by the form or by the message box, belongs to the second request only. The first card stays as it is; opening it shows what was asked.
+- **His answer to the first is already on its way** when the second arrives: it arrives as his message under the new form, which stays open. If it does not arrive, his words go into the message box in the same way.
+- **The agent asks the first again** later: that is a new request with a new, empty form.
+
 ## State Behavior
 
 | State | Presentation | Visual ID |
@@ -189,6 +214,7 @@ and "Error" are open, as for any failed call.
 | Open, a file of the review is gone or a page does not load | the app's, or the browser's, own message; the form stays | — |
 | Not delivered, act with a description | the notice under the buttons | VIS-125 |
 | Answered, or closed in another way | the ordinary card | VIS-101, 102, 105 |
+| Replaced by a later request, never answered | the ordinary card, nothing added | VIS-007, 008, 127, 128, 130 |
 | Failed | the ordinary failed card | VIS-101, 111 |
 | Details while a call still runs | status "Running", as today | — |
 | The call is no longer kept | the details say so, as today | — |
@@ -224,11 +250,12 @@ and "Error" are open, as for any failed call.
 - The card is a button as today: Tab reaches it, Enter and Space open it.
 - Numbered answers and questions are ordered lists; choices are a list under their question.
 - A link row is a link, named "Open {address}"; Tab reaches it, Enter opens it. An address that does not open here is text and no stop for Tab.
+- A form that replaces another takes the focus as a whole when he was in the other one; a screen reader then says its name.
 - Text contrast as in the rest of the chat; choices in `gray-600` on white are above 4.5:1.
 
 ## Motion And Transitions
 
-- None new. The form becomes the card without a motion. Activity scrolls smoothly when it was open already, and stands at the call at once when the click opens it.
+- None new. The form becomes the card, and one form replaces another, without a motion. Activity scrolls smoothly when it was open already, and stands at the call at once when the click opens it.
 
 ## Data, Contract, And Mock Boundaries
 
@@ -270,6 +297,8 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 | VIS-004-review-links-and-file | Computer: two links, one of them very long, and a file; a description of almost 300 characters |
 | VIS-005-act-with-description | Computer: an act with a description |
 | VIS-006-review-opens-only-on | Computer, window of another node: an address that does not open here |
+| VIS-007-two-at-once | Computer: two requests of the same moment; the first one opened in Activity |
+| VIS-008-second-replaces-first | Computer: the second came while he wrote; his words are in the message box |
 | VIS-101-chat-questions | Phone: other tools' cards, a failed request, one question, four questions |
 | VIS-102-chat-files-act-message | Phone: files with a change, "Looks good", "Done" |
 | VIS-103-six-answered | Phone: six questions just answered, the fifth left out |
@@ -287,6 +316,9 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 | VIS-121-details-links-and-file, VIS-122-details-opens-only-on | Phone, details |
 | VIS-123-act-with-description, VIS-124-details-act-with-description, VIS-125-act-not-sent | Phone: an act, its details, not delivered |
 | VIS-126-review-largest-text | Phone: the largest text |
+| VIS-127-two-at-once | Phone: two requests of the same moment |
+| VIS-128-second-answered-first-asked-again | Phone: the second is answered, the agent asks the first again |
+| VIS-129-first-being-filled-in, VIS-130-second-replaces-first | Phone: he writes in the first form; the second has come |
 
 ## Linked UI Reference Evidence
 
@@ -294,6 +326,9 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
   `/mobile?row=agent:mx-rua-newsletter&screen=run`. A new tab with no other tab open starts again.
 - Part B: "Make a website for the garden club" (one link), "Repair the price list on the website" (`localhost`), "Prepare the open day" (two links and a file), "Publish the job offer" (an act with a description).
   Their links open a small invented page of the reference. The addresses follow the one the reference is opened with.
+- Two at the same moment: "Plan the trip to the botanical garden" (`rua-trip`, phone `mx-rua-trip`). The two requests come 3 seconds after the chat is opened.
+- The second while the first is open: "Write a speech for the anniversary" (`rua-speech`, phone `mx-rua-speech`). The second comes 5 seconds after he begins to fill in the form, or 25 seconds after
+  the chat is opened. When he answers before that, it is simply the agent's next request.
 - The window of another node: Nodes, "docker", Open.
 - Ticket record: `product-ticket.md`.
 - Not checked: a real phone; a screen reader by ear.
@@ -312,7 +347,11 @@ All in `visual-references/`, in English and Chinese: `VIS-…-<width>-en.png` an
 
 ## Open Decisions And Risks
 
-- The Solution Designer's review of part B, and the user's confirmation of A and B.
+- The Solution Designer's review of part C, and the user's confirmation of A, B and C.
+- An answer to the first request that is on its way when the second arrives: today any message of his closes the agent's open request, so it would close the second unanswered. The design needs the node to
+  know which request an answer belongs to, or at least that it was sent before the second was asked. For the architecture.
+- When an agent makes two calls one after the other with more than half a second between them, the first is a form for that time and then TR-003 holds. How far apart real calls of one turn are is for the architecture to
+  check; the half second is the design's choice, because every form waits that long.
 - TR-010 when the phone closes the app's page while he looks at the link: today a form's answers live only as long as the page (TR-009 of `request-user-action-1016`). A review now sends him out of
   the app, so this happens more often. Recommended: keep what he typed over a reload of the page. For the Solution Designer to decide.
 - On Windows the node can run in its own Linux: whether its `localhost` opens in the Windows browser is for the architecture to check.

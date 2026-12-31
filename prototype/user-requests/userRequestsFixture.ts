@@ -36,6 +36,8 @@ export type Example = {
   start: Turn
   /** Its next turns, one per message of the user. */
   next: Turn[]
+  /** closed-request-card-1047: what the agent does while he looks at the chat, and how long after he opened it or began to fill in its form. */
+  later?: { turn: Turn; afterMs: number; afterInputMs?: number }
 }
 
 const chinese = (): boolean => {
@@ -136,6 +138,47 @@ export const EXAMPLES: Example[] = [
       ] } },
     ],
     next: [[{ say: L('Thank you. I will send the invitation tomorrow.', '谢谢，我明天就发出邀请。') }]],
+  },
+  // closed-request-card-1047: two requests in a row, neither answered: made at the same moment; and the second while he fills in the first.
+  {
+    key: 'trip', title: 'Plan the trip to the botanical garden', desktop: 'rua-trip', phone: 'mx-rua-trip', agentName: 'Research Assistant', above: [],
+    asked: L('Plan the club’s trip to the botanical garden.', '安排俱乐部去植物园的活动。'),
+    start: [{ say: L('I am comparing the days and writing the page for the members.', '我正在比较日期，并为会员写活动页面。') }],
+    later: { afterMs: 3000, turn: [
+      { ask: { id: 'trip-days', action: 'answer_questions', questions: [
+        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')] },
+        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？') },
+      ] } },
+      { ask: { id: 'trip-page', action: 'review', description: L('This is the page for the members. The day is still missing.', '这是给会员看的页面，日期还空着。'), links: [`${HERE}${PAGE}?page=trip`] } },
+    ] },
+    next: [
+      [{ say: L('Thank you. I still need the day and the food from you.', '谢谢。日期和用餐的问题还需要你回答。') }, { ask: { id: 'trip-days-again', action: 'answer_questions', questions: [
+        { text: L('Which day suits the club best?', '哪一天最适合俱乐部？'), choices: [L('Saturday, 9 May', '5 月 9 日，星期六'), L('Sunday, 10 May', '5 月 10 日，星期日')] },
+        { text: L('Should we eat there or bring our own food?', '在那里用餐，还是自己带吃的？') },
+      ] } }],
+      [{ say: L('Thank you. I will book the trip today.', '谢谢，我今天就预订。') }],
+    ],
+  },
+  {
+    key: 'speech', title: 'Write a speech for the anniversary', desktop: 'rua-speech', phone: 'mx-rua-speech', agentName: 'Documentation Writer', above: [],
+    asked: L('Write a short speech for the club’s anniversary.', '为俱乐部周年庆写一篇简短的讲话。'),
+    start: [
+      { say: L('I am writing the beginning. One question for the end:', '我正在写开头。结尾有一个问题：') },
+      { ask: { id: 'speech-thanks', action: 'answer_questions', questions: [
+        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？') },
+        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')] },
+      ] } },
+    ],
+    later: { afterMs: 25_000, afterInputMs: 5000, turn: [
+      { ask: { id: 'speech-draft', action: 'review', description: L('Is this the right tone?', '语气合适吗？'), reference_files: [`${ROOT}/anniversary/speech.md`] } },
+    ] },
+    next: [
+      [{ say: L('Thank you. Then only the end is open.', '谢谢，现在只差结尾。') }, { ask: { id: 'speech-thanks-again', action: 'answer_questions', questions: [
+        { text: L('Whom should the speech thank, and for what?', '讲话要感谢谁，感谢什么？') },
+        { text: L('How long may it be?', '可以讲多长？'), choices: [L('Three minutes', '三分钟'), L('Five minutes', '五分钟'), L('Ten minutes', '十分钟')] },
+      ] } }],
+      [{ say: L('Thank you. The speech is finished.', '谢谢，讲话稿写好了。') }],
+    ],
   },
   {
     key: 'party', title: 'Plan Mia’s birthday party', desktop: 'rua-party', phone: 'mx-rua-party', agentName: 'Research Assistant', above: [],
@@ -259,6 +302,7 @@ export const FILES: Record<string, string> = {
   'bakery/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="LOGO"/><path d="M60 150c0-48 24-78 60-78s60 30 60 78z" fill="#fff"/><path d="M90 108l18 30M120 96l6 42M150 108l-12 30" stroke="LOGO" stroke-width="7" stroke-linecap="round"/></svg>',
   'letters/letter-to-the-landlord.md': '# Heating in the living room\n\nDear Mrs. Winter,\n\nthe heating in our living room has not been warm since Monday, 12 January. In the other rooms it works.\n\nCould you please send somebody to look at it this week? I am at home on Thursday and Friday from 2 pm.\n\nThank you and kind regards\n',
   'open-day/invitation.md': '# Open day\n\nCome and see our garden on 18 April, from ten o’clock.\n',
+  'anniversary/speech.md': '# Ten years of our garden club\n\nDear friends,\n\nten years ago there was only a field here, and five people with one spade.\n',
   'beta/announcement.md': '# The beta starts on Monday\n\nFrom Monday you can try the new version before everybody else.\n',
   'beta/questions-and-answers.md': '# Questions and answers\n\n**Does the beta cost anything?** No.\n\n**Can I go back?** Yes, at any time.\n',
   'beta/invitation-list.md': '# Invitation list\n\n- The first pilot group\n- Everybody who asked for the beta\n',

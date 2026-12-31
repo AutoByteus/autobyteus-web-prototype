@@ -12,7 +12,7 @@ import { teamOfAgentRun, memberOf } from '~/prototype/team-member-stop/teamStopW
 import { COMPUTER_ID, EXAMPLES, type Entry, type Example } from './userRequestsFixture'
 import { showComputer } from '~/prototype/computers/computersWorld.mjs'
 import { filledIn } from '~/utils/userRequests/requestAnswers'
-import { deliverAnswer, draftOf, exampleOfRun, requestOf, requestsWorld, stateOf, travel } from './userRequestsWorld'
+import { answerNotArrived, deliverAnswer, draftOf, exampleOfRun, lookedAt, requestOf, requestsWorld, stateOf, takeReplacedWords, travel } from './userRequestsWorld'
 
 const toolArguments = (entry: Extract<Entry, { kind: 'request' }>): Record<string, unknown> => {
   const { id, ...rest } = entry.request
@@ -46,10 +46,16 @@ const statusOf = (example: Example): AgentStatus => ({ running: AgentStatus.Runn
 
 const draw = (context: any, example: Example): void => {
   const runId = context.state.runId
-  const shell = context.state.conversation ?? {}
-  context.state.conversation = { ...shell, id: runId, messages: messagesOf(example), userRequestRevision: stateOf(example).rev }
+  // The same conversation goes on, as in the app: a new one would take the chat to its end while he reads further up.
+  const next = { id: runId, messages: messagesOf(example), userRequestRevision: stateOf(example).rev }
+  if (context.state.conversation) Object.assign(context.state.conversation, next)
+  else context.state.conversation = next
   context.state.currentStatus = statusOf(example)
   context.state.markEventMonitorPresentationChanged?.()
+  // closed-request-card-1047: words typed in a form that a later request replaced go on in the message box,
+  // before what he has written there, so the cursor stays at the end of his own line.
+  const words = takeReplacedWords(example)
+  if (words) context.requirement = [words, String(context.requirement ?? '')].filter(Boolean).join('\n')
   // The phone opens a run with its own default name.
   if (context.config && [undefined, '', 'Agent', 'Research Assistant'].includes(context.config.agentDefinitionName?.trim())) context.config.agentDefinitionName = example.title ? example.agentName : context.config.agentDefinitionName || example.agentName
   const activities = useAgentActivityStore()
@@ -99,9 +105,10 @@ const sendFromBox = async (context: any, example: Example, t: (key: string, valu
     context.requirement = typed
     context.contextFilePaths = files
     context.messageNotDelivered = outcome
+    answerNotArrived(example, requestId)
     return
   }
-  deliverAnswer(example, request && draft ? filledIn(request, draft, t) : [], words, false)
+  deliverAnswer(example, request && draft ? filledIn(request, draft, t) : [], words, false, requestId)
 }
 
 export const installUserRequests = (t: (key: string, values?: Record<string, unknown>) => string): void => {
@@ -125,6 +132,7 @@ export const installUserRequests = (t: (key: string, values?: Record<string, unk
     const context = contextNow()
     const example = exampleOfRun(context?.state.runId)
     if (!example) return
+    lookedAt(example)
     if (context.state.conversation?.userRequestRevision !== stateOf(example).rev) draw(context, example)
     else if (context.state.currentStatus !== statusOf(example)) context.state.currentStatus = statusOf(example)
   }, { immediate: true })

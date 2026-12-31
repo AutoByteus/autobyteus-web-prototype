@@ -32,6 +32,8 @@
   form exists only while he has to answer
 - Revision 1 (dce3a857): passed the Solution Designer's review, 2026-12-31, all four differences accepted
 - Revision 2, added by the user, 2026-12-31: links beside files in one review (first asked as an action of its own, changed the same day), and an optional description
+- Revision 2 (26d3a3a0): tried by the Solution Designer in the running page, passed
+- Revision 3, asked by the user, 2026-12-31: two requests in a row, neither answered, as examples to try; the look stays. What he typed in a replaced form goes into the message box
 - Confirmation: pending. The Solution Designer checks against the requirements first, then the user sees it
 
 ## Checks (in the browser, English and Chinese, 390, 1180 and 1440 px)
@@ -41,6 +43,7 @@
 - Every card on the phone opens its details; Back keeps the place in the chat, also with the system's Back; a reload on the details leads back to the chat
 - A Team member's chat, a running call, the largest phone text, a card by keyboard on the computer
 - Revision 2: a link opens the page and the form keeps his words; by keyboard; `localhost` on the phone, in the app and in another node's window; two links and a file; 300 characters; not delivered; the largest text; each request opened afterwards
+- Revision 3: both examples, frame by frame: no form appears and shrinks, the chat stays where he reads, also in a low window and further up; words, choices, both boxes in use, an answer on its way, answer by form and by box; the first card opened
 - Not checked: a real phone; a screen reader by ear
 
 ## Integration And Cleanup

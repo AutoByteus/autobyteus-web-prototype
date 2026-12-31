@@ -3,9 +3,12 @@
      into the box. The amber head names what is asked. -->
 <template>
   <section
-    class="my-2 w-full max-w-xl overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow has-[textarea:focus]:border-blue-300 has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-blue-500/20"
+    class="my-2 w-full max-w-xl overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow focus:outline-none has-[textarea:focus]:border-blue-300 has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-blue-500/20"
+    :class="{ 'pointer-events-none': card.settling }"
     :aria-labelledby="card.titleId"
+    tabindex="-1"
     data-testid="user-request-card"
+    @keydown.space.self.prevent
   >
     <form novalidate @submit.prevent="card.submit()">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-3 bg-[#fff8e8] px-4 py-3">

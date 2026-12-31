@@ -72,6 +72,8 @@ export const MOBILE_RUNS = [
   { id: 'mx-tf-again-0001', kind: 'agent', name: 'Research Assistant', summary: 'Rename the export helpers', status: 'error', minutes: 19 },
   { id: 'mx-tf-key-0001', kind: 'agent', name: 'Research Assistant', summary: 'Compare the two supplier offers', status: 'error', minutes: 21 },
   // request-user-action-1016 (design): agents that wait for the user (prototype/user-requests/userRequestsFixture.ts).
+  { id: 'mx-rua-trip', kind: 'agent', name: 'Research Assistant', summary: 'Plan the trip to the botanical garden', status: 'running', minutes: 1 },
+  { id: 'mx-rua-speech', kind: 'agent', name: 'Documentation Writer', summary: 'Write a speech for the anniversary', status: 'running', minutes: 1 },
   { id: 'mx-rua-website', kind: 'agent', name: 'Research Assistant', summary: 'Make a website for the garden club', status: 'idle', minutes: 1 },
   { id: 'mx-rua-prices', kind: 'agent', name: 'Documentation Writer', summary: 'Repair the price list on the website', status: 'idle', minutes: 2 },
   { id: 'mx-rua-openday', kind: 'agent', name: 'Research Assistant', summary: 'Prepare the open day', status: 'idle', minutes: 2 },
