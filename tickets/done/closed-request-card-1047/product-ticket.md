@@ -54,5 +54,5 @@
 
 ## Integration And Cleanup
 
-- Integration target and result: `personal`; `Pending`
-- Cleanup: `Pending`
+- Integration target and result: `personal`; `Completed`, fast-forward to 037af279 on 2026-12-31, remote and canonical checkout at the same revision. Opened from the normal entry points on that revision: works
+- Cleanup: `Pending` on purpose: the user tries the page on port 4047, which runs from this ticket's worktree. Afterwards: stop that server, remove the worktree and the branch
