@@ -24,7 +24,7 @@ const TEMP_ROOT = '/synthetic/temp_workspace'
 
 /** Minutes since each run was last active (the existing runs and the added ones). */
 const ACTIVITY = {
-  'rua-newsletter': 2, 'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
+  'rua-website': 1.5, 'rua-prices': 1.7, 'rua-openday': 1.8, 'rua-newsletter': 2, 'rua-party': 3, 'rua-logo': 6, 'rua-signin': 12, 'rua-heating': 15, 'rua-letter': 18, 'rua-confirm': 45, 'rua-lamp': 60 * 20, 'rua-thanks': 60 * 6,
   'rs-run-onboarding': 1, 'rs-team-pricing': 4, 'rs-run-export': 9, 'run-research-001': 14, 'rs-org-beta': 22,
   'rs-run-notes': 38, 'rs-run-temp-dates': 55, 'team-run-001': 95, 'org-run-001': 140, 'rs-run-sources': 60 * 5,
   'rs-run-glossary': 60 * 26, 'rs-run-metrics': 60 * 50, 'rs-run-screens': 60 * 24 * 4, 'rs-run-faq': 60 * 24 * 9,
@@ -42,6 +42,9 @@ const AGENT_RUNS = [
   { runId: 'rs-run-notes', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Write the 1.7 release notes' },
   // request-user-action-1016 (design): agents that wait for the user (prototype/user-requests/userRequestsFixture.ts).
   { runId: 'rua-newsletter', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Write the spring newsletter', live: 'idle' },
+  { runId: 'rua-website', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Make a website for the garden club', live: 'idle' },
+  { runId: 'rua-prices', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-writer', agentName: 'Documentation Writer', summary: 'Repair the price list on the website', live: 'idle' },
+  { runId: 'rua-openday', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Prepare the open day', live: 'idle' },
   { runId: 'rua-party', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Plan Mia’s birthday party', live: 'idle' },
   { runId: 'rua-logo', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Make a logo for the bakery', live: 'idle' },
   { runId: 'rua-signin', root: PROTOTYPE_ROOT, agentDefinitionId: 'agent-researcher', agentName: 'Research Assistant', summary: 'Publish the job offer', live: 'idle' },
@@ -93,6 +96,8 @@ const worldOf = (state) => {
 // runs-side-panel-775: seed `calm` starts with no run running (a run starts when the user sends it a message).
 const isLive = (world, runId) => (designStatuses.has(runId) ? designStatuses.get(runId) !== 'offline' : (world.working?.get(runId) ?? 0) > Date.now() || (!world.stopped.has(runId) && world.seed !== 'calm'))
 const workingNow = (world, agentRunId) => (world.working?.get(agentRunId) ?? 0) > Date.now()
+/** request-user-action-1016 (design): the runs whose agent waits for the user; the list keeps them beyond its limit. */
+export const designWaiting = new Set()
 /** request-user-action-1016 (design): the example agents' statuses, as their world holds them (prototype/user-requests/). */
 export const designStatuses = new Map()
 const liveOf = (world, agentRunId, ownerRunId = agentRunId) => (designStatuses.has(agentRunId) && isLive(world, ownerRunId)
@@ -211,7 +216,7 @@ const withWorldRuns = (world, groups, limitPerAgent) => {
   for (const group of out) {
     for (const agent of group.agentDefinitions) {
       agent.runs = agent.runs.filter((run) => !world.removed.has(run.runId)).sort(byActivity)
-      if (limitPerAgent != null) agent.runs = agent.runs.slice(0, limitPerAgent)
+      if (limitPerAgent != null) agent.runs = agent.runs.filter((run, index) => index < limitPerAgent || designWaiting.has(run.runId))
     }
     for (const team of group.teamDefinitions) team.runs = team.runs.filter((run) => !world.removed.has(run.teamRunId)).sort(byActivity)
     group.agentDefinitions = group.agentDefinitions.filter((agent) => agent.runs.length)

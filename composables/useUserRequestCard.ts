@@ -2,6 +2,9 @@ import { computed, nextTick, reactive, useId, type ComputedRef, type Ref } from 
 import type { RequestQuestion, UserRequest } from '~/prototype/user-requests/userRequestsFixture'
 import { deliverAnswer, draftOf, exampleOfRun, travel } from '~/prototype/user-requests/userRequestsWorld'
 import { filledIn, requestName } from '~/utils/userRequests/requestAnswers'
+import { shortAddressOf } from '~/utils/userRequests/askedRequest'
+import { openExternalLink } from '~/utils/externalLink'
+import { useAddressReach } from '~/composables/useAddressReach'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useComputerFocus } from '~/composables/useComputerFocus'
@@ -32,7 +35,13 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const missingId = (index: number) => `${titleId}-m${index}`
 
   const questions = computed<RequestQuestion[]>(() => (request.value?.action === 'answer_questions' ? request.value.questions : []))
-  const files = computed<string[]>(() => (request.value?.action === 'review_files' ? request.value.reference_files : []))
+  const files = computed<string[]>(() => (request.value?.action === 'review' ? request.value.reference_files ?? [] : []))
+  /** One or two sentences of the agent for a review or an act; questions explain themselves. */
+  const description = computed(() => (request.value && request.value.action !== 'answer_questions' ? request.value.description?.trim() ?? '' : ''))
+  const review = computed(() => request.value?.action === 'review')
+  /** The links he is asked to look at, and for one that does not open here the node it opens on. */
+  const { onlyOn } = useAddressReach()
+  const links = computed(() => (request.value?.action === 'review' ? request.value.links ?? [] : []).map((url) => ({ url, text: shortAddressOf(url), onlyOn: onlyOn(url, runId()) })))
   const computerId = computed(() => (request.value?.action === 'other' ? request.value.computer_id ?? null : null))
   const name = computed(() => (request.value ? requestName(request.value, t) : ''))
   const single = computed(() => questions.value.length === 1)
@@ -128,14 +137,14 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     }
   }
   const fieldAttrs = (index: number) => {
-    const review = !questions.value.length
+    const reviewing = !questions.value.length
     return {
-      'id': fieldId(index), 'rows': 1, 'value': review ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
+      'id': fieldId(index), 'rows': 1, 'value': reviewing ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
       'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
       'data-question': index, 'data-testid': 'user-request-field',
       'onInput': (event: Event) => {
         const field = event.target as HTMLTextAreaElement
-        if (review) draft.value.review = field.value
+        if (reviewing) draft.value.review = field.value
         else draft.value.answers[index] = field.value
         answered(index)
         grow(field)
@@ -149,6 +158,11 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
   const fileAttrs = (path: string) => ({
     'type': 'button' as const, 'title': path, 'aria-label': t('userRequest.openFile', { name: fileName(path) }), 'data-testid': 'user-request-file',
     'onClick': () => emitFile({ kind: 'absolute', id: path, rawCandidate: path, normalizedCandidate: path, sourceKind: 'inline-code', displayLabel: fileName(path), previewType: determineFilePreviewType(path) } as ConversationFileLink),
+  })
+  /** A link opens outside the app, as a link in the chat. */
+  const linkAttrs = (url: string, text: string) => ({
+    'href': url, 'target': '_blank', 'rel': 'noopener noreferrer', 'title': url, 'aria-label': t('userRequest.openFile', { name: text }), 'data-testid': 'user-request-link',
+    'onClick': (event: MouseEvent) => { event.preventDefault(); openExternalLink(url) },
   })
   const { setActiveTab } = useRightSideTabs()
   const revealTool = useWorkspaceToolReveal()
@@ -187,21 +201,21 @@ export const useUserRequestCard = ({ request, runId, root, openFile: emitFile }:
     const example = exampleOfRun(runId())
     if (!asked || !example || draft.value.sending) return
     const parts = filledIn(asked, draft.value, t)
-    draft.value.missing = asked.action === 'review_files' && draft.value.changing && !parts.length ? [0] : missing.value
+    draft.value.missing = review.value && draft.value.changing && !parts.length ? [0] : missing.value
     if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
     // Nothing filled in: every question was optional, the files are fine, or the thing is done.
-    if (!parts.length) parts.push({ ask: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review_files: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
+    if (!parts.length) parts.push({ ask: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
     const mine = draft.value
     mine.sending = true
     mine.failed = null
     const outcome = await travel()
     mine.sending = false
     if (outcome !== 'arrived') { mine.failed = outcome; void keepSendInView(); return }
-    deliverAnswer(example, parts, '', asked.action !== 'review_files' || !mine.changing)
+    deliverAnswer(example, parts, '', !review.value || !mine.changing)
   }
 
   return reactive({
-    t, phone, titleId, questionId, fieldId, missingId, request, questions, files, computerId, name, single, draft, missing, ready,
+    t, phone, titleId, questionId, fieldId, missingId, request, description, questions, files, links, linkAttrs, review, computerId, name, single, draft, missing, ready,
     isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })
 }

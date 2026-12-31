@@ -140,7 +140,8 @@ export const getToolDisplaySummary = (
   const asked = askedRequestOfCall({ toolName, arguments: args });
   if (asked) {
     const text = askedLine(asked);
-    return { kind: asked.kind === 'files' ? 'file' : 'text', text, title: asked.kind === 'files' ? asked.paths.join('\n') : text };
+    const title = asked.kind === 'review' ? [...asked.links, ...asked.paths].join('\n') : text;
+    return { kind: asked.kind === 'review' && !asked.links.length ? 'file' : 'text', text, title };
   }
 
   const commandText = pickFirstString(args, KEYS.command)

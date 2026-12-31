@@ -8,8 +8,8 @@
 export type RequestQuestion = { text: string; choices?: string[]; multiple?: boolean; optional?: boolean }
 export type UserRequest =
   | { id: string; action: 'answer_questions'; questions: RequestQuestion[] }
-  | { id: string; action: 'review_files'; reference_files: string[] }
-  | { id: string; action: 'other'; action_name: string; computer_id?: string }
+  | { id: string; action: 'review'; reference_files?: string[]; links?: string[]; description?: string }
+  | { id: string; action: 'other'; action_name: string; computer_id?: string; description?: string }
 /** One thing the user gave back: what was asked, and his answer. */
 export type AnswerPart = { ask: string; answer: string; left?: boolean }
 export type Entry =
@@ -46,7 +46,11 @@ const L = (en: string, cn: string): string => (zh ? cn : en)
 
 export const ROOT = '/synthetic/prototype-workspace'
 export const COMPUTER_ID = 'cmp_5a20e7c914'
-export const DESIGN_ADDRESS = 'http://design.example:4016/'
+/** A small invented page of this project, so that Open really opens something, also on a phone in the same network. */
+const PAGE = '/garden-club/'
+const HERE = typeof window === 'undefined' ? 'http://localhost' : window.location.origin
+/** The same page by the name that means "this computer": it does not open on a phone. */
+const LOCAL = `http://localhost:${typeof window === 'undefined' ? '' : window.location.port}`
 
 const THANKS = L('Thank you. That is all I needed.', '谢谢，我需要的都有了。')
 
@@ -77,13 +81,16 @@ export const EXAMPLES: Example[] = [
         { ask: '', answer: L('Dates, Plant of the month', '活动日期、本月植物') },
       ] },
       { use: { tool: 'write_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } },
-      { ask: { id: 'newsletter-3', action: 'review_files', reference_files: [`${ROOT}/newsletter/spring.md`, `${ROOT}/newsletter/invitation.md`] } },
+      { ask: { id: 'newsletter-3', action: 'review', reference_files: [`${ROOT}/newsletter/spring.md`, `${ROOT}/newsletter/invitation.md`] } },
       { given: [{ ask: '', answer: L('The first sentence is too long.', '第一句太长了。') }] },
       { use: { tool: 'edit_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } },
-      { ask: { id: 'newsletter-4', action: 'review_files', reference_files: [`${ROOT}/newsletter/spring.md`] } },
+      { ask: { id: 'newsletter-4', action: 'review', reference_files: [`${ROOT}/newsletter/spring.md`] } },
       { given: [{ ask: '', answer: L('Looks good', '没问题') }] },
       { ask: { id: 'newsletter-5', action: 'other', action_name: L('Confirm the sender address in your mailbox', '在邮箱中确认发件地址') } },
       { given: [{ ask: '', answer: L('Done', '完成') }] },
+      { use: { tool: 'write_file', args: { path: `${ROOT}/newsletter/online.html` }, result: 'Saved.' } },
+      { ask: { id: 'newsletter-web', action: 'review', links: [`${HERE}${PAGE}?page=newsletter`] } },
+      { given: [{ ask: '', answer: L('The picture at the top is too dark on my phone.', '最上面的照片在我的手机上太暗了。') }] },
       { ask: { id: 'newsletter-6', action: 'answer_questions', questions: [{ text: L('Should I also print it for the notice board?', '要不要也打印一份贴在公告栏？'), choices: [L('Yes', '要'), L('No', '不用')] }] } },
       { wrote: L('First tell me how many people get it by e-mail.', '先告诉我有多少人会收到邮件。') },
       { use: { tool: 'Bash', args: { command: 'wc -l newsletter/addresses.csv' }, result: '214 newsletter/addresses.csv' } },
@@ -98,6 +105,37 @@ export const EXAMPLES: Example[] = [
       ] } },
     ],
     next: [[{ use: { tool: 'edit_file', args: { path: `${ROOT}/newsletter/spring.md` }, result: 'Saved.' } }, { say: L('Thank you. The newsletter goes out on Sunday.', '谢谢。通讯周日发出。') }]],
+  },
+  // closed-request-card-1047: links to look at: one; one that opens only on the agent's computer; two and a file.
+  {
+    key: 'website', title: 'Make a website for the garden club', desktop: 'rua-website', phone: 'mx-rua-website', agentName: 'Research Assistant', above: [],
+    asked: L('Make a small website for our garden club.', '为我们的园艺俱乐部做一个小网站。'),
+    start: [
+      { say: L('The website is ready. The plant market is on its first page.', '网站做好了，植物集市在首页上。') },
+      { ask: { id: 'website-1', action: 'review', description: L('Please open it on your phone and on your computer. Are the dates easy to find?', '请在手机和电脑上都打开看看。活动日期好找吗？'), links: [`${HERE}${PAGE}`] } },
+    ],
+    next: [[{ say: L('Thank you. I will show it to the club today.', '谢谢，我今天就给俱乐部看。') }]],
+  },
+  {
+    key: 'prices', title: 'Repair the price list on the website', desktop: 'rua-prices', phone: 'mx-rua-prices', agentName: 'Documentation Writer', above: [],
+    asked: L('Repair the price list on the website.', '修好网站上的价目表。'),
+    start: [
+      { say: L('The prices are right again.', '价格又正确了。') },
+      { ask: { id: 'prices-1', action: 'review', links: [`${LOCAL}${PAGE}?page=prices`] } },
+    ],
+    next: [[{ say: L('Thank you. I will publish the page now.', '谢谢，我现在就发布这个页面。') }]],
+  },
+  {
+    key: 'openday', title: 'Prepare the open day', desktop: 'rua-openday', phone: 'mx-rua-openday', agentName: 'Research Assistant', above: [],
+    asked: L('Prepare the open day of the garden club.', '准备园艺俱乐部的开放日。'),
+    start: [
+      { say: L('The page, the form to sign up and the invitation are ready.', '页面、报名表和邀请函都准备好了。') },
+      { ask: { id: 'openday-1', action: 'review', description: L('First look at the page, then fill in the form as a guest would, but don’t send it. The invitation is the text that goes out by e-mail to all members and to the neighbours. Please check that the date, the time and the way to the garden are right in all three, and that nothing is said twice.', '请先看页面，再像客人一样填写报名表，但不要提交。邀请函会用邮件发给所有会员和邻居。请重点检查三处的日期、时间和到花园的路线是否正确，以及有没有重复的内容。'), reference_files: [`${ROOT}/open-day/invitation.md`], links: [
+        `${HERE}${PAGE}?page=open-day`,
+        `${HERE}${PAGE}?page=sign-up&event=open-day&date=18-april&helpers=yes&children=yes&show=name,mail,phone,number-of-guests,message&sent-to=garden-club`,
+      ] } },
+    ],
+    next: [[{ say: L('Thank you. I will send the invitation tomorrow.', '谢谢，我明天就发出邀请。') }]],
   },
   {
     key: 'party', title: 'Plan Mia’s birthday party', desktop: 'rua-party', phone: 'mx-rua-party', agentName: 'Research Assistant', above: [],
@@ -125,20 +163,20 @@ export const EXAMPLES: Example[] = [
       ] } },
     ],
     next: [
-      [{ say: L('Good choice. This is the logo in that colour.', '好的，这是该颜色的标志。') }, { ask: { id: 'logo-2', action: 'review_files', reference_files: [`${ROOT}/bakery/logo.svg`] } }],
+      [{ say: L('Good choice. This is the logo in that colour.', '好的，这是该颜色的标志。') }, { ask: { id: 'logo-2', action: 'review', reference_files: [`${ROOT}/bakery/logo.svg`] } }],
       [{ say: THANKS }],
     ],
   },
   {
     key: 'letter', title: 'Write to the landlord about the heating', desktop: 'rua-letter', phone: 'mx-rua-letter', agentName: 'Documentation Writer', above: [],
     asked: L('Write to the landlord about the heating.', '给房东写封信，说一下暖气的问题。'),
-    start: [{ ask: { id: 'letter-1', action: 'review_files', reference_files: [`${ROOT}/letters/letter-to-the-landlord.md`] } }],
+    start: [{ ask: { id: 'letter-1', action: 'review', reference_files: [`${ROOT}/letters/letter-to-the-landlord.md`] } }],
     next: [[{ say: L('Thank you. The letter goes out today.', '谢谢，信今天就寄出。') }]],
   },
   {
     key: 'signin', title: 'Publish the job offer', desktop: 'rua-signin', phone: 'mx-rua-signin', agentName: 'Research Assistant', above: [],
     asked: L('Publish the job offer.', '发布招聘信息。'),
-    start: [{ ask: { id: 'signin-1', action: 'other', action_name: L('Sign in to LinkedIn', '登录 LinkedIn'), computer_id: COMPUTER_ID } }],
+    start: [{ ask: { id: 'signin-1', action: 'other', action_name: L('Sign in to LinkedIn', '登录 LinkedIn'), computer_id: COMPUTER_ID, description: L('Use the account of the company. I will then publish the job offer.', '请用公司的账号登录，之后我会发布招聘信息。') } }],
     next: [[{ say: L('I am signed in now. The job offer is published.', '已登录，招聘信息已发布。') }]],
   },
   {
@@ -193,7 +231,7 @@ export const EXAMPLES: Example[] = [
   {
     key: 'files', desktop: 'rs-org-beta-review-writer', phone: 'mx-org-0001-content_writer', agentName: 'Writer', above: ['rs-org-beta', 'rs-org-beta-review', 'mx-org-0001'],
     asked: L('Write the texts for the start of the beta.', '写测试版上线用的文案。'),
-    start: [{ ask: { id: 'files-1', action: 'review_files', reference_files: [`${ROOT}/beta/announcement.md`, `${ROOT}/beta/questions-and-answers.md`, `${ROOT}/beta/invitation-list.md`] } }],
+    start: [{ ask: { id: 'files-1', action: 'review', reference_files: [`${ROOT}/beta/announcement.md`, `${ROOT}/beta/questions-and-answers.md`, `${ROOT}/beta/invitation-list.md`] } }],
     next: [[{ say: L('Thank you. I will go on with that.', '谢谢，我按这个继续。') }]],
   },
   // Deep inside: a member of a Team another agent delegated to.
@@ -201,8 +239,8 @@ export const EXAMPLES: Example[] = [
     key: 'design', desktop: 'worker-team-review-researcher-001', phone: 'mx-set-0001-solution_designer', agentName: 'Researcher', above: ['run-research-001', 'worker-team-review-001', 'mx-ptm-0001', 'mx-set-0001'],
     asked: L('Look at the new start page with fresh eyes.', '用全新的眼光看看新的首页。'),
     start: [
-      { say: L(`The new start page runs here: ${DESIGN_ADDRESS}`, `新的首页在这里：${DESIGN_ADDRESS}`) },
-      { ask: { id: 'design-1', action: 'other', action_name: L('Try the new design', '试用新设计') } },
+      { say: L('The new start page is ready.', '新的首页做好了。') },
+      { ask: { id: 'design-1', action: 'review', links: [`${HERE}${PAGE}?page=start&edition=spring&visitor=first-time&show=welcome,dates,plant-market,members,contact&from=review-of-the-new-start-page`] } },
     ],
     next: [[{ say: L('Thank you. I will pass that on.', '谢谢，我会转达。') }]],
   },
@@ -220,6 +258,7 @@ export const FALLBACK_REPLY = L('Noted. I will take that into account.', '好的
 export const FILES: Record<string, string> = {
   'bakery/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="LOGO"/><path d="M60 150c0-48 24-78 60-78s60 30 60 78z" fill="#fff"/><path d="M90 108l18 30M120 96l6 42M150 108l-12 30" stroke="LOGO" stroke-width="7" stroke-linecap="round"/></svg>',
   'letters/letter-to-the-landlord.md': '# Heating in the living room\n\nDear Mrs. Winter,\n\nthe heating in our living room has not been warm since Monday, 12 January. In the other rooms it works.\n\nCould you please send somebody to look at it this week? I am at home on Thursday and Friday from 2 pm.\n\nThank you and kind regards\n',
+  'open-day/invitation.md': '# Open day\n\nCome and see our garden on 18 April, from ten o’clock.\n',
   'beta/announcement.md': '# The beta starts on Monday\n\nFrom Monday you can try the new version before everybody else.\n',
   'beta/questions-and-answers.md': '# Questions and answers\n\n**Does the beta cost anything?** No.\n\n**Can I go back?** Yes, at any time.\n',
   'beta/invitation-list.md': '# Invitation list\n\n- The first pilot group\n- Everybody who asked for the beta\n',

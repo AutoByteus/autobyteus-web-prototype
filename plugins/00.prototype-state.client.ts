@@ -629,7 +629,7 @@ export default defineNuxtPlugin({
       if (!localStorage.getItem('autobyteus.remote_access.mobile_session') && localStorage.getItem(CONTEXT_KEY) === 'paired') {
         const now = '2026-11-06T08:00:00.000Z'
         localStorage.setItem('autobyteus.remote_access.mobile_session', JSON.stringify({
-          entryId: 'mobile-paired-node', serverBaseUrl: window.location.origin, nodeName: 'Embedded Node', credential: 'prototype_mobile_session',
+          entryId: 'mobile-paired-node', serverBaseUrl: window.location.origin, nodeName: 'Home Mac', credential: 'prototype_mobile_session',
           device: { deviceId: 'prototype-phone', displayName: 'Prototype phone', clientFacingBaseUrl: window.location.origin, createdAt: now, lastSeenAt: now, revokedAt: null },
           pairedAt: now,
         }))

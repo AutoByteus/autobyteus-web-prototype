@@ -3,12 +3,12 @@
 ## Identity And Scope
 
 - Ticket / request ID: closed-request-card-1047
-- Package: `autobyteus-1047-closed-request-card`, requirements SR-002 (Draft, waits for this design)
-- Title: A finished `request_user_action` is an ordinary tool call card, and under "You" is only his answer
+- Package: `autobyteus-1047-closed-request-card`, requirements SR-005 (Draft, waits for this design)
+- Title: A finished `request_user_action` is an ordinary tool call card, and under "You" is only his answer; a review can have links, a review and an act a description
 - Status: `Awaiting User Review`
 - Requested by: the Solution Designer, with the user's words
-- In scope: the finished call in the chat, his answer in the chat, what a card opens, on the computer and the phone
-- Non-goals: the open form, the hands in the lists, the other tools' cards apart from their tap on the phone, the details screen's own look
+- In scope: the finished call in the chat, his answer in the chat, what a card opens; links in the form of a review; a description for a review and an act; on the computer and the phone
+- Non-goals: the form for questions, the hands in the lists, the other tools' cards apart from their tap on the phone, the details screen's own look
 
 ## Design & Repository Context
 
@@ -30,6 +30,8 @@
 - Review address: `/workspace` and `/mobile` on port 4047, example "Write the spring newsletter"
 - The user's direction, through the Solution Designer, 2026-12-30: the finished call is a normal call card, his answer a normal message; the
   form exists only while he has to answer
+- Revision 1 (dce3a857): passed the Solution Designer's review, 2026-12-31, all four differences accepted
+- Revision 2, added by the user, 2026-12-31: links beside files in one review (first asked as an action of its own, changed the same day), and an optional description
 - Confirmation: pending. The Solution Designer checks against the requirements first, then the user sees it
 
 ## Checks (in the browser, English and Chinese, 390, 1180 and 1440 px)
@@ -38,6 +40,7 @@
   message beside half a form, a failed call
 - Every card on the phone opens its details; Back keeps the place in the chat, also with the system's Back; a reload on the details leads back to the chat
 - A Team member's chat, a running call, the largest phone text, a card by keyboard on the computer
+- Revision 2: a link opens the page and the form keeps his words; by keyboard; `localhost` on the phone, in the app and in another node's window; two links and a file; 300 characters; not delivered; the largest text; each request opened afterwards
 - Not checked: a real phone; a screen reader by ear
 
 ## Integration And Cleanup

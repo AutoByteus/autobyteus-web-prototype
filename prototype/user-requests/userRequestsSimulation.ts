@@ -7,7 +7,7 @@ import { watch } from 'vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
 import { useAgentActivityStore } from '~/stores/agentActivityStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
-import { designStatuses } from '~/prototype/run-section/runSectionWorld.mjs'
+import { designStatuses, designWaiting } from '~/prototype/run-section/runSectionWorld.mjs'
 import { teamOfAgentRun, memberOf } from '~/prototype/team-member-stop/teamStopWorld'
 import { COMPUTER_ID, EXAMPLES, type Entry, type Example } from './userRequestsFixture'
 import { showComputer } from '~/prototype/computers/computersWorld.mjs'
@@ -69,6 +69,8 @@ const draw = (context: any, example: Example): void => {
 const reportStatus = (): void => {
   for (const example of EXAMPLES) {
     designStatuses.set(example.desktop, stateOf(example).status)
+    if (stateOf(example).open) designWaiting.add(example.desktop)
+    else designWaiting.delete(example.desktop)
     const team = teamOfAgentRun(example.desktop)
     const member = team ? memberOf(team, example.desktop) : null
     if (member && member.status !== 'offline') member.status = stateOf(example).status

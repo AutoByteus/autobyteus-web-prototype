@@ -7,8 +7,10 @@ type Translate = (key: string, values?: Record<string, unknown>) => string
 export const requestName = (request: UserRequest, t: Translate): string => {
   if (request.action === 'other') return request.action_name
   if (request.action === 'answer_questions' && request.questions.length === 1) return request.questions[0]!.text
-  const count = request.action === 'answer_questions' ? request.questions.length : request.reference_files.length
-  return t(`userRequest.${request.action}.${count === 1 ? 'one' : 'many'}`, { count })
+  if (request.action === 'answer_questions') return t('userRequest.answer_questions.many', { count: request.questions.length })
+  const counted = (kind: 'links' | 'files', count: number) => (count ? t(`userRequest.${kind}.${count === 1 ? 'one' : 'many'}`, { count }) : '')
+  const [links, files] = [counted('links', request.links?.length ?? 0), counted('files', request.reference_files?.length ?? 0)]
+  return t('userRequest.review', { what: links && files ? t('userRequest.linksAndFiles', { links, files }) : links || files })
 }
 
 /** One question's answer as he reads it in the message, or '' while it is empty. */
@@ -29,6 +31,6 @@ export const filledIn = (request: UserRequest, draft: RequestDraft, t: Translate
     })
     return parts.some((part) => !part.left) ? parts : []
   }
-  if (request.action === 'review_files') return draft.changing && draft.review.trim() ? [{ ask: requestName(request, t), answer: draft.review.trim() }] : []
+  if (request.action === 'review') return draft.changing && draft.review.trim() ? [{ ask: requestName(request, t), answer: draft.review.trim() }] : []
   return []
 }

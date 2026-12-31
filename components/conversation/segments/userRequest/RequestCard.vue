@@ -14,12 +14,21 @@
           <h3 :id="card.titleId" class="min-w-0 break-words text-base font-semibold leading-6 text-gray-900"><span :id="card.single ? card.questionId(0) : undefined" data-testid="user-request-name">{{ card.name }}</span>{{ ' ' }}
             <span v-if="card.single && hint(0)" class="inline-block text-sm font-normal text-gray-500">{{ hint(0) }}</span></h3>
         </div>
-        <div v-if="card.request?.action === 'other'" class="flex gap-2" data-send-row>
+        <div v-if="card.request?.action === 'other' && !card.description" class="flex gap-2" data-send-row>
           <button v-if="card.computerId" type="button" :class="[BUTTON, PRIMARY]" :title="card.t('userRequest.showTitle')" data-testid="user-request-show" @click="card.show()">
             <Icon icon="heroicons:computer-desktop" class="h-4 w-4" aria-hidden="true" />{{ card.t('userRequest.show') }}
           </button>
           <button type="submit" :class="[BUTTON, card.computerId ? SECONDARY : PRIMARY]" :disabled="card.draft.sending" data-testid="user-request-send">{{ card.t(card.draft.sending ? 'userRequest.sending' : 'userRequest.done') }}</button>
         </div>
+      </div>
+
+      <!-- What to look at, or how to do it: read before anything is opened. An act then has its buttons under it. -->
+      <p v-if="card.description" class="whitespace-pre-line break-words border-t border-gray-100 px-4 py-3 text-sm leading-5 text-gray-900" data-testid="user-request-description">{{ card.description }}</p>
+      <div v-if="card.request?.action === 'other' && card.description" class="flex justify-end gap-2 px-2.5 pb-2.5" data-send-row>
+        <button v-if="card.computerId" type="button" :class="[BUTTON, PRIMARY]" :title="card.t('userRequest.showTitle')" data-testid="user-request-show" @click="card.show()">
+          <Icon icon="heroicons:computer-desktop" class="h-4 w-4" aria-hidden="true" />{{ card.t('userRequest.show') }}
+        </button>
+        <button type="submit" :class="[BUTTON, card.computerId ? SECONDARY : PRIMARY]" :disabled="card.draft.sending" data-testid="user-request-send">{{ card.t(card.draft.sending ? 'userRequest.sending' : 'userRequest.done') }}</button>
       </div>
 
       <!-- Questions -->
@@ -62,8 +71,22 @@
         </div>
       </div>
 
-      <!-- Files -->
-      <ul v-if="card.files.length" class="divide-y divide-gray-100 border-t border-gray-100">
+      <!-- Links and files: a link opens outside the app (arrow out of the box), a file in it (chevron) -->
+      <ul v-if="card.review" class="divide-y divide-gray-100 border-t border-gray-100">
+        <li v-for="link in card.links" :key="link.url">
+          <a v-if="!link.onlyOn" v-bind="card.linkAttrs(link.url, link.text)" class="group flex w-full items-center gap-2.5 px-4 text-left text-sm text-gray-900 transition-colors hover:bg-gray-25 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500" :class="card.phone ? 'py-3' : 'py-2.5'">
+            <Icon icon="heroicons:globe-alt" class="h-5 w-5 flex-shrink-0 text-blue-600" aria-hidden="true" />
+            <AddressText class="line-clamp-2 min-w-0 flex-1 group-hover:text-blue-700" :text="link.text" />
+            <Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4 flex-shrink-0 text-gray-400 group-hover:text-blue-600" aria-hidden="true" />
+          </a>
+          <div v-else class="flex items-start gap-2.5 px-4 text-sm" :class="card.phone ? 'py-3' : 'py-2.5'" :title="link.url" data-testid="user-request-link-elsewhere">
+            <Icon icon="heroicons:globe-alt" class="h-5 w-5 flex-shrink-0 text-gray-400" aria-hidden="true" />
+            <div class="min-w-0 flex-1">
+              <AddressText class="line-clamp-2 text-gray-900" :text="link.text" />
+              <p class="mt-0.5 text-gray-600">{{ card.t('userRequest.opensOnlyOn', { node: link.onlyOn }) }}</p>
+            </div>
+          </div>
+        </li>
         <li v-for="path in card.files" :key="path">
           <button v-bind="card.fileAttrs(path)" class="group flex w-full items-center gap-2.5 px-4 text-left text-sm text-gray-900 transition-colors hover:bg-gray-25 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500" :class="card.phone ? 'py-3' : 'py-2.5'">
             <Icon icon="heroicons:document-text" class="h-5 w-5 flex-shrink-0 text-blue-600" aria-hidden="true" />
@@ -72,23 +95,23 @@
           </button>
         </li>
       </ul>
-      <div v-if="card.files.length && card.draft.changing" class="scroll-my-4 border-t border-gray-100" data-testid="user-request-question">
+      <div v-if="card.review && card.draft.changing" class="scroll-my-4 border-t border-gray-100" data-testid="user-request-question">
         <div class="px-4 pb-1 pt-3">
           <textarea v-auto-grow v-bind="card.fieldAttrs(0)" :placeholder="card.t('userRequest.change')" :aria-label="card.t('userRequest.change')" :class="[FIELD, 'w-full']" />
         </div>
       </div>
 
-      <UserRequestNotice v-if="card.draft.failed && !foot" class="px-4 pb-2.5" :class="{ 'pt-2.5': card.request?.action === 'other' }" :failed="card.draft.failed" />
+      <UserRequestNotice v-if="card.draft.failed && !foot" class="px-4 pb-2.5" :class="{ 'pt-2.5': card.request?.action === 'other' && !card.description }" :failed="card.draft.failed" />
 
       <!-- What is missing on the left, Send in the corner: no line above it, as in the message box -->
       <div v-if="foot" class="flex items-center gap-2 px-2.5 pb-2.5" :class="lastIsList ? 'pt-2' : ''" data-send-row>
         <UserRequestNotice v-if="card.draft.failed" class="min-w-0 flex-1 pl-1.5" :failed="card.draft.failed" />
         <span v-else-if="firstMissing" :id="card.missingId(0)" class="pl-1.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</span>
-        <template v-if="card.files.length">
+        <template v-if="card.review">
           <button type="button" :class="[BUTTON, QUIET, 'ml-auto']" :disabled="card.draft.sending" data-testid="user-request-change" @click="card.toggleChange()">{{ card.t(card.draft.changing ? 'userRequest.back' : 'userRequest.askForChanges') }}</button>
           <button v-if="!card.draft.changing" type="submit" :class="[BUTTON, PRIMARY]" :disabled="card.draft.sending" data-testid="user-request-send">{{ card.t(card.draft.sending ? 'userRequest.sending' : 'userRequest.looksGood') }}</button>
         </template>
-        <RequestSendButton v-if="!card.files.length || card.draft.changing" :class="{ 'ml-auto': !card.files.length }" :card="card" :ready="card.ready" :label="card.t('userRequest.send')" />
+        <RequestSendButton v-if="!card.review || card.draft.changing" :class="{ 'ml-auto': !card.review }" :card="card" :ready="card.ready" :label="card.t('userRequest.send')" />
       </div>
       <p v-else-if="firstMissing" :id="card.missingId(0)" class="px-4 pb-2.5 text-xs font-medium text-red-600" data-testid="user-request-missing">{{ card.t('userRequest.missing') }}</p>
     </form>
@@ -99,6 +122,7 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import UserRequestNotice from '~/components/conversation/segments/UserRequestNotice.vue'
+import AddressText from '~/components/conversation/segments/userRequest/AddressText.vue'
 import RequestSendButton from '~/components/conversation/segments/userRequest/RequestSendButton.vue'
 import type { UserRequestCard } from '~/composables/useUserRequestCard'
 
@@ -110,10 +134,10 @@ const PRIMARY = 'bg-blue-600 text-white shadow-sm enabled:hover:bg-blue-700'
 const SECONDARY = 'border border-gray-200 bg-white text-gray-800 enabled:hover:bg-gray-25'
 const QUIET = 'text-gray-700 enabled:hover:bg-gray-100'
 /** One question in his own words has Send beside the words; an action has its buttons in the head. */
-const foot = computed(() => props.card.files.length > 0 || (props.card.questions.length > 0 && !(props.card.single && !props.card.questions[0]!.choices)))
+const foot = computed(() => props.card.review || (props.card.questions.length > 0 && !(props.card.single && !props.card.questions[0]!.choices)))
 /** Rows and choices keep a small space to Send; under a field the field's own is enough. */
-const lastIsList = computed(() => (props.card.files.length ? !props.card.draft.changing : Boolean(props.card.questions.at(-1)?.choices)))
-const firstMissing = computed(() => (props.card.single || props.card.files.length > 0) && props.card.isMissing(0))
+const lastIsList = computed(() => (props.card.review ? !props.card.draft.changing : Boolean(props.card.questions.at(-1)?.choices)))
+const firstMissing = computed(() => (props.card.single || props.card.review) && props.card.isMissing(0))
 const hint = (index: number): string => {
   const question = props.card.questions[index]!
   return [question.multiple && props.card.t('userRequest.multiple'), question.optional && props.card.t('userRequest.optional')].filter(Boolean).join(' · ')
