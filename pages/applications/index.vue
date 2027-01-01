@@ -85,6 +85,7 @@
               :mark="page.marks[entry.application.packageId] ?? null"
               :list-verified="listing.listing?.status === 'VERIFIED'"
               @open="openApplication"
+              @settings="openSettings"
               @update="update"
               @reload="page.reload"
               @remove="(app: ApplicationCatalogEntry) => page.askRemove(app, packageOf(app), listingItemOf(app))"
@@ -241,7 +242,10 @@ const refresh = async (): Promise<void> => {
   try { await page.refresh() } finally { refreshing.value = false }
 }
 
-const openApplication = async (applicationId: string): Promise<void> => {
+// autobyteus-1083, part two (design): Open goes straight into an application that has nothing missing; its page with
+// the settings is one click away on every card.
+const { openApplication } = useApplicationOpening()
+const openSettings = async (applicationId: string): Promise<void> => {
   await navigateTo(`/applications/${encodeURIComponent(applicationId)}`)
 }
 

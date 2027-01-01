@@ -17,7 +17,7 @@
     <button
       type="button"
       class="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-default"
-      :aria-label="$t('applications.fullMode.openPageAria', { name: application.name })"
+      :aria-label="$t('appBuilder.apps.openApp', { name: application.name })"
       :disabled="Boolean(busyLabel)"
       @click="$emit('open', application.id)"
     ></button>
@@ -113,6 +113,17 @@
       </div>
 
       <div class="ml-auto flex items-center gap-2">
+        <!-- autobyteus-1083, part two (design): Open goes into the application; what it runs with is set here. -->
+        <button
+          v-if="!busyLabel"
+          type="button"
+          data-testid="application-card-settings"
+          class="relative z-10 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          :class="isRunning ? '' : 'mr-1'"
+          :title="$t('appBuilder.settings')"
+          :aria-label="$t('appBuilder.settingsOf', { name: application.name })"
+          @click="$emit('settings', application.id)"
+        ><Icon icon="heroicons:cog-6-tooth" class="h-5 w-5" aria-hidden="true" /></button>
         <template v-if="isRunning">
           <button
             type="button"
@@ -195,6 +206,7 @@ const props = withDefaults(defineProps<{
 
 defineEmits<{
   (e: 'open', applicationId: string): void
+  (e: 'settings', applicationId: string): void
   (e: 'update', listingId: string): void
   (e: 'reload', packageId: string): void
   (e: 'remove', application: ApplicationCatalogEntry): void

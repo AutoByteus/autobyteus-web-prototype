@@ -35,5 +35,7 @@ export default {
   'appBuilder.package.older.after': '。',
   'appBuilder.package.update': '在设置中更新',
   'appBuilder.delete.text': '此操作无法撤销。你的应用会保留。',
+  'appBuilder.settings': '设置',
+  'appBuilder.settingsOf': '{{name}}的设置',
   'appBuilder.buildAnApp': '做一个应用',
 } as const;

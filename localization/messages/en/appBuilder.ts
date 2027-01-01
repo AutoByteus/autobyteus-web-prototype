@@ -35,5 +35,7 @@ export default {
   'appBuilder.package.older.after': '.',
   'appBuilder.package.update': 'Update it in Settings',
   'appBuilder.delete.text': 'This can\'t be undone. Your apps stay.',
+  'appBuilder.settings': 'Settings',
+  'appBuilder.settingsOf': 'Settings of {{name}}',
   'appBuilder.buildAnApp': 'Build an app',
 } as const;
