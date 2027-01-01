@@ -3,9 +3,9 @@
 ## Identity And Scope
 
 - Ticket / request ID: chat-package-hint-1068
-- Package: `autobyteus-1068-chat-package-hint` (Task autobyteus-1068), requirements SR-002 (Draft)
+- Package: `autobyteus-1068-chat-package-hint` (Task autobyteus-1068), requirements SR-004
 - Title: New chat says that the ready-made agents and agent teams are not imported, and leads to the import
-- Status: `Awaiting User Review` (reopened 2027-01-01)
+- Status: `Completed`
 - Requested by: the Solution Designer, run `solution_designer_ec49cde96f53459fa7c6704ee60f22b5`, with the user's words of 2027-01-01
 - In scope: the hint on New chat, its words, place, look and whether it can be closed
 - Non-goals: Settings → Agent Packages, the Agent Builder's line, the phone, other pages
@@ -21,7 +21,7 @@
 ## Artifacts
 
 - Specification: `ui-ux-spec.md`
-- Pictures: `visual-references/` (VIS-001 to VIS-012)
+- Pictures: `visual-references/` (VIS-101 to VIS-114)
 - Running reference: `/chat`, see the specification's "Running Reference And Its Limits"
 
 ## Review
@@ -33,13 +33,11 @@
 
 - The user rejected revision 1 on the running page, 2027-01-01, and the Solution Designer withdrew his approval: not noticeable, "very small font and no color highlight at all", and below the field instead of
   at the top, where there is room and where people look first. He showed the Agent Builder's line as the better design
-- Revision 2 (SR-004): the Agent Builder's look, larger, two lines at the top of the page. `ui-ux-spec.md` and the pictures still show revision 1; they are replaced after his confirmation
+- Revision 2 (SR-004, fab9507a): the Agent Builder's look, larger, two lines at the top of the page; passed the Solution Designer's check. f94beac0: also there while a message starts
+- Confirmation: the user himself, 2027-01-01, on the running page at f94beac0: "Approved."
 
 ## Integration And Cleanup
 
-Revision 2: `Pending`. Revision 1:
-
-- Integration: `Completed`, 2027-01-01: `personal` fast-forwarded to 679fbd6e, remote and canonical checkout at the same revision. Opened on that revision from the normal entry points: Remove in
-  Settings → Agent Packages, then Chat, then Import in Settings
-- Cleanup: `Completed`: worktree and branch removed. For the user to try, port 4068 serves the integrated version from the detached checkout
-  `autobyteus-web-design-worktrees/chat-package-hint-review`, which starts without the package (`plugins/0.review-share.client.ts`, not committed). Stop it and remove the checkout when the Solution Designer says so
+- Revision 1 was integrated as 679fbd6e before the user had seen it; revision 2 replaces it
+- Integration: `Pending`
+- Cleanup: `Pending`
