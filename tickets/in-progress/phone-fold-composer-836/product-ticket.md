@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `phone-fold-composer-836` (package `phone-fold-composer-836`, Task autobyteus-836, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Fold the phone's message box into a bottom-right button; two fixes in passing on the same screen
-- Status: `Completed`
+- Status: `Baseline Needed` (second part, 2027-01-01; the first part was completed on 2026-12-14)
 - Mode: `product-experience-design`, New Request
 - Requested by: Solution Designer, phone UI Software Engineering Team (run `solution_designer_529aaf7328ab4ca5a0ba571f7910cbb3`), 2026-12-14
 - Requirements context: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/` (`product-design-request.md`, `requirements-doc.md` SR-001, `investigation-notes.md`); founder's screenshot `ctx_fa7ca847c451__12.jpg`
@@ -28,6 +28,7 @@
 - 2026-12-14: round 1 feedback (via the Solution Designer): fold behavior confirmed; fixes asked: iOS synchronous focus, a sweep. Then the founder: keep his input form as it is ("you shouldn't change my agent input form"), so UC-007 is dropped and its files restored to `personal`; two bugs from his Android phone (first tap not folding; blank above the box after unfolding). `In Progress`.
 - 2026-12-14: round 2: form restored; keyboard judged by `visualViewport`; `interactive-widget=resizes-content` on `/mobile`; synchronous focus. Checked with `round-2-sweep/sweep.mjs` (every run, 4 configs) and `round-2-sweep/emulator-walk.mjs` (Android 15 emulator, Chrome 124, real keyboard). Android emulator AVD started read-only for this ticket. `Awaiting User Review` (round 2).
 - 2026-12-14: round 2 approved by the Solution Designer on the founder's delegation ("if you have validated by yourself then I would say it's automatic approve"); the Solution Designer's validation of `103cd6a7`: form files no diff, emulator walk on campaign_lead, sweep rerun 12 run screens 0 failed checks. Final references `visual-references/VIS-001`…`VIS-011` captured; `ui-ux-spec.md` written. `Completed`.
+- 2027-01-01: reopened by the Solution Designer (`product-design-request-2.md`): only the fold. Dropped: the Switch model rows (UC-006) and the keyboard setting on every `/mobile` screen. To design: the icon (keyboard or pencil, his choice) and the fold in the product as it is at `ab1bd81e79` (dictation, a draft while the agent works, request cards, Agent Builder). Base `63fa11ca`; a scoped refresh runs in `phone-run-screen-baseline-refresh-836-2`. `Baseline Needed`.
 
 ## Final Artifacts
 

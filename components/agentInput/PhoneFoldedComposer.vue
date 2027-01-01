@@ -23,7 +23,7 @@
       data-testid="phone-folded-composer-open"
       @click="$emit('unfold')"
     >
-      <Icon icon="ph:keyboard" class="h-6 w-6" aria-hidden="true" />
+      <Icon :icon="icon" class="h-6 w-6" aria-hidden="true" />
       <span
         v-if="waiting"
         class="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-blue-600 ring-2 ring-white"
@@ -46,6 +46,10 @@ defineProps<{ controls?: string }>();
 defineEmits<{ (event: 'unfold'): void }>();
 
 const { t } = useLocalization();
+/** The icon is the founder's to choose (round 3): the keyboard is the recommendation; the review's start page sets the
+    other one for that phone only. Goes away with his choice. */
+const ICONS: Record<string, string> = { keyboard: 'ph:keyboard', pencil: 'ph:pencil-simple' };
+const icon = ICONS[localStorage.getItem('autobyteus.design.foldIcon') ?? 'keyboard'] ?? ICONS.keyboard!;
 const target = useComposerTarget();
 
 /** Something is waiting in the box: typed text, context files or skill tags (the run's context owns all three). */

@@ -7,11 +7,13 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
  *   the window is narrower than 600 px. A full-screen or split iPad keeps the box open, as today.
  * - Which taps: a plain tap on the conversation. Never a scroll or swipe (the browser sends no click), a long press, a
  *   tap that clears a text selection, or a tap on anything that acts on a tap (links, buttons, file chips, tool cards,
- *   expanders, media, form controls).
- * - With the keyboard open, the tap only closes the keyboard; the next tap folds. "Keyboard open" is the box's field
- *   having focus AND the visual viewport being clearly shorter than without a keyboard: on Android the keyboard can be
- *   put away (Back, the keyboard's own hide key) while the field keeps focus, and then the first tap must fold (round 2,
- *   the founder's phone).
+ *   expanders, media, form controls), or anywhere on an agent's request card (its answer fields are in there, and its
+ *   form is inert for the first half second, when a tap lands on the card itself).
+ * - Never while dictating: the box shows the recording, and its text is still to come.
+ * - With the keyboard open, the tap only closes the keyboard; the next tap folds. "Keyboard open" is a text field of this
+ *   screen (the box's, or one in a request card) having focus AND the visual viewport being clearly shorter than without
+ *   a keyboard: on Android the keyboard can be put away (Back, the keyboard's own hide key) while the field keeps focus,
+ *   and then the first tap must fold (round 2, the founder's phone).
  */
 export const PHONE_FOLD_MAX_SIDE = 600;
 const LONG_PRESS_MS = 500;
@@ -21,7 +23,7 @@ const ACTS_ON_TAP = [
   'a', 'button', 'input', 'textarea', 'select', 'summary', 'label', 'video', 'audio', 'img', 'iframe',
   '[role="button"]', '[role="link"]', '[role="switch"]', '[role="tab"]', '[role="menuitem"]', '[role="checkbox"]',
   '[role="option"]', '[tabindex]:not([tabindex="-1"])', '[contenteditable="true"]', '[contenteditable=""]',
-  '.cursor-pointer', '[data-no-fold]',
+  '.cursor-pointer', '[data-no-fold]', '[data-user-action-request]',
 ].join(',');
 
 const isPhoneDevice = (): boolean => {
@@ -40,8 +42,10 @@ export const usePhoneFoldAvailable = (enabled: boolean): Ref<boolean> => {
 };
 
 export interface ConversationTapOptions {
-  /** The box's field has focus (the keyboard is up). */
+  /** A text field of this screen has focus and the keyboard is up. */
   keyboardOpen: () => boolean;
+  /** Whether a tap may fold now (not while dictating). */
+  mayFold: () => boolean;
   closeKeyboard: () => void;
   fold: () => void;
 }
@@ -83,7 +87,7 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
       options.closeKeyboard();
       return;
     }
-    options.fold();
+    if (options.mayFold()) options.fold();
   };
 
   return { onPointerDown, onClick };
@@ -95,12 +99,16 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
  */
 let fullHeight = 0;
 let fullHeightWidth = 0;
+/** The same answer, kept up to date for templates. */
+const keyboardShowing = ref(false);
+export const useOnScreenKeyboardShowing = (): Readonly<Ref<boolean>> => keyboardShowing;
 const noteViewport = () => {
   const vv = window.visualViewport;
   const width = vv?.width ?? window.innerWidth;
   const height = vv?.height ?? window.innerHeight;
   if (Math.abs(width - fullHeightWidth) > 1) { fullHeightWidth = width; fullHeight = height; }
   else fullHeight = Math.max(fullHeight, height);
+  keyboardShowing.value = fullHeight - height > Math.max(120, fullHeight * 0.15);
 };
 if (typeof window !== 'undefined') {
   noteViewport();
@@ -110,6 +118,5 @@ if (typeof window !== 'undefined') {
 export const onScreenKeyboardShowing = (): boolean => {
   if (typeof window === 'undefined') return false;
   noteViewport();
-  const height = window.visualViewport?.height ?? window.innerHeight;
-  return fullHeight - height > Math.max(120, fullHeight * 0.15);
+  return keyboardShowing.value;
 };

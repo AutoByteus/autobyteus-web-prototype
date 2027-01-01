@@ -58,7 +58,7 @@
         <AgentUserInputForm :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="composerPlaceholder" />
       </slot>
     </div>
-    <PhoneFoldedComposer v-if="composerFolded" :controls="composerRegionId" @unfold="unfoldComposer" />
+    <PhoneFoldedComposer v-if="composerFolded" v-show="!answeringInConversation" :controls="composerRegionId" @unfold="unfoldComposer" />
   </div>
 </template>
 
@@ -66,8 +66,9 @@
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
 import { computed, nextTick, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
-import { onScreenKeyboardShowing, useConversationTapToFold, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
+import { onScreenKeyboardShowing, useConversationTapToFold, useOnScreenKeyboardShowing, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
 import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
@@ -147,10 +148,19 @@ watch(foldAvailable, (available) => { if (!available) folded.value = false; });
 const composerField = () => composerRegion.value?.querySelector('textarea') ?? null;
 const composerHasFocus = () => Boolean(composerRegion.value && document.activeElement instanceof HTMLElement
   && composerRegion.value.contains(document.activeElement));
+const isTextField = (el: Element | null) => el instanceof HTMLTextAreaElement
+  || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit'].includes(el.type));
+/** The person types in a request card with the keyboard up: the folded buttons stay away until the keyboard is gone, so
+    they never lie over the card's Send (not even in the tap on Send, which takes the focus out of the field). */
+const keyboardShowing = useOnScreenKeyboardShowing();
+const answeringInConversation = ref(false);
+watch(keyboardShowing, (showing) => { answeringInConversation.value = showing && folded.value && isTextField(document.activeElement); });
+const voiceInput = useVoiceInputStore();
 const foldTap = useConversationTapToFold({
-  // The keyboard is open only when the box's field has focus and the keyboard really shows (round 2: on Android the
-  // keyboard can be put away while the field keeps focus; that tap folds).
-  keyboardOpen: () => composerHasFocus() && onScreenKeyboardShowing(),
+  // The keyboard is open only when a text field of this screen has focus and the keyboard really shows (round 2: on
+  // Android the keyboard can be put away while the field keeps focus; that tap folds).
+  keyboardOpen: () => isTextField(document.activeElement) && onScreenKeyboardShowing(),
+  mayFold: () => !(voiceInput.isStarting || voiceInput.isRecording || voiceInput.isTranscribing),
   closeKeyboard: () => { (document.activeElement as HTMLElement | null)?.blur(); },
   fold: () => {
     if (composerHasFocus()) (document.activeElement as HTMLElement).blur();
