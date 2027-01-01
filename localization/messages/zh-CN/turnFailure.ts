@@ -16,6 +16,8 @@ const turnFailureMessages = {
   'turnFailure.guidance.usageLimit': '请切换模型，或在重置后继续。',
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',
   'turnFailure.guidance.other': '点击“继续”重试，或切换模型。',
+  'turnFailure.guidance.nowUses': '智能体现在使用 {{active}}。点击“继续”即可使用。',
+  'turnFailure.guidance.nowUsesUnknown': '智能体现在使用另一个账号。点击“继续”即可使用。',
   'turnFailure.showMessage': '查看运行时返回的信息',
   'turnFailure.key.title.NO_KEY_IN_USE': '没有使用中的 {{provider}} 密钥',
   'turnFailure.key.title.VAULT_NOT_REACHABLE': '无法连接 {{node}}',

@@ -53,8 +53,6 @@ const state = reactive({
   unchecked: {} as Record<string, boolean | undefined>,
   /** The node was read again: the screen shows what it said then. */
   readings: 0,
-  /** Switches that ended: a failed turn's card on this phone then reads the accounts again. */
-  ended: 0,
 })
 /** Runtimes whose accounts the node is changing now; it says so in its list. */
 const changing = new Set<string>()
@@ -73,7 +71,6 @@ const over = (kind: string): void => {
   state.noteOn[kind] = activeOf(kind)?.id
   state.readings++
   forgetNodeRuntimeReading()
-  state.ended++
 }
 
 /** A lost answer, once the node is no longer busy with the change: what it uses now, and nothing about a failure. */

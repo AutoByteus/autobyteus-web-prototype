@@ -1,0 +1,133 @@
+Comparisons of phone-run-screen-baseline-refresh-836-2: the copy (left) against autobyteus-web at
+ab1bd81e796be4b37a146669301f733964d2ff11 (right), 390 px, every element's tag, classes, box, own text,
+attributes, font size, colour and background. Both were given the same conversation.
+
+1. Screen states: 85 cases, 56 with no difference besides the fold's class; the rest as noted.
+answer-at-end                same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+answer-while-reading-up      same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+box-browser-no-mic           same; only: the fold's `relative` class (accepted design)
+box-drag-over                same; only: the fold's `relative` class (accepted design)
+box-files                    same; only: the fold's `relative` class (accepted design)
+box-idle-zh                  same; only: the fold's `relative` class (accepted design)
+box-idle                     same; only: the fold's `relative` class (accepted design)
+box-not-sent-zh              same; only: the fold's `relative` class (accepted design)
+box-not-sent                 same; only: the fold's `relative` class (accepted design)
+box-running-stop-zh          same; only: the fold's `relative` class (accepted design)
+box-running-stop             same; only: the fold's `relative` class (accepted design)
+box-running-typed            same; only: the fold's `relative` class (accepted design)
+box-stopping                 same; only: the fold's `relative` class (accepted design)
+box-typed                    same; only: the fold's `relative` class (accepted design)
+box-unknown                  same; only: the fold's `relative` class (accepted design)
+deleg-390                    same; only: the fold's `relative` class (accepted design)
+deleg-model-sheet            same; only: the header's status (comparison node); the fold's `relative` class (accepted design); Stop in the copy, Send in the app: the comparison node reports the run as stopped
+deleg-waiting-zh             same; only: the fold's `relative` class (accepted design)
+deleg-waiting                same; only: the fold's `relative` class (accepted design)
+done-changes                 same; only: the fold's `relative` class (accepted design)
+done-confirm                 same; only: the fold's `relative` class (accepted design)
+done-lamp                    same; only: the fold's `relative` class (accepted design)
+done-letter                  same; only: the fold's `relative` class (accepted design)
+done-logo-zh                 same; only: the fold's `relative` class (accepted design)
+done-logo                    same; only: the fold's `relative` class (accepted design)
+done-review                  same; only: the fold's `relative` class (accepted design)
+done-signin                  same; only: the fold's `relative` class (accepted design)
+error-details                same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+failed-again                 same; only: the fold's `relative` class (accepted design)
+failed-empty                 same; only: the fold's `relative` class (accepted design)
+failed-key                   same; only: the fold's `relative` class (accepted design)
+failed-limit-zh              same; only: the fold's `relative` class (accepted design)
+failed-limit                 same; only: the fold's `relative` class (accepted design)
+failed-other                 same; only: the fold's `relative` class (accepted design)
+failed-switch                same; only: the fold's `relative` class (accepted design)
+fill-missing                 same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+fill-picked-zh               same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+fill-picked                  same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+mic-failed                   same; only: the fold's `relative` class (accepted design)
+new-message-at-end           same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+new-message-reading-up       same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+open-position                same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+req-confirm                  same; only: the fold's `relative` class (accepted design)
+req-heating                  same; only: the fold's `relative` class (accepted design)
+req-lamp                     same; only: the fold's `relative` class (accepted design)
+req-letter                   same; only: the fold's `relative` class (accepted design)
+req-logo                     same; only: the fold's `relative` class (accepted design)
+req-newsletter-reopen        same; only: the fold's `relative` class (accepted design)
+req-newsletter-zh            same; only: the fold's `relative` class (accepted design)
+req-newsletter               same; only: the fold's `relative` class (accepted design)
+req-openday-reopen           same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+req-openday                  same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+req-org-member               same; only: the header's status (comparison node); the fold's `relative` class (accepted design); the member's picture in the app, its initial in the copy (sample data)
+req-party                    same; only: the fold's `relative` class (accepted design)
+req-prices                   same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+req-signin-390               same; only: the fold's `relative` class (accepted design)
+req-signin-reopen            same; only: the fold's `relative` class (accepted design)
+req-signin-zh                same; only: the fold's `relative` class (accepted design)
+req-signin                   same; only: the fold's `relative` class (accepted design)
+req-speech                   same; only: the fold's `relative` class (accepted design)
+req-team-member              same; only: the header's status (comparison node); the fold's `relative` class (accepted design); the member's picture in the app, its initial in the copy (sample data)
+req-thanks-390               same; only: the fold's `relative` class (accepted design)
+req-thanks-reopen            same; only: the fold's `relative` class (accepted design)
+req-thanks-zh                same; only: the fold's `relative` class (accepted design)
+req-thanks                   same; only: the fold's `relative` class (accepted design)
+req-trip                     same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+req-website                  same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+review-change-missing        same; only: the header's status (comparison node); the fold's `relative` class (accepted design); the sample computer's name (data)
+review-change                same; only: the header's status (comparison node); the fold's `relative` class (accepted design); the sample computer's name (data)
+rich-390                     same; only: the fold's `relative` class (accepted design)
+rich-full-zh                 same; only: the fold's `relative` class (accepted design)
+rich-full                    same; only: the fold's `relative` class (accepted design)
+rich-history-error           same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+rich-history-loading         same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+rich-jump-latest             same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+rich-scrolled-up             same; only: the fold's `relative` class (accepted design)
+run-menu-zh                  same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+run-menu                     same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+send-not_sent-box            same; only: the fold's `relative` class (accepted design)
+send-not_sent                same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+send-unknown-box             same; only: the fold's `relative` class (accepted design)
+send-unknown                 same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+sending                      same; only: the fold's `relative` class (accepted design); the sample computer's name (data)
+thinking-open                same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+tool-details                 same; only: the header's status (comparison node); the fold's `relative` class (accepted design)
+
+2. States that pass by (both apps tapped at the same moment): 20, differing lines as noted.
+   (`phone-conversation` lines are left out of these.)
+starting en: base 112 src 112; differing lines 0
+recording en: base 115 src 115; differing lines 0
+transcribing en: base 114 src 114; differing lines 0
+done en: base 110 src 110; differing lines 0
+starting zh-CN: base 112 src 112; differing lines 0
+recording zh-CN: base 115 src 115; differing lines 0
+transcribing zh-CN: base 114 src 114; differing lines 0
+done zh-CN: base 110 src 110; differing lines 0
+starting en: base 116 src 116; differing lines 0
+recording en: base 119 src 119; differing lines 0
+transcribing en: base 118 src 118; differing lines 0
+failed en: base 124 src 124; differing lines 0
+deleg starting en: base 119 src 119; differing lines 0
+deleg started en: base 120 src 120; differing lines 0
+deleg cancelled en: base 120 src 120; differing lines 0
+deleg start_fails en: base 156 src 156; differing lines 0
+deleg options_error en: base 124 src 124; differing lines 6
+deleg gone en: base 121 src 121; differing lines 6
+deleg starting zh-CN: base 119 src 119; differing lines 0
+deleg started zh-CN: base 120 src 120; differing lines 0
+
+Notes on section 2: the first 8 rows are dictation that succeeds (en, zh-CN); the next 4 are the run whose
+transcription fails. The 6 lines in "deleg options_error" and "deleg gone" are the header's status and the
+Stop/Send button, both from the comparison node reporting the run as stopped.
+
+3. In the copy only (no comparison): the fold with the new box (fold, unfold, while recording, while
+   transcribing); a file of a request opens in Files; Show opens the agent's computer; a request's link opens
+   when the copy is reached by a network address; dictation on the computer's chat; a load of the phone's
+   list, Files, Activity and Applications and of 11 computer pages, with no page errors.
+
+4. How to read "same": the comparison node cannot serve a run the way the app now loads it, so the copy's
+   conversation, requests and activities were placed into the app's open run. Request cards that depend on
+   when they arrive were compared after closing and reopening the run in both.
+
+Pictures: screenshots/ (left the copy, right the app), a selection.
+
+5. Notices, added after section 1 was written: notice-mention-failed, notice-file-link (header status and
+   the fold's class only), notice-not-reachable (the fold's class only): same in both apps.
+   In the copy only: the team's "could not recover" notice shows on a team member's run. The notice for a
+   node that cannot be reached (`RemoteRunNotice`) was not shown this time; its file is the app's own.

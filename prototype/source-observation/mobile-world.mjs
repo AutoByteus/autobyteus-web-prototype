@@ -140,6 +140,10 @@ export const projectionEntriesFor = (node, at) => {
       { kind: 'tool_call', invocationId: 'mx-ptm-d1', toolName: 'delegate_task', toolArgs: { recipient_address: '/software_engineering_team', description: 'Image context files don’t reach the model on the first turn' }, toolResult: 'Started Software Engineering Team.', ts: seconds(10_000) },
       { kind: 'tool_call', invocationId: 'mx-ptm-d2', toolName: 'delegate_task', toolArgs: { recipient_address: '/marketing_team', node: 'docker', description: 'Plan the 1.6 launch campaign' }, toolResult: 'Started Marketing Team on node docker.', ts: seconds(20_000) },
       { kind: 'message', role: 'assistant', content: 'Delegated six Tasks: two to copies of the Software Engineering Team, one to the Agent Package Creator, two to the Marketing Team and the Market Researcher on docker, and one to the Support Team on office-mac. I will report when they finish.', ts: seconds(40_000) },
+      // phone-run-screen-836: a delegation that waits for the person's launch choice (the source's delegation card).
+      { kind: 'message', role: 'user', content: 'Also update the install guide for 1.6 on docker.', ts: seconds(50_000) },
+      { kind: 'tool_call', invocationId: 'mx-ptm-d3', toolName: 'delegate_task', toolArgs: { recipient_address: '/documentation_writer', node: 'docker', description: 'Update the install guide for 1.6' }, toolResult: { delegated: false, pending_start_id: 'ps-docker-0001', node: 'docker', message: 'Waiting for the person to choose how it starts on docker.' }, ts: seconds(60_000) },
+      { kind: 'message', role: 'assistant', content: 'docker has no usable default for the Documentation Writer. Choose how it starts in the card above; I will be told when it starts.', ts: seconds(70_000) },
     ]
   }
   if (node.kind === 'member') {
@@ -288,6 +292,7 @@ export const activitiesFor = (node, at) => {
       tool(1, 'delegate_task', 'tool_call', '/software_engineering_team', 'success', { recipient_address: '/software_engineering_team', description: 'Image context files don’t reach the model on the first turn' }, { invocationId: 'mx-ptm-d1', result: 'Started Software Engineering Team.' }),
       tool(2, 'delegate_task', 'tool_call', '/marketing_team on docker', 'success', { recipient_address: '/marketing_team', node: 'docker', description: 'Plan the 1.6 launch campaign' }, { invocationId: 'mx-ptm-d2', result: 'Started Marketing Team on node docker.' }),
       tool(3, 'delegate_task', 'tool_call', '/support_team on office-mac', 'success', { recipient_address: '/support_team', node: 'office-mac' }),
+      tool(4, 'delegate_task', 'tool_call', '/documentation_writer on docker', 'success', { recipient_address: '/documentation_writer', node: 'docker', description: 'Update the install guide for 1.6' }, { invocationId: 'mx-ptm-d3', result: { delegated: false, pending_start_id: 'ps-docker-0001', node: 'docker', message: 'Waiting for the person to choose how it starts on docker.' } }),
     ]
   }
   if (node.id === RICH_RUN_ID) {

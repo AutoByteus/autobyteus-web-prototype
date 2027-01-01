@@ -14,7 +14,7 @@ export type UserRequest =
 /** One thing the user gave back: what was asked, and his answer. */
 export type AnswerPart = { ask: string; answer: string; left?: boolean }
 export type Entry =
-  | { kind: 'user'; id: string; ts: number; text: string; parts?: AnswerPart[]; words?: string }
+  | { kind: 'user'; id: string; ts: number; text: string }
   | { kind: 'agent'; id: string; ts: number; text: string }
   | { kind: 'request'; id: string; ts: number; request: UserRequest }
   | { kind: 'tool'; id: string; ts: number; call: ToolUse }

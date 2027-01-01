@@ -3,23 +3,24 @@
  * activity, their definition, the files they name; an archived or deleted run takes its requests with it.
  */
 import { EXAMPLES, exampleFileText, type Example } from './userRequestsFixture'
-import { dropRuns, exampleOfRun, stateOf, stopExample } from './userRequestsWorld'
+import { dropRuns, exampleOfRun, nodeRequestId, stateOf, stopExample } from './userRequestsWorld'
+import { readAnswers } from '~/utils/userActionRequests/answerMessage'
 
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 const iso = (ts: number): string => new Date(ts).toISOString()
-const RESULT = 'Shown to the user.'
+const resultOf = (id: string) => ({ request_id: nodeRequestId(id), message: 'The user is asked. Their answer is their next message. End your turn now.' })
 
 const conversationOf = (example: Example): any[] => stateOf(example).entries.map((entry) => {
   if (entry.kind === 'tool') return { kind: 'tool_call', invocationId: entry.id, toolName: entry.call.tool, toolArgs: plain(entry.call.args), toolResult: entry.call.result ?? null, toolError: entry.call.error ?? null, ts: iso(entry.ts) }
   if (entry.kind !== 'request') return { kind: 'message', role: entry.kind === 'user' ? 'user' : 'assistant', content: entry.text, ts: iso(entry.ts) }
   const { id, ...toolArgs } = plain(entry.request)
-  return { kind: 'tool_call', invocationId: id, toolName: 'request_user_action', toolArgs, toolResult: RESULT, ts: iso(entry.ts) }
+  return { kind: 'tool_call', invocationId: id, toolName: 'request_user_action', toolArgs, toolResult: resultOf(id), ts: iso(entry.ts) }
 })
 export const activitiesOf = (example: Example): any[] => stateOf(example).entries.flatMap((entry) => {
   if (entry.kind === 'tool') return [{ kind: 'tool', invocationId: entry.id, toolName: entry.call.tool, type: 'tool_call', status: entry.call.error ? 'error' : 'success', contextText: '', arguments: plain(entry.call.args), logs: [], result: entry.call.result ?? null, error: entry.call.error ?? null, ts: iso(entry.ts) }]
   if (entry.kind !== 'request') return []
   const { id, ...args } = plain(entry.request)
-  return [{ kind: 'tool', invocationId: id, toolName: 'request_user_action', type: 'tool_call', status: 'success', contextText: '', arguments: args, logs: [], result: RESULT, error: null, ts: iso(entry.ts) }]
+  return [{ kind: 'tool', invocationId: id, toolName: 'request_user_action', type: 'tool_call', status: 'success', contextText: '', arguments: args, logs: [], result: resultOf(id), error: null, ts: iso(entry.ts) }]
 })
 
 const DEFINITIONS: Record<string, string> = { 'Research Assistant': 'agent-researcher', 'Documentation Writer': 'agent-writer' }
@@ -29,7 +30,7 @@ const FOLDERS: Record<string, string> = { thanks: '/synthetic/temp_workspace' }
 /** The logo has the colour he picked. */
 const logoColour = (): string => {
   const logo = EXAMPLES.find((example) => example.key === 'logo')!
-  const answer = stateOf(logo).entries.flatMap((entry) => (entry.kind === 'user' ? entry.parts ?? [] : []))[0]?.answer ?? ''
+  const answer = stateOf(logo).entries.flatMap((entry) => (entry.kind === 'user' ? readAnswers(entry.text).answers : []))[0]?.answer ?? ''
   return /orange|橙/.test(answer) ? '#ea580c' : /green|绿/.test(answer) ? '#166534' : '#1e3a8a'
 }
 /** The address an example's file loads from, in place of the node's: the viewers show it as they show a node's file. */

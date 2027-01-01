@@ -46,7 +46,8 @@ import workspaceMessages from './workspace';
 import runSettingsMessages from './runSettings';
 import reconnectMessages from './reconnect';
 import turnFailureMessages from './turnFailure';
-import userRequestMessages from './userRequest';
+import userActionRequestMessages from './userActionRequest';
+import delegationCardMessages from './delegationCard';
 import personalSettingsMessages from './personalSettings';
 import mobileDesktopViewerMessages from './mobileDesktopViewer';
 import mobileSettingsMessages from './mobileSettings';
@@ -111,7 +112,8 @@ const enMessages: TranslationCatalog = {
   ...runSettingsMessages,
   ...reconnectMessages,
   ...turnFailureMessages,
-  ...userRequestMessages,
+  ...userActionRequestMessages,
+  ...delegationCardMessages,
   ...personalSettingsMessages,
   ...mobileDesktopViewerMessages,
   ...mobileSettingsMessages,

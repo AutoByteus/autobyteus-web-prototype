@@ -1072,6 +1072,18 @@ export const attachPrivateNetwork = (world, options = {}) => {
       const rec = ensureNode(nodeId)[id]
       return rec?.installed ? { status: 200, extensionPage: id === COMPUTER_ENGINE && platformOf(nodeId).startsWith('win32') ? `${id}-windows` : id } : { status: 404, json: { code: 'EXTENSION_NOT_INSTALLED', message: `${id} is not installed on this node.` } }
     }
+    // autobyteus-848: the node's own dictation routes (what the microphone buttons ask).
+    if (pathname === '/voice-input' && verb === 'GET') {
+      const rec = tickExtensions(nodeId)[VOICE]
+      return { status: 200, json: { available: Boolean(rec?.installed?.enabled && !rec.op && voiceOf(nodeId).status().ready) } }
+    }
+    if (pathname === '/voice-input/transcribe' && verb === 'POST') {
+      const rec = tickExtensions(nodeId)[VOICE]
+      if (!rec?.installed) return actionFailed(`${VOICE} is not installed on this node.`, 'EXTENSION_NOT_INSTALLED', 404)
+      if (rec.op) return actionFailed(`${VOICE} is being installed, updated or removed.`, 'EXTENSION_BUSY', 409)
+      if (!rec.installed.enabled) return actionFailed(`${VOICE} is turned off on this node.`, 'EXTENSION_OFF', 409)
+      return voiceAction(nodeId, 'transcribe')
+    }
     const action = pathname.match(/^\/extensions\/([^/]+)\/actions\/([^/]+)$/)
     if (action && verb === 'POST') {
       const id = decodeURIComponent(action[1])

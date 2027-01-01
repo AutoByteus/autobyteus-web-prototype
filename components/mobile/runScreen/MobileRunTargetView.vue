@@ -40,6 +40,8 @@
       class="min-h-0 flex-1 !overflow-clip"
       data-testid="mobile-run-conversation"
     />
+    <MobileActivityDetail v-if="navigation.openCallId.value" :run-id="target.context.state.runId"
+      :activity-id="navigation.openCallId.value" @back="navigation.back()" />
   </section>
 </template>
 
@@ -57,7 +59,8 @@ import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
-import type { MobileView } from '~/composables/mobile/useMobileNavigation';
+import MobileActivityDetail from '~/components/mobile/views/MobileActivityDetail.vue';
+import { useMobileNavigation, type MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { useLocalization } from '~/composables/useLocalization';
@@ -67,6 +70,7 @@ import { worldStatusOf } from '~/prototype/team-member-stop/teamStopWorld';
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): void }>();
 /** iPad landscape (autobyteus-279): the list is beside the run, so the run has no ←. */
+const navigation = useMobileNavigation();
 const split = useMobileSplitLayout();
 
 const { displayName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target);
@@ -89,10 +93,10 @@ const recoveryNotice = computed(() => props.target.kind === 'standalone_team_mem
   && recoveryStates.stateOf(props.target.team.rootRunId) === 'exhausted'
   ? t('workspace.team.recovery.exhausted') : null);
 const subtitle = computed(() => subjectLine.value.subtitle);
-/** request-user-action-1016 (design): the way back carries the hand while another agent waits. */
+/** the way back carries the hand while another agent waits. */
 const { anyWaits } = useWaitingForYou();
 const anotherWaits = computed(() => anyWaits(props.target.context.state.runId));
-const backLabel = computed(() => (anotherWaits.value ? `Back to runs. ${t('userRequest.waiting')}` : 'Back to runs'));
+const backLabel = computed(() => [t('userRequest.backToRuns'), anotherWaits.value && t('userRequest.waiting')].filter(Boolean).join('. '));
 
 /**
  * Messages for every target with a messages view, as the desktop's tab (autobyteus-565 DEC-001): a Team's or an Org's

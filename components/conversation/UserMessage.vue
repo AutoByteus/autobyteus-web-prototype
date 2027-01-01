@@ -15,22 +15,20 @@
       <div class="conv-body min-w-0 flex-1 pt-0.5">
         <span class="sr-only">{{ displayUserName }}</span>
         <SkillRequestChips
-          v-if="skillRequest"
-          :skill-names="skillRequest.skillNames"
+          v-if="presentation.skillNames.length"
+          :skill-names="presentation.skillNames"
           :sent-text="message.text"
         />
-        <!-- closed-request-card-1047 (design): his answer to a request reads as any message of his. Answers to several
-             questions carry the questions' numbers; with words of his own only what he answered is listed. -->
-        <div v-if="message.requestAnswer" class="space-y-3 break-words leading-6 text-gray-900" data-testid="user-request-answer">
-          <p v-if="message.requestAnswer.parts.length === 1" class="whitespace-pre-wrap">{{ message.requestAnswer.parts[0]!.answer }}</p>
-          <ol v-else class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">
-            <li v-for="part in givenAnswers" :key="part.number" class="contents">
-              <span class="tabular-nums">{{ part.number }}.</span><span class="whitespace-pre-wrap">{{ part.answer }}</span>
+        <div v-if="presentation.answers.length" class="break-words leading-6 text-gray-900" :class="{ 'mb-3': displayText }" data-testid="user-request-answer">
+          <ol v-if="numbered" class="space-y-1">
+            <li v-for="part in shownAnswers" :key="part.number" :value="part.number" class="flex gap-2">
+              <span class="tabular-nums">{{ part.number }}.</span>
+              <span class="min-w-0 whitespace-pre-wrap">{{ part.answer }}</span>
             </li>
           </ol>
-          <p v-if="message.requestAnswer.words" class="whitespace-pre-wrap">{{ message.requestAnswer.words }}</p>
+          <p v-else class="whitespace-pre-wrap">{{ presentation.answers[0]?.answer ?? t('userRequest.noAnswer') }}</p>
         </div>
-        <div v-else-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
+        <div v-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
           v-for="(part, index) in displayParts"
           :key="index"
         ><span
@@ -92,8 +90,8 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useWorkspaceStore } from '~/stores/workspace';
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
 import { contextAttachmentPresentation } from '~/utils/contextFiles/contextAttachmentPresentation';
-import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
-import { presentSentUserMessage, splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
+import { presentSentUserMessage } from '~/utils/conversation/sentUserMessage';
+import { splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
 import SkillRequestChips from '~/components/conversation/SkillRequestChips.vue';
 import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachmentThumbnail.vue';
@@ -123,15 +121,12 @@ const failedAttachmentPreviewKeys = ref(new Set<string>());
 const runViewFiles = useRunViewFiles();
 
 // Skill tags travel as an instruction prefix in the content; show them as chips and the user's own text.
-const skillRequest = computed(() => skillRequestInstruction.parse(props.message.text ?? ''));
 // `@` mentions: the server appends a `[Mentioned agents]` note (earlier messages carry `[Mentioned collaborators]`); show the words with inline `@Name` chips.
 const presentation = computed(() => presentSentUserMessage(props.message.text ?? '', props.message.mentionNames ?? []));
 const displayText = computed(() => presentation.value.text);
-/** The answers with their questions' numbers; beside his own words without the questions he left out. */
-const givenAnswers = computed(() => {
-  const given = props.message.requestAnswer;
-  return (given?.parts ?? []).map((part, index) => ({ ...part, number: index + 1 })).filter((part) => !given?.words || !part.left);
-});
+const numbered = computed(() => presentation.value.answers.length > 1 && presentation.value.answers.some(part => part.answer !== null));
+const shownAnswers = computed(() => presentation.value.answers.flatMap(({ answer }, index) =>
+  answer === null && displayText.value ? [] : [{ number: index + 1, answer: answer ?? t('userRequest.noAnswer') }]));
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
 /**
@@ -154,7 +149,7 @@ const displayUserName = computed(() => otherOwnerNode.value
   : props.userDisplayName?.trim() || 'You');
 const workspaceId = computed(() => workspaceStore.activeWorkspace?.workspaceId ?? null);
 const isEmbeddedElectronRuntime = computed(
-  () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),
+  () => windowNodeContextStore.sharesThisComputersFiles && typeof window !== 'undefined' && Boolean(window.electronAPI),
 );
 const displayedAttachments = computed(() =>
   (props.message.contextFilePaths ?? []).map((attachment) => ({

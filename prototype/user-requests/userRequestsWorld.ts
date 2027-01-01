@@ -5,17 +5,20 @@
  *   user's message; the agent works for a few seconds and answers, or asks the next thing.
  * - Every open tab of this browser follows (a computer tab and a phone tab are "two devices"). A reload keeps the state;
  *   an address opened in a new tab with no other tab open starts the examples again.
- * - What the user filled in belongs to the tab, as the message box's draft does.
+ * - The card, the form and what is filled into it are the product's own (`components/conversation/userAction/`,
+ *   `stores/userAction*.ts`); this module only keeps what the node would keep.
  *
  * Hidden seeds (no visible control), starting facts for pictures:
  *   localStorage 'autobyteus.design.userRequest.next' = 'not_sent' | 'unknown' | 'slow'   the next answer does not arrive, or takes long
  *   localStorage 'autobyteus.design.userRequest.only' = '<example keys, comma separated>'  only these wait at the start
  */
 import { reactive, watch } from 'vue'
+import { withAnswers } from '~/utils/userActionRequests/answerMessage'
+import { requestName } from '~/utils/userActionRequests/requestAnswers'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { EXAMPLES, FALLBACK_REPLY, type AnswerPart, type Entry, type Example, type Turn, type UserRequest } from './userRequestsFixture'
 
 type ExampleState = { rev: number; entries: Entry[]; open: string | null; status: 'idle' | 'running' | 'offline'; turns: number; answeredAt: number | null; arrived?: boolean }
-export type RequestDraft = { answers: Record<number, string | string[]>; review: string; changing: boolean; sending: boolean; missing: number[]; failed: 'not_sent' | 'unknown' | null }
 
 const SEED_NEXT = 'autobyteus.design.userRequest.next'
 const SEED_ONLY = 'autobyteus.design.userRequest.only'
@@ -25,16 +28,34 @@ const now = (): number => Date.now()
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 const read = (key: string): string | null => { try { return localStorage.getItem(key) } catch { return null } }
 
+/** The node names a request `ua_` and ten hex digits; the examples' short names are turned into that shape. */
+export const nodeRequestId = (id: string): string => {
+  let a = 0x811c9dc5
+  let b = 0x01000193
+  for (const char of id) { a = Math.imul(a ^ char.charCodeAt(0), 16777619) >>> 0; b = Math.imul(b ^ char.charCodeAt(0), 2246822519) >>> 0 }
+  return `ua_${(a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0')).slice(0, 10)}`
+}
+const t = (key: string, values?: Record<string, string | number>): string => localizationRuntime.translate(key, values)
+/** What was asked, for each thing he gave back: a question's own words, else the request's name. */
+const askedBy = (request: UserRequest | null, index: number): string =>
+  request?.action === 'answer_questions' ? request.questions[index]?.text ?? '' : request ? requestName(request as never, t) : ''
+/** His answer as the message the node gets: the product's own format, which its chat reads back. */
+const answerText = (request: UserRequest | null, parts: AnswerPart[], words: string): string =>
+  withAnswers(words, parts.map((part, index) => ({ question: part.ask || askedBy(request, index), answer: part.left ? null : part.answer })))
+
 let entryCount = 0
 const entryId = (key: string): string => `${key}-e${now().toString(36)}${++entryCount}`
-const entriesOf = (example: Example, turn: Turn, start: number): Entry[] => turn.map((step, index): Entry => {
+const entriesOf = (example: Example, turn: Turn, start: number, before: UserRequest | null = null): Entry[] => {
+  let asked = before
+  return turn.map((step, index): Entry => {
   const [id, ts] = [entryId(example.key), start + index]
-  if ('ask' in step) return { kind: 'request', id, ts, request: step.ask }
+  if ('ask' in step) { asked = step.ask; return { kind: 'request', id, ts, request: step.ask } }
   if ('use' in step) return { kind: 'tool', id, ts, call: step.use }
   if ('wrote' in step) return { kind: 'user', id, ts, text: step.wrote }
-  if ('given' in step) return { kind: 'user', id, ts, text: textOf(step.given, step.words ?? ''), parts: step.given, words: step.words ?? '' }
+  if ('given' in step) return { kind: 'user', id, ts, text: answerText(asked, step.given, step.words ?? '') }
   return { kind: 'agent', id, ts, text: step.say }
 })
+}
 /** The request the turn ends with waiting: the last one, unless he answered it or wrote after it. */
 const lastRequestId = (turn: Turn): string | null => turn.reduce<string | null>((open, step) => ('ask' in step ? step.ask.id : 'given' in step || 'wrote' in step ? null : open), null)
 
@@ -50,7 +71,6 @@ const freshState = (): Record<string, ExampleState> => {
 }
 
 export const requestsWorld = reactive<{ examples: Record<string, ExampleState>; removed: string[] }>({ examples: {}, removed: [] })
-const drafts = reactive<Record<string, RequestDraft>>({})
 
 const byRun = new Map<string, Example>(EXAMPLES.flatMap((example) => [[example.desktop, example], [example.phone, example]] as const))
 export const exampleOfRun = (runId: string | null | undefined): Example | null => byRun.get(String(runId ?? '')) ?? null
@@ -74,48 +94,6 @@ export const waitsAt = (runId: string | null | undefined): boolean => {
 export const anyWaits = (exceptRunId?: string | null): boolean => {
   const open = exampleOfRun(exceptRunId)
   return EXAMPLES.some((example) => example !== open && waits(example))
-}
-
-// --- Which form stands in the chat (closed-request-card-1047) ----------------------------------------------
-/** A request becomes a form when no other one has followed it for this long; so two made at the same moment show one form. */
-const FORM_AFTER_MS = 500
-const shown = reactive<Record<string, string | null>>({})
-/** Forms that have just appeared: their Send is ready at once, and a press meant for something else must not answer them. */
-const settling = reactive(new Set<string>())
-export const shownRequestIdOf = (runId: string | null | undefined): string | null => {
-  const [example, open] = [exampleOfRun(runId), openRequestIdOf(runId)]
-  return example && open && shown[example.key] === open ? open : null
-}
-export const isSettling = (requestId: string): boolean => settling.has(requestId)
-const followForm = (example: Example): void => {
-  shown[example.key] = stateOf(example).open
-  watch(() => stateOf(example).open, (open) => {
-    const show = (id: string): void => {
-      settling.add(id)
-      window.setTimeout(() => settling.delete(id), FORM_AFTER_MS)
-      shown[example.key] = id
-    }
-    if (open && shown[example.key]) { show(open); return }
-    shown[example.key] = null
-    if (open) window.setTimeout(() => { if (stateOf(example).open === open) show(open) }, FORM_AFTER_MS)
-  }, { flush: 'sync' })
-}
-/** What he had typed in a form that a later request replaced; it is handed over once, and the form's draft is gone. */
-export const takeReplacedWords = (example: Example): string => {
-  const state = stateOf(example)
-  return state.entries.flatMap((entry) => {
-    const draft = entry.kind === 'request' && entry.request.id !== state.open ? drafts[entry.request.id] : undefined
-    if (!draft || draft.sending || entry.kind !== 'request') return []
-    delete drafts[entry.request.id]
-    const words = entry.request.action === 'answer_questions' ? Object.keys(draft.answers).sort((a, b) => Number(a) - Number(b)).map((index) => draft.answers[Number(index)]) : draft.changing ? [draft.review] : []
-    return words.flatMap((word) => (typeof word === 'string' && word.trim() ? [word.trim()] : []))
-  }).join('\n')
-}
-
-export const draftOf = (requestId: string): RequestDraft => {
-  drafts[requestId] ??= { answers: {}, review: '', changing: false, sending: false, missing: [], failed: null }
-  // Read back: the assignment itself gives the plain object, whose changes the card would not see.
-  return drafts[requestId]!
 }
 
 // --- The two devices ---------------------------------------------------------------------------------
@@ -163,7 +141,7 @@ const arrive = async (example: Example, turn: Turn): Promise<void> => {
 }
 const begun = new Set<string>()
 /** He looks at the chat of an agent that still works: its further calls come after a while, sooner once he fills in its form. */
-export const lookedAt = (example: Example): void => {
+export const lookedAt = (example: Example, filling: (requestId: string) => boolean): void => {
   const later = example.later
   if (!later || stateOf(example).arrived || begun.has(example.key)) return
   begun.add(example.key)
@@ -177,36 +155,26 @@ export const lookedAt = (example: Example): void => {
     void arrive(example, later.turn)
   }
   let timer = window.setTimeout(come, later.afterMs)
-  const stop = watch(() => {
-    const draft = first ? drafts[first] : undefined
-    return Boolean(draft && (draft.review || Object.values(draft.answers).some((answer) => answer.length)))
-  }, (filling) => {
-    if (!filling || !later.afterInputMs) return
+  const stop = watch(() => Boolean(first && filling(nodeRequestId(first))), (filled) => {
+    if (!filled || !later.afterInputMs) return
     window.clearTimeout(timer)
     timer = window.setTimeout(come, later.afterInputMs)
   })
 }
 
-const textOf = (parts: AnswerPart[], words: string): string => [...parts.map((part) => `${part.ask}\n${part.answer}`), ...(words ? [words] : [])].join('\n\n')
-
 /** The user's message reaches the agent: the request closes, the agent works. */
-export const deliverAnswer = (example: Example, parts: AnswerPart[], words: string, scripted: boolean, requestId = stateOf(example).open): void => {
-  const open = requestId
+export const deliverAnswer = (example: Example, text: string, scripted: boolean, requestId = stateOf(example).open): void => {
   let late = false
   change(example, (state) => {
-    state.entries.push({ kind: 'user', id: entryId(example.key), ts: now(), text: textOf(parts, words), ...(parts.length ? { parts, words } : {}) })
+    state.entries.push({ kind: 'user', id: entryId(example.key), ts: now(), text })
     // Any message of his closes the open request, also an answer that was on its way when the agent asked again.
     late = state.open !== requestId
     state.open = null
     state.status = 'running'
     state.answeredAt = now()
   })
-  if (open) delete drafts[open]
   void work(example, scripted && !late)
 }
-
-/** An answer did not arrive. When a later request took the form's place meanwhile, his words go on in the message box. */
-export const answerNotArrived = (example: Example, requestId: string | null): void => { if (requestId && stateOf(example).open !== requestId) change(example, () => {}) }
 
 /** How long the message takes to its node, and whether it arrives (the hidden seed). */
 export const travel = async (): Promise<'arrived' | 'not_sent' | 'unknown'> => {
@@ -227,17 +195,11 @@ export const dropRuns = (runIds: readonly string[]): void => {
   tell()
 }
 
-export const requestOf = (example: Example, requestId: string): UserRequest | null => {
-  const entry = stateOf(example).entries.find((item) => item.kind === 'request' && item.request.id === requestId)
-  return entry?.kind === 'request' ? entry.request : null
-}
-
 // --- Start --------------------------------------------------------------------------------------------------
 
 const kept = (() => { try { return JSON.parse(sessionStorage.getItem(STORE_KEY) ?? 'null') } catch { return null } })()
 requestsWorld.examples = kept?.examples && EXAMPLES.every((example) => kept.examples[example.key]) ? kept.examples : freshState()
 requestsWorld.removed = kept?.removed ?? []
-for (const example of EXAMPLES) followForm(example)
 if (channel) {
   channel.onmessage = ({ data }) => {
     if (data?.type === 'state') adopt(data.state)

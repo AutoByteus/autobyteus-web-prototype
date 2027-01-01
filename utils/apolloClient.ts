@@ -21,6 +21,7 @@ import { recordTeamLaunch, withLaunchedTeam } from '~/prototype/run-settings/lau
 import { recordOrgLaunch, recordOrgTermination, withLaunchedOrg } from '~/prototype/run-settings/launchedOrgFixture'
 import { withAgentReconnect } from '~/prototype/agent-reconnect/agentReconnectFixture'
 import { withUserRequests } from '~/prototype/user-requests/userRequestsAnswers'
+import { answerPendingStart, PENDING_START_MUTATIONS } from '~/prototype/delegation-card/pendingRemoteStartWorld'
 import { isFailureRun, readingOf, withTurnFailures } from '~/prototype/turn-failure/turnFailureFixture'
 import { switchProposalAnswer } from '~/prototype/turn-failure/switchProposalSimulation'
 import { designOnlyLayersEnabled, reconnectLayerEnabled } from '~/prototype/shared/design-only-layers'
@@ -189,6 +190,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   const name = queryOperationNameOf(request.query)
   if (!name) return { data: {} }
   await nextTask()
+  // phone-run-screen-836: the delegation card's reads (prototype/delegation-card/pendingRemoteStartWorld.ts).
+  if (name === 'PendingRemoteStarts' || name === 'RemoteLaunchOptions') return (await answerPendingStart(name, request.variables || {}))!
   if (answersProviderKeys(name)) return answerProviderKeys(name, request.variables || {})
   const accountsAnswer = await answerRuntimeAccounts(name, request.variables)
   if (accountsAnswer) return accountsAnswer
@@ -323,7 +326,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
 // Project/Task mutations back the Projects pages (0a32261); the skill-source
 // mutations back the Skill Sources dialog (4dee901); ReloadAgentPackageDefinitions backs the
 // Agents, Teams and Orgs Reload buttons (f7fcf90).
-const LOCAL_MUTATIONS = new Set([...MODEL_ROUTING_MUTATIONS, ...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetSearchConfig', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
+const LOCAL_MUTATIONS = new Set([...MODEL_ROUTING_MUTATIONS, ...PENDING_START_MUTATIONS, ...PRIVATE_NETWORK_MUTATIONS, ...GITHUB_MUTATIONS, 'UpdateServerSetting', 'DeleteServerSetting', 'SetSearchConfig', 'SetRemoteCollaborationEnabled', 'CreatePeerInvite', 'AcceptPeerInvite', 'RenamePeerNode', 'RemovePeerNode', 'ChangePeerAddress', 'AddProjectTaskComment', ...EMBEDDING_MUTATIONS, ...NODE_SETTINGS_MUTATIONS, ...DELEGATED_MUTATIONS, 'ReloadAgentPackageDefinitions', 'ArchiveStoredAgentRunGroup', 'CreateAgentTeamRun', 'CreateAgentOrgRun', 'TerminateAgentOrgRun', 'PrepareAgentRun', 'CreateWorkspace', 'ImportMcpServerConfigs', ...APPLICATIONS_SETTINGS_MUTATIONS, 'SetPersonAvatar', ...PROJECT_MUTATIONS, ...SKILL_SOURCE_MUTATIONS, ...PERSONAL_RESET_MUTATIONS,
   // run-section-baseline-refresh-775: the run section's row actions (stop, archive, delete), answered by its world.
   'ArchiveStoredRun', 'DeleteStoredRun', 'ArchiveStoredTeamRun', 'DeleteStoredTeamRun', 'ArchiveStoredAgentOrgRun', 'DeleteStoredAgentOrgRun', 'TerminateAgentRun', 'TerminateAgentTeamRun'])
 
@@ -357,6 +360,7 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
     const answer: any = answerModelRouting(name, request.variables || {})
     return settle(name, request, answer?.__projectError ? { data: null, errors: [answer.__projectError] } : { data: structuredClone(answer) })
   }
+  if (PENDING_START_MUTATIONS.includes(name)) return (await answerPendingStart(name, request.variables || {}))!
   if (name === 'CreateAgentOrgRun') return { data: recordOrgLaunch(request.variables || {}) }
   // run-section-baseline-refresh-775: the run section's world records the stop too (its status and rows follow it).
   if (name === 'TerminateAgentOrgRun') { operationFixture(name, request.variables || {}, state); return { data: recordOrgTermination(request.variables || {}) } }

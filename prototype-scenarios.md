@@ -333,3 +333,16 @@ Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, eve
 | `autobyteus.prototype.builderPackage` | (none): the Agent Package Creator Team is there · `missing`: no agent or team with the category `agent-builder` · `added`: set by importing the package in Settings · `two`: a second builder, House Style Builder, a single agent |
 
 What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes. The page's own memory: `autobyteus.agentBuilder.toolsOpen` (right side of the main page open or closed), `autobyteus.agentBuilder.list` (Agents or Agent Teams) and `autobyteus.agentBuilder.lastModel`.
+
+## Starting states of phone-run-screen-baseline-refresh-836-2 (source `ab1bd81e79`: the phone's run screen)
+
+Hidden `localStorage` keys, no control in the UI; set, then reload. `localStorage.clear()` resets.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.design.dictation` | (none) the phone app records; a recording becomes an invented text after 3 s · `no_mic` (a phone browser: no microphone) · `transcribe_fails` |
+| `autobyteus.design.delegationCard` | (none) the Project Task Manager's delegation waits; Start and Cancel work · `start_fails` · `options_error` · `gone` |
+| `autobyteus.design.userRequest.next` | `not_sent` · `unknown` · `slow`: what happens to the next answer |
+| `autobyteus.design.userRequest.only` | example keys, comma separated: only these wait at the start |
+
+The addresses of the runs: `ui-baseline-report.md`, this ticket's section.
