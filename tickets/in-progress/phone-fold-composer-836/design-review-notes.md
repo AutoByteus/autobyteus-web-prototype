@@ -47,7 +47,7 @@ The switch is for this review only. The icon he doesn't choose is removed.
 ## How it was checked
 
 - **Every run on the phone's list** (`round-3/sweep.mjs`): 62 chats, every control in them tapped, at 412 × 915 with Standard text and 360 × 780 with Largest text. **124 chat screens, 0 failed checks.** 118 have a box and passed every check; 6 are on a computer that can't be reached, so they have no box and no icon. 32 had a request card. Stop with a draft waiting was checked on 88; on the other 30 the sample agent does not start working on a sent message. Output: `round-3/sweep-412-standard.txt`, `round-3/sweep-360-largest.txt`.
-- **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): 29 steps, real touches, Chrome 124, all as designed on this build. The walk without the last two fixes below also passed on Chrome 159.
+- **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): 29 steps, real touches, Chrome 124, all as designed on this build. An earlier walk, before the first two fixes below, passed on Chrome 159.
 - **Double taps and the first action on a fresh page**: a double tap on the icon with a draft waiting unfolds and sends nothing; a double tap on the conversation folds once; the first tap right after opening folds.
 - **Other screens**: a phone on its side folds; an iPad does not; a tool call's details cover the icon, and going back leaves the box folded; the run list has the normal viewport setting again.
 - **Largest Text size**: the icon grows with it (54 px) and the last message still clears it.
