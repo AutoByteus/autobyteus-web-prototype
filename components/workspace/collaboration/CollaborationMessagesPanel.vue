@@ -6,8 +6,8 @@
 
     <div v-else-if="rows.length === 0" class="flex flex-1 flex-col items-center justify-center p-6 text-center text-gray-400">
       <Icon icon="heroicons:chat-bubble-left-right" class="mb-2 h-9 w-9 text-gray-300" />
-      <p class="text-sm font-medium text-gray-500">{{ $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_title') }}</p>
-      <p class="mt-1 text-sm">{{ $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_detail') }}</p>
+      <p class="text-sm font-medium text-gray-500">{{ ownList ? $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_title_own') : $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_title') }}</p>
+      <p class="mt-1 text-sm">{{ ownList ? $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_detail_own') : $t('workspace.components.workspace.team.TeamCommunicationPanel.empty_detail') }}</p>
     </div>
 
     <div v-else class="collaboration-message-split flex min-h-0 flex-1 overflow-hidden" data-test="team-communication-split">
@@ -210,6 +210,8 @@ const hasFocusedMemberIdentity = computed(() => Boolean(
     && props.messages.memberIdentityByAgentRunId()[props.messages.focusedAgentRunId],
 ));
 const teamRunId = computed(() => props.messages.rootRunId);
+/** A standalone run's own agent's list: every message it sent or received (autobyteus-565). */
+const ownList = computed(() => props.messages.rootKind === 'agent' && props.messages.focusedAgentRunId === props.messages.rootRunId);
 const selectedMessage = computed(() =>
   props.rows.find((message) => message.messageId === selectedMessageId.value) || null,
 );

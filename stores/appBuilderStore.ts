@@ -118,7 +118,7 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
     // The stream brings a stopped conversation back, as in the app.
     if (ofRun(runId)?.offline) { restoreWork(ofRun(runId)!.id); refresh() }
     const work = ofRun(runId)
-    return work?.teams.length ? JSON.parse(JSON.stringify(teamsView(runId, work, rootOf(work)))) : null
+    return work ? JSON.parse(JSON.stringify(teamsView(runId, work, rootOf(work)))) : null
   }
   /** What the node told last of the teams under a conversation; when something changed it tells it again: their rows, states, messages and conversations. */
   const told = new Map<string, string>()

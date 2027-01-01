@@ -274,10 +274,9 @@ export const useAgentRunCollaborationStore = defineStore('agentRunCollaboration'
   const taskRows = (hostRunId: string): AgentRunTaskTreeRow[] =>
     contextFor(hostRunId)?.listTaskRows((teamRunId) => isTaskTeamExpanded(hostRunId, teamRunId)) ?? []
 
-  /** The host's Team tab: messages with its children, once it has any. */
+  /** The run's Messages tab (autobyteus-565 DEC-001): every message its agent sent or received, whenever it has a collaboration view. */
   const hostMessagesView = (hostRunId: string): CollaborationMessagesContextView | null => {
-    const context = contextFor(hostRunId)
-    return context?.hasChildren ? context.messagesView(hostRunId) : null
+    return contextFor(hostRunId)?.messagesView(hostRunId) ?? null
   }
 
   const submit = async (hostRunId: string, agentRunId: string, context: AgentContext,

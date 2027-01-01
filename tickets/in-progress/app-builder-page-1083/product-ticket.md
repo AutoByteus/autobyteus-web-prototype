@@ -81,3 +81,9 @@ For the specification:
 - The Projects of the apps stand in Projects, with their Tasks; the small line under a team leads to its Task.
 - A part that is done while one of its members is open leads back to the App Builder's conversation.
 - In the design only: `viewRun` in `agentRunCollaborationStore.ts`, which the refreshed run view already read.
+
+### After round 3, 2027-01-01 (the user, and the Solution Designer's check of `5f755429`)
+
+1. The left menu: ..., Agent Builder, Applications, App Builder, Projects, Skills, ... Running apps stay under Applications, the conversations under App Builder.
+2. The upper part of the left menu brings the open page's row and the first row under it (or the open one) into sight after every change of the page (`useOpenNavRowInSight.ts`). Rows in sight don't move; once he scrolls, clicks or types in the menu, it stays as he left it until the next page.
+3. From autobyteus-565: the tab of a single agent's conversation is called Messages (消息), also with a team's member open; the conversation opens on Activity; the tab is there before the first message too ("No messages yet"). Not taken over, since no example shows them: the computer's name on messages from another node, and "Load more" after 50 messages.

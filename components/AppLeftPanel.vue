@@ -13,7 +13,7 @@
       >
         <nav :aria-label="$t('shell.components.AppLeftPanel.primary_navigation')">
           <ul class="space-y-1">
-            <li v-for="(item, itemIndex) in primaryNavItems" :key="item.key">
+            <li v-for="(item, itemIndex) in primaryNavItems" :key="item.key" :data-nav-active="isPrimaryNavActive(item.key) ? '' : undefined">
               <div class="relative">
                 <button
                   type="button"
@@ -142,6 +142,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import RunSectionPanel from '~/components/workspace/history/RunSectionPanel.vue';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
 import { useAppLeftPanelSectionResize } from '~/composables/useAppLeftPanelSectionResize';
+import { useOpenNavRowInSight } from '~/composables/useOpenNavRowInSight';
 import { useLeftPanel } from '~/composables/useLeftPanel';
 import {
   SHELL_NODES_NETWORK_ICON,
@@ -182,6 +183,8 @@ const {
   primaryNavSectionStyle,
   initPrimarySectionResize,
 } = useAppLeftPanelSectionResize();
+
+useOpenNavRowInSight(primaryNavSectionRef);
 
 const runStart = useRunStart();
 const { rowSelected } = useChatDraftRows();
