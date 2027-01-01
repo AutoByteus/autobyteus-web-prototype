@@ -56,3 +56,9 @@ For the specification:
 
 - A conversation begun in New chat follows the rules of Workspaces. What he writes on the App Builder page for an app whose open work was handed out in such a conversation opens that conversation.
 - The sentence about the missing model is an example; the product keeps its own text for an app that can't run yet.
+
+### The user's first look, 2027-01-01 (through the Solution Designer)
+
+"Yeah, then take it out.": the words Build and Change with their sentences are gone in every state. Above the apps stands "Choose an app to change it."; clicking and dragging both work. The design as a whole is not approved yet.
+
+For the specification: when an app is in the field, the App Builder gets its name and its folder; the chat shows only the name.

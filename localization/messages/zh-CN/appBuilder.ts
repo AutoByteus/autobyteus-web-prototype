@@ -1,9 +1,5 @@
 /** autobyteus-1083 (design): the App Builder. */
 export default {
-  'appBuilder.way.build': '新建',
-  'appBuilder.way.buildText': '描述你想要的应用，\n不需要会编程。',
-  'appBuilder.way.change': '修改',
-  'appBuilder.way.changeText': '把你的应用拖进来，\n说说哪里要改。',
   'appBuilder.tab': '应用',
   'appBuilder.ideas.recipes': '我想要一个应用，记下我的菜谱并安排一周的饭菜。',
   'appBuilder.ideas.club': '我们社团需要一个应用：成员、活动和会费。',
@@ -19,6 +15,7 @@ export default {
   'appBuilder.field.empty': '你想要什么应用？',
   'appBuilder.field.change': '哪里要改？',
   'appBuilder.field.join': '：',
+  'appBuilder.apps.hint': '选一个应用来修改。',
   'appBuilder.apps.title': '你的应用',
   'appBuilder.apps.open': '打开',
   'appBuilder.apps.openApp': '打开{{name}}',

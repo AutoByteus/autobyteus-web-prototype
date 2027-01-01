@@ -2,6 +2,7 @@
   <!-- The tab Apps on the main page: his apps, each with one line on where it stands. A row is dragged to the message field or clicked, as
        in the Agent Builder's list (BuilderList.vue); Open at its end goes into the app. -->
   <section class="flex h-full flex-col bg-white pt-3" data-testid="app-builder-apps">
+    <p v-if="store.apps.length" class="shrink-0 px-5 pb-2 pt-1 text-sm leading-5 text-gray-700" data-testid="app-builder-apps-hint">{{ t('appBuilder.apps.hint') }}</p>
     <div v-if="store.apps.length > MANY" class="shrink-0 px-5 pb-2 pt-1">
       <div class="flex h-9 items-center gap-2 rounded-lg border border-gray-300 bg-white px-2.5 focus-within:border-blue-400">
         <Icon icon="heroicons:magnifying-glass" class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
