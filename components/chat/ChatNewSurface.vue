@@ -8,7 +8,7 @@
     <!-- autobyteus-1068: the free height is shared by the part above the title and the part below the field (14vh and 2.5rem first, the rest
          in halves, as before). The hint stands in the upper part: it moves nothing, and where there is no room it keeps its own and the page scrolls. -->
     <div class="flex shrink-0 grow basis-[14vh] flex-col">
-      <ChatPackageHint v-if="draft && agentBuilder.packageMissing" class="pb-[4.5rem]" :class="draft.starting ? 'invisible' : ''" />
+      <ChatPackageHint v-if="draft && agentBuilder.packageMissing" class="pb-[4.5rem]" />
     </div>
     <div class="flex shrink-0 flex-col items-center px-4 sm:px-6">
       <!-- The heading is who you talk to, and where you choose what to run (REQ-008/019). -->
