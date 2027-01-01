@@ -171,6 +171,20 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const canBuild = computed(() => (agents.agentDefinitions.length && teams.agentTeamDefinitions.length ? builders.value.length > 0 : packageThere.value))
   /** Settings → Agent Packages imported our package (utils/apolloClient.ts). */
   const imported = () => { localStorage.setItem(PACKAGE_KEY, 'added'); packageThere.value = true; refresh(); return JSON.parse(JSON.stringify(packages.agentPackages)) }
+  /** autobyteus-1068 (design): Settings → Agent Packages removed our package. */
+  const removed = () => {
+    localStorage.setItem(PACKAGE_KEY, 'missing'); packageThere.value = false; refresh()
+    return JSON.parse(JSON.stringify(packages.agentPackages.filter((entry) => entry.source !== BUILDER_PACKAGE_URL)))
+  }
+  /** What New chat's hint follows; the app reads it from the node's list of packages. */
+  const packageMissing = computed(() => !packageThere.value)
+  /** Another window of the same browser imported or removed it. */
+  if (typeof window !== 'undefined') window.addEventListener('storage', (event) => {
+    if (event.key !== PACKAGE_KEY || (event.newValue !== 'missing') === packageThere.value) return
+    packageThere.value = event.newValue !== 'missing'
+    if (!packageThere.value) packages.agentPackages = packages.agentPackages.filter((entry) => entry.source !== BUILDER_PACKAGE_URL)
+    listCreated()
+  })
   const packaged: any[] = []
   /** The baseline's examples say only that they are synthetic; here the user chooses by what an agent does. */
   const WHAT: Record<string, string> = {
@@ -191,7 +205,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   /** The package's agents come and go with the package. */
   const listBuilder = () => {
     const [model] = packages.agentPackages
-    if (model && seededPackage() === 'added' && !packages.agentPackages.some((entry) => entry.source === BUILDER_PACKAGE_URL)) {
+    if (model && packageThere.value && !packages.agentPackages.some((entry) => entry.source === BUILDER_PACKAGE_URL)) {
       packages.agentPackages.push({
         ...model, packageId: 'package-autobyteus-agents', displayName: 'autobyteus-agents', path: '/synthetic/managed/autobyteus-agents', sourceKind: 'GITHUB_REPOSITORY',
         source: BUILDER_PACKAGE_URL, sharedAgentCount: 21, teamLocalAgentCount: 14, agentTeamCount: 8, applicationCount: 0, isDefault: false, isRemovable: true,
@@ -230,6 +244,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   }
   // Also when a list is read again with the same length: its entries are new ones then.
   watch([() => agents.agentDefinitions, () => teams.agentTeamDefinitions, () => agents.agentDefinitions.length, () => teams.agentTeamDefinitions.length, () => packages.agentPackages.length], listCreated, { flush: 'sync' })
+  listCreated()
 
   watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (works.value.length) refresh() }, { immediate: true })
 
@@ -416,5 +431,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (focus) focusField.value += 1
   }
 
-  return { subjects, dragged, carrying, focusField, ideaInField, writeIdea, put, builders, canBuild, imported, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, treeRowsOf, isWorking, refresh, byId, byRun, show, teamOf, focusMember, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { subjects, dragged, carrying, focusField, ideaInField, writeIdea, put, builders, canBuild, imported, removed, packageMissing, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, treeRowsOf, isWorking, refresh, byId, byRun, show, teamOf, focusMember, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

@@ -346,6 +346,11 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
     await new Promise<void>(done => setTimeout(done, 2000))
     return { data: { importAgentPackage: useAgentBuilderStore().imported() } }
   }
+  // autobyteus-1068 (design): removing it again, so that New chat's hint comes back.
+  if (name === 'RemoveAgentPackage' && request.variables?.packageId === 'package-autobyteus-agents') {
+    await new Promise<void>(done => setTimeout(done, 600))
+    return { data: { removeAgentPackage: useAgentBuilderStore().removed() } }
+  }
   if (!name || !LOCAL_MUTATIONS.has(name)) return { data: {} }
   // WEB-BASELINE-REFRESH-010: a mutation answers after a network-like delay (longer than a rendering frame),
   // like the replaced store actions, so a control disabled while it waits loses focus as in the source.

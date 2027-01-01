@@ -330,7 +330,7 @@ Every provider setup, every model named `sample-*`, `gateway/*` or `mock/*`, eve
 | Key | Values |
 | --- | --- |
 | `autobyteus.prototype.builder` | (none) or `at_work`: five conversations, one asks whether to keep the new version, two work, two are finished · `empty`: no conversation yet · `restarted`: the app was restarted during two tests · `could_not_run`: one test lacks a login (Documentation Writer), one waits for free memory (Product Review Team) |
-| `autobyteus.prototype.builderPackage` | (none): the Agent Package Creator Team is there · `missing`: no agent or team with the category `agent-builder` · `added`: set by importing the package in Settings · `two`: a second builder, House Style Builder, a single agent |
+| `autobyteus.prototype.builderPackage` | (none): the Agent Package Creator Team is there · `missing`: no agent or team with the category `agent-builder`, and New chat shows its hint (chat-package-hint-1068); also after Remove in Settings → Agent Packages · `added`: set by importing the package in Settings · `two`: a second builder, House Style Builder, a single agent |
 
 What you do is kept in `autobyteus.prototype.builderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes. The page's own memory: `autobyteus.agentBuilder.toolsOpen` (right side of the main page open or closed), `autobyteus.agentBuilder.list` (Agents or Agent Teams) and `autobyteus.agentBuilder.lastModel`.
 

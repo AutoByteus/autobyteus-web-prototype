@@ -167,7 +167,7 @@ const localActions: Record<string, Set<string>> = {
   application: new Set(['clearError']),
   applicationPackages: new Set(['clearError']),
   // WEB-BASELINE-REFRESH-012: the Notification Center's package Update runs the source action (local UpdateAgentPackage).
-  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage', 'importAgentPackage']),
+  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage', 'importAgentPackage', 'removeAgentPackage']),
   // WEB-BASELINE-REFRESH-011 (df15c43): the bulk MCP import runs the source action (its busy state disables the
   // Import button, as in the source) against the local ImportMcpServerConfigs answer.
   toolManagement: new Set(['clearError', 'clearPreviewResult', 'importMcpServerConfigs']),
