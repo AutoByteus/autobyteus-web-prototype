@@ -39,5 +39,6 @@
 ## Integration And Cleanup
 
 - Revision 1 was integrated as 679fbd6e before the user had seen it; revision 2 replaces it
-- Integration: `Pending`
-- Cleanup: `Pending`
+- Integration: `Completed`, 2027-01-01: `personal` fast-forwarded to 9ec2f303, remote and canonical checkout at the same revision. Opened on that revision from the normal entry points: no hint at first;
+  Remove in Settings → Agent Packages, then Chat (hint there), then Import it in Settings (address filled in)
+- Cleanup: `Completed`: server on port 4068 stopped, worktree, branch and the temporary review checkout removed
