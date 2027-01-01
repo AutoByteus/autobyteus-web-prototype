@@ -44,3 +44,15 @@
 | 9 | Without the package only Build stands above. |
 
 The App Builder answers in New chat as on its page, so that the button is seen there.
+
+### Round 2, Solution Designer, 2027-01-01
+
+`design-review-2.md`: round 1 is in; two small changes, both made.
+
+1. With an app whose message goes into an existing conversation, the field offers no folder, approval or model; that conversation keeps its own.
+2. Part two: "Open" is the word everywhere an app is opened, also on its settings page and on the card while it runs.
+
+For the specification:
+
+- A conversation begun in New chat follows the rules of Workspaces. What he writes on the App Builder page for an app whose open work was handed out in such a conversation opens that conversation.
+- The sentence about the missing model is an example; the product keeps its own text for an app that can't run yet.
