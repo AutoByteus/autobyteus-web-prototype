@@ -193,6 +193,10 @@ const messages = {
     "No team messages yet",
   "workspace.components.workspace.team.TeamCommunicationPanel.empty_detail":
     "Accepted inter-agent messages will appear here with their reference files.",
+  "workspace.components.workspace.team.TeamCommunicationPanel.empty_title_own":
+    "No messages yet",
+  "workspace.components.workspace.team.TeamCommunicationPanel.empty_detail_own":
+    "Messages this agent sends or receives will appear here with their reference files.",
   "workspace.components.workspace.team.TeamCommunicationPanel.select_message":
     "Select a message to read the full content.",
   "workspace.components.workspace.team.TeamCommunicationPanel.loading_reference":

@@ -39,10 +39,10 @@ const allShellPrimaryNavItems: readonly ShellPrimaryNavItem[] = [
   { key: 'agentOrgs', labelKey: 'shell.navigation.agentOrgs', icon: 'heroicons:building-office-2' },
   // evaluations-927 (design): the place where agents are made, tested and improved, after the lists of them.
   { key: 'agentBuilder', labelKey: 'shell.navigation.agentBuilder', icon: 'heroicons:wrench-screwdriver' },
-  // autobyteus-1083 (design): its sibling, the place where apps are built and changed.
+  { key: 'applications', labelKey: 'shell.navigation.applications', icon: 'heroicons:squares-2x2' },
+  // autobyteus-1083 (design): the place where apps are built and changed, after the list of them.
   { key: 'appBuilder', labelKey: 'shell.navigation.appBuilder', icon: 'heroicons:squares-plus' },
   { key: 'projects', labelKey: 'shell.navigation.projects', icon: 'heroicons:briefcase' },
-  { key: 'applications', labelKey: 'shell.navigation.applications', icon: 'heroicons:squares-2x2' },
   { key: 'skills', labelKey: 'shell.navigation.skills', icon: 'heroicons:sparkles' },
   { key: 'memory', labelKey: 'shell.navigation.memory', icon: 'ph:brain' },
   { key: 'nodes', labelKey: 'shell.navigation.nodes', icon: SHELL_NODES_NETWORK_ICON },

@@ -196,7 +196,7 @@ const withAppTeams = (name: string, variables: Record<string, any>, data: any): 
   const hostRunId = String(variables.hostRunId ?? variables.runId ?? '')
   const work = hostRunId ? store.ofRun(hostRunId) : null
   if (!work) return data
-  const view = () => (work.teams.length ? teamsView(hostRunId, work, store.rootOf(work)) : null)
+  const view = () => teamsView(hostRunId, work, store.rootOf(work))
   if (name === 'GetAgentRunCollaboration') return { agentRunCollaboration: plainCopy(view()) }
   if (name === 'GetRunTree') return { runTree: { kind: variables.kind, runId: hostRunId, rows: agentTree(hostRunId, view()) } }
   if (name.startsWith('GetAgentRunCollaborationMember')) {

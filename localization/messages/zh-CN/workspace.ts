@@ -193,6 +193,10 @@ const messages = {
     "暂无团队消息",
   "workspace.components.workspace.team.TeamCommunicationPanel.empty_detail":
     "已接受的智能体间消息及其引用文件会显示在这里。",
+  "workspace.components.workspace.team.TeamCommunicationPanel.empty_title_own":
+    "暂无消息",
+  "workspace.components.workspace.team.TeamCommunicationPanel.empty_detail_own":
+    "此智能体发送或接收的消息及其引用文件会显示在这里。",
   "workspace.components.workspace.team.TeamCommunicationPanel.select_message":
     "选择一条消息以查看完整内容。",
   "workspace.components.workspace.team.TeamCommunicationPanel.loading_reference":
