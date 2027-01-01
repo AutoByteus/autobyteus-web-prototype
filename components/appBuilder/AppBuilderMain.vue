@@ -28,7 +28,7 @@
             :placeholder="t(draft.subject ? 'appBuilder.field.change' : 'appBuilder.field.empty')"
             :skill-options="options.skillOptions.value"
             :skills-all-installed="options.skillsAllInstalled.value"
-            :send-blocked-reason="config.llmModelIdentifier ? null : t('chat.model.chooseModel')"
+            :send-blocked-reason="continues || config.llmModelIdentifier ? null : t('chat.model.chooseModel')"
             autofocus
           >
             <template v-if="draft.subject" #chips>
@@ -38,11 +38,12 @@
                 <button type="button" class="shrink-0 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" :aria-label="t('agentBuilder.field.remove', { name: draft.subject.name })" data-testid="app-builder-chip-remove" @click="store.put(null)"><Icon icon="heroicons:x-mark" class="h-3.5 w-3.5" aria-hidden="true" /></button>
               </span>
             </template>
-            <template #footer-left>
+            <!-- A conversation that exists keeps its own folder, approval and model: nothing to choose, as in its own field. -->
+            <template v-if="!continues" #footer-left>
               <ChatWorkspaceMenu :workspace="draft.workspace" :project-folder="project ? firstFolderOf(project) : null" :projects="projectsTree.projects" :project-id="draft.projectId" @select="(choice) => { draft.workspace = choice }" @select-project="(id) => { draft.projectId = id }" />
               <ChatApprovalToggle :model-value="effectiveAutoExecuteTools(config.runtimeKind, draft.autoExecuteTools)" :locked="isAutoApproveLockedForRuntime(config.runtimeKind)" @update:model-value="(on) => { draft.autoExecuteTools = on }" />
             </template>
-            <template #footer-right>
+            <template v-if="!continues" #footer-right>
               <ChatModelMenu :runtime-kind="config.runtimeKind" :llm-model-identifier="config.llmModelIdentifier" :model-label="catalog.modelLabel(config.runtimeKind, config.llmModelIdentifier)" @select="chooseModel" />
               <ChatThinkingControl class="flex-shrink-0" :schema="schema" :llm-config="config.llmConfig ?? null" @update="chooseConfig" />
               <ChatModelOptionControl v-for="option in modelOptions" :key="option.key" class="flex-shrink-0" :option="option" compact-on-phone @update="chooseConfig(applyModelOption(config.llmConfig ?? null, option.key, $event))" />
@@ -104,6 +105,8 @@ const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 const side = inject(START_SURFACE_SIDE, null)
 const draft = computed(() => store.draft)
 const config = computed(() => draft.value.context.config)
+/** What he writes goes into the conversation that handed out the app's open parts. */
+const continues = computed(() => Boolean(store.openWorkOf(draft.value.subject)))
 const project = computed(() => (draft.value.projectId ? projectsTree.projectById(draft.value.projectId) : null))
 const builder = computed(() => store.builders.find((entry) => entry.id === store.chosenBuilder) ?? store.builders[0] ?? null)
 const options = useChatComposerOptions(computed(() => (builder.value?.kind === 'agent' ? builder.value.id : null)))
@@ -137,7 +140,7 @@ const target = computed<ComposerTarget>(() => ({
   send: async () => {
     const { subject, context } = draft.value
     const text = [...context.requestedSkillNames.map((name) => `/${name}`), context.requirement.trim()].filter(Boolean).join(' ')
-    if (!text || !config.value.llmModelIdentifier) return
+    if (!text || !(continues.value || config.value.llmModelIdentifier)) return
     const id = store.start(subject, text, {
       builder: builder.value,
       model: { runtimeKind: config.value.runtimeKind, llmModelIdentifier: config.value.llmModelIdentifier, llmConfig: config.value.llmConfig ?? null, autoExecuteTools: draft.value.autoExecuteTools },

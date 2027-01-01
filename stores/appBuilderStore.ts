@@ -145,9 +145,9 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
   }
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
   /** What he wrote goes into the conversation that handed out the app's open parts; with none open, or the conversation gone, into a new one. */
+  const openWorkOf = (target: BuiltApp | null) => { const owner = target?.openWork ? byId(target.openWork) : null; return owner && contextOf(owner) ? owner.id : null }
   const start = (target: BuiltApp | null, text: string, more: AppWorkStart) => {
-    const owner = target?.openWork ? byId(target.openWork) : null
-    const open = owner && contextOf(owner) ? owner.id : null
+    const open = openWorkOf(target)
     if (open) answer(open, text, more.files)
     const id = open ?? startWork(target && { id: target.id, name: target.name }, text, more)
     refresh()
@@ -208,5 +208,5 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
   watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (all.value.length || apps.value.length) { revisions.clear(); refresh() } }, { immediate: true })
   refresh()
 
-  return { works, apps, builders, canBuild, statusOf, shownStatusOf, headingStatusOf, refresh, byId, show, openBefore, start, pathOf, answerChat, ofRun, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
+  return { works, apps, builders, canBuild, statusOf, shownStatusOf, headingStatusOf, refresh, byId, show, openBefore, openWorkOf, start, pathOf, answerChat, ofRun, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
 })
