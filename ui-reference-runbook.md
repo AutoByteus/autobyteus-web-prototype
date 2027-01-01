@@ -1,5 +1,15 @@
 # UI Reference Runbook
 
+## After updating an older checkout: a blank page
+
+If the page stays blank and the console says that a module "does not provide an export", Vite's generated cache is older than the packages in `vendor/`. Stop the dev server, remove `node_modules/.cache/vite`, start it again.
+
+## phone-fold-composer-836 (approved 2027-01-01, not in the app yet: the phone's message box folds into the keyboard icon; autobyteus-836)
+
+- Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3836`, <http://127.0.0.1:3836/mobile> in a phone-sized window with touch → a run → tap plain text.
+- Runs: `?row=agent:mx-da-0001&screen=run` (conversation, dictation), `mx-ptm-0001` (agent working: Stop beside the icon), `mx-rua-heating` (request card). Text size: `localStorage` `autobyteus.phone.textSize` = `standard`, `large` or `largest`.
+- Journeys and rules: `tickets/done/phone-fold-composer-836/ui-ux-spec.md`.
+
 ## phone-run-screen-baseline-refresh-836-2 (the phone's run screen: message box, dictation, request cards, delegation card, feed; reflects `origin/personal@ab1bd81e79`)
 
 - Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4836`, <http://127.0.0.1:4836/mobile> at 390 px.

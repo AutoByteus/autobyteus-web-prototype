@@ -44,7 +44,9 @@
 
 **Second part, 2027-01-01**
 
-- Integration: fast-forward of this branch into `personal` (from `1f1ac8e2`); the commit is recorded below after the push.
+- Integration: `Completed`. Result `794f579e` was fast-forward pushed to `origin/personal` (from `1f1ac8e2`) and the canonical checkout was fast-forwarded. The commit after it holds only this record and the runbook entry.
+- Default-entry check after integration, from `personal`: `/mobile` → "Dispatch the approved desktop app Tasks" → a plain tap folds (icon and Stop), the icon unfolds with the cursor in the field; the Context Files row is there; no page errors. The first start showed a blank page: Vite's generated cache in that checkout was older than the contracts package. Clearing it solved it; `ui-reference-runbook.md` says how.
+- Cleanup: the server on 3836 and the read-only Android emulator were stopped; nothing was put in Tailscale Serve; the scratch folder `~/.cache/pfc836`, the worktree and the local branch were removed after this record was pushed.
 
 **First part, 2026-12-14**
 
