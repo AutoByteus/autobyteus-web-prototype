@@ -33,5 +33,7 @@
 
 ## Integration And Cleanup
 
-- Integration: `Pending`
-- Cleanup: `Pending`
+- Integration: `Completed`, 2027-01-01: `personal` fast-forwarded to 679fbd6e, remote and canonical checkout at the same revision. Opened on that revision from the normal entry points: Remove in
+  Settings → Agent Packages, then Chat, then Import in Settings
+- Cleanup: `Completed`: worktree and branch removed. For the user to try, port 4068 serves the integrated version from the detached checkout
+  `autobyteus-web-design-worktrees/chat-package-hint-review`, which starts without the package (`plugins/0.review-share.client.ts`, not committed). Stop it and remove the checkout when the Solution Designer says so
