@@ -10,13 +10,14 @@
        - A window without the owner credential: installed applications only, and the note that names the node. -->
   <div class="h-full flex-1 overflow-auto bg-slate-50">
     <div class="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
-      <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <!-- The buttons go below the title as one row where they do not fit beside it. -->
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <!-- application-full-mode-exit-732 (REQ-010): the developer sentence under the title is gone. -->
           <h1 class="text-3xl font-semibold text-slate-900">{{ $t('applications.pages.applications.index.title') }}</h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- autobyteus-1083 (design): the way to an app of his own, as Create Agent on the Agents page. -->
           <NuxtLink to="/app-builder" data-testid="applications-build" class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">{{ $t('appBuilder.buildAnApp') }}</NuxtLink>
           <button
