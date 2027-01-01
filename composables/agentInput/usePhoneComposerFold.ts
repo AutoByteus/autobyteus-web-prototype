@@ -10,10 +10,8 @@ import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
  *   expanders, media, form controls), or anywhere on an agent's request card (its answer fields are in there, and its
  *   form is inert for the first half second, when a tap lands on the card itself).
  * - Never while dictating: the box shows the recording, and its text is still to come.
- * - With the keyboard open, the tap only closes the keyboard; the next tap folds. "Keyboard open" is a text field of this
- *   screen (the box's, or one in a request card) having focus AND the visual viewport being clearly shorter than without
- *   a keyboard: on Android the keyboard can be put away (Back, the keyboard's own hide key) while the field keeps focus,
- *   and then the first tap must fold (round 2, the founder's phone).
+ * - With the keyboard open (for the box or for a request card's field), the same one tap closes the keyboard and folds
+ *   (the founder, 2027-01-01). To close only the keyboard, the person uses the phone's own way.
  */
 export const PHONE_FOLD_MAX_SIDE = 600;
 const LONG_PRESS_MS = 500;
@@ -42,10 +40,9 @@ export const usePhoneFoldAvailable = (enabled: boolean): Ref<boolean> => {
 };
 
 export interface ConversationTapOptions {
-  /** A text field of this screen has focus and the keyboard is up. */
-  keyboardOpen: () => boolean;
   /** Whether a tap may fold now (not while dictating). */
   mayFold: () => boolean;
+  /** Takes the focus out of a text field, so the keyboard closes. */
   closeKeyboard: () => void;
   fold: () => void;
 }
@@ -57,13 +54,11 @@ export interface ConversationTapOptions {
 export const useConversationTapToFold = (options: ConversationTapOptions) => {
   let downAt = 0;
   let hadSelection = false;
-  let keyboardWasOpen = false;
 
   const onPointerDown = () => {
     downAt = Date.now();
     const selection = typeof window !== 'undefined' ? window.getSelection() : null;
     hadSelection = Boolean(selection && !selection.isCollapsed && selection.toString().trim());
-    keyboardWasOpen = options.keyboardOpen();
   };
 
   /** Read from the tap's own path: a control can redraw itself on the tap (a request card's choice replaces its mark),
@@ -87,10 +82,7 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
     const selection = window.getSelection();
     if (selection && !selection.isCollapsed && selection.toString().trim()) return;
     if (downAt && Date.now() - downAt > LONG_PRESS_MS) return;
-    if (keyboardWasOpen || options.keyboardOpen()) {
-      options.closeKeyboard();
-      return;
-    }
+    options.closeKeyboard();
     if (options.mayFold()) options.fold();
   };
 
@@ -103,7 +95,6 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
  */
 let fullHeight = 0;
 let fullHeightWidth = 0;
-/** The same answer, kept up to date for templates. */
 const keyboardShowing = ref(false);
 export const useOnScreenKeyboardShowing = (): Readonly<Ref<boolean>> => keyboardShowing;
 const noteViewport = () => {
@@ -119,11 +110,6 @@ if (typeof window !== 'undefined') {
   window.visualViewport?.addEventListener('resize', noteViewport);
   window.addEventListener('resize', noteViewport);
 }
-export const onScreenKeyboardShowing = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  noteViewport();
-  return keyboardShowing.value;
-};
 
 const AT_LATEST_PX = 40; // the feed's own measure of "at the latest message"
 /**

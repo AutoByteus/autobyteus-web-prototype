@@ -30,6 +30,9 @@ const connect = async (out) => {
       for (const b of r.getClientRects()) { const x = b.left + Math.min(b.width / 2, 40), y = b.top + b.height / 2; if (b.width < 12 || b.top < f.top + 8 || b.bottom > Math.min(f.bottom, visualViewport.height + visualViewport.offsetTop) - 8) continue; if (fold && y > fold.top && x > fold.left) continue;
         if ([[0,0],[-12,0],[12,0],[0,-12],[0,12]].every(([a, c]) => { const h = document.elementFromPoint(x + a, y + c); return h && feed.contains(h) && !h.closest(acts); })) pts.push({ x, y }); } }
     return pts[Math.floor(pts.length / 2)] ?? null; }, ACTS);
+  /** Two taps in the same place, as fast as adb sends them. */
+  const tapTwice = async () => { const p = await plain(); const g = await page.evaluate(() => ({ d: devicePixelRatio, t: visualViewport.offsetTop }));
+    const at = `${Math.round(p.x * g.d)} ${Math.round(base + (p.y - g.t) * g.d)}`; adb('shell', `input tap ${at}; input tap ${at}`); await wait(1500); };
   const tapPlain = async () => { const p = await plain(); if (!p) { console.log('   (no plain text on screen)'); return false; } await tap(p.x, p.y); return true; };
   const state = () => page.evaluate(() => { const q = (s) => document.querySelector(s); const box = q('[data-testid=agent-event-monitor-composer]'); const fold = q('[data-testid=phone-folded-composer]'); const r = (e) => e ? Math.round(e.getBoundingClientRect().top) : null;
     return { folded: !!fold, buttons: !!fold && fold.offsetHeight > 0, dot: !!q('[data-testid=phone-folded-composer-waiting]'), stop: !!q('[data-testid=phone-folded-composer-stop]'), focus: document.activeElement?.tagName, inBox: !!box?.contains(document.activeElement),
@@ -44,7 +47,7 @@ const connect = async (out) => {
   const longPress = async () => { const p = await plain(); const g = await page.evaluate(() => ({ d: devicePixelRatio, t: visualViewport.offsetTop })); const X = String(Math.round(p.x * g.d)), Y = String(Math.round(base + (p.y - g.t) * g.d)); adb('shell', 'input', 'swipe', X, Y, X, Y, '900'); };
   const back = async () => { adb('shell', 'input', 'keyevent', '4'); await wait(1500); };
   const type = async (t) => { adb('shell', 'input', 'text', t.replace(/ /g, '%s')); await wait(900); };
-  return { longPress, browser, page, base: () => base, tap, tapOn, tapPlain, state, shot, step, open, back, type, at };
+  return { longPress, browser, page, base: () => base, tap, tapOn, tapPlain, tapTwice, state, shot, step, open, back, type, at };
 };
 
 const e = await connect(process.argv[2]); const B='[data-testid=phone-folded-composer-open]';
@@ -55,7 +58,8 @@ await wait(2000); await e.tapPlain(); await wait(1500); await e.step('tap again 
 await e.longPress(); await wait(1200); await e.step('long press selects text'); console.log('selected:', await e.page.evaluate(() => getSelection().toString())); await e.tapPlain(); await wait(1200);
 await e.tapOn(B); await wait(1500); await e.step('button');
 await e.back(); await e.step('back'); await e.tapPlain(); await e.step('tap after back');
-await e.tapOn(B); await wait(1200); await e.type('Draft from the phone'); await e.tapPlain(); await e.step('tap with keyboard'); await e.tapPlain(); await e.step('second tap');
+await e.tapOn(B); await wait(1200); await e.type('Draft from the phone'); await e.tapPlain(); await e.step('one tap with the keyboard open folds'); await e.tapPlain(); await e.step('second tap changes nothing');
+await e.tapOn(B); await wait(1200); await e.tapTwice(); await e.step('two fast taps with the keyboard open');
 await e.page.evaluate(()=>{const f=document.querySelector('.conv-feed'); f.scrollTop=f.scrollHeight/3}); await wait(800); await e.step('reading up');
 await e.tapOn(B); await wait(1500); await e.step('unfold while reading up');
 await e.back(); await e.tapOn('[data-testid=mobile-run-back]'); await wait(2500); console.log('left:', await e.page.evaluate(()=>document.querySelector('meta[name=viewport]').content)); e.shot('list');
@@ -65,14 +69,14 @@ const top=()=>e.page.evaluate(()=>{document.querySelector('.conv-feed').scrollTo
 const has=(s)=>e.page.evaluate((x)=>!!document.querySelector(x),s);
 {
 await e.open('agent:mx-rua-thanks',{});
-await e.tapOn(CF,true); await wait(1000); await e.type('The boat trip'); await top(); await e.tapPlain(); await e.step('card keyboard: 1st tap on chat'); await e.tapPlain(); await e.step('2nd tap folds');
+await e.tapOn(CF,true); await wait(1000); await e.type('The boat trip'); await top(); await e.tapPlain(); await e.step('card keyboard: one tap folds');
 await e.tapOn(CF,true); await wait(1200); await e.step('folded: typing in card');
 await e.back(); await e.step('folded: Back'); await e.tapOn(CF,true); await wait(1200); await e.step('folded: field again');
 await e.tapOn(SEND); await wait(600); await e.step('folded: card Send once'); await wait(6000); await e.step('folded: after the answer');
 }
 {
 await e.open('agent:mx-ptm-0001',{}); await e.step('working run'); await e.tapOn('[data-testid=agent-event-monitor-composer] textarea'); await e.type('And tell me when done'); await e.step('draft while working');
-await e.tapPlain(); await e.tapPlain(); await e.step('folded: working with draft'); await e.tapOn('[data-testid=phone-folded-composer-stop]'); await wait(200); await e.step('folded: Stop'); await wait(5000); await e.step('folded: stopped'); await e.tapOn(B); await wait(1200); await e.step('unfolded: draft still there');
+await e.tapPlain(); await e.step('folded: working with draft'); await e.tapOn('[data-testid=phone-folded-composer-stop]'); await wait(200); await e.step('folded: Stop'); await wait(5000); await e.step('folded: stopped'); await e.tapOn(B); await wait(1200); await e.step('unfolded: draft still there');
 }
 {
 await e.open('agent:mx-da-0001',{});

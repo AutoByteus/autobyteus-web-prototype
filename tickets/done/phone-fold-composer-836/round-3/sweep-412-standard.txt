@@ -132,7 +132,7 @@ pass  412-standard  Research Assistant — Make a logo for the bakery
         no control folds: 6 controls tapped
         a request card never folds: up to 1 places on the card tapped
         last message clears the button: last content ends at 327, button top 855
-        Stop while folded, draft waiting: stopping shown: true, gone after stop: true
+        Stop while folded: n/a (this run did not start working on the sent message)
 pass  412-standard  Daily Assistant — Summarize the 1.6 release notes for the pilot customers
         box 121px, with Context Files row
         no control folds: 15 controls tapped, 1 hidden behind others, 10 opened a view or sheet (closed again)

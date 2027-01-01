@@ -5,7 +5,8 @@ Base: the phone's run screen as it is at `autobyteus-web@ab1bd81e79` (baseline t
 
 ## Outcome
 
-- **Passed** the Solution Designer's own test at `2c2714f8` (touch walk, Android walk, no diff in the input form), no changes asked. Under the founder's rule that counts as approved. He checks it on his phone in the built app before any release.
+- **Passed** the Solution Designer's own test at `2c2714f8` (touch walk, Android walk, no diff in the input form), no changes asked. Under the founder's rule that counts as approved. He then tried it in v1.5.24-beta.6: "super nice", the blue dot "perfect".
+- **One tap folds, also with the keyboard open** (the founder, 2027-01-01, on the release: "Why not one tab, right?"). Round 3 had asked for two: the first only closed the keyboard. Corrected here, in the reference and in `ui-ux-spec.md` (TR-004).
 - **The icon is the keyboard.** The round showed a keyboard and a pencil in place; the founder left the choice to the Solution Designer. In AutoByteus a pencil already means "new chat" and "edit a file". The pencil and the review's start page are removed. Pictures 14 to 19 of the first Android walk, with the pencil, are in git history (`2c2714f8`).
 - **Changed after that test, none with a new look:**
   - while the box grew for dictation at 412 px, its recording line covered the end of the last message; the message now stays whole (found when the final screens were looked at one by one: 3 of 3 tries before, 0 of 9 after);
@@ -18,7 +19,7 @@ Base: the phone's run screen as it is at `autobyteus-web@ab1bd81e79` (baseline t
 | --- | --- |
 | Tap the conversation (text, empty space, code, tables) | The box folds into the icon at the bottom right |
 | Tap the icon | The box is back with the cursor in it and the keyboard open. What you typed and your files are still there |
-| Tap the conversation with the keyboard open | The keyboard closes; the next tap folds. The same when you were typing in an agent's request card |
+| Tap the conversation with the keyboard open | The keyboard closes and the box folds. The same when you were typing in an agent's request card. To close only the keyboard, use the phone's own way |
 | Scroll, press long, clear a text selection | Nothing folds |
 | Tap a link, button, file, tool card, picture, or anywhere on an agent's request card | Only that happens; nothing folds |
 | Tap the conversation while dictating (starting, recording, transcribing) | Nothing folds |
@@ -44,9 +45,10 @@ Base: the phone's run screen as it is at `autobyteus-web@ab1bd81e79` (baseline t
 
 ## How it was checked
 
-- **Every run on the phone's list** (`round-3/sweep.mjs`): 62 chats, every control in them tapped, at 412 × 915 with Standard text and 360 × 780 with Largest text. **124 chat screens, 0 failed checks.** 118 have a box and passed every check; 6 are on a computer that can't be reached, so they have no box and no icon. 32 had a request card. Stop with a draft waiting was checked on 90; on the other 28 the sample agent does not start working on a sent message. Output: `round-3/sweep-412-standard.txt`, `round-3/sweep-360-largest.txt`.
+- **Every run on the phone's list** (`round-3/sweep.mjs`): 62 chats, every control in them tapped, at 412 × 915 with Standard text and 360 × 780 with Largest text. **124 chat screens, 0 failed checks.** 118 have a box and passed every check; 6 are on a computer that can't be reached, so they have no box and no icon. 32 had a request card. Stop with a draft waiting was checked on 89; on the other 29 the sample agent does not start working on a sent message, or had already finished. Output: `round-3/sweep-412-standard.txt`, `round-3/sweep-360-largest.txt`.
 - **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): 29 steps, real touches, Chrome 124, all as designed on this build. An earlier walk, before the first two fixes below, passed on Chrome 159.
 - **Growing for dictation**: the last message stays whole at 412 and 390 px Standard and 360 px Largest, three tries each.
+- **One tap with the keyboard open** (after the founder's correction): the Android walk again, with the box's field, a request card's field, and two fast taps in a row; the sweep again at 412 × 915.
 - **Double taps and the first action on a fresh page**: a double tap on the icon with a draft waiting unfolds and sends nothing; a double tap on the conversation folds once; the first tap right after opening folds.
 - **Other screens**: a phone on its side folds; an iPad does not; a tool call's details cover the icon, and going back leaves the box folded; the run list has the normal viewport setting again.
 - **Largest Text size**: the icon grows with it (54 px) and the last message still clears it.

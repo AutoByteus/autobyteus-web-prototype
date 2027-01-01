@@ -4,7 +4,7 @@
 
 If the page stays blank and the console says that a module "does not provide an export", Vite's generated cache is older than the packages in `vendor/`. Stop the dev server, remove `node_modules/.cache/vite`, start it again.
 
-## phone-fold-composer-836 (approved 2027-01-01, not in the app yet: the phone's message box folds into the keyboard icon; autobyteus-836)
+## phone-fold-composer-836 (approved 2027-01-01; in the app since v1.5.24-beta.6, where one tap with the keyboard open still only closes it: the phone's message box folds into the keyboard icon; autobyteus-836)
 
 - Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3836`, <http://127.0.0.1:3836/mobile> in a phone-sized window with touch → a run → tap plain text.
 - Runs: `?row=agent:mx-da-0001&screen=run` (conversation, dictation), `mx-ptm-0001` (agent working: Stop beside the icon), `mx-rua-heating` (request card). Text size: `localStorage` `autobyteus.phone.textSize` = `standard`, `large` or `largest`.

@@ -70,7 +70,7 @@
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
 import { computed, nextTick, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
-import { onScreenKeyboardShowing, useConversationTapToFold, useOnScreenKeyboardShowing, usePhoneFoldAvailable, useStayAtLatest } from '~/composables/agentInput/usePhoneComposerFold';
+import { useConversationTapToFold, useOnScreenKeyboardShowing, usePhoneFoldAvailable, useStayAtLatest } from '~/composables/agentInput/usePhoneComposerFold';
 import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
@@ -160,8 +160,6 @@ const composerFolded = computed(() => foldAvailable.value && hasComposer.value &
 watch(effectiveRunId, () => { folded.value = false; });
 watch(foldAvailable, (available) => { if (!available) folded.value = false; });
 const composerField = () => composerRegion.value?.querySelector('textarea') ?? null;
-const composerHasFocus = () => Boolean(composerRegion.value && document.activeElement instanceof HTMLElement
-  && composerRegion.value.contains(document.activeElement));
 const isTextField = (el: Element | null) => el instanceof HTMLTextAreaElement
   || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit'].includes(el.type));
 /** The person types in a request card with the keyboard up: the folded buttons stay away until the keyboard is gone, so
@@ -171,15 +169,9 @@ const answeringInConversation = ref(false);
 watch(keyboardShowing, (showing) => { answeringInConversation.value = showing && folded.value && isTextField(document.activeElement); });
 const voiceInput = useVoiceInputStore();
 const foldTap = useConversationTapToFold({
-  // The keyboard is open only when a text field of this screen has focus and the keyboard really shows (round 2: on
-  // Android the keyboard can be put away while the field keeps focus; that tap folds).
-  keyboardOpen: () => isTextField(document.activeElement) && onScreenKeyboardShowing(),
   mayFold: () => !folded.value && !(voiceInput.isStarting || voiceInput.isRecording || voiceInput.isTranscribing),
-  closeKeyboard: () => { (document.activeElement as HTMLElement | null)?.blur(); },
-  fold: () => {
-    if (composerHasFocus()) (document.activeElement as HTMLElement).blur();
-    folded.value = true;
-  },
+  closeKeyboard: () => { if (isTextField(document.activeElement)) (document.activeElement as HTMLElement).blur(); },
+  fold: () => { folded.value = true; },
 });
 const onConversationClick = (event: MouseEvent) => {
   if (!foldAvailable.value || !hasComposer.value) return;

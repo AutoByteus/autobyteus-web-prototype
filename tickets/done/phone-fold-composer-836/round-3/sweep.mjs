@@ -253,7 +253,7 @@ for (const cfg of CONFIGS) {
       s = await st(); ok('button unfolds with the field focused', !s.folded && s.focus);
       // Draft. Headless Chrome shows no on-screen keyboard: the field has focus but no keyboard, the case of a keyboard
       // put away with Back on Android (the founder's first-tap bug): the first tap folds, and the dot shows the draft.
-      // The keyboard-up path (first tap closes it, second folds) is checked on the Android emulator (emulator-walk.mjs).
+      // The keyboard-up path (one tap closes it and folds) is checked on the Android emulator (emulator-walk.mjs).
       await page.keyboard.type('A draft from the sweep');
       await tapPlain(); s = await st(); ok('field focused, no keyboard: first tap folds, dot shows the draft', s.folded && s.dot && !s.focus);
       await page.getByTestId('phone-folded-composer-open').tap(); await sleep(300);

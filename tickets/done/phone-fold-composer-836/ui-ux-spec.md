@@ -1,6 +1,6 @@
 # UI/UX Specification: folding the phone's message box (phone-fold-composer-836)
 
-Round 3, 2027-01-01. It replaces the December text, which is in this file's git history (`26de29da`).
+Round 3, 2027-01-01, with the founder's correction of the same day: one tap folds, also with the keyboard open. It replaces the December text, which is in this file's git history (`26de29da`).
 
 The final screenshots in `visual-references/` are normative. Every visible detail in them defines the requirement unless the section "Implementation Fidelity Boundary" says it is illustrative.
 
@@ -8,16 +8,16 @@ The final screenshots in `visual-references/` are normative. Every visible detai
 
 - Status: `Approved`
 - Request / ticket: `phone-fold-composer-836` (package `phone-fold-composer-836`), Task autobyteus-836, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Related requirements revision ID: `SR-009` (`requirements-doc.md` by the Solution Designer, `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/requirements-doc.md`). Where it and this specification differ, the requirements decide.
-- Related IDs: UC-001 to UC-005, UC-007 to UC-009, UC-017 to UC-022; DEC-003, DEC-004, DEC-008, DEC-009. Nothing in UC-023 (the node desktop's keyboard) is designed here.
+- Related requirements revision ID: `SR-013` (`requirements-doc.md` by the Solution Designer, `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836/tickets/in-progress/phone-fold-composer-836/requirements-doc.md`). Where it and this specification differ, the requirements decide.
+- Related IDs: UC-001 to UC-005, UC-007 to UC-009, UC-017 to UC-022; DEC-003, DEC-004, DEC-008, DEC-009, DEC-012. Nothing in UC-023 (the node desktop's keyboard) is designed here.
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Review URL: none this round. The founder: "No, you don't have to switch tail scale on. No worries."
 - Explicit user-confirmation reference:
   - The behavior, the founder, 2027-01-01: "if I tap in the main screen area, then the chat component, agents chat component will just, I don't know, it just goes into as a keyboard, right? ... I want to do input again. ... I just click it again."
   - The round, by the Solution Designer's own test (run `solution_designer_529aaf7328ab4ca5a0ba571f7910cbb3`, round 3 at `2c2714f8`, no changes asked), under the founder's rule of 2026-12-14: "if you have validated by yourself then I would say it's automatic approve".
   - The icon: the keyboard, chosen by the Solution Designer. The founder left it to him ("you know the best in the industry").
-  - The founder has not tried round 3 himself. He checks it on his phone in the built app before any release.
-  - After that test, three things changed, all without a new look: see "Changed after the test" in "Linked UI Reference Evidence".
+  - The founder tried the released fold himself (v1.5.24-beta.6, 2027-01-01): "super nice", and the blue dot "perfect". He changed one rule (DEC-012): "it feels weird when I have to click like two tabs and then it was collapsed to the keyboard icon ... Why not one tab, right?" ("tab" is "tap"). That is TR-004 now.
+  - Between the Solution Designer's test and that release, four things changed, all without a new look: see "Changed after the Solution Designer's test" in "Linked UI Reference Evidence".
 - Final check date: 2027-01-01
 
 ## Repository And Baseline Provenance
@@ -39,7 +39,7 @@ The final screenshots in `visual-references/` are normative. Every visible detai
   - While the agent works, the box's own red Stop stands beside the icon, also when a draft is waiting.
   - Only plain taps fold. Every control keeps its own meaning, and an agent's request card never folds the box.
   - Nothing folds while dictating: the box is the only place that shows the recording and can end it.
-  - With the keyboard up, the first tap only closes the keyboard.
+  - One tap folds, also with the keyboard up: it closes the keyboard and folds at once. To close only the keyboard, the person uses the phone's own way (Back on Android, the check mark on an iPhone).
   - Unfolding brings the cursor into the box, so the keyboard opens.
   - A conversation that shows its latest message keeps showing it when the box unfolds or grows, or the keyboard opens.
   - A run always opens with the box open; nothing is remembered.
@@ -49,7 +49,7 @@ The final screenshots in `visual-references/` are normative. Every visible detai
   - A blue filled button: too loud.
   - A bottom bar: it keeps taking room.
   - A count on the button: text has no count.
-  - One tap that closes the keyboard and folds at once: the draft would vanish the moment you stop typing.
+  - Two taps while the keyboard is up, the first only closing the keyboard: the founder tried it and it felt wrong. Every tap on the icon opens the keyboard, so each return to reading took two taps. The blue dot already says that a draft waits.
   - Unfolding without the cursor in the field: it always needs a second tap.
   - The icon turning into Stop: you could not type a follow-up while the agent works.
   - Folding while dictating, with the recording shown on the icon: a recording would run almost unseen.
@@ -78,7 +78,7 @@ The final screenshots in `visual-references/` are normative. Every visible detai
 | UC-003 / AC-002 | Scrolling, long press, clearing a selection, taps on anything that acts on a tap, and taps anywhere on a request card never fold | TR-002, VIS-012 |
 | UC-004 / AC-005 | Stop is beside the icon while the agent works, also with a draft waiting | UXJ-003, TR-006, TR-007, VIS-004, VIS-005 |
 | UC-005 / AC-006 | The icon shows that something is waiting | UXJ-002, VIS-003 |
-| UC-017 / AC-004 | With the keyboard up the tap only closes it; the next tap folds. After Android's Back the first tap folds | UXJ-002, TR-004 |
+| UC-017 / AC-004 | With the keyboard up, for the box or a request card's field, one tap closes it and folds the box; a second tap right after changes nothing. After Android's Back one tap folds too | UXJ-002, UXJ-006, TR-004 |
 | UC-018 / AC-011 | Nothing folds while dictating | UXJ-005, TR-011, VIS-014 |
 | UC-019 / AC-012 | The folded buttons step aside while he types in a request card | UXJ-006, TR-012, VIS-013 |
 | UC-020 / AC-017 | The latest message stays in view; a reader further up keeps the place; the header stays | TR-013, VIS-007, VIS-008, VIS-014 |
@@ -139,13 +139,12 @@ UXJ-004, UIS-003, VIS-009 and VIS-010 (December's Switch model rows, UC-006) are
 3. Scroll, open links or cards, read. Nothing folds or unfolds. A tool call's details cover the icon; going back, the box is still folded.
 4. Tap the icon. The box is back as it was, with the cursor in its field, and the keyboard opens. The header stays at the top and the box stands right above the keyboard. At the latest message, that message stays in view (VIS-007). Further up, the place is kept (VIS-008).
 - A double tap on the icon does the same and sends nothing.
-- If the keyboard was put away with Android's Back, the first plain tap folds.
+- If the keyboard was put away with Android's Back, the box stays; one plain tap folds.
 
 **UXJ-002: a draft waits.**
 1. Type in the box; the keyboard is up.
-2. Tap the conversation: the keyboard closes, the box stays.
-3. Tap again: the box folds and the icon has the blue dot (VIS-003).
-4. Tap the icon: text, files and skill tags are as they were.
+2. Tap the conversation once: the keyboard closes, the box folds, and the icon has the blue dot (VIS-003).
+3. Tap the icon: text, files and skill tags are as they were.
 - The dot shows for text other than spaces, for attached files and for skill tags.
 
 **UXJ-003: stop while folded.**
@@ -162,7 +161,7 @@ UXJ-004, UIS-003, VIS-009 and VIS-010 (December's Switch model rows, UC-006) are
 1. A tap anywhere on the card, also on its question, never folds or unfolds (VIS-012).
 2. Tap the card's text field: the keyboard opens, and the icon and Stop step aside so they never lie over the card's own Send (VIS-013).
 3. Send the answer from the card. The keyboard closes and the icon is back.
-- With the box open, a tap on the conversation while typing in a card closes the keyboard; the next tap folds.
+- With the box open, one tap on the conversation while typing in a card closes the keyboard and folds the box. What was typed in the card stays.
 
 ## Screen And Surface Specification
 
@@ -179,7 +178,7 @@ UXJ-004, UIS-003, VIS-009 and VIS-010 (December's Switch model rows, UC-006) are
 | TR-001 | UIS-001, no keyboard on the screen, not dictating | Plain tap on the conversation (text, empty space, code, tables) | Box gone, icon there | UIS-002 | The box stays in the page, hidden; its field loses the focus | Unfold, Stop, read |
 | TR-002 | UIS-001 or UIS-002 | Scroll or swipe; long press (over 0.5 s); a tap that clears a text selection; a tap on anything that acts on a tap (links, buttons, form fields, file chips, tool cards, expanders, pictures, video, "jump to latest", a failed turn's buttons); a tap anywhere on a request card, also in its first half second, when the card takes no input | Only that control's own response | Fold unchanged | The tap is judged by where it was made, even if the control redraws itself on the tap | — |
 | TR-003 | UIS-002 | Tap the icon | Box back, cursor in its field, keyboard opens | UIS-001 | The focus is given inside the tap (Safari asks for it). For the next 0.5 s the box takes no tap and the field keeps the focus, so a double tap never presses the Send that now stands there | Type, send, fold |
-| TR-004 | UIS-001, a text field of this screen has the focus (the box's or a request card's) and the keyboard shows | Plain tap on the conversation | The keyboard closes | UIS-001 | — | Plain tap folds (TR-001) |
+| TR-004 | UIS-001, a text field of this screen has the focus (the box's or a request card's) and the keyboard shows | Plain tap on the conversation | The keyboard closes and the box folds, with the dot when a draft waits | UIS-002 | The draft is unchanged. A second tap right after changes nothing. While dictating, only the keyboard closes (TR-011) | Unfold, Stop, read |
 | TR-005 | UIS-001 | Send | Today's | UIS-001; sending never folds | — | Fold |
 | TR-006 | UIS-002 | The agent starts to work | Stop appears left of the icon | UIS-002 with Stop | With or without a draft | Stop, unfold |
 | TR-007 | UIS-002 with Stop | Tap Stop | Spinner, lighter red | Stop goes when the agent stops | Today's stop | Unfold |
@@ -187,7 +186,7 @@ UXJ-004, UIS-003, VIS-009 and VIS-010 (December's Switch model rows, UC-006) are
 | TR-009 | A run without a box: read-only, an application's run, a computer that can't be reached, the Agent Builder's notice | Plain tap | None | No icon, ever | — | — |
 | TR-010 | UIS-002 | Another run is opened, or the screen is no longer a phone's (600 px or more) | — | The box is open | Nothing is saved | — |
 | TR-011 | UIS-001, dictation starting, recording or transcribing | Plain tap on the conversation | None | Unchanged | — | End the recording |
-| TR-012 | UIS-002 | The keyboard opens for a request card's field | The icon and Stop go | Folded, without buttons | They come back when the keyboard has gone, not when the field loses the focus | Answer |
+| TR-012 | UIS-002 | The keyboard opens for a request card's field | The icon and Stop go | Folded, without buttons | They come back when the keyboard has gone, not when the field loses the focus. A plain tap on the conversation closes the keyboard | Answer |
 | TR-013 | The latest message is in view (within 40 px of the end) | The box unfolds or grows, or the keyboard opens | The latest message moves up with the space | It stays in view | A reader further up keeps the top line | — |
 | TR-014 | UIS-001 or UIS-002, a plain tap that changes nothing (already folded, dictating) | — | None | Unchanged | The screen keeps the tap (its default action is prevented). Otherwise Chrome on Android slides a search panel over the bottom of the screen, where the icon is. A long press still selects text | — |
 
@@ -250,7 +249,7 @@ None added. The box and the icon change places at once; the existing press and s
 | Agent working, stopping | Stop | A simulated agent works after a send and stops on Stop (`prototype/mobile-runs/phoneRunSimulation.ts`). Some sample runs do not start to work on a sent message | The real status |
 | Message not delivered | TR-008 | `localStorage` `autobyteus.design.send.next` = `not_sent` or `unknown`, then send | The existing notice |
 | Dictation | TR-011 | Simulated: no microphone opens; the text is invented and arrives after about 3 s (`prototype/dictation/phoneDictation.ts`) | The phone app's dictation. The microphone shows only there, not in a phone browser |
-| On-screen keyboard | TR-004, TR-012, TR-013 | The browser's own (`visualViewport`) | The same; in the Android app, to be measured there |
+| On-screen keyboard | TR-012, TR-013 | The browser's own (`visualViewport`) | The same; in the Android app, to be measured there |
 | Conversations | Every screen | Invented, from the accepted baseline | Real content |
 
 ## Final Visual Reference Inventory
@@ -279,13 +278,14 @@ The pictures in `round-3/android/`, `round-2-sweep/` and `review-round-1/` are e
 - **Runnable UI reference:** `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`. Run `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port <port>`, and open `http://127.0.0.1:<port>/mobile` in a phone-sized window with touch. Then open a run.
 - **Ticket record:** `product-ticket.md`. **Review round:** `design-review-notes.md`.
 - **Checks on the final build:**
-  - `round-3/sweep.mjs` with `sweep-412-standard.txt` and `sweep-360-largest.txt`: every run on the phone's list, every control in them tapped, at two sizes. 124 chat screens (62 runs, 412×915 Standard and 360×780 Largest), 0 failed checks. 118 have a box; the other 6 are on a computer that can't be reached and show no box and no icon. Stop with a draft waiting was checked on 90; on the other 28 the sample agent does not start to work on a sent message.
-  - `round-3/android-walk.mjs` with `android/` (pictures and `walk.txt`): real touches and the real keyboard. 29 steps on an Android 15 emulator, Chrome 124, all as designed.
+  - `round-3/sweep.mjs` with `sweep-412-standard.txt` and `sweep-360-largest.txt`: every run on the phone's list, every control in them tapped, at two sizes. 124 chat screens (62 runs, 412×915 Standard and 360×780 Largest), 0 failed checks. 118 have a box; the other 6 are on a computer that can't be reached and show no box and no icon. Stop with a draft waiting was checked on 89; on the other 29 the sample agent does not start to work on a sent message, or had already finished. The 412 px sweep was repeated with the one-tap rule.
+  - `round-3/android-walk.mjs` with `android/` (pictures and `walk.txt`): real touches and the real keyboard. 29 steps on an Android 15 emulator, Chrome 124, all as designed. Repeated with the one-tap rule, also with two fast taps in a row.
 - **Changed after the Solution Designer's test of `2c2714f8`:**
   1. The pencil and the start page are gone.
   2. TR-013 also holds while the box grows for dictation. At 412 px its recording line covered the end of the last message.
   3. The room under the conversation grows with the Text size. At Largest, the bottom edge of a last card could reach 6 px under the icon.
   4. An Agent Builder run whose notice stands in the box's place counts as a run without a box (TR-009). The phone never shows one today.
+- **Changed after the founder tried the release:** one tap folds with the keyboard open (TR-004). No screen changed.
 
 ## Implementation Fidelity Boundary
 
@@ -296,7 +296,7 @@ The pictures in `round-3/android/`, `round-2-sweep/` and `review-round-1/` are e
   - the spoken names;
   - phones only;
   - the box's form untouched; the box stays in the page while folded;
-  - the keyboard is judged by the visible height together with the focus, not by the focus alone;
+  - for TR-012, the keyboard is judged by the visible height together with the focus, not by the focus alone;
   - the keyboard setting and "stay at the latest message" on the phone's run screen only.
 - **Does not prescribe** (how the reference does it, to help, not to copy):
   - "acts on a tap": a list of selectors checked along the tap's own path;
@@ -318,7 +318,6 @@ The pictures in `round-3/android/`, `round-2-sweep/` and `review-round-1/` are e
 - **A real iPhone** was not tried. The field gets its focus inside the tap, which Safari asks for. How the header behaves with the keyboard up is Safari's own there.
 - **The Android app** was not tried here, only Chrome. Whether its visible height shrinks with the keyboard as Chrome's does has to be measured in the app.
 - **Real dictation** was not tried; it is simulated here.
-- **The founder's own check** of this round is still to come, in the built app before a release.
 
 ## Final Consistency Check
 

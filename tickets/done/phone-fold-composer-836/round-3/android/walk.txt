@@ -6,13 +6,13 @@ selected: updated
 button                                         {"folded":false,"buttons":false,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":true,"vv":472,"vvTop":0,"ih":472,"scrollY":0,"header":4,"feed":56,"box":343,"meta":true}
 back                                           {"folded":false,"buttons":false,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":true,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":655,"meta":true}
 tap after back                                 {"folded":true,"buttons":true,"dot":false,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
-tap with keyboard                              {"folded":false,"buttons":false,"dot":false,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":655,"meta":true}
-second tap                                     {"folded":true,"buttons":true,"dot":true,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
+one tap with the keyboard open folds           {"folded":true,"buttons":true,"dot":true,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
+second tap changes nothing                     {"folded":true,"buttons":true,"dot":true,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
+two fast taps with the keyboard open           {"folded":true,"buttons":true,"dot":true,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
 reading up                                     {"folded":true,"buttons":true,"dot":true,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
 unfold while reading up                        {"folded":false,"buttons":false,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":true,"vv":472,"vvTop":0,"ih":472,"scrollY":0,"header":4,"feed":56,"box":343,"meta":true}
 left: width=device-width, initial-scale=1
-card keyboard: 1st tap on chat                 {"folded":false,"buttons":false,"dot":false,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":655,"meta":true}
-2nd tap folds                                  {"folded":true,"buttons":true,"dot":false,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
+card keyboard: one tap folds                   {"folded":true,"buttons":true,"dot":false,"stop":false,"focus":"BODY","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
 folded: typing in card                         {"folded":true,"buttons":false,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":false,"vv":472,"vvTop":0,"ih":472,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
 folded: Back                                   {"folded":true,"buttons":true,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":false,"vv":784,"vvTop":0,"ih":784,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
 folded: field again                            {"folded":true,"buttons":false,"dot":false,"stop":false,"focus":"TEXTAREA","inBox":false,"vv":472,"vvTop":0,"ih":472,"scrollY":0,"header":4,"feed":56,"box":null,"meta":true}
