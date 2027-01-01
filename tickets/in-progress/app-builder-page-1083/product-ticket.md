@@ -62,3 +62,7 @@ For the specification:
 "Yeah, then take it out.": the words Build and Change with their sentences are gone in every state. Above the apps stands "Choose an app to change it."; clicking and dragging both work. The design as a whole is not approved yet.
 
 For the specification: when an app is in the field, the App Builder gets its name and its folder; the chat shows only the name.
+
+Then, agreed with the Solution Designer: where the right side with the tab Apps is not shown, a link below the sentences, "Change one of your apps", opens it. Only with apps, and with none in the field.
+
+For the specification: the link in the App Builder's message carries the short id the App Builder chose (`/applications/vocabulary-trainer`). The product's real id is a long code made from the folder path; AutoByteus finds the installed app to the short id.

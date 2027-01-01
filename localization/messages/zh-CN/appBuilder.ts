@@ -16,6 +16,7 @@ export default {
   'appBuilder.field.change': '哪里要改？',
   'appBuilder.field.join': '：',
   'appBuilder.apps.hint': '选一个应用来修改。',
+  'appBuilder.apps.change': '修改你的一个应用',
   'appBuilder.apps.title': '你的应用',
   'appBuilder.apps.open': '打开',
   'appBuilder.apps.openApp': '打开{{name}}',
