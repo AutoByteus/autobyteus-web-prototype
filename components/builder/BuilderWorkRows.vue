@@ -59,7 +59,7 @@
       <button type="button" class="flex w-full items-center rounded-md py-1.5 pl-9 pr-3 text-left text-[0.8125rem] leading-5 text-gray-500 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" data-test="builder-work-earlier" @click="all = true">{{ t('agentBuilder.rows.earlier') }}</button>
     </li>
   </ul>
-  <BuilderDeleteDialog v-if="asked" :work="asked" @close="asked = null" />
+  <BuilderDeleteDialog v-if="asked" :text="t('agentBuilder.delete.text')" :working="store.byId(asked.id)?.state === 'working'" @close="asked = null" @delete="remove" />
 </template>
 
 <script setup lang="ts">
@@ -118,6 +118,12 @@ const ageAt = (iso: string) => { void minute.value; return history.formatRelativ
 const ageOf = (work: Work) => ageAt(new Date(work.lastAt).toISOString())
 
 const asked = ref<Work | null>(null)
+const remove = async () => {
+  const { id } = asked.value!
+  asked.value = null
+  if (openId.value === id) await router.push('/agent-builder')
+  store.remove(id)
+}
 const closeDrawer = () => useAppLayoutStore().closeMobileMenu()
 /** The row opens the conversation; the row of the open one folds and unfolds, as in the app's run lists. */
 const openRow = (work: Work) => { if (work.id === openId.value) fold(work.id, !isUnfolded(work.id)); closeDrawer() }

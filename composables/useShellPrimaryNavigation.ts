@@ -21,7 +21,8 @@ export type ShellPrimaryNavKey =
   | 'memory'
   | 'nodes'
   | 'projects'
-  | 'agentBuilder';
+  | 'agentBuilder'
+  | 'appBuilder';
 
 export interface ShellPrimaryNavItem {
   key: ShellPrimaryNavKey;
@@ -38,6 +39,8 @@ const allShellPrimaryNavItems: readonly ShellPrimaryNavItem[] = [
   { key: 'agentOrgs', labelKey: 'shell.navigation.agentOrgs', icon: 'heroicons:building-office-2' },
   // evaluations-927 (design): the place where agents are made, tested and improved, after the lists of them.
   { key: 'agentBuilder', labelKey: 'shell.navigation.agentBuilder', icon: 'heroicons:wrench-screwdriver' },
+  // autobyteus-1083 (design): its sibling, the place where apps are built and changed.
+  { key: 'appBuilder', labelKey: 'shell.navigation.appBuilder', icon: 'heroicons:squares-plus' },
   { key: 'projects', labelKey: 'shell.navigation.projects', icon: 'heroicons:briefcase' },
   { key: 'applications', labelKey: 'shell.navigation.applications', icon: 'heroicons:squares-2x2' },
   { key: 'skills', labelKey: 'shell.navigation.skills', icon: 'heroicons:sparkles' },
@@ -70,6 +73,8 @@ export function resolveShellPrimaryRoute(key: ShellPrimaryNavKey): RouteLocation
       return '/projects';
     case 'agentBuilder':
       return '/agent-builder';
+    case 'appBuilder':
+      return '/app-builder';
   }
 }
 
@@ -103,6 +108,8 @@ export function isShellPrimaryRouteActive(key: ShellPrimaryNavKey, { path, query
       return path.startsWith('/projects');
     case 'agentBuilder':
       return path.startsWith('/agent-builder');
+    case 'appBuilder':
+      return path.startsWith('/app-builder');
   }
 }
 
@@ -145,6 +152,9 @@ export function useShellPrimaryNavigation(): {
       }
       if (item.key === 'agentBuilder') {
         return isFeatureAvailableInRuntime('agentBuilder');
+      }
+      if (item.key === 'appBuilder') {
+        return isFeatureAvailableInRuntime('appBuilder');
       }
       return true;
     });

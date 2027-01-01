@@ -33,6 +33,7 @@ import modelRoutingSettingsMessages from './modelRoutingSettings';
 import vaultSettingsMessages from './vaultSettings';
 import projectMessages from './projects';
 import agentBuilderMessages from './agentBuilder';
+import appBuilderMessages from './appBuilder';
 import generatedShellMessages from './shell.generated';
 import shellMessages from './shell';
 // run-section-baseline-refresh-775: the run section's view menu and empty states (2102e534b9).
@@ -100,6 +101,7 @@ const zhCnMessages: TranslationCatalog = {
   ...vaultSettingsMessages,
   ...projectMessages,
   ...agentBuilderMessages,
+  ...appBuilderMessages,
   ...generatedShellMessages,
   ...shellMessages,
   ...workspaceFolderMessages,

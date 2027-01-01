@@ -1,3 +1,4 @@
+import { appIdOfHref } from '~/composables/useAppLinks';
 import { computed } from 'vue';
 import type { Ref } from 'vue';
 import MarkdownIt from 'markdown-it';
@@ -223,7 +224,8 @@ export const useMarkdownSegments = (
       for (const child of children) {
         if (child.type === 'link_open') {
           const href = child.attrGet?.('href') || '';
-          const destination = resolveEventMonitorMarkdownFileDestination(href);
+          // autobyteus-1083 (design): the address of an app's page is no file (composables/useAppLinks.ts).
+          const destination = appIdOfHref(href) ? { kind: 'not-file' as const } : resolveEventMonitorMarkdownFileDestination(href);
           const linkState = destination.kind === 'invalid-file'
             ? 'invalid-file'
             : destination.kind === 'valid'

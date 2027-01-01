@@ -26,7 +26,7 @@ import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTa
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID, isTemporaryRunId } from '~/utils/chat/chatDefaults'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import { useLocalization } from '~/composables/useLocalization'
-import { isBuilderRun } from '~/utils/builderRuns'
+import { builderPathOf, isBuilderRun } from '~/utils/builderRuns'
 
 /**
  * The standalone agent run view (the chat run view, D-17): the product run header with ⚙ and ＋,
@@ -73,8 +73,8 @@ const childPlaceholder = computed(() => {
  * workspace, approval and model config (REQ-013, CR-001).
  */
 const startNewChatForRun = async () => {
-  // evaluations-927 (design): ＋ on a conversation with the Agent Builder starts another one there.
-  if (isBuilderRun(target.value?.context.state.runId)) return void await router.push('/agent-builder')
+  // evaluations-927 (design): ＋ on a conversation with the Agent Builder or App Builder starts another one there.
+  if (isBuilderRun(target.value?.context.state.runId)) return void await router.push(builderPathOf(target.value?.context.state.runId))
   const config = target.value?.context.config
   if (config) await runStart.copyAgentFromConfig(config)
 }

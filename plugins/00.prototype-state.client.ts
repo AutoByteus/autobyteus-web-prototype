@@ -2,7 +2,7 @@ import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
 import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers'
 import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
 import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
-import { isBuilderRun } from '~/utils/builderRuns'
+import { builderStoreIdOf, isBuilderRun } from '~/utils/builderRuns'
 import { nodeAnswers } from '~/prototype/phone-accounts/phoneConnection'
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import { agentIdOfSemanticWorkspace, semanticTreeOf, type SemanticTreeEntry } from '~/prototype/memory-semantic/semanticMemoryFixture'
@@ -96,7 +96,7 @@ const overlayAfterActions: Record<string, string[]> = { agentDefinition: ['reloa
 // applications-baseline-refresh-732: `application` and `applicationHost` (the catalog, an application's record, entering it) run the
 // source's own code against the local fixtures (prototype/applications/applicationsWorld.mjs, answered below and by utils/apolloClient.ts).
 // token-area-baseline-refresh-687: Token Statistics asks for its range, filters and state (the token_* scenarios) as the source does.
-const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'nodeComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'agentBuilder'])
+const sourceLoadedStores = new Set(['sharedFolders', 'managedComputers', 'nodeComputers', 'application', 'applicationHost', 'applicationRuns', 'applicationLinks', 'mobileNodeSession', 'mobileRunOpening', 'phoneAccess', 'nodeList', 'nodeServerUpdate', 'nodeAccess', 'nodeAutoUpdate', 'remoteCollaborationStore', 'remoteCollaborationOffers', 'remoteCollaborationCapability', 'nodeChangeDialog', 'remoteRuns', 'updateNotifications', 'notificationCenter', 'updateChecksCapability', 'updateAutomation', 'projects', 'projectTasks', 'skillSources', 'tokenUsageMeter', 'tokenUsageAnalytics', 'tokenUsageRunStatistics', 'taskWorkerTasks', 'taskLocator', 'definitionProblems', 'delegatedLaunchDraft', 'memoryExplorerStore', 'memoryInspectorStore', 'memorySearchStore', 'memoryJournalStore', 'integrations', 'semanticMemory', 'memoryBrowse', 'extensions', 'voiceInput', 'privateNetworkNodes', 'thisNodeAccess', 'ownVpn', 'applicationListing', 'applicationPackages', 'personProfile', 'applicationsCapability', 'applicationsPage', 'windowsSetup', 'windowsFolderPick', 'teamStreamRecovery', 'agentRunStreamReachability', 'agentBuilder', 'appBuilder'])
 
 const localActions: Record<string, Set<string>> = {
   appFontSize: new Set(['initialize', 'setPreset', 'resetToDefault']),
@@ -862,16 +862,16 @@ export default defineNuxtPlugin({
           })
         })
       }
-      // evaluations-927 (design): the Agent Builder's conversations are runs of the app; their builder is played by
-      // prototype/builder/builderWorld.mjs.
+      // evaluations-927 (design): the conversations of the Agent Builder and the App Builder (autobyteus-1083) are runs of the app; prototype/builder/
+      // and prototype/appBuilder/ play them.
       if (store.$id === 'agentRun') {
         const run = store as any
         const { sendUserInputAndSubscribe, interruptGeneration } = run
         run.sendUserInputAndSubscribe = async () => {
           const runId = (pinia._s.get('agentSelection') as any)?.selectedRunId
-          return isBuilderRun(runId) ? (pinia._s.get('agentBuilder') as any).send(runId) : sendUserInputAndSubscribe()
+          return isBuilderRun(runId) ? (pinia._s.get(builderStoreIdOf(runId)) as any).send(runId) : sendUserInputAndSubscribe()
         }
-        run.interruptGeneration = (runId?: string) => (isBuilderRun(runId) ? ((pinia._s.get('agentBuilder') as any).stop(runId), true) : interruptGeneration(runId))
+        run.interruptGeneration = (runId?: string) => (isBuilderRun(runId) ? ((pinia._s.get(builderStoreIdOf(runId)) as any).stop(runId), true) : interruptGeneration(runId))
       }
       if (store.$id === 'agentTeamRun') {
         const run = store as any
@@ -1010,8 +1010,8 @@ export default defineNuxtPlugin({
     // the source's own send/open/hydration code owns. Store snapshots are
     // applied when stores are created, but not re-applied on navigation into
     // a chat run, so a just-sent chat or an opened stored run is not reset.
-    // evaluations-927 (design): a conversation with the Agent Builder is one of them.
-    const isChatRunRoute = (): boolean => (window.location.pathname === '/chat' && new URLSearchParams(window.location.search).has('id')) || /^\/agent-builder\/./.test(window.location.pathname)
+    // evaluations-927 (design): a conversation with the Agent Builder or the App Builder is one of them.
+    const isChatRunRoute = (): boolean => (window.location.pathname === '/chat' && new URLSearchParams(window.location.search).has('id')) || /^\/(agent|app)-builder\/./.test(window.location.pathname)
     // project-manager-ux: the left panel is part of the app frame, so moving to the Projects pages
     // keeps its runs and what is open, as in the product. Its stores are not reset to a page's
     // captured snapshot after the first page.

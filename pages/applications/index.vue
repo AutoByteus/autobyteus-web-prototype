@@ -17,6 +17,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <!-- autobyteus-1083 (design): the way to an app of his own, as Create Agent on the Agents page. -->
+          <NuxtLink to="/app-builder" data-testid="applications-build" class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">{{ $t('appBuilder.buildAnApp') }}</NuxtLink>
           <button
             v-if="owner"
             type="button"

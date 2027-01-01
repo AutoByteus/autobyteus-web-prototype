@@ -13,6 +13,8 @@
 //   apps_settings_save_fails  saving a secret is refused by the node (the vault is not available)
 //   apps_page_unavailable     the node has no page for the application (full mode's "failed to initialize" state)
 
+import { isBuiltApp } from '../appBuilder/appBuilderWorld.mjs'
+
 export const APPLICATION_SCENARIOS = Object.freeze({
   apps_settings_load_fails: 'Applications: reading an application\'s settings fails (the setup page shows the error and blocks entry).',
   apps_settings_save_fails: 'Applications: saving a secret setting is refused because the key vault is not available.',
@@ -219,6 +221,8 @@ export function applicationAvailableExecutionResources(applicationId = 'sample-a
 // ---- The application's own settings (configuration) -----------------------------------------------------------
 
 const FIELDS = {
+  // autobyteus-1083 (design): a built app with something missing; its Open leads to its page (starting state 'many').
+  'holiday-planner': [{ key: 'weatherKey', kind: 'secret', label: 'Weather service key', description: 'For the forecast of your places.', required: true }],
   'sample-app': [],
   'tide-planner': [
     { key: 'crewName', kind: 'text', label: 'Crew name', description: 'Shown at the top of every synthetic plan.', required: true, maxLength: 40 },
@@ -239,8 +243,12 @@ const FIELDS = {
   ],
 }
 
+/** autobyteus-1083 (design): an app the App Builder built has no settings at first. */
+const fieldsOf = (applicationId) => FIELDS[applicationId] ?? (isBuiltApp(applicationId) ? [] : null)
+
 /** The saved rows each application starts with (a value, or a secret's state). */
 const initialRows = (scenario) => ({
+  'holiday-planner': {},
   'sample-app': {},
   'tide-planner': { crewName: { value: 'Harbor crew' }, planningStyle: { value: 'calm' }, serviceToken: { secret: 'NOT_SET' } },
   'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: scenario === 'apps_settings_save_fails' ? 'UNAVAILABLE' : 'NOT_SET' } },
@@ -287,7 +295,7 @@ export function applicationsRestAnswer(method, pathname, body, state) {
   let match = pathname.match(/\/applications\/([^/]+)\/configuration$/)
   if (match) {
     const applicationId = decodeURIComponent(match[1])
-    if (!FIELDS[applicationId]) return json(404, { detail: `Application '${applicationId}' was not found.` })
+    if (!fieldsOf(applicationId)) return json(404, { detail: `Application '${applicationId}' was not found.` })
     const world = worldOf(state)
     if (method === 'GET') {
       if (scenario === 'apps_settings_load_fails') return json(404, { detail: `Application '${applicationId}' was not found.` })
@@ -323,7 +331,7 @@ export function applicationsRestAnswer(method, pathname, body, state) {
   match = pathname.match(/\/applications\/([^/]+)\/page$/)
   if (match && method === 'GET') {
     const applicationId = decodeURIComponent(match[1])
-    if (!FIELDS[applicationId] || scenario === 'apps_page_unavailable') return json(404, { detail: `Application '${applicationId}' was not found.` })
+    if (!fieldsOf(applicationId) || scenario === 'apps_page_unavailable') return json(404, { detail: `Application '${applicationId}' was not found.` })
     const pagePath = `/application-pages/${encodeURIComponent(applicationId)}/${PAGE_TOKEN}`
     return json(200, { pagePath, entryAssetPath: `${pagePath}/assets/ui/index.html` })
   }

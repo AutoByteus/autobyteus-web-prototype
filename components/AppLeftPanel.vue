@@ -89,6 +89,7 @@
               <RunningApplicationRows v-if="item.key === 'applications'" />
               <!-- evaluations-927 (design): the pieces of work of the Agent Builder, directly under its row (the same pattern). -->
               <BuilderWorkRows v-if="item.key === 'agentBuilder'" />
+              <AppBuilderWorkRows v-if="item.key === 'appBuilder'" />
             </li>
           </ul>
         </nav>
@@ -132,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import AppBuilderWorkRows from '~/components/appBuilder/AppBuilderWorkRows.vue';
 import BuilderWorkRows from '~/components/builder/BuilderWorkRows.vue';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { computed, nextTick, onMounted } from 'vue';
@@ -186,7 +188,7 @@ const { rowSelected } = useChatDraftRows();
 
 // While a Draft row is selected, it (not the Chat row) is the selected row (REQ-003).
 const isNavRowActive = (key: ShellPrimaryNavKey): boolean =>
-  isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value) && !(key === 'agentBuilder' && Boolean(route.params.id));
+  isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value) && !((key === 'agentBuilder' || key === 'appBuilder') && Boolean(route.params.id));
 
 const isSettingsActive = computed(() => route.path.startsWith('/settings'));
 const showSettingsNavigation = computed(() => isFeatureAvailableInRuntime('desktopSettings'));

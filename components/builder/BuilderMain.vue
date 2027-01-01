@@ -20,9 +20,9 @@
            nothing above it moves. The free height is shared out: above what one can do here, between it and the title, and at the end. -->
       <div class="flex shrink-0 flex-col items-center px-4 sm:px-6" :class="$style.top">
         <div class="grow-[4]" />
-        <BuilderInfo />
+        <BuilderInfo :ways="[{ word: t('agentBuilder.way.create'), text: t('agentBuilder.way.createText') }, { word: t('agentBuilder.way.improve'), text: t('agentBuilder.way.improveText') }]" />
         <div class="grow-[5]" />
-        <BuilderTitle class="relative pt-8 [@media(min-height:720px)_and_(max-height:800px)]:pt-6 [@media(max-height:719px)]:pt-3" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
+        <BuilderTitle class="relative pt-8 [@media(min-height:720px)_and_(max-height:800px)]:pt-6 [@media(max-height:719px)]:pt-3" :title="AGENT_BUILDER.name" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
       <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:720px)_and_(max-height:800px)]:pb-4 [@media(min-height:720px)_and_(max-height:800px)]:pt-8 [@media(max-height:719px)]:pb-2 [@media(max-height:719px)]:pt-3">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
@@ -70,7 +70,7 @@
             @reset-all="draft.members = {}"
             @layout="membersLayout = $event"
           />
-          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-8 [@media(min-height:720px)_and_(max-height:800px)]:mt-6 [@media(max-height:719px)]:mt-3" :kind="draft.subject?.kind ?? null" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
+          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" class="mt-8 [@media(min-height:720px)_and_(max-height:800px)]:mt-6 [@media(max-height:719px)]:mt-3" scope="agentBuilder" :ideas="ideasFor(draft.subject?.kind ?? null)" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`agentBuilder.ideas.${key}`))" />
         </div>
         <BuilderPackage v-else />
       </div>
@@ -99,7 +99,7 @@ import { useChatComposerOptions } from '~/composables/chat/useChatComposerOption
 import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'
-import type { Builder } from '~/prototype/builder/builderWorld.mjs'
+import { AGENT_BUILDER, type Builder } from '~/prototype/builder/builderWorld.mjs'
 import { sameRunWorkspaceChoice } from '~/services/workspace/runWorkspaceChoice'
 import { startModelCatalog } from '~/services/runSettings/startModelCatalog'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
@@ -111,6 +111,7 @@ import { DEFAULT_AGENT_RUNTIME_KIND } from '~/types/agent/AgentRunConfig'
 import type { AgentConfigOverride } from '~/types/agent/TeamRunConfig'
 import type { RunMemberSettingChange, RunMemberSettingReset } from '~/types/runSettings/RunSettings'
 import { effectiveAutoExecuteTools, isAutoApproveLockedForRuntime } from '~/utils/agentRunRuntimeDraftPolicy'
+import { ideasFor } from '~/utils/builderIdeas'
 import { readChatLastModel, type ChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 import { explicitChatModelConfig } from '~/utils/runSettings/explicitModelConfig'

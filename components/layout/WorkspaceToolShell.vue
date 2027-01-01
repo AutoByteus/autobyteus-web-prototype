@@ -203,8 +203,8 @@ const rightDrawerBackdropStyle = computed(() => ({
 }));
 
 const closeRightDrawer = (): void => {
-  // Closed over the page says nothing about beside it: the Agent Builder is open again when there is room.
-  if (props.startSurface && props.startToolsOf !== 'builder' && isRightDrawerOpen.value) startTools.closeTools();
+  // Closed over the page says nothing about beside it: a builder's page is open again when there is room.
+  if (props.startSurface && props.startToolsOf === 'chat' && isRightDrawerOpen.value) startTools.closeTools();
   isRightDrawerOpen.value = false;
 };
 

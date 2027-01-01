@@ -20,6 +20,6 @@ const store = useAgentBuilderStore()
 const { showBuilder } = useBuilderSide()
 // Files and Terminal use the workspace chosen in the message field.
 provide(START_SURFACE_WORKSPACE, computed(() => startSurfaceWorkspaceOf(store.draft.workspace)))
-watch(() => store.canBuild, (ready) => { builderPage.value = { ready }; if (ready) showBuilder() }, { immediate: true })
+watch(() => store.canBuild, (ready) => { builderPage.value = { of: 'builder', ready }; if (ready) showBuilder() }, { immediate: true })
 onBeforeUnmount(() => { builderPage.value = null })
 </script>

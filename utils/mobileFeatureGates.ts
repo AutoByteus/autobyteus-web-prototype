@@ -16,6 +16,7 @@ export type MobileFeatureId =
   | 'applicationIframe'
   | 'projects'
   | 'agentBuilder'
+  | 'appBuilder'
   | 'browser';
 
 const supportedMobileFeatures = new Set<MobileFeatureId>([
@@ -64,6 +65,9 @@ export function mobileFeatureForRouteLocation(input: {
   }
   if (path.startsWith('/agent-builder')) {
     return 'agentBuilder';
+  }
+  if (path.startsWith('/app-builder')) {
+    return 'appBuilder';
   }
   if (path.startsWith('/settings')) {
     const section = String(input.query?.section ?? '').toLowerCase();

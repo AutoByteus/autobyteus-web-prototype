@@ -5,6 +5,7 @@ import {
   AGENT_BUILDER, BUILDER_FOLDER, PACKAGED, answer as answerWork, answerReviewer, createdSubjects, deleteWork, fileText, listWorks, setLanguage, startWithTarget, startWithWords, stopWork,
   type Builder, type BuilderTarget, type Work, type WorkLine, type WorkPart, type WorkStart,
 } from '~/prototype/builder/builderWorld.mjs'
+import { APP_BUILDER } from '~/prototype/appBuilder/appBuilderWorld.mjs'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useAgentActivityStore } from '~/stores/agentActivityStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
@@ -51,6 +52,7 @@ const OUR_TEAM = {
 }
 type TeamOfBuilder = Pick<AgentTeamDefinition, 'id' | 'name' | 'coordinatorMemberName'> & { nodes: readonly { memberName: string; ref: string }[] }
 export const BUILDER_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
+export const APP_BUILDER_AVATAR = '/prototype-assets/app-builder-avatar.png'
 const ROOT = BUILDER_FOLDER.replace(/\/[^/]+$/, '')
 
 const WORKSPACE = { workspaceId: 'workspace-prototype', workspaceRootPath: ROOT, displayName: 'prototype-workspace', kind: 'filesystem' as const }
@@ -158,8 +160,9 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   const files = useRunFileChangesStore()
   let timer: ReturnType<typeof setInterval> | null = null
 
-  /** Seeds: `missing` has no builder until the user imported the package in Settings; `two` has a second builder. */
+  /** Seeds: `missing` has no builder until the user imported the package in Settings; `two` has a second builder; `older` has the package from before the App Builder (autobyteus-1083). */
   const packageThere = ref(seededPackage() !== 'missing')
+  const packageOlder = ref(seededPackage() === 'older')
   /** Who can do the work on this node, ours first. */
   const builders = computed<Builder[]>(() => [
     ...agents.sharedAgentDefinitions.map((entry) => ({ kind: 'agent' as const, entry })),
@@ -170,7 +173,8 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   /** Until the lists were read, nothing is known to be missing. */
   const canBuild = computed(() => (agents.agentDefinitions.length && teams.agentTeamDefinitions.length ? builders.value.length > 0 : packageThere.value))
   /** Settings → Agent Packages imported our package (utils/apolloClient.ts). */
-  const imported = () => { localStorage.setItem(PACKAGE_KEY, 'added'); packageThere.value = true; refresh(); return JSON.parse(JSON.stringify(packages.agentPackages)) }
+  const imported = () => { localStorage.setItem(PACKAGE_KEY, 'added'); packageThere.value = true; packageOlder.value = false; refresh(); return JSON.parse(JSON.stringify(packages.agentPackages)) }
+  const updated = imported
   /** autobyteus-1068 (design): Settings → Agent Packages removed our package. */
   const removed = () => {
     localStorage.setItem(PACKAGE_KEY, 'missing'); packageThere.value = false; refresh()
@@ -182,6 +186,7 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
   if (typeof window !== 'undefined') window.addEventListener('storage', (event) => {
     if (event.key !== PACKAGE_KEY || (event.newValue !== 'missing') === packageThere.value) return
     packageThere.value = event.newValue !== 'missing'
+    packageOlder.value = event.newValue === 'older'
     if (!packageThere.value) packages.agentPackages = packages.agentPackages.filter((entry) => entry.source !== BUILDER_PACKAGE_URL)
     listCreated()
   })
@@ -202,6 +207,14 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (creator.defaultLaunchConfig) creator.defaultLaunchConfig = null
     if (!agents.agentDefinitions.some((entry) => entry.id === REVIEWER)) agents.agentDefinitions.push(copyOf(creator, { id: REVIEWER, name: 'Agent Package Reviewer', description: "Checks the creator's work.", instructions: '', ownershipScope: 'TEAM_LOCAL', ownerTeamId: OURS, ownerTeamName: OUR_TEAM.name }))
   }
+  /** autobyteus-1083 (design): the App Builder, one agent of the same package. */
+  const listAppBuilder = () => {
+    const at = agents.agentDefinitions.findIndex((entry) => entry.id === APP_BUILDER.id)
+    if (!packageThere.value || packageOlder.value) { if (at >= 0) agents.agentDefinitions.splice(at, 1); return }
+    const model = agents.agentDefinitions.find((entry) => entry.id === 'agent-writer')
+    const description = 'Builds apps for you and changes the ones you have.'
+    if (at < 0 && model) agents.agentDefinitions.push(copyOf(model, { id: APP_BUILDER.id, name: APP_BUILDER.name, description, instructions: description, category: 'app-builder', avatarUrl: APP_BUILDER_AVATAR, defaultLaunchConfig: null }))
+  }
   /** The package's agents come and go with the package. */
   const listBuilder = () => {
     const [model] = packages.agentPackages
@@ -213,6 +226,12 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
       })
     }
     for (const entry of [...agents.agentDefinitions, ...teams.agentTeamDefinitions]) if (WHAT[entry.id]) entry.description = WHAT[entry.id]!
+    listAppBuilder()
+    const own = packages.agentPackages.find((entry) => entry.source === BUILDER_PACKAGE_URL)
+    if (own) {
+      own.updateInfo = { ...own.updateInfo, status: packageOlder.value ? 'UPDATE_AVAILABLE' : 'UP_TO_DATE', canUpdate: packageOlder.value, message: packageOlder.value ? 'Update available.' : 'Up to date.' } as typeof own.updateInfo
+      own.sharedAgentCount = packageOlder.value ? 21 : 22
+    }
     // A copy of the example team; its picture is not its own.
     for (const entry of teams.agentTeamDefinitions) if (entry.name === 'Video Team' && entry.avatarUrl) entry.avatarUrl = null
     listOurs()
@@ -431,5 +450,5 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     if (focus) focusField.value += 1
   }
 
-  return { subjects, dragged, carrying, focusField, ideaInField, writeIdea, put, builders, canBuild, imported, removed, packageMissing, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, treeRowsOf, isWorking, refresh, byId, byRun, show, teamOf, focusMember, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
+  return { subjects, dragged, carrying, focusField, ideaInField, writeIdea, put, builders, canBuild, imported, updated, removed, packageMissing, packageOlder, chosenBuilder, draft, clearDraft, works, statusOf, treeOf, treeRowsOf, isWorking, refresh, byId, byRun, show, teamOf, focusMember, openBefore, startWords, startTarget, send, stop, remove, isBuilderRun, fileText }
 })

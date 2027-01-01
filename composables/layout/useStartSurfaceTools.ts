@@ -13,10 +13,10 @@ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
 const readStored = (key: string, first: boolean): boolean => {
   try { return first ? localStorage.getItem(key) !== '0' : localStorage.getItem(key) === '1' } catch { return first }
 }
-/** The Agent Builder's main page (evaluations-927, design) keeps its own choice, and is open at first (REQ-018). */
-export type StartToolsOf = 'chat' | 'builder'
-const KEYS: Record<StartToolsOf, string> = { chat: 'autobyteus.chat.startToolsOpen', builder: 'autobyteus.agentBuilder.toolsOpen' }
-const stored: Record<StartToolsOf, Ref<boolean>> = { chat: ref(readStored(KEYS.chat, false)), builder: ref(readStored(KEYS.builder, true)) }
+/** The main pages of the Agent Builder (evaluations-927, design) and the App Builder (autobyteus-1083) keep their own choice, and are open at first (REQ-018). */
+export type StartToolsOf = 'chat' | 'builder' | 'apps'
+const KEYS: Record<StartToolsOf, string> = { chat: 'autobyteus.chat.startToolsOpen', builder: 'autobyteus.agentBuilder.toolsOpen', apps: 'autobyteus.appBuilder.toolsOpen' }
+const stored: Record<StartToolsOf, Ref<boolean>> = { chat: ref(readStored(KEYS.chat, false)), builder: ref(readStored(KEYS.builder, true)), apps: ref(readStored(KEYS.apps, true)) }
 
 export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
@@ -27,7 +27,7 @@ export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   }
   const toolsOpen = computed(() => startToolsOpen.value && isRightPanelVisible.value)
   // The panel's own close button hides the shared panel; the start surface remembers it closed.
-  watch(isRightPanelVisible, (visible) => { if (!visible && startToolsOpen.value && insideBuilder.value === (of === 'builder')) writeStored(false) })
+  watch(isRightPanelVisible, (visible) => { if (!visible && startToolsOpen.value && (insideBuilder.value ?? 'chat') === of) writeStored(false) })
   const openTools = () => {
     writeStored(true)
     setRightPanelVisible(true)

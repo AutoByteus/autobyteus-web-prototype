@@ -346,6 +346,11 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
     await new Promise<void>(done => setTimeout(done, 2000))
     return { data: { importAgentPackage: useAgentBuilderStore().imported() } }
   }
+  // autobyteus-1083 (design): an older copy of it gets the App Builder by its update.
+  if (name === 'UpdateAgentPackage' && request.variables?.packageId === 'package-autobyteus-agents') {
+    await new Promise<void>(done => setTimeout(done, 2000))
+    return { data: { updateAgentPackage: useAgentBuilderStore().updated() } }
+  }
   // autobyteus-1068 (design): removing it again, so that New chat's hint comes back.
   if (name === 'RemoveAgentPackage' && request.variables?.packageId === 'package-autobyteus-agents') {
     await new Promise<void>(done => setTimeout(done, 600))

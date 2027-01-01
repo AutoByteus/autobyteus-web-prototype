@@ -1,9 +1,10 @@
-/** `builder` (evaluations-927, design): only on the Agent Builder's main page. */
-export type WorkspaceToolName = 'builder' | 'projects' | 'files' | 'teamMembers' | 'terminal' | 'progress' | 'usage' | 'artifacts' | 'browser' | 'computers'
+/** `builder` (evaluations-927, design) is only on the Agent Builder's main page, `apps` (autobyteus-1083) only on the App Builder's. */
+export type WorkspaceToolName = 'builder' | 'apps' | 'projects' | 'files' | 'teamMembers' | 'terminal' | 'progress' | 'usage' | 'artifacts' | 'browser' | 'computers'
 
 /** Projects comes first, before Files (projects-always-on D-002). */
 export const WORKSPACE_TOOL_ORDER: readonly WorkspaceToolName[] = [
   'builder',
+  'apps',
   'projects',
   'files',
   'teamMembers',
@@ -16,7 +17,7 @@ export const WORKSPACE_TOOL_ORDER: readonly WorkspaceToolName[] = [
 ]
 
 export interface WorkspaceToolOrderInput {
-  includeBuilder?: boolean
+  builderTab?: 'builder' | 'apps' | null
   includeProjects?: boolean
   includeFiles?: boolean
   includeTeam?: boolean
@@ -24,14 +25,14 @@ export interface WorkspaceToolOrderInput {
 }
 
 export const getWorkspaceToolOrder = ({
-  includeBuilder = false,
+  builderTab = null,
   includeProjects = true,
   includeFiles = true,
   includeTeam = true,
   includeBrowser = true,
 }: WorkspaceToolOrderInput = {}): WorkspaceToolName[] => {
   return WORKSPACE_TOOL_ORDER.filter((tool) => {
-    if (tool === 'builder') return includeBuilder
+    if (tool === 'builder' || tool === 'apps') return tool === builderTab
     if (tool === 'projects') return includeProjects
     if (tool === 'files') return includeFiles
     if (tool === 'teamMembers') return includeTeam

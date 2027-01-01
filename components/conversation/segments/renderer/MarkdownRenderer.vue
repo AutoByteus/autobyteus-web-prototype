@@ -25,6 +25,7 @@ import { useMarkdownSegments } from '~/composables/useMarkdownSegments';
 import { useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl';
 import { useLoadedImages } from '~/composables/useLoadedImages';
 import { useKeepPlace } from '~/composables/workspace/useKeepPlace';
+import { useAppLinks } from '~/composables/useAppLinks';
 import { useLocalization } from '~/composables/useLocalization';
 import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
 import type { MarkdownImageResourceResolver } from '~/utils/markdownImageResource';
@@ -68,6 +69,9 @@ const { resolvedUrlsBySource, errorsBySource } = useAuthorizedObjectUrlMap(
 const segments = computed(() => parsedSegments.value);
 
 const markdownRendererContainer = ref<HTMLElement | null>(null);
+
+/** autobyteus-1083 (design): a link to an app opens the app. */
+const appLinks = useAppLinks(markdownRendererContainer, segments);
 
 const keepPlace = useKeepPlace();
 /** The address a picture loads from; null until its bytes are there. */
@@ -168,6 +172,7 @@ const handleLinkClick = (event: MouseEvent) => {
   if (handleFileAction(event, target)) return;
   const anchor = target.closest('a');
   if (!anchor) return;
+  if (appLinks.follow(event, anchor)) return;
 
   // Same-document and scheme-less links are decided here, before the external rule would resolve them
   // against the page's own http(s) address; the browser default would hand them to the router (a 404).
@@ -278,6 +283,38 @@ watch(
 .markdown-renderer-segments .event-monitor-file-action-link:focus-visible {
   outline: 2px solid rgb(99 102 241);
   outline-offset: 2px;
+}
+
+/* An app, alone in its paragraph: the app's own main button. */
+.markdown-renderer-segments .markdown-body a.app-open-button {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 0.5rem;
+  background: rgb(37 99 235);
+  padding: 0.5rem 1rem;
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-decoration: none;
+  transition: background-color 150ms;
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-button:hover {
+  background: rgb(29 78 216);
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-button:focus-visible {
+  outline: 2px solid rgb(59 130 246);
+  outline-offset: 2px;
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-gone {
+  color: inherit;
+  cursor: text;
+  font-weight: inherit;
+  text-decoration: none;
 }
 
 .markdown-renderer-segments .event-monitor-file-action-links {

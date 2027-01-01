@@ -1,8 +1,8 @@
 <template>
-  <!-- The place's name where New chat has its agent's, and below it who does the work here. With several builders on the node,
+  <!-- The place's name where New chat has its agent's, and below it who does the work here, unless it has the place's own name. With several builders on the node,
        an arrow chooses who gets the message. -->
   <div ref="rootRef" class="flex max-w-full flex-col items-center">
-    <h1 v-if="!several" class="px-3 py-1 text-center text-[1.5rem] font-semibold leading-tight tracking-tight text-gray-900 sm:text-[1.75rem]">{{ AGENT_BUILDER.name }}</h1>
+    <h1 v-if="!several" class="px-3 py-1 text-center text-[1.5rem] font-semibold leading-tight tracking-tight text-gray-900 sm:text-[1.75rem]">{{ title }}</h1>
     <div v-else class="relative max-w-full">
       <h1 class="flex justify-center">
         <button
@@ -17,7 +17,7 @@
           @click="toggle"
           @keydown.down.prevent="open || toggle()"
         >
-          {{ AGENT_BUILDER.name }}
+          {{ title }}
           <Icon icon="heroicons:chevron-down" class="h-5 w-5 shrink-0 text-gray-400 transition-transform duration-150 group-hover:text-gray-600 motion-reduce:transition-none" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
         </button>
       </h1>
@@ -32,7 +32,7 @@
         </button>
       </div>
     </div>
-    <p v-if="current" class="mt-0.5 max-w-full truncate px-3 text-center text-sm text-gray-500" data-testid="builder-current">{{ t('agentBuilder.by', { name: current.name }) }}</p>
+    <p v-if="current && current.name !== title" class="mt-0.5 max-w-full truncate px-3 text-center text-sm text-gray-500" data-testid="builder-current">{{ t('agentBuilder.by', { name: current.name }) }}</p>
   </div>
 </template>
 
@@ -41,9 +41,9 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderAvatar from './BuilderAvatar.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { AGENT_BUILDER, type Builder } from '~/prototype/builder/builderWorld.mjs'
+import type { Builder } from '~/prototype/builder/builderWorld.mjs'
 
-const props = defineProps<{ builders: readonly Builder[]; current: Builder | null }>()
+const props = defineProps<{ title: string; builders: readonly Builder[]; current: Builder | null }>()
 const emit = defineEmits<{ (event: 'choose', builder: Builder): void }>()
 const { t } = useLocalization()
 const several = computed(() => props.builders.length > 1 && props.current)

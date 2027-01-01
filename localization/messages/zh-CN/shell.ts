@@ -23,6 +23,7 @@ const shellMessages = {
   'shell.navigation.memory': '记忆',
   'shell.navigation.nodes': '节点',
   'shell.navigation.agentBuilder': 'Agent Builder',
+  'shell.navigation.appBuilder': 'App Builder',
   'shell.navigation.projects': '项目',
   'shell.navigation.workspaces': '工作区',
   'shell.navigation.settings': '设置',

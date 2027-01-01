@@ -23,6 +23,7 @@ const shellMessages = {
   'shell.navigation.memory': 'Memory',
   'shell.navigation.nodes': 'Nodes',
   'shell.navigation.agentBuilder': 'Agent Builder',
+  'shell.navigation.appBuilder': 'App Builder',
   'shell.navigation.projects': 'Projects',
   'shell.navigation.workspaces': 'Workspaces',
   'shell.navigation.settings': 'Settings',

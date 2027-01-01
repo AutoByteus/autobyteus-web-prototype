@@ -12,6 +12,8 @@
 // (REQ-005). Its "Latest signals" list has web links (new-tab and plain); a click on one is sent to the host as a link
 // request, as the SDK does, and AutoByteus decides (its box, or open at once when trusted). Invented titles and addresses.
 
+import { builtPage } from '../appBuilder/appBuilderWorld.mjs'
+
 const SIGNALS = [
   { title: 'Agents that run on your own machine', href: 'https://x.com/signaldesk_demo/status/1865020418820517', newTab: true },
   { title: 'Show HN: a local-first agent workspace', href: 'https://news.ycombinator.com/item?id=42318807', newTab: false },
@@ -29,7 +31,18 @@ const PAGES = {
   'signal-desk': { title: 'Signal Desk', mark: 'SD', color: '#7c3aed', tagline: 'Runs on your node · nothing is posted', job: 'Sorting incoming signals…', unit: 'Sorted:', field: 'Reply draft', links: true },
 }
 
+/** autobyteus-1083 (design): an app the App Builder built: its lists, or that it is still empty. Plain, as a first version is. */
+const builtPageHtml = ({ title, sections, empty }, launchSearch) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2937;font:16px/1.5 Inter,system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:40px 24px}
+h1{margin:0 0 28px;font-size:30px;line-height:1.2;letter-spacing:-.02em}h2{margin:32px 0 6px;font-size:17px}ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e5e7eb}li span+span{color:#6b7280;text-align:right}p{color:#4b5563}</style></head><body>
+<main><h1>${title}</h1>${sections.length ? sections.map((section) => `<h2>${section.title}</h2><ul>${section.rows.map(([name, more]) => `<li><span>${name}</span><span>${more}</span></li>`).join('')}</ul>`).join('') : `<p>${empty}</p>`}</main>
+<script>(function(){var q=new URLSearchParams(${JSON.stringify(launchSearch)}||location.search);var id=q.get('autobyteusApplicationId');var launch=q.get('autobyteusIframeLaunchId');if(!id||!launch)return;parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.ui.ready',payload:{applicationId:id,iframeLaunchId:launch}},'*');})()</script>
+</body></html>`
+
 export function fullModePageHtml(applicationId, launchSearch = '', startedAt = null) {
+  const built = builtPage(applicationId)
+  if (built) return builtPageHtml(built, launchSearch)
   const page = PAGES[applicationId] ?? PAGES['sample-app']
   const started = Number(startedAt) || Date.now()
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

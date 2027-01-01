@@ -13,6 +13,9 @@
  * a page reload does too on the baseline.
  */
 
+// autobyteus-1083 (design): the apps the App Builder built are installed from their folders, like any folder application.
+import { builtPackages, removeApp } from '../appBuilder/appBuilderWorld.mjs'
+
 export const APPLICATIONS_SETTINGS_SEEDS = Object.freeze({
   '': 'A verified listing: an installed application with an update, an installed one, one to install, one that needs a newer AutoByteus; one folder install.',
   more: 'The rarer card states: an update that needs a newer AutoByteus, an install another window is running (3 s), an installed application the listing no longer holds; and a file install.',
@@ -89,7 +92,10 @@ function initialWorld(seed) {
 export function applicationsSettingsWorldOf(state) {
   const seed = String(state.applicationsSettings ?? '')
   if (!state.applicationsSettingsWorld || state.applicationsSettingsWorld.seed !== seed) state.applicationsSettingsWorld = initialWorld(seed)
-  return state.applicationsSettingsWorld
+  const world = state.applicationsSettingsWorld
+  const built = ['empty', 'new_node'].includes(seed) ? [] : builtPackages()
+  world.packages = [...world.packages.filter((row) => !row.appId), ...built]
+  return world
 }
 
 /** A busy install ends when its time is up (the first read starts the clock). */
@@ -186,6 +192,7 @@ export function applicationsSettingsOperation(name, variables, state) {
       return { reloadApplicationPackage: packageList(world) }
     case 'RemoveApplicationPackage':
       state.lastDelayMs = 600
+      if (world.packages.some((row) => row.appId && row.packageId === variables.packageId)) removeApp(variables.packageId)
       world.packages = world.packages.filter((row) => row.packageId !== variables.packageId)
       return { removeApplicationPackage: packageList(world) }
     default:
@@ -223,14 +230,14 @@ export function catalogApplicationsOf(state, baseApplications) {
   // applications-page-774 (design): a folder that holds several applications adds each of them.
   const rows = world.packages.flatMap((row) => (row.apps ? row.apps.map((app) => ({ ...row, name: app, folderApp: true })) : [row]))
   return rows.map((row) => {
-    const key = row.kind === 'LISTING' ? row.listingId : slugOf(row.name)
+    const key = row.kind === 'LISTING' ? row.listingId : row.appId ?? slugOf(row.name)
     const known = baseApplications.find((application) => application.id === CATALOG_IDS[key])
     // applications-page-774 (design): a listing install shows the list's description (illustrative).
     if (known) return { ...known, packageId: row.packageId, iconAssetPath: null, ...(row.kind === 'LISTING' && ENTRIES[row.listingId] ? { description: ENTRIES[row.listingId].description } : {}) }
     const entry = row.kind === 'LISTING' ? ENTRIES[row.listingId] : null
     return {
       ...baseApplications[0], id: key, localApplicationId: key, packageId: row.packageId, name: row.name, iconAssetPath: null,
-      description: entry?.description ?? `A synthetic application ${row.kind === 'BUILT_IN' ? 'that ships with AutoByteus' : `installed from ${row.kind === 'FILE' ? 'a file' : row.kind === 'LOCAL_PATH' ? 'a folder' : 'the listing'}`}.`,
+      description: entry?.description ?? row.description ?? `A synthetic application ${row.kind === 'BUILT_IN' ? 'that ships with AutoByteus' : `installed from ${row.kind === 'FILE' ? 'a file' : row.kind === 'LOCAL_PATH' ? 'a folder' : 'the listing'}`}.`,
       executionResourceSlots: [], bundleResources: [],
     }
   })

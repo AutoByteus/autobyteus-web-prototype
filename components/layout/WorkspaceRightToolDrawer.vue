@@ -1,7 +1,7 @@
 <template>
-  <!-- An agent is dragged out of it to the message field (Agent Builder): it makes way. -->
+  <!-- An agent or app is dragged out of it to the message field (Agent Builder, App Builder): it makes way. -->
   <div
-    v-if="!builder.carrying"
+    v-if="!carrying"
     data-test="workspace-right-tool-drawer-backdrop"
     class="fixed inset-0 z-40 bg-black/30"
     :style="{ ...props.backdropStyle, zIndex: drawerBackdropZIndex }"
@@ -16,7 +16,7 @@
     :aria-label="title"
     tabindex="-1"
     class="fixed inset-y-0 right-0 z-50 flex max-w-full flex-col overflow-hidden bg-white shadow-2xl sm:max-w-[92vw]"
-    :class="builder.carrying ? 'pointer-events-none opacity-0' : ''"
+    :class="carrying ? 'pointer-events-none opacity-0' : ''"
     :style="{ width: `${width}px`, zIndex: drawerZIndex }"
   >
     <div class="min-h-0 flex-1 overflow-hidden">
@@ -26,12 +26,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useAccessibleDrawer } from '~/composables/useAccessibleDrawer';
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
+import { useAppBuilderStore } from '~/stores/appBuilderStore';
 import RightSideTabs from './RightSideTabs.vue';
 
 const builder = useAgentBuilderStore();
+const appBuilder = useAppBuilderStore();
+const carrying = computed(() => builder.carrying || appBuilder.carrying);
 
 const props = defineProps<{
   title: string

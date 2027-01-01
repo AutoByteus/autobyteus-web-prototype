@@ -43,14 +43,15 @@ export function useRightSideTabs() {
     return target && 'collaborationMessages' in target ? target.collaborationMessages : null;
   });
 
-  /** evaluations-927 (design): the Agent Builder's main page has the tab Builder, first and open from the start (REQ-018). Its conversations are as any other. */
-  const ofBuilder = computed(() => Boolean(builderPage.value?.ready));
+  /** evaluations-927 (design): the Agent Builder's main page has the tab Builder, the App Builder's (autobyteus-1083) the tab Apps, first and open from the start (REQ-018). Their conversations are as any other. */
+  const builderTab = computed(() => (builderPage.value?.ready ? builderPage.value.of : null));
 
   const tabLabels = computed<Record<TabName, string>>(() => {
     resolvedLocale.value;
 
     return {
       builder: t('agentBuilder.tab'),
+      apps: t('appBuilder.tab'),
       projects: t('shell.rightTabs.projects'),
       files: t('shell.rightTabs.files'),
       teamMembers: messages.value?.rootKind === 'agent_org'
@@ -67,9 +68,9 @@ export function useRightSideTabs() {
 
   const allTabs = computed<RightSideTabDefinition[]>(() => {
     // Projects is on desktop only; the mobile runtime has no Projects (mobileFeatureGates).
-    return getWorkspaceToolOrder({ includeBuilder: ofBuilder.value, includeProjects: isFeatureAvailableInRuntime('projects') }).map((name) => ({
+    return getWorkspaceToolOrder({ builderTab: builderTab.value, includeProjects: isFeatureAvailableInRuntime('projects') }).map((name) => ({
       name,
-      pinned: name === 'builder',
+      pinned: name === builderTab.value,
       label: tabLabels.value[name],
       ariaLabel: name === 'teamMembers' && messages.value?.rootKind === 'agent_org'
         ? t('shell.rightTabs.agentOrg')
@@ -92,7 +93,7 @@ export function useRightSideTabs() {
 
   /** The collaboration scope key, else `standalone:<runId>` for a standalone run, else null. */
   const contextualScopeKey = computed<string | null>(() => {
-    if (builderPage.value) return builderPage.value.ready ? 'agent-builder' : null;
+    if (builderPage.value) return builderTab.value && `main page:${builderTab.value}`;
     const target = activeContextStore.activeWorkspaceTarget;
     if (messages.value) return `${messages.value.rootKind}:${messages.value.rootRunId}`;
     return target?.kind === 'standalone_agent' ? `standalone:${target.context.state.runId}` : null;
@@ -118,7 +119,7 @@ export function useRightSideTabs() {
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
-    if (ofBuilder.value) { activeTab.value = 'builder'; return; }
+    if (builderTab.value) { activeTab.value = builderTab.value; return; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
     if (!scopeKey) return;

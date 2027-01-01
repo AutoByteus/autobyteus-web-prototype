@@ -1,0 +1,348 @@
+/**
+ * autobyteus-1083 (design): the App Builder of this window's node, simulated, with the apps it built. Everything is invented.
+ *
+ * A piece of work is an ordinary conversation with one agent. As the package's agent does, it puts a new, empty app on the node at
+ * once, proposes the parts, and after one yes hands them one after the other to a team; what the page shows of that is only the app's
+ * line in the list, which it reads from the app's Project. Minutes and hours are seconds here.
+ *
+ * Starting state, no visible control: localStorage `autobyteus.prototype.appBuilder` =
+ *   not set (five apps) | 'none' (no app, no conversation) | 'one' | 'many' (also one that can't be opened, one without a Project, one
+ *   whose state can't be read) | 'setting_up' (the first app is being set up) | 'tools_missing' (Node.js and git are missing).
+ * What was done is kept in `autobyteus.prototype.appBuilderWorld`; an example world nobody touched starts anew after some minutes.
+ */
+import * as EN from './appBuilderScripts.mjs'
+import * as ZH from './appBuilderScripts.zh.mjs'
+
+const SEED_KEY = 'autobyteus.prototype.appBuilder'
+const WORLD_KEY = 'autobyteus.prototype.appBuilderWorld'
+const FORM = 3
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+const RENEW_AFTER = 5 * MINUTE
+/** How long the team takes for one part here; the examples' longer, so that it is seen. */
+const PART = 14_000
+const SLOW_PART = 10 * MINUTE
+const FOLDER = '/Users/sample/AutoByteus-Apps'
+
+export const APP_BUILDER = { kind: 'agent', id: 'app-builder', name: 'App Builder' }
+export const appPageOf = (appId) => `/applications/${appId}`
+
+let language = 'en'
+const scripts = () => (language === 'zh' ? ZH : EN)
+const T = () => scripts().TEXT
+const read = (key) => { try { return globalThis.localStorage?.getItem(key) ?? null } catch { return null } }
+const save = () => { try { globalThis.localStorage?.setItem(WORLD_KEY, JSON.stringify(memory)) } catch { /* this page only */ } }
+
+// ---- The conversations ----
+let memory = null
+const entry = (work, from, part, at = Date.now()) => { work.lines += 1; work.log.push({ id: `${work.id}-${work.lines}`, from, at, part }) }
+const say = (work, text, at) => entry(work, 'builder', { type: 'text', text }, at)
+const hear = (work, text, at, files = []) => { entry(work, 'user', { type: 'text', text }, at); work.log.at(-1).files = files }
+const command = (text, output, status = 'success') => ({ type: 'command', name: 'run_bash', arguments: { command: text }, status, result: output })
+const tool = (name, args, result) => ({ type: 'tool', name, arguments: args, result })
+const make = (id, at, more = {}) => ({ id, target: null, sentence: '', appId: null, plan: null, phase: null, stopped: false, createdAt: at, lines: 0, log: [], queue: [], nextAt: 0, builder: null, model: null, ...more })
+const enqueue = (work, steps, now = Date.now()) => { work.queue = steps; work.nextAt = now + (steps[0]?.wait ?? 0) }
+const button = (app) => `[${T().open(app.name)}](${appPageOf(app.id)})`
+
+const appOf = (id) => world().apps.find((app) => app.id === id) ?? null
+const taskOf = (app) => app.tasks.find((task) => task.state === 'doing') ?? app.tasks.find((task) => task.state === 'todo') ?? null
+
+// A step: { wait, quiet?, say? | do? | act? }. While a `quiet` one waits, the team works and the App Builder itself does not.
+const setUpSteps = (work) => [
+  { wait: 1200, say: T().settingUp },
+  { wait: 900, do: command('node --version && npm --version && git --version', 'v24.11.0\n11.6.1\ngit version 2.51.0') },
+  { wait: 1500, do: command('node scripts/create-app.mjs --folder ~/AutoByteus-Apps', 'Created the app from the template.') },
+  { wait: 9000, do: command('npm install', 'added 212 packages in 41s') },
+  { wait: 7000, do: command('npm run install:app', 'Built. Installed on this node.') },
+  { wait: 500, act: 'appThere' },
+]
+const agreeStep = (work, wait = 1800) => ({ wait, act: 'propose' })
+const buildSteps = (app, from) => {
+  const next = app.tasks[from + 1]
+  return [
+    { wait: PART, quiet: true, act: 'partDone', at: from },
+    { wait: 1500, do: command('npm run install:app', 'Built. Installed on this node.') },
+    { wait: 500, act: next ? 'nextPart' : 'finish', at: from },
+  ]
+}
+const nameFrom = (wish) => {
+  if (language === 'zh') return wish.replace(/^\s*(请|帮)?(我)?(们)?(想要|需要|想|要|做|建)*\s*(一个|个)?/, '').replace(/的?应用.*$/, '').replace(/[，。,.!！?？：:].*$/, '').slice(0, 8) || '我的应用'
+  const after = /\b(?:that|which|for|to)\s+(.+)$/i.exec(wish)?.[1] ?? wish
+  const words = after.replace(/[^\p{L}\p{N}\s-]/gu, '').split(/\s+/).filter((word) => word && !/^(an?|the|my|our|me|us|new|app|i|want|need|can|and|of|with|from|for|in|on|to|please|every|is|are|it|this|that|do|paper|today)$/i.test(word))
+  const picked = (words.length > 2 ? words.slice(1) : words).slice(0, 2)
+  return picked.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || 'My App'
+}
+const idOf = (name) => {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-app'
+  let id = base
+  for (let at = 2; world().apps.some((app) => app.id === id); at += 1) id = `${base}-${at}`
+  return id
+}
+
+const ACTS = {
+  appThere(work, step, now) {
+    const idea = scripts().IDEAS.find((candidate) => candidate.match.test(work.sentence))
+    const name = idea?.name ?? nameFrom(work.sentence)
+    const app = { id: idea?.id ?? idOf(name), name, description: work.sentence, tasks: [], project: false, stopped: false }
+    if (world().apps.some((other) => other.id === app.id)) app.id = idOf(app.id)
+    world().apps.push(app)
+    Object.assign(work, { appId: app.id, plan: idea?.parts ?? T().generic, phase: 'agree' })
+    say(work, `${T().there(app.name, appPageOf(app.id))}\n\n${T().plan(work.plan)}`, now)
+  },
+  propose(work, step, now) { work.phase = 'agree'; say(work, work.plan.length > 1 ? T().plan(work.plan) : T().planOne(work.plan[0]), now) },
+  start(work, step, now) {
+    const app = appOf(work.appId)
+    if (!app) return
+    if (!app.project) entry(work, 'builder', tool('create_project', { name: app.name, folder: `${FOLDER}/${app.id}/app` }, `Created the Project ${app.name}.`), now)
+    const from = app.tasks.length
+    app.project = true
+    app.tasks.push(...work.plan.map((part) => ({ title: part.title, state: 'todo' })))
+    for (const part of work.plan) entry(work, 'builder', tool('create_project_task', { title: part.title, description: part.text }, `Created the Task ${part.title}.`), now)
+    run(work, app, from, now)
+    say(work, T().started(app.tasks[from].title), now)
+    work.plan = null
+    work.queue.push(...buildSteps(app, from))
+  },
+  partDone(work, step) { const app = appOf(work.appId); if (app?.tasks[step.at]) app.tasks[step.at].state = 'done' },
+  nextPart(work, step, now) {
+    const app = appOf(work.appId)
+    if (!app) return
+    run(work, app, step.at + 1, now)
+    say(work, T().partIn(app.tasks[step.at].title, app.tasks[step.at + 1].title), now)
+    work.queue.push(...buildSteps(app, step.at + 1))
+  },
+  finish(work, step, now) { const app = appOf(work.appId); if (app) say(work, `${T().ready(app.tasks.length > 1)}\n\n${button(app)}\n\n${T().use}`, now) },
+  goOn(work, step, now) {
+    const app = appOf(work.appId)
+    const at = app.tasks.indexOf(taskOf(app))
+    for (const other of world().works) if (other !== work && other.appId === app.id) other.queue = []
+    run(work, app, at, now)
+    say(work, T().goOn(app.tasks[at].title), now)
+    work.queue.push(...buildSteps(app, at))
+  },
+  repaired(work, step, now) { const app = appOf(work.appId); app.refused = false; say(work, `${T().repaired}\n\n${button(app)}`, now) },
+}
+const run = (work, app, at, now) => {
+  app.stopped = false
+  app.tasks[at].state = 'doing'
+  entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: app.tasks[at].title }, 'The team has started.'), now)
+}
+
+const nextSteps = (work, text) => {
+  const { match } = T()
+  const app = appOf(work.appId)
+  const plan = (...parts) => { work.plan = parts; return [agreeStep(work)] }
+  if (work.phase === 'tools') return [{ wait: 1500, do: command('node --version && git --version', 'command not found: node', 'error') }, { wait: 900, say: T().toolsStill }]
+  if (!app) return setUpSteps(work)
+  if (work.phase === 'agree' && match.no.test(text)) { work.phase = null; return [{ wait: 1200, say: T().noPlan }] }
+  if (work.phase === 'agree' && match.yes.test(text)) { work.phase = null; return [{ wait: 1500, act: 'start' }] }
+  const task = taskOf(app)
+  if (match.going.test(text)) return [{ wait: 1500, say: task ? T().going(task.title, app.tasks.filter((entry) => entry.state === 'done').length, app.tasks.length) : T().notBuilding }]
+  if (match.goOn.test(text)) return task ? [{ wait: 1800, act: 'goOn' }] : [{ wait: 1200, say: T().notBuilding }]
+  if (app.refused && match.repair.test(text)) return [{ wait: 1800, do: command('npm run install:app', 'Built. Installed on this node.') }, { wait: 1500, act: 'repaired' }]
+  if (match.thanks.test(text)) return [{ wait: 1000, say: T().welcome }]
+  if (match.next.test(text)) { work.plan = [T().nextPart]; work.phase = 'agree'; return [{ wait: 2000, say: T().next(app.name) }] }
+  if (match.simpler.test(text)) return plan(T().simpler)
+  if (match.broken.test(text)) return plan(T().fixed)
+  const words = text.split(/[:：]/).pop().trim()
+  const title = words && words.length < 60 ? words.replace(/[.。]$/, '').replace(/^(an?|the)\s+/i, '').replace(/^./, (letter) => letter.toUpperCase()) : T().changeTitle
+  return plan({ title, text: T().changeText })
+}
+/** What the team builds goes on when he writes in between. */
+const react = (work, text, now = Date.now()) => {
+  const building = work.queue.some((step) => step.quiet) ? work.queue : []
+  const due = work.nextAt
+  const steps = nextSteps(work, text)
+  enqueue(work, [...steps, ...building.map((step, at) => (at ? step : { ...step, wait: Math.max(1000, due - now) }))], now)
+}
+
+const advance = (work, now) => {
+  let changed = false
+  while (work.queue.length && now >= work.nextAt) {
+    const [step, ...others] = work.queue
+    work.queue = others
+    const at = work.nextAt
+    if (step.say) say(work, step.say, at)
+    if (step.do) entry(work, 'builder', step.do, at)
+    if (step.act) ACTS[step.act](work, step, at)
+    work.nextAt = at + (work.queue[0]?.wait ?? 0)
+    changed = true
+  }
+  return changed
+}
+
+// ---- The examples ----
+const exampleApp = (id, done = Infinity, more = {}) => {
+  const { name, description, tasks } = scripts().APPS[id]
+  return { id, name, description, tasks: tasks.map((title, at) => ({ title, state: at < done ? 'done' : 'todo' })), project: true, stopped: false, ...more }
+}
+const finished = (id, app, sentence, parts, at) => {
+  const work = make(id, at, { sentence, appId: app.id })
+  hear(work, sentence, at)
+  say(work, T().settingUp, at)
+  say(work, `${T().there(app.name, appPageOf(app.id))}\n\n${T().plan(parts)}`, at + 2 * MINUTE)
+  hear(work, scripts().EXAMPLES.yes, at + 4 * MINUTE)
+  const give = (part, when) => entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: part.title }, 'The team has started.'), when)
+  const put = (when) => entry(work, 'builder', command('npm run install:app', 'Built. Installed on this node.'), when)
+  give(parts[0], at + 5 * MINUTE)
+  say(work, T().started(parts[0].title), at + 5 * MINUTE)
+  parts.slice(1).forEach((part, index) => { const when = at + (index + 1) * 40 * MINUTE; put(when); give(part, when); say(work, T().partIn(parts[index].title, part.title), when) })
+  put(at + parts.length * 40 * MINUTE)
+  say(work, `${T().ready(true)}\n\n${button(app)}\n\n${T().use}`, at + parts.length * 40 * MINUTE)
+  return work
+}
+const createWorld = (seed) => {
+  const now = Date.now()
+  const words = scripts().EXAMPLES
+  const next = { form: FORM, seed, language, createdAt: now, touched: false, serial: 1, apps: [], works: [] }
+  memory = next
+  if (seed === 'none') return next
+  if (seed === 'setting_up' || seed === 'tools_missing') {
+    const sentence = seed === 'setting_up' ? words.reading : words.plants
+    const work = make('a-first', now - 20_000, { sentence })
+    hear(work, sentence, now - 20_000)
+    if (seed === 'setting_up') {
+      const [first, versions, created, ...others] = setUpSteps(work)
+      say(work, first.say, now - 18_000)
+      entry(work, 'builder', versions.do, now - 17_000)
+      entry(work, 'builder', created.do, now - 15_000)
+      enqueue(work, others.map((step, at) => (at ? step : { ...step, wait: 60_000 })), now)
+    } else {
+      entry(work, 'builder', command('node --version && git --version', 'command not found: node', 'error'), now - 15_000)
+      say(work, T().tools, now - 14_000)
+      work.phase = 'tools'
+    }
+    next.works.push(work)
+    return next
+  }
+  const reading = exampleApp('reading-group', 1)
+  reading.tasks[1].state = 'doing'
+  const talk = make('a-reading', now - 70 * MINUTE, { sentence: words.reading, appId: reading.id })
+  hear(talk, words.reading, now - 70 * MINUTE)
+  say(talk, T().settingUp, now - 70 * MINUTE)
+  for (const step of setUpSteps(talk)) if (step.do) entry(talk, 'builder', step.do, now - 69 * MINUTE)
+  say(talk, `${T().there(reading.name, appPageOf(reading.id))}\n\n${T().plan(words.readingParts)}`, now - 68 * MINUTE)
+  hear(talk, words.yes, now - 55 * MINUTE)
+  entry(talk, 'builder', tool('create_project', { name: reading.name, folder: `${FOLDER}/${reading.id}/app` }, `Created the Project ${reading.name}.`), now - 54 * MINUTE)
+  entry(talk, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: reading.tasks[0].title }, 'The team has started.'), now - 54 * MINUTE)
+  say(talk, T().started(reading.tasks[0].title), now - 54 * MINUTE)
+  entry(talk, 'builder', command('npm run install:app', 'Built. Installed on this node.'), now - 8 * MINUTE)
+  entry(talk, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: reading.tasks[1].title }, 'The team has started.'), now - 7 * MINUTE)
+  say(talk, T().partIn(reading.tasks[0].title, reading.tasks[1].title), now - 7 * MINUTE)
+  next.apps.push(reading)
+  enqueue(talk, buildSteps(reading, 1).map((step, at) => (at ? step : { ...step, wait: SLOW_PART })), now)
+  next.works.push(talk)
+  if (seed === 'one') return next
+
+  const vocabulary = exampleApp('vocabulary-trainer')
+  const workshop = exampleApp('workshop-bookings', 2, { stopped: true })
+  workshop.tasks[2].state = 'doing'
+  const recipes = exampleApp('family-recipes')
+  next.apps.push(vocabulary, workshop, recipes, exampleApp('club-members', 2))
+  next.works.push(finished('a-vocabulary', vocabulary, words.vocabulary, scripts().APPS['vocabulary-trainer'].tasks.map((title, at) => ({ title, text: IDEA_TEXTS(at) })), now - 6 * HOUR))
+  const waiting = make('a-workshop', now - 26 * HOUR, { target: { id: workshop.id, name: workshop.name }, sentence: words.workshop, appId: workshop.id, stopped: true })
+  hear(waiting, `${workshop.name}${T().join}${words.workshop}`, now - 26 * HOUR)
+  say(waiting, T().planOne(words.workshopPart), now - 26 * HOUR)
+  hear(waiting, words.yes, now - 25 * HOUR)
+  entry(waiting, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: workshop.tasks[2].title }, 'The team has started.'), now - 25 * HOUR)
+  say(waiting, T().started(workshop.tasks[2].title), now - 25 * HOUR)
+  next.works.push(waiting, finished('a-recipes', recipes, words.recipes, words.recipesParts, now - 5 * DAY))
+  if (seed === 'many') {
+    for (const id of ['allotment-diary', 'choir-songbook', 'holiday-planner', 'house-rules', 'pocket-money', 'tool-library', 'training-log']) next.apps.push(exampleApp(id))
+    Object.assign(appIn(next, 'choir-songbook'), { refused: true })
+    Object.assign(appIn(next, 'training-log'), { project: false, tasks: [] })
+    Object.assign(appIn(next, 'pocket-money'), { unread: true })
+  }
+  return next
+}
+const IDEA_TEXTS = (at) => (language === 'zh'
+  ? ['自己录入，或从一张列表里粘贴。', '一次十个，几分钟就好。', '答错的词第二天再考。'][at]
+  : ['type them in, or paste them from a list.', 'ten at a time, in a few minutes.', 'what you got wrong is asked again the next day.'][at])
+const appIn = (state, id) => state.apps.find((app) => app.id === id)
+
+const world = () => {
+  const seed = read(SEED_KEY) || ''
+  if (!memory) {
+    try { memory = JSON.parse(read(WORLD_KEY) || 'null') } catch { memory = null }
+    if (memory && !memory.touched && (Date.now() - memory.createdAt > RENEW_AFTER || memory.language !== language)) memory = null
+  }
+  if (!memory || memory.form !== FORM || memory.seed !== seed) { memory = createWorld(seed); save() }
+  return memory
+}
+/** The examples follow the app's language until the user did something in them. */
+export const setLanguage = (next) => {
+  if (next === language) return
+  language = next
+  if (memory && !memory.touched) memory = null
+}
+
+// ---- What the page reads ----
+const partOf = (line) => (line.part.type === 'text' ? line.part : { id: line.id, status: 'success', ...line.part })
+const viewOf = (work) => ({
+  id: work.id, target: work.target, sentence: work.sentence, builder: work.builder, model: work.model, createdAt: work.createdAt, lastAt: work.log.at(-1)?.at ?? work.createdAt, offline: work.stopped,
+  /** The App Builder itself writes or runs something. */
+  writing: Boolean(work.queue.length && !work.queue[0].quiet),
+  /** It, or the team it gave a part to. */
+  working: work.queue.length > 0,
+  log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], part: partOf(line) })),
+})
+export const listWorks = () => {
+  const now = Date.now()
+  let changed = false
+  for (const work of world().works) changed = advance(work, now) || changed
+  if (changed) save()
+  return world().works.map(viewOf).sort((a, b) => b.lastAt - a.lastAt)
+}
+/** The state of an app, from its Project: the Task at work and whether the team on it is active. */
+export const listApps = () => world().apps.map(({ id, name, description, project, tasks, stopped, refused, unread }) => {
+  const open = tasks.filter((task) => task.state !== 'cancelled')
+  const doing = open.find((task) => task.state === 'doing')
+  const next = open.find((task) => task.state === 'todo')
+  const state = unread ? null : doing ? (stopped ? 'stopped' : 'building') : refused ? 'refused' : next ? 'next' : project && open.length ? 'ready' : 'new'
+  return { id, name, description, state, task: (doing ?? next)?.title ?? null }
+})
+/** For the node's list of applications and their pages (prototype/applications/). */
+export const builtPackages = () => world().apps.filter((app) => !app.refused).map(({ id, name, description }) => ({ kind: 'LOCAL_PATH', packageId: `folder-${id}`, name, sourceSummary: `${FOLDER}/${id}/app/dist`, apps: null, appId: id, description }))
+export const isBuiltApp = (id) => world().apps.some((app) => app.id === id)
+export const builtPage = (id) => { const app = appOf(id); return app ? { title: app.name, sections: scripts().APPS[id]?.page ?? [], empty: T().starter } : null }
+
+// ---- What he does ----
+const touch = () => { world().touched = true; save() }
+export const startWork = (target, text, { builder = null, model = null, files = [] } = {}) => {
+  const state = world()
+  const id = `a${state.serial}-${Date.now().toString(36)}`
+  state.serial += 1
+  const work = make(id, Date.now(), { target, sentence: text, appId: target?.id ?? null, builder, model })
+  state.works.unshift(work)
+  const message = target ? `${target.name}${T().join}${text}` : text
+  hear(work, message, Date.now(), files)
+  react(work, text)
+  touch()
+  return id
+}
+export const answer = (id, text, files = []) => {
+  const work = world().works.find((entry) => entry.id === id)
+  if (!work) return
+  work.stopped = false
+  hear(work, text, Date.now(), files)
+  react(work, text)
+  touch()
+}
+/** His Stop ends what the App Builder itself does; the team has its own. */
+export const stopWork = (id) => {
+  const work = world().works.find((entry) => entry.id === id)
+  if (!work) return
+  const building = work.queue.findIndex((step) => step.quiet)
+  enqueue(work, building < 0 ? [] : work.queue.slice(building))
+  touch()
+}
+export const deleteWork = (id) => {
+  const state = world()
+  const work = state.works.find((entry) => entry.id === id)
+  const app = work?.appId && work.queue.length ? appOf(work.appId) : null
+  if (app) app.stopped = true
+  state.works = state.works.filter((entry) => entry.id !== id)
+  touch()
+}
+export const removeApp = (packageId) => { const state = world(); state.apps = state.apps.filter((app) => `folder-${app.id}` !== packageId); touch() }
