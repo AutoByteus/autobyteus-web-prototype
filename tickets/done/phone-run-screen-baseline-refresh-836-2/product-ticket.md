@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `phone-run-screen-baseline-refresh-836-2` (baseline ticket for the design ticket `phone-fold-composer-836`, package `phone-fold-composer-836`, autobyteus-836)
 - Title: Scoped baseline refresh of the phone's run screen to `ab1bd81e79`
-- Status: `Baseline Needed`
+- Status: `Completed`
 - Mode: baseline refresh (Bootstrapper), scoped
 - Why: the Solution Designer asked for it on 2027-01-01 (`product-design-request-2.md`: "Refresh the run screen first"). Git check, design `63fa11ca` against the source: the visible differences are
   - the message box: 44 px microphone and Send, paddings, the microphone's place (autobyteus-848), files dropped on the text;
@@ -24,3 +24,9 @@
 - Selected source: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web` at `origin/personal@ab1bd81e79` (read only, through git)
 - Established report: `ui-baseline-report.md` at the repository root
 - After acceptance: commit, integrate into `personal`, then the design ticket's branch starts from it.
+
+## Acceptance And Integration
+
+- 2027-01-01: candidate returned by `/ui_baseline_bootstrapper`; accepted. Checked: run-screen files byte-identical to `ab1bd81e79` apart from the fold and the repository's earlier accepted designs; sample data invented; `origin/personal@f0201224` merged; the merged result opened at 390 px in en and zh-CN (chat, delegation card, sign-in request, questions, failed turn) without page errors; the viewport setting and the setting rows of December are back to the source.
+- Noted product behaviors, copied as they are and out of scope: a failed answer's notice is squeezed beside a review card's two buttons; the last line is covered when the box grows.
+- Integrated into `personal` by fast-forward; worktree and branch removed afterwards.
