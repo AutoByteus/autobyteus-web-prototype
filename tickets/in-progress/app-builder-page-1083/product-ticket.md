@@ -87,3 +87,8 @@ For the specification:
 1. The left menu: ..., Agent Builder, Applications, App Builder, Projects, Skills, ... Running apps stay under Applications, the conversations under App Builder.
 2. The upper part of the left menu brings the open page's row and the first row under it (or the open one) into sight after every change of the page (`useOpenNavRowInSight.ts`). Rows in sight don't move; once he scrolls, clicks or types in the menu, it stays as he left it until the next page.
 3. From autobyteus-565: the tab of a single agent's conversation is called Messages (消息), also with a team's member open; the conversation opens on Activity; the tab is there before the first message too ("No messages yet"). Not taken over, since no example shows them: the computer's name on messages from another node, and "Load more" after 50 messages.
+
+### Part 2, walked again with the new menu order, 2027-01-01
+
+1. The card's ... menu opens upwards when there is no room below it. Before, in a low window, Settings (now only there) was cut off.
+2. One name for one thing: the running app's own ... menu said "Configure" for what the card calls "Settings". Both say Settings (设置), with the same icon; the panel's title is "Reading Group: settings".

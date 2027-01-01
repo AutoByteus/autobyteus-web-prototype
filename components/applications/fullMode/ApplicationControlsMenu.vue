@@ -71,7 +71,7 @@
           <span v-if="workingCount" class="ml-auto shrink-0 whitespace-nowrap pl-3 text-xs font-medium text-emerald-700" data-testid="application-controls-working">{{ t('applications.fullMode.workingShort', { count: workingCount }) }}</span>
         </button>
         <button type="button" role="menuitem" data-testid="application-controls-configure" :class="itemClasses" @click="choose('configure')">
-          <Icon icon="heroicons:adjustments-horizontal" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+          <Icon icon="heroicons:cog-6-tooth" class="h-4 w-4 text-gray-400" aria-hidden="true" />
           {{ t('applications.fullMode.configure') }}
         </button>
         <button v-if="isRunning" type="button" role="menuitem" data-testid="application-controls-reload" :class="itemClasses" @click="choose('reload')">

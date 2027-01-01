@@ -80,7 +80,10 @@ const joinNames = (names: string[]): string => (names.length <= 1 ? names.join('
 const place = (): void => {
   const box = trigger.value?.getBoundingClientRect()
   if (!box) return
-  menuStyle.value = { top: `${Math.round(box.bottom + 4)}px`, left: `${Math.round(Math.max(8, box.right - 240))}px` }
+  // autobyteus-1083, part two (design): on a card low in the window the menu opens upwards, so that Settings is never cut off.
+  const height = menu.value?.offsetHeight ?? 0
+  const top = box.bottom + 4 + height > window.innerHeight - 8 ? Math.max(8, box.top - 4 - height) : box.bottom + 4
+  menuStyle.value = { top: `${Math.round(top)}px`, left: `${Math.round(Math.max(8, box.right - 240))}px` }
 }
 const onOutside = (event: MouseEvent): void => {
   const target = event.target as Node
@@ -91,7 +94,9 @@ const toggle = async (): Promise<void> => {
   place()
   open.value = true
   await nextTick()
-  menu.value?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
+  place()
+  await nextTick()
+  menu.value?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true })
   document.addEventListener('mousedown', onOutside)
   window.addEventListener('scroll', onScroll, true)
 }
