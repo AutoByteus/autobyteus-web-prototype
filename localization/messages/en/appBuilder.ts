@@ -1,9 +1,5 @@
 /** autobyteus-1083 (design): the App Builder. */
 export default {
-  'appBuilder.way.build': 'Build',
-  'appBuilder.way.buildText': 'Describe the app you want. No programming needed.',
-  'appBuilder.way.change': 'Change',
-  'appBuilder.way.changeText': 'Drag and drop one of your apps. Say what should be different.',
   'appBuilder.tab': 'Apps',
   'appBuilder.ideas.recipes': 'I want an app that keeps my recipes and plans the week.',
   'appBuilder.ideas.club': 'I need an app for my club: members, dates and fees.',
@@ -19,6 +15,7 @@ export default {
   'appBuilder.field.empty': 'Which app do you want?',
   'appBuilder.field.change': 'What should be different?',
   'appBuilder.field.join': ': ',
+  'appBuilder.apps.hint': 'Choose an app to change it.',
   'appBuilder.apps.title': 'Your apps',
   'appBuilder.apps.open': 'Open',
   'appBuilder.apps.openApp': 'Open {{name}}',

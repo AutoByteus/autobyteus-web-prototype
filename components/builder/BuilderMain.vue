@@ -20,7 +20,7 @@
            nothing above it moves. The free height is shared out: above what one can do here, between it and the title, and at the end. -->
       <div class="flex shrink-0 flex-col items-center px-4 sm:px-6" :class="$style.top">
         <div class="grow-[4]" />
-        <BuilderInfo :ways="[{ word: t('agentBuilder.way.create'), text: t('agentBuilder.way.createText') }, { word: t('agentBuilder.way.improve'), text: t('agentBuilder.way.improveText') }]" />
+        <BuilderInfo />
         <div class="grow-[5]" />
         <BuilderTitle class="relative pt-8 [@media(min-height:720px)_and_(max-height:800px)]:pt-6 [@media(max-height:719px)]:pt-3" :title="AGENT_BUILDER.name" :builders="store.builders" :current="builder" @choose="chooseBuilder" />
       </div>
