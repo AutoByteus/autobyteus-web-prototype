@@ -145,11 +145,14 @@ import type {
   AgentPackageUpdateStatus,
 } from '~/stores/agentPackagesStore'
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useSkillNamesStore } from '~/stores/skillNamesStore'
 import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const store = useAgentPackagesStore()
 const { $t } = useNuxtApp()
+// autobyteus-1068 (design): the example's package autobyteus-agents stands in the list, also when he opens this page first.
+useAgentBuilderStore()
 // Import, update and reload validate skill names; a duplicate opens the conflict pop-up (D-19).
 const skillNames = useSkillNamesStore()
 const { agentPackages, loading, checkingUpdates, error } = storeToRefs(store)

@@ -14,3 +14,5 @@ export * from './tool-summary-argument-keys.js';
 export * from './continue-turn-dtos.js';
 
 export * from './switchable-models.js';
+
+export * from "./user-action-request.js";

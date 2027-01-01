@@ -35,9 +35,7 @@
     <div v-show="isExpanded" class="px-4 pb-4">
       <div class="pt-2 space-y-3 border-t border-gray-100 mt-1">
         
-        <!-- closed-request-card-1047 (design): what the agent asked, written out above the raw arguments -->
-        <AskedRequest v-if="asked" class="pb-1 pt-1 text-gray-900" :asked="asked" />
-
+        <AskedRequest v-if="request" :request="request" />
         <!-- Arguments Section -->
         <div v-if="sections.arguments">
           <div 
@@ -131,12 +129,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue';
+import AskedRequest from '~/components/userAction/AskedRequest.vue';
+import { requestFromArguments } from '~/utils/userActionRequests/askedUserAction';
+import { ref, computed, reactive, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { ToolActivity } from '~/types/activity/RunActivity';
-import AskedRequest from '~/components/conversation/segments/userRequest/AskedRequest.vue';
 import { useLocalization } from '~/composables/useLocalization';
-import { askedRequestOfCall } from '~/utils/userRequests/askedRequest';
 import {
   toolActivityDetailSections,
   toolActivityStatusPresentation,
@@ -152,7 +150,9 @@ const props = defineProps<{
   isHighlighted?: boolean;
 }>();
 
-const isExpanded = ref(true); 
+const request = computed(() => requestFromArguments(props.activity.toolName, props.activity.arguments));
+const isExpanded = ref(true);
+watch(() => props.isHighlighted, highlighted => { if (highlighted) isExpanded.value = true; });
 
 const sectionStates = reactive({
   args: false,
@@ -168,8 +168,6 @@ const toggleExpand = () => {
 const toggleSection = (section: keyof typeof sectionStates) => {
   sectionStates[section] = !sectionStates[section];
 };
-
-const asked = computed(() => askedRequestOfCall(props.activity));
 
 const shortId = computed(() => props.activity.invocationId.slice(0, 6));
 

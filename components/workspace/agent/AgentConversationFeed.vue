@@ -4,10 +4,9 @@
       data-testid="agent-conversation-feed" :aria-busy="readingHistory ? 'true' : undefined"
       @scroll="handleConversationScroll" @wheel="handleWheelInput" @keydown="handleKeyInput"
       @touchstart="handleTouchStart" @touchmove="handleTouchMove"
-      @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
       @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
       @pointercancel="handlePointerCancel" @lostpointercapture="handlePointerCancel">
-      <div class="rounded-xl bg-white">
+      <div ref="conversationContent" class="rounded-xl bg-white">
         <div v-for="item in feedItems" :key="item.key" class="conv-row break-words px-2 py-3"
           :data-speaker="item.kind === 'message' ? (item.message.type === 'user' ? 'user' : 'agent') : 'system'"
           :data-event-monitor-visual-key="item.key">
@@ -72,10 +71,15 @@ import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/rec
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
 import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
+import { useRequestInFeed } from '~/composables/userActionRequests/useRequestInFeed';
+import type { ShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
 import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
+import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  formRequestId?: string | null;
+  openRequest?: ShownOpenRequest | null;
   /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
   pendingMessages?: readonly UserMessage[];
   runId?: string;
@@ -140,6 +144,7 @@ const hasUnseenActivity = ref(false);
 const revisionBaseline = ref(props.presentationRevision);
 const pendingAnchor = ref<EarlierPageAnchor | null>(null);
 const conversationScrollContainer = ref<HTMLElement | null>(null);
+const conversationContent = ref<HTMLElement | null>(null);
 const gateMode = ref<GateMode>('idle');
 const intentSession = ref<IntentSession | null>(null);
 const scrollWorkEpoch = ref(0);
@@ -156,7 +161,9 @@ let nextIntentId = 0, lastDirectInputAt = 0;
 let intentExpiryTimer: ReturnType<typeof setTimeout> | null = null;
 let blockedReleaseTimer: ReturnType<typeof setTimeout> | null = null;
 let loadingDelayTimer: ReturnType<typeof setTimeout> | null = null;
-let activeTouch = false, lastTouchY: number | null = null, activeScrollbarPointerId: number | null = null;
+/** What the finger on the feed began on. Kept until it lifts: iOS WebKit may drop the end of a touch on an element that is gone. */
+let touchedElement: EventTarget | null = null;
+let lastTouchY: number | null = null, activeScrollbarPointerId: number | null = null;
 const sourcesAwaitingFreshInteraction = new Set<IntentSource>();
 
 const getConversationScrollContainer = (): HTMLElement | null => {
@@ -173,7 +180,7 @@ const invalidateIntent = (): void => {
   intentSession.value = null;
   if (gateMode.value === 'intent') gateMode.value = 'idle';
 };
-const recordDirectInput = (): number => (lastDirectInputAt = now());
+const recordDirectInput = (): number => { requestView.stop(); return lastDirectInputAt = now(); };
 const endIntentAfter = (source: IntentSource, delayMs: number): void => {
   clearTimer(intentExpiryTimer);
   const sessionId = intentSession.value?.id;
@@ -237,7 +244,7 @@ const settleScrollWork = async (epoch: number): Promise<void> => {
   }
   if (gateMode.value !== 'blocked' || scrollWorkEpoch.value !== epoch
     || readingHistory.value || pendingAnchor.value
-    || activeTouch || activeScrollbarPointerId !== null) return;
+    || touchedElement || activeScrollbarPointerId !== null) return;
   const quietRemaining = POST_WORK_INPUT_QUIET_MS - (now() - lastDirectInputAt);
   if (quietRemaining > 0) {
     blockedReleaseTimer = setTimeout(() => { void settleScrollWork(epoch); }, quietRemaining);
@@ -255,6 +262,7 @@ const writeScrollTop = (write: (el: HTMLElement) => void): void => {
 
 const getDistanceFromBottom = (el: HTMLElement): number => el.scrollHeight - el.scrollTop - el.clientHeight;
 const isNearBottom = (el: HTMLElement): boolean => getDistanceFromBottom(el) <= NEAR_BOTTOM_THRESHOLD_PX;
+provideKeepPlace({ container: getConversationScrollContainer, content: () => conversationContent.value, isAtLatest: isNearBottom, isTouched: () => touchedElement !== null });
 const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
   const target = el ?? getConversationScrollContainer();
   if (!target) return;
@@ -285,8 +293,10 @@ const dispatchEarlierPage = (): void => {
 };
 const retryEarlierPage = (): void => dispatchEarlierPage();
 const restoreAnchor = async (): Promise<void> => {
-  const anchor = pendingAnchor.value;
+  // The reader can scroll during the search for a card. Measure the old rows just before Vue prepends the page.
+  const anchor = props.openRequest ? captureAnchor() : pendingAnchor.value;
   if (!anchor) {
+    pendingAnchor.value = null;
     void settleScrollWork(scrollWorkEpoch.value);
     return;
   }
@@ -308,13 +318,14 @@ const restoreAnchor = async (): Promise<void> => {
 };
 const jumpToLatest = (): void => {
   beginScrollWork();
-  if (props.earlierPagesLoaded) emit('back-to-latest');
+  requestView.stop();
+  if (props.earlierPagesLoaded && !props.openRequest) emit('back-to-latest');
   pendingAnchor.value = null;
   followLatest();
 };
 
 const inputCanQualifyScroll = (session: IntentSession, inputAt: number): boolean => {
-  if (session.source === 'touch' && activeTouch) return true;
+  if (session.source === 'touch' && touchedElement) return true;
   if (session.source === 'scrollbar' && activeScrollbarPointerId !== null) return true;
   return inputAt - session.lastDirectInputAt <= DIRECT_INPUT_EFFECT_MS;
 };
@@ -363,12 +374,15 @@ const handleKeyInput = (event: KeyboardEvent): void => {
 };
 const handleTouchStart = (event: TouchEvent): void => {
   if (!isTrusted(event) || event.touches.length === 0) return;
-  activeTouch = true;
+  touchedElement = event.target;
   lastTouchY = event.touches[0].clientY;
+  // A touch ends at the element it began on, which the answer being written may have replaced: then the feed hears nothing.
+  touchedElement?.addEventListener('touchend', handleTouchEnd, { once: true });
+  touchedElement?.addEventListener('touchcancel', handleTouchCancel, { once: true });
   if (gateMode.value === 'blocked') recordDirectInput();
 };
 const handleTouchMove = (event: TouchEvent): void => {
-  if (!isTrusted(event) || !activeTouch || event.touches.length === 0) return;
+  if (!isTrusted(event) || !touchedElement || event.touches.length === 0) return;
   const touchY = event.touches[0].clientY;
   const movedTowardEarlier = lastTouchY !== null && touchY > lastTouchY;
   lastTouchY = touchY;
@@ -377,13 +391,13 @@ const handleTouchMove = (event: TouchEvent): void => {
   beginOrRefreshIntent('touch', el.scrollTop);
 };
 const handleTouchEnd = (): void => {
-  activeTouch = false; lastTouchY = null;
+  touchedElement = null; lastTouchY = null;
   recordDirectInput();
   endIntentAfter('touch', DIRECT_INPUT_EFFECT_MS);
   if (gateMode.value === 'blocked') void settleScrollWork(scrollWorkEpoch.value);
 };
 const handleTouchCancel = (): void => {
-  activeTouch = false; lastTouchY = null;
+  touchedElement = null; lastTouchY = null;
   sourcesAwaitingFreshInteraction.delete('touch');
   invalidateIntent();
   if (gateMode.value === 'blocked') void settleScrollWork(scrollWorkEpoch.value);
@@ -436,7 +450,7 @@ const resetForSubject = (): void => {
   followLatest();
 };
 const invalidateForLostInteraction = (): void => {
-  activeTouch = false;
+  touchedElement = null;
   lastTouchY = null;
   activeScrollbarPointerId = null;
   sourcesAwaitingFreshInteraction.clear();
@@ -465,8 +479,13 @@ onBeforeUnmount(() => {
   clearTimer(loadingDelayTimer);
 });
 
-watch(() => [props.conversation.id, props.runId], resetForSubject);
-useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
+const requestView = useRequestInFeed(props, () => !!pendingAnchor.value, dispatchEarlierPage, getConversationScrollContainer,
+  move => writeScrollTop(el => {
+    move(el);
+    shouldStickToBottom.value = getDistanceFromBottom(el) <= 1;
+  }));
+watch(() => [props.conversation.id, props.runId], () => { resetForSubject(); requestView.reset(); });
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], () => { requestView.stop(); followLatest(); }); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;
@@ -476,7 +495,7 @@ watch(() => props.presentationRevision, revision => {
   revisionBaseline.value = revision;
   // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
   if (pendingAnchor.value) return;
-  if (shouldStickToBottom.value) void nextTick(scrollToBottom);
+  if (shouldStickToBottom.value) void nextTick(() => { if (shouldStickToBottom.value) scrollToBottom(); });
   else hasUnseenActivity.value = true;
 });
 watch(readingHistory, reading => {

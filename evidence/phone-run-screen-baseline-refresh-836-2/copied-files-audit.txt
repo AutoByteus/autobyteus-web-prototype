@@ -1,0 +1,133 @@
+Files changed by phone-run-screen-baseline-refresh-836-2, against autobyteus-web@ab1bd81e79.
+
+## Byte-identical to the app (70)
+components/agentInput/AgentUserInputForm.vue
+components/agentInput/AgentUserInputTextArea.vue
+components/agentInput/ContextFilePathInputArea.vue
+components/conversation/AIMessage.vue
+components/conversation/ToolCallIndicator.vue
+components/conversation/UserMessage.vue
+components/conversation/segments/SystemTaskNotificationSegment.vue
+components/conversation/segments/ToolCallSegment.vue
+components/conversation/segments/TurnFailureSegment.vue
+components/conversation/segments/renderer/MarkdownRenderer.vue
+components/mobile/MobileSettingRowShell.vue
+components/mobile/newRun/MobileRuntimeModelRows.vue
+components/progress/ToolActivityItem.vue
+components/voiceInput/VoiceInputButton.vue
+components/workspace/agent/AgentConversationFeed.vue
+components/workspace/common/WaitingBadge.vue
+composables/agentInput/runMentionScope.ts
+composables/agentInput/useComposerFilePathDrop.ts
+composables/mobile/useKeyboardResizesContent.ts
+composables/remoteRuns/remoteRunFile.ts
+composables/useAuthorizedObjectUrl.ts
+composables/useEventMonitorFilePreview.ts
+services/extensions/extensionActionClient.ts
+services/runContinuation/nodeRuntimeReading.ts
+stores/voiceInputStore.ts
+types/agent/AgentRunState.ts
+types/voiceInput.ts
+utils/delegationToolResult.ts
+utils/eventMonitorFilePaths/absoluteFilePathAction.ts
+utils/remoteAccess/shellBridge.ts
+utils/toolDisplaySummary.ts
+utils/voiceInputCapture.ts
+components/conversation/DelegationLaunchCard.vue
+components/conversation/DelegationLaunchRow.vue
+components/conversation/userAction/RequestCard.vue
+components/conversation/userAction/RequestSendButton.vue
+components/conversation/userAction/UserRequestNotice.vue
+components/conversation/userAction/UserRequestSegment.vue
+components/userAction/AddressText.vue
+components/userAction/AskedRequest.vue
+components/userAction/RecommendedMark.vue
+composables/useLoadedImages.ts
+composables/userActionRequests/useAddressReach.ts
+composables/userActionRequests/useFieldAboveKeyboard.ts
+composables/userActionRequests/useRequestInFeed.ts
+composables/userActionRequests/useShownOpenRequest.ts
+composables/userActionRequests/useUserActionCard.ts
+composables/workspace/useKeepPlace.ts
+graphql/mutations/pendingRemoteStartsMutations.ts
+graphql/queries/pendingRemoteStartsQueries.ts
+localization/messages/en/delegationCard.ts
+localization/messages/en/userActionRequest.ts
+localization/messages/zh-CN/delegationCard.ts
+localization/messages/zh-CN/userActionRequest.ts
+services/delegationCard/peerModelSettings.ts
+services/delegationCard/pendingRemoteStarts.ts
+services/liveStreamLifecycle/pageResumeSignal.ts
+stores/userActionAnswersStore.ts
+stores/userActionFormStore.ts
+stores/userActionRequestsStore.ts
+stores/voiceInput/computerDictationHome.ts
+stores/voiceInput/phoneDictationHome.ts
+stores/voiceInput/shellVoiceCapture.ts
+stores/voiceInput/webAudioCapture.ts
+types/userActionRequests.ts
+utils/conversation/sentUserMessage.ts
+utils/eventMonitorFilePaths/conversationImage.ts
+utils/userActionRequests/answerMessage.ts
+utils/userActionRequests/askedUserAction.ts
+utils/userActionRequests/requestAnswers.ts
+
+## Differs from the app (accepted designs, sample wiring or an import path); changed lines in brackets (21)
+assets/css/phone-conversation.css  [4]
+components/conversation/segments/ErrorSegment.vue  [5]
+components/mobile/MobilePairedShell.vue  [205]
+components/mobile/MobileRemoteAccessShell.vue  [9]
+components/mobile/runScreen/MobileRunTargetView.vue  [8]
+components/mobile/views/MobileActivityDetail.vue  [2]
+components/workspace/agent/AgentEventMonitor.vue  [83]
+localization/messages/en/chat.ts  [16]
+localization/messages/en/index.ts  [69]
+localization/messages/en/runSettings.ts  [52]
+localization/messages/en/settings.ts  [126]
+localization/messages/en/turnFailure.ts  [5]
+localization/messages/en/workspace.ts  [130]
+localization/messages/zh-CN/chat.ts  [16]
+localization/messages/zh-CN/index.ts  [69]
+localization/messages/zh-CN/runSettings.ts  [52]
+localization/messages/zh-CN/settings.ts  [126]
+localization/messages/zh-CN/turnFailure.ts  [5]
+localization/messages/zh-CN/workspace.ts  [130]
+stores/activeContextStore.ts  [229]
+utils/apolloClient.ts  [409]
+
+## Only in the copy (sample data, stand-ins, vendored contracts) (18)
+plugins/00.prototype-state.client.ts
+prototype/nodes/private-network-world.mjs
+prototype/phone-accounts/phoneAccountsWorld.ts
+prototype/source-observation/mobile-world.mjs
+prototype/user-requests/userRequestsAnswers.ts
+prototype/user-requests/userRequestsFixture.ts
+prototype/user-requests/userRequestsSimulation.ts
+prototype/user-requests/userRequestsWorld.ts
+vendor/autobyteus-agent-presentation-contracts/dist/index.d.ts
+vendor/autobyteus-agent-presentation-contracts/dist/index.js
+vendor/autobyteus-agent-presentation-contracts/src/index.ts
+prototype/delegation-card/pendingRemoteStartWorld.ts
+prototype/dictation/phoneDictation.ts
+vendor/autobyteus-agent-presentation-contracts/dist/user-action-request.d.ts
+vendor/autobyteus-agent-presentation-contracts/dist/user-action-request.d.ts.map
+vendor/autobyteus-agent-presentation-contracts/dist/user-action-request.js
+vendor/autobyteus-agent-presentation-contracts/dist/user-action-request.js.map
+vendor/autobyteus-agent-presentation-contracts/src/user-action-request.ts
+
+## Removed from the copy (the app replaced them) (15)
+components/conversation/segments/UserRequestNotice.vue
+components/conversation/segments/UserRequestSegment.vue
+components/conversation/segments/userRequest/AddressText.vue
+components/conversation/segments/userRequest/AskedRequest.vue
+components/conversation/segments/userRequest/RecommendedMark.vue
+components/conversation/segments/userRequest/RequestCard.vue
+components/conversation/segments/userRequest/RequestSendButton.vue
+composables/useAddressReach.ts
+composables/useUserRequestCard.ts
+localization/messages/en/userRequest.ts
+localization/messages/zh-CN/userRequest.ts
+stores/voiceInput/localVoiceInput.ts
+stores/voiceInput/voiceRecording.ts
+utils/userRequests/askedRequest.ts
+utils/userRequests/requestAnswers.ts

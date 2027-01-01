@@ -79,6 +79,7 @@ The promoted default product entries are:
   a failed Team member). No scenario is needed; the refusal seeds are in the runbook. Spec: `tickets/done/turn-failure-error-and-continue/ui-ux-spec.md`
   .
 
+- New chat's hint for a node without the AutoByteus agent package (`chat-package-hint-1068`, autobyteus-1068): <http://127.0.0.1:3210/chat> after Remove beside `autobyteus-agents` in Settings → Agent Packages. Spec: `tickets/done/chat-package-hint-1068/ui-ux-spec.md`.
 - Model Routing (`delegated-runtime-model-routing`, autobyteus-32): <http://127.0.0.1:3210/settings?section=model-routing> (tabs Configuration, Decisions, Overview, Runtimes; the router's run `/chat?id=run-model-router`);
   starting states in the runbook. Spec: `tickets/done/delegated-runtime-model-routing/ui-ux-spec.md`.
 

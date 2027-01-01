@@ -1,3 +1,4 @@
+import { useUserActionRequestsStore } from './userActionRequestsStore';
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
 import { useWorkspaceStore } from './workspace';
@@ -263,6 +264,17 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     clearContextFilePathsForContext(activeAgentContext.value);
   };
 
+  // The request card's facts (the product's): the node's list of open requests, and whether the shown run is a peer's.
+  const requests = useUserActionRequestsStore();
+  const peer = computed(() => activeWorkspaceTarget.value?.browse.kind === 'peerRun');
+  const openRequestId = computed(() => {
+    const target = activeWorkspaceTarget.value;
+    if (!target) return null;
+    return requests.requests.find(r => r.agentRunId === target.context.state.runId)?.requestId ?? null;
+  });
+  /** The card's Send. Only the example agents ask (prototype/user-requests/ answers for them). */
+  const sendAnswer = async (_agentRunId: string, _text: string): Promise<'delivered' | 'not_delivered'> => 'not_delivered';
+
   const postToolExecutionApproval = async (
     invocationId: string,
     isApproved: boolean,
@@ -342,6 +354,9 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     clearContextFilePaths,
     postToolExecutionApproval,
     send,
+    sendAnswer,
+    openRequestId,
+    peer,
     interruptGeneration,
   };
 });

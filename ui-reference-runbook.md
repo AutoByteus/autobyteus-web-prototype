@@ -1,5 +1,12 @@
 # UI Reference Runbook
 
+## phone-run-screen-baseline-refresh-836-2 (the phone's run screen: message box, dictation, request cards, delegation card, feed; reflects `origin/personal@ab1bd81e79`)
+
+- Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 4836`, <http://127.0.0.1:4836/mobile> at 390 px.
+- Runs: `?row=agent:mx-da-0001&screen=run` (conversation, box, dictation), `mx-ptm-0001` (delegation card), `mx-rua-newsletter` and the other `mx-rua-*` (request cards), `mx-tf-limit-0001` (failed turn, Switch model). Starting states: `prototype-scenarios.md`.
+- The example links open as links only when the copy is reached by the computer's network address; at `127.0.0.1` they read as opening only on the computer, as in the app.
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
+
 ## evaluations-927 (approved 2026-12-31, not in the app yet: the main menu's Agent Builder, `/agent-builder`; autobyteus-927)
 
 - Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3927`, <http://127.0.0.1:3927/agent-builder>.

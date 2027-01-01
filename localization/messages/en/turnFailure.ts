@@ -18,6 +18,8 @@ const turnFailureMessages = {
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',
   'turnFailure.guidance.other': 'Continue to try again, or switch the model.',
+  'turnFailure.guidance.nowUses': 'Agents now use {{active}}. Continue to use it.',
+  'turnFailure.guidance.nowUsesUnknown': 'Agents now use another account. Continue to use it.',
   'turnFailure.showMessage': 'Show the runtime’s message',
   'turnFailure.key.title.NO_KEY_IN_USE': 'No {{provider}} key in use',
   'turnFailure.key.title.VAULT_NOT_REACHABLE': 'Can’t reach {{node}}',

@@ -21,8 +21,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ErrorSegment } from '~/types/segments';
 import AgentMissingErrorCard from './AgentMissingErrorCard.vue';
+import type { ErrorSegment } from '~/types/segments';
 
 defineProps<{
   segment: ErrorSegment;

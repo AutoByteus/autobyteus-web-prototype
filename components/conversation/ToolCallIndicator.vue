@@ -210,11 +210,6 @@ const deny = async () => {
 };
 
 const goToActivity = () => {
-  // closed-request-card-1047 (design): on the phone the call's details open over the chat, for every tool.
-  if (phoneNavigation) {
-    void phoneNavigation.openCallDetails(props.presentation.invocationId);
-    return;
-  }
   setActiveTab('progress');
   const agentRunId = activeContextStore.activeAgentContext?.state.runId;
   if (agentRunId) {
@@ -224,7 +219,8 @@ const goToActivity = () => {
 
 const handleCardClick = () => {
   if (isNavigable.value) {
-    goToActivity();
+    if (phoneNavigation) void phoneNavigation.openCallDetails(props.presentation.invocationId);
+    else goToActivity();
   }
 };
 </script>

@@ -44,6 +44,8 @@ import abVpnPage from '~/prototype/extensions/pages/private-network-autobyteus/i
 import { AB_VPN_ID, AB_VPN_NAME, TRADEMARK } from '~/prototype/autobyteus-vpn/productName.mjs'
 const EXTENSION_PAGES: Record<string, string> = { [AB_VPN_ID]: abVpnPage.replaceAll('{{PRODUCT}}', AB_VPN_NAME).replaceAll('{{TRADEMARK}}', TRADEMARK), 'voice-input': voiceInputPage, 'private-network-tailscale': tailscalePage, 'private-network-own-vpn': ownVpnPage, 'computer-engine': computerEnginePage, 'computer-engine-windows': computerEngineWindowsPage, 'shared-file-system': sharedFileSystemPage }
 import { createNodeNetworkFetch } from '~/prototype/shared/node-network-fetch.js'
+import { dictationShell, phoneAppRecords, phoneDictationRest } from '~/prototype/dictation/phoneDictation'
+import { createShellVoiceCapture } from '~/stores/voiceInput/shellVoiceCapture'
 import { restFixture } from '~/prototype/source-observation/rest-fixtures.mjs'
 import { semanticMemoryPathOf } from '~/prototype/source-observation/personal-settings-fixtures.mjs'
 import { isMemorySearchVoice, memorySearchVoice } from '~/prototype/memory-search/memorySearchVoice'
@@ -101,7 +103,7 @@ const localActions: Record<string, Set<string>> = {
   appLayout: new Set(['toggleMobileMenu', 'closeMobileMenu', 'openMobileMenu', 'setHostShellPresentation', 'resetHostShellPresentation']),
   // run-settings-ui-unification (SR-003): `send` routes to the run's own send action, which stays
   // stubbed for stored runs; a Team launched here answers locally, so follow-up messages show.
-  activeContext: new Set(['addContextFilePath', 'removeContextFilePath', 'clearContextFilePaths', 'send']),
+  activeContext: new Set(['addContextFilePath', 'removeContextFilePath', 'clearContextFilePaths', 'send', 'sendAnswer']),
   agentRunConfig: new Set(['setTemplate', 'setAgentConfig', 'updateAgentConfig', 'setWorkspaceLoading', 'setWorkspaceLoaded', 'setWorkspaceError', 'clearWorkspaceState', 'collapsePanel', 'expandPanel', 'togglePanel', 'markFirstMessageSent', 'clearConfig']),
   agentSelection: new Set(['beginSelectionIntent', 'invalidateSelectionIntent', 'setRunSelection', 'setTeamDraftSelection', 'clearRunSelection', 'promoteTeamDraftLaunch', 'selectRunWithoutShellNavigation', 'selectTeamDraftWithoutShellNavigation', 'clearSelectionWithoutShellNavigation', 'selectRun', 'selectTeamDraft', 'clearSelection']),
   // Background Tasks (Activity tab) are live-only in the source: each stream
@@ -165,7 +167,7 @@ const localActions: Record<string, Set<string>> = {
   application: new Set(['clearError']),
   applicationPackages: new Set(['clearError']),
   // WEB-BASELINE-REFRESH-012: the Notification Center's package Update runs the source action (local UpdateAgentPackage).
-  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage', 'importAgentPackage']),
+  agentPackages: new Set(['isPackageActionLoading', 'clearError', 'updateAgentPackage', 'importAgentPackage', 'removeAgentPackage']),
   // WEB-BASELINE-REFRESH-011 (df15c43): the bulk MCP import runs the source action (its busy state disables the
   // Import button, as in the source) against the local ImportMcpServerConfigs answer.
   toolManagement: new Set(['clearError', 'clearPreviewResult', 'importMcpServerConfigs']),
@@ -818,6 +820,12 @@ export default defineNuxtPlugin({
         const cancelTarget = voice.cancelOperationForTarget.bind(voice)
         voice.toggleRecording = async (...args: any[]) => (isMemorySearchVoice(voice, 'toggleRecording', args) ? memorySearchVoice(voice, 'toggleRecording', args) : toggle(...args))
         voice.cancelOperationForTarget = async (...args: any[]) => (isMemorySearchVoice(voice, 'cancelOperationForTarget', args) ? memorySearchVoice(voice, 'cancelOperationForTarget', args) : cancelTarget(...args))
+        // phone-run-screen-836: on the phone the source records with the app's microphone through its shell bridge; the
+        // reference answers for the app (prototype/dictation/phoneDictation.ts).
+        if (isMobileRemoteAccessRuntime()) {
+          voice.home.canRecord = async () => phoneAppRecords()
+          voice.home.createCapture = () => createShellVoiceCapture(dictationShell())
+        }
       }
       if (store.$id === 'llmProviderConfig') {
         const local = store as any
@@ -1159,6 +1167,11 @@ export default defineNuxtPlugin({
       const vaultAnswer = vaultRestAnswer(String(init?.method ?? 'GET').toUpperCase(), resolved.pathname, typeof init?.body === 'string' ? JSON.parse(init.body) : null)
       if (vaultAnswer) {
         return new Promise<Response>(done => setTimeout(() => done(new Response(JSON.stringify(vaultAnswer.json), { status: vaultAnswer.status, headers: { 'content-type': 'application/json' } })), vaultAnswer.delayMs))
+      }
+      // phone-run-screen-836: the node's dictation routes, as the phone reads them.
+      if (isMobileRemoteAccessRuntime()) {
+        const dictation = phoneDictationRest(resolved, init)
+        if (dictation) return dictation
       }
       // The phone's own credential check and status check answer by the scenario (prototype/mobile-runs/mobileNodeRest.ts).
       if (resolved.origin === window.location.origin) {

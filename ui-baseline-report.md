@@ -1,6 +1,95 @@
 # UI Baseline Report
 
-## Correction `phone-activity-details-baseline-correction-1047` (read this first)
+## Scoped refresh `phone-run-screen-baseline-refresh-836-2` (read this first)
+
+**The phone's run screen (`/mobile` → a run) now matches `autobyteus-web` at `ab1bd81e796be4b37a146669301f733964d2ff11`, in English and zh-CN, at 390 px.** Every other surface keeps its pin.
+
+### Status
+
+- Status: `Completed`, a candidate: the ticket worktree's uncommitted changes, no commit by the Bootstrapper. Integration into `personal` follows the Product UI/UX Designer's acceptance.
+- Request: Refresh (scoped, explicit, one screen), for the design ticket `phone-fold-composer-836` (autobyteus-836).
+- Design repository `/Users/normy/autobyteus_org/autobyteus-web-design`; worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/phone-run-screen-baseline-refresh-836-2`, branch `design/phone-run-screen-baseline-refresh-836-2`, accepted base `63fa11ca`.
+- Source: read through `git archive` into a scratch folder; the source checkout was not touched.
+- Run (also verified on a clean copy of the worktree):
+  ```bash
+  corepack pnpm install --ignore-workspace --frozen-lockfile
+  corepack pnpm dev --port 4836
+  ```
+  `http://127.0.0.1:4836/mobile` at 390 px. Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload. Reset: `localStorage.clear()`, reload. The first load after a clean start can be slow or blank while Vite prepares; reload.
+
+**Know before accepting**
+1. Both repositories moved while this was done. The app's `origin/personal` is `f9fd7c431a` (12 commits; the only change in `autobyteus-web` is the version number in `package.json`). The design repository's `origin/personal` is `f0201224` (New chat's import hint, `chat-package-hint-1068`). It changed four files this work also changed (`localization/messages/{en,zh-CN}/chat.ts`, `plugins/00.prototype-state.client.ts`, `utils/apolloClient.ts`). A three-way text merge of the four has no conflict; the combined result was not run.
+2. The example requests' links read "This address opens only on Home Mac." when the copy is opened at `127.0.0.1` or `localhost`, as the app does for such addresses. Open the copy by the computer's network address to see them as links.
+3. Seen in the app and copied as it is: on a review request, the "Not sent…" and "connection was lost…" texts are squeezed into a few letters a line beside **Ask for changes** and **Looks good**.
+4. Seen in the app and copied as it is: when the message box grows (recording, longer text), a quiet chat does not move up, so its last line is covered; and the long example conversation opens 12 px short of its last line.
+5. A meeting of the accepted fold and the app's new microphone, for a design decision: a tap on the chat folds the box also while recording or transcribing, and nothing then shows that it records. Nothing is lost: the button brings the box back, and a finished text sets the blue dot.
+
+### Reaching the states
+
+| Address (after `/mobile`) | What is there |
+| --- | --- |
+| `?row=agent:mx-da-0001&screen=run` | A long conversation, the message box, dictation, the ⋮ menu |
+| `?row=agent:mx-ptm-0001&screen=run` | The delegation launch card |
+| `?row=agent:mx-rua-<key>&screen=run` | Request cards: `newsletter` (every kind finished, the last open), `website`, `prices`, `openday`, `trip`, `speech`, `party`, `logo`, `signin`, `letter`, `heating`, `confirm`, `thanks`, `lamp` |
+| `?row=team:mx-tf-team-0001/team_member:mx-tf-member-0002&screen=run` | A Team member's request |
+| `?row=org:mx-org-0001/org_agent:mx-org-0001-content_writer&screen=run` | An Org member's request |
+| `?row=agent:mx-tf-<limit, other, empty, again, key>-0001&screen=run` | Failed turns; Switch model on `limit` |
+
+Starting states (hidden `localStorage` keys, no control in the UI; set, then reload):
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.design.dictation` | none: the microphone shows and a recording becomes text after 3 s · `no_mic` (a phone browser) · `transcribe_fails` |
+| `autobyteus.design.delegationCard` | none: waiting, Start and Cancel work · `start_fails` · `options_error` · `gone` |
+| `autobyteus.design.userRequest.next` | `not_sent` · `unknown` · `slow` (the next answer) |
+| `autobyteus.design.userRequest.only` | example keys, comma separated |
+
+### What changed, and how it was checked
+
+Every element was compared with the app (tag, classes, box, text, attributes, font, colours), both given the same conversation. Results: `evidence/phone-run-screen-baseline-refresh-836-2/results.txt`; pictures in `screenshots/` (left the copy, right the app).
+
+| ID | Surface and states | Checked (names in `results.txt`) | Result |
+| --- | --- | --- | --- |
+| RS-01 | Message box: 44 px microphone and Send, paddings, Context Files, idle, typed, Stop while running, stopping, files dragged over the text, not sent, connection lost; zh-CN | `box-*` | Pass |
+| RS-02 | Dictation: starting, recording until Stop, transcribing, the text in the field, a failed transcription; zh-CN for the successful run | section 2 | Pass |
+| RS-03 | A phone browser: no microphone | `box-browser-no-mic` | Pass |
+| RS-04 | Request cards, open: 16 examples, with a Team and an Org member | `req-*` | Pass |
+| RS-05 | Filling, missing answers, Ask for changes, sending, not sent, unknown | `fill-*`, `review-*`, `send-*`, `sending` | Pass |
+| RS-06 | Request cards, finished | `done-*` | Pass |
+| RS-07 | Opening a run goes to its open request | `req-*-reopen`, `req-*-390` | Pass |
+| RS-08 | Delegation launch card: waiting, model picker, Start → starting → started, Cancel, start fails, options unreadable, gone | `deleg-*`, section 2 | Pass |
+| RS-09 | Failed-turn cards and Switch model | `failed-*` | Pass |
+| RS-10 | Conversation: markdown, thinking, tool cards and a call's details, error details | `rich-*`, `thinking-open`, `tool-details`, `error-details` | Pass |
+| RS-11 | Feed: earlier history loading and failing, jump to latest, reading back while messages arrive, following at the end | `rich-history-*`, `rich-jump-latest`, `rich-scrolled-up`, `new-message-*`, `answer-*`, `open-position` | Pass |
+| RS-12 | Header, waiting mark, ⋮ menu | `run-menu*`, all cases | Pass |
+| RS-13 | Notices around the box: not sent, a mention that failed, a file link that did not open, not reachable | `box-not-sent`, `notice-*` | Pass |
+
+The differences left are sample data (the computer's name, a member's picture), the accepted fold's one class, and two effects of the comparison node (the header's status, and once Stop for Send).
+
+In the copy alone: the fold with the new box; a request's file opens in Files, **Show** opens the computer, a link opens; dictation on the computer's chat; the team's "could not recover" notice; a load of the phone's list, Files, Activity and Applications and of eleven computer pages without page errors. The unreachable-node notice was not shown (its file is the app's own).
+
+### Accepted designs, reconciled
+
+- `phone-fold-composer-836`: the fold stays (`PhoneFoldedComposer.vue`, `usePhoneComposerFold.ts`, its wiring in `AgentEventMonitor.vue`), merged by hand. Its two December designs that were withdrawn are gone: `MobileSettingRowShell.vue` is the app's file, the `.turn-failure-picker` rule is removed, and `MobileRemoteAccessShell.vue` no longer calls `useKeyboardResizesContent`.
+- `closed-request-card-1047` and `request-user-action-1016`: the app built them. Where the design's version and the app's differ, the app's is here; the design's own request components, composables, utilities and texts are removed. The example requests stay, driven by the rewritten `prototype/user-requests/`.
+- The failed-turn card is now the app's own `TurnFailureSegment.vue`, in place of the variant for phone accounts. In the iOS demo, a signed-out failed turn's card therefore shows its button to the accounts screen, which that variant hid.
+- Kept: the design's `worldStatusOf` for a Team member's status, the Builder's missing-package box, the application-owned notice's sample wiring and the reconnect notice.
+
+### Files, simulations, data
+
+- `copied-files-audit.txt`: 70 files byte-identical with the app, 21 that differ (accepted designs, sample wiring, an import path, texts), 18 only in the copy, 15 removed.
+- `prototype/dictation/phoneDictation.ts`: the phone app's answer that it records, its recording (an empty sound, no microphone, no permission question) and the node's transcription. `prototype/nodes/private-network-world.mjs` answers the computer's dictation.
+- `prototype/delegation-card/pendingRemoteStartWorld.ts`: one held delegation, its options, Start and Cancel.
+- `prototype/source-observation/mobile-world.mjs`: the Project Task Manager's chat gained the delegation.
+- The request-card contracts of `@autobyteus/agent-presentation-contracts` are vendored.
+- All data is invented by hand; nothing was read from a real node, run or person, and no live service is needed. Names, texts, times and numbers are illustrative; labels and status words are the app's. A reload resets the delegation card; the request examples keep their state until `localStorage.clear()`.
+
+### Known gaps
+
+- On the computer, the delegation card's row uses the copy's older run-settings card; the computer was out of scope.
+- The phone's own soft keyboards, real recording and a real phone were not tested.
+
+## Correction `phone-activity-details-baseline-correction-1047`
 
 **The phone's Activity (its rows, the details of one row, the way there and back) and the computer's Activity items of a tool call and of a memory compaction now match `autobyteus-web` at `8121047481133c241c7db6618b8fc26bf8b3eb9a`, in English and zh-CN, at 390 px and at 1440 px.** Every other surface keeps its pin.
 
