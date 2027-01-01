@@ -277,8 +277,8 @@ for (const cfg of CONFIGS) {
         // What shows: text clipped by its own scroll box (a long runtime message scrolls inside its box).
         const clipOf = (el) => { let limit = Infinity; for (let a = el; a && a !== feed; a = a.parentElement) { const o = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(o.overflowY)) limit = Math.min(limit, a.getBoundingClientRect().bottom); } return limit; };
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          // Only text that shows: not screen-reader-only labels (1 px, clipped).
-          if (!n.textContent.trim() || n.parentElement.closest('.sr-only')) continue;
+          // Only text that shows: not screen-reader-only labels (1 px, clipped), not a closed expander's text.
+          if (!n.textContent.trim() || n.parentElement.closest('.sr-only') || !n.parentElement.checkVisibility({ contentVisibilityAuto: true })) continue;
           const range = document.createRange(); range.selectNodeContents(n);
           const limit = clipOf(n.parentElement);
           for (const r of range.getClientRects()) { const b = Math.min(r.bottom, limit); if (b > bottom) { bottom = b; by = name(n.parentElement); } }

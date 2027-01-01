@@ -37,16 +37,22 @@ const connect = async (out) => {
   const shot = (name) => writeFileSync(`${out}/${String(++n).padStart(2, '0')}-${name}.png`, adb('exec-out', 'screencap', '-p'));
   const step = async (label) => { const s = await state(); console.log(label.padEnd(46), JSON.stringify(s)); shot(label.replace(/[^a-z0-9]+/gi, '-').slice(0, 50)); return s; };
   const open = async (row, seed = {}) => { adb('shell', 'input', 'keyevent', '111'); await page.evaluate((s) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(s)) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }, seed);
-    await page.goto(`http://localhost:3836/mobile?row=${row}&screen=run`, { timeout: 300000, waitUntil: 'commit' }); await page.waitForSelector('.conv-feed', { timeout: 300000 }); await wait(3500); if (base === null) await calibrate(); };
+    // Navigated from inside the page: an older Chrome does not always report a navigation over DevTools.
+    await page.evaluate((url) => { window.__old = true; location.href = url; }, `/mobile?row=${row}&screen=run`).catch(() => {});
+    for (let i = 0; i < 120; i++) { await wait(1000); if (await page.evaluate(() => !window.__old && !!document.querySelector('.conv-feed')).catch(() => false)) break; }
+    await wait(3500); if (base === null) await calibrate(); };
+  const longPress = async () => { const p = await plain(); const g = await page.evaluate(() => ({ d: devicePixelRatio, t: visualViewport.offsetTop })); const X = String(Math.round(p.x * g.d)), Y = String(Math.round(base + (p.y - g.t) * g.d)); adb('shell', 'input', 'swipe', X, Y, X, Y, '900'); };
   const back = async () => { adb('shell', 'input', 'keyevent', '4'); await wait(1500); };
   const type = async (t) => { adb('shell', 'input', 'text', t.replace(/ /g, '%s')); await wait(900); };
-  return { browser, page, base: () => base, tap, tapOn, tapPlain, state, shot, step, open, back, type, at };
+  return { longPress, browser, page, base: () => base, tap, tapOn, tapPlain, state, shot, step, open, back, type, at };
 };
 
 const e = await connect(process.argv[2]); const B='[data-testid=phone-folded-composer-open]';
 
 await e.open('agent:mx-da-0001', {}); await e.step('opened');
 await e.tapPlain(); await e.step('first tap');
+await wait(2000); await e.tapPlain(); await wait(1500); await e.step('tap again while folded');
+await e.longPress(); await wait(1200); await e.step('long press selects text'); console.log('selected:', await e.page.evaluate(() => getSelection().toString())); await e.tapPlain(); await wait(1200);
 await e.tapOn(B); await wait(1500); await e.step('button');
 await e.back(); await e.step('back'); await e.tapPlain(); await e.step('tap after back');
 await e.tapOn(B); await wait(1200); await e.type('Draft from the phone'); await e.tapPlain(); await e.step('tap with keyboard'); await e.tapPlain(); await e.step('second tap');

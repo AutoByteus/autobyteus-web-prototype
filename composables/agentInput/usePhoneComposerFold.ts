@@ -66,11 +66,12 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
     keyboardWasOpen = options.keyboardOpen();
   };
 
-  const actsOnTap = (target: EventTarget | null, root: Element): boolean => {
-    let el = target instanceof Element ? target : null;
-    while (el && el !== root) {
-      if (!el.classList.contains('conv-feed') && el.matches(ACTS_ON_TAP)) return true;
-      el = el.parentElement;
+  /** Read from the tap's own path: a control can redraw itself on the tap (a request card's choice replaces its mark),
+      and then the tapped element is no longer in the page when this runs. */
+  const actsOnTap = (event: Event, root: Element): boolean => {
+    for (const el of event.composedPath()) {
+      if (el === root) return false;
+      if (el instanceof Element && !el.classList.contains('conv-feed') && el.matches(ACTS_ON_TAP)) return true;
     }
     return false;
   };
@@ -78,7 +79,10 @@ export const useConversationTapToFold = (options: ConversationTapOptions) => {
   const onClick = (event: MouseEvent) => {
     const root = event.currentTarget as Element | null;
     if (!root || event.defaultPrevented) return;
-    if (actsOnTap(event.target, root)) return;
+    if (actsOnTap(event, root)) return;
+    // The tap is this screen's. Otherwise Chrome on Android takes a tap that changes nothing as "look this word up": it
+    // selects the word and slides a search panel over the bottom of the screen, where the icon is.
+    event.preventDefault();
     if (hadSelection) return;
     const selection = window.getSelection();
     if (selection && !selection.isCollapsed && selection.toString().trim()) return;

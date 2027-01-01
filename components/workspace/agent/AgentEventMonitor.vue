@@ -173,7 +173,7 @@ const foldTap = useConversationTapToFold({
   // The keyboard is open only when a text field of this screen has focus and the keyboard really shows (round 2: on
   // Android the keyboard can be put away while the field keeps focus; that tap folds).
   keyboardOpen: () => isTextField(document.activeElement) && onScreenKeyboardShowing(),
-  mayFold: () => !(voiceInput.isStarting || voiceInput.isRecording || voiceInput.isTranscribing),
+  mayFold: () => !folded.value && !(voiceInput.isStarting || voiceInput.isRecording || voiceInput.isTranscribing),
   closeKeyboard: () => { (document.activeElement as HTMLElement | null)?.blur(); },
   fold: () => {
     if (composerHasFocus()) (document.activeElement as HTMLElement).blur();
@@ -181,7 +181,7 @@ const foldTap = useConversationTapToFold({
   },
 });
 const onConversationClick = (event: MouseEvent) => {
-  if (!foldAvailable.value || !hasComposer.value || folded.value) return;
+  if (!foldAvailable.value || !hasComposer.value) return;
   foldTap.onClick(event);
 };
 /** The box's Send stands where the button was: for its first half second the box takes no tap (as a request card does),

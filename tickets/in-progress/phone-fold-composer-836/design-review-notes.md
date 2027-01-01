@@ -39,16 +39,23 @@ The switch is for this review only. The icon he doesn't choose is removed.
 | Typing in a card with the box folded | The icon and Stop step aside while the keyboard is up. | They would lie over the card's own Send. |
 | Agent Builder (927) | Nothing to design: the Agent Builder is not available on the phone (`utils/mobileFeatureGates.ts`), so its notice never stands there. The general rule covers every notice: no box, no icon. | |
 | Blank screen after unfolding | Chrome on Android pushed the run's header off the screen and the box covered the last lines. Two things, **on the run screen only**: (1) the keyboard setting the product already has for Settings (`useKeyboardResizesContent`), set on entering and taken back on leaving; (2) a conversation that shows its latest message keeps showing it when its space changes. Someone reading further up keeps their place. | Without (1) the header is gone (walked on Android, Chrome 124). Without (2) the end of the last answer stays behind the box. |
+| A tap that changes nothing (box already folded, or while dictating) | The screen keeps the tap. A long press still selects text. | Otherwise Chrome on Android takes the tap as "look this word up" and slides a Google panel over the bottom of the screen, over the icon. |
 | Double tap on the icon | For half a second after unfolding the box takes no tap, and the field keeps its focus. | The box's Send appears where the icon was: a second tap would send the waiting draft. Request cards do the same. |
 
 (2) also has an effect with the open box: when it grows by a line or the keyboard opens, the last message moves up with it. Today it is covered.
 
 ## How it was checked
 
-- **Every run on the phone's list** (`round-3/sweep.mjs`): @@SWEEP@@
-- **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): @@ANDROID@@
+- **Every run on the phone's list** (`round-3/sweep.mjs`): 62 chats, every control in them tapped, at 412 × 915 with Standard text and 360 × 780 with Largest text. **124 chat screens, 0 failed checks.** 118 have a box and passed every check; 6 are on a computer that can't be reached, so they have no box and no icon. 32 had a request card. Stop with a draft waiting was checked on 88; on the other 30 the sample agent does not start working on a sent message. Output: `round-3/sweep-412-standard.txt`, `round-3/sweep-360-largest.txt`.
+- **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): 29 steps, real touches, Chrome 124, all as designed on this build. The walk without the last two fixes below also passed on Chrome 159.
 - **Double taps and the first action on a fresh page**: a double tap on the icon with a draft waiting unfolds and sends nothing; a double tap on the conversation folds once; the first tap right after opening folds.
 - **Other screens**: a phone on its side folds; an iPad does not; a tool call's details cover the icon, and going back leaves the box folded; the run list has the normal viewport setting again.
 - **Largest Text size**: the icon grows with it (54 px) and the last message still clears it.
+
+Found and fixed by these checks:
+- a tap on a choice in a request card folded the box, because the card redraws the tapped mark before the tap is judged. The tap is now judged by where it was made;
+- Chrome's Google panel covered the icon after a second tap on a folded chat;
+- a double tap on the icon could send the waiting draft;
+- the card's Send was half hidden while typing with the box folded.
 
 Not checked: a real iPhone. Safari ignores the keyboard setting and keeps its own behavior; the field gets its focus within the tap, which Safari asks for before it opens the keyboard. Dictation is simulated (no microphone opens, the text is invented), and in the product the microphone shows only in the phone app.
