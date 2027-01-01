@@ -12,7 +12,7 @@
         :data-work="work.id"
         @click="layout.closeMobileMenu()"
       >
-        <span class="flex h-4 w-4 shrink-0 items-center justify-center"><StatusDot :status="store.rowStatusOf(work)" /></span>
+        <span class="flex h-4 w-4 shrink-0 items-center justify-center"><StatusDot :status="store.shownStatusOf(work)" /></span>
         <span class="min-w-0 flex-1 truncate">{{ nameOf(work) }}</span>
         <span class="sr-only">{{ statusText(work) }}</span>
         <!-- The bin takes the place of the age under the pointer, as in the app's run rows. -->
@@ -31,7 +31,7 @@
       <button type="button" class="flex w-full items-center rounded-md py-1.5 pl-9 pr-3 text-left text-[0.8125rem] leading-5 text-gray-500 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" @click="all = true">{{ t('agentBuilder.rows.earlier') }}</button>
     </li>
   </ul>
-  <BuilderDeleteDialog v-if="asked" :text="t('appBuilder.delete.text')" :working="Boolean(store.byId(asked.id)?.working)" @close="asked = null" @delete="remove" />
+  <BuilderDeleteDialog v-if="asked" :text="building ? t('appBuilder.delete.textBuilding', { task: building }) : t('appBuilder.delete.text')" :working="Boolean(store.byId(asked.id)?.working)" @close="asked = null" @delete="remove" />
 </template>
 
 <script setup lang="ts">
@@ -62,7 +62,7 @@ const inPlace = computed(() => route.path.startsWith('/app-builder'))
 const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : ''))
 const shown = computed(() => store.works.filter((work, index) => work.working || (inPlace.value ? all.value || index < RECENT || work.id === openId.value : Date.now() - work.lastAt < DAY)))
 const nameOf = (work: AppWork) => work.target?.name ?? work.sentence
-const statusText = (work: AppWork) => t(agentActivityPresentation({ status: store.rowStatusOf(work) }).labelKey)
+const statusText = (work: AppWork) => t(agentActivityPresentation({ status: store.shownStatusOf(work) }).labelKey)
 
 const minute = ref(0)
 let timer: ReturnType<typeof setInterval> | null = null
@@ -71,6 +71,8 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 const ageOf = (work: AppWork) => { void minute.value; return history.formatRelativeTime(new Date(work.lastAt).toISOString()) }
 
 const asked = ref<AppWork | null>(null)
+/** The part its team builds; it stops with the conversation. */
+const building = computed(() => (asked.value && store.byId(asked.value.id)?.building) ?? null)
 const remove = async () => {
   const { id } = asked.value!
   asked.value = null

@@ -26,3 +26,21 @@
 
 - URL: `http://127.0.0.1:3083/app-builder`; part two: `http://127.0.0.1:3084/applications`
 - Starting states (localStorage, no visible control): `autobyteus.prototype.appBuilder` = not set | `none` | `one` | `many` | `setting_up` | `tools_missing`; `autobyteus.prototype.builderPackage` = `missing` | `older`.
+
+### Round 1, Solution Designer, 2027-01-01
+
+`design-review-1.md` in the requester's ticket folder: nine changes, all made.
+
+| # | Change |
+| --- | --- |
+| 1 | What he writes with an app that has open parts goes into the conversation that handed them out; otherwise into a new one. A part agreed while another is being built comes after it. |
+| 2 | The state Next is gone: Building, Stopped, Ready, New, Can't be opened. |
+| 3 | The delete question names the part that stops. |
+| 4 | An app shows the parts that are in it; a new one is the example that writes a short text on a topic. An app that is open when a part comes in shows it at once. |
+| 5 | The blue button stands at the first "your app is there" too. |
+| 6 | The heading of a conversation has the dot and word of its row. |
+| 7 | Part two: no gear on the cards; Settings is the first entry of ⋯. |
+| 8 | Part two: Holiday Planner lacks a model, so that Open leads to its page. |
+| 9 | Without the package only Build stands above. |
+
+The App Builder answers in New chat as on its page, so that the button is seen there.

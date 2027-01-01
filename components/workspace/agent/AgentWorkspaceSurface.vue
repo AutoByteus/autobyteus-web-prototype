@@ -15,7 +15,7 @@
         <h4 class="truncate text-base font-medium text-gray-800" :title="headerFullTitle" data-test="agent-workspace-title">{{ headerTitle }}</h4>
         <!-- autobyteus-278: the node that runs this run, next to its name. -->
         <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" size="header" />
-        <AgentStatusDisplay :status="target.context.state.currentStatus" />
+        <AgentStatusDisplay :status="headingStatus" />
       </div>
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
@@ -64,6 +64,8 @@ import { useRemoteRunView } from '~/composables/remoteRuns/useRemoteRunView'
 import { useStandaloneRunTitle } from '~/composables/chat/useStandaloneRunTitle'
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu'
 import { applicationAgentRunById } from '~/prototype/applications/applicationAgentRuns.mjs'
+import { useAppBuilderStore } from '~/stores/appBuilderStore'
+import { isAppBuilderRun } from '~/utils/builderRuns'
 
 const props = withDefaults(defineProps<{
   target: ActiveAgentWorkspaceTarget
@@ -92,6 +94,11 @@ const avatarUrl = computed(() => props.target.context.config.agentAvatarUrl?.tri
 const showAvatar = computed(() => Boolean(avatarUrl.value) && !avatarFailed.value)
 const initials = computed(() => agentName.value.split(/\s+/).filter(Boolean).slice(0, 2)
   .map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI')
+/** autobyteus-1083 (design): a conversation with the App Builder says the same here as its row: working while its team builds. */
+const headingStatus = computed(() => {
+  const { runId, currentStatus } = props.target.context.state
+  return (isAppBuilderRun(runId) ? useAppBuilderStore().headingStatusOf(runId) : null) ?? currentStatus
+})
 // A standalone run is titled by its run summary (the first message), like its Workspaces tree row.
 const standaloneRunTitle = useStandaloneRunTitle(computed(() =>
   props.target.kind === 'standalone_agent' ? props.target.context : null))

@@ -15,7 +15,7 @@ import * as ZH from './appBuilderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.appBuilder'
 const WORLD_KEY = 'autobyteus.prototype.appBuilderWorld'
-const FORM = 3
+const FORM = 4
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -41,14 +41,21 @@ const say = (work, text, at) => entry(work, 'builder', { type: 'text', text }, a
 const hear = (work, text, at, files = []) => { entry(work, 'user', { type: 'text', text }, at); work.log.at(-1).files = files }
 const command = (text, output, status = 'success') => ({ type: 'command', name: 'run_bash', arguments: { command: text }, status, result: output })
 const tool = (name, args, result) => ({ type: 'tool', name, arguments: args, result })
-const make = (id, at, more = {}) => ({ id, target: null, sentence: '', appId: null, plan: null, phase: null, stopped: false, createdAt: at, lines: 0, log: [], queue: [], nextAt: 0, builder: null, model: null, ...more })
+const make = (id, at, more = {}) => ({ id, target: null, sentence: '', appId: null, plan: null, phase: null, stopped: false, chat: null, createdAt: at, lines: 0, log: [], queue: [], nextAt: 0, builder: null, model: null, ...more })
 const enqueue = (work, steps, now = Date.now()) => { work.queue = steps; work.nextAt = now + (steps[0]?.wait ?? 0) }
 const button = (app) => `[${T().open(app.name)}](${appPageOf(app.id)})`
+const thereText = (app) => `${T().there(app.name)}\n\n${button(app)}`
 
 const appOf = (id) => world().apps.find((app) => app.id === id) ?? null
+/** The part at work, or the next one that was agreed. */
 const taskOf = (app) => app.tasks.find((task) => task.state === 'doing') ?? app.tasks.find((task) => task.state === 'todo') ?? null
+/** The conversation that handed out the open parts, as long as it exists: only it can wake their team. */
+const ownerOf = (app) => (app && taskOf(app) ? world().works.find((work) => work.id === app.by) ?? null : null)
+/** A team works on the part at hand (or the App Builder puts it into the app and hands out the next one). */
+const teamAtWork = (app) => Boolean(ownerOf(app)?.queue.some((step) => step.team))
 
-// A step: { wait, quiet?, say? | do? | act? }. While a `quiet` one waits, the team works and the App Builder itself does not.
+// A step: { wait, team?, quiet?, say? | do? | act? }. `team`: it belongs to the part a team builds. While a `quiet` one waits, the team
+// works and the App Builder itself does not.
 const setUpSteps = (work) => [
   { wait: 1200, say: T().settingUp },
   { wait: 900, do: command('node --version && npm --version && git --version', 'v24.11.0\n11.6.1\ngit version 2.51.0') },
@@ -58,14 +65,11 @@ const setUpSteps = (work) => [
   { wait: 500, act: 'appThere' },
 ]
 const agreeStep = (work, wait = 1800) => ({ wait, act: 'propose' })
-const buildSteps = (app, from) => {
-  const next = app.tasks[from + 1]
-  return [
-    { wait: PART, quiet: true, act: 'partDone', at: from },
-    { wait: 1500, do: command('npm run install:app', 'Built. Installed on this node.') },
-    { wait: 500, act: next ? 'nextPart' : 'finish', at: from },
-  ]
-}
+const buildSteps = (at) => [
+  { wait: PART, team: true, quiet: true, act: 'partDone', at },
+  { wait: 1500, team: true, do: command('npm run install:app', 'Built. Installed on this node.') },
+  { wait: 500, team: true, act: 'partIn', at },
+]
 const nameFrom = (wish) => {
   if (language === 'zh') return wish.replace(/^\s*(请|帮)?(我)?(们)?(想要|需要|想|要|做|建)*\s*(一个|个)?/, '').replace(/的?应用.*$/, '').replace(/[，。,.!！?？：:].*$/, '').slice(0, 8) || '我的应用'
   const after = /\b(?:that|which|for|to)\s+(.+)$/i.exec(wish)?.[1] ?? wish
@@ -84,47 +88,52 @@ const ACTS = {
   appThere(work, step, now) {
     const idea = scripts().IDEAS.find((candidate) => candidate.match.test(work.sentence))
     const name = idea?.name ?? nameFrom(work.sentence)
-    const app = { id: idea?.id ?? idOf(name), name, description: work.sentence, tasks: [], project: false, stopped: false }
+    const app = { id: idea?.id ?? idOf(name), name, description: work.sentence, tasks: [], project: false, by: null }
     if (world().apps.some((other) => other.id === app.id)) app.id = idOf(app.id)
     world().apps.push(app)
     Object.assign(work, { appId: app.id, plan: idea?.parts ?? T().generic, phase: 'agree' })
-    say(work, `${T().there(app.name, appPageOf(app.id))}\n\n${T().plan(work.plan)}`, now)
+    say(work, `${thereText(app)}\n\n${T().plan(work.plan)}`, now)
   },
   propose(work, step, now) { work.phase = 'agree'; say(work, work.plan.length > 1 ? T().plan(work.plan) : T().planOne(work.plan[0]), now) },
   start(work, step, now) {
     const app = appOf(work.appId)
     if (!app) return
     if (!app.project) entry(work, 'builder', tool('create_project', { name: app.name, folder: `${FOLDER}/${app.id}/app` }, `Created the Project ${app.name}.`), now)
-    const from = app.tasks.length
+    // What was agreed before comes first: its team goes on, or is woken.
+    const before = taskOf(app)
+    const building = teamAtWork(app)
     app.project = true
-    app.tasks.push(...work.plan.map((part) => ({ title: part.title, state: 'todo' })))
+    app.tasks.push(...work.plan.map((part) => ({ title: part.title, state: 'todo', page: part.page ?? [[T().nothingYet, '']] })))
     for (const part of work.plan) entry(work, 'builder', tool('create_project_task', { title: part.title, description: part.text }, `Created the Task ${part.title}.`), now)
-    run(work, app, from, now)
-    say(work, T().started(app.tasks[from].title), now)
+    const [{ title }] = work.plan
     work.plan = null
-    work.queue.push(...buildSteps(app, from))
+    if (building) return say(work, T().after(title, before.title), now)
+    const at = app.tasks.indexOf(taskOf(app))
+    run(work, app, at, now)
+    say(work, before ? T().goOnFirst(before.title, title) : T().started(title), now)
+    work.queue.push(...buildSteps(at))
   },
   partDone(work, step) { const app = appOf(work.appId); if (app?.tasks[step.at]) app.tasks[step.at].state = 'done' },
-  nextPart(work, step, now) {
+  partIn(work, step, now) {
     const app = appOf(work.appId)
     if (!app) return
+    const next = app.tasks[step.at + 1]
+    if (!next) return say(work, `${T().ready(app.tasks.length > 1)}\n\n${button(app)}\n\n${T().use}`, now)
     run(work, app, step.at + 1, now)
-    say(work, T().partIn(app.tasks[step.at].title, app.tasks[step.at + 1].title), now)
-    work.queue.push(...buildSteps(app, step.at + 1))
+    say(work, T().partIn(app.tasks[step.at].title, next.title), now)
+    work.queue.push(...buildSteps(step.at + 1))
   },
-  finish(work, step, now) { const app = appOf(work.appId); if (app) say(work, `${T().ready(app.tasks.length > 1)}\n\n${button(app)}\n\n${T().use}`, now) },
   goOn(work, step, now) {
     const app = appOf(work.appId)
     const at = app.tasks.indexOf(taskOf(app))
-    for (const other of world().works) if (other !== work && other.appId === app.id) other.queue = []
     run(work, app, at, now)
     say(work, T().goOn(app.tasks[at].title), now)
-    work.queue.push(...buildSteps(app, at))
+    work.queue.push(...buildSteps(at))
   },
   repaired(work, step, now) { const app = appOf(work.appId); app.refused = false; say(work, `${T().repaired}\n\n${button(app)}`, now) },
 }
 const run = (work, app, at, now) => {
-  app.stopped = false
+  app.by = work.id
   app.tasks[at].state = 'doing'
   entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: app.tasks[at].title }, 'The team has started.'), now)
 }
@@ -138,8 +147,14 @@ const nextSteps = (work, text) => {
   if (work.phase === 'agree' && match.no.test(text)) { work.phase = null; return [{ wait: 1200, say: T().noPlan }] }
   if (work.phase === 'agree' && match.yes.test(text)) { work.phase = null; return [{ wait: 1500, act: 'start' }] }
   const task = taskOf(app)
-  if (match.going.test(text)) return [{ wait: 1500, say: task ? T().going(task.title, app.tasks.filter((entry) => entry.state === 'done').length, app.tasks.length) : T().notBuilding }]
-  if (match.goOn.test(text)) return task ? [{ wait: 1800, act: 'goOn' }] : [{ wait: 1200, say: T().notBuilding }]
+  const building = teamAtWork(app)
+  const goOn = match.goOn.test(text) || (work.phase === 'paused' && match.yes.test(text))
+  if (work.phase === 'paused') work.phase = null
+  if (goOn && task && !building) return [{ wait: 1800, act: 'goOn' }]
+  if (goOn || match.going.test(text)) {
+    if (task && !building) work.phase = 'paused'
+    return [{ wait: 1500, say: !task ? T().notBuilding : building ? T().going(task.title, app.tasks.filter((entry) => entry.state === 'done').length, app.tasks.length) : T().paused(task.title) }]
+  }
   if (app.refused && match.repair.test(text)) return [{ wait: 1800, do: command('npm run install:app', 'Built. Installed on this node.') }, { wait: 1500, act: 'repaired' }]
   if (match.thanks.test(text)) return [{ wait: 1000, say: T().welcome }]
   if (match.next.test(text)) { work.plan = [T().nextPart]; work.phase = 'agree'; return [{ wait: 2000, say: T().next(app.name) }] }
@@ -149,12 +164,11 @@ const nextSteps = (work, text) => {
   const title = words && words.length < 60 ? words.replace(/[.。]$/, '').replace(/^(an?|the)\s+/i, '').replace(/^./, (letter) => letter.toUpperCase()) : T().changeTitle
   return plan({ title, text: T().changeText })
 }
-/** What the team builds goes on when he writes in between. */
+/** What the team builds goes on when he writes in between, or stops the App Builder. */
+const teamSteps = (work, now) => work.queue.filter((step) => step.team).map((step) => (step === work.queue[0] ? { ...step, wait: Math.max(1000, work.nextAt - now) } : step))
 const react = (work, text, now = Date.now()) => {
-  const building = work.queue.some((step) => step.quiet) ? work.queue : []
-  const due = work.nextAt
-  const steps = nextSteps(work, text)
-  enqueue(work, [...steps, ...building.map((step, at) => (at ? step : { ...step, wait: Math.max(1000, due - now) }))], now)
+  const left = teamSteps(work, now)
+  enqueue(work, [...nextSteps(work, text), ...left], now)
 }
 
 const advance = (work, now) => {
@@ -175,13 +189,13 @@ const advance = (work, now) => {
 // ---- The examples ----
 const exampleApp = (id, done = Infinity, more = {}) => {
   const { name, description, tasks } = scripts().APPS[id]
-  return { id, name, description, tasks: tasks.map((title, at) => ({ title, state: at < done ? 'done' : 'todo' })), project: true, stopped: false, ...more }
+  return { id, name, description, tasks: tasks.map((title, at) => ({ title, state: at < done ? 'done' : 'todo' })), project: true, by: null, ...more }
 }
 const finished = (id, app, sentence, parts, at) => {
   const work = make(id, at, { sentence, appId: app.id })
   hear(work, sentence, at)
   say(work, T().settingUp, at)
-  say(work, `${T().there(app.name, appPageOf(app.id))}\n\n${T().plan(parts)}`, at + 2 * MINUTE)
+  say(work, `${thereText(app)}\n\n${T().plan(parts)}`, at + 2 * MINUTE)
   hear(work, scripts().EXAMPLES.yes, at + 4 * MINUTE)
   const give = (part, when) => entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: part.title }, 'The team has started.'), when)
   const put = (when) => entry(work, 'builder', command('npm run install:app', 'Built. Installed on this node.'), when)
@@ -216,13 +230,13 @@ const createWorld = (seed) => {
     next.works.push(work)
     return next
   }
-  const reading = exampleApp('reading-group', 1)
+  const reading = exampleApp('reading-group', 1, { by: 'a-reading' })
   reading.tasks[1].state = 'doing'
   const talk = make('a-reading', now - 70 * MINUTE, { sentence: words.reading, appId: reading.id })
   hear(talk, words.reading, now - 70 * MINUTE)
   say(talk, T().settingUp, now - 70 * MINUTE)
   for (const step of setUpSteps(talk)) if (step.do) entry(talk, 'builder', step.do, now - 69 * MINUTE)
-  say(talk, `${T().there(reading.name, appPageOf(reading.id))}\n\n${T().plan(words.readingParts)}`, now - 68 * MINUTE)
+  say(talk, `${thereText(reading)}\n\n${T().plan(words.readingParts)}`, now - 68 * MINUTE)
   hear(talk, words.yes, now - 55 * MINUTE)
   entry(talk, 'builder', tool('create_project', { name: reading.name, folder: `${FOLDER}/${reading.id}/app` }, `Created the Project ${reading.name}.`), now - 54 * MINUTE)
   entry(talk, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: reading.tasks[0].title }, 'The team has started.'), now - 54 * MINUTE)
@@ -231,14 +245,15 @@ const createWorld = (seed) => {
   entry(talk, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: reading.tasks[1].title }, 'The team has started.'), now - 7 * MINUTE)
   say(talk, T().partIn(reading.tasks[0].title, reading.tasks[1].title), now - 7 * MINUTE)
   next.apps.push(reading)
-  enqueue(talk, buildSteps(reading, 1).map((step, at) => (at ? step : { ...step, wait: SLOW_PART })), now)
+  enqueue(talk, buildSteps(1).map((step, at) => (at ? step : { ...step, wait: SLOW_PART })), now)
   next.works.push(talk)
   if (seed === 'one') return next
 
   const vocabulary = exampleApp('vocabulary-trainer')
-  const workshop = exampleApp('workshop-bookings', 2, { stopped: true })
+  const workshop = exampleApp('workshop-bookings', 2, { by: 'a-workshop' })
   workshop.tasks[2].state = 'doing'
   const recipes = exampleApp('family-recipes')
+  // The conversation about the club's app was deleted while a part was open.
   next.apps.push(vocabulary, workshop, recipes, exampleApp('club-members', 2))
   next.works.push(finished('a-vocabulary', vocabulary, words.vocabulary, scripts().APPS['vocabulary-trainer'].tasks.map((title, at) => ({ title, text: IDEA_TEXTS(at) })), now - 6 * HOUR))
   const waiting = make('a-workshop', now - 26 * HOUR, { target: { id: workshop.id, name: workshop.name }, sentence: words.workshop, appId: workshop.id, stopped: true })
@@ -265,6 +280,8 @@ const world = () => {
   const seed = read(SEED_KEY) || ''
   if (!memory) {
     try { memory = JSON.parse(read(WORLD_KEY) || 'null') } catch { memory = null }
+    // A chat of New chat lives as long as the window.
+    if (memory) memory.works = memory.works.filter((work) => !work.chat)
     if (memory && !memory.touched && (Date.now() - memory.createdAt > RENEW_AFTER || memory.language !== language)) memory = null
   }
   if (!memory || memory.form !== FORM || memory.seed !== seed) { memory = createWorld(seed); save() }
@@ -279,12 +296,15 @@ export const setLanguage = (next) => {
 
 // ---- What the page reads ----
 const partOf = (line) => (line.part.type === 'text' ? line.part : { id: line.id, status: 'success', ...line.part })
+const buildingOf = (work) => { const app = appOf(work.appId); return app?.by === work.id && teamAtWork(app) ? taskOf(app).title : null }
 const viewOf = (work) => ({
-  id: work.id, target: work.target, sentence: work.sentence, builder: work.builder, model: work.model, createdAt: work.createdAt, lastAt: work.log.at(-1)?.at ?? work.createdAt, offline: work.stopped,
+  id: work.id, chat: work.chat, target: work.target, sentence: work.sentence, builder: work.builder, model: work.model, createdAt: work.createdAt, lastAt: work.log.at(-1)?.at ?? work.createdAt, offline: work.stopped,
   /** The App Builder itself writes or runs something. */
   writing: Boolean(work.queue.length && !work.queue[0].quiet),
   /** It, or the team it gave a part to. */
   working: work.queue.length > 0,
+  /** The part its team builds. */
+  building: buildingOf(work),
   log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], part: partOf(line) })),
 })
 export const listWorks = () => {
@@ -294,26 +314,37 @@ export const listWorks = () => {
   if (changed) save()
   return world().works.map(viewOf).sort((a, b) => b.lastAt - a.lastAt)
 }
-/** The state of an app, from its Project: the Task at work and whether the team on it is active. */
-export const listApps = () => world().apps.map(({ id, name, description, project, tasks, stopped, refused, unread }) => {
-  const open = tasks.filter((task) => task.state !== 'cancelled')
-  const doing = open.find((task) => task.state === 'doing')
-  const next = open.find((task) => task.state === 'todo')
-  const state = unread ? null : doing ? (stopped ? 'stopped' : 'building') : refused ? 'refused' : next ? 'next' : project && open.length ? 'ready' : 'new'
-  return { id, name, description, state, task: (doing ?? next)?.title ?? null }
+/** The state of an app, from its Project: whether a part is open, and whether its team is at work. */
+export const listApps = () => world().apps.map((app) => {
+  const { id, name, description, project, tasks, refused, unread } = app
+  const task = taskOf(app)
+  const state = unread ? null : teamAtWork(app) ? 'building' : refused ? 'refused' : task ? 'stopped' : project && tasks.length ? 'ready' : 'new'
+  return { id, name, description, state, task: task?.title ?? null, openWork: ownerOf(app)?.id ?? null, parts: tasks.filter((entry) => entry.state === 'done').length }
 })
 /** For the node's list of applications and their pages (prototype/applications/). */
 export const builtPackages = () => world().apps.filter((app) => !app.refused).map(({ id, name, description }) => ({ kind: 'LOCAL_PATH', packageId: `folder-${id}`, name, sourceSummary: `${FOLDER}/${id}/app/dist`, apps: null, appId: id, description }))
 export const isBuiltApp = (id) => world().apps.some((app) => app.id === id)
-export const builtPage = (id) => { const app = appOf(id); return app ? { title: app.name, sections: scripts().APPS[id]?.page ?? [], empty: T().starter } : null }
+/** An app shows the parts that are in it; before the first one it is the template's example. */
+export const builtPage = (id) => {
+  const app = appOf(id)
+  if (!app) return null
+  const done = (at) => app.tasks[at]?.state === 'done'
+  const sections = [
+    ...(app.tasks.length ? scripts().APPS[id]?.page ?? [] : []).filter((section) => done(section.from ?? 0)),
+    ...app.tasks.filter((task) => task.state === 'done' && task.page?.length).map((task) => ({ title: task.title, rows: task.page })),
+  ]
+  const { text, ...starter } = T().starter
+  return { title: app.name, sections, starter: app.tasks.some((task) => task.state === 'done') ? null : { ...starter, text: text('{topic}') } }
+}
 
 // ---- What he does ----
 const touch = () => { world().touched = true; save() }
-export const startWork = (target, text, { builder = null, model = null, files = [] } = {}) => {
+export const startWork = (target, text, { builder = null, model = null, files = [], chat = null } = {}) => {
   const state = world()
   const id = `a${state.serial}-${Date.now().toString(36)}`
   state.serial += 1
-  const work = make(id, Date.now(), { target, sentence: text, appId: target?.id ?? null, builder, model })
+  const work = make(id, Date.now(), { target, sentence: text, appId: target?.id ?? null, builder, model, chat })
+  if (chat) state.works = state.works.filter((other) => other.chat !== chat)
   state.works.unshift(work)
   const message = target ? `${target.name}${T().join}${text}` : text
   hear(work, message, Date.now(), files)
@@ -333,15 +364,11 @@ export const answer = (id, text, files = []) => {
 export const stopWork = (id) => {
   const work = world().works.find((entry) => entry.id === id)
   if (!work) return
-  const building = work.queue.findIndex((step) => step.quiet)
-  enqueue(work, building < 0 ? [] : work.queue.slice(building))
+  enqueue(work, teamSteps(work, Date.now()))
   touch()
 }
 export const deleteWork = (id) => {
   const state = world()
-  const work = state.works.find((entry) => entry.id === id)
-  const app = work?.appId && work.queue.length ? appOf(work.appId) : null
-  if (app) app.stopped = true
   state.works = state.works.filter((entry) => entry.id !== id)
   touch()
 }

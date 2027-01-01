@@ -108,8 +108,8 @@ const project = computed(() => (draft.value.projectId ? projectsTree.projectById
 const builder = computed(() => store.builders.find((entry) => entry.id === store.chosenBuilder) ?? store.builders[0] ?? null)
 const options = useChatComposerOptions(computed(() => (builder.value?.kind === 'agent' ? builder.value.id : null)))
 
-/** Without an app there is nothing to change yet. */
-const ways = computed(() => (store.apps.length ? ['build', 'change'] : ['build']).map((way) => ({ word: t(`appBuilder.way.${way}`), text: t(`appBuilder.way.${way}Text`) })))
+/** Without an app there is nothing to change yet; without an App Builder his apps are not beside the page. */
+const ways = computed(() => (store.apps.length && store.canBuild ? ['build', 'change'] : ['build']).map((way) => ({ word: t(`appBuilder.way.${way}`), text: t(`appBuilder.way.${way}Text`) })))
 
 /** Behind the text, and after a panel that lay over the page gave the focus back. */
 const focus = () => { setTimeout(() => composerRef.value?.focusEnd(), 0) }
@@ -144,7 +144,7 @@ const target = computed<ComposerTarget>(() => ({
       files: [...context.contextFilePaths],
     })
     store.clearDraft()
-    await router.push(`/app-builder/${id}`)
+    await router.push(store.pathOf(id))
   },
 }))
 
