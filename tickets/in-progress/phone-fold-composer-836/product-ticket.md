@@ -31,6 +31,7 @@
 - 2027-01-01: reopened by the Solution Designer (`product-design-request-2.md`): only the fold. Dropped: the Switch model rows (UC-006) and the keyboard setting on every `/mobile` screen. To design: the icon (keyboard or pencil, his choice) and the fold in the product as it is at `ab1bd81e79` (dictation, a draft while the agent works, request cards, Agent Builder). Base `63fa11ca`; a scoped refresh runs in `phone-run-screen-baseline-refresh-836-2`. `Baseline Needed`.
 - 2027-01-01: baseline refresh accepted and integrated (`personal` @ `1f1ac8e2`), merged here; `In Progress`.
 - 2027-01-01: round 3 (`design-review-notes.md`, `round-3/`): both icons through a start page outside the product; request cards, dictation, draft while working; the keyboard setting on the run screen only. Built reference on 127.0.0.1:3841, start page on 127.0.0.1:3836. Not shared yet: Tailscale is stopped on this Mac. Sent to the Solution Designer first. `Awaiting User Review`.
+- 2027-01-01: the Solution Designer tested round 3 at `2c2714f8` (own touch walk with both icons, the Android walk rerun on the emulator, no diff in the input form; the sweep not rerun): passed, no changes. The three additions are accepted for the experience; "stay at the latest message" is for the phone's run screen only, as built. Waiting for the founder's icon, which the Solution Designer asks for; both icons stay until then. Tailscale stays off.
 
 ## Final Artifacts
 
