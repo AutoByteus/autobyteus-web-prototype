@@ -24,7 +24,6 @@ export default {
   'appBuilder.apps.openApp': 'Open {{name}}',
   'appBuilder.state.building': 'Building: {{task}}',
   'appBuilder.state.stopped': 'Stopped: {{task}}',
-  'appBuilder.state.next': 'Next: {{task}}',
   'appBuilder.state.refused': 'Can\'t be opened',
   'appBuilder.state.ready': 'Ready',
   'appBuilder.state.new': 'New',
@@ -35,5 +34,6 @@ export default {
   'appBuilder.package.older.after': '.',
   'appBuilder.package.update': 'Update it in Settings',
   'appBuilder.delete.text': 'This can\'t be undone. Your apps stay.',
+  'appBuilder.delete.textBuilding': 'The work on “{{task}}” stops. This can\'t be undone. Your apps stay.',
   'appBuilder.buildAnApp': 'Build an app',
 } as const;

@@ -24,7 +24,6 @@ export default {
   'appBuilder.apps.openApp': '打开{{name}}',
   'appBuilder.state.building': '正在做：{{task}}',
   'appBuilder.state.stopped': '已停止：{{task}}',
-  'appBuilder.state.next': '接下来：{{task}}',
   'appBuilder.state.refused': '打不开',
   'appBuilder.state.ready': '可以用了',
   'appBuilder.state.new': '新应用',
@@ -35,5 +34,6 @@ export default {
   'appBuilder.package.older.after': '。',
   'appBuilder.package.update': '在设置中更新',
   'appBuilder.delete.text': '此操作无法撤销。你的应用会保留。',
+  'appBuilder.delete.textBuilding': '“{{task}}”会停止制作。此操作无法撤销。你的应用会保留。',
   'appBuilder.buildAnApp': '做一个应用',
 } as const;

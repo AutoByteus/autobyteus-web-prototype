@@ -869,9 +869,18 @@ export default defineNuxtPlugin({
         const { sendUserInputAndSubscribe, interruptGeneration } = run
         run.sendUserInputAndSubscribe = async () => {
           const runId = (pinia._s.get('agentSelection') as any)?.selectedRunId
-          return isBuilderRun(runId) ? (pinia._s.get(builderStoreIdOf(runId)) as any).send(runId) : sendUserInputAndSubscribe()
+          if (isBuilderRun(runId)) return (pinia._s.get(builderStoreIdOf(runId)) as any).send(runId)
+          // autobyteus-1083 (design): the App Builder chosen in New chat answers there too.
+          const apps = pinia._s.get('appBuilder') as any
+          if (apps?.ofRun(runId)) return apps.send(runId)
+          await sendUserInputAndSubscribe()
+          const sentId = (pinia._s.get('agentSelection') as any)?.selectedRunId
+          if ((pinia._s.get('agentContexts') as any)?.getRun(sentId)?.config.agentDefinitionId === 'app-builder') apps?.answerChat(sentId)
         }
-        run.interruptGeneration = (runId?: string) => (isBuilderRun(runId) ? ((pinia._s.get(builderStoreIdOf(runId)) as any).stop(runId), true) : interruptGeneration(runId))
+        run.interruptGeneration = (runId?: string) => {
+          const played = isBuilderRun(runId) ? pinia._s.get(builderStoreIdOf(runId)) as any : runId && (pinia._s.get('appBuilder') as any)?.ofRun(runId) ? pinia._s.get('appBuilder') as any : null
+          return played ? (played.stop(runId), true) : interruptGeneration(runId)
+        }
       }
       if (store.$id === 'agentTeamRun') {
         const run = store as any

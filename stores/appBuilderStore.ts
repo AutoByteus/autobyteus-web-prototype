@@ -11,6 +11,7 @@ import { builderContext, useAgentBuilderStore, type BuilderDraft } from '~/store
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+import { useApplicationRunsStore } from '~/stores/applicationRunsStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import type { AgentContext } from '~/types/agent/AgentContext'
@@ -22,7 +23,7 @@ import { APP_BUILDER_RUN_PREFIX } from '~/utils/builderRuns'
 import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
 
 export const appBuilderRunId = (workId: string) => `${APP_BUILDER_RUN_PREFIX}${workId}`
-const workIdOf = (runId: string) => runId.slice(APP_BUILDER_RUN_PREFIX.length)
+const runIdOf = (work: AppWork) => work.chat ?? appBuilderRunId(work.id)
 /** The agents and teams that can do the work here say so by their category, as for the Agent Builder. */
 const BUILDER_CATEGORY = 'app-builder'
 
@@ -60,7 +61,9 @@ const newDraft = (): AppBuilderDraft => {
 
 /** autobyteus-1083 (design): the conversations with the App Builder and the apps it built (prototype/appBuilder/appBuilderWorld.mjs). */
 export const useAppBuilderStore = defineStore('appBuilder', () => {
-  const works = ref<AppWork[]>([])
+  const all = ref<AppWork[]>([])
+  /** Those of this page; one begun in New chat with the App Builder is a chat like any other. */
+  const works = computed(() => all.value.filter((work) => !work.chat))
   const apps = ref<BuiltApp[]>([])
   const contexts = new Map<string, AgentContext>()
   const revisions = new Map<string, number>()
@@ -80,9 +83,12 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
   const canBuild = computed(() => (agents.agentDefinitions.length && teams.agentTeamDefinitions.length ? builders.value.length > 0 : !agentBuilder.packageMissing && !agentBuilder.packageOlder))
 
   const statusOf = (work: AppWork) => (work.writing ? AgentStatus.Running : work.offline ? AgentStatus.Offline : AgentStatus.Idle)
-  /** Its row: the highest state of the App Builder and of the team it gave a part to. */
-  const rowStatusOf = (work: AppWork) => (work.working ? AgentStatus.Running : statusOf(work))
+  /** What its row and its heading say: the highest state of the App Builder and of the team it gave a part to. */
+  const shownStatusOf = (work: AppWork) => (work.working ? AgentStatus.Running : statusOf(work))
+  /** The heading of its run view. The message field keeps to the App Builder's own state: he can write while the team builds. */
+  const headingStatusOf = (runId: string) => { const work = ofRun(runId); return work ? shownStatusOf(work) : null }
   const contextOf = (work: AppWork) => {
+    if (work.chat) return useAgentContextsStore().getRun(work.chat) ?? null
     let context = contexts.get(work.id)
     if (!context) {
       context = reactive(builderContext(appBuilderRunId(work.id), { builder: work.builder ?? { ...APP_BUILDER, description: '' }, model: work.model })) as AgentContext
@@ -95,21 +101,25 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
   const showSteps = (work: AppWork) => {
     for (const { at, part } of work.log) {
       if (part.type === 'text') continue
-      activities.addToolActivity(appBuilderRunId(work.id), {
+      activities.addToolActivity(runIdOf(work), {
         kind: 'tool', activityId: part.id, invocationId: part.id, timestamp: new Date(at), toolName: part.name, type: part.type === 'command' ? 'terminal_command' : 'tool_call',
         status: part.status, arguments: part.arguments, logs: [], result: part.status === 'error' ? null : part.result, error: part.status === 'error' ? String(part.result) : null,
       })
     }
   }
   const refresh = () => {
-    works.value = listWorks()
+    all.value = listWorks()
     const before = apps.value.map((app) => app.id).join()
+    const partsBefore = new Map(apps.value.map((app) => [app.id, app.parts]))
     apps.value = listApps().sort((a, b) => a.name.localeCompare(b.name))
     // An app that is new on the node, or gone, is so under Applications too.
     if (before !== apps.value.map((app) => app.id).join() && before) void useApplicationStore().fetchApplications(true).catch(() => undefined)
+    // An app that gets a new part is started anew: its open page shows the part.
+    for (const { id, parts } of apps.value) if (partsBefore.has(id) && partsBefore.get(id) !== parts) useApplicationRunsStore().reloadPage(id)
     if (draft.value.subject) draft.value.subject = apps.value.find((app) => app.id === draft.value.subject!.id) ?? null
-    for (const work of works.value) {
+    for (const work of all.value) {
       const context = contextOf(work)
+      if (!context) continue
       if (revisions.get(work.id) !== work.log.length) {
         revisions.set(work.id, work.log.length)
         context.state.conversation.messages = messagesOf(work)
@@ -118,27 +128,36 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
       }
       context.state.currentStatus = statusOf(work)
     }
-    const active = works.value.some((work) => work.working)
+    const active = all.value.some((work) => work.working)
     if (active && !timer) timer = setInterval(refresh, 500)
     if (!active && timer) { clearInterval(timer); timer = null }
   }
 
-  const byId = (id: string) => works.value.find((work) => work.id === id) ?? null
+  const byId = (id: string) => all.value.find((work) => work.id === id) ?? null
+  const ofRun = (runId: string) => all.value.find((work) => runIdOf(work) === runId) ?? null
   /** The conversation becomes the run the app's run view shows. */
   const show = (id: string) => {
     const work = byId(id)
     if (!work) return false
-    useAgentContextsStore().runs.set(appBuilderRunId(id), contextOf(work))
+    useAgentContextsStore().runs.set(appBuilderRunId(id), contextOf(work)!)
     showSteps(work)
     return true
   }
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
-  const start = (target: BuiltApp | null, text: string, more: AppWorkStart) => { const id = startWork(target && { id: target.id, name: target.name }, text, more); refresh(); return id }
+  /** What he wrote goes into the conversation that handed out the app's open parts; with none open, or the conversation gone, into a new one. */
+  const start = (target: BuiltApp | null, text: string, more: AppWorkStart) => {
+    const owner = target?.openWork ? byId(target.openWork) : null
+    const open = owner && contextOf(owner) ? owner.id : null
+    if (open) answer(open, text, more.files)
+    const id = open ?? startWork(target && { id: target.id, name: target.name }, text, more)
+    refresh()
+    return id
+  }
   /** The run view's own send and stop, for a run of the App Builder (plugins/00.prototype-state.client.ts). */
   const send = async (runId: string) => {
-    const work = byId(workIdOf(runId))
-    if (!work) return
-    const context = contextOf(work)
+    const work = ofRun(runId)
+    const context = work && contextOf(work)
+    if (!context) return
     const text = context.requirement.trim()
     if (!text) return
     const files = [...context.contextFilePaths]
@@ -147,7 +166,15 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
     answer(work.id, text, files)
     refresh()
   }
-  const stop = (runId: string) => { stopWork(workIdOf(runId)); refresh() }
+  const stop = (runId: string) => { const work = ofRun(runId); if (work) stopWork(work.id); refresh() }
+  const pathOf = (id: string) => { const chat = byId(id)?.chat; return chat ? `/chat?id=${encodeURIComponent(chat)}` : `/app-builder/${id}` }
+  /** The App Builder answers in New chat as it does here. */
+  const answerChat = (runId: string) => {
+    const message = useAgentContextsStore().getRun(runId)?.state.conversation.messages.findLast((entry) => entry.type === 'user') as UserMessage | undefined
+    if (!message?.text) return
+    startWork(null, message.text, { builder: null, model: null, files: message.contextFilePaths ?? [], chat: runId })
+    refresh()
+  }
   const remove = (id: string) => { deleteWork(id); contexts.delete(id); useAgentContextsStore().runs.delete(appBuilderRunId(id)); refresh() }
 
   // ---- The message field, as the Agent Builder's ----
@@ -178,8 +205,8 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
     focusField.value += 1
   }
 
-  watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (works.value.length || apps.value.length) { revisions.clear(); refresh() } }, { immediate: true })
+  watch(localizationRuntime.resolvedLocale, (locale) => { setLanguage(locale === 'zh-CN' ? 'zh' : 'en'); if (all.value.length || apps.value.length) { revisions.clear(); refresh() } }, { immediate: true })
   refresh()
 
-  return { works, apps, builders, canBuild, statusOf, rowStatusOf, refresh, byId, show, openBefore, start, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
+  return { works, apps, builders, canBuild, statusOf, shownStatusOf, headingStatusOf, refresh, byId, show, openBefore, start, pathOf, answerChat, ofRun, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
 })

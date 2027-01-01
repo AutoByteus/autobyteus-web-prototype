@@ -31,13 +31,14 @@ const PAGES = {
   'signal-desk': { title: 'Signal Desk', mark: 'SD', color: '#7c3aed', tagline: 'Runs on your node · nothing is posted', job: 'Sorting incoming signals…', unit: 'Sorted:', field: 'Reply draft', links: true },
 }
 
-/** autobyteus-1083 (design): an app the App Builder built: its lists, or that it is still empty. Plain, as a first version is. */
-const builtPageHtml = ({ title, sections, empty }, launchSearch) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+/** autobyteus-1083 (design): an app the App Builder built: its parts, or the example every new app starts as. Plain, as a first version is. */
+const builtPageHtml = ({ title, sections, starter }, launchSearch) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2937;font:16px/1.5 Inter,system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:40px 24px}
 h1{margin:0 0 28px;font-size:30px;line-height:1.2;letter-spacing:-.02em}h2{margin:32px 0 6px;font-size:17px}ul{list-style:none;margin:0;padding:0}
-li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e5e7eb}li span+span{color:#6b7280;text-align:right}p{color:#4b5563}</style></head><body>
-<main><h1>${title}</h1>${sections.length ? sections.map((section) => `<h2>${section.title}</h2><ul>${section.rows.map(([name, more]) => `<li><span>${name}</span><span>${more}</span></li>`).join('')}</ul>`).join('') : `<p>${empty}</p>`}</main>
-<script>(function(){var q=new URLSearchParams(${JSON.stringify(launchSearch)}||location.search);var id=q.get('autobyteusApplicationId');var launch=q.get('autobyteusIframeLaunchId');if(!id||!launch)return;parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.ui.ready',payload:{applicationId:id,iframeLaunchId:launch}},'*');})()</script>
+li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e5e7eb}li span+span{color:#6b7280;text-align:right}p{color:#374151;max-width:60ch}form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{flex:1;min-width:220px;font-size:14px;color:#4b5563}input{display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font:inherit;font-size:16px;color:#1f2937}button{padding:10px 18px;border:0;border-radius:8px;background:#1f2937;color:#fff;font:inherit;font-size:15px}#text{margin-top:28px;min-height:5em}</style></head><body>
+<main><h1>${title}</h1>${starter ? `<form id="f"><label>${starter.topic}<input id="t" autocomplete="off"></label><button>${starter.write}</button></form><p id="text" aria-live="polite"></p>` : sections.map((section) => `<h2>${section.title}</h2><ul>${section.rows.map(([name, more]) => `<li><span>${name}</span><span>${more}</span></li>`).join('')}</ul>`).join('')}</main>
+${starter ? `<script>(function(){var w=${JSON.stringify(starter)};var out=document.getElementById('text');document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var topic=document.getElementById('t').value.trim();if(!topic)return;out.textContent=w.writing;setTimeout(function(){out.textContent=w.text.replace('{topic}',topic)},1200)})})()</script>
+` : ''}<script>(function(){var q=new URLSearchParams(${JSON.stringify(launchSearch)}||location.search);var id=q.get('autobyteusApplicationId');var launch=q.get('autobyteusIframeLaunchId');if(!id||!launch)return;parent.postMessage({channel:'autobyteus.application.host',contractVersion:'4',eventName:'autobyteus.application.ui.ready',payload:{applicationId:id,iframeLaunchId:launch}},'*');})()</script>
 </body></html>`
 
 export function fullModePageHtml(applicationId, launchSearch = '', startedAt = null) {
