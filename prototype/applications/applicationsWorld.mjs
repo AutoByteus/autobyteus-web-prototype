@@ -179,8 +179,19 @@ const SLOT_DESCRIPTIONS = {
   'signal-desk': 'Sorts the synthetic desk signals.',
 }
 
+/** autobyteus-1083 (design): a built app whose agent has no model yet: its Open leads to its page, which says so. */
+const NEEDS_MODEL = 'holiday-planner'
+const NO_MODEL = [{ scope: 'PACKAGE_BASELINE', slotKey: 'draftingAgent', code: 'PACKAGE_DEFAULT_INCOMPLETE', message: 'Trip Helper has no model yet. Choose one below.' }]
+const withoutModel = (slotView) => {
+  const bare = (baseline) => ({ ...baseline, leaves: baseline.leaves.map((leaf) => ({ ...leaf, displayName: 'Trip Helper', runtimeKind: null, llmModelIdentifier: null, provenance: { ...leaf.provenance, runtimeKind: null, llmModelIdentifier: null } })) })
+  return { ...slotView, slot: { ...slotView.slot, name: 'Trip Helper' }, packageBaseline: bare(slotView.packageBaseline), selectedResourceBaseline: bare(slotView.selectedResourceBaseline), effectiveConfiguration: null }
+}
+
 /** `GET /applications/:id/execution-resource-configurations` */
 export function applicationLaunchConfigurationView(applicationId = 'sample-app') {
+  if (applicationId === NEEDS_MODEL) {
+    return { applicationId, slots: [withoutModel(draftingSlot(applicationId, 'Suggests places and days.'))], readiness: { status: 'INVALID_PACKAGE', issues: NO_MODEL } }
+  }
   const description = SLOT_DESCRIPTIONS[applicationId]
   return {
     applicationId,
@@ -193,6 +204,8 @@ export function applicationLaunchConfigurationView(applicationId = 'sample-app')
 const savedLaunchView = (state, applicationId) => {
   const view = applicationLaunchConfigurationView(applicationId)
   const saved = worldOf(state).launchOverrides ?? {}
+  const chosen = applicationId === NEEDS_MODEL && Object.entries(saved).some(([key, entry]) => key.startsWith(`${applicationId}\u0000`) && /"llmModelIdentifier":"/.test(JSON.stringify(entry)))
+  if (chosen) view.readiness = { status: 'RUNNABLE', issues: [] }
   return {
     ...view,
     slots: view.slots.map((slotView) => {
@@ -211,6 +224,7 @@ const savedLaunchView = (state, applicationId) => {
 
 /** `GET /applications/:id/available-execution-resources` */
 export function applicationAvailableExecutionResources(applicationId = 'sample-app') {
+  if (applicationId === NEEDS_MODEL) return [{ source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Trip Helper', applicationId }]
   if (!SLOT_DESCRIPTIONS[applicationId]) return []
   return [
     { source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Documentation Writer', applicationId },
@@ -221,8 +235,6 @@ export function applicationAvailableExecutionResources(applicationId = 'sample-a
 // ---- The application's own settings (configuration) -----------------------------------------------------------
 
 const FIELDS = {
-  // autobyteus-1083 (design): a built app with something missing; its Open leads to its page (starting state 'many').
-  'holiday-planner': [{ key: 'weatherKey', kind: 'secret', label: 'Weather service key', description: 'For the forecast of your places.', required: true }],
   'sample-app': [],
   'tide-planner': [
     { key: 'crewName', kind: 'text', label: 'Crew name', description: 'Shown at the top of every synthetic plan.', required: true, maxLength: 40 },
@@ -248,7 +260,6 @@ const fieldsOf = (applicationId) => FIELDS[applicationId] ?? (isBuiltApp(applica
 
 /** The saved rows each application starts with (a value, or a secret's state). */
 const initialRows = (scenario) => ({
-  'holiday-planner': {},
   'sample-app': {},
   'tide-planner': { crewName: { value: 'Harbor crew' }, planningStyle: { value: 'calm' }, serviceToken: { secret: 'NOT_SET' } },
   'signal-desk': { deskLabel: { value: 'Night desk' }, apiKey: { secret: 'SET' }, archiveKey: { secret: scenario === 'apps_settings_save_fails' ? 'UNAVAILABLE' : 'NOT_SET' } },

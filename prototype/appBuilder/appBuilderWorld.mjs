@@ -6,7 +6,7 @@
  * line in the list, which it reads from the app's Project. Minutes and hours are seconds here.
  *
  * Starting state, no visible control: localStorage `autobyteus.prototype.appBuilder` =
- *   not set (five apps) | 'none' (no app, no conversation) | 'one' | 'many' (also one that can't be opened, one without a Project, one
+ *   not set (six apps; the agent of one, Holiday Planner, has no model yet) | 'none' (no app, no conversation) | 'one' | 'many' (also one that can't be opened, one without a Project, one
  *   whose state can't be read) | 'setting_up' (the first app is being set up) | 'tools_missing' (Node.js and git are missing).
  * What was done is kept in `autobyteus.prototype.appBuilderWorld`; an example world nobody touched starts anew after some minutes.
  */
@@ -15,7 +15,7 @@ import * as ZH from './appBuilderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.appBuilder'
 const WORLD_KEY = 'autobyteus.prototype.appBuilderWorld'
-const FORM = 4
+const FORM = 5
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -254,7 +254,7 @@ const createWorld = (seed) => {
   workshop.tasks[2].state = 'doing'
   const recipes = exampleApp('family-recipes')
   // The conversation about the club's app was deleted while a part was open.
-  next.apps.push(vocabulary, workshop, recipes, exampleApp('club-members', 2))
+  next.apps.push(vocabulary, workshop, recipes, exampleApp('club-members', 2), exampleApp('holiday-planner'))
   next.works.push(finished('a-vocabulary', vocabulary, words.vocabulary, scripts().APPS['vocabulary-trainer'].tasks.map((title, at) => ({ title, text: IDEA_TEXTS(at) })), now - 6 * HOUR))
   const waiting = make('a-workshop', now - 26 * HOUR, { target: { id: workshop.id, name: workshop.name }, sentence: words.workshop, appId: workshop.id, stopped: true })
   hear(waiting, `${workshop.name}${T().join}${words.workshop}`, now - 26 * HOUR)
@@ -264,7 +264,7 @@ const createWorld = (seed) => {
   say(waiting, T().started(workshop.tasks[2].title), now - 25 * HOUR)
   next.works.push(waiting, finished('a-recipes', recipes, words.recipes, words.recipesParts, now - 5 * DAY))
   if (seed === 'many') {
-    for (const id of ['allotment-diary', 'choir-songbook', 'holiday-planner', 'house-rules', 'pocket-money', 'tool-library', 'training-log']) next.apps.push(exampleApp(id))
+    for (const id of ['allotment-diary', 'choir-songbook', 'house-rules', 'pocket-money', 'tool-library', 'training-log']) next.apps.push(exampleApp(id))
     Object.assign(appIn(next, 'choir-songbook'), { refused: true })
     Object.assign(appIn(next, 'training-log'), { project: false, tasks: [] })
     Object.assign(appIn(next, 'pocket-money'), { unread: true })
