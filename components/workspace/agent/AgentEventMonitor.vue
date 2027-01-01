@@ -154,7 +154,8 @@ const monitorRoot = ref<HTMLElement | null>(null);
 useStayAtLatest(monitorRoot, foldAvailable);
 const composerRegion = ref<HTMLElement | null>(null);
 const composerRegionId = `run-composer-${useId()}`;
-const hasComposer = computed(() => !props.readOnly && !props.owningApplication);
+/** No box, no button: read-only and application-owned runs, and an Agent Builder run whose notice stands in its place. */
+const hasComposer = computed(() => !props.readOnly && !props.owningApplication && !builderMissing.value);
 const composerFolded = computed(() => foldAvailable.value && hasComposer.value && folded.value);
 watch(effectiveRunId, () => { folded.value = false; });
 watch(foldAvailable, (available) => { if (!available) folded.value = false; });

@@ -97,5 +97,6 @@
 .phone-conversation .turn-failure-card [data-test="chat-model-trigger"] { min-height: 44px; }
 
 /* phone-fold-composer-836: with the box folded, the conversation runs to the bottom; its last line can scroll clear of
-   the folded buttons (44 px, 16 px from the bottom, i.e. 52 px above the feed's own end) with 8 px to spare. */
-.phone-conversation.composer-folded .conv-feed { padding-bottom: 60px; }
+   the folded buttons (44 px, 16 px from the bottom, i.e. 52 px above the feed's own end) with 8 px to spare. In rem, as
+   the buttons are, so the room grows with the phone's Text size. */
+.phone-conversation.composer-folded .conv-feed { padding-bottom: 3.75rem; }

@@ -134,16 +134,25 @@ export const useStayAtLatest = (root: Ref<HTMLElement | null>, enabled: Ref<bool
   let feed: HTMLElement | null = null;
   let atLatest = true;
   let observer: ResizeObserver | null = null;
-  const note = () => { if (feed) atLatest = feed.scrollHeight - feed.scrollTop - feed.clientHeight <= AT_LATEST_PX; };
+  let height = 0; // the space last answered by the observer
+  // A scroll event can come between the box growing and the observer's turn. It would measure the new space against the old
+  // place and take a conversation at its latest message for one that is read further up, so the observer answers first.
+  const note = () => { if (feed && feed.clientHeight === height) atLatest = feed.scrollHeight - feed.scrollTop - feed.clientHeight <= AT_LATEST_PX; };
   const stop = () => { observer?.disconnect(); feed?.removeEventListener('scroll', note); observer = null; feed = null; };
   watch([root, enabled], () => {
     stop();
     feed = enabled.value ? root.value?.querySelector<HTMLElement>('.conv-feed') ?? null : null;
     if (!feed) return;
+    height = feed.clientHeight;
     note();
     feed.addEventListener('scroll', note, { passive: true });
     // More space can bring the latest message into view without a scroll: then the conversation is at the latest again.
-    observer = new ResizeObserver(() => { if (feed && atLatest) feed.scrollTop = feed.scrollHeight; else note(); });
+    observer = new ResizeObserver(() => {
+      if (!feed) return;
+      height = feed.clientHeight;
+      if (atLatest) feed.scrollTop = feed.scrollHeight;
+      else note();
+    });
     observer.observe(feed);
   }, { flush: 'post', immediate: true });
   onBeforeUnmount(stop);
