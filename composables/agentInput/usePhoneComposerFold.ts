@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 
 /**
  * phone-fold-composer-836: on a phone, a tap on the conversation folds the message box into the bottom-right button.
@@ -119,4 +119,28 @@ export const onScreenKeyboardShowing = (): boolean => {
   if (typeof window === 'undefined') return false;
   noteViewport();
   return keyboardShowing.value;
+};
+
+const AT_LATEST_PX = 40; // the feed's own measure of "at the latest message"
+/**
+ * The conversation's space changes when the box folds, unfolds or grows and when the keyboard opens. A conversation that
+ * shows its latest message keeps showing it; a reader further up keeps their place (the browser holds the top line).
+ */
+export const useStayAtLatest = (root: Ref<HTMLElement | null>, enabled: Ref<boolean>): void => {
+  let feed: HTMLElement | null = null;
+  let atLatest = true;
+  let observer: ResizeObserver | null = null;
+  const note = () => { if (feed) atLatest = feed.scrollHeight - feed.scrollTop - feed.clientHeight <= AT_LATEST_PX; };
+  const stop = () => { observer?.disconnect(); feed?.removeEventListener('scroll', note); observer = null; feed = null; };
+  watch([root, enabled], () => {
+    stop();
+    feed = enabled.value ? root.value?.querySelector<HTMLElement>('.conv-feed') ?? null : null;
+    if (!feed) return;
+    note();
+    feed.addEventListener('scroll', note, { passive: true });
+    // More space can bring the latest message into view without a scroll: then the conversation is at the latest again.
+    observer = new ResizeObserver(() => { if (feed && atLatest) feed.scrollTop = feed.scrollHeight; else note(); });
+    observer.observe(feed);
+  }, { flush: 'post', immediate: true });
+  onBeforeUnmount(stop);
 };

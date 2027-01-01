@@ -2,9 +2,11 @@
   <!-- On the phone (autobyteus-506): the phone conversation layout, at the phone's Text size through the root font size
        (autobyteus-525); the desktop keeps its own. -->
   <div
+    ref="monitorRoot"
     class="relative flex h-full min-h-0 flex-col gap-3 overflow-hidden overscroll-none p-4"
     :class="{ 'phone-conversation': phoneConversation, 'composer-folded': composerFolded }"
     data-testid="agent-event-monitor"
+    @mousedown="justUnfolded && $event.preventDefault()"
   >
     <AgentConversationFeed
       class="min-h-0 flex-1"
@@ -48,7 +50,7 @@
     <ApplicationOwnedRunNotice v-else-if="!readOnly && owningApplication" class="m-3 shrink-0" :application-id="owningApplication.applicationId" />
     <!-- phone-fold-composer-836: on a phone the box folds into the bottom-right button and back; it stays mounted (hidden),
          so the draft, its files and skill tags stay exactly as they were, and the field can take focus in the same tap. -->
-    <div v-else-if="!readOnly" v-show="!composerFolded" :id="composerRegionId" ref="composerRegion" class="shrink-0" data-testid="agent-event-monitor-composer">
+    <div v-else-if="!readOnly" v-show="!composerFolded" :id="composerRegionId" ref="composerRegion" class="shrink-0" :class="{ 'pointer-events-none': justUnfolded }" data-testid="agent-event-monitor-composer">
       <!-- agent-definition-reconnect-ui: the run's agent no longer exists → Reconnect; then "Reconnected". -->
       <AgentReconnectComposerNotice />
       <slot name="composerContext" />
@@ -68,7 +70,7 @@
 import AgentReconnectComposerNotice from '~/components/workspace/reconnect/AgentReconnectComposerNotice.vue';
 import { computed, nextTick, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
-import { onScreenKeyboardShowing, useConversationTapToFold, useOnScreenKeyboardShowing, usePhoneFoldAvailable } from '~/composables/agentInput/usePhoneComposerFold';
+import { onScreenKeyboardShowing, useConversationTapToFold, useOnScreenKeyboardShowing, usePhoneFoldAvailable, useStayAtLatest } from '~/composables/agentInput/usePhoneComposerFold';
 import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
@@ -148,6 +150,8 @@ onBeforeUnmount(() => { isLive = false; });
    while this run stays on screen (nothing is saved); sending never folds. */
 const foldAvailable = usePhoneFoldAvailable(phoneConversation);
 const folded = ref(false);
+const monitorRoot = ref<HTMLElement | null>(null);
+useStayAtLatest(monitorRoot, foldAvailable);
 const composerRegion = ref<HTMLElement | null>(null);
 const composerRegionId = `run-composer-${useId()}`;
 const hasComposer = computed(() => !props.readOnly && !props.owningApplication);
@@ -180,9 +184,17 @@ const onConversationClick = (event: MouseEvent) => {
   if (!foldAvailable.value || !hasComposer.value || folded.value) return;
   foldTap.onClick(event);
 };
+/** The box's Send stands where the button was: for its first half second the box takes no tap (as a request card does),
+    so the second tap of a double tap never sends a waiting draft; the field keeps the focus and the keyboard. */
+const justUnfolded = ref(false);
+let justUnfoldedTimer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(justUnfoldedTimer));
 /** The button brings the box back with the cursor in its field, so the keyboard opens with it. The box is shown and the
     field focused synchronously inside the tap: iOS opens the keyboard only for a focus made within the gesture. */
 const unfoldComposer = () => {
+  justUnfolded.value = true;
+  clearTimeout(justUnfoldedTimer);
+  justUnfoldedTimer = setTimeout(() => { justUnfolded.value = false; }, 500);
   const region = composerRegion.value;
   if (region) region.style.display = '';
   folded.value = false;

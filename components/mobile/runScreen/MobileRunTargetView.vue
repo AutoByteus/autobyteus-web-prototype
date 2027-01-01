@@ -49,6 +49,7 @@
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
 import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
@@ -72,6 +73,9 @@ defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): voi
 /** iPad landscape (autobyteus-279): the list is beside the run, so the run has no ←. */
 const navigation = useMobileNavigation();
 const split = useMobileSplitLayout();
+/** phone-fold-composer-836: with the keyboard open the run's bar stays on the screen and the box sits above the keyboard;
+    without it Android pushes the whole screen up. This screen only. */
+useKeyboardResizesContent();
 
 const { displayName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target);
 const { t } = useLocalization();

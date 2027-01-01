@@ -1,86 +1,54 @@
-# Design review notes: phone-fold-composer-836, round 2 (2026-12-14)
+# Design review notes: phone-fold-composer-836, round 3 (2027-01-01)
 
-Review URL (the founder's phone, his Tailscale devices only): `https://normys-macbook-pro.tail0347f8.ts.net:8449/mobile`. The local URL is `http://127.0.0.1:3836/mobile`.
-Round 1 screens are in `review-round-1/`. Round 2 evidence (the sweep, the Android walk and their screens) is in `round-2-sweep/`.
+The ticket is now only the fold (`product-design-request-2.md`). Rounds 1 and 2 (December) are in `review-round-1/`, `round-2-sweep/` and this file's history.
+Base: the phone's run screen as it is at `autobyteus-web@ab1bd81e79` (baseline ticket `phone-run-screen-baseline-refresh-836-2`).
 
-## Round 2: what changed after the founder's review
+## For the founder: one question
 
-| Founder's feedback | Round 2 |
-| --- | --- |
-| "you shouldn't change my agent input form because I need you like upload files context files" | **The message box is today's form again**: its "Context Files (0) (drag, paste, or upload) +" row, its wording, its + and its height are as they were. UC-007 is dropped, and nothing of round 1's one-line box, + on the left or hint text is left. The only change to the box is that it folds and unfolds. Runs on another node (docker) still have no Context Files row and no +, as before. |
-| Bug 2 (Android Chrome, campaign_lead): the first tap on the conversation did not fold; the second did. | Cause: the field still had focus after the keyboard was put away (Android's Back hides the keyboard but keeps the focus), so the first tap was spent "closing" a keyboard that was not there. Now "keyboard open" means the field has focus **and** the visible screen is shorter than the full screen by more than 120 px (or 15%), as `visualViewport` reports. With the keyboard gone, the first tap folds. With the keyboard up, the first tap still only closes it. |
-| Bug 3: after unfolding, the keyboard opened but the screen above the box was blank. | Cause: Chrome on Android does not shrink the page for the keyboard; it slides the visible part up over the page. On a short conversation, what is left above the box is empty page. **The same blank screen happens today when you tap the open box directly** (seen in the emulator without the fold: `round-2-sweep/emulator/before-today-open-box-tapped.png`). The phone pages now ask Chrome to shrink the page for the keyboard (`interactive-widget=resizes-content` in the viewport tag), so the header stays at the top, the conversation fills the space, and the box sits on the keyboard. Safari on iPhone ignores this setting and keeps its own behavior. |
-| iOS: the keyboard opens only when focus is given in the tap itself. | The button now gives the field focus synchronously in its tap (then checks again on the next tick). |
-| A sweep of every run | `round-2-sweep/sweep.mjs` and its output, below. |
+**Which icon?** The start page (`/`) has two buttons; each opens the same chat with that icon in place.
 
-## What to try
-
-1. Open **campaign_lead** (Marketing Team, docker) or any run. The box is today's form.
-2. Tap the conversation text. The box folds into the keyboard button at the bottom right. Tap the button: the box comes back with the cursor in it, the keyboard opens, and **the header and conversation stay above the box**.
-3. Put the keyboard away with Back, then tap the conversation once: it folds on that first tap.
-4. Type something, then tap the conversation. The first tap only closes the keyboard; the second folds the box. The button shows a blue dot because your draft is waiting.
-5. Send a message (a run works for about 20 s on the reference). Fold the box: the red **Stop** sits beside the keyboard button. Tap it: it spins, then goes away when the run stops.
-
-## Decisions (approved in round 1, kept)
-
-| Question | Design | Why | Alternatives considered |
-| --- | --- | --- | --- |
-| Folded look and place | A 44 px round white keyboard button with a slate border and shadow, 12 px from the right edge and 16 px from the bottom. It sits on the same line as the feed's centred "jump to latest" arrow, so they never touch. With the box folded, the conversation gets 60 px of room at its end, so the last message can scroll clear of the button. | It is his keyboard icon, as quiet as the existing round arrow. | A blue filled button: louder than anything else on the screen. A bar along the bottom: it keeps taking room. |
-| Something waiting | A blue dot (10 px, white ring) at the button's top right when the box holds text, files or skill tags. The button's spoken name says "Your draft is waiting." | The standard "unread or pending" sign; no count is needed. | A count: text has none. Turning the button blue: too loud. |
-| Which taps fold | A plain tap on the conversation (text, empty space, code blocks, tables). | | |
-| Which taps never fold | Scrolling or swiping (no tap). A long press (over 0.5 s). A tap that clears a text selection. A tap on anything that acts: links, buttons, file chips, tool cards, expanders ("Show Details", Thinking), images and media, the failed card's buttons and form, "jump to latest", the retry button. | Nothing the user means to press does two things. | |
-| Keyboard open | The first tap only closes the keyboard; the next tap folds. "Open" means the keyboard is on screen (round 2), not only that the field has focus. | Each tap takes one step back (keyboard, then box). | One tap closes and folds: the draft disappears at the moment you stop typing. |
-| Unfolding | The box comes back with the cursor in it, so the keyboard opens too. | The button is a keyboard: tapping it means "I want to type." | Box only: then a second tap on the field is always needed. |
-| Stop while folded | While the run works, the box's own red Stop (same look; its spinner while stopping) sits to the left of the keyboard button. It goes when the run stops. The keyboard button never moves. | Stop stays one tap away, in the familiar look. | The keyboard button turning into Stop: you could not open the box to type a follow-up while the run works. |
-| Defaults | A run screen always opens with the box open. The fold lasts while that run stays on screen; nothing is saved. Sending never folds. A "message not sent" notice opens the box (its draft is back in it). | The box is the run's main action: it is never missing when you arrive. | Remembered per run or for all runs: you would arrive at a run with no box and wonder where it went. |
-| Devices (DEC-003) | Phones only, both orientations: the fold works when the screen's shorter side is under 600 px, or in any window narrower than 600 px. A full-screen or split iPad keeps the box open (`review-round-1/09`). | A phone in landscape is where the box takes the most room. | |
-| UC-006 Switch model rows | In the phone's setting rows (shared with New run and Settings), a label never breaks inside a word, and the value takes all the rest of the row, cut with "…" only when it doesn't fit. Before, the value could use at most 55% of the row. On the phone, the form also spans the card from the error icon's left edge, which adds 36 px. | Readable at every Text size. | |
-| ~~UC-007 Context Files~~ | **Dropped by the founder in round 2.** The row stays as it is today. | | |
-
-## How round 2 was checked
-
-**The sweep** (`round-2-sweep/sweep.mjs`, output `sweep-summary.txt` and `sweep-results.jsonl`): every run on the phone's run list, older ones and every Team or delegated child included, at Standard and Largest Text size, on a 412×915 and a 360×780 phone (headless Chrome with touch). Per run:
-- it opens with the box open (or with no box: read-only and application runs; a run on a node that is not reachable does not open at all) and no box means no button;
-- a touch swipe up and down does not fold;
-- every control in the conversation, tapped one by one, does not fold (a sheet, view or picture it opens is closed again);
-- a plain tap folds; the button unfolds with the cursor in the field;
-- with the field focused and no keyboard on screen (bug 2's case), the first tap folds, and the dot shows the draft;
-- the draft is kept;
-- folded at the bottom, the last message ends above the button;
-- after sending, fold, Stop: it shows "stopping", then goes.
-
-**Result (final run, 2026-12-14): 188 run screens (47 runs × 4 setups), 0 failed checks.**
-- 176 run screens with a box passed every check.
-- 12 are the Support Team and its two members on office-mac, which is not reachable. They don't open, as today, so there is no button.
-- Stop while folded was checked on 148. On the other 28 (the failed-card runs), the reference does not start working on a sent message, so the sweep notes "n/a".
-
-Folded screens at the two extremes are in `round-2-sweep/folded-screens/` (412 Standard, 360 Largest). The console output is in `sweep-console.log`.
-
-The sweep only picks plain text with nothing tappable within a fingertip (12 px) of the tap point. Chrome moves a tap on the tiny gap between two links onto the nearest link, as on a real phone, so such a tap opens the link and does not fold. That is correct.
-
-The sweep cannot show an on-screen keyboard. **Bugs 2 and 3 were walked in Android Chrome with its real keyboard** (`round-2-sweep/emulator-walk.mjs`; logs `round-2-sweep/emulator/walk-campaign_lead.log` and `walk-daily_assistant.log`; a phone screenshot per step in `round-2-sweep/emulator/`): an Android 15 emulator, phone size 1080×2400 at 420 dpi (411×914 CSS px), Chrome 124, Gboard. Every tap is a real touch (`adb shell input tap`), and Back is the real Back key. The page is only read through Chrome DevTools. Walked on campaign_lead (the founder's run: short conversation, docker, no Context Files) and on Daily Assistant (long conversation, Context Files row):
-
-| Step | campaign_lead | Daily Assistant |
+| Icon | For | Against |
 | --- | --- | --- |
-| 1st tap on the conversation | folds | folds |
-| Tap the keyboard button | box back, cursor in it, keyboard up; visible page 471 px, header at 0, box top 387 (`-03`) | same; box top 342 (`-03`) |
-| Back (keyboard away, focus stays), then 1st tap (bug 2) | folds | folds |
-| Type with the keyboard up, 1st tap | closes the keyboard only | closes the keyboard only |
-| 2nd tap | folds, blue dot (`-07`) | folds, blue dot (`-07`) |
-| Tap the open box directly (today's path) | keyboard up, header stays (`-08`) | same |
-| Send, fold, Stop | Stop beside the button, "stopping", then gone (`-10`…`-12`) | same |
+| **Keyboard (recommended)** | His first words for it ("it goes into as a keyboard"). A tap opens the keyboard, so the picture says what happens. Nothing else in AutoByteus uses it. | Small lines at 24 px. |
+| Pencil | The usual sign for "edit" or "write". | In AutoByteus a pencil already means New chat and edit a file. |
 
-Before, for bug 3: `emulator/before-round1-unfolded-keyboard.png` (round 1 unfolded: blank above the box, as the founder saw) and `emulator/before-today-open-box-tapped.png` (today's product without the fold: tapping the open box gives the same blank screen).
+The switch is for this review only. The icon he doesn't choose is removed.
 
-## Not changed
+## When the box folds, and when it doesn't
 
-- The desktop.
-- The message box itself (round 2): its rows, wording, + and send.
-- Read-only runs and runs an application owns: they have no box, so no button.
-- Sending, attachments and Stop themselves.
+| You do | What happens |
+| --- | --- |
+| Tap the conversation (text, empty space, code, tables) | The box folds into the icon at the bottom right |
+| Tap the icon | The box is back with the cursor in it and the keyboard open. What you typed and your files are still there |
+| Tap the conversation with the keyboard open | The keyboard closes; the next tap folds. The same when you were typing in an agent's request card |
+| Scroll, press long, clear a text selection | Nothing folds |
+| Tap a link, button, file, tool card, picture, or anywhere on an agent's request card | Only that happens; nothing folds |
+| Tap the conversation while dictating (starting, recording, transcribing) | Nothing folds |
+| The agent works and the box is folded | The red Stop stands beside the icon, also with a draft waiting |
+| Something waits in the box | A blue dot on the icon |
+| Open a run, or change to another | The box is open; nothing is remembered |
+| iPad | The box never folds |
 
-## Notes for engineering (not decisions)
+## Settled for the product as it is now
 
-- The box stays mounted while folded (it is only hidden), so the draft is untouched and the field can take focus in the same tap. On iOS, the keyboard opens only when focus is given synchronously within the tap (R-001).
-- `interactive-widget=resizes-content` applies to every `/mobile` screen, not only the run screen: with the keyboard up, Chrome on Android now shrinks the page instead of sliding it. It also fixes today's blank screen when tapping the open box on a short conversation. Other `/mobile` screens with a text field (New run, Settings) should be checked with the keyboard up.
-- "Keyboard on screen" is judged from `visualViewport` (the visible height against the tallest seen at the same width), and "keyboard open" needs the field's focus too.
+| Point | Design | Why |
+| --- | --- | --- |
+| Dictation (848) | No fold from the tap on the microphone until the text is in the box. | The box is the only place that says it records, and has the button that ends it. |
+| Draft while the agent works (925) | Open box: as today, Send replaces Stop once something is typed. Folded: Stop always shows while the run works; the dot shows the draft. | Folded there is no Send, so nothing competes with Stop. |
+| Request cards | The whole card never folds, also during its first half second, when it takes no input. | Its text is part of a question he is answering. |
+| Typing in a card with the box folded | The icon and Stop step aside while the keyboard is up. | They would lie over the card's own Send. |
+| Agent Builder (927) | Nothing to design: the Agent Builder is not available on the phone (`utils/mobileFeatureGates.ts`), so its notice never stands there. The general rule covers every notice: no box, no icon. | |
+| Blank screen after unfolding | Chrome on Android pushed the run's header off the screen and the box covered the last lines. Two things, **on the run screen only**: (1) the keyboard setting the product already has for Settings (`useKeyboardResizesContent`), set on entering and taken back on leaving; (2) a conversation that shows its latest message keeps showing it when its space changes. Someone reading further up keeps their place. | Without (1) the header is gone (walked on Android, Chrome 124). Without (2) the end of the last answer stays behind the box. |
+| Double tap on the icon | For half a second after unfolding the box takes no tap, and the field keeps its focus. | The box's Send appears where the icon was: a second tap would send the waiting draft. Request cards do the same. |
+
+(2) also has an effect with the open box: when it grows by a line or the keyboard opens, the last message moves up with it. Today it is covered.
+
+## How it was checked
+
+- **Every run on the phone's list** (`round-3/sweep.mjs`): @@SWEEP@@
+- **Android 15 with the real keyboard** (`round-3/android-walk.mjs`, pictures in `round-3/android/`): @@ANDROID@@
+- **Double taps and the first action on a fresh page**: a double tap on the icon with a draft waiting unfolds and sends nothing; a double tap on the conversation folds once; the first tap right after opening folds.
+- **Other screens**: a phone on its side folds; an iPad does not; a tool call's details cover the icon, and going back leaves the box folded; the run list has the normal viewport setting again.
+- **Largest Text size**: the icon grows with it (54 px) and the last message still clears it.
+
+Not checked: a real iPhone. Safari ignores the keyboard setting and keeps its own behavior; the field gets its focus within the tap, which Safari asks for before it opens the keyboard. Dictation is simulated (no microphone opens, the text is invented), and in the product the microphone shows only in the phone app.

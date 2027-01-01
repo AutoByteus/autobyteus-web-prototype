@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `phone-fold-composer-836` (package `phone-fold-composer-836`, Task autobyteus-836, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Title: Fold the phone's message box into a bottom-right button; two fixes in passing on the same screen
-- Status: `Baseline Needed` (second part, 2027-01-01; the first part was completed on 2026-12-14)
+- Status: `In Progress` (second part, 2027-01-01; the first part was completed on 2026-12-14)
 - Mode: `product-experience-design`, New Request
 - Requested by: Solution Designer, phone UI Software Engineering Team (run `solution_designer_529aaf7328ab4ca5a0ba571f7910cbb3`), 2026-12-14
 - Requirements context: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/` (`product-design-request.md`, `requirements-doc.md` SR-001, `investigation-notes.md`); founder's screenshot `ctx_fa7ca847c451__12.jpg`
