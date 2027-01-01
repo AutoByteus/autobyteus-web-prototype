@@ -37,7 +37,7 @@
 
         <div class="min-w-0 flex-1">
           <!-- The running mark goes under the name when both do not fit, so the name is never cut short for it. -->
-          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :class="hasMenu ? 'pr-7' : ''">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-7">
             <h3 class="max-w-full truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
             <ApplicationRunningChip :application-id="application.id" />
           </div>
@@ -46,14 +46,15 @@
         </div>
 
         <ApplicationCardMenu
-          v-if="hasMenu"
           class="!absolute right-3 top-3"
           :name="application.name"
+          can-settings
           :can-info="canInfo"
-          :can-reload="canReload"
-          :can-remove="canRemove"
-          :together="together"
+          :can-reload="owner && canReload"
+          :can-remove="owner && canRemove"
+          :together="owner ? together : []"
           :disabled="Boolean(busyLabel)"
+          @settings="$emit('settings', application.id)"
           @info="infoOpen = true"
           @reload="$emit('reload', application.packageId)"
           @remove="$emit('remove', application)"
@@ -113,17 +114,6 @@
       </div>
 
       <div class="ml-auto flex items-center gap-2">
-        <!-- autobyteus-1083, part two (design): Open goes into the application; what it runs with is set here. -->
-        <button
-          v-if="!busyLabel"
-          type="button"
-          data-testid="application-card-settings"
-          class="relative z-10 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          :class="isRunning ? '' : 'mr-1'"
-          :title="$t('appBuilder.settings')"
-          :aria-label="$t('appBuilder.settingsOf', { name: application.name })"
-          @click="$emit('settings', application.id)"
-        ><Icon icon="heroicons:cog-6-tooth" class="h-5 w-5" aria-hidden="true" /></button>
         <template v-if="isRunning">
           <button
             type="button"
@@ -235,7 +225,6 @@ const canReload = computed(() => source.value === 'LOCAL_PATH')
 const canRemove = computed(() => Boolean(props.pkg?.isRemovable) && source.value !== 'BUILT_IN')
 // Round 7 (DEC-009/DEC-010): Info only for an application from AutoByteus's list (it has a version and a publisher).
 const canInfo = computed(() => props.owner && Boolean(props.listingItem?.installedVersion))
-const hasMenu = computed(() => props.owner && (canInfo.value || canReload.value || canRemove.value))
 const infoOpen = ref(false)
 const canUpdate = computed(() => props.owner && Boolean(props.listingItem?.updateAvailable))
 const updateNeedsNewer = computed(() => props.owner && Boolean(props.listingItem?.needsNewerAutoByteus) && props.listingItem?.installedPackageId !== null && props.listingItem?.version !== props.listingItem?.installedVersion)

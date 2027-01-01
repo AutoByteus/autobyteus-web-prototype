@@ -1,5 +1,5 @@
 <template>
-  <!-- applications-page-774 (design): the ⋯ of an installed application's card (owner window only): Info for an
+  <!-- applications-page-774 (design): the ⋯ of an installed application's card: Settings, and in an owner window Info for an
        application from AutoByteus's list (round 7), Reload for a folder install, Remove… (set apart) for every install except a built-in one.
        A folder that holds several applications says so first. -->
   <div class="relative z-10 shrink-0">
@@ -32,6 +32,12 @@
         @keydown.up.prevent="move(-1)"
         @keydown.tab="close(false)"
       >
+        <!-- autobyteus-1083, part two (design): Open goes into the application; what it runs with is set here. -->
+        <button v-if="canSettings" type="button" role="menuitem" :class="[itemBase, 'text-slate-700 hover:bg-slate-50 focus:bg-slate-50']" data-testid="application-card-settings" @click="choose('settings')">
+          <Icon icon="heroicons:cog-6-tooth" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+          {{ t('appBuilder.settings') }}
+        </button>
+        <div v-if="canSettings && together.length > 1" class="my-1 h-px bg-slate-100" role="separator"></div>
         <p v-if="together.length > 1" class="px-3 pb-2 pt-1.5 text-xs leading-5 text-slate-500" data-testid="application-card-menu-together">
           {{ t('applicationsPage.menu.together', { names: joinNames(together) }) }}
         </p>
@@ -44,7 +50,7 @@
           <Icon icon="heroicons:arrow-path" class="h-4 w-4 text-slate-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.reload') }}
         </button>
-        <div v-if="canRemove && (canInfo || canReload)" class="my-1 h-px bg-slate-100" role="separator"></div>
+        <div v-if="canRemove && (canSettings || canInfo || canReload)" class="my-1 h-px bg-slate-100" role="separator"></div>
         <button v-if="canRemove" type="button" role="menuitem" :class="[itemBase, 'text-red-700 hover:bg-red-50 focus:bg-red-50']" data-testid="application-card-remove" @click="choose('remove')">
           <Icon icon="heroicons:trash" class="h-4 w-4 text-red-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.remove') }}
@@ -59,8 +65,8 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 
-const props = defineProps<{ name: string; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean }>()
-const emit = defineEmits<{ info: []; reload: []; remove: [] }>()
+const props = defineProps<{ name: string; canSettings?: boolean; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean }>()
+const emit = defineEmits<{ settings: []; info: []; reload: []; remove: [] }>()
 const { t } = useLocalization()
 
 const open = ref(false)
@@ -101,9 +107,10 @@ const move = (step: number): void => {
   const index = items.indexOf(document.activeElement as HTMLButtonElement)
   items[(index + step + items.length) % items.length]?.focus()
 }
-const choose = (action: 'info' | 'reload' | 'remove'): void => {
+const choose = (action: 'settings' | 'info' | 'reload' | 'remove'): void => {
   close(true)
-  if (action === 'info') emit('info')
+  if (action === 'settings') emit('settings')
+  else if (action === 'info') emit('info')
   else if (action === 'reload') emit('reload')
   else emit('remove')
 }

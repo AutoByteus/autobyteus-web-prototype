@@ -34,10 +34,7 @@ export default {
   'appBuilder.package.older.after': '.',
   'appBuilder.package.update': 'Update it in Settings',
   'appBuilder.delete.text': 'This can\'t be undone. Your apps stay.',
-<<<<<<< HEAD
-  'appBuilder.settings': 'Settings',
-=======
   'appBuilder.delete.textBuilding': 'The work on “{{task}}” stops. This can\'t be undone. Your apps stay.',
->>>>>>> design/app-builder-page-1083
+  'appBuilder.settings': 'Settings',
   'appBuilder.buildAnApp': 'Build an app',
 } as const;
