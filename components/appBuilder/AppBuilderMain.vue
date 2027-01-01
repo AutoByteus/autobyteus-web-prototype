@@ -48,6 +48,8 @@
             </template>
           </ChatComposer>
           <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" scope="appBuilder" :ideas="appIdeasFor(draft.subject)" class="mt-8 [@media(max-height:800px)]:mt-6" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`appBuilder.ideas.${key}`))" />
+          <!-- The tab Apps is not there to see (a narrow window, or he closed it): the way to his apps. -->
+          <button v-if="appsHidden && store.apps.length && !draft.subject" type="button" class="mt-3 rounded-lg px-[0.8125rem] py-[0.3125rem] text-left text-sm font-medium leading-[1.375rem] text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" data-testid="app-builder-change-app" @click="showApps">{{ t('appBuilder.apps.change') }}</button>
         </div>
         <BuilderPackage v-else of="appBuilder" />
       </div>
@@ -74,6 +76,7 @@ import { useChatComposerOptions } from '~/composables/chat/useChatComposerOption
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
 import { useLocalization } from '~/composables/useLocalization'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { APP_BUILDER } from '~/prototype/appBuilder/appBuilderWorld.mjs'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
@@ -100,6 +103,9 @@ const projectsTree = useProjectsTreeStore()
 const catalog = useChatModelCatalog()
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 const side = inject(START_SURFACE_SIDE, null)
+const { selectTabExplicitly } = useRightSideTabs()
+const appsHidden = computed(() => side?.width.value === 0)
+const showApps = () => { selectTabExplicitly('apps'); side?.open() }
 const draft = computed(() => store.draft)
 const config = computed(() => draft.value.context.config)
 /** What he writes goes into the conversation that handed out the app's open parts. */

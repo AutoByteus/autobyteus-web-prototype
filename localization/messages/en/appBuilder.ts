@@ -16,6 +16,7 @@ export default {
   'appBuilder.field.change': 'What should be different?',
   'appBuilder.field.join': ': ',
   'appBuilder.apps.hint': 'Choose an app to change it.',
+  'appBuilder.apps.change': 'Change one of your apps',
   'appBuilder.apps.title': 'Your apps',
   'appBuilder.apps.open': 'Open',
   'appBuilder.apps.openApp': 'Open {{name}}',
