@@ -26,7 +26,7 @@
         {{ $t('chat.new.subtitleDefaultAfterAt') }}
       </p>
 
-      <div class="mt-8 w-full max-w-3xl">
+      <div class="relative mt-8 w-full max-w-3xl">
         <ChatComposer
           v-if="draft && target"
           :key="draft.id"
@@ -99,6 +99,8 @@
           @reset-all="chatDraftStore.resetTeamMembers"
           @layout="membersLayout = $event"
         />
+        <!-- autobyteus-1068: while a message is starting, only its own line stands here. -->
+        <ChatPackageHint v-if="draft && !draft.starting && agentBuilder.packageMissing" />
       </div>
     </div>
   </div>
@@ -110,6 +112,7 @@ import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { useProjectsTreeStore, firstFolderOf } from '~/stores/projectsTreeStore'
 import ChatComposer from '~/components/chat/ChatComposer.vue'
+import ChatPackageHint from '~/components/chat/ChatPackageHint.vue'
 import ChatWorkspaceMenu from '~/components/chat/ChatWorkspaceMenu.vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
 import ChatModelMenu from '~/components/chat/ChatModelMenu.vue'
@@ -124,6 +127,7 @@ import { useChatComposerOptions } from '~/composables/chat/useChatComposerOption
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
 import { useChatDraftStore } from '~/stores/chatDraftStore'
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { useWorkspaceStore } from '~/stores/workspace'
@@ -143,6 +147,7 @@ const teamDefinitionStore = useAgentTeamDefinitionStore()
 const catalogs = useLLMProviderConfigStore()
 const workspaceStore = useWorkspaceStore()
 const runStart = useRunStart()
+const agentBuilder = useAgentBuilderStore()
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 
 const draft = computed(() => chatDraftStore.draft)
