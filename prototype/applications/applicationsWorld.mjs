@@ -13,7 +13,7 @@
 //   apps_settings_save_fails  saving a secret is refused by the node (the vault is not available)
 //   apps_page_unavailable     the node has no page for the application (full mode's "failed to initialize" state)
 
-import { isBuiltApp } from '../appBuilder/appBuilderWorld.mjs'
+import { builtPage, isBuiltApp } from '../appBuilder/appBuilderWorld.mjs'
 
 export const APPLICATION_SCENARIOS = Object.freeze({
   apps_settings_load_fails: 'Applications: reading an application\'s settings fails (the setup page shows the error and blocks entry).',
@@ -179,18 +179,26 @@ const SLOT_DESCRIPTIONS = {
   'signal-desk': 'Sorts the synthetic desk signals.',
 }
 
-/** autobyteus-1083 (design): a built app whose agent has no model yet: its Open leads to its page, which says so. */
+/** autobyteus-1083 (design): an app the App Builder built works with one agent of its own. The agent of one has no model yet: its Open leads to its page, which says so. */
 const NEEDS_MODEL = 'holiday-planner'
-const NO_MODEL = [{ scope: 'PACKAGE_BASELINE', slotKey: 'draftingAgent', code: 'PACKAGE_DEFAULT_INCOMPLETE', message: 'Trip Helper has no model yet. Choose one below.' }]
-const withoutModel = (slotView) => {
-  const bare = (baseline) => ({ ...baseline, leaves: baseline.leaves.map((leaf) => ({ ...leaf, displayName: 'Trip Helper', runtimeKind: null, llmModelIdentifier: null, provenance: { ...leaf.provenance, runtimeKind: null, llmModelIdentifier: null } })) })
-  return { ...slotView, slot: { ...slotView.slot, name: 'Trip Helper' }, packageBaseline: bare(slotView.packageBaseline), selectedResourceBaseline: bare(slotView.selectedResourceBaseline), effectiveConfiguration: null }
+const helperNameOf = (applicationId) => (applicationId === NEEDS_MODEL ? 'Trip Helper' : `${builtPage(applicationId)?.title} Helper`)
+const NO_MODEL = [{ scope: 'PACKAGE_BASELINE', slotKey: 'draftingAgent', code: 'PACKAGE_DEFAULT_INCOMPLETE', message: `${helperNameOf(NEEDS_MODEL)} has no model yet. Choose one below.` }]
+const helperSlot = (applicationId) => {
+  const view = draftingSlot(applicationId, 'Helps in the app.')
+  const name = helperNameOf(applicationId)
+  const named = (baseline) => ({ ...baseline, leaves: baseline.leaves.map((leaf) => ({
+    ...leaf, displayName: name, ...(applicationId === NEEDS_MODEL ? { runtimeKind: null, llmModelIdentifier: null, provenance: { ...leaf.provenance, runtimeKind: null, llmModelIdentifier: null } } : {}),
+  })) })
+  return {
+    ...view, slot: { ...view.slot, name }, packageBaseline: named(view.packageBaseline), selectedResourceBaseline: named(view.selectedResourceBaseline),
+    effectiveConfiguration: applicationId === NEEDS_MODEL ? null : named(view.effectiveConfiguration),
+  }
 }
 
 /** `GET /applications/:id/execution-resource-configurations` */
 export function applicationLaunchConfigurationView(applicationId = 'sample-app') {
-  if (applicationId === NEEDS_MODEL) {
-    return { applicationId, slots: [withoutModel(draftingSlot(applicationId, 'Suggests places and days.'))], readiness: { status: 'INVALID_PACKAGE', issues: NO_MODEL } }
+  if (isBuiltApp(applicationId)) {
+    return { applicationId, slots: [helperSlot(applicationId)], readiness: applicationId === NEEDS_MODEL ? { status: 'INVALID_PACKAGE', issues: NO_MODEL } : { status: 'RUNNABLE', issues: [] } }
   }
   const description = SLOT_DESCRIPTIONS[applicationId]
   return {
@@ -224,7 +232,7 @@ const savedLaunchView = (state, applicationId) => {
 
 /** `GET /applications/:id/available-execution-resources` */
 export function applicationAvailableExecutionResources(applicationId = 'sample-app') {
-  if (applicationId === NEEDS_MODEL) return [{ source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Trip Helper', applicationId }]
+  if (isBuiltApp(applicationId)) return [{ source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: helperNameOf(applicationId), applicationId }]
   if (!SLOT_DESCRIPTIONS[applicationId]) return []
   return [
     { source: 'bundle', kind: 'AGENT', localId: 'drafting-agent', definitionId: 'agent-writer', name: 'Documentation Writer', applicationId },
