@@ -239,7 +239,7 @@ const launchOf = (lc, ownSource = true) => lc ? { runtimeKind: lc.runtimeKind ??
 const def = (id) => (id ? { definitionId: id } : {})
 
 /** An agent run's tree: its own row, then the open runs it delegated (from its stored collaboration view). */
-const agentTree = (runId, view) => {
+export const agentTree = (runId, view) => {
   const tree = view?.root_run_id === runId ? view.root_agent?.execution_tree : null
   const rootKey = `agent:${runId}`
   const rows = [{ key: rootKey, parentKey: null, depth: 0, kind: 'agent', name: slotNameOf(tree?.host?.address) ?? runId, address: tree?.host?.address ?? null,

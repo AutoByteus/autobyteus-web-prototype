@@ -96,3 +96,21 @@ export const EXAMPLES = {
   recipesParts: [{ title: 'Recipes', text: 'write them down and find them again.' }, { title: 'Shopping list', text: 'made from the recipes you choose.' }],
   plants: 'I want an app that tells me when to water which plant.',
 }
+
+/** What the members of the team write, to each other and in their own conversations. */
+export const TEAM = {
+  handed: (title, text) => `Please build “${title}” into the app: ${text} Tell me when it is done.`,
+  goOn: 'Please go on where you stopped.',
+  planning: "I'm looking at what the app can do today, and then I write the plan.",
+  planned: (title, text) => `The plan for “${title}” is ready: ${text} Please build it, and give it to the reviewer when it works.`,
+  gavePlan: 'The plan is ready. The engineer is building it now.',
+  building: (title) => `I'm building **${title}** now, one step after the other, and I try each of them.`,
+  built: 'It is built. Please try it out.',
+  gaveWork: 'It is built. The reviewer is trying it out.',
+  checking: "I'm trying it out as you would use it: entering something, changing it, taking it out again.",
+  checked: 'I tried it out. Everything works as planned.',
+  works: 'Everything works as planned.',
+  told: 'It is done. I told the App Builder.',
+  done: (title) => `“${title}” is done. We tried it out, and it works.`,
+  noted: 'Thank you. I take that into account.',
+}

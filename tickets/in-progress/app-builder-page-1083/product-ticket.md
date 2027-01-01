@@ -66,3 +66,18 @@ For the specification: when an app is in the field, the App Builder gets its nam
 Then, agreed with the Solution Designer: where the right side with the tab Apps is not shown, a link below the sentences, "Change one of your apps", opens it. Only with apps, and with none in the field.
 
 For the specification: the link in the App Builder's message carries the short id the App Builder chose (`/applications/vocabulary-trainer`). The product's real id is a long code made from the folder path; AutoByteus finds the installed app to the short id.
+
+### Round 3, 2027-01-01 (the user's words through the Solution Designer)
+
+1. The two big words are back, with new sentences: Create ("Describe the app you want. / No programming needed.") and Continue ("Drag and drop one of your apps. / Say which feature comes next."); 新建 and 继续. Without apps, or without the package, only Create. The line above the apps is gone. The link below the sentences reads "Choose one of your apps".
+2. While a team builds a part, or stands still with it, an arrow folds and unfolds the team below the conversation: the rows of the app's run lists (`AgentRunTaskRows.vue`), folded at first. A part that is done takes its team away; the next part's team takes its place.
+3. A team or a member opens its conversation as in the run lists; the App Builder's own is one click on its row away. The red square stops the team ("Stopped: …"); "Go on with the work.", or a word to a member, wakes it.
+4. The tab Team with the messages between the App Builder and the team, for every conversation that gave a part away.
+5. The raised hand: in the example Reading Group the solution designer asks the user something. Folded, the hand is on the conversation's row.
+
+For the specification:
+
+- In Workspaces (a conversation begun in New chat) the same rows are there, as for every run.
+- The Projects of the apps stand in Projects, with their Tasks; the small line under a team leads to its Task.
+- A part that is done while one of its members is open leads back to the App Builder's conversation.
+- In the design only: `viewRun` in `agentRunCollaborationStore.ts`, which the refreshed run view already read.

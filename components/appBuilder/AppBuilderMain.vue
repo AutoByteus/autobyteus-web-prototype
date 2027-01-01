@@ -12,10 +12,12 @@
     >
       <!-- Title and field meet at a height that follows only from the window's, as in the Agent Builder. -->
       <div class="flex shrink-0 flex-col items-center px-4 sm:px-6" :class="$style.top">
-        <div class="grow" />
+        <div class="grow-[4]" />
+        <BuilderInfo :ways="ways" />
+        <div class="grow-[5]" />
         <BuilderTitle class="relative pt-8 [@media(min-height:720px)_and_(max-height:800px)]:pt-6 [@media(max-height:719px)]:pt-3" :title="APP_BUILDER.name" :builders="store.builders" :current="builder" @choose="(choice) => { store.chosenBuilder = choice.id; focus() }" />
       </div>
-      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:720px)_and_(max-height:800px)]:pb-4 [@media(min-height:720px)_and_(max-height:800px)]:pt-8 [@media(max-height:719px)]:pb-4 [@media(max-height:719px)]:pt-7">
+      <div class="flex flex-1 shrink-0 flex-col items-center px-4 pb-6 pt-10 sm:px-6 [@media(min-height:720px)_and_(max-height:800px)]:pb-4 [@media(min-height:720px)_and_(max-height:800px)]:pt-8 [@media(max-height:719px)]:pb-2 [@media(max-height:719px)]:pt-3">
         <div v-if="store.canBuild" class="w-full max-w-3xl">
           <ChatComposer
             :key="draft.id"
@@ -47,9 +49,9 @@
               <ChatModelOptionControl v-for="option in modelOptions" :key="option.key" class="flex-shrink-0" :option="option" compact-on-phone @update="chooseConfig(applyModelOption(config.llmConfig ?? null, option.key, $event))" />
             </template>
           </ChatComposer>
-          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" scope="appBuilder" :ideas="appIdeasFor(draft.subject)" class="mt-8 [@media(max-height:800px)]:mt-6" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`appBuilder.ideas.${key}`))" />
+          <BuilderIdeas :key="`${draft.id} ${draft.subject?.id}`" scope="appBuilder" :ideas="appIdeasFor(draft.subject)" class="mt-8 [@media(min-height:720px)_and_(max-height:800px)]:mt-6 [@media(max-height:719px)]:mt-3" :current="store.ideaInField" @choose="(key) => store.writeIdea(key, t(`appBuilder.ideas.${key}`))" />
           <!-- The tab Apps is not there to see (a narrow window, or he closed it): the way to his apps. -->
-          <button v-if="appsHidden && store.apps.length && !draft.subject" type="button" class="mt-3 rounded-lg px-[0.8125rem] py-[0.3125rem] text-left text-sm font-medium leading-[1.375rem] text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" data-testid="app-builder-change-app" @click="showApps">{{ t('appBuilder.apps.change') }}</button>
+          <button v-if="appsHidden && store.apps.length && !draft.subject" type="button" class="mt-3 rounded-lg px-[0.8125rem] py-[0.3125rem] text-left text-sm font-medium leading-[1.375rem] text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" data-testid="app-builder-choose-app" @click="showApps">{{ t('appBuilder.apps.choose') }}</button>
         </div>
         <BuilderPackage v-else of="appBuilder" />
       </div>
@@ -63,6 +65,7 @@ import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import AppTile from './AppTile.vue'
 import BuilderIdeas from '~/components/builder/BuilderIdeas.vue'
+import BuilderInfo from '~/components/builder/BuilderInfo.vue'
 import BuilderPackage from '~/components/builder/BuilderPackage.vue'
 import BuilderTitle from '~/components/builder/BuilderTitle.vue'
 import ChatApprovalToggle from '~/components/chat/ChatApprovalToggle.vue'
@@ -113,6 +116,9 @@ const continues = computed(() => Boolean(store.openWorkOf(draft.value.subject)))
 const project = computed(() => (draft.value.projectId ? projectsTree.projectById(draft.value.projectId) : null))
 const builder = computed(() => store.builders.find((entry) => entry.id === store.chosenBuilder) ?? store.builders[0] ?? null)
 const options = useChatComposerOptions(computed(() => (builder.value?.kind === 'agent' ? builder.value.id : null)))
+
+/** Without an app there is nothing to continue yet; without an App Builder his apps are not beside the page. */
+const ways = computed(() => (store.apps.length && store.canBuild ? ['create', 'continue'] : ['create']).map((way) => ({ word: t(`appBuilder.way.${way}`), text: t(`appBuilder.way.${way}Text`) })))
 
 /** Behind the text, and after a panel that lay over the page gave the focus back. */
 const focus = () => { setTimeout(() => composerRef.value?.focusEnd(), 0) }
@@ -169,8 +175,8 @@ onMounted(() => {
 
 <style module>
 .page { container-type: inline-size; }
-/* Title and field stand where New chat and the Agent Builder have them. The second value leaves below the title what an app in the field and
-   its sentences need, so that a lower window does not scroll. */
+/* A little more than half of the free height goes above the field. The second value leaves below it what an agent in the field, its sentences
+   and More need, so that a lower window does not scroll. */
 .top { min-height: min(64% - 12rem, 100% - 30.375rem); }
 @media (max-height: 800px) { .top { min-height: min(64% - 12rem, 100% - 28.875rem); } }
 /* Here the field's lower row takes two lines. */

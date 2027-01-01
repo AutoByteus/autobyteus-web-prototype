@@ -1,3 +1,4 @@
+import { useAppBuilderStore } from '~/stores/appBuilderStore';
 import type { Conversation, UserMessage } from '~/types/conversation';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
@@ -281,6 +282,8 @@ export const buildRunHistoryTreeNodes = (params: {
       lastTurnFailed: context.state.lastTurnFailed === true,
       lastKnownStatus,
       isActive,
+      // autobyteus-1083 (design): a chat with the App Builder that gave a part to a team.
+      hasCollaboration: Boolean(useAppBuilderStore().ofRun(runId)?.teams.length),
       source: runId.startsWith(DRAFT_RUN_ID_PREFIX) ? 'draft' : 'local',
     });
   }

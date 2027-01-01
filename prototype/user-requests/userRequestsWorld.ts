@@ -79,7 +79,9 @@ export const stateOf = (example: Example): ExampleState => requestsWorld.example
 // --- What the UI asks ------------------------------------------------------------------------------------
 
 const removed = (id: string): boolean => requestsWorld.removed.includes(id)
-const waits = (example: Example): boolean => Boolean(stateOf(example)?.open) && ![example.desktop, example.phone, ...example.above].some(removed)
+/** autobyteus-1083: the members of the apps' teams that are there now (stores/appBuilderStore.ts). */
+export const presentRuns = reactive(new Set<string>())
+const waits = (example: Example): boolean => (!example.from || presentRuns.has(example.desktop)) && Boolean(stateOf(example)?.open) && ![example.desktop, example.phone, ...example.above].some(removed)
 /** The open request of the agent of this run, or null. */
 export const openRequestIdOf = (runId: string | null | undefined): string | null => {
   const example = exampleOfRun(runId)
@@ -186,6 +188,8 @@ export const travel = async (): Promise<'arrived' | 'not_sent' | 'unknown'> => {
 
 /** He stops the agent: its request stays open, and his answer starts it again, as a message does. */
 export const stopExample = (example: Example): void => change(example, (state) => { state.status = 'offline' })
+/** autobyteus-1083: its team goes on. */
+export const wakeExample = (example: Example): void => change(example, (state) => { state.status = 'idle' })
 
 /** A run was archived or deleted, its Task closed, its member removed: its requests are gone everywhere. */
 export const dropRuns = (runIds: readonly string[]): void => {

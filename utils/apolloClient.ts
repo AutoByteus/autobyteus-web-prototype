@@ -55,10 +55,12 @@ import { designSkillSourceData, designRegistryError, designSkillSourceMutation }
 import { fileText as builderFileText } from '~/prototype/builder/builderWorld.mjs'
 import { isBuilderRun } from '~/utils/builderRuns'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
-import { BUILDER_PACKAGE_URL, useAgentBuilderStore } from '~/stores/agentBuilderStore'
+import { APP_BUILDER_AVATAR, BUILDER_PACKAGE_URL, useAgentBuilderStore } from '~/stores/agentBuilderStore'
 import { APPLICATIONS_SETTINGS_MUTATIONS, APPLICATIONS_SETTINGS_QUERIES } from '~/prototype/applications/applicationsSettingsWorld.mjs'
 
-import { forDesignOrgSchema, normalizeRunSectionHistory, runSectionReadDelayMs, RUN_SECTION_SEED_KEY } from '~/prototype/run-section/runSectionWorld.mjs'
+import { useAppBuilderStore } from '~/stores/appBuilderStore'
+import { memberProjection, teamPictures, teamsView, withAppProjects } from '~/prototype/appBuilder/appBuilderTeams'
+import { agentTree, forDesignOrgSchema, normalizeRunSectionHistory, runSectionReadDelayMs, RUN_SECTION_SEED_KEY } from '~/prototype/run-section/runSectionWorld.mjs'
 
 type OperationRequest = { query?: any, mutation?: any, variables?: Record<string, unknown>, errorPolicy?: string }
 
@@ -186,6 +188,24 @@ const answerRuntimeAccounts = async (name: string, variables?: Record<string, un
   return { data: structuredClone(answer.data) }
 }
 
+/** autobyteus-1083 (design): what the node answers about a conversation with the App Builder and the teams under it. */
+const withAppTeams = (name: string, variables: Record<string, any>, data: any): any => {
+  if (name === 'GetAgentDefinitionAvatars' && data?.agentDefinitions) return { ...data, agentDefinitions: [...data.agentDefinitions, ...teamPictures(), { __typename: 'AgentDefinition', id: 'app-builder', avatarUrl: APP_BUILDER_AVATAR }] }
+  const store = useAppBuilderStore()
+  if (/^Get(Project|TaskWorkerTasks)/.test(name)) return withAppProjects(name, variables, data, (workId) => store.runIdOfWork(workId))
+  const hostRunId = String(variables.hostRunId ?? variables.runId ?? '')
+  const work = hostRunId ? store.ofRun(hostRunId) : null
+  if (!work) return data
+  const view = () => (work.teams.length ? teamsView(hostRunId, work, store.rootOf(work)) : null)
+  if (name === 'GetAgentRunCollaboration') return { agentRunCollaboration: plainCopy(view()) }
+  if (name === 'GetRunTree') return { runTree: { kind: variables.kind, runId: hostRunId, rows: agentTree(hostRunId, view()) } }
+  if (name.startsWith('GetAgentRunCollaborationMember')) {
+    for (const team of work.teams) for (const member of team.members) if (member.agentRunId === variables.agentRunId && name === 'GetAgentRunCollaborationMemberProjection') return { agentRunCollaborationMemberProjection: memberProjection(hostRunId, team, member) }
+  }
+  return data
+}
+const plainCopy = (value: unknown) => JSON.parse(JSON.stringify(value))
+
 const resolveLocally = async (request: OperationRequest = {}) => {
   const name = queryOperationNameOf(request.query)
   if (!name) return { data: {} }
@@ -292,6 +312,8 @@ const resolveLocally = async (request: OperationRequest = {}) => {
     } }
   }
   if (name === 'GetRunTree' && isBuilderRun(request.variables?.runId)) data = { runTree: { kind: request.variables.kind, runId: request.variables.runId, rows: useAgentBuilderStore().treeRowsOf(request.variables.runId) } }
+  // autobyteus-1083 (design): the teams the App Builder gave a part to, and the Projects of the apps.
+  data = withAppTeams(name, request.variables || {}, data)
   if (name === 'GetTeamRunResumeConfig' && isBuilderRun(request.variables?.teamRunId)) {
     const executionTree = useAgentBuilderStore().treeOf(request.variables.teamRunId)
     const isActive = useAgentBuilderStore().isWorking(request.variables.teamRunId)
@@ -378,6 +400,11 @@ const resolveMutationLocally = async (request: OperationRequest = {}) => {
   if (designOnlyLayersEnabled()) {
     const scripted = await designSkillSourceMutation(name, request.variables || {}, state)
     if (scripted) return withIntegrationSourceInMutation(name, request.variables || {}, scripted)
+  }
+  // autobyteus-1083 (design): the red square of a team that builds a part of an app.
+  if (name === 'StopDelegatedExecution' && useAppBuilderStore().ofRun(String((request.variables?.input as any)?.rootRunId ?? ''))) {
+    useAppBuilderStore().stopTeamOf(String((request.variables!.input as any).teamRunId ?? ''))
+    return { data: { stopDelegatedExecution: { __typename: 'StopDelegatedExecutionResult', success: true, outcome: 'STOPPED', message: 'Stopped. Its next message resumes it.', notStoppedUnattributed: 0 } } }
   }
   // remote-runs-in-tree (design-only): a Stop of a copy on another node goes through this node to that node.
   if (designOnlyLayersEnabled() && name === 'StopDelegatedExecution') {
