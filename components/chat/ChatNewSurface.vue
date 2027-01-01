@@ -5,7 +5,12 @@
     :style="{ '--members-panel-width': `${membersLayout.width}px` }"
     data-test="chat-new"
   >
-    <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[14vh] sm:px-6">
+    <!-- autobyteus-1068: the free height is shared by the part above the title and the part below the field (14vh and 2.5rem first, the rest
+         in halves, as before). The hint stands in the upper part: it moves nothing, and where there is no room it keeps its own and the page scrolls. -->
+    <div class="flex shrink-0 grow basis-[14vh] flex-col">
+      <ChatPackageHint v-if="draft && agentBuilder.packageMissing" class="pb-[4.5rem]" :class="draft.starting ? 'invisible' : ''" />
+    </div>
+    <div class="flex shrink-0 flex-col items-center px-4 sm:px-6">
       <!-- The heading is who you talk to, and where you choose what to run (REQ-008/019). -->
       <div class="relative -top-6 flex max-w-full items-center justify-center sm:-top-10" data-test="chat-new-target">
         <RunTargetSwitcher
@@ -26,7 +31,7 @@
         {{ $t('chat.new.subtitleDefaultAfterAt') }}
       </p>
 
-      <div class="relative mt-8 w-full max-w-3xl">
+      <div class="mt-8 w-full max-w-3xl">
         <ChatComposer
           v-if="draft && target"
           :key="draft.id"
@@ -99,10 +104,9 @@
           @reset-all="chatDraftStore.resetTeamMembers"
           @layout="membersLayout = $event"
         />
-        <!-- autobyteus-1068: while a message is starting, only its own line stands here. -->
-        <ChatPackageHint v-if="draft && !draft.starting && agentBuilder.packageMissing" />
       </div>
     </div>
+    <div class="shrink-0 grow basis-10" />
   </div>
 </template>
 
