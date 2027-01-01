@@ -60,6 +60,7 @@ export interface LocalRunSnapshot {
   lastTurnFailed: boolean;
   lastKnownStatus: ProjectionRunKnownStatus;
   isActive: boolean;
+  hasCollaboration?: boolean;
   source: Extract<RunTreeRowSource, 'draft' | 'local'>;
 }
 
@@ -303,6 +304,7 @@ export const buildRunTreeProjection = (input: BuildRunTreeProjectionInput): RunT
       lastTurnFailed: localRun.lastTurnFailed,
       lastKnownStatus: localRun.lastKnownStatus,
       isActive: localRun.isActive,
+      hasCollaboration: localRun.hasCollaboration === true,
       source: localRun.source,
       isDraft: localRun.source === 'draft',
     });

@@ -75,3 +75,20 @@ export const EXAMPLES = {
   recipesParts: [{ title: '菜谱', text: '记下来，随时找到。' }, { title: '购物清单', text: '按你选的菜谱列出。' }],
   plants: '我想要一个应用，告诉我什么时候给哪盆植物浇水。',
 }
+
+export const TEAM = {
+  handed: (title, text) => `请把“${title}”做进应用里：${text}做好后告诉我。`,
+  goOn: '请从停下的地方继续做。',
+  planning: '我先看看应用现在能做什么，再写计划。',
+  planned: (title, text) => `“${title}”的计划写好了：${text}请照着做，做好后交给审查的同事。`,
+  gavePlan: '计划写好了，工程师正在做。',
+  building: (title) => `我正在做**${title}**，一步一步来，每一步都试一遍。`,
+  built: '做好了，请试用一下。',
+  gaveWork: '做好了，正在由审查的同事试用。',
+  checking: '我像你平时那样试用：录入、修改、再删除。',
+  checked: '我试过了，和计划的一样。',
+  works: '和计划的一样，没有问题。',
+  told: '做好了，我已经告诉 App Builder。',
+  done: (title) => `“${title}”做好了，我们试过，没有问题。`,
+  noted: '谢谢，我会考虑进去。',
+}

@@ -15,7 +15,7 @@ import * as ZH from './appBuilderScripts.zh.mjs'
 
 const SEED_KEY = 'autobyteus.prototype.appBuilder'
 const WORLD_KEY = 'autobyteus.prototype.appBuilderWorld'
-const FORM = 5
+const FORM = 8
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -44,6 +44,14 @@ const tool = (name, args, result) => ({ type: 'tool', name, arguments: args, res
 const make = (id, at, more = {}) => ({ id, target: null, sentence: '', appId: null, plan: null, phase: null, stopped: false, chat: null, createdAt: at, lines: 0, log: [], queue: [], nextAt: 0, builder: null, model: null, ...more })
 const enqueue = (work, steps, now = Date.now()) => { work.queue = steps; work.nextAt = now + (steps[0]?.wait ?? 0) }
 const button = (app) => `[${T().open(app.name)}](${appPageOf(app.id)})`
+/** The team the App Builder gives the parts to: one run of it per part, as the product starts a new one for every Task. */
+export const TEAM = { address: '/software_engineering_team', id: 'software-engineering-team', members: ['solution_designer', 'implementation_engineer', 'code_reviewer'] }
+const teamRunIdOf = (work, at) => `app-team-${work.id}-${at + 1}`
+/** Who is at work (the designer plans, the engineer builds, the reviewer tries it out): the share of the part's time each begins at. */
+const BEGINS = [0, 0.3, 0.75]
+/** `phase` holds it where it stands: in the examples, and while the team is stopped. */
+const giveTo = (work, app, at, when, more = {}) => { app.tasks[at].team = { runId: teamRunIdOf(work, at), by: work.id, startedAt: when, phase: null, text: '', said: [], ...more } }
+const phaseOf = (task, now) => (task.state === 'done' ? 3 : task.team.phase ?? BEGINS.findLastIndex((begin) => now - task.team.startedAt >= begin * PART))
 const thereText = (app) => `${T().there(app.name)}\n\n${button(app)}`
 
 const appOf = (id) => world().apps.find((app) => app.id === id) ?? null
@@ -103,7 +111,7 @@ const ACTS = {
     const before = taskOf(app)
     const building = teamAtWork(app)
     app.project = true
-    app.tasks.push(...work.plan.map((part) => ({ title: part.title, state: 'todo', page: part.page ?? [[T().nothingYet, '']] })))
+    app.tasks.push(...work.plan.map((part) => ({ title: part.title, text: part.text, state: 'todo', page: part.page ?? [[T().nothingYet, '']] })))
     for (const part of work.plan) entry(work, 'builder', tool('create_project_task', { title: part.title, description: part.text }, `Created the Task ${part.title}.`), now)
     const [{ title }] = work.plan
     work.plan = null
@@ -113,7 +121,7 @@ const ACTS = {
     say(work, before ? T().goOnFirst(before.title, title) : T().started(title), now)
     work.queue.push(...buildSteps(at))
   },
-  partDone(work, step) { const app = appOf(work.appId); if (app?.tasks[step.at]) app.tasks[step.at].state = 'done' },
+  partDone(work, step, now) { const app = appOf(work.appId); if (app?.tasks[step.at]) Object.assign(app.tasks[step.at], { state: 'done', doneAt: now }) },
   partIn(work, step, now) {
     const app = appOf(work.appId)
     if (!app) return
@@ -133,10 +141,25 @@ const ACTS = {
   repaired(work, step, now) { const app = appOf(work.appId); app.refused = false; say(work, `${T().repaired}\n\n${button(app)}`, now) },
 }
 const run = (work, app, at, now) => {
+  const task = app.tasks[at]
   app.by = work.id
-  app.tasks[at].state = 'doing'
+  task.state = 'doing'
+  // Its team is there already, stopped: a message wakes it.
+  if (task.team?.by === work.id) {
+    wake(task, now)
+    task.team.woken = [...(task.team.woken ?? []), now]
+    return entry(work, 'builder', tool('send_message_to', { target_agent_run_id: `${task.team.runId}.${TEAM.members[0]}`, content: TEAM_TEXT().goOn }, 'The message was delivered.'), now)
+  }
+  giveTo(work, app, at, now, { text: task.text ?? '' })
   entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: app.tasks[at].title }, 'The team has started.'), now)
 }
+
+const TEAM_TEXT = () => scripts().TEAM
+/** When something of a part happened: a share of its time; what was there before a stop keeps its time. */
+const timeOf = (task, share, now = Date.now()) => task.team.times?.[share] ?? task.team.startedAt + Math.max(1, (task.doneAt ?? now) - task.team.startedAt) * share
+const wake = (task, now) => { const at = phaseOf(task, now); Object.assign(task.team, { times: Object.fromEntries(BEGINS.slice(0, at + 1).map((share) => [share, timeOf(task, share, now)])), phase: null, held: false, startedAt: now - BEGINS[at] * PART - 1 }) }
+/** His Stop of the team, or a word of his to a member of a stopped one. */
+const teamOf = (runId) => { for (const app of world().apps) for (const [at, task] of app.tasks.entries()) if (task.team && (task.team.runId === runId || runId.startsWith(`${task.team.runId}.`))) return { app, at, task, work: world().works.find((work) => work.id === task.team.by) ?? null }; return null }
 
 const nextSteps = (work, text) => {
   const { match } = T()
@@ -197,7 +220,7 @@ const finished = (id, app, sentence, parts, at) => {
   say(work, T().settingUp, at)
   say(work, `${thereText(app)}\n\n${T().plan(parts)}`, at + 2 * MINUTE)
   hear(work, scripts().EXAMPLES.yes, at + 4 * MINUTE)
-  const give = (part, when) => entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: part.title }, 'The team has started.'), when)
+  const give = (part, when) => { const task = app.tasks[parts.indexOf(part)]; giveTo(work, app, parts.indexOf(part), when, { text: part.text }); task.doneAt = when + 33 * MINUTE; entry(work, 'builder', tool('delegate_task', { recipient_address: '/software_engineering_team', task: part.title }, 'The team has started.'), when) }
   const put = (when) => entry(work, 'builder', command('npm run install:app', 'Built. Installed on this node.'), when)
   give(parts[0], at + 5 * MINUTE)
   say(work, T().started(parts[0].title), at + 5 * MINUTE)
@@ -232,7 +255,12 @@ const createWorld = (seed) => {
   }
   const reading = exampleApp('reading-group', 1, { by: 'a-reading' })
   reading.tasks[1].state = 'doing'
+  reading.tasks.forEach((task, at) => { task.text = words.readingParts[at]?.text })
   const talk = make('a-reading', now - 70 * MINUTE, { sentence: words.reading, appId: reading.id })
+  giveTo(talk, reading, 0, now - 54 * MINUTE, { text: words.readingParts[0].text })
+  reading.tasks[0].doneAt = now - 9 * MINUTE
+  // The engineer builds, while the designer waits for an answer of his (prototype/user-requests/).
+  giveTo(talk, reading, 1, now - 7 * MINUTE, { text: words.readingParts[1].text, phase: 1 })
   hear(talk, words.reading, now - 70 * MINUTE)
   say(talk, T().settingUp, now - 70 * MINUTE)
   for (const step of setUpSteps(talk)) if (step.do) entry(talk, 'builder', step.do, now - 69 * MINUTE)
@@ -257,6 +285,7 @@ const createWorld = (seed) => {
   next.apps.push(vocabulary, workshop, recipes, exampleApp('club-members', 2), exampleApp('holiday-planner'))
   next.works.push(finished('a-vocabulary', vocabulary, words.vocabulary, scripts().APPS['vocabulary-trainer'].tasks.map((title, at) => ({ title, text: IDEA_TEXTS(at) })), now - 6 * HOUR))
   const waiting = make('a-workshop', now - 26 * HOUR, { target: { id: workshop.id, name: workshop.name }, sentence: words.workshop, appId: workshop.id, stopped: true })
+  giveTo(waiting, workshop, 2, now - 25 * HOUR, { text: words.workshopPart.text, phase: 1 })
   hear(waiting, `${workshop.name}${T().join}${words.workshop}`, now - 26 * HOUR)
   say(waiting, T().planOne(words.workshopPart), now - 26 * HOUR)
   hear(waiting, words.yes, now - 25 * HOUR)
@@ -297,6 +326,44 @@ export const setLanguage = (next) => {
 // ---- What the page reads ----
 const partOf = (line) => (line.part.type === 'text' ? line.part : { id: line.id, status: 'success', ...line.part })
 const buildingOf = (work) => { const app = appOf(work.appId); return app?.by === work.id && teamAtWork(app) ? taskOf(app).title : null }
+/** The teams this conversation gave a part to, each with what its members wrote to each other and to him; a part that is done closes its team. */
+const teamsOf = (work) => world().apps.flatMap((app) => app.tasks.flatMap((task, index) => {
+  if (task.team?.by !== work.id) return []
+  const now = Date.now()
+  const { runId, startedAt, text, said, woken = [], held = false } = task.team
+  const phase = phaseOf(task, now)
+  const atWork = task.state === 'doing' && teamAtWork(app)
+  const end = task.doneAt ?? now
+  const at = (share) => timeOf(task, share, now)
+  const words = TEAM_TEXT()
+  const id = (member) => `${runId}.${TEAM.members[member]}`
+  /** Member 0 is the one the App Builder writes to; null is the App Builder. */
+  const messages = [
+    { from: null, to: 0, text: words.handed(task.title, text), at: at(0) },
+    ...(phase > 0 ? [{ from: 0, to: 1, text: words.planned(task.title, text), at: at(0.3) }] : []),
+    ...(phase > 1 ? [{ from: 1, to: 2, text: words.built, at: at(0.75) }] : []),
+    ...(phase > 2 ? [{ from: 2, to: 0, text: words.checked, at: at(0.96) }, { from: 0, to: null, text: words.done(task.title), at: end }] : []),
+    ...woken.map((when) => ({ from: null, to: 0, text: words.goOn, at: when })),
+  ].sort((a, b) => a.at - b.at).map((message, number) => ({ ...message, id: `${runId}-message-${number + 1}` }))
+  const own = [
+    [{ text: words.planning, at: at(0) + 1 }, ...(phase > 0 ? [{ text: words.gavePlan, at: at(0.3) + 1 }] : []), ...(phase > 2 ? [{ text: words.told, at: end + 1 }] : [])],
+    phase > 0 ? [{ text: words.building(task.title), at: at(0.3) + 2 }, ...(phase > 1 ? [{ text: words.gaveWork, at: at(0.75) + 1 }] : [])] : [],
+    phase > 1 ? [{ text: words.checking, at: at(0.75) + 2 }, ...(phase > 2 ? [{ text: words.works, at: at(0.96) + 1 }] : [])] : [],
+  ]
+  const members = TEAM.members.map((name, member) => {
+    const heard = said.filter((line) => line.member === name)
+    const answers = heard.some((line) => line.from === 'member' && line.at > now)
+    return {
+      name, agentRunId: id(member), status: !atWork ? (held && member <= phase ? 'idle' : 'offline') : answers || member === phase ? 'running' : member < phase ? 'idle' : 'offline',
+      log: [
+        ...messages.filter((message) => message.to === member).map((message) => ({ kind: 'received', id: message.id, sender: message.from, text: message.text, at: message.at })),
+        ...own[member].map((line, number) => ({ kind: 'wrote', id: `${id(member)}-${number}`, ...line })),
+        ...heard.filter((line) => line.at <= now).map((line) => ({ kind: line.from === 'user' ? 'user' : 'wrote', id: line.id, text: line.text, files: line.files, at: line.at })),
+      ].sort((a, b) => a.at - b.at),
+    }
+  })
+  return [{ runId, appId: app.id, appName: app.name, part: index + 1, title: task.title, text, startedAt, done: task.state === 'done', atWork, held: !atWork && held, phase, members, messages }]
+})).sort((a, b) => a.startedAt - b.startedAt)
 const viewOf = (work) => ({
   id: work.id, chat: work.chat, target: work.target, sentence: work.sentence, builder: work.builder, model: work.model, createdAt: work.createdAt, lastAt: work.log.at(-1)?.at ?? work.createdAt, offline: work.stopped,
   /** The App Builder itself writes or runs something. */
@@ -305,6 +372,7 @@ const viewOf = (work) => ({
   working: work.queue.length > 0,
   /** The part its team builds. */
   building: buildingOf(work),
+  teams: teamsOf(work),
   log: work.log.map((line) => ({ id: line.id, from: line.from, at: line.at, files: line.files ?? [], part: partOf(line) })),
 })
 export const listWorks = () => {
@@ -360,6 +428,8 @@ export const answer = (id, text, files = []) => {
   react(work, text)
   touch()
 }
+/** A conversation from before AutoByteus was closed is there again once he writes to a member of its team. */
+export const restoreWork = (id) => { const work = world().works.find((entry) => entry.id === id); if (work?.stopped) { work.stopped = false; touch() } }
 /** His Stop ends what the App Builder itself does; the team has its own. */
 export const stopWork = (id) => {
   const work = world().works.find((entry) => entry.id === id)
@@ -367,6 +437,43 @@ export const stopWork = (id) => {
   enqueue(work, teamSteps(work, Date.now()))
   touch()
 }
+/** His Stop of the team (the red square of its row): the part stays open, and its team stays with it. `held`: he only ended what a member was doing (the red button of its field); the team is still there. */
+export const stopTeam = (runId, held = false) => {
+  const found = teamOf(runId)
+  if (!found?.work || found.task.state !== 'doing') return false
+  Object.assign(found.task.team, { phase: phaseOf(found.task, Date.now()), held })
+  const left = found.work.queue.filter((step) => !step.team)
+  if (found.work.queue[0]?.team) enqueue(found.work, left)
+  else found.work.queue = left
+  touch()
+  return true
+}
+/** A stopped team goes on because one of its members got a message. */
+export const wakeTeam = (runId) => {
+  const found = teamOf(runId)
+  if (!found?.work || found.task.state !== 'doing' || teamAtWork(found.app)) return
+  const { work, app, at, task } = found
+  const now = Date.now()
+  wake(task, now)
+  app.by = work.id
+  work.stopped = false
+  if (work.queue.length) work.queue.push(...buildSteps(at))
+  else enqueue(work, buildSteps(at), now)
+  touch()
+}
+/** A word of his to one member. */
+export const tellMember = (agentRunId, text, files = []) => {
+  const found = teamOf(agentRunId)
+  if (!found) return
+  const member = agentRunId.split('.').pop()
+  const now = Date.now()
+  found.task.team.said.push({ id: `${agentRunId}-said-${now}`, member, from: 'user', text, files, at: now }, { id: `${agentRunId}-answer-${now}`, member, from: 'member', text: TEAM_TEXT().noted, at: now + 2500 })
+  wakeTeam(agentRunId)
+  touch()
+}
+/** The Projects of his apps with their Tasks, as the node has them. */
+export const appProjects = () => world().apps.filter((app) => app.project && app.tasks.length).map((app) => ({ id: app.id, name: app.name, description: app.description, folder: `${FOLDER}/${app.id}/app`,
+  tasks: app.tasks.map((task, at) => ({ id: `app-task-${app.id}-${at + 1}`, title: task.title, text: task.team?.text || task.text || task.title, state: task.state, teamRunId: task.team?.runId ?? null, work: task.team?.by ?? null, atWork: task.state === 'doing' && teamAtWork(app) })) }))
 export const deleteWork = (id) => {
   const state = world()
   state.works = state.works.filter((entry) => entry.id !== id)

@@ -329,6 +329,8 @@ export const useAgentRunCollaborationStore = defineStore('agentRunCollaboration'
     return Object.freeze({
       kind: child.kind === 'task_team_member' || child.kind === 'remote_team_member' ? 'agent_run_task_team_member' as const : 'agent_run_task_agent' as const,
       host: Object.freeze({ hostRunId }),
+      // autobyteus-1083: the refreshed run view (activeAgentWorkspaceTarget.ts) names it so.
+      viewRun: Object.freeze({ runId: hostRunId }),
       address: child.address,
       agentRunId: child.agentRunId,
       context,

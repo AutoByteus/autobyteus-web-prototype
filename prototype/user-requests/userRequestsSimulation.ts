@@ -31,8 +31,13 @@ const toolSegment = ({ id, call }: Extract<Entry, { kind: 'tool' }>): any => ({
 
 const messagesOf = (example: Example): any[] => {
   const messages: any[] = []
-  for (const entry of stateOf(example).entries) {
+  for (const [index, entry] of stateOf(example).entries.entries()) {
     const timestamp = new Date(entry.ts)
+    // autobyteus-1083: what another agent handed it opens its message, as in the app.
+    if (example.from && index === 0) {
+      messages.push({ type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'inter_agent_message', senderAgentRunId: example.from.runId, recipientRoleName: '', messageType: 'agent_message', content: example.asked }] })
+      continue
+    }
     if (entry.kind === 'user') {
       messages.push({ type: 'user', text: entry.text, timestamp, contextFilePaths: [], messageId: entry.id })
       continue

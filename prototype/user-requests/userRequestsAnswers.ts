@@ -10,7 +10,10 @@ const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 const iso = (ts: number): string => new Date(ts).toISOString()
 const resultOf = (id: string) => ({ request_id: nodeRequestId(id), message: 'The user is asked. Their answer is their next message. End your turn now.' })
 
-const conversationOf = (example: Example): any[] => stateOf(example).entries.map((entry) => {
+/** What another agent handed it, as the node keeps it. */
+const handed = ({ asked, from }: Example) => ({ role: 'user', content: `You received a message from the agent with sender address "${from!.address}" and sender run id "${from!.runId}".\nmessage:\n${asked}`, senderAgentRunId: from!.runId, senderAddress: from!.address })
+export const conversationOf = (example: Example): any[] => stateOf(example).entries.map((entry, index) => {
+  if (example.from && index === 0) return { kind: 'inter_agent_message', ...handed(example), ts: iso(entry.ts) }
   if (entry.kind === 'tool') return { kind: 'tool_call', invocationId: entry.id, toolName: entry.call.tool, toolArgs: plain(entry.call.args), toolResult: entry.call.result ?? null, toolError: entry.call.error ?? null, ts: iso(entry.ts) }
   if (entry.kind !== 'request') return { kind: 'message', role: entry.kind === 'user' ? 'user' : 'assistant', content: entry.text, ts: iso(entry.ts) }
   const { id, ...toolArgs } = plain(entry.request)

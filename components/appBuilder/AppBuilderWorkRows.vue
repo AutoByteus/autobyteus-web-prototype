@@ -1,23 +1,36 @@
 <template>
-  <!-- His conversations with the App Builder, under its row, as the Agent Builder's of a single agent (BuilderWorkRows.vue). -->
-  <ul v-if="shown.length" data-test="app-builder-work-rows" :aria-label="t('appBuilder.rows.aria')">
-    <li v-for="work in shown" :key="work.id" class="group relative mt-px first:mt-0.5">
+  <!-- His conversations with the App Builder, under its row, as the Agent Builder's (BuilderWorkRows.vue). While a team builds a part, or stands still with it, an
+       arrow folds and unfolds the team below it: the rows of the app's run lists (AgentRunTaskRows.vue). -->
+  <ul v-if="shown.length" class="builder-rows" data-test="app-builder-work-rows" :aria-label="t('appBuilder.rows.aria')">
+    <li v-for="work in shown" :key="work.id" class="mt-px first:mt-0.5">
+      <div class="group relative">
       <NuxtLink
         :to="`/app-builder/${work.id}`"
         class="flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
-        :class="work.id === openId ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-100'"
-        :aria-current="work.id === openId ? 'page' : undefined"
+        :class="work.id !== openId ? 'text-gray-700 hover:bg-gray-100' : memberOpen ? 'font-semibold text-gray-900 hover:bg-gray-100' : 'bg-gray-100 font-semibold text-gray-900'"
+        :aria-current="work.id === openId && !memberOpen ? 'page' : undefined"
         :title="[nameOf(work), work.target && work.sentence, statusText(work)].filter(Boolean).join(' · ')"
         data-test="app-builder-work-row"
         :data-work="work.id"
-        @click="layout.closeMobileMenu()"
+        @click="openRow(work)"
       >
         <span class="flex h-4 w-4 shrink-0 items-center justify-center"><StatusDot :status="store.shownStatusOf(work)" /></span>
         <span class="min-w-0 flex-1 truncate">{{ nameOf(work) }}</span>
         <span class="sr-only">{{ statusText(work) }}</span>
+        <WaitingMark :waiting="handAt(runIdOf(work), hasTeam(work) && !isUnfolded(work))" />
         <!-- The bin takes the place of the age under the pointer, as in the app's run rows. -->
         <span class="min-w-6 shrink-0 text-right text-xs font-normal tabular-nums text-gray-400 group-hover:invisible group-has-[button:focus-visible]:invisible [@media(hover:none)]:invisible">{{ ageOf(work) }}</span>
       </NuxtLink>
+      <button
+        v-if="hasTeam(work)"
+        type="button"
+        class="absolute inset-y-0 left-0 inline-flex w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+        :aria-expanded="isUnfolded(work)"
+        :aria-label="arrowLabel(work)"
+        :title="arrowLabel(work)"
+        data-test="app-builder-work-arrow"
+        @click="fold(work)"
+      ><Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform motion-reduce:transition-none" :class="isUnfolded(work) ? 'rotate-0' : '-rotate-90'" aria-hidden="true" /></button>
       <button
         type="button"
         class="absolute right-1.5 top-1/2 inline-flex -translate-y-1/2 rounded-md p-1 text-gray-400 opacity-0 transition-colors hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-indigo-500 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
@@ -26,6 +39,16 @@
         data-test="app-builder-work-delete"
         @click="asked = work"
       ><Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" aria-hidden="true" /></button>
+      </div>
+      <AgentRunTaskRows
+        v-show="isUnfolded(work)"
+        :run-id="runIdOf(work)"
+        :label="nameOf(work)"
+        :run-selected="work.id === openId"
+        :has-collaboration="work.teams.length > 0"
+        @select-run="openMember(work)"
+        @open-run="openItself(work)"
+      />
     </li>
     <li v-if="inPlace && shown.length < store.works.length" class="mt-px">
       <button type="button" class="flex w-full items-center rounded-md py-1.5 pl-9 pr-3 text-left text-[0.8125rem] leading-5 text-gray-500 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" @click="all = true">{{ t('agentBuilder.rows.earlier') }}</button>
@@ -38,12 +61,17 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import BuilderDeleteDialog from '~/components/builder/BuilderDeleteDialog.vue'
+import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vue'
 import StatusDot from '~/components/workspace/common/StatusDot.vue'
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { useWaitingForYou } from '~/composables/useWaitingForYou'
 import type { AppWork } from '~/prototype/appBuilder/appBuilderWorld.mjs'
-import { useAppBuilderStore } from '~/stores/appBuilderStore'
+import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore'
+import { appBuilderRunId, useAppBuilderStore } from '~/stores/appBuilderStore'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
+import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
 import { agentActivityPresentation } from '~/utils/agentActivityPresentation'
 
 defineOptions({ inheritAttrs: false })
@@ -53,6 +81,9 @@ const router = useRouter()
 const store = useAppBuilderStore()
 const layout = useAppLayoutStore()
 const history = useRunHistoryStore()
+const collaboration = useAgentRunCollaborationStore()
+const center = useWorkspaceCenterViewStore()
+const { handAt } = useWaitingForYou()
 store.refresh()
 
 const RECENT = 5
@@ -63,6 +94,19 @@ const openId = computed(() => (inPlace.value ? String(route.params.id ?? '') : '
 const shown = computed(() => store.works.filter((work, index) => work.working || (inPlace.value ? all.value || index < RECENT || work.id === openId.value : Date.now() - work.lastAt < DAY)))
 const nameOf = (work: AppWork) => work.target?.name ?? work.sentence
 const statusText = (work: AppWork) => t(agentActivityPresentation({ status: store.shownStatusOf(work) }).labelKey)
+
+const runIdOf = (work: AppWork) => appBuilderRunId(work.id)
+/** A part is open: its team is below the row, also while it stands still. */
+const hasTeam = (work: AppWork) => work.teams.some((team) => !team.done)
+const unfolded = ref<Record<string, boolean>>({})
+const isUnfolded = (work: AppWork) => unfolded.value[work.id] ?? false
+const fold = (work: AppWork) => { unfolded.value = { ...unfolded.value, [work.id]: !isUnfolded(work) } }
+const arrowLabel = (work: AppWork) => t(isUnfolded(work) ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: nameOf(work) })
+/** The conversation of a member is open, not the App Builder's: its own row is the marked one. */
+const memberOpen = computed(() => Boolean(openId.value && collaboration.selectedChild(appBuilderRunId(openId.value))))
+const openRow = (work: AppWork) => { collaboration.selectStandaloneRun(runIdOf(work)); center.showChat(); layout.closeMobileMenu() }
+const openMember = (work: AppWork) => { if (work.id !== openId.value) void router.push(`/app-builder/${work.id}`); center.showChat(); layout.closeMobileMenu() }
+const openItself = (work: AppWork) => { openRow(work); if (work.id !== openId.value) void router.push(`/app-builder/${work.id}`) }
 
 const minute = ref(0)
 let timer: ReturnType<typeof setInterval> | null = null
@@ -80,3 +124,7 @@ const remove = async () => {
   store.remove(id)
 }
 </script>
+
+<style scoped>
+.builder-rows { container: workspace-history-panel / inline-size; }
+</style>

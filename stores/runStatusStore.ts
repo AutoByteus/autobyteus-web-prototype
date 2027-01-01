@@ -17,6 +17,7 @@ import { runStatusSnapshot } from '~/prototype/run-section/runSectionWorld.mjs'
 import { operationFixtureBeforeRunSection } from '~/prototype/source-observation/fixtures.mjs'
 import { currentFixtureState } from '~/utils/apolloClient'
 import { runningCopyIds } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
+import { teamStateOf } from '~/prototype/appBuilder/appBuilderTeams'
 import { teamById, teamOfAgentRun, memberOf } from '~/prototype/team-member-stop/teamStopWorld'
 
 /** team-member-stop-729 (design): a designed Team's own status; null for other runs. */
@@ -191,6 +192,8 @@ const worldFeed = (deliver: (message: RunStatusServerMessage) => void, refs: rea
     if (released) return
     const state = currentFixtureState()
     const runs = runStatusSnapshot(refs, state, (name: string, variables: Record<string, unknown>) => operationFixtureBeforeRunSection(name, variables, state), runningCopyIds())
+      // autobyteus-1083 (design): the teams that build the parts of an app.
+      .map((run: { kind: string; runId: string }) => teamStateOf(run) ?? run)
     deliver({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs } } as RunStatusServerMessage)
   }
   window.setTimeout(answer, 30)

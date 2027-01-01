@@ -1,3 +1,4 @@
+import { useAppBuilderStore } from '~/stores/appBuilderStore'
 import { createRfbServer } from '~/prototype/source-observation/fake-rfb.mjs'
 import { exampleFileUrl } from '~/prototype/user-requests/userRequestsAnswers'
 import { computerStreamAnswer, computersRestAnswer } from '~/prototype/computers/computersWorld.mjs'
@@ -1282,6 +1283,9 @@ export default defineNuxtPlugin({
         // remote-runs-in-tree: the delegating node streams the copies on another node like its own.
         const remoteScenario = (() => { try { return localStorage.getItem('autobyteus.prototype.scenario') || 'populated' } catch { return 'populated' } })()
         if (designOnlyLayersEnabled() && remoteStreamIsLive(remoteScenario, new URL(this.url, window.location.href).pathname)) this.playRemoteRunsStream(remoteScenario)
+        // autobyteus-1083 (design): a conversation with the App Builder streams the teams under it (stores/appBuilderStore.ts).
+        const appWork = new URL(this.url, window.location.href).pathname.startsWith('/ws/agent-collaboration/') ? useAppBuilderStore().ofRun(runId) : null
+        if (appWork) this.playAppTeams(runId)
         // The Team launched from New chat is live the same way: CONNECTED, then its view with every
         // agent idle; each sent message is received (nothing replies).
         if (isLaunchedTeamRunId(runId) && this.url.includes('/ws/agent-team')) {
@@ -1346,6 +1350,25 @@ export default defineNuxtPlugin({
         }
         window.addEventListener('prototype-remote-stopped', onStop)
       }
+      private appHost: string | null = null
+      private playAppTeams(runId: string): void {
+        this.appHost = runId
+        setTimeout(() => {
+          const view = useAppBuilderStore().teamsViewOf(runId)
+          if (!view) return
+          this.emit({ type: 'CONNECTED', payload: { root_subject_kind: 'agent', root_run_id: runId, session_id: 'prototype-app-teams-session' } })
+          this.emit({ type: 'ROOT_EXECUTION_VIEW_SNAPSHOT', payload: view })
+        }, 20)
+        // What changes under it comes with a fresh snapshot, as after every new team.
+        const onChange = (change: Event) => {
+          if (this.readyState !== PrototypeWebSocket.OPEN) { window.removeEventListener('prototype-app-teams-changed', onChange); return }
+          if ((change as CustomEvent).detail !== runId) return
+          window.removeEventListener('prototype-app-teams-changed', onChange)
+          this.readyState = PrototypeWebSocket.CLOSED
+          const event = new CloseEvent('close', { code: 1006 }); this.dispatchEvent(event); this.onclose?.(event)
+        }
+        window.addEventListener('prototype-app-teams-changed', onChange)
+      }
       private teamChangeSequence = 1
       private emit(frame: unknown): void {
         if (this.readyState !== PrototypeWebSocket.OPEN) return
@@ -1409,6 +1432,16 @@ export default defineNuxtPlugin({
         if (this.remoteScenario && message.payload) {
           if (message.type === 'SEND_MESSAGE') { const frames = remoteSendReply(this.remoteScenario, message.payload as Record<string, any>); if (frames.length) { this.playLater(frames); return } }
           if (message.type === 'INTERRUPT_GENERATION') { const frames = remoteInterruptReply(message.payload as Record<string, any>); if (frames.length) { this.playLater(frames); return } }
+        }
+        if (this.appHost) {
+          const { command_id = '', target_agent_run_id = '', content = '', context_file_paths = [] } = (message.payload ?? {}) as Record<string, any>
+          if (!command_id) return
+          setTimeout(() => {
+            this.emit({ type: 'AGENT_COMMAND_ACK', payload: { root_subject_kind: 'agent', root_run_id: this.appHost, command_id, command_type: message.type, target_agent_run_id, state: 'accepted', code: null, message: null } })
+            if (message.type === 'SEND_MESSAGE') setTimeout(() => useAppBuilderStore().tellMemberOf(target_agent_run_id, content, context_file_paths.map((locator: string) => ({ locator }))), 50)
+            if (message.type === 'INTERRUPT_GENERATION') setTimeout(() => useAppBuilderStore().interruptMemberOf(target_agent_run_id), 50)
+          }, 150)
+          return
         }
         if (this.launchedTeamRunId && message.type === 'SEND_MESSAGE' && message.payload) {
           const payload = message.payload

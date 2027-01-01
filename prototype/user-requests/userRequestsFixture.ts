@@ -34,6 +34,8 @@ export type Example = {
   /** The runs whose rows can hide it: the agent that delegated to it, its Team, its Org. */
   above: string[]
   asked: string
+  /** autobyteus-1083: the agent that handed it its work, in place of him; it waits only while that work is there. */
+  from?: { runId: string; address: string }
   start: Turn
   /** Its next turns, one per message of the user. */
   next: Turn[]
@@ -294,6 +296,19 @@ export const EXAMPLES: Example[] = [
     asked: L('Write the shop page for the lamp.', '为这盏灯写商品页面。'),
     start: [{ ask: { id: 'lamp-1', action: 'answer_questions', questions: [{ text: L('What is the lamp’s new name?', '这盏灯的新名字是什么？'), recommended: L('Moonrise', '月升') }] } }],
     next: [[{ say: L('A good name. The page is finished.', '好名字，页面已完成。') }]],
+  },
+  // autobyteus-1083: a member of the team that builds a part of an app (prototype/appBuilder/appBuilderTeams.ts).
+  {
+    key: 'app-reading', desktop: 'app-team-a-reading-2.solution_designer', phone: 'mx-app-reading', agentName: 'Solution Designer', above: ['builder-app-a-reading', 'app-team-a-reading-2'],
+    from: { runId: 'builder-app-a-reading', address: '/app_builder' },
+    asked: L('Please build “Questions for the evening” into the app: everybody writes down what they want to talk about. Tell me when it is done.', '请把“聚会要聊的问题”做进应用里：每个人写下想聊的内容。做好后告诉我。'),
+    start: [
+      { say: L('The plan is ready, and the engineer has begun. I need one decision from you.', '计划写好了，工程师已经开始做。有一件事需要你决定。') },
+      { ask: { id: 'app-reading-1', action: 'answer_questions', questions: [
+        { text: L('When somebody writes down a question, should the others see who wrote it?', '有人写下问题时，其他人能看到是谁写的吗？'), choices: [L('Yes, with the name', '能，显示名字'), L('No, without a name', '不能，不显示名字')], recommended: L('Yes, with the name', '能，显示名字') },
+      ] } },
+    ],
+    next: [],
   },
 ]
 export const FALLBACK_REPLY = L('Noted. I will take that into account.', '好的，我会考虑进去。')
