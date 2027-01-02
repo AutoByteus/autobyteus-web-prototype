@@ -106,7 +106,6 @@ const tokenAreaMessages = {
   'spend.column.spent': '已花费',
   'spend.column.left': '剩余',
   'spend.none': '无上限',
-  'spend.sameAs': '与{{month}}相同',
   'spend.stopsAt': '剩 {{amount}} 时停止',
   'spend.stopped': '已停止',
   'spend.edit': '{{budget}}。更改 {{label}} 的预算',

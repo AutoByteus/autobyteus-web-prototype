@@ -10,7 +10,6 @@
     <template v-else>
       <td class="p-0 py-2 text-right">
         <button ref="value" type="button" class="tabular-nums max-lg:-my-3" :class="linkButton" :aria-label="t('spend.edit', { budget: shown, label: `${provider} ${name}` })" :aria-expanded="editing ? 'true' : 'false'" data-testid="vault-budget-edit" @click="edit">{{ shown }}</button>
-        <span v-if="carried" class="block text-xs text-gray-500" data-testid="vault-budget-carried">{{ t('spend.sameAs', { month: monthName(carried, false) }) }}</span>
       </td>
       <td class="p-0 py-2 text-right tabular-nums text-gray-900">{{ money(spend.spentUsd) }}</td>
       <td class="p-0 py-2 text-right tabular-nums text-gray-900" data-testid="vault-budget-left">
@@ -57,13 +56,6 @@ const props = defineProps<{ keyring: string; provider: string; /** The provider'
 const { t, busy, setBudget } = useVault()
 const { money, amount, month: monthName, readAmount } = useSpendFormat()
 const shown = computed(() => props.spend.budget ? amount(props.spend.budget.amountUsd) : t('spend.none'))
-/** Nothing was set this month, so the budget is the one of the month before. */
-const carried = computed(() => {
-  const { budget } = props.spend
-  if (!budget || budget.setInMonth >= props.month) return null
-  const [year, number] = props.month.split('-').map(Number)
-  return new Date(Date.UTC(year!, number! - 2)).toISOString().slice(0, 7)
-})
 
 const editing = ref(false)
 const noteId = useId()

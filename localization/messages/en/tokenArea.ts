@@ -113,7 +113,6 @@ const tokenAreaMessages = {
   'spend.column.spent': 'Spent',
   'spend.column.left': 'Left',
   'spend.none': 'No limit',
-  'spend.sameAs': 'same as {{month}}',
   'spend.stopsAt': 'stops at {{amount}}',
   'spend.stopped': 'stopped',
   'spend.edit': '{{budget}}. Change the budget for {{label}}',

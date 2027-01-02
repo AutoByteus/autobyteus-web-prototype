@@ -62,8 +62,6 @@ export interface UsageFigures extends UsageMoney {
 export interface KeyBudget {
   amountUsd: number;
   stopWhenLeftUsd: number;
-  /** An earlier month: nothing was set this month, so that month's budget still counts. */
-  setInMonth: string;
 }
 /** `near`: 80 % of what may be spent. `reached`: agents stop using the key. */
 export type BudgetState = 'no_budget' | 'below' | 'near' | 'reached';

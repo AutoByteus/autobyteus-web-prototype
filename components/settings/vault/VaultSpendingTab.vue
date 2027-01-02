@@ -104,16 +104,16 @@ watch(linked, (id) => { if (id) void router.replace({ path: route.path, query: {
 .vault-spending :deep(.vault-spending-wide) { display: none; }
 .vault-spending-group :deep(tr:last-child > td) { padding-bottom: 0.75rem; }
 @container (min-width: 21rem) {
-  .vault-spending-budget { width: 7.5rem; }
+  .vault-spending-budget { width: 5rem; }
   .vault-spending-amount { width: 4.5rem; }
 }
 @container (min-width: 24rem) {
-  .vault-spending-budget { width: 7.5rem; }
+  .vault-spending-budget { width: 6rem; }
   .vault-spending-amount { width: 6rem; }
 }
 @container (min-width: 42rem) {
   .vault-spending-provider { width: 9rem; }
-  .vault-spending-budget { width: 9rem; }
+  .vault-spending-budget { width: 8rem; }
   .vault-spending-amount { width: 8rem; }
   .vault-spending :deep(.vault-spending-wide) { display: table-cell; }
   .vault-spending .vault-spending-narrow { display: none; }

@@ -9,7 +9,7 @@
 - Critical journey: set or raise this month's budget of a key; go on with a conversation the budget stopped; see what earlier months cost
 - In scope: the Spending tab, the stopped card, the warning before the stop, a blocked key on Agent Runtimes and Model Routing, the phone's card
 - Non-goals: a total over all keys, hard limits at the provider, other nodes' spending
-- Open: DEC-102, what applies from the 1st until a new budget is set. Drawn: last month's budget goes on, marked "same as December"
+- Open: DEC-102, what applies from the 1st until a new budget is set. Drawn: last month's budget goes on and looks like any other budget. The founder had its mark "same as December" removed on 2027-01-02 (UI-F-003): "I think this makes the UI not clean ... we don't need this."
 
 ## Design & Repository Context
 
@@ -34,7 +34,7 @@
 | --- | --- |
 | $100, stops at $4, $96.00 spent | $4.00 left, stopped |
 | Raised to $300, stops at $3 | $204.00 left |
-| February 1 | $0.00 spent, every budget "same as January"; set to $104 |
+| February 1 | $0.00 spent, every budget as in January; set to $104 |
 | January seen from February | its own budget and spending |
 | A budget emptied; a key without one; an unused key | No limit; $5.12 spent; $0.00 |
 | Two keys of one provider; a key over its budget | together; -$0.42 left, stopped |

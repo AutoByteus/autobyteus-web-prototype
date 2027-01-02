@@ -135,7 +135,7 @@ export const keySpendOf = (node: NodeId, keyId: string): KeySpend => {
   const spentUsd = cents(entry.spent[month] ?? 0)
   const mayBeSpent = set ? cents(set.amount! - set.stop) : 0
   const state: BudgetState = !set ? 'no_budget' : spentUsd >= mayBeSpent ? 'reached' : spentUsd >= mayBeSpent * 0.8 ? 'near' : 'below'
-  return { spentUsd, budget: set ? { amountUsd: set.amount!, stopWhenLeftUsd: set.stop, setInMonth: set.month } : null, leftUsd: set ? cents(set.amount! - spentUsd) : null, state }
+  return { spentUsd, budget: set ? { amountUsd: set.amount!, stopWhenLeftUsd: set.stop } : null, leftUsd: set ? cents(set.amount! - spentUsd) : null, state }
 }
 /** The Spending tab's answer, for these keys: all months at once, newest first. */
 export const vaultSpendingOf = (node: NodeId, keyIds: readonly string[]): VaultSpending => {
