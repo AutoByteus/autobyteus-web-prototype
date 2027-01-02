@@ -23,7 +23,7 @@ export interface LimitBlock {
 }
 
 /** What this node spent this month on the key a runtime or provider uses, with the key's label; `unknown: <reason>` when it could not be read. */
-export type KeySpendView = (import('~/types/usageFigures').KeySpend & { label: string }) | UnknownText
+export type OrganizationSpendView = (import('~/types/usageFigures').OrganizationSpend & { label: string }) | UnknownText
 
 export interface AvailableModel {
   id: string
@@ -43,14 +43,14 @@ export interface ExternalAgentRuntimeEntry {
   limits: UsageLimitView[] | 'not reported' | UnknownText
   limitsNote?: string
   /** DeepSeek Harness: the key it calls with. */
-  spend?: KeySpendView
+  spend?: OrganizationSpendView
   models: AvailableModel[] | UnknownText
 }
 
 export interface AutoByteusProviderEntry {
   provider: string
   balance?: string
-  spend?: KeySpendView
+  spend?: OrganizationSpendView
   blocked?: LimitBlock[]
   limits?: 'not reported' | UnknownText
   /** `unknown: <reason>`: a custom endpoint whose models could not be read now. */

@@ -1,7 +1,7 @@
 // token-area-687 (design): the example runs of the token area, listed under the folder "supplier-review". Each run shows one case of the
 // Token tab (its usage: prototype/spend/usageWorld.ts); some of them stopped at a budget or a provider's limit. The failed-turn example
 // (prototype/turn-failure) draws and continues them like its own runs. Everything is invented.
-import type { KeySpend } from '~/types/usageFigures'
+import type { OrganizationSpend } from '~/types/usageFigures'
 import type { ExampleRun } from '~/prototype/turn-failure/turnFailureFixture'
 
 export const SPEND_ROOT = '/synthetic/supplier-review'
@@ -17,7 +17,7 @@ const talk = (request: string, answer: string, minutes: number): ExampleRun['tra
 const base = { root: SPEND_ROOT, node: 'spend' as const, suggestion: { runtimeKind: CODEX, model: 'gpt-6.1-terra' } }
 
 /** The stop of two of the runs: this month's budget of DeepSeek "Company" (spendWorld.ts). */
-const STOPPED: KeySpend = { month: new Date().toISOString().slice(0, 7), spentUsd: 96, budget: { budgetUsd: 100, stopWhenLeftUsd: 4, leftUsd: 4, state: 'reached' } }
+const STOPPED: OrganizationSpend = { month: new Date().toISOString().slice(0, 7), spentUsd: 96, budget: { budgetUsd: 100, stopWhenLeftUsd: 4, leftUsd: 4, state: 'reached' } }
 
 export const SPEND_RUNS: readonly ExampleRun[] = [
   { ...base, runId: TENDER_RUN_ID, summary: 'Summarise the tender documents', launch: { runtimeKind: AB, model: 'claude-sonnet-5-5' },

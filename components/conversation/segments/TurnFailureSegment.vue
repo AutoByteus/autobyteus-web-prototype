@@ -18,7 +18,7 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <!-- spend-budgets-937: a stop at the owner's budget, or at the provider's limit of a key, is said in one line; the buttons say what to do. -->
+        <!-- spend-budgets-937: a stop at the owner's budget, or at the provider's limit, is said in one line; the buttons say what to do. -->
         <p v-if="limitBy" class="mt-0.5 break-words text-sm tabular-nums" data-testid="turn-failure-limit"><FactLine v-if="limitFacts.length" :facts="limitFacts" /><template v-else>&nbsp;</template></p>
         <p v-else-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts && !limitBy" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
@@ -174,20 +174,20 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
 /**
- * A turn that failed because of a key says which provider, key and vault, and what to do; "Open
+ * A turn that failed because of a key says which provider, organization and vault, and what to do; "Open
  * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
 /**
- * token-area-687, spend-budgets-937: a turn stopped at a limit of the key: by the owner's budget of a month, or by the provider, whose date
+ * token-area-687, spend-budgets-937: a turn stopped at a limit of its organization: by the owner's budget of a month, or by the provider, whose date
  * is read live and is missing when the provider gave none.
  */
 const limitBy = computed(() => keyProblem.value?.problem === 'BUDGET_REACHED' ? 'budget' as const
   : keyProblem.value?.problem === 'PROVIDER_LIMIT_REACHED' || props.segment.limitProvider ? 'provider' as const : null);
 const limitProvider = computed(() => props.segment.limitProvider ?? keyNames.value.provider);
 /**
- * While the budget still stops the key in use, Continue would fail again: its place has Change budget (the phone has no Key Vault). The
- * date is the first of the next month, when the key is free again by itself. If it can't be read, Continue is there: it answers it.
+ * While the budget still stops the organization in use, Continue would fail again: its place has Change budget (the phone has no Key Vault). The
+ * date is the first of the next month, when it is free again by itself. If it can't be read, Continue is there: it answers it.
  */
 const freeAgain = ref<string | null>(null);
 const stopRead = ref(false);
@@ -204,13 +204,13 @@ const onFocus = () => { void readStop(true); };
 onMounted(() => window.addEventListener('focus', onFocus));
 onBeforeUnmount(() => window.removeEventListener('focus', onFocus));
 const { amount, money, month, day, leftText } = useSpendFormat();
-/** The key; then the month's budget as it was when the turn stopped, or when the provider's limit ends. */
+/** The organization; then the month's budget as it was when the turn stopped, or when the provider's limit ends. */
 const limitFacts = computed(() => {
   const { spend, label } = keyProblem.value ?? {};
-  const key = label ? [t('spend.key', { label })] : [];
-  if (spend?.budget) return [...key, t('spend.card.spent', { spent: money(spend.spentUsd), budget: amount(spend.budget.budgetUsd), month: month(spend.month, false) }), leftText(spend.budget.leftUsd),
+  const organization = label ? [label] : [];
+  if (spend?.budget) return [...organization, t('spend.card.spent', { spent: money(spend.spentUsd), budget: amount(spend.budget.budgetUsd), month: month(spend.month, false) }), leftText(spend.budget.leftUsd),
     ...(stopped.value === 'yes' ? [t('spend.card.freeAgain', { date: day(freeAgain.value!) })] : [])];
-  return [...key, ...(resetText.value ? [resetText.value] : limitRead.value ? [t(label ? 'spend.card.check' : 'spend.card.checkOnly', { provider: limitProvider.value })] : [])];
+  return [...organization, ...(resetText.value ? [resetText.value] : limitRead.value ? [t(label ? 'spend.card.check' : 'spend.card.checkOnly', { provider: limitProvider.value })] : [])];
 });
 const openRuntimes = () => { void navigateTo('/settings?section=agent-runtimes'); };
 const onPhone = isMobileRemoteAccessRuntime();
@@ -228,13 +228,13 @@ const keyFacts = computed(() => {
   const problem = keyProblem.value;
   if (!problem) return '';
   const inTitle = ['NO_KEY_IN_USE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
-  const key = inTitle ? null : problem.label ? t('turnFailure.key.key', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
+  const key = inTitle ? null : problem.label ? t('spend.card.payer', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
   const from = problem.vault ? t('turnFailure.key.vault', problem.vault) : t('turnFailure.key.ownVault');
   return [key, from].filter(Boolean).join(' · ');
 });
 const openVault = () => {
   const { problem, keyring } = keyProblem.value!;
-  if (limitBy.value === 'budget') { void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), key: keyProblem.value!.label } }); return; }
+  if (limitBy.value === 'budget') { void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), organization: keyProblem.value!.label } }); return; }
   const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
   void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${vaultOption(keyring) ?? ''}`);
 };

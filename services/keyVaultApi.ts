@@ -1,6 +1,6 @@
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { vaultKeyringId, type AccessKeyRecord, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type SecretOwner, type VaultKeyring } from '~/types/keyVault'
-import type { KeyBudget, VaultSpending } from '~/types/usageFigures'
+import type { OrganizationBudget, VaultSpending } from '~/types/usageFigures'
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
 
 export class VaultRefusal extends Error {
@@ -33,7 +33,7 @@ export function keyVaultApi() {
   const sharing = () => '/sharing?address=' + encodeURIComponent(new URL(binding.getBoundEndpoints().rest).origin)
   const access = '/sharing/access-keys'
   const ring = (id: string) => '/keyrings/' + encodeURIComponent(vaultKeyringId(id))
-  const key = (id: string, keyId: string) => ring(id) + '/keys/' + encodeURIComponent(keyId)
+  const organization = (id: string, organizationId: string) => ring(id) + '/organizations/' + encodeURIComponent(organizationId)
   type Others = { owners: SecretOwner[] }
   return {
     current,
@@ -46,14 +46,15 @@ export function keyVaultApi() {
     disconnect: () => request<KeyVaultView>('/connection', 'DELETE'),
     check: () => request<KeyVaultView>('/connection/check', 'POST'),
     read: () => request<KeyVaultView>(''),
-    add: (id: string, form: KeyForm) => request<VaultKeyring>(ring(id) + '/keys', 'POST', form),
-    edit: (id: string, keyId: string, form: KeyForm) => request<VaultKeyring>(key(id, keyId), 'PATCH', form),
-    use: (id: string, keyId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { keyId }),
-    remove: (id: string, keyId: string) => request<VaultKeyring>(key(id, keyId), 'DELETE'),
+    add: (id: string, form: KeyForm) => request<VaultKeyring>(ring(id) + '/organizations', 'POST', form),
+    edit: (id: string, organizationId: string, form: KeyForm) => request<VaultKeyring>(organization(id, organizationId), 'PATCH', form),
+    use: (id: string, organizationId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { organizationId }),
+    removeKey: (id: string, organizationId: string) => request<VaultKeyring>(organization(id, organizationId) + '/key', 'DELETE'),
+    remove: (id: string, organizationId: string) => request<VaultKeyring>(organization(id, organizationId), 'DELETE'),
     spend: () => request<VaultSpending>('/spend'),
     /** The monthly budget, or with `month` that month's own. */
-    setBudget: (id: string, keyId: string, budget: KeyBudget | null, month?: string) =>
-      request<unknown>(key(id, keyId) + '/budget', 'PUT', { ...(month ? { month } : {}), ...(budget ?? { budgetUsd: null, stopWhenLeftUsd: null }) }),
+    setBudget: (id: string, organizationId: string, budget: OrganizationBudget | null, month?: string) =>
+      request<unknown>(organization(id, organizationId) + '/budget', 'PUT', { ...(month ? { month } : {}), ...(budget ?? { budgetUsd: null, stopWhenLeftUsd: null }) }),
     others: () => request<Others>('/others'),
     replace: ({ kind, ownerId }: SecretOwner, field: string, value: string) =>
       request<Others>('/others', 'PUT', { kind, ownerId, field, value }),

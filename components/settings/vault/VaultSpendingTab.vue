@@ -1,12 +1,12 @@
 <template>
-  <!-- spend-budgets-937: one month at a time, one line per key, the keys of a provider together. This month: its budget, which is changed in
+  <!-- spend-budgets-937: one month at a time, one line per organization, the ones of a provider together. This month: its budget, which is changed in
        its line, what was spent and what is left. An earlier month: what it cost and its budget then, to read. The provider's name stands once:
-       in its own column, or where that does not fit, above its keys. -->
+       in its own column, or where that does not fit, above them. -->
   <section class="vault-spending w-full max-w-3xl" data-testid="vault-spending">
     <VaultConnectionLine v-if="problem" class="mb-5" @open-sharing="emit('open-sharing')" />
     <p v-if="spendFailed" class="text-sm text-gray-600" role="alert">{{ t('spend.unavailable') }} <button type="button" class="ml-1" :class="linkButton" @click="readSpend">{{ t('settings.vault.retry') }}</button></p>
     <p v-else-if="!spending" class="text-sm text-gray-500" role="status">{{ t('spend.loading') }}</p>
-    <p v-else-if="!groups.length" class="text-sm text-gray-500" data-testid="vault-spending-none">{{ t('spend.noKeys') }}</p>
+    <p v-else-if="!groups.length" class="text-sm text-gray-500" data-testid="vault-spending-none">{{ t('spend.noOrganizations') }}</p>
     <template v-else>
       <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <div v-if="spending.months.length > 1" class="relative">
@@ -22,7 +22,7 @@
         <thead>
           <tr :class="tableHead">
             <th scope="col" class="vault-spending-provider vault-spending-wide p-0 pb-2 pr-3 font-medium">{{ t('spend.column.provider') }}</th>
-            <th scope="col" class="p-0 pb-2 pr-3 font-medium">{{ t('spend.column.key') }}</th>
+            <th scope="col" class="p-0 pb-2 pr-3 font-medium">{{ t('spend.column.organization') }}</th>
             <th scope="col" class="vault-spending-budget p-0 pb-2 text-right font-medium">{{ t('spend.column.budget') }}</th>
             <th scope="col" class="vault-spending-amount p-0 pb-2 text-right font-medium">{{ t('spend.column.spent') }}</th>
             <!-- An earlier month has nothing left to spend; its columns keep their places. -->
@@ -32,7 +32,7 @@
         <tbody v-for="(group, index) in groups" :key="group.name" class="vault-spending-group" :class="{ 'border-t border-gray-200': index }" :data-testid="`vault-spending-group-${group.name}`">
           <!-- Each line says provider and key to a screen reader, so the names that stand once are for the eyes only -->
           <tr class="vault-spending-narrow" aria-hidden="true"><td colspan="4" class="p-0 pb-0.5 pt-3 font-medium text-gray-900">{{ group.name }}</td></tr>
-          <VaultSpendingRow v-for="(row, place) in group.rows" :key="row.key.id" :keyring="row.keyring" :provider="group.name" :first="!place" :name="row.name" :vault-key="row.key" :spending="row.spending" :month="shown" :linked="row.key.id === linked" />
+          <VaultSpendingRow v-for="(row, place) in group.rows" :key="row.spending.id" :keyring="row.keyring" :provider="group.name" :first="!place" :name="row.name" :spending="row.spending" :month="shown" :linked="row.spending.id === linked" />
         </tbody>
       </table>
       <p class="mt-4 text-xs text-gray-500" data-testid="vault-spending-note">{{ note }}</p>
@@ -46,15 +46,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { useSpendFormat } from '~/components/usage/spendFormatting'
 import { useVault } from '~/stores/keyVaultStore'
-import { hasSpend, vaultOption, type VaultKey } from '~/types/keyVault'
-import type { KeySpending } from '~/types/usageFigures'
+import { vaultOption } from '~/types/keyVault'
+import type { OrganizationSpending } from '~/types/usageFigures'
 import { tableHead } from '../styles/settingsStyles'
 import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultSpendingRow from './VaultSpendingRow.vue'
 import { field, linkButton } from './vaultStyles'
 
 const emit = defineEmits<{ (event: 'open-sharing'): void }>()
-const { problem, rings, keyringName, spending, spendFailed, readSpend } = useVault()
+const { problem, keyringName, spending, spendFailed, readSpend } = useVault()
 const { t, short, day, month } = useSpendFormat()
 
 const thisMonth = computed(() => spending.value?.months[0]?.month ?? '')
@@ -64,21 +64,18 @@ const shown = computed({ get: () => chosen.value ?? thisMonth.value, set: (value
 const page = computed(() => spending.value!.months.find((entry) => entry.month === shown.value) ?? spending.value!.months[0]!)
 const earlier = computed(() => shown.value !== thisMonth.value)
 
-interface Row { keyring: string; key: VaultKey; name: string; spending: KeySpending }
-/** Gemini's keys are of one provider, although the vault keeps them in two places; with keys in both, the key says in which. */
+interface Row { keyring: string; name: string; spending: OrganizationSpending }
+/** Gemini's organizations are of one provider, although the vault keeps them in two places; with some in both, the line says in which. */
 const GEMINI = /^Gemini \((.+)\)$/
-/** Every key that can have a budget: the providers by name, a provider's keys as the API keys tab has them. So a key has the same place in every month. */
+/** Every organization, also one without a key now: the providers by name, a provider's organizations as the API keys tab has them. So each has the same place in every month. */
 const groups = computed(() => {
   const found = new Map<string, Row[]>()
-  for (const ring of rings.value) {
-    const keyring = vaultOption(ring.id)
-    if (!keyring || !hasSpend(keyring)) continue
+  for (const entry of spending.value?.organizations ?? []) {
+    const keyring = vaultOption(entry.keyring)
+    if (!keyring) continue
     const name = keyringName(keyring)
     const provider = GEMINI.test(name) ? 'Gemini' : name
-    for (const key of ring.keys) {
-      const own = spending.value?.keys.find((entry) => entry.keyId === key.id)
-      if (own) found.set(provider, [...(found.get(provider) ?? []), { keyring, key, name: key.label, spending: own }])
-    }
+    found.set(provider, [...(found.get(provider) ?? []), { keyring, name: entry.label, spending: entry }])
   }
   return [...found].map(([name, rows]) => ({
     name,
@@ -87,12 +84,12 @@ const groups = computed(() => {
 })
 const note = computed(() => t(page.value.unpricedTokens ? 'spend.notCountedWithTokens' : 'spend.notCounted', { tokens: short(page.value.unpricedTokens) }))
 
-/** A link from a stopped run or a notice names its key: that line opens. */
+/** A link from a stopped run or a notice names its organization: that line opens. */
 const route = useRoute()
-const linked = computed(() => groups.value.flatMap((group) => group.rows).find((row) => row.keyring === route.query.provider && row.key.label === route.query.key)?.key.id)
-/** Once: then the address no longer names the key, so coming back to this tab does not open it again. The provider stays for the tab API keys. */
+const linked = computed(() => groups.value.flatMap((group) => group.rows).find((row) => row.keyring === route.query.provider && row.spending.label === route.query.organization)?.spending.id)
+/** Once: then the address no longer names it, so coming back to this tab does not open it again. The provider stays for the tab API keys. */
 const router = useRouter()
-watch(linked, (id) => { if (id) void router.replace({ path: route.path, query: { ...route.query, key: undefined } }) }, { flush: 'post', immediate: true })
+watch(linked, (id) => { if (id) void router.replace({ path: route.path, query: { ...route.query, organization: undefined } }) }, { flush: 'post', immediate: true })
 </script>
 
 <style scoped>

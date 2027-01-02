@@ -1,21 +1,22 @@
-// token-area-687 (design): what can run on this node now, with each key's spend and what blocks it (data contract C-10), read from the
+// token-area-687 (design): what can run on this node now, with each organization's spend and what blocks it (data contract C-10), read from the
 // simulated vault and spend. Settings → Model Routing → Runtimes, the failed-turn card's date and its model list read it. The other
 // runtimes' entries are the baseline's (prototype/source-observation/node-settings-fixtures.mjs). Everything is invented.
 import { availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
 import { boundNode } from '~/prototype/vault/vaultWorld'
-import { keyInUseOf, keySpendOf, nextMonthStart, refusalOf, spendSeed } from './spendWorld'
-import type { AutoByteusProviderEntry, AvailableAgentRuntimesReport, AvailableModel, ExternalAgentRuntimeEntry, KeySpendView, LimitBlock } from '~/types/availableAgentRuntimes'
+import { organizationInUseOf, organizationSpendOf, nextMonthStart, refusalOf, spendSeed } from './spendWorld'
+import type { AutoByteusProviderEntry, AvailableAgentRuntimesReport, AvailableModel, ExternalAgentRuntimeEntry, OrganizationSpendView, LimitBlock } from '~/types/availableAgentRuntimes'
 
 const model = (id: string, contextTokens: number, blocked: LimitBlock[]): AvailableModel => ({ id, name: id, contextTokens, ...(blocked.length ? { blocked } : {}) })
-/** The key in use of a provider, what the node spent on it, and the limits that block it. */
-const paidBy = (option: string): { spend?: KeySpendView; blocked: LimitBlock[] } => {
-  const key = keyInUseOf(boundNode(), option)
-  if (!key) return { blocked: [] }
-  const spend = keySpendOf(boundNode(), key.id)
-  const refusal = refusalOf(key.id)
+/** The organization in use of a provider, what the node spent for it, and the limits that block it. Without its key nothing can run. */
+const usable = (option: string) => { const organization = organizationInUseOf(boundNode(), option); return organization?.hasKey ? organization : null }
+const paidBy = (option: string): { spend?: OrganizationSpendView; blocked: LimitBlock[] } => {
+  const organization = usable(option)
+  if (!organization) return { blocked: [] }
+  const spend = organizationSpendOf(boundNode(), organization.id)
+  const refusal = refusalOf(organization.id)
   const unread = spendSeed() === 'unavailable'
   return {
-    spend: unread ? 'unknown: the spend could not be read' : { ...spend, label: key.label },
+    spend: unread ? 'unknown: the spend could not be read' : { ...spend, label: organization.label },
     blocked: [
       ...(!unread && spend.budget?.state === 'reached' ? [{ source: 'your_budget' as const, until: nextMonthStart() }] : []),
       ...(refusal ? [{ source: 'provider' as const, by: refusal.until ? 'Usage limit' : 'Balance or quota used up', until: refusal.until }] : []),
@@ -23,7 +24,7 @@ const paidBy = (option: string): { spend?: KeySpendView; blocked: LimitBlock[] }
   }
 }
 const provider = (option: string, name: string, models: [string, number][], more: Partial<AutoByteusProviderEntry> = {}): AutoByteusProviderEntry | null => {
-  if (!keyInUseOf(boundNode(), option)) return null
+  if (!usable(option)) return null
   const { spend, blocked } = paidBy(option)
   return { provider: name, ...more, ...(spend ? { spend } : {}), ...(blocked.length ? { blocked } : {}), models: models.map(([id, context]) => model(id, context, blocked)) }
 }
@@ -61,7 +62,7 @@ export const withSpend = (report: AvailableAgentRuntimesReport): AvailableAgentR
     ...report,
     agentRuntimes: [
       ...toToday(report.agentRuntimes).filter((entry) => entry.runtime !== 'autobyteus' && !alone).map((entry) => (entry.runtime === 'codex_app_server' ? codex(entry as ExternalAgentRuntimeEntry) : entry)),
-      ...(keyInUseOf(boundNode(), 'DEEPSEEK') ? [{ runtime: 'deepseek_harness' as const, name: 'DeepSeek Harness', limits: 'not reported' as const, ...(harness.spend ? { spend: harness.spend } : {}), models: [model('deepseek-v4', 128_000, harness.blocked)] }] : []),
+      ...(usable('DEEPSEEK') ? [{ runtime: 'deepseek_harness' as const, name: 'DeepSeek Harness', limits: 'not reported' as const, ...(harness.spend ? { spend: harness.spend } : {}), models: [model('deepseek-v4', 128_000, harness.blocked)] }] : []),
       { runtime: 'autobyteus' as const, name: 'AutoByteus' as const, providers },
     ],
   }

@@ -47,7 +47,8 @@
 import { computed } from 'vue';
 import FactLine from '~/components/usage/FactLine.vue';
 import { useSpendFormat } from '~/components/usage/spendFormatting';
-import type { KeySpend } from '~/types/usageFigures';
+import { vaultOption } from '~/types/keyVault';
+import type { OrganizationSpend } from '~/types/usageFigures';
 import { runtimeSwitchNotice } from './runtimeSwitchNotice';
 import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
@@ -105,19 +106,20 @@ const runtimeSwitch = computed(() => props.segment.senderId === USAGE_LIMIT_NOTI
   ? runtimeSwitchNotice(props.segment.details, t, resolvedLocale.value)
   : null);
 
-/** spend-budgets-937: this month's budget of a key this run uses is almost used. Told once, for the reader; the agent does not get it. */
+/** spend-budgets-937: this month's budget of an organization this run uses is almost used. Told once, for the reader; the agent does not get it. */
 const { amount, money, month, leftText } = useSpendFormat();
 const onPhone = isMobileRemoteAccessRuntime();
 const nearStop = computed(() => {
   if (props.segment.senderId !== BUDGET_NEAR_SENDER_ID) return null;
-  const { provider, label, spend } = props.segment.details as unknown as { provider: string; label: string; spend: KeySpend };
+  const { keyring, label, spend } = props.segment.details as unknown as { keyring: string; label: string; spend: OrganizationSpend };
+  const provider = vaultOption(keyring) ?? '';
   const { budgetUsd, leftUsd, stopWhenLeftUsd } = spend.budget!;
-  const key = t('spend.card.key', { provider: t(`settings.vault.keyring.${provider}`), label });
-  const facts = [key, t('spend.card.spent', { spent: money(spend.spentUsd), budget: amount(budgetUsd), month: month(spend.month, false) }), leftText(leftUsd),
+  const payer = t('spend.card.payer', { provider: t(`settings.vault.keyring.${provider}`), label });
+  const facts = [payer, t('spend.card.spent', { spent: money(spend.spentUsd), budget: amount(budgetUsd), month: month(spend.month, false) }), leftText(leftUsd),
     ...(stopWhenLeftUsd > 0 ? [t('spend.stopsAt', { amount: amount(stopWhenLeftUsd) })] : [])];
   return { facts, provider, label };
 });
-const openVault = () => { const { provider, label: key } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider, key } }); };
+const openVault = () => { const { provider, label: organization } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider, organization } }); };
 
 const isSkillUpdate = computed(() =>
   props.segment.senderId === SKILL_UPDATE_NOTICE_SENDER_ID

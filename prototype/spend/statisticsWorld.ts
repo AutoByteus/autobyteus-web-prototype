@@ -1,4 +1,4 @@
-// token-area-687 (design): the answers of Settings → Token Statistics (data contract C-6). What each key spent comes from
+// token-area-687 (design): the answers of Settings → Token Statistics (data contract C-6). What each organization spent comes from
 // prototype/spend/spendWorld.ts; the runs are the example runs of the token area with the
 // usage their Token tab shows. A month's usage is spread over its days, so a shorter or longer period changes every figure. All invented.
 //
@@ -35,8 +35,8 @@ interface MonthRow { row: RuntimeModelUsage; /** This much of this month, and th
 const priced = (input: Omit<RowInput, 'calls' | 'tokens'>, usd: number, before = false, usual = usd): MonthRow => ({ row: costing(input, usd), share: (now, earlier) => (usd * now + usual * earlier > 0 ? costing(input, usd * now + usual * earlier) : null), before })
 const unpriced = (input: Omit<RowInput, 'tokens'>, tokens: Tokens): MonthRow => ({ row: row({ ...input, tokens }), share: (now, earlier) => row({ ...input, calls: Math.max(1, Math.round(input.calls * (now + earlier))), tokens: scaled(tokens, now + earlier) }) })
 
-/** On which models a key's money went. */
-const KEY_MODELS: Record<string, [string, string, number][]> = {
+/** On which models an organization's money went. */
+const PAID_MODELS: Record<string, [string, string, number][]> = {
   ANTHROPIC: [[AB, 'claude-sonnet-5-5', 0.72], [AB, 'claude-opus-5-2', 0.28]], OPENAI: [[AB, 'gpt-6.1-terra', 0.8], [AB, 'gpt-6.1-mini', 0.2]],
   DEEPSEEK: [[DSH, 'deepseek-v4', 0.7], [AB, 'deepseek-v4', 0.3]], GEMINI_AI_STUDIO: [[AB, 'gemini-3.8-flash', 1]], KIMI: [[AB, 'kimi-k3', 1]],
 }
@@ -47,19 +47,19 @@ const monthRows = (): MonthRow[] => {
   const size = node === 'mac' ? 1 : 0.07
   const subscriptions = (claude: number, codex: number) => [...(claude ? [priced({ runtime: CLAUDE, model: 'claude-opus-5-2', billing: 'subscription' }, claude)] : []), priced({ runtime: CODEX, model: 'gpt-6.1-terra', billing: 'subscription' }, codex)]
   if (seed === 'subscriptions_only') return subscriptions(88.36, 64.9)
-  const keys = monthSpendOf(node).flatMap((key) => {
-    const models = seed === 'three_keys' ? KEY_MODELS[key.option]!.slice(0, 1).map(([runtime, model]) => [runtime, model, 1] as const) : KEY_MODELS[key.option] ?? []
-    const paid = { provider: key.option, label: key.label }
+  const organizations = monthSpendOf(node).flatMap((entry) => {
+    const models = seed === 'three_keys' ? PAID_MODELS[entry.option]!.slice(0, 1).map(([runtime, model]) => [runtime, model, 1] as const) : PAID_MODELS[entry.option] ?? []
+    const paid = { provider: entry.option, label: entry.label, id: entry.id }
     return [
-      ...(key.spentUsd ? models.map(([runtime, model, part]) => priced({ runtime, model, billing: 'per_token', key: paid }, key.spentUsd * part, false, key.usual * part)) : []),
-      ...(key.unpriced ? [unpriced({ runtime: AB, model: 'gemini-4-flash-preview', billing: 'per_token', key: paid, calls: 96, reason: 'model_not_found' }, { in: Math.round(key.unpriced * 0.97), out: Math.round(key.unpriced * 0.03) })] : []),
+      ...(entry.spentUsd ? models.map(([runtime, model, part]) => priced({ runtime, model, billing: 'per_token', organization: paid }, entry.spentUsd * part, false, entry.usual * part)) : []),
+      ...(entry.unpriced ? [unpriced({ runtime: AB, model: 'gemini-4-flash-preview', billing: 'per_token', organization: paid, calls: 96, reason: 'model_not_found' }, { in: Math.round(entry.unpriced * 0.97), out: Math.round(entry.unpriced * 0.03) })] : []),
     ]
   })
-  if (seed === 'three_keys') return [...keys, ...subscriptions(0, 1.9)]
+  if (seed === 'three_keys') return [...organizations, ...subscriptions(0, 1.9)]
   return [
-    ...keys, ...subscriptions(88.36 * size, 64.9 * size),
+    ...organizations, ...subscriptions(88.36 * size, 64.9 * size),
     ...(node === 'mac' && seed !== 'nothing_spent' ? [
-      priced({ runtime: AB, model: 'gpt-6.1-terra', billing: 'per_token', key: { provider: 'OPENAI', label: null } }, 1.88),
+      priced({ runtime: AB, model: 'gpt-6.1-terra', billing: 'per_token', organization: { provider: 'OPENAI', label: null } }, 1.88),
       // Gemini through a Google Cloud project: billed per token, but no key of the Key Vault.
       priced({ runtime: AB, model: 'gemini-3.8-flash', billing: 'per_token' }, 0.74),
       priced({ runtime: GROK, model: 'grok-5-build', billing: 'unknown' }, 3.42),

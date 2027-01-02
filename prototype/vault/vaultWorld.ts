@@ -6,15 +6,17 @@
 // prototype-scenarios.md. It runs on the records and refusals of the engineering data contract (C1 to C4, C10, C11).
 
 export type NodeId = 'mac' | 'docker' | 'linux'
-export interface VaultKey { id: string; label: string; /** None on a key saved before labelled keys came: its day is not known. */ addedAt?: string; baseUrl?: string; servingConfig?: string }
-export interface Keyring { inUse: string | null; keys: VaultKey[] }
+export interface VaultKey { /** null on a key saved before labelled keys came: its day is not known. */ addedAt: string | null; baseUrl?: string; servingConfig?: string }
+/** spend-budgets-937: who pays. Its key can be removed or exchanged; it stays. */
+export interface Organization { id: string; label: string; key: VaultKey | null }
+export interface Keyring { inUse: string | null; organizations: Organization[] }
 export type Keyrings = Record<string, Keyring>
 /** `token` stands in for the hash of the real record. */
 /** `lastUse`: the last node that used it, under the name it gives itself (C3). */
 export interface AccessKey { id: string; name: string; createdAt: string; token: string; lastUse: { node: string; at: string } | null }
 /** WRONG_NODE: another computer answers at the address; found out before the access key is sent (C6). */
 export type Problem = 'WRONG_NODE' | 'UNREACHABLE' | 'REFUSED' | 'SHARING_OFF'
-export interface Connection { address: string; nodeName: string | null; token: string; choices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
+export interface Connection { address: string; nodeName: string | null; token: string; organizationChoices: Record<string, { id: string; label: string | null }>; lastReachedAt: string | null; held: boolean }
 /** `field`: the owner's own name of it. `label`: as the owner names it; null for an owner's one unnamed secret. */
 export interface OtherSecret { field: string; label: string | null; state: 'set' | 'not-set'; /** An application can't start without it. */ required: boolean }
 export interface SecretOwner { kind: 'mcp-server' | 'application' | 'integration' | 'custom' | 'claude-sign-in'; ownerId: string; name: string; /** A custom provider's. */ address?: string; secrets: OtherSecret[] }
@@ -38,16 +40,16 @@ export const TEST_KEYRINGS = ['TEST_GITHUB', 'TEST_TAVILY']
 const SEED_KEY = 'autobyteus.prototype.vault'
 const WORLD_KEY = 'autobyteus.prototype.vaultWorld'
 /** Raise it when the nodes get other fields: a browser's older nodes are then made anew. */
-const FORM = 10
-export const SEEDS = ['in_use', 'three_keys', 'after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
-  'connected', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off',
+const FORM = 11
+export const SEEDS = ['in_use', 'key_removed', 'three_keys', 'after_update', 'several', 'none', 'no_key_in_use', 'sharing', 'sharing_this_computer_only', 'unreadable', 'test_keys', 'save_fails',
+  'connected', 'connected_key_removed', 'own_choice', 'own_choice_removed', 'unreachable', 'unreachable_after_restart', 'unreachable_recovers', 'refused', 'sharing_off',
   'connected_choose', 'relayed', 'claude_sign_in', 'slow', 'read_fails', 'sharing_fails', 'others_fail']
 
 const day = (iso: string) => `${iso}T09:30:00.000Z`
 let made = 0
 const ring = (inUse: number | null, ...keys: [string, string | null, Partial<VaultKey>?][]): Keyring => {
-  const list = keys.map(([label, date, more]) => ({ id: `${label.toLowerCase().replace(/[^a-z]/g, '').slice(0, 6)}${made += 1}${(date ?? '').replace(/-/g, '').slice(4)}`, label, ...(date ? { addedAt: day(date) } : {}), ...more }))
-  return { inUse: inUse === null ? null : list[inUse]!.id, keys: list }
+  const list = keys.map(([label, date, more]): Organization => ({ id: `${label.toLowerCase().replace(/[^a-z]/g, '').slice(0, 6)}${made += 1}${(date ?? '').replace(/-/g, '').slice(4)}`, label, key: { addedAt: date && day(date), ...more } }))
+  return { inUse: inUse === null ? null : list[inUse]!.id, organizations: list }
 }
 const QWEN_INTL = 'https://qwen-intl.example.invalid/compatible-mode/v1'
 const QWEN_PLAN = 'https://team-plan.example.invalid/compatible-mode/v1'
@@ -65,7 +67,7 @@ const several = (): Keyrings => ({
   QWEN: ring(0, ['International', '2026-12-15', { baseUrl: QWEN_INTL }], ['Team plan', '2026-12-16', { baseUrl: QWEN_PLAN }]),
   SERPER: ring(0, ['Default', null]), VERTEX_AI_SEARCH: ring(0, ['Work', '2026-12-16', { servingConfig: SERVING }]),
 })
-/** token-area-687: a node in use for a while, with a company key and a private one (what each spent: prototype/spend/spendWorld.ts). Older than the day spend is counted from. */
+/** token-area-687: a node in use for a while, with a company's organization and a private one (what each spent: prototype/spend/spendWorld.ts). Older than the day spend is counted from. */
 const inUse = (): Keyrings => ({
   ANTHROPIC: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']),
   DEEPSEEK: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']),
@@ -113,11 +115,13 @@ const createWorld = (seed: string): World => {
   const connect = (more: Partial<Connection> = {}) => {
     docker.keyrings = { ANTHROPIC: ring(0, ['Default', null]), KIMI: ring(0, ['Default', null]), OPENAI: ring(0, ['Work', '2026-12-13']) }
     docker.geminiMode = 'GEMINI_AI_STUDIO'; docker.searchService = 'SERPER'
-    docker.connection = { address: 'https://host.docker.internal:29695', nodeName: mac.name, token: TOKENS.docker, choices: {}, lastReachedAt: new Date().toISOString(), held: true, ...more }
+    docker.connection = { address: 'https://host.docker.internal:29695', nodeName: mac.name, token: TOKENS.docker, organizationChoices: {}, lastReachedAt: new Date().toISOString(), held: true, ...more }
   }
-  const vaultKey = (label: string) => mac.keyrings.ANTHROPIC!.keys.find(key => key.label === label)!
+  const organization = (label: string) => mac.keyrings.ANTHROPIC!.organizations.find(entry => entry.label === label)!
   switch (seed) {
     case 'in_use': mac.keyrings = inUse(); break
+    case 'key_removed': mac.keyrings = inUse(); organization('Company').key = null; break
+    case 'connected_key_removed': share(); connect(); organization('Work').key = null; break
     case 'three_keys': mac.keyrings = { ANTHROPIC: ring(0, ['Company', '2026-09-08'], ['Private', '2026-09-21']), OPENAI: ring(0, ['Default', '2026-09-08']) }; mac.geminiMode = null; mac.searchService = null; break
     case 'several': mac.keyrings = several(); mac.vertexProject = { project: 'sample-project', location: 'europe-west4' }; break
     case 'none': mac.keyrings = {}; mac.geminiMode = null; mac.searchService = null; mac.other = []; break
@@ -130,8 +134,8 @@ const createWorld = (seed: string): World => {
     case 'connected_choose': share(); connect(); docker.geminiMode = null; docker.searchService = null; break
     case 'relayed': docker.relayed = true; break
     case 'claude_sign_in': mac.other = [...OTHER, { kind: 'claude-sign-in', ownerId: 'claude', name: 'Claude', secrets: [secret('loginToken', null)] }]; break
-    case 'own_choice': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: vaultKey('robin@example.com').id, label: 'robin@example.com' }; break
-    case 'own_choice_removed': share(); connect(); docker.connection!.choices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
+    case 'own_choice': share(); connect(); docker.connection!.organizationChoices.ANTHROPIC = { id: organization('robin@example.com').id, label: 'robin@example.com' }; break
+    case 'own_choice_removed': share(); connect(); docker.connection!.organizationChoices.ANTHROPIC = { id: 'removed', label: 'Freelance' }; break
     case 'unreachable': case 'unreachable_recovers': share(); connect({ lastReachedAt: new Date(Date.now() - 25 * 60_000).toISOString() }); world.reachable = false; if (seed === 'unreachable_recovers') world.recoversAt = Date.now() + 8000; break
     case 'unreachable_after_restart': share(); connect({ lastReachedAt: null, held: false }); world.reachable = false; break
     case 'refused': share(); connect({ token: sampleToken('revoked') }); break

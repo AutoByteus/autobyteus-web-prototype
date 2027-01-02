@@ -124,8 +124,8 @@ export interface TurnKeyProblem {
   problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER'
     /** token-area-687: the owner's budget; the provider's own limit (balance, quota). */
     | 'BUDGET_REACHED' | 'PROVIDER_LIMIT_REACHED';
-  /** With BUDGET_REACHED: the key's month that stopped this turn, as it was then. */
-  spend?: import('./usageFigures').KeySpend;
+  /** With BUDGET_REACHED: the organization's month that stopped this turn, as it was then. */
+  spend?: import('./usageFigures').OrganizationSpend;
   keyring: string;
   label: string | null;
   vault: { name: string; address: string } | null;

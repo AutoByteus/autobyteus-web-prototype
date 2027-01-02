@@ -1,5 +1,5 @@
 <template>
-  <tr class="align-top" :class="{ 'vault-spending-first': first }" :data-testid="`vault-spending-${keyring}-${vaultKey.label}`">
+  <tr class="align-top" :class="{ 'vault-spending-first': first }" :data-testid="`vault-spending-${keyring}-${spending.label}`">
     <td class="vault-spending-wide break-words p-0 py-2 pr-3 font-medium text-gray-900" aria-hidden="true">{{ first ? provider : '' }}</td>
     <td class="break-words p-0 py-2 pr-3 text-gray-900"><span class="sr-only">{{ `${provider}, ` }}</span>{{ name }}</td>
     <td class="p-0 py-2 text-right tabular-nums text-gray-900">
@@ -52,11 +52,10 @@
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useSpendFormat } from '~/components/usage/spendFormatting'
 import { useVault } from '~/stores/keyVaultStore'
-import type { VaultKey } from '~/types/keyVault'
-import type { KeySpending } from '~/types/usageFigures'
+import type { OrganizationSpending } from '~/types/usageFigures'
 import { field, linkButton, primaryButton, secondaryButton } from './vaultStyles'
 
-const props = defineProps<{ keyring: string; provider: string; /** The provider's first key: its line has the provider's name. */ first: boolean; name: string; vaultKey: VaultKey; spending: KeySpending; /** The month on the page; an earlier one is only read. */ month: string; /** A link leads to this key: its budget is open. */ linked: boolean }>()
+const props = defineProps<{ keyring: string; provider: string; /** The provider's first one: its line has the provider's name. */ first: boolean; name: string; spending: OrganizationSpending; /** The month on the page; an earlier one is only read. */ month: string; /** A link leads to this organization: its budget is open. */ linked: boolean }>()
 const { t, busy, setBudget, notify } = useVault()
 const { money, amount, month: monthName, readAmount } = useSpendFormat()
 const spend = computed(() => props.spending.months.find((entry) => entry.month === props.month) ?? props.spending.months[0]!)
@@ -79,14 +78,14 @@ const value = ref<HTMLButtonElement | null>(null)
 /** The saved amounts of the choice, never what was typed for the other one: what is seen is what Save saves. */
 const choose = (month: boolean) => {
   only.value = month
-  const saved = month ? props.spending.ownBudget : props.spending.monthlyBudget
+  const saved = month ? props.spending.singleMonthBudget : props.spending.monthlyBudget
   typed.value = saved ? String(saved.budgetUsd) : ''
   typedStop.value = saved && (saved.stopWhenLeftUsd || usual.value?.stopWhenLeftUsd) ? String(saved.stopWhenLeftUsd) : ''
   putAside = ''
   wrong.value = null
 }
 /** One month's raise must not become every month's by accident: with a monthly budget, this month is chosen first. */
-const start = () => choose(Boolean(props.spending.monthlyBudget || props.spending.ownBudget))
+const start = () => choose(Boolean(props.spending.monthlyBudget || props.spending.singleMonthBudget))
 /** Without a budget there is nothing to stop at: its amount goes too, and comes back when another budget is typed. */
 let putAside = ''
 const onBudget = () => {
@@ -114,9 +113,9 @@ const save = async () => {
   const budgetUsd = written ?? (stop === null ? null : usual.value?.budgetUsd ?? null)
   const stopWhenLeftUsd = stop ?? usual.value?.stopWhenLeftUsd ?? 0
   if (budgetUsd === null ? stop : stopWhenLeftUsd >= budgetUsd) return refuse('stop')
-  const { month, spending: { ownBudget } } = props
+  const { month, spending: { singleMonthBudget } } = props
   const everyMonth = !only.value
-  const result = await setBudget(props.keyring, props.vaultKey.id, budgetUsd === null ? null : { budgetUsd, stopWhenLeftUsd }, everyMonth ? undefined : month)
+  const result = await setBudget(props.keyring, props.spending.id, budgetUsd === null ? null : { budgetUsd, stopWhenLeftUsd }, everyMonth ? undefined : month)
   if (result.refused === 'ended') {
     // The page shows the new month now, and the form its amounts.
     start()
@@ -128,7 +127,7 @@ const save = async () => {
   else if (result.saved) {
     await close()
     // The line above does not change then, so this says that it is saved.
-    if (everyMonth && ownBudget && props.spending.ownBudget) notify(t('spend.savedMonthly', { month: monthName(month, false), budget: amount(ownBudget.budgetUsd) }))
+    if (everyMonth && singleMonthBudget && props.spending.singleMonthBudget) notify(t('spend.savedMonthly', { month: monthName(month, false), budget: amount(singleMonthBudget.budgetUsd) }))
   }
 }
 watch(() => props.linked, async (linked) => { if (!linked) return; await edit()

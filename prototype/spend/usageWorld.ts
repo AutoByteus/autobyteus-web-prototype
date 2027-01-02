@@ -5,7 +5,7 @@
 //
 // Starting state (hidden seed, localStorage `autobyteus.prototype.tokenUsage`): `empty` (no run reported usage), `slow`, `unavailable`.
 import { reactive } from 'vue'
-import { keyIdOf, spendSeed } from './spendWorld'
+import { payerOf, spendSeed } from './spendWorld'
 import type { RuntimeModelUsage, UsageBilling, UsageCacheState, UsageFigures, UsagePart, UsagePartFigures } from '~/types/usageFigures'
 
 /** Dollars per million tokens: [uncached input, cache hit, cache write 5 min, cache write 1 h, output]. */
@@ -21,7 +21,7 @@ const PRICES: Record<string, Price> = {
   'grok-5-build': [0.2, 0.02, 0.2, 0.2, 1.5],
 }
 export type Tokens = { in: number; hit?: number; w5?: number; w1?: number; out: number; think?: number }
-export type RowInput = { runtime: string; model: string; billing: UsageBilling; key?: { provider: string; label: string | null } | null; calls: number; tokens: Tokens; cache?: UsageCacheState
+export type RowInput = { runtime: string; model: string; billing: UsageBilling; organization?: { provider: string; label: string | null; id?: string } | null; calls: number; tokens: Tokens; cache?: UsageCacheState
   /** Parts without a price. */ noPrice?: 'all' | UsagePart[]; reason?: 'model_not_found' | 'no_public_price'; varies?: UsagePart[] }
 
 const cents = (value: number) => Math.round(value * 1e6) / 1e6
@@ -43,9 +43,10 @@ export const row = (input: RowInput): RuntimeModelUsage => {
   const costs = Object.values(parts).map((part) => part!.cost).filter((cost): cost is number => cost !== null)
   const cacheState: UsageCacheState = input.cache ?? (local ? 'unsupported_or_local' : t.hit ? 'positive' : 'zero_reported')
   const unreadable = spendSeed() === 'names_unreadable'
-  const key: RuntimeModelUsage['key'] = input.key ? { id: (input.key.label && keyIdOf('mac', input.key.provider, input.key.label)) || `removed-${input.key.provider}`, label: unreadable ? null : input.key.label, state: unreadable ? 'unreadable' : input.key.label ? 'named' : 'removed' } : null
+  const payer = input.organization && payerOf(input.organization.provider, input.organization.label, input.organization.id)
+  const organization: RuntimeModelUsage['organization'] = payer ? { id: payer.id, label: unreadable ? null : payer.label, state: unreadable ? 'unreadable' : payer.label ? 'named' : 'removed' } : null
   return {
-    runtimeModelKey: [input.runtime, input.model, input.billing, key?.id ?? ''].join(':'), runtimeKind: input.runtime, modelDisplayName: input.model, billing: input.billing, key,
+    runtimeModelKey: [input.runtime, input.model, input.billing, organization?.id ?? ''].join(':'), runtimeKind: input.runtime, modelDisplayName: input.model, billing: input.billing, organization,
     calls: input.calls, inputTokens: input_, outputTokens: t.out, cacheReadRate: cacheState === 'positive' || cacheState === 'zero_reported' ? (t.hit ?? 0) / (input_ || 1) : null, cacheState,
     parts, cost: local || !costs.length ? null : cents(costs.reduce((sum, cost) => sum + cost, 0)),
     priceStatus: local ? 'local' : !costs.length ? 'no_price' : missing.length ? 'partly_priced' : 'priced',
@@ -58,17 +59,17 @@ const priv = { provider: 'ANTHROPIC', label: 'Private' }
 const openai = { provider: 'OPENAI', label: 'Company' }
 const AB = 'autobyteus', CLAUDE = 'claude_agent_sdk', CODEX = 'codex_app_server', AGY = 'antigravity_cli', DSH = 'deepseek_harness', GROK = 'grok_build'
 
-const sonnet = (calls: number, tokens: Tokens, key = company) => row({ runtime: AB, model: 'claude-sonnet-5-5', billing: 'per_token', key, calls, tokens })
+const sonnet = (calls: number, tokens: Tokens, organization = company) => row({ runtime: AB, model: 'claude-sonnet-5-5', billing: 'per_token', organization, calls, tokens })
 const codex = (calls: number, tokens: Tokens) => row({ runtime: CODEX, model: 'gpt-6.1-terra', billing: 'subscription', calls, tokens })
 const opus = (calls: number, tokens: Tokens) => row({ runtime: CLAUDE, model: 'claude-opus-5-2', billing: 'subscription', calls, tokens })
 const neon = (calls: number, tokens: Tokens) => row({ runtime: AGY, model: 'gemini-4-neon-medium', billing: 'unknown', calls, tokens, cache: 'not_reported' })
-const mini = (calls: number, tokens: Tokens) => row({ runtime: AB, model: 'gpt-6.1-mini', billing: 'per_token', key: openai, calls, tokens })
+const mini = (calls: number, tokens: Tokens) => row({ runtime: AB, model: 'gpt-6.1-mini', billing: 'per_token', organization: openai, calls, tokens })
 
 /** Usage from before it was recorded per runtime and model, of a run that used several: one row that can't be split. How it was paid isn't
  *  known; the record keeps cache hits but not whether every runtime reported them, and that a part has no price but not how many tokens. */
 const earlier = (): RuntimeModelUsage => ({
   ...sumRows([sonnet(63, { in: 298_000, hit: 4_120_000, w5: 210_000, out: 61_400, think: 18_300 }), codex(18, { in: 214_000, hit: 1_160_000, out: 19_800, think: 5_600 }), neon(7, { in: 388_000, out: 6_200 })]),
-  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', key: null, cacheReadRate: null, cacheState: 'unknown', priceStatus: 'partly_priced', missingPriceReasons: ['model_not_found'],
+  runtimeModelKey: 'before', runtimeKind: '', modelDisplayName: '', billing: 'unknown', organization: null, cacheReadRate: null, cacheState: 'unknown', priceStatus: 'partly_priced', missingPriceReasons: ['model_not_found'],
 })
 
 export interface RunUsage { rows: RuntimeModelUsage[]; latest?: number; own?: number; delegated?: number; prompt?: number; window?: number; compactsAt?: number | null }
@@ -85,17 +86,17 @@ const RUNS: Record<string, () => RunUsage> = {
   ], prompt: 214_600, window: 1_000_000, compactsAt: null }),
   // Case 4: one model on "Company", then on "Private".
   'run-tk-sheets': () => ({ rows: [sonnet(31, { in: 204_000, hit: 3_870_000, w5: 236_000, out: 52_600, think: 9_800 }), sonnet(12, { in: 96_000, hit: 1_140_000, w5: 104_000, out: 18_900, think: 3_100 }, priv)], prompt: 121_900, window: 1_000_000, compactsAt: 900_000 }),
-  // Case 6: usage from before, then a key that was removed since, then the key in use.
-  'run-tk-archive': () => ({ rows: [earlier(), row({ runtime: AB, model: 'gpt-6.1-terra', billing: 'per_token', key: { provider: 'OPENAI', label: null }, calls: 17, tokens: { in: 188_000, hit: 1_310_000, out: 22_400, think: 6_200 } }), mini(8, { in: 72_000, hit: 416_000, out: 9_100, think: 1_900 })], prompt: 61_200, window: 400_000, compactsAt: 360_000 }),
+  // Case 6: usage from before, then an organization that was removed since, then the one in use.
+  'run-tk-archive': () => ({ rows: [earlier(), row({ runtime: AB, model: 'gpt-6.1-terra', billing: 'per_token', organization: { provider: 'OPENAI', label: null }, calls: 17, tokens: { in: 188_000, hit: 1_310_000, out: 22_400, think: 6_200 } }), mini(8, { in: 72_000, hit: 416_000, out: 9_100, think: 1_900 })], prompt: 61_200, window: 400_000, compactsAt: 360_000 }),
   // Before the update too, but on one runtime and model: these were recorded with the run. A local model never has a bill.
   'run-tk-folders': () => ({ rows: [row({ runtime: AB, model: 'claude-sonnet-5-5', billing: 'unknown', calls: 26, tokens: { in: 142_000, hit: 2_180_000, w5: 121_000, out: 31_700, think: 8_400 } })], prompt: 88_600, window: 1_000_000, compactsAt: 900_000 }),
   'run-tk-tags': () => ({ rows: [row({ runtime: AB, model: 'qwen3.5-32b', billing: 'local', calls: 33, tokens: { in: 612_000, out: 21_900 } })], prompt: 19_400, window: 32_768, compactsAt: 29_500 }),
   // Case 7: a local model.
   'run-tk-inbox': () => ({ rows: [row({ runtime: AB, model: 'qwen3.5-32b', billing: 'local', calls: 54, tokens: { in: 1_284_000, out: 46_300 } })], prompt: 23_800, window: 32_768, compactsAt: 29_500 }),
   // DeepSeek Harness and Kimi on a key, two runtimes one after the other, and Gemini without a key of the Key Vault.
-  'run-tk-prices': () => ({ rows: [row({ runtime: DSH, model: 'deepseek-v4', billing: 'per_token', key: { provider: 'DEEPSEEK', label: 'Company' }, calls: 212, tokens: { in: 9_840_000, hit: 61_200_000, out: 1_146_000, think: 402_000 } })], prompt: 88_100, window: 128_000, compactsAt: 115_000 }),
-  'run-tk-contracts': () => ({ rows: [row({ runtime: AB, model: 'kimi-k3', billing: 'per_token', key: { provider: 'KIMI', label: 'Default' }, calls: 19, tokens: { in: 412_000, hit: 1_980_000, out: 31_200, think: 8_700 } })], prompt: 74_500, window: 256_000, compactsAt: 230_000 }),
-  'run-tk-switched': () => ({ rows: [row({ runtime: AB, model: 'deepseek-v4', billing: 'per_token', key: { provider: 'DEEPSEEK', label: 'Company' }, calls: 64, tokens: { in: 1_120_000, hit: 6_300_000, out: 88_000, think: 26_000 } }), codex(22, { in: 236_000, hit: 2_410_000, out: 27_600, think: 8_900 })], prompt: 91_300, window: 400_000, compactsAt: 360_000 }),
+  'run-tk-prices': () => ({ rows: [row({ runtime: DSH, model: 'deepseek-v4', billing: 'per_token', organization: { provider: 'DEEPSEEK', label: 'Company' }, calls: 212, tokens: { in: 9_840_000, hit: 61_200_000, out: 1_146_000, think: 402_000 } })], prompt: 88_100, window: 128_000, compactsAt: 115_000 }),
+  'run-tk-contracts': () => ({ rows: [row({ runtime: AB, model: 'kimi-k3', billing: 'per_token', organization: { provider: 'KIMI', label: 'Default' }, calls: 19, tokens: { in: 412_000, hit: 1_980_000, out: 31_200, think: 8_700 } })], prompt: 74_500, window: 256_000, compactsAt: 230_000 }),
+  'run-tk-switched': () => ({ rows: [row({ runtime: AB, model: 'deepseek-v4', billing: 'per_token', organization: { provider: 'DEEPSEEK', label: 'Company' }, calls: 64, tokens: { in: 1_120_000, hit: 6_300_000, out: 88_000, think: 26_000 } }), codex(22, { in: 236_000, hit: 2_410_000, out: 27_600, think: 8_900 })], prompt: 91_300, window: 400_000, compactsAt: 360_000 }),
   'run-tk-photos': () => ({ rows: [row({ runtime: AB, model: 'gemini-3.8-flash', billing: 'per_token', calls: 118, tokens: { in: 482_000, out: 39_400 } })], prompt: 21_700, window: 1_000_000, compactsAt: 900_000 }),
   // Case 5: an agent with delegated runs, and a Team.
   'run-research-001': () => ({ rows: [sonnet(58, { in: 402_000, hit: 6_730_000, w5: 455_000, out: 97_300, think: 26_800 }), codex(24, { in: 318_000, hit: 3_904_000, out: 33_800, think: 11_200 }), row({ runtime: GROK, model: 'grok-5-build', billing: 'unknown', calls: 14, tokens: { in: 1_020_000, hit: 2_260_000, out: 41_000 } })], latest: 1, delegated: 3, prompt: 172_400, window: 1_000_000, compactsAt: 900_000 }),

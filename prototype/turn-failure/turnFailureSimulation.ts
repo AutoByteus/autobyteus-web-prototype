@@ -22,7 +22,7 @@ import {
   failureState, isFailureRun, launchOf, openFailureOf, readingOf, runOf, USAGE_LIMIT_SENDER_ID, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
 import { keepsAccounts, activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
-import { limitFailure, workOnKey } from '~/prototype/spend/spendCalls'
+import { limitFailure, workPaidBy } from '~/prototype/spend/spendCalls'
 import { onAutomaticSwitch, onSwitchProposalUpdated, switchProposalOf, type AutomaticSwitch } from './switchProposalSimulation'
 import { resetOf } from '~/services/runContinuation/nodeRuntimeReading'
 import { keyProviderName } from '~/prototype/spend/spendWorld'
@@ -81,7 +81,7 @@ export const answerExampleRun = async (runId: string, context: any, text: string
   renderRun(runId, context, AgentStatus.Running)
   await pause(1300)
   if (stopAtLimit(runId, context)) return
-  const near = workOnKey(runId, launchOf(runId))
+  const near = workPaidBy(runId, launchOf(runId))
   if (near) { addEntries(runId, [near]); renderRun(runId, context, AgentStatus.Running); await pause(1200) }
   addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
   // A key at its stop: this call finished, the next one is not made.
@@ -138,7 +138,7 @@ const runTurn = async (runId: string, reply: string, restoring: boolean) => {
   show(AgentStatus.Running)
   await pause(1500)
   if (stopAtLimit(runId, activeContextOf(runId))) return
-  const near = workOnKey(runId, launchOf(runId))
+  const near = workPaidBy(runId, launchOf(runId))
   if (near) addEntries(runId, [near])
   addEntries(runId, [{ kind: 'message', role: 'assistant', content: reply, ts: now() }])
   show(AgentStatus.Idle)

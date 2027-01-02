@@ -14,7 +14,7 @@
       <div class="space-y-3">
       <section v-if="external.spend" :aria-label="t('usage.stats.spend')" :data-testid="`available-runtime-${entry.runtime}-spend`">
         <h5 class="text-xs font-medium text-gray-400">{{ t('usage.stats.spend') }}</h5>
-        <FactLine class="mt-1.5 text-sm tabular-nums text-gray-600" :facts="spendFacts(external.spend, 'settings.modelRouting.runtimesNow.unknown')" />
+        <FactLine class="mt-1.5 text-sm tabular-nums text-gray-600" :facts="[...labelOf(external.spend), ...spendFacts(external.spend, 'settings.modelRouting.runtimesNow.unknown')]" />
       </section>
       <!-- A runtime paid by a key has no usage limits of its own to report -->
       <section v-if="!(external.spend && external.limits === 'not reported')" :aria-label="t('settings.modelRouting.runtimesNow.limits.heading')" :data-testid="`available-runtime-${entry.runtime}-limits`">
@@ -55,7 +55,7 @@
           :data-provider="provider.provider"
         >
           <div class="text-sm">
-            <p class="font-medium text-gray-900">{{ provider.provider }}</p>
+            <p class="break-words font-medium text-gray-900" data-testid="available-provider-name">{{ [provider.provider, ...labelOf(provider.spend)].join(' · ') }}</p>
             <FactLine v-if="provider.balance || provider.spend" class="tabular-nums text-gray-600" data-testid="available-provider-money" :facts="[...(provider.balance ? [t('settings.modelRouting.runtimesNow.providers.balance', { balance: provider.balance })] : []), ...(provider.spend ? spendFacts(provider.spend, 'spend.unknown') : [])]" />
             <!-- The owner's budget is said with the spend; here is the provider's own -->
             <p v-for="block in provider.blocked?.filter((item) => item.source === 'provider')" :key="block.by" class="text-amber-700" data-testid="available-provider-blocked">{{ t(block.until ? 'spend.blockedByUntil' : 'spend.blockedBy', { provider: provider.provider, by: block.by ?? '', date: block.until ? localTime(block.until, locale) : '' }) }}</p>
@@ -72,7 +72,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import type { AutoByteusEntry, AvailableAgentRuntimeEntry, ExternalAgentRuntimeEntry, KeySpendView, UsageLimitView } from '~/types/availableAgentRuntimes'
+import type { AutoByteusEntry, AvailableAgentRuntimeEntry, ExternalAgentRuntimeEntry, OrganizationSpendView, UsageLimitView } from '~/types/availableAgentRuntimes'
 import FactLine from '~/components/usage/FactLine.vue'
 import { useSpendFormat } from '~/components/usage/spendFormatting'
 import AvailableModelList from './AvailableModelList.vue'
@@ -85,8 +85,10 @@ const external = computed<ExternalAgentRuntimeEntry | null>(() => (isAutoByteusE
 const autobyteus = computed<AutoByteusEntry | null>(() => (isAutoByteusEntry(props.entry) ? props.entry : null))
 
 const { money, amount } = useSpendFormat()
-/** What the key in use spent this month, of its budget if it has one. What is left is not said: beside the provider's balance it would read as money. */
-const spendFacts = (spend: KeySpendView, unknown: string) => typeof spend === 'string' ? [t(unknown, { reason: unknownReason(spend) ?? '' })] : [
+/** The organization in use, as the owner named it. */
+const labelOf = (spend?: OrganizationSpendView) => (spend && typeof spend !== 'string' ? [spend.label] : [])
+/** What the organization in use spent this month, of its budget if it has one. What is left is not said: beside the provider's balance it would read as money. */
+const spendFacts = (spend: OrganizationSpendView, unknown: string) => typeof spend === 'string' ? [t(unknown, { reason: unknownReason(spend) ?? '' })] : [
   ...(spend.budget?.state === 'reached' ? [{ text: t('spend.stoppedByBudget'), class: 'font-medium text-amber-700' }] : []),
   ...(spend.budget ? [t('spend.spentOf', { spent: money(spend.spentUsd), budget: amount(spend.budget.budgetUsd) })] : [t('spend.spentThisMonth', { spent: money(spend.spentUsd) })]),
 ]

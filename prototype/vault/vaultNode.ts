@@ -4,7 +4,7 @@
 //
 // Stand-ins for what a real service would say: the key `wrong` is refused, `offline` gets no answer, and nothing answers at
 // `//nowhere.example.com`. The starting states (`autobyteus.prototype.vault`) are listed in prototype-scenarios.md.
-import { setBudget, spendSeed, vaultSpendingOf } from '~/prototype/spend/spendWorld'
+import { removeOrganization, setBudget, spendSeed, vaultSpendingOf } from '~/prototype/spend/spendWorld'
 import { hasSpend, vaultKeyringId, vaultOption, type KeyForm, type KeyVaultView, type Sharing, type VaultKeyring } from '~/types/keyVault'
 import {
   addressProblem, askVault, boundNode, loadWorld, saveWorld, wholeAccessKey, type Keyring, type Problem, type VaultNode, type World,
@@ -25,8 +25,10 @@ const newId = (world: World) => `k${(world.serial += 1).toString(36)}${Math.rand
 class Refused extends Error { constructor(readonly status: number, readonly body: Record<string, unknown>) { super(String(body.code)) } }
 
 const ringOf = (option: string, ring: Keyring | undefined): VaultKeyring => ({
-  id: vaultKeyringId(option), inUse: ring?.inUse ?? null, keys: (ring?.keys ?? []).map((key) => ({ ...key, addedAt: key.addedAt ?? null })),
+  id: vaultKeyringId(option), inUse: ring?.inUse ?? null, organizations: ring?.organizations ?? [],
 })
+
+const hasKey = (ring: Keyring | undefined) => ring?.organizations.some((entry) => entry.key) ?? false
 
 /** What the node knows of the vault it uses: a good answer is remembered; a refusal drops what it held. */
 const reach = (world: World, node: VaultNode): { problem: Problem | null; vault: VaultNode | null } => {
@@ -42,12 +44,12 @@ const reach = (world: World, node: VaultNode): { problem: Problem | null; vault:
   return { problem: null, vault: answer.node }
 }
 const ringsOf = (node: VaultNode, vault: VaultNode | null): VaultKeyring[] => {
-  const rings = Object.entries(vault?.keyrings ?? {}).map(([option, ring]) => ({ ...ringOf(option, ring), choice: node.connection!.choices[option]?.id ?? null }))
-  for (const [option, choice] of Object.entries(node.connection!.choices)) if (!vault?.keyrings[option]) rings.push({ ...ringOf(option, undefined), choice: choice.id })
+  const rings = Object.entries(vault?.keyrings ?? {}).map(([option, ring]) => ({ ...ringOf(option, ring), choice: node.connection!.organizationChoices[option]?.id ?? null }))
+  for (const [option, choice] of Object.entries(node.connection!.organizationChoices)) if (!vault?.keyrings[option]) rings.push({ ...ringOf(option, undefined), choice: choice.id })
   return rings
 }
 const viewOf = (world: World, node: VaultNode): KeyVaultView => {
-  const testKeys = (rings: VaultKeyring[]) => node.testKeys || rings.some((ring) => ring.id.startsWith('test.') && ring.keys.length > 0)
+  const testKeys = (rings: VaultKeyring[]) => node.testKeys || rings.some((ring) => ring.id.startsWith('test.') && ring.organizations.length > 0)
   if (!node.readable) return { vault: { kind: 'own', state: 'UNAVAILABLE' }, keyrings: [], showTestKeys: node.testKeys }
   if (!node.connection) {
     const keyrings = Object.entries(node.keyrings).map(([option, ring]) => ringOf(option, ring))
@@ -55,7 +57,7 @@ const viewOf = (world: World, node: VaultNode): KeyVaultView => {
   }
   const { problem, vault } = reach(world, node)
   const keyrings = ringsOf(node, vault)
-  const unused = problem ? [] : Object.keys(node.keyrings).filter((option) => node.keyrings[option]!.keys.length && !vault?.keyrings[option]?.keys.length)
+  const unused = problem ? [] : Object.keys(node.keyrings).filter((option) => hasKey(node.keyrings[option]) && !hasKey(vault?.keyrings[option]))
   return {
     vault: {
       kind: 'connected', name: node.connection.nodeName ?? '', address: node.connection.address, state: problem ? STATE_OF[problem] : 'READY',
@@ -69,7 +71,7 @@ const sharingOf = (node: VaultNode): Sharing => ({
   accessKeys: node.accessKeys.map(({ token: _token, ...record }) => record),
 })
 
-const labelTaken = (ring: Keyring | undefined, label: string, except?: string) => ring?.keys.some((key) => key.id !== except && plain(key.label) === plain(label)) ?? false
+const labelTaken = (ring: Keyring | undefined, label: string, except?: string) => ring?.organizations.some((entry) => entry.id !== except && plain(entry.label) === plain(label)) ?? false
 /** Qwen's address and key are tried before they are saved. */
 const tryQwen = (form: KeyForm) => {
   if (/\/\/nowhere\.example\.com/i.test(form.baseUrl ?? '')) throw new Refused(422, { code: 'QWEN_ADDRESS_NO_ANSWER' })
@@ -77,39 +79,47 @@ const tryQwen = (form: KeyForm) => {
 }
 const extra = (form: KeyForm) => ({ ...(form.baseUrl ? { baseUrl: form.baseUrl } : {}), ...(form.servingConfig ? { servingConfig: form.servingConfig } : {}) })
 
-const changeKeys = (world: World, node: VaultNode, method: string, option: string, keyId: string | undefined, inUse: boolean, form: KeyForm & { keyId?: string }): VaultKeyring => {
-  if (inUse) {
-    if (!node.connection) { node.keyrings[option]!.inUse = form.keyId!; return ringOf(option, node.keyrings[option]) }
+const changeOrganizations = (world: World, node: VaultNode, method: string, option: string, organizationId: string | undefined, part: 'inUse' | 'key' | null, form: KeyForm & { organizationId?: string }): VaultKeyring => {
+  if (part === 'inUse') {
+    if (!node.connection) { node.keyrings[option]!.inUse = form.organizationId!; return ringOf(option, node.keyrings[option]) }
     const { vault } = reach(world, node)
     const ring = vault?.keyrings[option]
-    const key = ring?.keys.find((entry) => entry.id === form.keyId)
-    if (!ring || !key) throw new Refused(404, { code: 'VAULT_KEY_NOT_FOUND' })
+    const organization = ring?.organizations.find((entry) => entry.id === form.organizationId)
+    if (!ring || !organization) throw new Refused(404, { code: 'ORGANIZATION_NOT_FOUND' })
     // The one the other node uses itself means "as there", so this node follows its changes again.
-    if (ring.inUse === key.id) delete node.connection.choices[option]
-    else node.connection.choices[option] = { id: key.id, label: key.label }
+    if (ring.inUse === organization.id) delete node.connection.organizationChoices[option]
+    else node.connection.organizationChoices[option] = { id: organization.id, label: organization.label }
     return ringsOf(node, vault).find((entry) => entry.id === vaultKeyringId(option))!
   }
   if (node.connection) throw new Refused(409, { code: 'VAULT_IS_ANOTHER_NODES' })
   const ring = node.keyrings[option]
-  if (form.label !== undefined && labelTaken(ring, form.label, keyId)) throw new Refused(409, { code: 'VAULT_LABEL_TAKEN', field: 'label' })
+  if (form.label !== undefined && labelTaken(ring, form.label, organizationId)) throw new Refused(409, { code: 'VAULT_LABEL_TAKEN', field: 'label' })
   if (option === 'QWEN' && method !== 'DELETE' && (form.value || form.baseUrl)) tryQwen(form)
   if (method === 'POST') {
-    const key = { id: newId(world), label: form.label ?? '', addedAt: now(), ...extra(form) }
-    const target = (node.keyrings[option] ??= { inUse: null, keys: [] })
-    // Only a keyring without any key puts its first one in use, and that makes its option or service the active one when none is.
-    if (!target.keys.length) target.inUse = key.id
-    target.keys.push(key)
+    const organization = { id: newId(world), label: form.label ?? '', key: { addedAt: now(), ...extra(form) } }
+    const target = (node.keyrings[option] ??= { inUse: null, organizations: [] })
+    // Only an empty keyring puts its first organization in use, and that makes its option or service the active one when none is.
+    if (!target.organizations.length) target.inUse = organization.id
+    target.organizations.push(organization)
     if (target.inUse && option.startsWith('GEMINI_')) node.geminiMode ??= option
     if (target.inUse && SEARCH.includes(option)) node.searchService ??= option
   } else if (method === 'PATCH') {
-    const key = ring?.keys.find((entry) => entry.id === keyId)
-    if (!key) throw new Refused(404, { code: 'VAULT_KEY_NOT_FOUND' })
+    const organization = ring?.organizations.find((entry) => entry.id === organizationId)
+    if (!organization) throw new Refused(404, { code: 'ORGANIZATION_NOT_FOUND' })
+    if (form.label !== undefined) organization.label = form.label
     // Without a new value the saved one stays, and so does its date.
-    Object.assign(key, { ...(form.label === undefined ? {} : { label: form.label }), ...extra(form), ...(form.value ? { addedAt: now() } : {}) })
+    if (form.value) organization.key = { ...organization.key, ...extra(form), addedAt: now() }
+    else if (organization.key) Object.assign(organization.key, extra(form))
+  } else if (part === 'key') {
+    // Only the key goes: label, budget, spending and "in use" stay.
+    const organization = ring?.organizations.find((entry) => entry.id === organizationId)
+    if (organization) organization.key = null
   } else if (ring) {
-    ring.keys = ring.keys.filter((key) => key.id !== keyId)
-    if (ring.inUse === keyId) ring.inUse = null
-    if (!ring.keys.length) delete node.keyrings[option]
+    const gone = ring.organizations.find((entry) => entry.id === organizationId)
+    if (gone) removeOrganization(gone.id, option)
+    ring.organizations = ring.organizations.filter((entry) => entry.id !== organizationId)
+    if (ring.inUse === organizationId) ring.inUse = null
+    if (!ring.organizations.length) delete node.keyrings[option]
   }
   return ringOf(option, node.keyrings[option])
 }
@@ -122,11 +132,11 @@ const connect = (world: World, node: VaultNode, address: string, accessKey: stri
   if (!wholeAccessKey(token)) throw refuse('KEY_INCOMPLETE')
   const result = askVault(world, address, token)
   if ('problem' in result) throw refuse(result.problem)
-  const kept = Object.entries(node.connection?.choices ?? {}).filter(([option, choice]) => result.node.keyrings[option]?.keys.some((key) => key.id === choice.id))
-  node.connection = { address: address.replace(/\/+$/, ''), nodeName: result.node.name, token, choices: Object.fromEntries(kept), lastReachedAt: now(), held: true }
+  const kept = Object.entries(node.connection?.organizationChoices ?? {}).filter(([option, choice]) => result.node.keyrings[option]?.organizations.some((entry) => entry.id === choice.id))
+  node.connection = { address: address.replace(/\/+$/, ''), nodeName: result.node.name, token, organizationChoices: Object.fromEntries(kept), lastReachedAt: now(), held: true }
   // A node without a Gemini mode or a web-search service takes the one that has a key in use, when there is exactly one.
   const rings = ringsOf(node, result.node)
-  const only = (options: string[]) => { const usable = options.filter((option) => rings.some((ring) => ring.id === vaultKeyringId(option) && ring.keys.some((key) => key.id === (ring.choice ?? ring.inUse)))); return usable.length === 1 ? usable[0]! : null }
+  const only = (options: string[]) => { const usable = options.filter((option) => rings.some((ring) => ring.id === vaultKeyringId(option) && ring.organizations.some((entry) => entry.key && entry.id === (ring.choice ?? ring.inUse)))); return usable.length === 1 ? usable[0]! : null }
   node.geminiMode ??= only(['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS'])
   node.searchService ??= only(SEARCH)
   return viewOf(world, node)
@@ -136,7 +146,7 @@ const randomPart = () => Array.from({ length: 43 }, () => 'ABCDEFGHJKLMNPQRSTUVW
 
 const route = (world: World, method: string, path: string, body: Record<string, any>): { json: unknown; delayMs: number } => {
   const node = world.nodes[boundNode()]
-  const [area, id, part, keyId, more] = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const [area, id, part, organizationId, more] = path.split('/').filter(Boolean).map(decodeURIComponent)
   const slow = world.seed === 'slow'
   const read = (json: () => unknown, delayMs = 60) => ({ json: json(), delayMs: slow ? 4000 : delayMs })
   if (!area) {
@@ -156,8 +166,8 @@ const route = (world: World, method: string, path: string, body: Record<string, 
   }
   if (method === 'GET' && area === 'spend') {
     if (spendSeed() === 'unavailable') throw new Refused(503, { code: 'SPEND_UNAVAILABLE' })
-    const keys = viewOf(world, node).keyrings.filter((entry) => hasSpend(vaultOption(entry.id)!)).flatMap((entry) => entry.keys)
-    return { json: vaultSpendingOf(node.id, keys.map((key) => key.id)), delayMs: spendSeed() === 'slow' ? 6000 : 120 }
+    const organizations = viewOf(world, node).keyrings.filter((ring) => hasSpend(vaultOption(ring.id)!)).flatMap((ring) => ring.organizations.map(({ id: organization, label }) => ({ id: organization, keyring: ring.id, label })))
+    return { json: vaultSpendingOf(node.id, organizations), delayMs: spendSeed() === 'slow' ? 6000 : 120 }
   }
   if (world.seed === 'save_fails') throw new Refused(500, { code: 'SAVE_FAILED' })
   if (area === 'connection') {
@@ -190,16 +200,16 @@ const route = (world: World, method: string, path: string, body: Record<string, 
     return { json: sharingOf(node).accessKeys, delayMs: method === 'PATCH' ? 150 : 350 }
   }
   const option = vaultOption(id ?? '')
-  if (area !== 'keyrings' || !option) throw new Refused(404, { code: 'VAULT_KEY_NOT_FOUND' })
+  if (area !== 'keyrings' || !option) throw new Refused(404, { code: 'ORGANIZATION_NOT_FOUND' })
   if (more === 'budget') {
     const budget = body.budgetUsd === null ? null : { budgetUsd: Number(body.budgetUsd), stopWhenLeftUsd: Number(body.stopWhenLeftUsd) }
-    const refused = setBudget(node.id, keyId!, budget, body.month ? String(body.month) : undefined)
+    const refused = setBudget(node.id, organizationId!, budget, body.month ? String(body.month) : undefined)
     if (refused) throw new Refused(422, { code: refused })
     return { json: {}, delayMs: 350 }
   }
   const tested = option === 'QWEN' && Boolean(body.value || body.baseUrl)
   const renamed = method === 'PATCH' && !body.value && !body.baseUrl && !body.servingConfig
-  return { json: changeKeys(world, node, method, option, keyId, part === 'in-use', body), delayMs: tested ? 1300 : renamed ? 150 : 350 }
+  return { json: changeOrganizations(world, node, method, option, organizationId, part === 'in-use' ? 'inUse' : more === 'key' ? 'key' : null, body), delayMs: tested ? 1300 : renamed ? 150 : 350 }
 }
 
 /** The node's answer to a request under `/rest/vault`, or null for any other address. */
@@ -222,7 +232,7 @@ export const vaultRestAnswer = (method: string, pathname: string, body: Record<s
 /** The active Gemini mode, its project and the web-search service, which the page reads and changes through GraphQL. */
 const geminiSetup = (node: VaultNode) => ({
   __typename: 'GeminiSetupStateObject', activeMode: node.geminiMode?.replace(/^GEMINI_/, '') ?? null,
-  aiStudioConfigured: Boolean(node.keyrings.GEMINI_AI_STUDIO?.keys.length), vertexExpressConfigured: Boolean(node.keyrings.GEMINI_VERTEX_EXPRESS?.keys.length),
+  aiStudioConfigured: hasKey(node.keyrings.GEMINI_AI_STUDIO), vertexExpressConfigured: hasKey(node.keyrings.GEMINI_VERTEX_EXPRESS),
   vertexProject: node.vertexProject && { __typename: 'GeminiVertexProjectObject', ...node.vertexProject },
 })
 export const vaultGraphqlAnswer = (name: string, variables: Record<string, any>): any => {
@@ -250,17 +260,18 @@ export const vaultGraphqlAnswer = (name: string, variables: Record<string, any>)
   }
 }
 
-/** The key this window's node uses for one provider, and why there is none: Settings → Agent Runtimes shows it. */
-export const vaultKeyInUse = (option: string): { label: string | null; problem: { problem: string; keyring: string; label: null; vaultName: string; vaultAddress: string | null } | null; relayed: boolean } => {
+/** The organization whose key this window's node uses for one provider, and why there is no key: Settings → Agent Runtimes shows it. */
+export const vaultKeyInUse = (option: string): { label: string | null; problem: { problem: string; keyring: string; label: string | null; vaultName: string; vaultAddress: string | null } | null; relayed: boolean } => {
   const world = loadWorld()
   const node = world.nodes[boundNode()]
   const view = viewOf(world, node)
   const ring = view.keyrings.find((entry) => entry.id === vaultKeyringId(option))
-  const label = ring?.keys.find((key) => key.id === (ring.choice ?? ring.inUse))?.label ?? null
+  const organization = ring?.organizations.find((entry) => entry.id === (ring.choice ?? ring.inUse))
+  const label = organization?.key ? organization.label : null
   const connection = view.vault.kind === 'connected' ? view.vault : null
-  const reason = connection && connection.state !== 'READY' && !connection.lastReachedAt ? connection.state === 'NOT_REACHABLE' ? 'VAULT_NOT_REACHABLE' : connection.state : 'NO_KEY_IN_USE'
+  const reason = connection && connection.state !== 'READY' && !connection.lastReachedAt ? connection.state === 'NOT_REACHABLE' ? 'VAULT_NOT_REACHABLE' : connection.state : organization ? 'KEY_REMOVED' : 'NO_KEY_IN_USE'
   return {
     label, relayed: Boolean(node.relayed),
-    problem: label ? null : { problem: reason, keyring: vaultKeyringId(option), label: null, vaultName: connection?.name || connection?.address || '', vaultAddress: connection?.address ?? null },
+    problem: label ? null : { problem: reason, keyring: vaultKeyringId(option), label: organization?.label ?? null, vaultName: connection?.name || connection?.address || '', vaultAddress: connection?.address ?? null },
   }
 }

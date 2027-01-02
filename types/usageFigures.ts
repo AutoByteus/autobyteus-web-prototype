@@ -22,8 +22,8 @@ export interface RuntimeModelUsage {
   /** Empty: usage from before it was recorded per runtime and model. */
   modelDisplayName: string;
   billing: UsageBilling;
-  /** null: no key this node knows. `unreadable`: the key is in another node's Key Vault, which can't be reached now, so its name isn't known. */
-  key: { id: string; label: string | null; state: 'named' | 'removed' | 'unreadable' } | null;
+  /** Who paid. null: no organization this node knows. `unreadable`: it is in another node's Key Vault, which can't be reached now, so its name isn't known. */
+  organization: { id: string; label: string | null; state: 'named' | 'removed' | 'unreadable' } | null;
   calls: number;
   inputTokens: number;
   outputTokens: number;
@@ -58,31 +58,34 @@ export interface UsageFigures extends UsageMoney {
 
 // spend-budgets-937 (design): a month is a calendar month in UTC, `2027-01`. The names are the data contract's.
 
-/** An amount the owner set. Agents stop using the key when `stopWhenLeftUsd` is left (0: when the budget is used up). */
-export interface KeyBudget { budgetUsd: number; stopWhenLeftUsd: number }
-/** `near`: 80 % of what may be spent. `reached`: agents stop using the key. */
+/** An amount the owner set. Agents stop when `stopWhenLeftUsd` is left (0: when the budget is used up). */
+export interface OrganizationBudget { budgetUsd: number; stopWhenLeftUsd: number }
+/** `near`: 80 % of what may be spent. `reached`: agents stop. */
 export type BudgetState = 'below' | 'near' | 'reached';
-/** One key in one month: the Spending tab, the stop, the notice and Runtimes all have this shape. */
-export interface KeySpend {
+/** One organization in one month: the Spending tab, the stop, the notice and Runtimes all have this shape. */
+export interface OrganizationSpend {
   month: string;
   spentUsd: number;
   /** The month's own budget, else the monthly one; null: no limit. `leftUsd` is below 0 when running calls went over it. */
-  budget: (KeyBudget & { leftUsd: number; state: BudgetState }) | null;
+  budget: (OrganizationBudget & { leftUsd: number; state: BudgetState }) | null;
 }
 /** What the Spending tab shows and its form edits. */
-export interface KeySpending {
-  keyId: string;
+export interface OrganizationSpending {
+  id: string;
+  /** As everywhere, such as `provider.anthropic.api-key`. */
+  keyring: string;
+  label: string;
   /** Every month takes it over. */
-  monthlyBudget: KeyBudget | null;
+  monthlyBudget: OrganizationBudget | null;
   /** This month's own, which replaces the monthly one in this month only. */
-  ownBudget: KeyBudget | null;
+  singleMonthBudget: OrganizationBudget | null;
   /** In the order of `VaultSpending.months`. */
-  months: KeySpend[];
+  months: OrganizationSpend[];
 }
 /** The Key Vault's Spending tab, all months in one answer, newest first; the first is this month. */
 export interface VaultSpending {
-  months: { month: string; /** The day counting began, when it began inside this month. */ countsFrom: string | null; /** Tokens of these keys without a price: in no amount. */ unpricedTokens: number }[];
-  keys: KeySpending[];
+  months: { month: string; /** The day counting began, when it began inside this month. */ countsFrom: string | null; /** Tokens of these organizations without a price: in no amount. */ unpricedTokens: number }[];
+  organizations: OrganizationSpending[];
 }
 
 /** The largest budget the node takes. */
