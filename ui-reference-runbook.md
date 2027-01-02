@@ -1266,7 +1266,7 @@ Design-only layers (turned off with `autobyteus.prototype.designOnlyLayers=off`)
 - Starting states: `all` one row of every kind (Books, a stopped computer, starts with Open); `paired_first` workshop-pc is paired and not controlled yet: Control on its row, or Add node, with the example access code of the ticket's `ui-ux-spec.md`.
 - Reset: reload; or remove `autobyteus.prototype.nodePairs`.
 
-## spend-budgets-937 (Settings → Key Vault → Spending)
+## spend-budgets-937 (Settings → Key Vault → API keys, Budgets, Spending)
 
-- `/settings?section=vault&tab=spending` (`corepack pnpm dev --port 4690`). A click on a budget changes it. Starting states and the stopped conversation: `prototype-scenarios.md`, section "Starting states of spend-budgets-937".
+- `/settings?section=vault&tab=budgets` and `&tab=spending`. A click on an amount changes it. Spec: `tickets/done/spend-budgets-937/ui-ux-spec.md`. Starting states and the stopped conversation: `prototype-scenarios.md`, section "Starting states of spend-budgets-937".
 - Reset: clear the site's local storage and reload.

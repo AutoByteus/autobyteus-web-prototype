@@ -6,19 +6,19 @@ A provider's organization has a key, or none for now, and a monthly budget. Agen
 
 | Part | What | Built |
 | --- | --- | --- |
-| **A** | Organizations and their keys: the API keys tab, the card for a key, Agent Runtimes, the names in the Token tab and Token Statistics | Task autobyteus-1097 |
+| **A** | Organizations and their keys: the API keys tab, the card for a key, Agent Runtimes, the names in the Token tab and Token Statistics | Delivered as autobyteus-1097 in 1.5.24-beta.9 |
 | **B** | Budgets and spending: the tabs Budgets and Spending, the stop, the warning, Model Routing | Task autobyteus-1098 |
 
 The pictures show both parts together. **Part A alone has the tabs as today (API keys, Others, Sharing) and no word of budgets or spending.** Everything else in the pictures of part A applies as it is shown.
 
 ## Status And User Confirmation
 
-- Status: part A `Approved`; part B `Ready for User Review` again, after the founder's remark on Budgets (UI-F-010)
+- Status: `Approved`, both parts
 - Request / ticket: Project Task autobyteus-937, package `spend-budget-per-key`, `product-ticket.md`
-- Requirements and data contract: SR-016 (`requirements-doc.md`, `data-contract.md`)
+- Requirements and data contract: part A SR-016, part B SR-023 (`requirements-doc.md`, `data-contract.md`); compared with SR-023 on 2027-01-02, nothing on the pages differs
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Entry: Settings → Key Vault (`/settings?section=vault`, `&tab=budgets`, `&tab=spending`)
-- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-009). He then looked at Budgets and could not change a limit there: "I cannot update the limits on this page, on the budget page"; corrected as UI-F-010. His word on the corrected pages is open
+- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-009). He then looked at the pages himself. Spending: "Spending is good one". Budgets: "I cannot update the limits on this page, on the budget page"; corrected as UI-F-010, and then: "I see now I see what it means thanks that works". The Solution Designer found nothing more and passed the approval on, for `8c7fcb01`
 - Final check date: 2027-01-02
 
 ## Repository And Baseline Provenance
@@ -26,8 +26,8 @@ The pictures show both parts together. **Part A alone has the tabs as today (API
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (read only); selected frontend `autobyteus-web`
 - Pinned source revision of these screens: `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (section `token-area-baseline-refresh-687` of `ui-baseline-report.md`)
 - Accepted baseline: `d89e77ed`; the default branch `personal` at `83086760` is merged in
-- UI reference: branch `design/spend-budgets-937`, the pages at `84640455`, merged at `276bb603`; after that the button Add organization (UI-F-009, K-8 and K-9) and the stop amount in Budgets (UI-F-010, B-4) changed
-- Ticket folder: `tickets/done/spend-budgets-937/` after integration, until then `tickets/in-progress/spend-budgets-937/`
+- UI reference: the approved pages at `8c7fcb01`, integrated into `personal`; the later commits only add documents
+- Ticket folder: `tickets/done/spend-budgets-937/`
 
 ## Problem And Design Rationale
 
@@ -72,7 +72,9 @@ Rejected in review: a budget on the API keys tab (the page is about keys); a lin
 | B | REQ-103, 104, 105, AC-104, 105, UC-020, 021 | Budget, spent and left of a month; earlier months to read | S-1 to S-3, S-8 |
 | B | REQ-106, UC-011 | One warning in the conversation | C-4 |
 | B | AC-101, AC-102, UC-012 | The card at the stop, and how the conversation goes on | C-1 to C-3, TR-9 |
-| B | UC-014 to UC-019 (spend limits of December) | The provider's own limit; switch by itself; Runtimes; Model Routing | C-6, C-7, R-1 to R-4 |
+| B | REQ-022 to REQ-027, UC-014, 015 | The provider's own limit; switch by itself; Runtimes; Model Routing | C-3, C-6, C-7, R-1 to R-4 |
+| B | REQ-115, AC-033 | Back to Workspace returns to the conversation | C-8, TR-9 |
+| B | REQ-116, AC-125 | The pages as in the pictures | Inventory |
 
 ## Visual Language
 
@@ -326,7 +328,7 @@ Number 061 is not used.
 
 ## Linked UI Reference Evidence
 
-- Runnable UI reference: `corepack pnpm dev --port 4690` in the worktree; entry as above. Conversations: `/chat?id=run-tk-prices` (stopped), `run-tk-tender` (the next message is answered by the chosen starting state), `run-tk-contracts` (provider's limit), `run-tk-switched`; the phone at `/mobile`
+- Runnable UI reference: `corepack pnpm dev --port <port>` in the design repository; entry as above. Conversations: `/chat?id=run-tk-prices` (stopped), `run-tk-tender` (the next message is answered by the chosen starting state), `run-tk-contracts` (provider's limit), `run-tk-switched`; the phone at `/mobile`
 - Starting states: `prototype-scenarios.md`, section "Starting states of spend-budgets-937"
 - Run instructions: `ui-reference-runbook.md`
 - Ticket record with every case checked: `product-ticket.md`
@@ -344,12 +346,12 @@ Number 061 is not used.
 
 ## Open Decisions And Risks
 
-- The founder's word on the corrected pages (UI-F-010). He can still change them.
+- None.
 - Not checked: TypeScript types of the reference (the checker crashes inside TypeScript in this repository). The pages were checked in the browser.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: part A `Yes`; part B, his word after UI-F-010 is open
+- User confirmation is recorded: `Yes`
 - Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`
