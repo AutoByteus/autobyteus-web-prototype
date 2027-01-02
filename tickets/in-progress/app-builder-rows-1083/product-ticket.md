@@ -26,6 +26,7 @@ Position of every row in every frame for 450 ms after the click (about 55 frames
 | App Builder: fold by the arrow | 0, 0 px | 0, 0 px |
 | App Builder: unfold the team's own arrow | 0, 0 px | 0, 0 px |
 | App Builder: fold the team's own arrow | 24 of 49, 66 px | 0, 0 px |
+| App Builder: click on the row: opens and unfolds; again: folds; again: unfolds | did not unfold | 0, 0 px each |
 | Agent Builder: unfold for the first time | 26 of 55, 64 px | 2 of 55, 2 px |
 | Agent Builder: fold, and unfold again | 0, 0 px | 0, 0 px |
 
