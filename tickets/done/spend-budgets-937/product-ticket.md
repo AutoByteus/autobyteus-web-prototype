@@ -85,4 +85,6 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 ## Outcome And Handoff
 
 - Remaining product decisions: none
+- Integration: `Completed`, 2027-01-02. `personal` fast-forwarded from `83086760` to `6487272e`, local and `origin` the same. Opened from the default branch through Workspace → Settings → Key Vault: Budgets, Spending, and the stopped conversation with Change budget, Back to Workspace, Continue
+- Cleanup: the worktree and its server on port 4690 stay until the Solution Designer no longer needs that address; the branch is merged
 - Next expected action: part A is built as autobyteus-1097, part B as autobyteus-1098, both from `ui-ux-spec.md`
