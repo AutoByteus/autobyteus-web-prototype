@@ -108,3 +108,6 @@ Final check in the browser on 2027-01-02 on that state: all journeys of the spec
 ## Integration And Cleanup
 
 - `origin/personal` was still at the base `52b6eadf` when it was fetched on 2027-01-02: nothing to merge.
+- Integration: `Completed`, 2027-01-02. `5abfcb0d` was fast-forward pushed to `origin/personal` from `52b6eadf`, and the canonical checkout was fast-forwarded to it. The commit after it holds only this record.
+- Default-entry check after integration, from `personal`: the start page, App Builder in the left menu, Applications, Open on Reading Group: both pages are there, and the app opens directly.
+- Cleanup: the servers on 3083, 3084 and 3985, the scratch folder, both worktrees and both local branches were removed after this record was pushed. Nothing was shared over Tailscale.
