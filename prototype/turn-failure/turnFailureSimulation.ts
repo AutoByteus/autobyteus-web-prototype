@@ -22,7 +22,7 @@ import {
   failureState, isFailureRun, launchOf, openFailureOf, readingOf, runOf, USAGE_LIMIT_SENDER_ID, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
 import { keepsAccounts, activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
-import { limitFailure, workPaidBy } from '~/prototype/spend/spendCalls'
+import { letGoOfKey, limitFailure, workPaidBy } from '~/prototype/spend/spendCalls'
 import { onAutomaticSwitch, onSwitchProposalUpdated, switchProposalOf, type AutomaticSwitch } from './switchProposalSimulation'
 import { resetOf } from '~/services/runContinuation/nodeRuntimeReading'
 import { keyProviderName } from '~/prototype/spend/spendWorld'
@@ -322,6 +322,9 @@ export const installTurnFailureSimulation = (): void => {
   const agentRun = useAgentRunStore()
   const contexts = useAgentContextsStore()
   const active = useActiveContextStore()
+
+  const terminate = agentRun.terminateRun.bind(agentRun)
+  agentRun.terminateRun = (runId: string) => { letGoOfKey(runId); return terminate(runId) }
 
   // A message typed into an example run: it runs as any message; the failure is no longer the latest turn (UC-010).
   const standaloneSend = agentRun.sendUserInputAndSubscribe.bind(agentRun)

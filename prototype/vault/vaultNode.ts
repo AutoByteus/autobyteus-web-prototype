@@ -79,6 +79,13 @@ const tryQwen = (form: KeyForm) => {
 }
 const extra = (form: KeyForm) => ({ ...(form.baseUrl ? { baseUrl: form.baseUrl } : {}), ...(form.servingConfig ? { servingConfig: form.servingConfig } : {}) })
 
+/** The first key entered puts its organization in use, when none is and no other one has a key; and its option or service, when none is active. */
+const useFirstKey = (node: VaultNode, option: string, id: string) => {
+  const ring = node.keyrings[option]!
+  if (!ring.inUse && !ring.organizations.some((entry) => entry.key && entry.id !== id)) ring.inUse = id
+  if (ring.inUse && option.startsWith('GEMINI_')) node.geminiMode ??= option
+  if (ring.inUse && SEARCH.includes(option)) node.searchService ??= option
+}
 const changeOrganizations = (world: World, node: VaultNode, method: string, option: string, organizationId: string | undefined, part: 'inUse' | 'key' | null, form: KeyForm & { organizationId?: string }): VaultKeyring => {
   if (part === 'inUse') {
     if (!node.connection) { node.keyrings[option]!.inUse = form.organizationId!; return ringOf(option, node.keyrings[option]) }
@@ -98,17 +105,14 @@ const changeOrganizations = (world: World, node: VaultNode, method: string, opti
   if (method === 'POST') {
     const organization = { id: newId(world), label: form.label ?? '', key: { addedAt: now(), ...extra(form) } }
     const target = (node.keyrings[option] ??= { inUse: null, organizations: [] })
-    // Only an empty keyring puts its first organization in use, and that makes its option or service the active one when none is.
-    if (!target.organizations.length) target.inUse = organization.id
     target.organizations.push(organization)
-    if (target.inUse && option.startsWith('GEMINI_')) node.geminiMode ??= option
-    if (target.inUse && SEARCH.includes(option)) node.searchService ??= option
+    useFirstKey(node, option, organization.id)
   } else if (method === 'PATCH') {
     const organization = ring?.organizations.find((entry) => entry.id === organizationId)
     if (!organization) throw new Refused(404, { code: 'ORGANIZATION_NOT_FOUND' })
     if (form.label !== undefined) organization.label = form.label
     // Without a new value the saved one stays, and so does its date.
-    if (form.value) organization.key = { ...organization.key, ...extra(form), addedAt: now() }
+    if (form.value) { organization.key = { ...organization.key, ...extra(form), addedAt: now() }; useFirstKey(node, option, organization.id) }
     else if (organization.key) Object.assign(organization.key, extra(form))
   } else if (part === 'key') {
     // Only the key goes: label, budget, spending and "in use" stay.

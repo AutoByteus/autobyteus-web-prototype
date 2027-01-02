@@ -58,6 +58,8 @@
 | "Private" removed: first the key, then the organization | gone from API keys and Spending; its usage is "removed organization" in Token Statistics |
 | One added; the first one of a provider | with its key; the first one is in use |
 | The organization in use removed | "No key in use. Choose one."; a conversation that needs it: "No Anthropic key in use" |
+| None in use and only organizations without a key: a key entered | that organization is in use at once |
+| Key removed while a run is running | the run goes on with the key it has; stopped or refused, it needs the new one |
 | One organization only | no headings, "Default" prefilled, Change and Enter |
 | A connected node, the one in use without a key | "No key", in use, nothing to change there; another one can be used |
 | Qwen without a key (key and address), Gemini, LM Studio, web search | work the same |
@@ -74,4 +76,4 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 ## Outcome And Handoff
 
 - Remaining product decisions: the founder's confirmation
-- Next expected action: the Solution Designer checks UI-F-005, then asks the founder to look
+- Next expected action: the founder looks; the Solution Designer passed UI-F-005 (4ef146d4) on 2027-01-02

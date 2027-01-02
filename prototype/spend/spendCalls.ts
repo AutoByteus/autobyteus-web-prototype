@@ -7,7 +7,7 @@ import type { TokenUsageUpdatedPayload } from '~/types/tokenUsageMeter'
 import { vaultKeyringId } from '~/types/keyVault'
 import type { TurnKeyProblem } from '~/types/segments'
 import { addCall } from './usageWorld'
-import { organizationInUseOf, organizationSpendOf, refusalOf, spendOn } from './spendWorld'
+import { organizationInUseOf, organizationSpendOf, payerOf, refusalOf, spendOn } from './spendWorld'
 import type { Entry, Launch } from '~/prototype/turn-failure/turnFailureFixture'
 
 const PROVIDER_OF = (launch: Launch): string | null => (launch.runtimeKind === 'deepseek_harness' ? 'DEEPSEEK' : launch.runtimeKind !== 'autobyteus' ? null
@@ -17,15 +17,23 @@ const vaultOf = () => { const { connection } = loadWorld().nodes[boundNode()]; r
 const isSpendRun = (runId: string) => /^(run|mx)-tk-/.test(runId)
 const now = () => Date.now() / 1000
 
+/**
+ * A running run keeps the key it took, also when the key is removed or another organization is put in use, until it stops or is refused; then
+ * it takes the one in use. A page that loads anew finds its runs stopped.
+ */
+const held = new Map<string, { provider: string; id: string; label: string; hasKey: true }>()
+export const letGoOfKey = (runId: string) => { held.delete(runId) }
+const payerFor = (runId: string, provider: string) => { const own = held.get(runId); return own?.provider === provider ? { ...own, label: payerOf(provider, own.label, own.id).label ?? own.label } : organizationInUseOf(boundNode(), provider) }
+
 /** Why the run can't call its model now: the failed turn, or null. */
 export const limitFailure = (runId: string, launch: Launch): Extract<Entry, { kind: 'failure' }> | null => {
   const provider = isSpendRun(runId) ? PROVIDER_OF(launch) : null
-  const organization = provider && organizationInUseOf(boundNode(), provider)
   if (!provider) return null
+  const organization = payerFor(runId, provider)
   const base = { keyring: vaultKeyringId(provider), label: organization?.label ?? null, vault: vaultOf() }
-  const refused = (keyProblem: TurnKeyProblem, errorKind: 'usage_limit' | null) => ({ kind: 'failure' as const, turnId: `turn-tk-${Date.now()}`, code: 'PROVIDER_KEY_PROBLEM', message: '', errorKind, runtimeKind: launch.runtimeKind, model: launch.model, ts: now(), keyProblem })
+  const refused = (keyProblem: TurnKeyProblem, errorKind: 'usage_limit' | null) => { letGoOfKey(runId); return { kind: 'failure' as const, turnId: `turn-tk-${Date.now()}`, code: 'PROVIDER_KEY_PROBLEM', message: '', errorKind, runtimeKind: launch.runtimeKind, model: launch.model, ts: now(), keyProblem } }
   if (!organization) return refused({ ...base, problem: 'NO_KEY_IN_USE' }, null)
-  // It stays in use without a key: calls are refused until it has one again.
+  // It stays in use without a key: a run that takes one now is refused until there is one again.
   if (!organization.hasKey) return refused({ ...base, problem: 'KEY_REMOVED' }, null)
   const spend = organizationSpendOf(boundNode(), organization.id)
   if (spend.budget?.state === 'reached') return refused({ ...base, problem: 'BUDGET_REACHED', spend }, 'usage_limit')
@@ -36,8 +44,9 @@ export const limitFailure = (runId: string, launch: Launch): Extract<Entry, { ki
 export const workPaidBy = (runId: string, launch: Launch): Entry | null => {
   if (!isSpendRun(runId)) return null
   const provider = PROVIDER_OF(launch)
-  const inUse = provider && organizationInUseOf(boundNode(), provider)
-  const organization = inUse && inUse.hasKey ? inUse : null
+  const payer = provider ? payerFor(runId, provider) : null
+  const organization = payer?.hasKey ? payer : null
+  if (organization) held.set(runId, { provider: provider!, id: organization.id, label: organization.label, hasKey: true })
   const local = launch.model.startsWith('qwen')
   const used = addCall(runId, {
     runtime: launch.runtimeKind, model: launch.model, calls: 9, tokens: { in: 110_000, hit: 1_350_000, ...(launch.model.startsWith('claude') ? { w5: 72_000 } : {}), out: 40_000, think: 11_000 },
