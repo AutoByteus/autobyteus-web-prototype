@@ -4,7 +4,7 @@
 
 - Ticket / request ID: `app-builder-page-1083` (package `autobyteus-1083-app-builder-page`, Project Task autobyteus-1083)
 - Requester: Solution Designer, run `solution_designer_ee73d8c163d6483da4c02451badf5685`
-- Status: `Awaiting User Review`. The Solution Designer checks the logic first
+- Status: `Completed`. Approved by the user on 2027-01-02, both parts
 - Mode: Product Experience UI/UX Design (a new main menu place in the accepted product shell)
 - Requirements (read only): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1083-app-builder-page/tickets/in-progress/autobyteus-1083-app-builder-page/requirements-doc.md`, SR-001 (draft)
 - In scope: the page App Builder with the tab Apps; its conversations in the left menu; from a message into the app in one click; the way there from Applications; a node without the App Builder, or with an older package; the App Builder's picture; English and Chinese; narrow desktop windows.
@@ -20,7 +20,7 @@
 - Source compared (read only): `autobyteus-web` at `origin/personal` `11cfd092e6`. The Agent Builder and Applications there come from this repository's designs; no baseline refresh needed.
 - Mock data: every app, conversation and message was invented for this reference. Nothing was copied. The package, the agent and the team have their real, public names.
 - Runtime: dev servers `127.0.0.1:3083` (part one, log `/tmp/ab1083-dev.log`) and `127.0.0.1:3084` (with part two, log `/tmp/ab1083-dev2.log`).
-- Integration and cleanup: pending.
+- Integration and cleanup: see the end.
 
 ## Review
 
@@ -92,3 +92,19 @@ For the specification:
 
 1. The card's ... menu opens upwards when there is no room below it. Before, in a low window, Settings (now only there) was cut off.
 2. One name for one thing: the running app's own ... menu said "Configure" for what the card calls "Settings". Both say Settings (设置), with the same icon; the panel's title is "Reading Group: settings".
+
+### Approval, 2027-01-02 (the user's words through the Solution Designer)
+
+"Yeah. Okay, go ahead.", to the question whether he approves the page, apps opening directly (part 2), and a beta first. Approved: part 1 `9895eff7` and part 2 `ca8d5829`; the branch of part 1 was fast-forwarded to part 2, so both are one result.
+
+Final check in the browser on 2027-01-02 on that state: all journeys of the specification, English and Chinese, 1512 x 862, 1580 x 819, 1100 x 640 and 870 x 738. Nothing in the reference was changed for it.
+
+## Final Artifacts
+
+- `ui-ux-spec.md`
+- `visual-references/`: VIS-001 to VIS-039, VIS-101 to VIS-114
+- The App Builder's picture: `public/prototype-assets/app-builder-avatar.png`
+
+## Integration And Cleanup
+
+- `origin/personal` was still at the base `52b6eadf` when it was fetched on 2027-01-02: nothing to merge.

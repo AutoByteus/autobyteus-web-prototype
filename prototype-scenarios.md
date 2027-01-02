@@ -346,3 +346,15 @@ Hidden `localStorage` keys, no control in the UI; set, then reload. `localStorag
 | `autobyteus.design.userRequest.only` | example keys, comma separated: only these wait at the start |
 
 The addresses of the runs: `ui-baseline-report.md`, this ticket's section.
+
+## Starting states of app-builder-page-1083 (App Builder, `/app-builder`; Applications)
+
+Hidden `localStorage` keys, no control in the UI; set, then reload. `localStorage.clear()` resets.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.appBuilder` | (none): six apps, one being built, one stopped, one without a model (Holiday Planner) · `none`: no app, no conversation · `one`: only the one being built · `many`: twelve apps, also one that can't be opened, one without a line, a new one · `setting_up`: the first app is being set up · `tools_missing`: programs missing on the computer |
+| `autobyteus.prototype.builderPackage` | `missing`: no package, for both builders · `older`: a package from before the App Builder; Update in Settings → Agent Packages brings it |
+| `autobyteus.prototype.scenario` = `apps_start_fails` | Signal Desk couldn't start |
+
+What you do is kept in `autobyteus.prototype.appBuilderWorld`; remove it to reset. Untouched examples renew themselves after 5 minutes. The page's own memory: `autobyteus.appBuilder.toolsOpen` (right side open or closed) and `autobyteus.appBuilder.lastModel`.

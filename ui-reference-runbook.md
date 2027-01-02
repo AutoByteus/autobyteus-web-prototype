@@ -4,6 +4,13 @@
 
 If the page stays blank and the console says that a module "does not provide an export", Vite's generated cache is older than the packages in `vendor/`. Stop the dev server, remove `node_modules/.cache/vite`, start it again.
 
+## app-builder-page-1083 (approved 2027-01-02, not in the app yet: the main menu's App Builder, `/app-builder`; Open goes straight into an application, `/applications`; autobyteus-1083)
+
+- Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3083`, <http://127.0.0.1:3083/app-builder>.
+- Journeys and decisions: `tickets/done/app-builder-page-1083/ui-ux-spec.md`; starting states: `prototype-scenarios.md`.
+- The App Builder, its apps and the teams are scripted in `prototype/appBuilder/`; they are shown as the app's own runs, rows and messages (`stores/appBuilderStore.ts`). A part takes seconds here. Holiday Planner lacks a model, so that Open leads to its settings page.
+- Chinese: `localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN')`, reload.
+
 ## phone-fold-composer-836 (approved 2027-01-01; in the app since v1.5.24-beta.6, where one tap with the keyboard open still only closes it: the phone's message box folds into the keyboard icon; autobyteus-836)
 
 - Start: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm dev --port 3836`, <http://127.0.0.1:3836/mobile> in a phone-sized window with touch → a run → tap plain text.
