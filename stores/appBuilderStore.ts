@@ -186,6 +186,8 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
     showSteps(work)
     return true
   }
+  /** The conversations whose team is unfolded in the left menu. Kept here, because the menu is built anew when it opens in a narrow window. */
+  const unfolded = ref<Record<string, boolean>>({})
   const openBefore = ref<{ runId: string; type: 'agent' | 'team' } | null>(null)
   /** What he wrote goes into the conversation that handed out the app's open parts; with none open, or the conversation gone, into a new one. */
   const openWorkOf = (target: BuiltApp | null) => { const owner = target?.openWork ? byId(target.openWork) : null; return owner && contextOf(owner) ? owner.id : null }
@@ -259,5 +261,5 @@ export const useAppBuilderStore = defineStore('appBuilder', () => {
   // A new app's Project, and its Tasks.
   watch(() => apps.value.map((app) => [app.id, app.state !== 'new']).join(), () => { if (useProjectStore().hasFetched) void useProjectStore().fetchProjects(true).catch(() => undefined) })
 
-  return { rootOf, teamsViewOf, stopTeamOf, interruptMemberOf, tellMemberOf, runIdOfWork, works, apps, builders, canBuild, statusOf, shownStatusOf, headingStatusOf, refresh, byId, show, openBefore, openWorkOf, start, pathOf, answerChat, ofRun, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
+  return { rootOf, teamsViewOf, stopTeamOf, interruptMemberOf, tellMemberOf, runIdOfWork, works, apps, builders, canBuild, statusOf, shownStatusOf, headingStatusOf, refresh, byId, show, unfolded, openBefore, openWorkOf, start, pathOf, answerChat, ofRun, send, stop, remove, chosenBuilder, draft, clearDraft, dragged, carrying, focusField, ideaInField, writeIdea, put }
 })

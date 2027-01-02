@@ -4,9 +4,11 @@
 
 - Status: `Approved` by the user on 2027-01-02, through the Solution Designer: "Yeah. Okay, go ahead.", to the question whether he approves the page, apps opening directly (part 2), and a beta first. Approved: part 1 `9895eff7`, part 2 `ca8d5829`
 - Request / ticket: Project Task autobyteus-1083, design ticket `app-builder-page-1083`, package `autobyteus-1083-app-builder-page`
+- Corrected on 2027-01-02 on the user's word, in the rows of the left menu only: a click on the row also unfolds it, and nothing slides ("Conversations and team in the left menu"; ticket `app-builder-rows-1083`)
+- Changed on 2027-01-02: the word Continue became Improve, as on Agent Builder's page, with a new second line. His words: "Yes, use the improve. I like your wording." (ticket `app-builder-improve-1083`)
 - Requirements: `requirements-doc.md` SR-001, in the requester's ticket folder
 - Where to see it: `/app-builder` and `/applications` in the design repository's default branch; how to start it: `ui-reference-runbook.md`
-- His words on single points: of the words Build and Change, which stood at the top first: "Yeah, then take it out."; he then found the line above the apps, which had taken their place, not clean and wanted the two ways back with a better text (now Create and Continue); of the run lists' team rows, which he wants here too, with a picture: "I like this"; "the app builder menu item should be under applications, right?"
+- His words on single points: of the words Build and Change, which stood at the top first: "Yeah, then take it out."; he then found the line above the apps, which had taken their place, not clean and wanted the two ways back with a better text (first Create and Continue, now Create and Improve); of the run lists' team rows, which he wants here too, with a picture: "I like this"; "the app builder menu item should be under applications, right?"
 - Source compared: `autobyteus-web` at `origin/personal` `11cfd092e6`. Design base `52b6eadf`
 - Last check in the browser: 2027-01-02, all journeys and pictures below, English and Chinese, from 870 x 738 to 1580 x 819
 
@@ -24,7 +26,7 @@ Everything not written here is as in Agent Builder (`tickets/done/evaluations-92
 | --- | --- | --- |
 | D1 | A page of its own, built from Agent Builder's parts | It is found in the menu at once, and there is nothing new to learn |
 | D2 | In the menu: ..., Agent Builder, Applications, App Builder, Projects, Skills, ... | The builder stands below what it makes, as Agent Builder below agents, teams and orgs |
-| D3 | Create and Continue at the top, two short lines each. Without an app, or without the App Builder, only Create | Otherwise Continue would speak of apps that are not there |
+| D3 | Create and Improve at the top, as on Agent Builder's page, two short lines each. Without an app, or without the App Builder, only Create | Otherwise Improve would speak of apps that are not there |
 | D4 | The tab Apps has no text of its own | The page already says what to do with them |
 | D5 | One line per app: what is being built, stopped, ready, new, or that it can't be opened. No percent, no time left | AutoByteus knows these five, not more |
 | D6 | With an app in the field, a message goes into the conversation that handed out its open part, when there is one | Only that conversation can wake the team, and an app is not managed by two |
@@ -37,7 +39,7 @@ Everything not written here is as in Agent Builder (`tickets/done/evaluations-92
 | D13 | Two words only: Open and Settings. Enter and Configure are gone on the desktop | One act, one word |
 | D14 | Settings is the first entry of the card's menu, no gear on the card | It is needed rarely |
 
-Tried and dropped: Build and Change as words; the line "Choose an app to change it." above the apps; "Change one of your apps"; a state "Next: ..."; a gear on every card; "by App Builder" below the title, which says the same twice.
+Tried and dropped: Build and Change as words; Continue with "Say which feature comes next."; the line "Choose an app to change it." above the apps; "Change one of your apps"; a state "Next: ..."; a gear on every card; "by App Builder" below the title, which says the same twice.
 
 ## Surfaces
 
@@ -57,12 +59,14 @@ The layout, heights, widths, title, font of the two words, field, sentences and 
 
 **Title.** "App Builder". The line "by ..." below it appears only when the builder has another name than the page. The page finds its builder by the category `app-builder`, as Agent Builder does by its own; with several, the title has the same arrow and menu.
 
-**Create and Continue** (VIS-001), with exactly these line breaks:
+**Create and Improve** (VIS-001), with exactly these line breaks:
 
 | | First line | Second line |
 | --- | --- | --- |
 | **Create** | Describe the app you want. | No programming needed. |
-| **Continue** | Drag and drop one of your apps. | Say which feature comes next. |
+| **Improve** | Drag and drop one of your apps. | Say what to add or change. |
+| **新建** | 描述你想要的应用， | 不需要会编程。 |
+| **改进** | 把你的应用拖进来， | 说说想加什么、改什么。 |
 
 Create alone stands in the middle (VIS-006).
 
@@ -143,8 +147,22 @@ The app's own view of a conversation with one agent (VIS-019). Nothing in it bel
 
 His conversations stand below App Builder, as Agent Builder's below its item: the newest five, those that work and the open one, then "Earlier"; on other pages only those that work or had a message in the last 24 hours. A row is named after the app he put into the field, or else after his first words. They are not listed in Workspaces.
 
-- **While a part is open**, also when its team stands still, the row has an arrow. It unfolds the team below it, folded at first: **the app's own rows** of the run lists (`AgentRunTaskRows.vue`), with the team, its Task, its members, their dots and pictures (VIS-020).
+- **While a part is open**, also when its team stands still, the row has an arrow, and the team stands below it, folded at first: **the app's own rows** of the run lists (`AgentRunTaskRows.vue`), with the team, its Task, its members, their dots and pictures (VIS-020).
 - A team or a member opens as in the run lists (VIS-021); he can write to a member there. The App Builder's own conversation is one click on its row away.
+- **A click on the row opens the conversation and unfolds it**, as the run lists do with a team's row:
+
+  | Click on | Result |
+  | --- | --- |
+  | The row of a conversation that isn't open | It opens, and the rows below it unfold; they stay unfolded when they were |
+  | The row while its team or a member is open | The App Builder's conversation opens; the rows are unfolded |
+  | The row of the conversation that is open itself | It folds or unfolds its rows. Without rows below, nothing changes |
+  | The arrow | It folds or unfolds, and opens nothing |
+
+  - Once unfolded by a click, a conversation stays so until he folds it: on every page, for the next part's team, and also when it was opened before its team was there. Without such a click it is folded at first: when he begins it, when a message from the main page leads into it, and after the app starts anew.
+  - Enter on the row does the same as the click. The row tells a screen reader, as the arrow does, whether it is unfolded; Agent Builder's row of a team does so too.
+  - Narrow window, where the menu lies over the page: opening a conversation closes the menu, and the rows are unfolded when he opens it again. Folding and unfolding the open one leaves the menu there.
+  - The line with the Task never folds a row.
+- **Nothing slides, in the rows below App Builder and below Agent Builder.** Unfolded rows stand in their final place at once, complete with the line of the Task; folded ones are gone at once, also the members below the team's own arrow. Rows below them are at their new place at once, also when a row above them grows or comes. Only the arrow turns. One motion stays: the row of a finished part fades and closes in 200 ms, with the members below it, as in the run lists. Workspaces and Projects keep their motion.
 - **The dot of the conversation's row** is the highest state of the App Builder and the team: blue while either works.
 - **A member that waits for him** has the raised hand. Folded, the hand stands on the row above it, up to the conversation's row (VIS-019).
 - **The red square** at the team stops it, as in the run lists: its dots turn grey, and the app says "Stopped: ..." (VIS-024). "Go on with the work." or a word to a member wakes it. A member's question stays open meanwhile, and his answer wakes the team too.
@@ -205,7 +223,7 @@ Checked at 1512 x 862, 1100 x 640 and 870 x 738, with a running app and Agent Bu
 | UXJ-001 | **A first app.** Click the sentence with the recipes, send; "Yes, please start."; the button at the end | `appBuilder` = `none` | In the app, with its three parts |
 | UXJ-002 | **The next feature.** Family Recipes into the field, "I want to add something new: ...", send | default | A new conversation with a plan |
 | UXJ-003 | **Go on.** Workshop Bookings into the field, "Go on with the work.", send | default | Its own conversation; the team works again |
-| UXJ-004 | **Look and answer.** Unfold Reading Group's conversation, open the solution designer, answer, stop the team, go on | default | The part goes on |
+| UXJ-004 | **Look and answer.** Click on Reading Group's conversation: it opens and unfolds. Open the solution designer, answer, stop the team, go on | default | The part goes on |
 | UXJ-005 | **Delete while a part is built** | default | The app stays, "Stopped: Questions for the evening" |
 | UXJ-006 | **From Applications.** Build an app; and back by the running app's row | default | The page; the app |
 | UXJ-007 | **Straight in.** Open on a card; ⋯, Settings; Open there | default | In the app |
@@ -215,7 +233,7 @@ Checked at 1512 x 862, 1100 x 640 and 870 x 738, with a running app and Agent Bu
 
 ## Words, keyboard, look
 
-- Exact texts in both languages: `localization/messages/en/` and `zh-CN/`, file `appBuilder.ts`, and the changed lines in `applications.ts`, `shell.ts` and `workspace.ts`. In Chinese the name App Builder stays; Create and Continue are 新建 and 继续 (VIS-015, 032, 114).
+- Exact texts in both languages: `localization/messages/en/` and `zh-CN/`, file `appBuilder.ts`, and the changed lines in `applications.ts`, `shell.ts` and `workspace.ts`. In Chinese the name App Builder stays; Create and Improve are 新建 and 改进 (VIS-015, 032, 114).
 - Menu icon: `heroicons:squares-plus`.
 - Rows, Open, arrow and bin are buttons or links of their own, each with a name for screen readers; the arrow says whether it is unfolded, a row whether its app is in the field. A link to an app that is gone is not reached with Tab.
 - Sizes, colours and everything else are the app's own. Both builders share `components/builder/`. New are `components/appBuilder/`, `useAppLinks.ts`, `useApplicationOpening.ts` and `useOpenNavRowInSight.ts`.
@@ -226,7 +244,7 @@ Checked at 1512 x 862, 1100 x 640 and 870 x 738, with a running app and Agent Bu
 | Requirement | Where |
 | --- | --- |
 | REQ-001, DEC-001, DEC-008 | D1, D2; title |
-| REQ-002, DEC-002, DEC-007 | Create and Continue; field; sentences |
+| REQ-002, DEC-002, DEC-007 | Create and Improve; field; sentences |
 | REQ-003, REQ-004, DEC-003 | Tab Apps |
 | REQ-005 | The link into an app |
 | DEC-006 | What is sent |
