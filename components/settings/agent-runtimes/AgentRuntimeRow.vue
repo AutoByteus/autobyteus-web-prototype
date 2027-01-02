@@ -78,7 +78,7 @@
               </template>
               <template v-else>
                 <p class="flex items-start gap-1.5 account-problem text-amber-700"><span class="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span><span class="min-w-0 break-words">{{ keyUse.reason }}</span></p>
-                <NuxtLink to="/settings?section=vault&provider=DEEPSEEK" :class="[secondaryButton, 'mt-2']" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
+                <NuxtLink :to="{ path: '/settings', query: { section: 'vault', ...(keyUse.limited ? { tab: 'spending', key: keyUse.limited } : {}), provider: 'DEEPSEEK' } }" :class="[secondaryButton, 'mt-2']" :data-testid="`runtime-${id}-open-vault`">{{ t(keyUse.limited ? 'spend.change' : 'settings.agentRuntimes.account.openVault') }}</NuxtLink>
               </template>
             </div>
             <!-- all the runtime's accounts, one under the other -->
@@ -203,7 +203,10 @@ const keyUse = computed(() => {
     : problem?.problem === 'ACCESS_KEY_REFUSED' ? 'REFUSED' : problem?.problem === 'SHARING_OFF' ? 'SHARING_OFF' : null
   const reason = status ? t('settings.vault.state.' + status, { node: problem?.vaultName ?? '' })
     : t('settings.agentRuntimes.account.noKey', { provider })
-  return { provider, reason, label }
+  // token-area-687: at the stop of the owner's budget no agent can use the key.
+  const limited = problem?.problem === 'BUDGET_REACHED' ? problem.label ?? label ?? '' : null
+  if (limited !== null) return { provider, label: null, limited, reason: t('settings.agentRuntimes.account.keyBudget', { provider, label: limited }) }
+  return { provider, reason, label, limited }
 })
 /** The runtime's accounts; null on a relayed node (its relay signs in) and for DeepSeek Harness (it uses a key). */
 const accounts = computed(() => props.runtime.accountsMode === 'STATE_ONLY' ? null : props.runtime.accounts)

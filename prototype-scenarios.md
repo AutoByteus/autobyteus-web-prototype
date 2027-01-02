@@ -284,9 +284,20 @@ Set the key in the browser console, then reload. Reset: `localStorage.clear()`, 
 | Key | Values |
 | --- | --- |
 | `autobyteus.prototype.tokenUsage` | (none) · `empty` (no usage yet) · `slow` · `unavailable`: the Token tab and Token Statistics |
-| `autobyteus.prototype.spend` | (none) or `in_use`: several keys, a removed one, subscriptions, a runtime that cannot tell, a local model, tokens without a price; billing is recorded since the 14th two months ago · `nothing_spent` (the day of the update) · `names_unreadable` (as `in_use`, but the node with the Key Vault cannot be reached: no key has a name) · `three_keys` ($57 this month and a subscription) · `subscriptions_only` |
+| `autobyteus.prototype.spend` | (none) or `in_use`: several keys, a removed one, subscriptions, a runtime that cannot tell, a local model, tokens without a price; billing is recorded since the 25th of last month · `nothing_spent` (the day of the update) · `names_unreadable` (as `in_use`, but the node with the Key Vault cannot be reached: no key has a name) · `three_keys` ($57 this month and a subscription) · `subscriptions_only` |
 
 Workspace → supplier-review → Research Assistant has one conversation per case: "Summarise the tender documents" (one model; after a message there the Token tab has a measured speed), "Move the price calculator to the new rates" (three runtimes, one without a price), "Translate the product sheets" ("Company", then "Private"), "Plan the autumn newsletter" (a subscription), "Describe the product photos" (paid per token, no key known), "Index the 2025 archive" (earlier usage of several runtimes, a removed key), "Rename the supplier folders" (earlier usage of one runtime and model), "Tag the old invoices" and "Sort the support inbox" (a local model). Teams and Orgs: prototype-workspace → Product Review Team → "Review the pricing page copy", and Product Launch Org → "Coordinate the synthetic launch review" → analyst.
+
+## Starting states of spend-budgets-937 (Key Vault → Spending, the stopped conversation)
+
+Set the key in the browser console, then reload. Reset: `localStorage.clear()`, reload. Every figure and key is invented.
+
+| Key | Values |
+| --- | --- |
+| `autobyteus.prototype.spend` | (none) or `in_use`: DeepSeek "Company" stopped at $4.00 left of $100, OpenAI "Company" a little over its budget, budgets kept from last month, keys without a budget and unused ones · `long_use` (counted for five months) · `no_limits` · `nothing_spent` (the day of the update) · `near_next` and `limit_next` (the next message in "Summarise the tender documents" brings the warning, or the stop) · `provider_date` (the provider refuses the key until a date) · `both` (the budget and the provider) · `nothing_else` (nothing to switch to) · `slow` · `unavailable` |
+| `autobyteus.prototype.spendToday` | a day such as `2027-02-01`: the page as it is on that day. Changes made before stay. Remove the key to go back to today |
+
+The stopped conversation: Workspace → supplier-review → Research Assistant → "Check the price table" (`/chat?id=run-tk-prices`); on `/mobile` under "Show older". Stopped and switched by itself: `/chat?id=run-tk-switched`.
 
 ## Starting states of token-area-baseline-refresh-687 (source `c13b29eb61`)
 

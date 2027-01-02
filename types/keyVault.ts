@@ -85,3 +85,6 @@ export interface SecretOwner {
   address?: string
   secrets: OtherSecret[]
 }
+
+/** token-area-687: only the keys of cloud model providers have a spend and can have a limit. */
+export const hasSpend = (option: string) => !['LMSTUDIO', 'SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH', 'TEST_GITHUB', 'TEST_TAVILY'].includes(option)

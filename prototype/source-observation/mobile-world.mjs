@@ -86,6 +86,12 @@ export const MOBILE_RUNS = [
   { id: 'mx-rua-confirm', kind: 'agent', name: 'Documentation Writer', summary: 'Order new paper', status: 'idle', minutes: 45 },
   { id: 'mx-rua-lamp', kind: 'agent', name: 'Documentation Writer', summary: 'Write the shop page for the lamp', status: 'idle', minutes: 1200 },
   { id: 'mx-rua-thanks', kind: 'agent', name: 'Research Assistant', summary: 'Write a thank-you card for Anna', status: 'idle', minutes: 360 },
+  // token-area-687: the phone twins of runs that stopped at a limit or near one (prototype/spend/spendRuns.ts).
+  { id: 'mx-tk-prices', kind: 'agent', name: 'Research Assistant', summary: 'Check the price table', status: 'error', minutes: 22 },
+  { id: 'mx-tk-contracts', kind: 'agent', name: 'Research Assistant', summary: 'Compare the contract drafts', status: 'error', minutes: 23 },
+  { id: 'mx-tk-photos', kind: 'agent', name: 'Research Assistant', summary: 'Describe the product photos', status: 'error', minutes: 26 },
+  { id: 'mx-tk-tender', kind: 'agent', name: 'Research Assistant', summary: 'Summarise the tender documents', status: 'idle', minutes: 27 },
+  { id: 'mx-tk-switched', kind: 'agent', name: 'Research Assistant', summary: 'Collect the delivery dates', status: 'idle', minutes: 28 },
   { id: 'mx-da-0001', kind: 'agent', name: 'Daily Assistant', summary: 'Summarize the 1.6 release notes for the pilot customers', status: 'idle', minutes: 6 },
   {
     id: 'mx-org-0001', kind: 'org', name: 'Product Launch Org', summary: 'Prepare the 1.6 launch', status: 'running', minutes: 24,

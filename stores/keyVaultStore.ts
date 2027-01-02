@@ -2,11 +2,13 @@ import { computed, inject, onScopeDispose, provide, ref, type InjectionKey } fro
 import { useLocalization } from '~/composables/useLocalization'
 import { USE_SEARCH_PROVIDER } from '~/graphql/mutations/server_settings_mutations'
 import { ACTIVE_SEARCH_PROVIDER } from '~/graphql/queries/server_settings_queries'
+import { forgetNodeRuntimeReading } from '~/services/runContinuation/nodeRuntimeReading'
 import { keyVaultApi, VaultRefusal } from '~/services/keyVaultApi'
 import { useLLMProviderConfigStore, type GeminiConfigurationOption } from '~/stores/llmProviderConfig'
 import {
   vaultOption, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type OtherSecret, type SecretOwner, type VaultKeyring,
 } from '~/types/keyVault'
+import type { VaultSpending } from '~/types/usageFigures'
 import { getApolloClient } from '~/utils/apolloClient'
 
 const comparable = (label: string) => label.replace(/\s+/g, '').toLowerCase()
@@ -80,6 +82,7 @@ function createKeyVaultStore() {
     const unknown = Boolean(problem.value && !connection.value?.lastReachedAt)
     return { keys, vaultInUse, ownChoice: Boolean(choice), choiceRemoved, unknown, inUse: choiceRemoved ? null : choice ?? vaultInUse }
   }
+  const rings = computed(() => page.value?.keyrings ?? [])
   const keyringName = (id: string) => t('settings.vault.keyring.' + id)
   const dateText = (iso: string) => new Intl.DateTimeFormat(resolvedLocale.value, { dateStyle: 'medium' }).format(new Date(iso))
   const names = (ids: string[]) => ids.map(vaultOption).filter((option): option is string => !!option)
@@ -193,6 +196,7 @@ function createKeyVaultStore() {
   const disconnect = () => change(async () => { page.value = await api.disconnect() })
 
   const accept = (updated: VaultKeyring) => {
+    forgetNodeRuntimeReading()
     if (!page.value || !current()) return
     page.value.keyrings = [...page.value.keyrings.filter(ring => ring.id !== updated.id), updated]
   }
@@ -222,6 +226,25 @@ function createKeyVaultStore() {
   }, true)
   const useKey = (id: string, keyId: string) => change(async () => accept(await api.use(id, keyId)))
   const removeKey = (id: string, keyId: string) => change(async () => accept(await api.remove(id, keyId)))
+
+  // What this node spent on each key in every month, and the owner's budgets. Its own request: the keys never wait for it.
+  const spending = ref<VaultSpending | null>(null)
+  const spendFailed = ref(false)
+  const readSpend = async () => {
+    spendFailed.value = false
+    try { spending.value = await api.spend() }
+    catch { spendFailed.value = true }
+  }
+  /** This month's budget; null: none. What can run may have changed with it: a failed-turn card reads that again. */
+  const setBudget = async (id: string, keyId: string, amountUsd: number | null, stopWhenLeftUsd: number) => {
+    let refused: 'amount' | 'stop' | null = null
+    const saved = await change(async () => {
+      const current = await api.setBudget(id, keyId, amountUsd, stopWhenLeftUsd)
+      forgetNodeRuntimeReading()
+      if (spending.value) spending.value.keys = spending.value.keys.map(key => key.keyId === keyId ? { ...key, current } : key)
+    }, code => { refused = code === 'AMOUNT_INVALID' ? 'amount' : code === 'STOP_AMOUNT_INVALID' ? 'stop' : null; return refused !== null })
+    return { saved, refused: refused as 'amount' | 'stop' | null }
+  }
 
   const setGeminiMode = (id: string) => change(async () => {
     await providers.activateGeminiConfigurationOption(id.replace(/^GEMINI_/, '') as GeminiConfigurationOption)
@@ -254,7 +277,7 @@ function createKeyVaultStore() {
     t, node, view, keyringName, dateText, testKeysShown, toast, notify, checking, checkAgain,
     connection, connected, problem, vaultName, names, timeText, loadingSharing, readSharing, setSharing,
     accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, connect, disconnect,
-    loadingOthers, othersFailed, readOthers, busy, labelTaken, saveKey, renameKey, useKey, removeKey,
+    loadingOthers, othersFailed, readOthers, busy, labelTaken, rings, spending, spendFailed, readSpend, setBudget, saveKey, renameKey, useKey, removeKey,
     setGeminiMode, saveVertexProject, setSearchService, saveSecret,
   }
 }

@@ -11,7 +11,7 @@
         <span class="text-gray-900" data-testid="available-model-name">{{ names.reportedModelName(runtime, model) }}</span>{{ ' ' }}
         <span v-if="names.reportedModelName(runtime, model) !== model.id" class="ml-1 font-mono text-xs text-gray-400">{{ model.id }}</span>{{ ' ' }}
         <span v-if="model.contextTokens" class="ml-1 text-xs text-gray-500">{{ t('settings.modelRouting.runtimesNow.models.context', { tokens: shortTokens(model.contextTokens, locale) }) }}</span>
-        <span v-if="model.blocked" class="block text-xs text-amber-700" :data-testid="`${testid}-model-blocked`">{{ blockedText(model.blocked) }}</span>
+        <span v-for="block in model.blocked" :key="block.source" class="block text-xs text-amber-700" :data-testid="`${testid}-model-blocked`">{{ blockedText(block) }}</span>
       </li>
     </ul>
   </details>
@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
-import type { AvailableModel, ModelBlock } from '~/types/availableAgentRuntimes'
+import type { AvailableModel, LimitBlock } from '~/types/availableAgentRuntimes'
 import { blockedCount, localTime, shortTokens } from './availableAgentRuntimesPresentation'
 import { useModelRoutingNames } from './modelRoutingNames'
 
@@ -31,9 +31,10 @@ const { t, resolvedLocale } = useLocalization()
 const locale = computed(() => String(resolvedLocale.value || 'en'))
 const blocked = computed(() => blockedCount(props.models))
 
-const blockedText = (block: ModelBlock): string => block.until
-  ? t('settings.modelRouting.runtimesNow.models.blockedUntil', { time: localTime(block.until, locale.value), by: block.by })
-  : t('settings.modelRouting.runtimesNow.models.blocked', { by: block.by })
+const byText = (block: LimitBlock) => block.source === 'your_budget' ? t('spend.yourBudget') : block.by
+const blockedText = (block: LimitBlock): string => block.until
+  ? t('settings.modelRouting.runtimesNow.models.blockedUntil', { time: localTime(block.until, locale.value), by: byText(block) })
+  : t('settings.modelRouting.runtimesNow.models.blocked', { by: byText(block) })
 </script>
 
 <style scoped>

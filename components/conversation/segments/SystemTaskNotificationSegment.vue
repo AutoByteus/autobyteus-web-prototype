@@ -28,6 +28,9 @@
           <strong class="font-medium">{{ runtimeSwitch.change }}</strong>
           {{ runtimeSwitch.limit }} {{ runtimeSwitch.choice }}
         </p>
+        <div v-else-if="nearStop" class="switch-notice text-sm leading-6 text-slate-600 tabular-nums dark:text-slate-300" data-testid="budget-near">
+          <FactLine :facts="nearStop.facts"><button v-if="!onPhone" type="button" class="whitespace-nowrap rounded font-medium text-blue-700 hover:text-blue-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400" data-testid="budget-near-change" @click="openVault">{{ t('spend.change') }}</button></FactLine>
+        </div>
         <MarkdownRenderer
           v-else
           :content="body"
@@ -42,12 +45,16 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import FactLine from '~/components/usage/FactLine.vue';
+import { useSpendFormat } from '~/components/usage/spendFormatting';
+import { vaultOption } from '~/types/keyVault';
 import { runtimeSwitchNotice } from './runtimeSwitchNotice';
 import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
 import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import { useLocalization } from '~/composables/useLocalization';
 import {
   RESTART_REMINDER_NOTICE_HEADER,
@@ -72,6 +79,7 @@ const ACCOUNT_CHANGE_NOTICE_HEADER = '[Platform notice — account change]';
 /** autobyteus-98: the notice that continues a run stopped for a change of its runtime or model: sender, or header. */
 const RUNTIME_CHANGE_NOTICE_SENDER_ID = 'system.runtime_change';
 const RUNTIME_CHANGE_NOTICE_HEADER = '[Platform notice — agent runtime or model change]';
+const BUDGET_NEAR_SENDER_ID = 'system.budget_near';
 /** autobyteus-83: the notice a run receives when the user continues a failed turn, shown as "Continued after an error". */
 const FAILED_TURN_CONTINUE_NOTICE_SENDER_ID = 'system.failed_turn_continue';
 /** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
@@ -96,6 +104,18 @@ const { t, resolvedLocale } = useLocalization();
 const runtimeSwitch = computed(() => props.segment.senderId === USAGE_LIMIT_NOTICE_SENDER_ID
   ? runtimeSwitchNotice(props.segment.details, t, resolvedLocale.value)
   : null);
+
+/** spend-budgets-937: this month's budget of a key this run uses is almost used. Told once, for the reader; the agent does not get it. */
+const { amount, money, month, leftText } = useSpendFormat();
+const onPhone = isMobileRemoteAccessRuntime();
+const nearStop = computed(() => {
+  if (props.segment.senderId !== BUDGET_NEAR_SENDER_ID) return null;
+  const { keyring, label, ...budget } = props.segment.details as { keyring: string; label: string; month: string; amountUsd: number; spentUsd: number };
+  const key = t('spend.card.key', { provider: t(`settings.vault.keyring.${vaultOption(keyring)}`), label });
+  const facts = [key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.amountUsd - budget.spentUsd)];
+  return { facts, keyring, label };
+});
+const openVault = () => { const { keyring, label: key } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), key } }); };
 
 const isSkillUpdate = computed(() =>
   props.segment.senderId === SKILL_UPDATE_NOTICE_SENDER_ID
@@ -129,6 +149,7 @@ const label = computed(() => {
   const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment';
   if (props.segment.senderId === TASK_DELEGATION_NOTICE_SENDER_ID) return t(`${key}.newTask`);
   if (props.segment.senderId === FAILED_TURN_CONTINUE_NOTICE_SENDER_ID) return t('turnFailure.notice.label');
+  if (nearStop.value) return t('spend.notice.label');
   if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
   if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
   if (isAccountChange.value) return t(`${key}.accountChange`);

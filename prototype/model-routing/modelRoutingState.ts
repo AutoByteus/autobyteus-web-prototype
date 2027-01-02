@@ -60,7 +60,7 @@ export const routerStatusOf = (report: AvailableAgentRuntimesReport | null, stat
   if (typeof models === 'string') return { kind: 'unknown', runtimeName, reason: models.replace(/^unknown: /, '') }
   const model = models.find((item) => item.id === state.router!.model)
   if (!model) return { kind: 'model_missing', runtimeName, model: state.router.model }
-  if (model.blocked) return { kind: 'blocked', runtimeName, model: model.id, until: model.blocked.until, by: model.blocked.by }
+  if (model.blocked?.length) return { kind: 'blocked', runtimeName, model: model.id, until: model.blocked[0]!.until, by: model.blocked[0]!.by }
   return { kind: 'active', runtimeName, model: model.id }
 }
 

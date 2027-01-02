@@ -55,3 +55,31 @@ export interface UsageFigures extends UsageMoney {
   ownRunCount: number;
   delegatedRunCount: number;
 }
+
+// spend-budgets-937 (design): a key's budget is for one calendar month (UTC), `2027-01`.
+
+/** The budget that counts this month. Agents stop using the key when `stopWhenLeftUsd` is left (0: when it is used up). */
+export interface KeyBudget {
+  amountUsd: number;
+  stopWhenLeftUsd: number;
+  /** An earlier month: nothing was set this month, so that month's budget still counts. */
+  setInMonth: string;
+}
+/** `near`: 80 % of what may be spent. `reached`: agents stop using the key. */
+export type BudgetState = 'no_budget' | 'below' | 'near' | 'reached';
+/** What this node spent on one key this month. */
+export interface KeySpend {
+  spentUsd: number;
+  budget: KeyBudget | null;
+  /** The budget minus what was spent, below 0 when running calls went over it; null without a budget. */
+  leftUsd: number | null;
+  state: BudgetState;
+}
+/** The Key Vault's Spending tab, all months in one answer, newest first; the first is this month. */
+export interface VaultSpending {
+  months: { month: string; /** The day counting began, when it began inside this month. */ countsFrom: string | null; /** Tokens of these keys without a price: in no amount. */ unpricedTokens: number }[];
+  keys: { keyId: string; current: KeySpend; previousMonths: { month: string; spentUsd: number; budgetUsd: number | null }[] }[];
+}
+
+/** The largest budget the node takes. */
+export const BUDGET_MAX = 1_000_000;

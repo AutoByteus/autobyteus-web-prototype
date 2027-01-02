@@ -1,5 +1,6 @@
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { vaultKeyringId, type AccessKeyRecord, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type SecretOwner, type VaultKeyring } from '~/types/keyVault'
+import type { KeySpend, VaultSpending } from '~/types/usageFigures'
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
 
 export class VaultRefusal extends Error {
@@ -49,6 +50,8 @@ export function keyVaultApi() {
     edit: (id: string, keyId: string, form: KeyForm) => request<VaultKeyring>(key(id, keyId), 'PATCH', form),
     use: (id: string, keyId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { keyId }),
     remove: (id: string, keyId: string) => request<VaultKeyring>(key(id, keyId), 'DELETE'),
+    spend: () => request<VaultSpending>('/spend'),
+    setBudget: (id: string, keyId: string, amountUsd: number | null, stopWhenLeftUsd: number) => request<KeySpend>(key(id, keyId) + '/budget', 'PUT', { amountUsd, stopWhenLeftUsd }),
     others: () => request<Others>('/others'),
     replace: ({ kind, ownerId }: SecretOwner, field: string, value: string) =>
       request<Others>('/others', 'PUT', { kind, ownerId, field, value }),

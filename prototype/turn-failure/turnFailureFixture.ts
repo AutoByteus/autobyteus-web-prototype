@@ -14,6 +14,7 @@ import { exposedFixtures } from '~/prototype/source-observation/fixtures.mjs'
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes'
 import type { TurnKeyProblem } from '~/types/segments'
 import { SPEND_ROOT, SPEND_RUNS } from '~/prototype/spend/spendRuns'
+import { spendReport } from '~/prototype/spend/spendReport'
 import { runtimeShortLabel } from '~/utils/chat/chatDefaults'
 import { runtimeKindToLabel } from '~/types/agent/AgentRunConfig'
 
@@ -36,16 +37,16 @@ export const KEY_RUN_ID = 'run-tf-key-0001'
  * their own: the phone world answers every read for an id it lists, so a shared id would take the desktop's reads over.
  */
 export const PHONE_RUN_PREFIX = 'mx-tf-'
-export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.replace('run-tf-', PHONE_RUN_PREFIX)
+export const phoneRunIdOf = (desktopRunId: string): string => desktopRunId.replace('run-tf-', PHONE_RUN_PREFIX).replace('run-tk-', 'mx-tk-')
 export const DESKTOP_RUN_IDS: readonly string[] = [LIMIT_RUN_ID, OTHER_RUN_ID, EMPTY_RUN_ID, AGAIN_RUN_ID, KEY_RUN_ID]
 /** A Team member's own run, on the phone only (the phone world lists the "Release Team"). */
 export const MEMBER_RUN_ID = 'mx-tf-member-0001'
-export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID, ...SPEND_RUNS.map((run) => run.runId)]
+export const FAILURE_RUN_IDS: readonly string[] = [...DESKTOP_RUN_IDS, ...DESKTOP_RUN_IDS.map(phoneRunIdOf), MEMBER_RUN_ID, ...SPEND_RUNS.flatMap((run) => [run.runId, phoneRunIdOf(run.runId)])]
 export const isFailureRun = (runId: string | null | undefined): boolean => FAILURE_RUN_IDS.includes(String(runId ?? ''))
 
 export type Entry =
   | { kind: 'message'; role: 'user' | 'assistant'; content: string; ts: number }
-  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnKeyProblem; /** The identity of the account the turn failed on. */ accountIdentityId?: string | null }
+  | { kind: 'failure'; turnId: string; code: string; message: string; errorKind: 'usage_limit' | null; runtimeKind: string; model: string; ts: number; keyProblem?: TurnKeyProblem; /** token-area-687: the provider that refused, when no labelled key was used. */ limitProvider?: string; /** The identity of the account the turn failed on. */ accountIdentityId?: string | null }
   | { kind: 'notice'; content: string; senderId: string; ts: number; preface?: string; /** An automatic switch's facts, as the node sends them with its notice. */ details?: Record<string, unknown> }
 
 /** switch-model-settings-820: a switch also carries the chosen model settings (null: the model's defaults). */
@@ -60,7 +61,7 @@ export type ExampleRun = {
   launch: Launch
   /** Which reading of the node this run's picker sees. */
   /** switch-model-settings-820: `codex_open` = Codex has room (the run failed on Claude), so its models can run now. */
-  node: 'normal' | 'only_codex' | 'codex_open'
+  node: 'normal' | 'only_codex' | 'codex_open' | 'spend'
   /** The picker's suggestion (REQ-010): this agent's most recent usable launch; null = the node knows none. */
   suggestion: Launch | null
   transcript: Entry[]
@@ -232,7 +233,8 @@ const MEMBER_RUN: ExampleRun = {
     { kind: 'failure', turnId: 'turn-tf-member-1', code: 'CODEX_TURN_FAILED', message: LIMIT_MESSAGE, errorKind: 'usage_limit', runtimeKind: CODEX, model: 'gpt-5.6-sol', ts: ago(9) },
   ],
 }
-const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) })), MEMBER_RUN, ...SPEND_RUNS]
+const PHONE_SPEND_RUNS = SPEND_RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) }))
+const ALL_RUNS: readonly ExampleRun[] = [...RUNS, ...RUNS.map((run) => ({ ...run, runId: phoneRunIdOf(run.runId) })), MEMBER_RUN, ...SPEND_RUNS, ...PHONE_SPEND_RUNS]
 export const runOf = (runId: string | null | undefined): ExampleRun | null => ALL_RUNS.find((run) => run.runId === runId) ?? null
 
 
@@ -276,6 +278,10 @@ export const continuedReply = (runId: string): string => {
     case OTHER_RUN_ID: return 'Picking up the changelog. I grouped the merged pull requests into Added, Changed and Fixed and drafted 14 entries in `docs/changelog-1.6.md`.'
     case AGAIN_RUN_ID: return 'Continuing the rename. I updated 9 of 12 helpers and their imports; the last three are next.'
     case MEMBER_RUN_ID: return 'I checked the record of the earlier turn: the release notes were **not** sent yet. Sending them to the release lead now, once.\n\nSent.'
+    case 'run-tk-prices': case 'mx-tk-prices': return 'I checked the remaining 180 prices: 2 more differences, 13 in all. The list is in `tables/differences.csv`.'
+    case 'run-tk-contracts': case 'mx-tk-contracts': return 'Draft 3 is compared: 9 more changes. The full list is in `contracts/changes.md`.'
+    case 'run-tk-tender': case 'mx-tk-tender': return 'The five long documents are summarised too. All 14 pages are in `summaries/`.'
+    case 'run-tk-photos': case 'mx-tk-photos': return 'The other 122 photos have a description now. All 240 are in `photos/descriptions.csv`.'
     default: return 'Continuing.'
   }
 }
@@ -289,7 +295,7 @@ export const RESET_AT = new Date(Math.ceil((Date.now() + 150 * 60 * 1000) / ROUN
 const NEXT_DAY_AT = new Date(Math.ceil((Date.now() + 36 * 60 * 60 * 1000) / ROUND) * ROUND).toISOString()
 
 const m = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: modelName(id), ...extra })
-const codexBlocked = (reset: string | null) => ({ until: reset, by: 'Weekly limit' })
+const codexBlocked = (reset: string | null) => [{ source: 'provider', until: reset, by: 'Weekly limit' }]
 
 /** What the node reports now. Signed-out runtimes are not listed (the product's rule). */
 export const readingFor = (run: ExampleRun | null, resetKnown: boolean): AvailableAgentRuntimesReport => {
@@ -306,7 +312,7 @@ export const readingFor = (run: ExampleRun | null, resetKnown: boolean): Availab
       codex as any,
       { runtime: CLAUDE, name: 'Claude', limits: 'not reported', models: [m('claude-sonnet-4.5')] },
       // One provider model is blocked until the next day (shows the date in "Blocked until").
-      { runtime: AUTOBYTEUS, name: 'AutoByteus', providers: [{ provider: 'Prototype Models', models: [m('mock/gpt-prototype'), m('mock/reasoning-prototype', { blocked: { until: NEXT_DAY_AT, by: 'Provider quota' } })] }] },
+      { runtime: AUTOBYTEUS, name: 'AutoByteus', providers: [{ provider: 'Prototype Models', models: [m('mock/gpt-prototype'), m('mock/reasoning-prototype', { blocked: [{ source: 'provider', until: NEXT_DAY_AT, by: 'Provider quota' }] })] }] },
     ] as any,
   }
 }
@@ -314,6 +320,7 @@ export const readingFor = (run: ExampleRun | null, resetKnown: boolean): Availab
 /** The reading a run's card and picker see: Codex's reset is known, except on the run of a node where only Codex is signed in. */
 export const readingOf = (runId: string | null | undefined): AvailableAgentRuntimesReport => {
   const run = runOf(runId)
+  if (run?.node === 'spend') return spendReport()
   return readingFor(run, run?.node !== 'only_codex')
 }
 

@@ -18,15 +18,19 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <p v-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
-        <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
+        <!-- spend-budgets-937: a stop at the owner's budget, or at the provider's limit of a key, is said in one line; the buttons say what to do. -->
+        <p v-if="limitBy" class="mt-0.5 break-words text-sm tabular-nums" data-testid="turn-failure-limit"><FactLine v-if="limitFacts.length" :facts="limitFacts" /><template v-else>&nbsp;</template></p>
+        <p v-else-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
+        <p v-if="keyFacts && !limitBy" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit && !signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
-        <p v-if="guidance" class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
+        <p v-if="guidance && !limitBy" class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <TurnFailureRouterLine v-if="open && isUsageLimit" :reading="segment.switchProposal" />
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
+          <TurnFailureButton v-if="stopped && !onPhone" :class="{ invisible: stopped === 'reading' }" variant="primary" data-testid="turn-failure-change-budget" @click="openVault">{{ t('spend.change') }}</TurnFailureButton>
           <TurnFailureButton
+            v-if="!stopped"
             variant="primary"
             :disabled="busy"
             :aria-label="t('turnFailure.continueAria')"
@@ -38,7 +42,7 @@
             {{ segment.pending === 'continue' ? t('turnFailure.continuing') : t('turnFailure.continue') }}
           </TurnFailureButton>
           <TurnFailureButton
-            variant="secondary"
+            :variant="stopped && onPhone ? 'primary' : 'secondary'"
             :disabled="busy"
             :aria-label="t('turnFailure.switchModelAria')"
             aria-haspopup="true"
@@ -49,7 +53,7 @@
             {{ t('turnFailure.switchModel') }}
           </TurnFailureButton>
           <TurnFailureButton v-if="signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
-          <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
+          <TurnFailureButton v-if="keyProblem && limitBy !== 'budget' && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
           <!-- The phone's own place for accounts, until agents use another one. Never on the usage-limit card. -->
           <TurnFailureButton v-if="phoneNavigation && signedOut && !now" variant="secondary" data-testid="turn-failure-open-accounts" @click="phoneNavigation.openAccounts()">{{ t('turnFailure.signedOut.openAccounts') }}</TurnFailureButton>
         </div>
@@ -64,11 +68,12 @@
           :reading="segment.switchProposal ?? null"
           :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
           :submitting="segment.pending === 'switch'"
+          :empty-text="limitBy ? t('spend.card.noOtherModel') : undefined"
           @submit="onSwitch"
           @cancel="pickerOpen = false"
         />
 
-        <details v-if="(isUsageLimit || keyProblem?.problem === 'KEY_REJECTED_BY_PROVIDER') && segment.message" class="mt-2 text-xs">
+        <details v-if="!limitBy && (isUsageLimit || keyProblem?.problem === 'KEY_REJECTED_BY_PROVIDER') && segment.message" class="mt-2 text-xs">
           <summary class="cursor-pointer font-medium text-red-700 dark:text-red-400">{{ t('turnFailure.showMessage') }}</summary>
           <pre class="mt-1 overflow-auto whitespace-pre-wrap rounded bg-red-100 p-2 font-mono dark:bg-gray-700"><code>{{ segment.message }}</code></pre>
         </details>
@@ -79,7 +84,7 @@
 
 <script setup lang="ts">
 import { readAccountIdentities, nameOfIdentity, type AccountIdentity } from '~/services/runContinuation/nodeAccountIdentities';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { vaultOption } from '~/types/keyVault';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
@@ -92,7 +97,9 @@ import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segm
 import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
-import { nodeRuntimeReadingVersion, readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
+import FactLine from '~/components/usage/FactLine.vue';
+import { useSpendFormat } from '~/components/usage/spendFormatting';
+import { budgetBlocksUntil, nodeRuntimeReadingVersion, readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
@@ -124,6 +131,8 @@ const isUsageLimit = computed(() => props.segment.errorKind === 'usage_limit');
 
 /** The reset time is not stored with the failure (DEC-010): it is read from the node's runtimes when the card is shown. */
 const resetAt = ref<string | null>(null);
+/** The provider's date was read, or there is none. */
+const limitRead = ref(false);
 const signedOut = computed(() => props.segment.code === 'RUNTIME_NOT_SIGNED_IN');
 const identities = ref<AccountIdentity[]>([]);
 const accountText = computed(() => {
@@ -157,6 +166,7 @@ watch(() => [isUsageLimit.value, signedOut.value, props.segment.accountIdentityI
     // It keeps it, too, when the node cannot be read again.
     if (!current || (again && (!list || (limited && !report)))) return;
     identities.value = list ?? [];
+    limitRead.value = true;
     if (!limited || (!list && !id)) return;
     resetAt.value = resetOf(report, kind, model, id, list?.length) ?? null;
   }, { immediate: true });
@@ -168,6 +178,40 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
  * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
+/**
+ * token-area-687, spend-budgets-937: a turn stopped at a limit of the key: by the owner's budget of a month, or by the provider, whose date
+ * is read live and is missing when the provider gave none.
+ */
+const limitBy = computed(() => keyProblem.value?.problem === 'BUDGET_REACHED' ? 'budget' as const
+  : keyProblem.value?.problem === 'PROVIDER_LIMIT_REACHED' || props.segment.limitProvider ? 'provider' as const : null);
+const limitProvider = computed(() => props.segment.limitProvider ?? keyNames.value.provider);
+/**
+ * While the budget still stops the key in use, Continue would fail again: its place has Change budget (the phone has no Key Vault). The
+ * date is the first of the next month, when the key is free again by itself. If it can't be read, Continue is there: it answers it.
+ */
+const freeAgain = ref<string | null>(null);
+const stopRead = ref(false);
+const stopped = computed(() => limitBy.value !== 'budget' || !open.value ? null : !stopRead.value ? 'reading' as const : freeAgain.value ? 'yes' as const : null);
+const readStop = async (force = false) => {
+  if (limitBy.value !== 'budget' || !open.value) return;
+  const { runtimeKind, llmModelIdentifier } = props.segment;
+  freeAgain.value = budgetBlocksUntil(await readNodeRuntimes({ force }), runtimeKind, llmModelIdentifier);
+  stopRead.value = true;
+};
+watch(() => [limitBy.value, open.value, props.segment.turnId, nodeRuntimeReadingVersion.value], () => { void readStop(); }, { immediate: true });
+// The budget can be changed in another window, and a new month begins by itself.
+const onFocus = () => { void readStop(true); };
+onMounted(() => window.addEventListener('focus', onFocus));
+onBeforeUnmount(() => window.removeEventListener('focus', onFocus));
+const { amount, money, month, day, leftText } = useSpendFormat();
+/** The key; then the month's budget as it was when the turn stopped, or when the provider's limit ends. */
+const limitFacts = computed(() => {
+  const { budget, label } = keyProblem.value ?? {};
+  const key = label ? [t('spend.key', { label })] : [];
+  if (budget) return [...key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.amountUsd - budget.spentUsd),
+    ...(stopped.value === 'yes' ? [t('spend.card.freeAgain', { date: day(freeAgain.value!) })] : [])];
+  return [...key, ...(resetText.value ? [resetText.value] : limitRead.value ? [t(label ? 'spend.card.check' : 'spend.card.checkOnly', { provider: limitProvider.value })] : [])];
+});
 const openRuntimes = () => { void navigateTo('/settings?section=agent-runtimes'); };
 const onPhone = isMobileRemoteAccessRuntime();
 // Taken in setup: it reads the route through inject.
@@ -190,10 +234,11 @@ const keyFacts = computed(() => {
 });
 const openVault = () => {
   const { problem, keyring } = keyProblem.value!;
+  if (limitBy.value === 'budget') { void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), key: keyProblem.value!.label } }); return; }
   const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
   void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${vaultOption(keyring) ?? ''}`);
 };
-const title = computed(() => keyProblem.value ? keyTitle.value : signedOut.value
+const title = computed(() => limitBy.value ? t(limitBy.value === 'budget' ? 'spend.card.stopped' : 'spend.card.usageLimit', { provider: limitProvider.value }) : keyProblem.value ? keyTitle.value : signedOut.value
   ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));

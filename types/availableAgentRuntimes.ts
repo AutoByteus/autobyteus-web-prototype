@@ -14,11 +14,16 @@ export interface UsageLimitView {
   resetsAt: string | null
 }
 
-export interface ModelBlock {
+/** One limit that blocks (token-area-687, data contract C-10): the owner's budget or the provider's own. */
+export interface LimitBlock {
+  source: 'your_budget' | 'provider'
   until: string | null
-  /** A limit's name, or the provider's reason. */
+  /** The provider's limit by name, or its reason. */
   by: string
 }
+
+/** What this node spent this month on the key a runtime or provider uses, with the key's label; `unknown: <reason>` when it could not be read. */
+export type KeySpendView = (import('~/types/usageFigures').KeySpend & { label: string }) | UnknownText
 
 export interface AvailableModel {
   id: string
@@ -26,7 +31,8 @@ export interface AvailableModel {
   contextTokens?: number
   /** Present on focused runtime reports. */
   settings?: Array<{ name: string; type: string; values?: unknown[]; default?: unknown; minimum?: number; maximum?: number; description?: string }>
-  blocked?: ModelBlock
+  /** Every limit that blocks it now; absent when none does. */
+  blocked?: LimitBlock[]
 }
 
 export interface ExternalAgentRuntimeEntry {
@@ -36,13 +42,16 @@ export interface ExternalAgentRuntimeEntry {
   signIn?: 'not checked'
   limits: UsageLimitView[] | 'not reported' | UnknownText
   limitsNote?: string
+  /** DeepSeek Harness: the key it calls with. */
+  spend?: KeySpendView
   models: AvailableModel[] | UnknownText
 }
 
 export interface AutoByteusProviderEntry {
   provider: string
   balance?: string
-  blocked?: string
+  spend?: KeySpendView
+  blocked?: LimitBlock[]
   limits?: 'not reported' | UnknownText
   /** `unknown: <reason>`: a custom endpoint whose models could not be read now. */
   models: AvailableModel[] | UnknownText

@@ -135,9 +135,11 @@ const inactiveReason = (launch, store, report) => {
   if (!entry) return { code: 'RUNTIME_UNAVAILABLE', params: subject, text: `${runtime} is not available on this node` }
   const model = modelsOf(entry).find((item) => item.id === launch.llmModelIdentifier)
   if (!model) return { code: 'MODEL_NOT_OFFERED', params: subject, text: `${runtime} does not offer ${launch.llmModelIdentifier}` }
-  if (model.blocked) {
-    return { code: 'MODEL_BLOCKED', params: { ...subject, until: model.blocked.until, limit: model.blocked.by },
-      text: `${runtime} · ${launch.llmModelIdentifier} is blocked${model.blocked.until ? ` until ${model.blocked.until}` : ''} (${model.blocked.by})` }
+  if (model.blocked?.length) {
+    // The limit that ends last; one without a date has no known end.
+    const last = model.blocked.find((block) => !block.until) ?? [...model.blocked].sort((a, b) => b.until.localeCompare(a.until))[0]
+    return { code: 'MODEL_BLOCKED', params: { ...subject, until: last.until, limit: last.by, source: last.source },
+      text: `${runtime} · ${launch.llmModelIdentifier} is blocked${last.until ? ` until ${last.until}` : ''} (${last.by})` }
   }
   return null
 }

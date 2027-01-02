@@ -108,7 +108,8 @@ const runtimeRows = (scenario) => {
     runtime('codex_app_server', { version: '0.163.0', latest: '0.163.0', account: 'SIGNED_IN', route: 'BROWSER' }),
     runtime('claude_agent_sdk', { version: '2.1.302', latest: '2.1.304', account: 'SIGNED_IN', route: 'COMMAND_LINE' }),
     runtime('antigravity_cli', { version: '1.4.3', latest: '1.4.3', account: 'SIGNED_OUT', route: 'COMMAND_LINE' }),
-    runtime('grok_build', { installed: false, account: 'NOT_APPLICABLE', route: 'BROWSER' }),
+    // token-area-687: installed, because the example runs and Model Routing's runtimes use it.
+    runtime('grok_build', { version: '1.0.62', latest: '1.0.62', account: 'SIGNED_IN', route: 'BROWSER' }),
     // Its sign-in is a provider key saved in Settings → API Keys.
     runtime('deepseek_harness', { version: '0.9.4', latest: '0.9.4', account: 'SIGNED_OUT', route: 'API_KEY_SETTING' }),
   ]
@@ -139,7 +140,8 @@ const runtimeRows = (scenario) => {
   }
   if (NODE_INSTALL_SCENARIOS.has(scenario)) {
     Object.assign(row('antigravity_cli'), { latest: '1.4.4', skipped: { version: '1.4.4' } })
-    Object.assign(row('grok_build'), { latest: '1.0.62' })
+    // The missing runtime, which this node installs itself.
+    Object.assign(row('grok_build'), { installed: false, version: null, account: 'NOT_APPLICABLE' })
     Object.assign(row('deepseek_harness'), { account: 'SIGNED_IN' })
   }
   if (scenario === 'runtimes_node_mixed') {
@@ -341,12 +343,12 @@ const RUNTIME_ID = 'runtimeKind'
 // ---------------------------------------------------------------- Settings → Model Routing
 // What can run on this node now (every runtime, limit, model, balance and time below is invented; the node reads each
 // runtime live in the product, and "Reading spends no tokens").
-const model = (id, name, contextTokens, blocked) => ({ id, name, ...(contextTokens ? { contextTokens } : {}), ...(blocked ? { blocked } : {}) })
+const model = (id, name, contextTokens, blocked) => ({ id, name, ...(contextTokens ? { contextTokens } : {}), ...(blocked ? { blocked: [{ source: 'provider', ...blocked }] } : {}) })
 export const availableRuntimesReport = (scenario) => {
   if (scenario === 'routing_empty') return { checkedAt: new Date().toISOString(), agentRuntimes: [] }
   const autobyteus = { runtime: 'autobyteus', name: 'AutoByteus', providers: scenario === 'routing_unknown' ? [] : [
     { provider: 'OpenAI', balance: '$12.40', models: [model('gpt-prototype-large', 'GPT Prototype Large', 128000), model('gpt-prototype-mini', 'GPT Prototype Mini', 128000)] },
-    { provider: 'Anthropic', blocked: 'The account has no credit left.', models: [] },
+    { provider: 'Anthropic', blocked: [{ source: 'provider', by: 'no credit left', until: null }], models: [] },
     { provider: 'LM Studio', limits: 'not reported', models: [model('local/prototype-7b', 'Prototype 7B', 32000)] },
     { provider: 'Custom endpoint', limits: 'unknown: the endpoint did not answer', models: 'unknown: the endpoint did not answer' },
   ] }

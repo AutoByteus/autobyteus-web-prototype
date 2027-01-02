@@ -31,6 +31,7 @@
         <button v-else-if="runtime.credentialError.value" type="button" class="self-start" :class="secondaryButton" @click="runtime.initialize">{{ t('settings.vault.retry') }}</button>
         <VaultKeysTab v-else :runtime="runtime" @open-sharing="choose('sharing')" />
       </template>
+      <VaultSpendingTab v-else-if="tab === 'spending'" @open-sharing="choose('sharing')" />
       <template v-else-if="tab === 'sharing'">
         <VaultSharingTab v-if="node.sharingReady" />
         <p v-else-if="loadingSharing" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.checking') }}</p>
@@ -54,30 +55,40 @@ import { provideKeyVault } from '~/stores/keyVaultStore'
 import { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import VaultSharingTab from './VaultSharingTab.vue'
 import VaultKeysTab from './VaultKeysTab.vue'
+import VaultSpendingTab from './VaultSpendingTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
 import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
-const TABS = ['keys', 'other', 'sharing'] as const
+const TABS = ['keys', 'other', 'sharing', 'spending'] as const
 type Tab = typeof TABS[number]
 const route = useRoute()
 const router = useRouter()
 const { step } = useSettingsBar()
 const { bar, stacked } = useSettingsLayout()
-const { t, node, toast, checking, checkAgain, loadingSharing, readSharing, loadingOthers, othersFailed, readOthers } = provideKeyVault()
+const { t, node, toast, checking, checkAgain, loadingSharing, readSharing, loadingOthers, othersFailed, readOthers, readSpend } = provideKeyVault()
 const runtime = useProviderApiKeySectionRuntime()
 const queryTab = () => (TABS as readonly string[]).includes(String(route.query.tab)) ? route.query.tab as Tab : 'keys'
 const tab = ref<Tab>(queryTab())
 watch(() => [route.query.tab, route.query.provider, route.query.owner], () => { if (route.path === '/settings') tab.value = queryTab() })
-/** Stacked, the address follows the tab, so that Back from an entry leads to the list it was opened from. */
-const choose = (id: Tab) => { tab.value = id; if (stacked.value) void router.replace({ path: '/settings', query: { section: 'vault', ...(id === 'keys' ? {} : { tab: id }) } }) }
+/** Stacked, the address follows the tab, so that Back from an entry leads to the list it was opened from. It changes first: a
+ * link's address still names an entry, and the tab shall open its list. */
+const choose = async (id: Tab) => { if (stacked.value) await router.replace({ path: '/settings', query: { section: 'vault', ...(id === 'keys' ? {} : { tab: id }) } }); tab.value = id }
 watch([tab, () => node.value.readable], ([id, readable]) => {
   if (readable && (id === 'sharing' || !node.value.sharingReady)) void readSharing()
+  if (readable && id === 'spending') void readSpend()
   if (readable && id === 'other') void readOthers()
   if (id !== 'keys') runtime.resetCustomProviderDraft()
 })
+/** A tab starts at its top, however far the one before was scrolled. Where the tabs do not all fit, the chosen one comes into view: a link can open the last one. */
+watch(tab, () => { const panel = document.getElementById('vault-panel'); if (panel) panel.scrollTop = 0 }, { flush: 'post' })
+watch([tab, () => node.value.readable], () => {
+  const button = document.getElementById(`vault-tab-${tab.value}`)
+  const row = button?.parentElement
+  if (button && row) row.scrollLeft += Math.min(0, button.getBoundingClientRect().left - row.getBoundingClientRect().left) + Math.max(0, button.getBoundingClientRect().right - row.getBoundingClientRect().right)
+}, { flush: 'post', immediate: true })
 const message = computed(() => toast.value ?? runtime.notification.value)
-const move = (index: number, by: number) => { choose(TABS[(index + by + TABS.length) % TABS.length]!); document.getElementById(`vault-tab-${tab.value}`)?.focus() }
+const move = async (index: number, by: number) => { await choose(TABS[(index + by + TABS.length) % TABS.length]!); document.getElementById(`vault-tab-${tab.value}`)?.focus() }
 /** The keyboard opened over the page: the field that is typed in stays in sight, with its button. */
 const showField = () => { const at = document.activeElement; if (stacked.value && at instanceof HTMLInputElement && at.closest('#vault-panel')) at.scrollIntoView({ block: 'center' }) }
 onMounted(() => { void checkAgain(); void runtime.initialize(); window.visualViewport?.addEventListener('resize', showField) })

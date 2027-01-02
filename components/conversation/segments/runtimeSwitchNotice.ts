@@ -47,14 +47,19 @@ export const runtimeSwitchNotice = (details: unknown, t: Translate, locale: stri
     default: return null;
   }
   const runtime = agentRuntimeName(from.runtimeKind);
+  // token-area-687: whose limit it was: the owner's, or a provider's of AutoByteus. Absent: the runtime's own usage limit, as before.
+  const limited = record(details.limit) && text(details.limit.provider) ? { yours: details.limit.source === 'your_budget', provider: details.limit.provider } : null;
+  const who = limited?.provider ?? runtime;
   const settings = launchSettings(to.llmConfig, t, locale);
   return {
     change: t('turnFailure.switchNotice.change', {
       from: [runtime, from.llmModelIdentifier].join(' · '),
       to: [agentRuntimeName(to.runtimeKind), to.llmModelIdentifier, ...settings].join(' · '),
     }),
-    limit: resetAt === null ? t('turnFailure.switchNotice.reached', { runtime })
-      : t('turnFailure.switchNotice.reset', { runtime, time: localTime(resetAt, locale) }),
+    limit: limited?.yours
+      ? t('spend.switch.budget', { provider: who })
+      : resetAt === null ? t('turnFailure.switchNotice.reached', { runtime: who })
+      : t('turnFailure.switchNotice.reset', { runtime: who, time: localTime(resetAt, locale) }),
     choice,
   };
 };

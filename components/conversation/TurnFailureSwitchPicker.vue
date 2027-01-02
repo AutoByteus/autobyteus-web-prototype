@@ -14,7 +14,7 @@
 
     <template v-else>
       <p v-if="options.length === 0" class="text-sm text-gray-700 dark:text-gray-300" role="status" data-testid="turn-failure-picker-empty">
-        {{ t('turnFailure.picker.empty') }}
+        {{ emptyText ?? t('turnFailure.picker.empty') }}
       </p>
 
       <!-- Settings controls use a light surface, including inside the dark failure card. -->
@@ -84,6 +84,8 @@ const props = defineProps<{
   failed: FailedLaunch;
   /** A switch was sent and is waiting for the node's answer. */
   submitting: boolean;
+  /** token-area-687: said when nothing else can run; absent: the text for a runtime's usage limit. */
+  emptyText?: string;
 }>();
 const emit = defineEmits<{ (event: 'submit', launch: ContinueTurnSwitchTo): void; (event: 'cancel'): void }>();
 const { t } = useLocalization();

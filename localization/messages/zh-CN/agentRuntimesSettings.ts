@@ -45,6 +45,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.status.checkFailedNote": "无法连接更新源。{{name}} 仍可使用。",
   "settings.agentRuntimes.status.skippedFailedCheck": "已跳过版本 {{version}}：它无法在此节点上启动。",
   "settings.agentRuntimes.account.keyInUse": "{{provider}} 密钥：{{label}}",
+  "settings.agentRuntimes.account.keyBudget": "{{provider}} 密钥：{{label}} · 因你的预算而停止",
   "settings.agentRuntimes.account.noKey": "没有使用中的 {{provider}} 密钥",
   "settings.agentRuntimes.account.openVault": "打开密钥库",
   "settings.agentRuntimes.signIn.signedIn": "已登录",

@@ -19,11 +19,13 @@ import { useActiveContextStore } from '~/stores/activeContextStore'
 import { AgentStatus } from '~/types/agent/AgentStatus'
 import {
   FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_SWITCH_SENDER_ID, addEntries, handoverText, changed, continueNoticeText, continuedReply,
-  failureState, isFailureRun, launchOf, openFailureOf, runOf, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
+  failureState, isFailureRun, launchOf, openFailureOf, readingOf, runOf, USAGE_LIMIT_SENDER_ID, switchMarkerText, transcriptOf, type Entry, type Launch, type Refusal,
 } from './turnFailureFixture'
-import { activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
-import { onSwitchProposalUpdated, switchProposalOf } from './switchProposalSimulation'
-import { recordTurn } from '~/prototype/spend/spendCalls'
+import { keepsAccounts, activeIdentityOf, activeIsExhausted, activeIsSignedOut, limitIdentityOf, signedOutIdentityOf } from '~/prototype/runtime-accounts/accountsWorld'
+import { limitFailure, workOnKey } from '~/prototype/spend/spendCalls'
+import { onAutomaticSwitch, onSwitchProposalUpdated, switchProposalOf, type AutomaticSwitch } from './switchProposalSimulation'
+import { resetOf } from '~/services/runContinuation/nodeRuntimeReading'
+import { keyProviderName } from '~/prototype/spend/spendWorld'
 import { applySwitchProposal } from '~/services/runContinuation/switchProposalState'
 import { onSwitchElsewhere, reportSwitch, sameRunIds, type SwitchReport } from './switchElsewhere'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
@@ -46,8 +48,8 @@ const toMessages = (runId: string, entries: Entry[]) => entries.map((entry) => {
   if (entry.kind === 'notice') return { type: 'ai', text: '', timestamp, isComplete: true, segments: [{ type: 'system_task_notification', senderId: entry.senderId, content: entry.content, messageId: null, preface: entry.preface ?? null, ...(entry.details ? { details: entry.details } : {}) }] }
   return {
     type: 'ai', text: 'Error Occurred', timestamp, isComplete: true,
-    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: signedOutIdentity(entry) ? 'RUNTIME_NOT_SIGNED_IN' : entry.code, message: entry.message, errorKind: entry.errorKind, keyProblem: entry.keyProblem, switchProposal: switchProposalOf(entry.turnId),
-      accountIdentityId: (entry.errorKind === 'usage_limit' ? entry.accountIdentityId ?? limitIdentityOf(entry.runtimeKind) : signedOutIdentity(entry)) ?? undefined, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
+    segments: [{ type: 'turn_failure', turnId: entry.turnId, code: signedOutIdentity(entry) ? 'RUNTIME_NOT_SIGNED_IN' : entry.code, message: entry.message, errorKind: entry.errorKind, keyProblem: entry.keyProblem, limitProvider: entry.limitProvider, switchProposal: switchProposalOf(entry.turnId),
+      accountIdentityId: (entry.errorKind === 'usage_limit' ? entry.accountIdentityId ?? (keepsAccounts(entry.runtimeKind) ? limitIdentityOf(entry.runtimeKind) : null) : signedOutIdentity(entry)) ?? undefined, runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model, occurredAt: new Date(entry.ts * 1000).toISOString(),
       // The source card's state (autobyteus-83): a Continue in flight, the last answer that changed nothing, this failure's continue taken.
       pending: failureState.pending[entry.turnId] ?? null,
       refusal: failureState.refusal[entry.turnId] ? { outcome: failureState.refusal[entry.turnId]!.outcome, reason: failureState.refusal[entry.turnId]!.reason } : null,
@@ -63,13 +65,27 @@ export const activeContextOf = (runId: string): any | null => {
 /** What the server says each example run's status is now. The product's own rebuild of a stopped run (it reads Offline) must not win. */
 const scriptedStatus = new Map<string, string>()
 
+/** token-area-687: the turn ends at a limit of the key, when there is one. */
+const stopAtLimit = (runId: string, context: any): boolean => {
+  const failure = limitFailure(runId, launchOf(runId))
+  if (!failure) return false
+  addEntries(runId, [failure])
+  failureState.live[runId] = false
+  if (context) renderRun(runId, context, AgentStatus.Error)
+  return true
+}
+
 /** A message into an example run: it runs as any message, from a standalone box or a Team member's. */
 export const answerExampleRun = async (runId: string, context: any, text: string) => {
   addEntries(runId, [{ kind: 'message', role: 'user', content: text, ts: now() }])
   renderRun(runId, context, AgentStatus.Running)
   await pause(1300)
-  recordTurn(runId, launchOf(runId))
+  if (stopAtLimit(runId, context)) return
+  const near = workOnKey(runId, launchOf(runId))
+  if (near) { addEntries(runId, [near]); renderRun(runId, context, AgentStatus.Running); await pause(1200) }
   addEntries(runId, [{ kind: 'message', role: 'assistant', content: 'Got it. I will take that into account.', ts: now() }])
+  // A key at its stop: this call finished, the next one is not made.
+  if (stopAtLimit(runId, context)) return
   renderRun(runId, context, AgentStatus.Idle)
 }
 
@@ -121,6 +137,9 @@ const runTurn = async (runId: string, reply: string, restoring: boolean) => {
   if (restoring) { show(AgentStatus.Initializing ?? 'initializing'); await pause(650) }
   show(AgentStatus.Running)
   await pause(1500)
+  if (stopAtLimit(runId, activeContextOf(runId))) return
+  const near = workOnKey(runId, launchOf(runId))
+  if (near) addEntries(runId, [near])
   addEntries(runId, [{ kind: 'message', role: 'assistant', content: reply, ts: now() }])
   show(AgentStatus.Idle)
 }
@@ -209,6 +228,25 @@ export const continueFailedTurn = async (runId: string, turnId: string, switchTo
   await runTurn(runId, continuedReply(runId), true)
 }
 
+/** token-area-687: Model Routing with Auto-approve. The node takes the failed turn's one continue, switches the run and says why in one notice. */
+const switchByItself = async (runId: string, turnId: string, { to, chosenBy, reason }: AutomaticSwitch): Promise<void> => {
+  if (openFailureOf(runId) !== turnId || failureState.pending[turnId]) return
+  const failed = transcriptOf(runId).find((entry) => entry.kind === 'failure' && entry.turnId === turnId) as Extract<Entry, { kind: 'failure' }>
+  const from = launchOf(runId)
+  const yours = failed.keyProblem?.problem === 'BUDGET_REACHED'
+  const provider = failed.limitProvider ?? (failed.keyProblem ? keyProviderName(failed.keyProblem.keyring) : null)
+  const side = ({ runtimeKind, model }: Launch) => ({ runtimeKind, llmModelIdentifier: model })
+  failureState.closed[runId] = [...(failureState.closed[runId] ?? []), turnId]
+  failureState.launch[runId] = to
+  addEntries(runId, [{ kind: 'notice', senderId: USAGE_LIMIT_SENDER_ID, ts: now(), preface: handoverText(runId), content: continueNoticeText(),
+    details: { kind: 'runtime_switch', from: side(from), to: { ...side(to), llmConfig: to.llmConfig ?? {} }, chosenBy, reason,
+      resetAt: yours ? null : resetOf(readingOf(runId), from.runtimeKind, from.model) ?? null,
+      ...(provider ? { limit: { source: yours ? 'your_budget' : 'provider', provider } } : {}) } }])
+  failureState.live[runId] = true
+  reportSwitch({ runId, from, to, continued: true })
+  await runTurn(runId, continuedReply(runId), true)
+}
+
 // --- A switch made on another screen (switch-model-settings-820) ----------------------------------------
 
 const sameLaunch = (a: Launch, b: Launch) => a.runtimeKind === b.runtimeKind && a.model === b.model
@@ -264,6 +302,7 @@ const applySwitchElsewhere = (report: SwitchReport) => {
 
 export const installTurnFailureSimulation = (): void => {
   onSwitchElsewhere(applySwitchElsewhere)
+  onAutomaticSwitch((runId, turnId, choice) => { void switchByItself(runId, turnId, choice) })
   // The stream's handler: a change of the switch proposal goes to its card in the open conversation.
   onSwitchProposalUpdated((runId, turnId, state) => {
     const segments = (activeContextOf(runId)?.state.conversation?.messages ?? []).flatMap((message: any) => message.segments ?? [])

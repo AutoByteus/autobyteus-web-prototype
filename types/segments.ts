@@ -121,7 +121,11 @@ export type TurnFailureRefusalOutcome =
  * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
  */
 export interface TurnKeyProblem {
-  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
+  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER'
+    /** token-area-687: the owner's budget; the provider's own limit (balance, quota). */
+    | 'BUDGET_REACHED' | 'PROVIDER_LIMIT_REACHED';
+  /** With BUDGET_REACHED: the month's budget that stopped this turn, as it was then. */
+  budget?: { month: string; amountUsd: number; spentUsd: number; stopWhenLeftUsd: number };
   keyring: string;
   label: string | null;
   vault: { name: string; address: string } | null;
@@ -130,6 +134,8 @@ export interface TurnKeyProblem {
 export interface TurnFailureSegment {
   accountIdentityId?: string;
   keyProblem?: TurnKeyProblem;
+  /** token-area-687: the provider that refused when no labelled key was used (a custom provider, a Google Cloud project). */
+  limitProvider?: string;
   switchProposal?: import('~/types/modelRouting').SwitchProposalReading;
   type: 'turn_failure';
   turnId: string;

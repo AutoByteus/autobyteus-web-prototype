@@ -61,6 +61,15 @@ const modelsOf = (entry: AvailableAgentRuntimesReport['agentRuntimes'][number]):
   return lists.flatMap((models) => typeof models === 'string' ? [] : models);
 };
 
+/**
+ * token-area-687: when the owner's budget lets this model run again, when it blocks it now: the first of the next month. Null: it does
+ * not block it, or the reading does not say.
+ */
+export const budgetBlocksUntil = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string): string | null => {
+  const model = report?.agentRuntimes.filter((entry) => entry.runtime === runtimeKind).flatMap(modelsOf).find((entry) => entry.id === llmModelIdentifier);
+  return model?.blocked?.find((block) => block.source === 'your_budget')?.until ?? null;
+};
+
 /** ISO deadline, null if unknown, undefined if a card needs a different account's reading. */
 export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string, identityId?: string, accountCount?: number): string | null | undefined => {
   if (!report) return null;
@@ -70,7 +79,9 @@ export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind
       if (!('accountIdentityId' in entry) || entry.accountIdentityId !== identityId) return undefined;
     } else if (accountCount != null && accountCount > 1) return null;
     const blocked = modelsOf(entry).find((model) => model.id === llmModelIdentifier)?.blocked;
-    if (blocked?.until) return blocked.until;
+    // The owner's budget is read apart (above); only the provider's is read here (token-area-687, C-11).
+    const until = blocked?.find((block) => block.source === 'provider' && block.until)?.until;
+    if (until) return until;
   }
   return null;
 };

@@ -4,6 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const vaultSettingsMessages = {
   "settings.vault.title": "Key Vault",
   "settings.vault.tab.keys": "API keys",
+  "settings.vault.tab.spending": "Spending",
   "settings.vault.tab.sharing": "Sharing",
   "settings.vault.tab.other": "Others",
   "settings.vault.loading": "Loading keys…",

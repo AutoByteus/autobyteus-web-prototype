@@ -45,6 +45,7 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.status.checkFailedNote": "Couldn't reach the update source. {{name}} still works.",
   "settings.agentRuntimes.status.skippedFailedCheck": "Version {{version}} skipped: it did not start on this node.",
   "settings.agentRuntimes.account.keyInUse": "{{provider}} key: {{label}}",
+  "settings.agentRuntimes.account.keyBudget": "{{provider}} key: {{label}} · Stopped by your budget",
   "settings.agentRuntimes.account.noKey": "No {{provider}} key in use",
   "settings.agentRuntimes.account.openVault": "Open Key Vault",
   "settings.agentRuntimes.signIn.signedIn": "Signed in",

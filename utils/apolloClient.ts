@@ -10,6 +10,7 @@
  * source without an Apollo client, schema, or network boundary. Mutations and
  * subscriptions stay inert.
  */
+import { withSpend } from '~/prototype/spend/spendReport'
 import { NODE_SETTINGS_MUTATIONS, availableRuntimesReport } from '~/prototype/source-observation/node-settings-fixtures.mjs'
 import { withVaultRuntimeKey } from '~/prototype/vault/vaultRuntimeKey'
 import { runtimeAccountsAnswer, withAccountIdentity, withRuntimeAccounts } from '~/prototype/runtime-accounts/accountsNode'
@@ -32,7 +33,8 @@ import { agentIdOfSemanticWorkspace, isSemanticMemoryOperation, semanticFileText
 import { seedDelegatedCopyTasks, withDelegatedCopyTasks, withRunningCopies } from '~/prototype/delegated-copy-tasks/delegatedCopyTasksFixture'
 import { withModelRouting } from '~/prototype/model-routing/modelRoutingFixture'
 // model-routing-baseline-refresh-314 (source d3474a7b99): the node's answers to Settings → Model Routing (status, Decisions, Overview, switches).
-import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, createRoutingStore, modelRoutingAnswer, seedNameOf } from '~/prototype/model-routing/modelRoutingWorld.mjs'
+import { MODEL_ROUTING_MUTATIONS, MODEL_ROUTING_QUERIES, modelRoutingAnswer } from '~/prototype/model-routing/modelRoutingWorld.mjs'
+import { keepRoutingSettings, routingStoreNow } from '~/prototype/model-routing/routingStore'
 // vault-settings-baseline-refresh-779 (source 84956db129): the node's answers to Settings → API Keys while that page is open.
 import { answerProviderKeys, answersProviderKeys } from '~/prototype/provider-keys/providerKeysPage'
 import { withMobileRuns } from '~/prototype/mobile-runs/mobileRunsFixture'
@@ -107,17 +109,12 @@ const localScenario = (): string => {
   try { return localStorage.getItem('autobyteus.prototype.scenario') || 'populated' } catch { return 'populated' }
 }
 
-// model-routing-baseline-refresh-314: the page's settings live in this page's memory (a reload resets them); the seed is hidden.
-let modelRoutingStore: ReturnType<typeof createRoutingStore> | null = null
-const modelRoutingStoreNow = () => {
-  const read = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
-  const peer = read('autobyteus.prototype.context') === 'electron_external'
-  const seed = read('autobyteus.prototype.modelRouting') || (peer ? 'peer' : seedNameOf(null, localScenario()))
-  if (!modelRoutingStore || modelRoutingStore.seedName !== seed) modelRoutingStore = createRoutingStore(seedNameOf(seed, localScenario()))
-  return modelRoutingStore
-}
 const answerModelRouting = (name: string, variables: Record<string, unknown>) =>
-  modelRoutingAnswer(name, variables, modelRoutingStoreNow(), () => availableRuntimesReport(localScenario()))
+{
+  const answer = modelRoutingAnswer(name, variables, routingStoreNow(), () => withSpend(availableRuntimesReport(localScenario()) as any))
+  if (MODEL_ROUTING_MUTATIONS.has(name)) keepRoutingSettings()
+  return answer
+}
 
 // One browser context's fixture state, mirroring the observation node's
 // in-memory state: a created TeamRun is listed as active in later history
@@ -254,6 +251,7 @@ const resolveLocally = async (request: OperationRequest = {}) => {
   let data = operationFixture(name, request.variables || {}, state)
   // The key in use of DeepSeek Harness comes from the simulated vault.
   if (name === 'AgentRuntimes') data = withVaultRuntimeKey(data)
+  if (name === 'AvailableAgentRuntimes' && data?.availableAgentRuntimes) data = { availableAgentRuntimes: withSpend(data.availableAgentRuntimes) }
   // The runtimes' accounts and sign-ins, and whose limits a runtime's report read (prototype/runtime-accounts/accountsNode.ts).
   if (name === 'AgentRuntimes') data = withRuntimeAccounts(data)
   // run-settings-baseline-refresh-820: the hidden running-copies seed (localStorage `autobyteus.prototype.runningCopies`).

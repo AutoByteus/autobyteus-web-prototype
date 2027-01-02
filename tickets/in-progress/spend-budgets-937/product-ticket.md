@@ -1,0 +1,55 @@
+# Product Ticket
+
+## Identity And Scope
+
+- Ticket / request ID: spend-budgets-937 (Project Task autobyteus-937)
+- Title: A monthly budget per API key (Settings → Key Vault → Spending)
+- Status: `In Progress` (logic check by the Solution Designer, then the founder's review)
+- Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-001, app repository, worktree `autobyteus-937-spend-budgets`
+- Critical journey: set or raise this month's budget of a key; go on with a conversation the budget stopped; see what earlier months cost
+- In scope: the Spending tab, the stopped card, the warning before the stop, a blocked key on Agent Runtimes and Model Routing, the phone's card
+- Non-goals: a total over all keys, hard limits at the provider, other nodes' spending
+- Open: DEC-102, what applies from the 1st until a new budget is set. Drawn: last month's budget goes on, marked "same as December"
+
+## Design & Repository Context
+
+- Design repository/root: `autobyteus-web-design`
+- Design ticket worktree: `autobyteus-web-design-worktrees/spend-budgets-937`
+- Design ticket branch: `design/spend-budgets-937`
+- Accepted baseline revision: `d89e77ed` (`origin/personal`)
+- Carried over: only the spending part of `design/token-area-687` (`6d1adf32..d6ade045`), changed from a limit to a monthly budget. That branch stays as it is.
+- Integration target and result: `personal`, pending
+- Runtime isolation record: port 4690, local browser storage only
+- Ticket folder: `tickets/in-progress/spend-budgets-937/`
+
+## Delivery
+
+- UI/UX specification and final pictures: after the founder's confirmation
+- Runnable UI reference entry point: `/settings?section=vault&tab=spending`
+- Starting states: `prototype-scenarios.md`, section "Starting states of spend-budgets-937"
+- Checked in the browser on 2027-01-02: see below
+- User-confirmation reference: none yet
+
+| Checked | Result |
+| --- | --- |
+| $100, stops at $4, $96.00 spent | $4.00 left, stopped |
+| Raised to $300, stops at $3 | $204.00 left |
+| February 1 | $0.00 spent, every budget "same as January"; set to $104 |
+| January seen from February | its own budget and spending |
+| A budget emptied; a key without one; an unused key | No limit; $5.12 spent; $0.00 |
+| Two keys of one provider; a key over its budget | together; -$0.42 left, stopped |
+| Amount "abc" or 0; stop amount as high as the budget | one line says what to enter; nothing is saved |
+| Stopped conversation: Change budget, save, Back to Workspace | the same conversation, now with Continue |
+| A conversation stopped in January, opened on February 1 | Continue, no "Free again" |
+| Warning at 80 %; stop while working | a notice; the card |
+| The phone: Spending at 390 and 320 px, the stopped card | readable; the card offers Switch model only |
+| Chinese | Spending at 390 px |
+
+Not looked at: `slow`, the card in Chinese, "Blocked until" in the list of models.
+
+- Mocked boundaries: all keys, amounts and conversations are invented; the server, the month change and the provider's refusal are simulated in the browser.
+
+## Outcome And Handoff
+
+- Remaining product decisions: DEC-102; the founder's confirmation
+- Next expected action: the Solution Designer checks the logic

@@ -331,6 +331,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
 import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
 import { useSettingsBar, useSettingsLayout } from '~/composables/settings/useSettingsBar';
+import { chatRouteRunId, isAgentOrgRunRoute } from '~/services/workspace/workspaceNavigationService';
 import { useServerStore } from '~/stores/serverStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import ProfileSettings from '~/components/settings/profile/ProfileSettings.vue';
@@ -482,11 +483,21 @@ const selectServerSettings = (mode: ServerSettingsMode = 'quick') => {
   serverSettingsMode.value = mode;
 };
 
+/**
+ * token-area-687 (design): Settings goes back to the conversation it was opened from: an agent run's chat or an Org run. The page before is
+ * read once, when Settings opens, because its own pages are steps in the history too. A Team run is still selected on the workspace page.
+ */
+const cameFrom: unknown = window.history.state?.back;
+const workspaceRoute = () => {
+  const before = router.resolve(typeof cameFrom === 'string' ? cameFrom : '/workspace');
+  const conversation = before.path === '/chat' ? chatRouteRunId(before.query) : before.path === '/workspace' && isAgentOrgRunRoute(before.query);
+  return conversation ? { path: before.path, query: before.query } : { path: '/workspace' };
+};
 const goBackToWorkspace = async (): Promise<void> => {
   const fromMenu = sectionSheetOpen.value && menuStep();
   sectionSheetOpen.value = false;
   try {
-    await (fromMenu ? router.replace({ path: '/workspace', state: PLAIN_STEP }) : router.push('/workspace'));
+    await (fromMenu ? router.replace({ ...workspaceRoute(), state: PLAIN_STEP }) : router.push(workspaceRoute()));
   } catch (error) {
     console.error('settings page back navigation error:', error);
   }

@@ -4,7 +4,8 @@
 //
 // Stand-ins for what a real service would say: the key `wrong` is refused, `offline` gets no answer, and nothing answers at
 // `//nowhere.example.com`. The starting states (`autobyteus.prototype.vault`) are listed in prototype-scenarios.md.
-import { vaultKeyringId, vaultOption, type KeyForm, type KeyVaultView, type Sharing, type VaultKeyring } from '~/types/keyVault'
+import { keySpendOf, setBudget, spendSeed, vaultSpendingOf } from '~/prototype/spend/spendWorld'
+import { hasSpend, vaultKeyringId, vaultOption, type KeyForm, type KeyVaultView, type Sharing, type VaultKeyring } from '~/types/keyVault'
 import {
   addressProblem, askVault, boundNode, loadWorld, saveWorld, wholeAccessKey, type Keyring, type Problem, type VaultNode, type World,
 } from './vaultWorld'
@@ -135,7 +136,7 @@ const randomPart = () => Array.from({ length: 43 }, () => 'ABCDEFGHJKLMNPQRSTUVW
 
 const route = (world: World, method: string, path: string, body: Record<string, any>): { json: unknown; delayMs: number } => {
   const node = world.nodes[boundNode()]
-  const [area, id, part, keyId] = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const [area, id, part, keyId, more] = path.split('/').filter(Boolean).map(decodeURIComponent)
   const slow = world.seed === 'slow'
   const read = (json: () => unknown, delayMs = 60) => ({ json: json(), delayMs: slow ? 4000 : delayMs })
   if (!area) {
@@ -152,6 +153,11 @@ const route = (world: World, method: string, path: string, body: Record<string, 
     // The page reads this once when it opens and again when the Sharing tab opens.
     if (readFails(world, 'sharing_fails', 2)) throw new Refused(503, { code: 'VAULT_UNAVAILABLE' })
     return read(() => sharingOf(node))
+  }
+  if (method === 'GET' && area === 'spend') {
+    if (spendSeed() === 'unavailable') throw new Refused(503, { code: 'SPEND_UNAVAILABLE' })
+    const keys = viewOf(world, node).keyrings.filter((entry) => hasSpend(vaultOption(entry.id)!)).flatMap((entry) => entry.keys)
+    return { json: vaultSpendingOf(node.id, keys.map((key) => key.id)), delayMs: spendSeed() === 'slow' ? 6000 : 120 }
   }
   if (world.seed === 'save_fails') throw new Refused(500, { code: 'SAVE_FAILED' })
   if (area === 'connection') {
@@ -185,6 +191,11 @@ const route = (world: World, method: string, path: string, body: Record<string, 
   }
   const option = vaultOption(id ?? '')
   if (area !== 'keyrings' || !option) throw new Refused(404, { code: 'VAULT_KEY_NOT_FOUND' })
+  if (more === 'budget') {
+    const refused = setBudget(node.id, keyId!, body.amountUsd === null ? null : Number(body.amountUsd), Number(body.stopWhenLeftUsd))
+    if (refused) throw new Refused(422, { code: refused })
+    return { json: keySpendOf(node.id, keyId!), delayMs: 350 }
+  }
   const tested = option === 'QWEN' && Boolean(body.value || body.baseUrl)
   const renamed = method === 'PATCH' && !body.value && !body.baseUrl && !body.servingConfig
   return { json: changeKeys(world, node, method, option, keyId, part === 'in-use', body), delayMs: tested ? 1300 : renamed ? 150 : 350 }

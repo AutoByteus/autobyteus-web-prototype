@@ -9,7 +9,7 @@ export const isAutoByteusEntry = (entry: AvailableAgentRuntimeEntry): entry is A
 export const unknownReason = (value: unknown): string | null =>
   typeof value === 'string' && value.startsWith('unknown: ') ? (value as UnknownText).slice('unknown: '.length) : null
 
-export const blockedCount = (models: AvailableModel[]): number => models.filter((model) => model.blocked).length
+export const blockedCount = (models: AvailableModel[]): number => models.filter((model) => model.blocked?.length).length
 
 /**
  * A time in the user's locale and time zone: "14:35" today, otherwise with its date ("Oct 30, 20:57"). An invalid time
