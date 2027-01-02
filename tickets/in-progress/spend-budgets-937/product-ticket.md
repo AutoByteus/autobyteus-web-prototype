@@ -14,7 +14,7 @@
 - Removing (UI-F-005): each row has one link, which names what goes. "Remove key" where there is a key; the row stays, its empty field has the focus. "Remove" where there is none: the organization itself. Both ask first.
 - The founder's purpose (addition to UI-F-005): "using different accounts" of one provider, for every provider. Adding one, choosing the one in use and putting in a new key must each be obvious. So: "Add organization" everywhere; "Use" beside the ones not in use; a new key is typed over the dots, as in the app today. From two organizations on, the rows have the headings "Organization" and "API key"; one alone has none, and the phone has none.
 - Decided by the founder on 2027-01-02 (UI-F-006), about the word "Change" in the key's field: "why we have a change button? It was so weird. Earlier our UI is cleaner. We don't have change. It's like if you want to change it, just copy paste and save. That's it." The field is the app's own again.
-- Decided by the founder on 2027-01-02 (UI-F-007): the monthly budget has its own place. "because I'm selecting a per month, you know, the budget seems to be a per month budget, kind of really confusing. Is there a global monthly budget UI". Tab "Budgets": the monthly budget of each organization, no month on it, set only there. Tab "Spending": one month; a click changes that month alone, and the form says "Only January 2027". Each open form has one link to the other one: "Monthly budget: $100" and "Only this month". The API keys tab has no budget (proposed and withdrawn: "Okay, I think your idea is better").
+- Decided by the founder on 2027-01-02 (UI-F-007): the monthly budget has its own place. "because I'm selecting a per month, you know, the budget seems to be a per month budget, kind of really confusing. Is there a global monthly budget UI". Tab "Budgets": the monthly budget of each organization, no month on it, set only there. Tab "Spending": one month; a click changes that month alone, and the form says "Only January 2027". The open form of Spending has one link, "Monthly budget: $100", to the line in Budgets. Budgets has none back: beside Save it read as a way of saving (UI-F-008). The API keys tab has no budget (proposed and withdrawn: "Okay, I think your idea is better").
 - Words: "Organization", in Chinese 机构 (组织 is the Agent Org, 账号 is a runtime's account). A label stands as the owner wrote it, after its provider where that is not said already: "Anthropic · Company". Quotes only inside a sentence.
 
 ## Design & Repository Context
@@ -52,7 +52,7 @@
 | January's form still open in February, "Only January" saved | "January has ended. Nothing was saved."; the page and the form show February |
 | Budgets left open over the end of January, $70 saved | February has $70, January stays without a limit |
 | An organization without a key; a node that uses another node's vault | its budget is in Budgets and can be changed there |
-| The links between the two forms; from the stopped card, the notice and Agent Runtimes | the right line is open and in view, also in a low window; the three lead to this month's form |
+| The link from Spending's form to Budgets; the links from the stopped card, the notice and Agent Runtimes | the right line is open and in view, also in a low window; the three lead to this month's form |
 | Amount "abc" or 0; stop amount as high as the budget | one line says what to enter; nothing is saved |
 | Stopped conversation: Change budget, save, Back to Workspace | the same conversation, now with Continue |
 | A conversation stopped in January, opened on February 1 | Continue, no "Free again" |
@@ -82,4 +82,4 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 ## Outcome And Handoff
 
 - Remaining product decisions: the founder's confirmation
-- Next expected action: the Solution Designer checks UI-F-007 and all pages against the contract, then the founder confirms the pages
+- Next expected action: the founder looks; the Solution Designer passed UI-F-007 (f59d9818), and UI-F-008 is done

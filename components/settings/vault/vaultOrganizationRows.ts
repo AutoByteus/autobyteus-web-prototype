@@ -26,7 +26,7 @@ export const useOrganizationRows = () => {
       rows: (new Set(rows.map((row) => row.keyring)).size > 1 ? rows.map((row) => ({ ...row, name: `${row.name} (${GEMINI.exec(keyringName(row.keyring))?.[1]})` })) : rows),
     })).sort((left, right) => left.name.localeCompare(right.name))
   })
-  /** A link from a stopped run, a notice or the other tab names its organization: that line opens. */
+  /** A link from a stopped run, a notice or Spending names its organization: that line opens. */
   const route = useRoute()
   const linked = computed(() => groups.value.flatMap((group) => group.rows).find((row) => row.keyring === route.query.provider && row.spending.label === route.query.organization)?.spending.id)
   /** Once: then the address no longer names it, so coming back to this tab does not open it again. The provider stays for the tab API keys. */

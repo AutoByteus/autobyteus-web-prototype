@@ -122,8 +122,6 @@ const tokenAreaMessages = {
   'spend.editMonthly': '{{budget}}. Change the monthly budget for {{label}}',
   'spend.form.title': 'Only {{month}}',
   'spend.form.monthly': 'Monthly budget: {{budget}}',
-  'spend.form.thisMonth': 'Only this month',
-  'spend.form.thisMonthHas': 'Only this month: {{budget}}',
   'spend.form.stop': 'Agents stop at',
   'spend.form.left': 'left',
   'spend.amountInvalid': 'Enter an amount from $0.01 to $1,000,000, or nothing.',

@@ -1,5 +1,5 @@
 <template>
-  <!-- A budget opened in its line: the monthly one (Budgets), or with `month` that month's own (Spending), which says so. Each form leads to the other. -->
+  <!-- A budget opened in its line: the monthly one (Budgets), or with `month` that month's own (Spending), which says so and leads to the monthly one. -->
   <form class="flex flex-wrap items-end gap-3" novalidate data-testid="vault-budget-form" @submit.prevent="save" @keydown.esc.stop="emit('close')">
     <p v-if="month" class="w-full font-medium text-gray-900" data-testid="vault-budget-title">{{ t('spend.form.title', { month: monthName(month) }) }}</p>
     <label class="block text-xs text-gray-500">{{ t(month ? 'spend.column.budget' : 'spend.column.monthlyBudget') }}
@@ -20,7 +20,7 @@
       <button type="button" :class="secondaryButton" data-testid="vault-budget-cancel" @click="emit('close')">{{ t('settings.vault.cancel') }}</button>
     </div>
     <!-- Like a change of the tab, it adds no step to Back. -->
-    <NuxtLink replace :to="{ path: '/settings', query: { section: 'vault', tab: month ? 'budgets' : 'spending', provider: keyring, organization: spending.label } }" class="inline-flex min-h-9 items-center" :class="linkButton" data-testid="vault-budget-other">{{ other }}</NuxtLink>
+    <NuxtLink v-if="month" replace :to="{ path: '/settings', query: { section: 'vault', tab: 'budgets', provider: keyring, organization: spending.label } }" class="inline-flex min-h-9 items-center" :class="linkButton" data-testid="vault-budget-monthly">{{ t('spend.form.monthly', { budget: spending.monthlyBudget ? amount(spending.monthlyBudget.budgetUsd) : t('spend.none') }) }}</NuxtLink>
     <p v-if="wrong" :id="noteId" class="w-full text-xs text-red-600" role="alert" data-testid="vault-budget-error">{{ wrong === 'ended' ? t('spend.monthEnded', { month: monthName(ended) }) : t(wrong === 'amount' ? 'spend.amountInvalid' : 'spend.stopInvalid') }}</p>
   </form>
 </template>
@@ -39,11 +39,6 @@ const { amount, month: monthName, readAmount } = useSpendFormat()
 
 /** What counts while the month's own is empty: gray in the fields. */
 const usual = computed(() => props.month ? props.spending.monthlyBudget : null)
-const other = computed(() => {
-  const { month, spending: { monthlyBudget, singleMonthBudget } } = props
-  if (month) return t('spend.form.monthly', { budget: monthlyBudget ? amount(monthlyBudget.budgetUsd) : t('spend.none') })
-  return singleMonthBudget ? t('spend.form.thisMonthHas', { budget: amount(singleMonthBudget.budgetUsd) }) : t('spend.form.thisMonth')
-})
 const noteId = useId()
 const typed = ref('')
 const typedStop = ref('')

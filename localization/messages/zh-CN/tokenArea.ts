@@ -115,8 +115,6 @@ const tokenAreaMessages = {
   'spend.editMonthly': '{{budget}}。更改 {{label}} 的每月预算',
   'spend.form.title': '仅{{month}}',
   'spend.form.monthly': '每月预算：{{budget}}',
-  'spend.form.thisMonth': '仅本月',
-  'spend.form.thisMonthHas': '仅本月：{{budget}}',
   'spend.form.stop': '智能体停止于',
   'spend.form.left': '剩余',
   'spend.amountInvalid': '请输入 $0.01 到 $1,000,000 之间的金额，或留空。',
