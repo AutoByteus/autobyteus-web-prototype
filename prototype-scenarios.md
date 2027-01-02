@@ -288,7 +288,7 @@ Set the key in the browser console, then reload. Reset: `localStorage.clear()`, 
 
 Workspace → supplier-review → Research Assistant has one conversation per case: "Summarise the tender documents" (one model; after a message there the Token tab has a measured speed), "Move the price calculator to the new rates" (three runtimes, one without a price), "Translate the product sheets" ("Company", then "Private"), "Plan the autumn newsletter" (a subscription), "Describe the product photos" (paid per token, no key known), "Index the 2025 archive" (earlier usage of several runtimes, a removed key), "Rename the supplier folders" (earlier usage of one runtime and model), "Tag the old invoices" and "Sort the support inbox" (a local model). Teams and Orgs: prototype-workspace → Product Review Team → "Review the pricing page copy", and Product Launch Org → "Coordinate the synthetic launch review" → analyst.
 
-## Starting states of spend-budgets-937 (Key Vault → Spending, the stopped conversation)
+## Starting states of spend-budgets-937 (Key Vault → Budgets and Spending, the stopped conversation)
 
 Set the key in the browser console, then reload. Reset: `localStorage.clear()`, reload. Every figure and key is invented.
 

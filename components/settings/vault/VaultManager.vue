@@ -7,7 +7,7 @@
     <div v-show="!step" class="pt-2 md:pt-6" :class="pageSides">
       <!-- The menu beside it already says where this is. -->
       <h2 class="sr-only">{{ t('settings.vault.title') }}</h2>
-      <div v-if="node.readable" :class="tabList" role="tablist" :aria-label="t('settings.vault.title')">
+      <div v-if="node.readable" :class="[tabList, 'max-sm:gap-[1.125rem]']" role="tablist" :aria-label="t('settings.vault.title')">
         <button
           v-for="(id, index) in TABS" :id="`vault-tab-${id}`" :key="id" type="button" role="tab" :aria-selected="tab === id" aria-controls="vault-panel" :tabindex="tab === id ? 0 : -1"
           :class="tabButton(tab === id)" :data-testid="`vault-tab-${id}`"
@@ -31,6 +31,7 @@
         <button v-else-if="runtime.credentialError.value" type="button" class="self-start" :class="secondaryButton" @click="runtime.initialize">{{ t('settings.vault.retry') }}</button>
         <VaultKeysTab v-else :runtime="runtime" @open-sharing="choose('sharing')" />
       </template>
+      <VaultBudgetsTab v-else-if="tab === 'budgets'" @open-sharing="choose('sharing')" />
       <VaultSpendingTab v-else-if="tab === 'spending'" @open-sharing="choose('sharing')" />
       <template v-else-if="tab === 'sharing'">
         <VaultSharingTab v-if="node.sharingReady" />
@@ -55,12 +56,13 @@ import { provideKeyVault } from '~/stores/keyVaultStore'
 import { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import VaultSharingTab from './VaultSharingTab.vue'
 import VaultKeysTab from './VaultKeysTab.vue'
+import VaultBudgetsTab from './VaultBudgetsTab.vue'
 import VaultSpendingTab from './VaultSpendingTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
 import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
-const TABS = ['keys', 'other', 'sharing', 'spending'] as const
+const TABS = ['keys', 'other', 'sharing', 'budgets', 'spending'] as const
 type Tab = typeof TABS[number]
 const route = useRoute()
 const router = useRouter()
@@ -70,13 +72,13 @@ const { t, node, toast, checking, checkAgain, loadingSharing, readSharing, loadi
 const runtime = useProviderApiKeySectionRuntime()
 const queryTab = () => (TABS as readonly string[]).includes(String(route.query.tab)) ? route.query.tab as Tab : 'keys'
 const tab = ref<Tab>(queryTab())
-watch(() => [route.query.tab, route.query.provider, route.query.owner], () => { if (route.path === '/settings') tab.value = queryTab() })
+watch(() => [route.query.tab, route.query.provider, route.query.owner, route.query.organization], () => { if (route.path === '/settings') tab.value = queryTab() })
 /** Stacked, the address follows the tab, so that Back from an entry leads to the list it was opened from. It changes first: a
  * link's address still names an entry, and the tab shall open its list. */
 const choose = async (id: Tab) => { if (stacked.value) await router.replace({ path: '/settings', query: { section: 'vault', ...(id === 'keys' ? {} : { tab: id }) } }); tab.value = id }
 watch([tab, () => node.value.readable], ([id, readable]) => {
   if (readable && (id === 'sharing' || !node.value.sharingReady)) void readSharing()
-  if (readable && id === 'spending') void readSpend()
+  if (readable && (id === 'budgets' || id === 'spending')) void readSpend()
   if (readable && id === 'other') void readOthers()
   if (id !== 'keys') runtime.resetCustomProviderDraft()
 })
