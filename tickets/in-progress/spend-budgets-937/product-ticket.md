@@ -12,7 +12,8 @@
 - Decided by the founder on 2027-01-02 (DEC-102, DEC-106): "there's a global monthly budget, and that value is carried to every month. And then I can update the every month budget individually." The form has the choice "Every month" / "Only January" (UI-F-004). He had the mark "same as December" under a budget removed (UI-F-003): "I think this makes the UI not clean ... we don't need this."
 - Decided by the founder on 2027-01-02 (SR-011, UI-F-005): "The budget should not be bonded to the key ... my key expired and I need to remove the key and then I need to just update the key." Budget, spending, label and "In use" belong to a provider organization, which has a key or none.
 - Removing (UI-F-005): each row has one link, which names what goes. "Remove key" where there is a key; the row stays, its empty field has the focus. "Remove" where there is none: the organization itself. Both ask first.
-- The founder's purpose (addition to UI-F-005): "using different accounts" of one provider, for every provider. Adding one, choosing the one in use and putting in a new key must each be obvious. So: "Add organization" everywhere; "Use" beside the ones not in use; the word "Change" in each saved key's field (also in Others, the same field). From two organizations on, the rows have the headings "Organization" and "API key"; one alone has none, and the phone has none.
+- The founder's purpose (addition to UI-F-005): "using different accounts" of one provider, for every provider. Adding one, choosing the one in use and putting in a new key must each be obvious. So: "Add organization" everywhere; "Use" beside the ones not in use; a new key is typed over the dots, as in the app today. From two organizations on, the rows have the headings "Organization" and "API key"; one alone has none, and the phone has none.
+- Decided by the founder on 2027-01-02 (UI-F-006), about the word "Change" in the key's field: "why we have a change button? It was so weird. Earlier our UI is cleaner. We don't have change. It's like if you want to change it, just copy paste and save. That's it." The field is the app's own again.
 - Words: "Organization", in Chinese 机构 (组织 is the Agent Org, 账号 is a runtime's account). A label stands as the owner wrote it, after its provider where that is not said already: "Anthropic · Company". Quotes only inside a sentence.
 
 ## Design & Repository Context
@@ -60,7 +61,7 @@
 | The organization in use removed | "No key in use. Choose one."; a conversation that needs it: "No Anthropic key in use" |
 | None in use and only organizations without a key: a key entered | that organization is in use at once |
 | Key removed while a run is running | the run goes on with the key it has; stopped or refused, it needs the new one |
-| One organization only | no headings, "Default" prefilled, Change and Enter |
+| One organization only | no headings, "Default" prefilled; a new key typed over the dots, Enter |
 | A connected node, the one in use without a key | "No key", in use, nothing to change there; another one can be used |
 | Qwen without a key (key and address), Gemini, LM Studio, web search | work the same |
 | DeepSeek Harness, its organization without a key | "DeepSeek · Company · No key", Open Key Vault |
@@ -76,4 +77,4 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 ## Outcome And Handoff
 
 - Remaining product decisions: the founder's confirmation
-- Next expected action: the founder looks; the Solution Designer passed UI-F-005 (4ef146d4) on 2027-01-02
+- Next expected action: the Solution Designer checks UI-F-006, then the founder confirms the pages

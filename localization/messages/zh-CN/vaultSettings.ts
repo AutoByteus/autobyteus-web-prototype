@@ -15,7 +15,6 @@ const vaultSettingsMessages = {
   "settings.vault.checkAgain": "重新检查",
   "settings.vault.save": "保存",
   "settings.vault.cancel": "取消",
-  "settings.vault.change": "更改",
   "settings.vault.copy": "复制",
   "settings.vault.copied": "已复制",
   "settings.vault.copyAria": "复制 {{what}}",
