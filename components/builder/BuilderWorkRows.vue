@@ -139,3 +139,4 @@ const openMember = (work: Work, agentRunId: string | null) => {
 /* A member's age repeats its team's; it shows under the pointer only, as in the app's narrow run list. */
 .builder-rows { container: workspace-history-panel / inline-size; }
 </style>
+<style scoped src="./builderRows.css"></style>

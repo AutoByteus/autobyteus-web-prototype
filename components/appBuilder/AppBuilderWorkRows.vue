@@ -1,6 +1,7 @@
 <template>
   <!-- His conversations with the App Builder, under its row, as the Agent Builder's (BuilderWorkRows.vue). While a team builds a part, or stands still with it, an
-       arrow folds and unfolds the team below it: the rows of the app's run lists (AgentRunTaskRows.vue). -->
+       arrow folds and unfolds the team below it: the rows of the app's run lists (AgentRunTaskRows.vue). A click on the row opens the
+       conversation and unfolds them; on the one that is open it folds and unfolds, as a team's row in the run lists. -->
   <ul v-if="shown.length" class="builder-rows" data-test="app-builder-work-rows" :aria-label="t('appBuilder.rows.aria')">
     <li v-for="work in shown" :key="work.id" class="mt-px first:mt-0.5">
       <div class="group relative">
@@ -8,7 +9,8 @@
         :to="`/app-builder/${work.id}`"
         class="flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
         :class="work.id !== openId ? 'text-gray-700 hover:bg-gray-100' : memberOpen ? 'font-semibold text-gray-900 hover:bg-gray-100' : 'bg-gray-100 font-semibold text-gray-900'"
-        :aria-current="work.id === openId && !memberOpen ? 'page' : undefined"
+        :aria-current="isOpenItself(work) ? 'page' : undefined"
+        :aria-expanded="hasTeam(work) ? isUnfolded(work) : undefined"
         :title="[nameOf(work), work.target && work.sentence, statusText(work)].filter(Boolean).join(' · ')"
         data-test="app-builder-work-row"
         :data-work="work.id"
@@ -29,7 +31,7 @@
         :aria-label="arrowLabel(work)"
         :title="arrowLabel(work)"
         data-test="app-builder-work-arrow"
-        @click="fold(work)"
+        @click="setUnfolded(work, !isUnfolded(work))"
       ><Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform motion-reduce:transition-none" :class="isUnfolded(work) ? 'rotate-0' : '-rotate-90'" aria-hidden="true" /></button>
       <button
         type="button"
@@ -98,15 +100,22 @@ const statusText = (work: AppWork) => t(agentActivityPresentation({ status: stor
 const runIdOf = (work: AppWork) => appBuilderRunId(work.id)
 /** A part is open: its team is below the row, also while it stands still. */
 const hasTeam = (work: AppWork) => work.teams.some((team) => !team.done)
-const unfolded = ref<Record<string, boolean>>({})
-const isUnfolded = (work: AppWork) => unfolded.value[work.id] ?? false
-const fold = (work: AppWork) => { unfolded.value = { ...unfolded.value, [work.id]: !isUnfolded(work) } }
+const isUnfolded = (work: AppWork) => store.unfolded[work.id] ?? false
+const setUnfolded = (work: AppWork, value: boolean) => { store.unfolded = { ...store.unfolded, [work.id]: value } }
 const arrowLabel = (work: AppWork) => t(isUnfolded(work) ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: nameOf(work) })
 /** The conversation of a member is open, not the App Builder's: its own row is the marked one. */
 const memberOpen = computed(() => Boolean(openId.value && collaboration.selectedChild(appBuilderRunId(openId.value))))
-const openRow = (work: AppWork) => { collaboration.selectStandaloneRun(runIdOf(work)); center.showChat(); layout.closeMobileMenu() }
+const isOpenItself = (work: AppWork) => work.id === openId.value && !memberOpen.value
+const showItself = (work: AppWork) => { collaboration.selectStandaloneRun(runIdOf(work)); center.showChat(); layout.closeMobileMenu() }
+/** The row opens the conversation (its link leads there) and unfolds the team, also one that comes later. The one that is open itself folds and
+    unfolds; a menu over the page (narrow window) then stays open, so that he sees it. */
+const openRow = (work: AppWork) => {
+  if (isOpenItself(work) && hasTeam(work)) { setUnfolded(work, !isUnfolded(work)); center.showChat(); return }
+  if (!isOpenItself(work)) setUnfolded(work, true)
+  showItself(work)
+}
 const openMember = (work: AppWork) => { if (work.id !== openId.value) void router.push(`/app-builder/${work.id}`); center.showChat(); layout.closeMobileMenu() }
-const openItself = (work: AppWork) => { openRow(work); if (work.id !== openId.value) void router.push(`/app-builder/${work.id}`) }
+const openItself = (work: AppWork) => { showItself(work); if (work.id !== openId.value) void router.push(`/app-builder/${work.id}`) }
 
 const minute = ref(0)
 let timer: ReturnType<typeof setInterval> | null = null
@@ -128,3 +137,4 @@ const remove = async () => {
 <style scoped>
 .builder-rows { container: workspace-history-panel / inline-size; }
 </style>
+<style scoped src="../builder/builderRows.css"></style>
