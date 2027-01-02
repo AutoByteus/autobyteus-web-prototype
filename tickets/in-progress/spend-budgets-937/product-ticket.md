@@ -4,8 +4,8 @@
 
 - Ticket / request ID: spend-budgets-937 (Project Task autobyteus-937)
 - Title: A monthly budget per provider organization (Settings → Key Vault → Budgets and Spending)
-- Status: `In Progress` (logic check by the Solution Designer, then the founder's review)
-- Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-011, app repository, worktree `autobyteus-937-spend-budgets`
+- Status: `In Progress` (approved and specified; integration into `personal` waits for the founder's look at the last pages)
+- Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-016, app repository, worktree `autobyteus-937-spend-budgets`
 - Critical journey: exchange or remove a key without touching its organization; set an organization's monthly budget, or give this month its own; go on with a conversation the budget stopped; see what earlier months cost
 - In scope: the Budgets and Spending tabs, the stopped card, the warning before the stop, the API keys tab, a blocked organization on Agent Runtimes and Model Routing, the names in Token Statistics, the phone's card
 - Non-goals: a total over all organizations, hard limits at the provider, other nodes' spending
@@ -22,7 +22,7 @@
 - Design repository/root: `autobyteus-web-design`
 - Design ticket worktree: `autobyteus-web-design-worktrees/spend-budgets-937`
 - Design ticket branch: `design/spend-budgets-937`
-- Accepted baseline revision: `d89e77ed` (`origin/personal`)
+- Accepted baseline revision: `d89e77ed` (`origin/personal`); `personal` at `83086760` merged in `276bb603`, without conflicts
 - Carried over: only the spending part of `design/token-area-687` (`6d1adf32..d6ade045`), changed from a limit to a monthly budget. That branch stays as it is.
 - Integration target and result: `personal`, pending
 - Runtime isolation record: port 4690, local browser storage only
@@ -30,11 +30,12 @@
 
 ## Delivery
 
-- UI/UX specification and final pictures: after the founder's confirmation
+- UI/UX specification: `ui-ux-spec.md`; texts: `ui-copy.md`; final pictures: `visual-references/`, 60
 - Runnable UI reference entry points: `/settings?section=vault&tab=budgets`, `/settings?section=vault&tab=spending`
 - Starting states: `prototype-scenarios.md`, section "Starting states of spend-budgets-937"
 - Checked in the browser on 2027-01-02: see below
-- User-confirmation reference: none yet
+- User-confirmation reference: the founder, 2027-01-02, in `requirements-doc.md` SR-016: "if you don't find any problem, it's one automatic approval from my side". The Solution Designer found nothing more
+- Parts: A, organizations and keys, is built now (autobyteus-1097); B, budgets and spending, later. The specification marks each rule
 
 | Checked | Result |
 | --- | --- |
@@ -81,5 +82,5 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 
 ## Outcome And Handoff
 
-- Remaining product decisions: the founder's confirmation
-- Next expected action: the founder looks; the Solution Designer passed UI-F-007 (f59d9818), and UI-F-008 is done
+- Remaining product decisions: none
+- Next expected action: the Solution Designer says whether the founder wants anything changed; then integration into `personal` and the move to `tickets/done/`
