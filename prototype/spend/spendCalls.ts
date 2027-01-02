@@ -18,7 +18,7 @@ const isSpendRun = (runId: string) => /^(run|mx)-tk-/.test(runId)
 const now = () => Date.now() / 1000
 
 /** The month's budget, as a card or a notice says it. */
-const budgetFacts = ({ budget, spentUsd }: KeySpend) => ({ month: thisMonth(), amountUsd: budget!.amountUsd, spentUsd, stopWhenLeftUsd: budget!.stopWhenLeftUsd })
+const budgetFacts = ({ budget, spentUsd, leftUsd }: KeySpend) => ({ month: thisMonth(), amountUsd: budget!.amountUsd, spentUsd, leftUsd: leftUsd!, stopWhenLeftUsd: budget!.stopWhenLeftUsd })
 /** Why the run can't call its model now: the failed turn, or null. */
 export const limitFailure = (runId: string, launch: Launch): Extract<Entry, { kind: 'failure' }> | null => {
   const provider = isSpendRun(runId) ? PROVIDER_OF(launch) : null

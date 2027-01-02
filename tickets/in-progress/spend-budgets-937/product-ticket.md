@@ -5,7 +5,7 @@
 - Ticket / request ID: spend-budgets-937 (Project Task autobyteus-937)
 - Title: A monthly budget per API key (Settings → Key Vault → Spending)
 - Status: `In Progress` (logic check by the Solution Designer, then the founder's review)
-- Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-001, app repository, worktree `autobyteus-937-spend-budgets`
+- Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-003, app repository, worktree `autobyteus-937-spend-budgets`
 - Critical journey: set or raise this month's budget of a key; go on with a conversation the budget stopped; see what earlier months cost
 - In scope: the Spending tab, the stopped card, the warning before the stop, a blocked key on Agent Runtimes and Model Routing, the phone's card
 - Non-goals: a total over all keys, hard limits at the provider, other nodes' spending
@@ -41,15 +41,18 @@
 | Amount "abc" or 0; stop amount as high as the budget | one line says what to enter; nothing is saved |
 | Stopped conversation: Change budget, save, Back to Workspace | the same conversation, now with Continue |
 | A conversation stopped in January, opened on February 1 | Continue, no "Free again" |
-| Warning at 80 %; stop while working | a notice; the card |
+| Warning at 80 %; stop while working | a notice, which says at what amount agents stop (nothing when no amount is set); the card |
+| Model Routing → Runtimes | the spending of its budget, without what is left, so that it can't be taken for the provider's balance |
 | The phone: Spending at 390 and 320 px, the stopped card | readable; the card offers Switch model only |
-| Chinese | Spending at 390 px |
+| Chinese | Spending at 390 px; the card, the notice and Runtimes; the phone's card |
 
-Not looked at: `slow`, the card in Chinese, "Blocked until" in the list of models.
+The Solution Designer checked cbf4ac82 on 2027-01-02: the logic is right; UI-F-001 (the notice's stop amount) and UI-F-002 (Runtimes) are corrected. He looked at the page while it loads.
+
+Not looked at: "Blocked until" in the list of models.
 
 - Mocked boundaries: all keys, amounts and conversations are invented; the server, the month change and the provider's refusal are simulated in the browser.
 
 ## Outcome And Handoff
 
 - Remaining product decisions: DEC-102; the founder's confirmation
-- Next expected action: the Solution Designer checks the logic
+- Next expected action: the Solution Designer checks the two corrections, then asks the founder to look

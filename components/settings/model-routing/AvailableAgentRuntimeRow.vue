@@ -84,11 +84,11 @@ const locale = computed(() => String(resolvedLocale.value || 'en'))
 const external = computed<ExternalAgentRuntimeEntry | null>(() => (isAutoByteusEntry(props.entry) ? null : props.entry))
 const autobyteus = computed<AutoByteusEntry | null>(() => (isAutoByteusEntry(props.entry) ? props.entry : null))
 
-const { money, amount, leftText } = useSpendFormat()
-/** What the key in use spent this month, of its budget if it has one. */
+const { money, amount } = useSpendFormat()
+/** What the key in use spent this month, of its budget if it has one. What is left is not said: beside the provider's balance it would read as money. */
 const spendFacts = (spend: KeySpendView, unknown: string) => typeof spend === 'string' ? [t(unknown, { reason: unknownReason(spend) ?? '' })] : [
   ...(spend.state === 'reached' ? [{ text: t('spend.stoppedByBudget'), class: 'font-medium text-amber-700' }] : []),
-  ...(spend.budget ? [t('spend.spentOf', { spent: money(spend.spentUsd), budget: amount(spend.budget.amountUsd) }), leftText(spend.leftUsd!)] : [t('spend.spentThisMonth', { spent: money(spend.spentUsd) })]),
+  ...(spend.budget ? [t('spend.spentOf', { spent: money(spend.spentUsd), budget: amount(spend.budget.amountUsd) })] : [t('spend.spentThisMonth', { spent: money(spend.spentUsd) })]),
 ]
 const remainingClass = (percent: number | null) =>
   percent === null ? 'text-gray-500' : percent <= 0 ? 'font-medium text-red-700' : percent < 20 ? 'text-amber-700' : 'text-gray-700'

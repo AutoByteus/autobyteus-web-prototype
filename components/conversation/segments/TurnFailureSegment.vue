@@ -208,7 +208,7 @@ const { amount, money, month, day, leftText } = useSpendFormat();
 const limitFacts = computed(() => {
   const { budget, label } = keyProblem.value ?? {};
   const key = label ? [t('spend.key', { label })] : [];
-  if (budget) return [...key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.amountUsd - budget.spentUsd),
+  if (budget) return [...key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.leftUsd),
     ...(stopped.value === 'yes' ? [t('spend.card.freeAgain', { date: day(freeAgain.value!) })] : [])];
   return [...key, ...(resetText.value ? [resetText.value] : limitRead.value ? [t(label ? 'spend.card.check' : 'spend.card.checkOnly', { provider: limitProvider.value })] : [])];
 });

@@ -110,9 +110,10 @@ const { amount, money, month, leftText } = useSpendFormat();
 const onPhone = isMobileRemoteAccessRuntime();
 const nearStop = computed(() => {
   if (props.segment.senderId !== BUDGET_NEAR_SENDER_ID) return null;
-  const { keyring, label, ...budget } = props.segment.details as { keyring: string; label: string; month: string; amountUsd: number; spentUsd: number };
+  const { keyring, label, ...budget } = props.segment.details as { keyring: string; label: string; month: string; amountUsd: number; spentUsd: number; leftUsd: number; stopWhenLeftUsd: number };
   const key = t('spend.card.key', { provider: t(`settings.vault.keyring.${vaultOption(keyring)}`), label });
-  const facts = [key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.amountUsd - budget.spentUsd)];
+  const facts = [key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.leftUsd),
+    ...(budget.stopWhenLeftUsd > 0 ? [t('spend.stopsAt', { amount: amount(budget.stopWhenLeftUsd) })] : [])];
   return { facts, keyring, label };
 });
 const openVault = () => { const { keyring, label: key } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), key } }); };

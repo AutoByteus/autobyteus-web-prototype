@@ -125,7 +125,7 @@ export interface TurnKeyProblem {
     /** token-area-687: the owner's budget; the provider's own limit (balance, quota). */
     | 'BUDGET_REACHED' | 'PROVIDER_LIMIT_REACHED';
   /** With BUDGET_REACHED: the month's budget that stopped this turn, as it was then. */
-  budget?: { month: string; amountUsd: number; spentUsd: number; stopWhenLeftUsd: number };
+  budget?: { month: string; amountUsd: number; spentUsd: number; leftUsd: number; stopWhenLeftUsd: number };
   keyring: string;
   label: string | null;
   vault: { name: string; address: string } | null;

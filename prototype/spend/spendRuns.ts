@@ -16,7 +16,7 @@ const talk = (request: string, answer: string, minutes: number): ExampleRun['tra
 const base = { root: SPEND_ROOT, node: 'spend' as const, suggestion: { runtimeKind: CODEX, model: 'gpt-6.1-terra' } }
 
 /** The stop of two of the runs: this month's budget of DeepSeek "Company" (spendWorld.ts). */
-const STOPPED = { month: new Date().toISOString().slice(0, 7), amountUsd: 100, spentUsd: 96, stopWhenLeftUsd: 4 }
+const STOPPED = { month: new Date().toISOString().slice(0, 7), amountUsd: 100, spentUsd: 96, leftUsd: 4, stopWhenLeftUsd: 4 }
 
 export const SPEND_RUNS: readonly ExampleRun[] = [
   { ...base, runId: TENDER_RUN_ID, summary: 'Summarise the tender documents', launch: { runtimeKind: AB, model: 'claude-sonnet-5-5' },
