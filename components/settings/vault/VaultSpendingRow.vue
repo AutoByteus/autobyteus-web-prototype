@@ -4,7 +4,7 @@
     <td class="break-words p-0 py-2 pr-3 text-gray-900"><span class="sr-only">{{ `${provider}, ` }}</span>{{ name }}</td>
     <td class="p-0 py-2 text-right tabular-nums text-gray-900">
       <template v-if="earlier">{{ budgetText }}</template>
-      <button v-else ref="value" type="button" class="tabular-nums max-lg:-my-3" :class="linkButton" :aria-label="t(month ? 'spend.edit' : 'spend.editMonthly', { budget: budgetText, label: `${provider} ${name}` })" :aria-expanded="editing ? 'true' : 'false'" data-testid="vault-budget-edit" @click="edit">{{ budgetText }}</button>
+      <button v-else ref="value" type="button" class="tabular-nums max-lg:-my-3" :class="linkButton" :aria-label="t(month ? 'spend.edit' : 'spend.editMonthly', { budget: budgetText, label: `${provider} ${name}` })" :aria-expanded="editing ? 'true' : 'false'" data-testid="vault-budget-edit" @click="edit('budget')">{{ budgetText }}</button>
     </td>
     <template v-if="month">
       <td class="p-0 py-2 text-right tabular-nums text-gray-900">{{ money(spend.spentUsd) }}</td>
@@ -13,11 +13,12 @@
         <template v-if="spend.budget && !earlier">{{ money(spend.budget.leftUsd) }}<span v-if="spend.budget.state === 'reached'" class="block text-xs font-medium text-amber-700" data-testid="vault-budget-stopped">{{ t('spend.stopped') }}</span><span v-else-if="spend.budget.stopWhenLeftUsd" class="block text-xs text-gray-500" data-testid="vault-budget-stops">{{ t('spend.stopsAt', { amount: amount(spend.budget.stopWhenLeftUsd) }) }}</span></template>
       </td>
     </template>
-    <td v-else class="p-0 py-2 text-right tabular-nums text-gray-900" data-testid="vault-budget-stops">{{ budget ? t('spend.left', { amount: amount(budget.stopWhenLeftUsd) }) : '' }}</td>
+    <!-- Both amounts can be changed, so both open the form, each with the cursor in its own field. -->
+    <td v-else class="p-0 py-2 text-right tabular-nums" data-testid="vault-budget-stops"><button v-if="budget" ref="stopValue" type="button" class="tabular-nums max-lg:-my-3" :class="linkButton" :aria-label="t('spend.editStop', { stop: stopText, label: `${provider} ${name}` })" :aria-expanded="editing ? 'true' : 'false'" data-testid="vault-budget-stop-edit" @click="edit('stop')">{{ stopText }}</button></td>
   </tr>
   <tr v-if="editing && !earlier">
     <td class="vault-spending-wide p-0" aria-hidden="true"></td>
-    <td :colspan="month ? 4 : 3" class="p-0 pb-4 pt-2"><VaultBudgetForm ref="form" :keyring="keyring" :spending="spending" :month="month" :linked="linked" @close="close" /></td>
+    <td :colspan="month ? 4 : 3" class="p-0 pb-4 pt-2"><VaultBudgetForm ref="form" :keyring="keyring" :spending="spending" :month="month" :linked="linked" :start="opened" @close="close" /></td>
   </tr>
 </template>
 
@@ -36,10 +37,15 @@ const earlier = computed(() => Boolean(props.month) && props.month !== props.spe
 const budget = computed(() => props.month ? spend.value.budget : props.spending.monthlyBudget)
 const budgetText = computed(() => budget.value ? amount(budget.value.budgetUsd) : t('spend.none'))
 
+const stopText = computed(() => budget.value ? t('spend.left', { amount: amount(budget.value.stopWhenLeftUsd) }) : '')
+
 const editing = ref(false)
+/** The amount that was clicked: its field gets the cursor, and it gets the focus back. */
+const opened = ref<'budget' | 'stop'>('budget')
 const form = ref<InstanceType<typeof VaultBudgetForm> | null>(null)
 const value = ref<HTMLButtonElement | null>(null)
-const edit = () => { if (editing.value) form.value?.focus(); else editing.value = true }
-const close = async () => { editing.value = false; await nextTick(); value.value?.focus() }
-watch(() => props.linked, (linked) => { if (linked) editing.value = true }, { immediate: true })
+const stopValue = ref<HTMLButtonElement | null>(null)
+const edit = (which: 'budget' | 'stop') => { opened.value = which; if (editing.value) form.value?.focus(which); else editing.value = true }
+const close = async () => { editing.value = false; await nextTick(); ((opened.value === 'stop' && stopValue.value) || value.value)?.focus() }
+watch(() => props.linked, (linked) => { if (linked) { opened.value = 'budget'; editing.value = true } }, { immediate: true })
 </script>

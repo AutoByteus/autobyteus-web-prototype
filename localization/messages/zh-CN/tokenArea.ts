@@ -112,6 +112,7 @@ const tokenAreaMessages = {
   'spend.stopsAt': '剩 {{amount}} 时停止',
   'spend.stopped': '已停止',
   'spend.edit': '{{budget}}。更改 {{label}} 的预算',
+  'spend.editStop': '智能体停止于{{stop}}。更改 {{label}} 的停止金额',
   'spend.editMonthly': '{{budget}}。更改 {{label}} 的每月预算',
   'spend.form.title': '仅{{month}}',
   'spend.form.monthly': '每月预算：{{budget}}',

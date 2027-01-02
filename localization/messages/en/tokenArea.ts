@@ -119,6 +119,7 @@ const tokenAreaMessages = {
   'spend.stopsAt': 'stops at {{amount}}',
   'spend.stopped': 'stopped',
   'spend.edit': '{{budget}}. Change the budget for {{label}}',
+  'spend.editStop': 'Agents stop at {{stop}}. Change it for {{label}}',
   'spend.editMonthly': '{{budget}}. Change the monthly budget for {{label}}',
   'spend.form.title': 'Only {{month}}',
   'spend.form.monthly': 'Monthly budget: {{budget}}',

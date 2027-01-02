@@ -7,18 +7,18 @@ A provider's organization has a key, or none for now, and a monthly budget. Agen
 | Part | What | Built |
 | --- | --- | --- |
 | **A** | Organizations and their keys: the API keys tab, the card for a key, Agent Runtimes, the names in the Token tab and Token Statistics | Task autobyteus-1097 |
-| **B** | Budgets and spending: the tabs Budgets and Spending, the stop, the warning, Model Routing | A later Task |
+| **B** | Budgets and spending: the tabs Budgets and Spending, the stop, the warning, Model Routing | Task autobyteus-1098 |
 
 The pictures show both parts together. **Part A alone has the tabs as today (API keys, Others, Sharing) and no word of budgets or spending.** Everything else in the pictures of part A applies as it is shown.
 
 ## Status And User Confirmation
 
-- Status: `Approved`. The founder can still change the pages before they are delivered
+- Status: part A `Approved`; part B `Ready for User Review` again, after the founder's remark on Budgets (UI-F-010)
 - Request / ticket: Project Task autobyteus-937, package `spend-budget-per-key`, `product-ticket.md`
 - Requirements and data contract: SR-016 (`requirements-doc.md`, `data-contract.md`)
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Entry: Settings → Key Vault (`/settings?section=vault`, `&tab=budgets`, `&tab=spending`)
-- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-009)
+- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-009). He then looked at Budgets and could not change a limit there: "I cannot update the limits on this page, on the budget page"; corrected as UI-F-010. His word on the corrected pages is open
 - Final check date: 2027-01-02
 
 ## Repository And Baseline Provenance
@@ -26,7 +26,7 @@ The pictures show both parts together. **Part A alone has the tabs as today (API
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (read only); selected frontend `autobyteus-web`
 - Pinned source revision of these screens: `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (section `token-area-baseline-refresh-687` of `ui-baseline-report.md`)
 - Accepted baseline: `d89e77ed`; the default branch `personal` at `83086760` is merged in
-- UI reference: branch `design/spend-budgets-937`, the pages at `84640455`, merged at `276bb603`; after that only the button Add organization changed (UI-F-009, K-8 and K-9)
+- UI reference: branch `design/spend-budgets-937`, the pages at `84640455`, merged at `276bb603`; after that the button Add organization (UI-F-009, K-8 and K-9) and the stop amount in Budgets (UI-F-010, B-4) changed
 - Ticket folder: `tickets/done/spend-budgets-937/` after integration, until then `tickets/in-progress/spend-budgets-937/`
 
 ## Problem And Design Rationale
@@ -79,7 +79,7 @@ Rejected in review: a budget on the API keys tab (the page is about keys); a lin
 Unchanged: follows the baseline (type, spacing, fields, buttons, tabs, focus rings; `settingsStyles.ts`, `vaultStyles.ts`). Its use here:
 
 - **Tables without a frame:** heads 12 px medium gray (`gray-500`) with one line below (`gray-200`); text 14 px; a line (`gray-200`) between providers, none between the organizations of one.
-- **Budgets and Spending** are at most 48 rem wide. Amounts are right-aligned with tabular digits. An amount that can be changed is a blue link (`blue-700`, medium), at most one in a line.
+- **Budgets and Spending** are at most 48 rem wide. Amounts are right-aligned with tabular digits. Every amount that can be changed is a blue link (`blue-700`, medium): both in Budgets, the budget in Spending. An amount in the color of the text is only to read.
 - **Columns from 42 rem of table width:** provider 9 rem, organization takes the rest; Budgets 9 rem for each amount, Spending 8 rem.
 - **Amber** (`amber-700`, medium) only where agents are stopped or the organization in use has no key. In use: the green mark as today, amber (`amber-50`, `amber-800`) without a key.
 - **Money:** whole budgets without cents ("$100"), everything spent or left with cents ("$96.00"). Below zero "-$0.42" in the table, "$0.42 over" in a sentence.
@@ -136,7 +136,7 @@ Other ways: Cancel or Esc at any step changes nothing. What is refused is in For
 - **B-1.** The fourth tab, after Sharing. Columns Provider, Organization, Monthly budget, Agents stop at. No month stands anywhere, and no sentence explains the page.
 - **B-2. One line for each organization** of a provider of models, also one without a key and one that was never used. Providers by name, their organizations as in API keys. The provider's name stands once.
 - **B-3.** Monthly budget: "$100", or "No limit". Agents stop at: "$4 left", "$0 left"; empty without a budget.
-- **B-4. A click on the amount opens the form below the line:** Monthly budget and Agents stop at with "$" before and "left" after the amount, Save, Cancel. Save closes it. Several lines can be open. Cancel, Esc and Save return the focus to the amount.
+- **B-4. A click on either amount opens the form below the line,** with the cursor in the field of that amount and its content selected. When the form is open, the click moves the cursor there. The form: Monthly budget and Agents stop at with "$" before and "left" after the amount, Save, Cancel. Save closes it. Several lines can be open. Cancel, Esc and Save return the focus to the amount that was clicked, or to "No limit" when the budget is gone.
 - **B-5. It counts for every month from this one on** that has no budget of its own; earlier months keep theirs. Both fields empty: no limit from now on.
 - **B-6.** When the budget is emptied, the stop amount goes too; it comes back when a budget is typed again. An empty stop amount with a budget is $0.
 - **B-7.** When this month has its own budget, a message says after saving: "Saved. January 2027 keeps its own $300."
@@ -252,8 +252,8 @@ The tables follow their own width, not the window's, because the settings menu s
 
 - Target: the product's present level.
 - **Tabs:** arrow keys move and choose, as today.
-- **An amount that can be changed** is a button with `aria-expanded` and the name "$100. Change the budget for DeepSeek Company", in Budgets "… the monthly budget for …".
-- **Opening a form** puts the focus into its first field and selects it. Enter saves, Esc closes; the focus returns to the amount.
+- **An amount that can be changed** is a button with `aria-expanded` and the name "$100. Change the budget for DeepSeek Company", in Budgets "… the monthly budget for …" and for the stop amount "Agents stop at $4 left. Change it for DeepSeek Company".
+- **Opening a form** puts the focus into the field of the clicked amount and selects it; opened by a link, into the budget. Enter saves, Esc closes; the focus returns to the amount that was clicked.
 - **A provider's name that stands once** is hidden from screen readers; each line says provider and organization itself.
 - **Errors** are `role="alert"` and described at the field (`aria-invalid`, `aria-describedby`); messages are `role="status"`.
 - The key's field says "Saved" in place of the dots; the removing links say what and whose: "Remove key: Company".
@@ -297,6 +297,7 @@ In `visual-references/`, file name `VIS-<number>-<name>.png`. Window 1440 × 819
 | VIS-015 keys-chinese | A | Chinese, one without a key | K-5 |
 | VIS-020 budgets | B | The tab | B-1 to B-3 |
 | VIS-021 budgets-form, 022 budgets-form-no-limit | B | The form, with and without a budget | B-4 |
+| VIS-035 budgets-form-from-stop-amount | B | The form opened by the stop amount: the cursor is there | B-4 |
 | VIS-023 budgets-amount-refused, 024 budgets-stop-refused | B | Both refusals | Validation |
 | VIS-025 budgets-saved-january-keeps-its-own | B | The message | B-7 |
 | VIS-026 budgets-none-set, 027 budgets-no-organizations, 028 budgets-not-loaded, 029 budgets-connected-node | B | States | State Behavior |
@@ -343,12 +344,12 @@ Number 061 is not used.
 
 ## Open Decisions And Risks
 
-- None open. The founder can still change the pages.
+- The founder's word on the corrected pages (UI-F-010). He can still change them.
 - Not checked: TypeScript types of the reference (the checker crashes inside TypeScript in this repository). The pages were checked in the browser.
 
 ## Final Consistency Check
 
-- User confirmation is recorded: `Yes`
+- User confirmation is recorded: part A `Yes`; part B, his word after UI-F-010 is open
 - Design repository/root, source pin, and UI reference revision are recorded: `Yes`
 - Ticket record, ticket folder, and linked artifacts agree: `Yes`
 - Every in-scope journey is specified: `Yes`

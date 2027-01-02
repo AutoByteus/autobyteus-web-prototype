@@ -47,7 +47,7 @@ The keys are those of the reference. In the app the word "Key" in Token Statisti
 
 `tokenArea.ts`
 
-### New (51)
+### New (52)
 
 | Key | Part | English | 简体中文 |
 | --- | --- | --- | --- |
@@ -71,6 +71,7 @@ The keys are those of the reference. In the app the word "Key" in Token Statisti
 | `spend.stopsAt` | B | stops at {{amount}} | 剩 {{amount}} 时停止 |
 | `spend.stopped` | B | stopped | 已停止 |
 | `spend.edit` | B | {{budget}}. Change the budget for {{label}} | {{budget}}。更改 {{label}} 的预算 |
+| `spend.editStop` | B | Agents stop at {{stop}}. Change it for {{label}} | 智能体停止于{{stop}}。更改 {{label}} 的停止金额 |
 | `spend.editMonthly` | B | {{budget}}. Change the monthly budget for {{label}} | {{budget}}。更改 {{label}} 的每月预算 |
 | `spend.form.title` | B | Only {{month}} | 仅{{month}} |
 | `spend.form.monthly` | B | Monthly budget: {{budget}} | 每月预算：{{budget}} |

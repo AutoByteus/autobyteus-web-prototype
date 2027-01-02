@@ -32,7 +32,7 @@ import { useVault } from '~/stores/keyVaultStore'
 import type { OrganizationSpending } from '~/types/usageFigures'
 import { field, linkButton, primaryButton, secondaryButton } from './vaultStyles'
 
-const props = defineProps<{ keyring: string; spending: OrganizationSpending; /** This month's own budget is edited; without it the monthly one. */ month?: string; /** A link led here: the line comes into view. */ linked: boolean }>()
+const props = defineProps<{ keyring: string; spending: OrganizationSpending; /** This month's own budget is edited; without it the monthly one. */ month?: string; /** A link led here: the line comes into view. */ linked: boolean; /** The field that gets the cursor. */ start: 'budget' | 'stop' }>()
 const emit = defineEmits<{ (event: 'close'): void }>()
 const { t, busy, setBudget, notify } = useVault()
 const { amount, month: monthName, readAmount } = useSpendFormat()
@@ -88,10 +88,9 @@ const save = async () => {
     if (!month && own) notify(t('spend.savedMonthly', { month: monthName(props.spending.months[0]!.month), budget: amount(own.budgetUsd) }))
   }
 }
-const focus = () => input.value?.focus()
+const focus = (which: 'budget' | 'stop', options?: FocusOptions) => { const at = which === 'stop' ? stopInput.value : input.value; at?.focus(options); at?.select() }
 onMounted(() => {
-  input.value?.focus({ preventScroll: props.linked })
-  input.value?.select()
+  focus(props.start, { preventScroll: props.linked })
   // Only the list scrolls: scrollIntoView would move the page's own bars too on a small screen.
   const panel = props.linked ? input.value?.closest<HTMLElement>('#vault-panel') : null
   if (panel) panel.scrollTop += input.value!.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 2

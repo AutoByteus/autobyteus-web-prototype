@@ -4,7 +4,7 @@
 
 - Ticket / request ID: spend-budgets-937 (Project Task autobyteus-937)
 - Title: A monthly budget per provider organization (Settings → Key Vault → Budgets and Spending)
-- Status: `In Progress` (approved and specified; integration into `personal` waits for the founder's look at the last pages)
+- Status: `Awaiting User Review` (specified; integration into `personal` waits for the founder's word after UI-F-010)
 - Related requirements revision: `tickets/in-progress/spend-budget-per-key/requirements-doc.md` and `data-contract.md` SR-016, app repository, worktree `autobyteus-937-spend-budgets`
 - Critical journey: exchange or remove a key without touching its organization; set an organization's monthly budget, or give this month its own; go on with a conversation the budget stopped; see what earlier months cost
 - In scope: the Budgets and Spending tabs, the stopped card, the warning before the stop, the API keys tab, a blocked organization on Agent Runtimes and Model Routing, the names in Token Statistics, the phone's card
@@ -30,7 +30,7 @@
 
 ## Delivery
 
-- UI/UX specification: `ui-ux-spec.md`; texts: `ui-copy.md`; final pictures: `visual-references/`, 62
+- UI/UX specification: `ui-ux-spec.md`; texts: `ui-copy.md`; final pictures: `visual-references/`, 63
 - Runnable UI reference entry points: `/settings?section=vault&tab=budgets`, `/settings?section=vault&tab=spending`
 - Starting states: `prototype-scenarios.md`, section "Starting states of spend-budgets-937"
 - Checked in the browser on 2027-01-02: see below
@@ -65,6 +65,7 @@
 | "Private" removed: first the key, then the organization | gone from API keys and Spending; its usage is "removed organization" in Token Statistics |
 | One added; the first one of a provider | with its key; the first one is in use |
 | The organization in use removed | "No key in use. Choose one."; a conversation that needs it: "No Anthropic key in use" |
+| The stop amount in Budgets (UI-F-010), at 1440, 390 and 320 px, English and Chinese: opened by it, by the budget, by keyboard and by a link; a click on the other amount; Save, Cancel, Esc; refused; the budget emptied | the cursor is in the field of the clicked amount; the focus returns to it; Spending is unchanged |
 | Add organization (UI-F-009), at 1440 and 390 px, English and Chinese: no organization; two clicks; the second row saved first; Cancel; Remove key and Remove with a row open; the last one removed; a taken name | the button is always there, every row keeps its text, as in the app; none for a connected node, Ollama, the Vertex project, a custom provider |
 | None in use and only organizations without a key: a key entered | that organization is in use at once |
 | Key removed while a run is running | the run goes on with the key it has; stopped or refused, it needs the new one |
@@ -83,5 +84,5 @@ The opened lists of models say "Blocked until Feb 1, 01:00 AM (your budget)".
 
 ## Outcome And Handoff
 
-- Remaining product decisions: none
+- Remaining product decisions: the founder's word on the corrected Budgets page
 - Next expected action: the Solution Designer says whether the founder wants anything changed; then integration into `personal` and the move to `tickets/done/`
