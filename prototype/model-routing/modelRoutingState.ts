@@ -38,7 +38,7 @@ export type RouterStatus =
   | { kind: 'off' }
   | { kind: 'not_set' }
   | { kind: 'active'; runtimeName: string; model: string }
-  | { kind: 'blocked'; runtimeName: string; model: string; until: string | null; by: string }
+  | { kind: 'blocked'; runtimeName: string; model: string; until: string | null; by?: string }
   | { kind: 'model_missing'; runtimeName: string; model: string }
   | { kind: 'runtime_missing'; runtimeName: string }
   | { kind: 'unknown'; runtimeName: string; reason: string }

@@ -8,7 +8,7 @@ import { useLLMProviderConfigStore, type GeminiConfigurationOption } from '~/sto
 import {
   vaultOption, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type OtherSecret, type SecretOwner, type VaultKeyring,
 } from '~/types/keyVault'
-import type { VaultSpending } from '~/types/usageFigures'
+import type { KeyBudget, VaultSpending } from '~/types/usageFigures'
 import { getApolloClient } from '~/utils/apolloClient'
 
 const comparable = (label: string) => label.replace(/\s+/g, '').toLowerCase()
@@ -235,15 +235,17 @@ function createKeyVaultStore() {
     try { spending.value = await api.spend() }
     catch { spendFailed.value = true }
   }
-  /** This month's budget; null: none. What can run may have changed with it: a failed-turn card reads that again. */
-  const setBudget = async (id: string, keyId: string, amountUsd: number | null, stopWhenLeftUsd: number) => {
-    let refused: 'amount' | 'stop' | null = null
+  /** The monthly budget, or with `month` that month's own; null takes it away. What can run may have changed with it: a failed-turn card reads that again. */
+  const setBudget = async (id: string, keyId: string, budget: KeyBudget | null, month?: string) => {
+    const reasons: Record<string, 'amount' | 'stop' | 'ended'> = { BUDGET_INVALID: 'amount', STOP_AMOUNT_INVALID: 'stop', MONTH_ENDED: 'ended' }
+    let refused: 'amount' | 'stop' | 'ended' | null = null
     const saved = await change(async () => {
-      const current = await api.setBudget(id, keyId, amountUsd, stopWhenLeftUsd)
+      await api.setBudget(id, keyId, budget, month)
       forgetNodeRuntimeReading()
-      if (spending.value) spending.value.keys = spending.value.keys.map(key => key.keyId === keyId ? { ...key, current } : key)
-    }, code => { refused = code === 'AMOUNT_INVALID' ? 'amount' : code === 'STOP_AMOUNT_INVALID' ? 'stop' : null; return refused !== null })
-    return { saved, refused: refused as 'amount' | 'stop' | null }
+      await readSpend()
+    }, code => { refused = reasons[code ?? ''] ?? null; return refused !== null })
+    if ((refused as string | null) === 'ended') await readSpend()
+    return { saved, refused: refused as 'amount' | 'stop' | 'ended' | null }
   }
 
   const setGeminiMode = (id: string) => change(async () => {

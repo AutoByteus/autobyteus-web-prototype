@@ -4,7 +4,7 @@
 //
 // Stand-ins for what a real service would say: the key `wrong` is refused, `offline` gets no answer, and nothing answers at
 // `//nowhere.example.com`. The starting states (`autobyteus.prototype.vault`) are listed in prototype-scenarios.md.
-import { keySpendOf, setBudget, spendSeed, vaultSpendingOf } from '~/prototype/spend/spendWorld'
+import { setBudget, spendSeed, vaultSpendingOf } from '~/prototype/spend/spendWorld'
 import { hasSpend, vaultKeyringId, vaultOption, type KeyForm, type KeyVaultView, type Sharing, type VaultKeyring } from '~/types/keyVault'
 import {
   addressProblem, askVault, boundNode, loadWorld, saveWorld, wholeAccessKey, type Keyring, type Problem, type VaultNode, type World,
@@ -192,9 +192,10 @@ const route = (world: World, method: string, path: string, body: Record<string, 
   const option = vaultOption(id ?? '')
   if (area !== 'keyrings' || !option) throw new Refused(404, { code: 'VAULT_KEY_NOT_FOUND' })
   if (more === 'budget') {
-    const refused = setBudget(node.id, keyId!, body.amountUsd === null ? null : Number(body.amountUsd), Number(body.stopWhenLeftUsd))
+    const budget = body.budgetUsd === null ? null : { budgetUsd: Number(body.budgetUsd), stopWhenLeftUsd: Number(body.stopWhenLeftUsd) }
+    const refused = setBudget(node.id, keyId!, budget, body.month ? String(body.month) : undefined)
     if (refused) throw new Refused(422, { code: refused })
-    return { json: keySpendOf(node.id, keyId!), delayMs: 350 }
+    return { json: {}, delayMs: 350 }
   }
   const tested = option === 'QWEN' && Boolean(body.value || body.baseUrl)
   const renamed = method === 'PATCH' && !body.value && !body.baseUrl && !body.servingConfig

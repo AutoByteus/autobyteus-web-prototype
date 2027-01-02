@@ -32,7 +32,7 @@
         <tbody v-for="(group, index) in groups" :key="group.name" class="vault-spending-group" :class="{ 'border-t border-gray-200': index }" :data-testid="`vault-spending-group-${group.name}`">
           <!-- Each line says provider and key to a screen reader, so the names that stand once are for the eyes only -->
           <tr class="vault-spending-narrow" aria-hidden="true"><td colspan="4" class="p-0 pb-0.5 pt-3 font-medium text-gray-900">{{ group.name }}</td></tr>
-          <VaultSpendingRow v-for="(row, place) in group.rows" :key="row.key.id" :keyring="row.keyring" :provider="group.name" :first="!place" :name="row.name" :vault-key="row.key" :spend="row.spend.current" :month="thisMonth" :earlier="earlier ? row.spend.previousMonths.find((entry) => entry.month === shown) ?? null : null" :linked="row.key.id === linked" />
+          <VaultSpendingRow v-for="(row, place) in group.rows" :key="row.key.id" :keyring="row.keyring" :provider="group.name" :first="!place" :name="row.name" :vault-key="row.key" :spending="row.spending" :month="shown" :linked="row.key.id === linked" />
         </tbody>
       </table>
       <p class="mt-4 text-xs text-gray-500" data-testid="vault-spending-note">{{ note }}</p>
@@ -47,7 +47,7 @@ import { Icon } from '@iconify/vue'
 import { useSpendFormat } from '~/components/usage/spendFormatting'
 import { useVault } from '~/stores/keyVaultStore'
 import { hasSpend, vaultOption, type VaultKey } from '~/types/keyVault'
-import type { VaultSpending } from '~/types/usageFigures'
+import type { KeySpending } from '~/types/usageFigures'
 import { tableHead } from '../styles/settingsStyles'
 import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultSpendingRow from './VaultSpendingRow.vue'
@@ -58,14 +58,13 @@ const { problem, rings, keyringName, spending, spendFailed, readSpend } = useVau
 const { t, short, day, month } = useSpendFormat()
 
 const thisMonth = computed(() => spending.value?.months[0]?.month ?? '')
-/** The month on the page; it opens with this one. */
+/** An earlier month on the page; null: this one, also when a new month has begun. */
 const chosen = ref<string | null>(null)
-const shown = computed({ get: () => chosen.value ?? thisMonth.value, set: (value) => { chosen.value = value } })
+const shown = computed({ get: () => chosen.value ?? thisMonth.value, set: (value) => { chosen.value = value === thisMonth.value ? null : value } })
 const page = computed(() => spending.value!.months.find((entry) => entry.month === shown.value) ?? spending.value!.months[0]!)
 const earlier = computed(() => shown.value !== thisMonth.value)
 
-type KeySpending = VaultSpending['keys'][number]
-interface Row { keyring: string; key: VaultKey; name: string; spend: KeySpending }
+interface Row { keyring: string; key: VaultKey; name: string; spending: KeySpending }
 /** Gemini's keys are of one provider, although the vault keeps them in two places; with keys in both, the key says in which. */
 const GEMINI = /^Gemini \((.+)\)$/
 /** Every key that can have a budget: the providers by name, a provider's keys as the API keys tab has them. So a key has the same place in every month. */
@@ -77,8 +76,8 @@ const groups = computed(() => {
     const name = keyringName(keyring)
     const provider = GEMINI.test(name) ? 'Gemini' : name
     for (const key of ring.keys) {
-      const spend = spending.value?.keys.find((entry) => entry.keyId === key.id)
-      if (spend) found.set(provider, [...(found.get(provider) ?? []), { keyring, key, name: key.label, spend }])
+      const own = spending.value?.keys.find((entry) => entry.keyId === key.id)
+      if (own) found.set(provider, [...(found.get(provider) ?? []), { keyring, key, name: key.label, spending: own }])
     }
   }
   return [...found].map(([name, rows]) => ({

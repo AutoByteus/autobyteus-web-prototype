@@ -58,7 +58,7 @@
             <p class="font-medium text-gray-900">{{ provider.provider }}</p>
             <FactLine v-if="provider.balance || provider.spend" class="tabular-nums text-gray-600" data-testid="available-provider-money" :facts="[...(provider.balance ? [t('settings.modelRouting.runtimesNow.providers.balance', { balance: provider.balance })] : []), ...(provider.spend ? spendFacts(provider.spend, 'spend.unknown') : [])]" />
             <!-- The owner's budget is said with the spend; here is the provider's own -->
-            <p v-for="block in provider.blocked?.filter((item) => item.source === 'provider')" :key="block.by" class="text-amber-700" data-testid="available-provider-blocked">{{ t(block.until ? 'spend.blockedByUntil' : 'spend.blockedBy', { provider: provider.provider, by: block.by, date: block.until ? localTime(block.until, locale) : '' }) }}</p>
+            <p v-for="block in provider.blocked?.filter((item) => item.source === 'provider')" :key="block.by" class="text-amber-700" data-testid="available-provider-blocked">{{ t(block.until ? 'spend.blockedByUntil' : 'spend.blockedBy', { provider: provider.provider, by: block.by ?? '', date: block.until ? localTime(block.until, locale) : '' }) }}</p>
             <p v-if="provider.limits && provider.limits !== 'not reported'" class="text-gray-500" data-testid="available-provider-limits-unknown">{{ t('settings.modelRouting.runtimesNow.limits.unknown', { reason: unknownReason(provider.limits) ?? '' }) }}</p>
           </div>
           <AvailableModelList v-if="Array.isArray(provider.models)" :runtime="entry.runtime" :models="provider.models" testid="available-provider-models" />
@@ -87,8 +87,8 @@ const autobyteus = computed<AutoByteusEntry | null>(() => (isAutoByteusEntry(pro
 const { money, amount } = useSpendFormat()
 /** What the key in use spent this month, of its budget if it has one. What is left is not said: beside the provider's balance it would read as money. */
 const spendFacts = (spend: KeySpendView, unknown: string) => typeof spend === 'string' ? [t(unknown, { reason: unknownReason(spend) ?? '' })] : [
-  ...(spend.state === 'reached' ? [{ text: t('spend.stoppedByBudget'), class: 'font-medium text-amber-700' }] : []),
-  ...(spend.budget ? [t('spend.spentOf', { spent: money(spend.spentUsd), budget: amount(spend.budget.amountUsd) })] : [t('spend.spentThisMonth', { spent: money(spend.spentUsd) })]),
+  ...(spend.budget?.state === 'reached' ? [{ text: t('spend.stoppedByBudget'), class: 'font-medium text-amber-700' }] : []),
+  ...(spend.budget ? [t('spend.spentOf', { spent: money(spend.spentUsd), budget: amount(spend.budget.budgetUsd) })] : [t('spend.spentThisMonth', { spent: money(spend.spentUsd) })]),
 ]
 const remainingClass = (percent: number | null) =>
   percent === null ? 'text-gray-500' : percent <= 0 ? 'font-medium text-red-700' : percent < 20 ? 'text-amber-700' : 'text-gray-700'

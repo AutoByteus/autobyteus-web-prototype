@@ -17,7 +17,7 @@ const paidBy = (option: string): { spend?: KeySpendView; blocked: LimitBlock[] }
   return {
     spend: unread ? 'unknown: the spend could not be read' : { ...spend, label: key.label },
     blocked: [
-      ...(!unread && spend.state === 'reached' ? [{ source: 'your_budget' as const, by: 'Budget', until: nextMonthStart() }] : []),
+      ...(!unread && spend.budget?.state === 'reached' ? [{ source: 'your_budget' as const, until: nextMonthStart() }] : []),
       ...(refusal ? [{ source: 'provider' as const, by: refusal.until ? 'Usage limit' : 'Balance or quota used up', until: refusal.until }] : []),
     ],
   }

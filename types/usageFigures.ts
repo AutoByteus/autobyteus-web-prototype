@@ -56,27 +56,33 @@ export interface UsageFigures extends UsageMoney {
   delegatedRunCount: number;
 }
 
-// spend-budgets-937 (design): a key's budget is for one calendar month (UTC), `2027-01`.
+// spend-budgets-937 (design): a month is a calendar month in UTC, `2027-01`. The names are the data contract's.
 
-/** The budget that counts this month. Agents stop using the key when `stopWhenLeftUsd` is left (0: when it is used up). */
-export interface KeyBudget {
-  amountUsd: number;
-  stopWhenLeftUsd: number;
-}
+/** An amount the owner set. Agents stop using the key when `stopWhenLeftUsd` is left (0: when the budget is used up). */
+export interface KeyBudget { budgetUsd: number; stopWhenLeftUsd: number }
 /** `near`: 80 % of what may be spent. `reached`: agents stop using the key. */
-export type BudgetState = 'no_budget' | 'below' | 'near' | 'reached';
-/** What this node spent on one key this month. */
+export type BudgetState = 'below' | 'near' | 'reached';
+/** One key in one month: the Spending tab, the stop, the notice and Runtimes all have this shape. */
 export interface KeySpend {
+  month: string;
   spentUsd: number;
-  budget: KeyBudget | null;
-  /** The budget minus what was spent, below 0 when running calls went over it; null without a budget. */
-  leftUsd: number | null;
-  state: BudgetState;
+  /** The month's own budget, else the monthly one; null: no limit. `leftUsd` is below 0 when running calls went over it. */
+  budget: (KeyBudget & { leftUsd: number; state: BudgetState }) | null;
+}
+/** What the Spending tab shows and its form edits. */
+export interface KeySpending {
+  keyId: string;
+  /** Every month takes it over. */
+  monthlyBudget: KeyBudget | null;
+  /** This month's own, which replaces the monthly one in this month only. */
+  ownBudget: KeyBudget | null;
+  /** In the order of `VaultSpending.months`. */
+  months: KeySpend[];
 }
 /** The Key Vault's Spending tab, all months in one answer, newest first; the first is this month. */
 export interface VaultSpending {
   months: { month: string; /** The day counting began, when it began inside this month. */ countsFrom: string | null; /** Tokens of these keys without a price: in no amount. */ unpricedTokens: number }[];
-  keys: { keyId: string; current: KeySpend; previousMonths: { month: string; spentUsd: number; budgetUsd: number | null }[] }[];
+  keys: KeySpending[];
 }
 
 /** The largest budget the node takes. */

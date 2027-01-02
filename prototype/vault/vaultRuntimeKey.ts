@@ -12,7 +12,7 @@ export const withVaultRuntimeKey = (data: any): any => {
   if (relayed) return data
   // token-area-687: the owner's budget of the key in use.
   const used = keyInUseOf(boundNode(), 'DEEPSEEK')
-  if (label && used && keySpendOf(boundNode(), used.id).state === 'reached') {
+  if (label && used && keySpendOf(boundNode(), used.id).budget?.state === 'reached') {
     return { ...data, agentRuntimes: data.agentRuntimes.map((row: any) => (row.runtimeKind === 'deepseek_harness' ? { ...row, key: { label: null, problem: { problem: 'BUDGET_REACHED', keyring: vaultKeyringId('DEEPSEEK'), label, vaultName: '', vaultAddress: null } } } : row)) }
   }
   return { ...data, agentRuntimes: data.agentRuntimes.map((row: any) => (row.runtimeKind === 'deepseek_harness' ? { ...row, key: { label, problem } } : row)) }

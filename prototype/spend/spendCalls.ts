@@ -6,8 +6,7 @@ import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore'
 import type { TokenUsageUpdatedPayload } from '~/types/tokenUsageMeter'
 import { vaultKeyringId } from '~/types/keyVault'
 import { addCall } from './usageWorld'
-import { keyInUseOf, keySpendOf, refusalOf, spendOn, thisMonth } from './spendWorld'
-import type { KeySpend } from '~/types/usageFigures'
+import { keyInUseOf, keySpendOf, refusalOf, spendOn } from './spendWorld'
 import type { Entry, Launch } from '~/prototype/turn-failure/turnFailureFixture'
 
 const PROVIDER_OF = (launch: Launch): string | null => (launch.runtimeKind === 'deepseek_harness' ? 'DEEPSEEK' : launch.runtimeKind !== 'autobyteus' ? null
@@ -17,8 +16,6 @@ const vaultOf = () => { const { connection } = loadWorld().nodes[boundNode()]; r
 const isSpendRun = (runId: string) => /^(run|mx)-tk-/.test(runId)
 const now = () => Date.now() / 1000
 
-/** The month's budget, as a card or a notice says it. */
-const budgetFacts = ({ budget, spentUsd, leftUsd }: KeySpend) => ({ month: thisMonth(), amountUsd: budget!.amountUsd, spentUsd, leftUsd: leftUsd!, stopWhenLeftUsd: budget!.stopWhenLeftUsd })
 /** Why the run can't call its model now: the failed turn, or null. */
 export const limitFailure = (runId: string, launch: Launch): Extract<Entry, { kind: 'failure' }> | null => {
   const provider = isSpendRun(runId) ? PROVIDER_OF(launch) : null
@@ -26,7 +23,7 @@ export const limitFailure = (runId: string, launch: Launch): Extract<Entry, { ki
   if (!provider || !key) return null
   const spend = keySpendOf(boundNode(), key.id)
   const base = { keyring: vaultKeyringId(provider), label: key.label, vault: vaultOf() }
-  const keyProblem = spend.state === 'reached' ? { ...base, problem: 'BUDGET_REACHED' as const, budget: budgetFacts(spend) }
+  const keyProblem = spend.budget?.state === 'reached' ? { ...base, problem: 'BUDGET_REACHED' as const, spend }
     : refusalOf(key.id) ? { ...base, problem: 'PROVIDER_LIMIT_REACHED' as const } : null
   return keyProblem && { kind: 'failure', turnId: `turn-tk-${Date.now()}`, code: 'PROVIDER_KEY_PROBLEM', message: '', errorKind: 'usage_limit', runtimeKind: launch.runtimeKind, model: launch.model, ts: now(), keyProblem }
 }
@@ -48,5 +45,5 @@ export const workOnKey = (runId: string, launch: Launch): Entry | null => {
   void meter.fetchStandaloneRunSummary(runId).catch(() => undefined)
   if (!key || !used.cost) return null
   if (!spendOn(boundNode(), key.id, used.cost).crossedNear) return null
-  return { kind: 'notice', senderId: 'system.budget_near', content: '', ts: now(), details: { kind: 'budget_near', keyring: vaultKeyringId(provider!), label: key.label, ...budgetFacts(keySpendOf(boundNode(), key.id)) } }
+  return { kind: 'notice', senderId: 'system.budget_near', content: '', ts: now(), details: { kind: 'budget_near', provider, label: key.label, spend: keySpendOf(boundNode(), key.id) } }
 }

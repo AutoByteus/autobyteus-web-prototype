@@ -47,7 +47,7 @@
 import { computed } from 'vue';
 import FactLine from '~/components/usage/FactLine.vue';
 import { useSpendFormat } from '~/components/usage/spendFormatting';
-import { vaultOption } from '~/types/keyVault';
+import type { KeySpend } from '~/types/usageFigures';
 import { runtimeSwitchNotice } from './runtimeSwitchNotice';
 import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
@@ -110,13 +110,14 @@ const { amount, money, month, leftText } = useSpendFormat();
 const onPhone = isMobileRemoteAccessRuntime();
 const nearStop = computed(() => {
   if (props.segment.senderId !== BUDGET_NEAR_SENDER_ID) return null;
-  const { keyring, label, ...budget } = props.segment.details as { keyring: string; label: string; month: string; amountUsd: number; spentUsd: number; leftUsd: number; stopWhenLeftUsd: number };
-  const key = t('spend.card.key', { provider: t(`settings.vault.keyring.${vaultOption(keyring)}`), label });
-  const facts = [key, t('spend.card.spent', { spent: money(budget.spentUsd), budget: amount(budget.amountUsd), month: month(budget.month, false) }), leftText(budget.leftUsd),
-    ...(budget.stopWhenLeftUsd > 0 ? [t('spend.stopsAt', { amount: amount(budget.stopWhenLeftUsd) })] : [])];
-  return { facts, keyring, label };
+  const { provider, label, spend } = props.segment.details as unknown as { provider: string; label: string; spend: KeySpend };
+  const { budgetUsd, leftUsd, stopWhenLeftUsd } = spend.budget!;
+  const key = t('spend.card.key', { provider: t(`settings.vault.keyring.${provider}`), label });
+  const facts = [key, t('spend.card.spent', { spent: money(spend.spentUsd), budget: amount(budgetUsd), month: month(spend.month, false) }), leftText(leftUsd),
+    ...(stopWhenLeftUsd > 0 ? [t('spend.stopsAt', { amount: amount(stopWhenLeftUsd) })] : [])];
+  return { facts, provider, label };
 });
-const openVault = () => { const { keyring, label: key } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider: vaultOption(keyring), key } }); };
+const openVault = () => { const { provider, label: key } = nearStop.value!; void navigateTo({ path: '/settings', query: { section: 'vault', tab: 'spending', provider, key } }); };
 
 const isSkillUpdate = computed(() =>
   props.segment.senderId === SKILL_UPDATE_NOTICE_SENDER_ID

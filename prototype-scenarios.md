@@ -294,7 +294,7 @@ Set the key in the browser console, then reload. Reset: `localStorage.clear()`, 
 
 | Key | Values |
 | --- | --- |
-| `autobyteus.prototype.spend` | (none) or `in_use`: DeepSeek "Company" stopped at $4.00 left of $100, OpenAI "Company" a little over its budget, budgets kept from last month, keys without a budget and unused ones · `long_use` (counted for five months) · `no_limits` · `nothing_spent` (the day of the update) · `near_next` and `limit_next` (the next message in "Summarise the tender documents" brings the warning, or the stop) · `provider_date` (the provider refuses the key until a date) · `both` (the budget and the provider) · `nothing_else` (nothing to switch to) · `slow` · `unavailable` |
+| `autobyteus.prototype.spend` | (none) or `in_use`: DeepSeek "Company" stopped at $4.00 left of $100, OpenAI "Company" a little over its budget, keys without a budget and unused ones · `long_use` (counted for five months) · `no_limits` · `nothing_spent` (the day of the update) · `near_next` and `limit_next` (the next message in "Summarise the tender documents" brings the warning, or the stop) · `provider_date` (the provider refuses the key until a date) · `both` (the budget and the provider) · `nothing_else` (nothing to switch to) · `slow` · `unavailable` |
 | `autobyteus.prototype.spendToday` | a day such as `2027-02-01`: the page as it is on that day. Changes made before stay. Remove the key to go back to today |
 
 The stopped conversation: Workspace → supplier-review → Research Assistant → "Check the price table" (`/chat?id=run-tk-prices`); on `/mobile` under "Show older". Stopped and switched by itself: `/chat?id=run-tk-switched`.

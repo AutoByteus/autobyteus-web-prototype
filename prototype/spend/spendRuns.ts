@@ -1,6 +1,7 @@
 // token-area-687 (design): the example runs of the token area, listed under the folder "supplier-review". Each run shows one case of the
 // Token tab (its usage: prototype/spend/usageWorld.ts); some of them stopped at a budget or a provider's limit. The failed-turn example
 // (prototype/turn-failure) draws and continues them like its own runs. Everything is invented.
+import type { KeySpend } from '~/types/usageFigures'
 import type { ExampleRun } from '~/prototype/turn-failure/turnFailureFixture'
 
 export const SPEND_ROOT = '/synthetic/supplier-review'
@@ -16,7 +17,7 @@ const talk = (request: string, answer: string, minutes: number): ExampleRun['tra
 const base = { root: SPEND_ROOT, node: 'spend' as const, suggestion: { runtimeKind: CODEX, model: 'gpt-6.1-terra' } }
 
 /** The stop of two of the runs: this month's budget of DeepSeek "Company" (spendWorld.ts). */
-const STOPPED = { month: new Date().toISOString().slice(0, 7), amountUsd: 100, spentUsd: 96, leftUsd: 4, stopWhenLeftUsd: 4 }
+const STOPPED: KeySpend = { month: new Date().toISOString().slice(0, 7), spentUsd: 96, budget: { budgetUsd: 100, stopWhenLeftUsd: 4, leftUsd: 4, state: 'reached' } }
 
 export const SPEND_RUNS: readonly ExampleRun[] = [
   { ...base, runId: TENDER_RUN_ID, summary: 'Summarise the tender documents', launch: { runtimeKind: AB, model: 'claude-sonnet-5-5' },
@@ -25,7 +26,7 @@ export const SPEND_RUNS: readonly ExampleRun[] = [
     transcript: [
       ...talk('Check every price in tables/prices.csv against the supplier’s PDF and list the differences.', 'I checked 1,140 of 1,320 prices and found 11 differences. Checking the rest now.', 96),
       { kind: 'failure', turnId: 'turn-tk-prices-1', code: 'PROVIDER_KEY_PROBLEM', message: '', errorKind: 'usage_limit', runtimeKind: 'deepseek_harness', model: 'deepseek-v4', ts: ago(52),
-        keyProblem: { problem: 'BUDGET_REACHED', keyring: 'provider.deepseek.api-key', label: 'Company', vault: null, budget: STOPPED } },
+        keyProblem: { problem: 'BUDGET_REACHED', keyring: 'provider.deepseek.api-key', label: 'Company', vault: null, spend: STOPPED } },
     ] },
   { ...base, runId: CONTRACTS_RUN_ID, summary: 'Compare the contract drafts', launch: { runtimeKind: AB, model: 'kimi-k3' },
     transcript: [
@@ -38,7 +39,7 @@ export const SPEND_RUNS: readonly ExampleRun[] = [
     transcript: [
       ...talk('Collect the delivery dates from all order confirmations in docs/orders.', 'I have the dates from 61 of 90 confirmations.', 120),
       { kind: 'failure', turnId: 'turn-tk-switched-1', code: 'PROVIDER_KEY_PROBLEM', message: '', errorKind: 'usage_limit', runtimeKind: AB, model: 'deepseek-v4', ts: ago(113),
-        keyProblem: { problem: 'BUDGET_REACHED', keyring: 'provider.deepseek.api-key', label: 'Company', vault: null, budget: STOPPED } },
+        keyProblem: { problem: 'BUDGET_REACHED', keyring: 'provider.deepseek.api-key', label: 'Company', vault: null, spend: STOPPED } },
       { kind: 'notice', senderId: 'system.usage_limit', ts: ago(112), content: 'Your DeepSeek budget stopped the agent \u2014 switched to Codex (gpt-6.1-terra). Chosen by the Model Router: Codex has 41% of its weekly limit left.\n\nContinue the task where it was left off.',
         details: { kind: 'runtime_switch', from: { runtimeKind: AB, llmModelIdentifier: 'deepseek-v4' }, to: { runtimeKind: CODEX, llmModelIdentifier: 'gpt-6.1-terra', llmConfig: {} }, resetAt: null, chosenBy: 'model_router', reason: 'Codex has 41% of its weekly limit left.', limit: { source: 'your_budget', provider: 'DeepSeek', label: 'Company' } } },
       { kind: 'message', role: 'assistant', content: 'All 90 dates are in `orders/delivery-dates.csv`. Four confirmations have no date; they are marked.', ts: ago(104) },

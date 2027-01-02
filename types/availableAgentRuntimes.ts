@@ -18,8 +18,8 @@ export interface UsageLimitView {
 export interface LimitBlock {
   source: 'your_budget' | 'provider'
   until: string | null
-  /** The provider's limit by name, or its reason. */
-  by: string
+  /** The provider's limit by name, or its reason; absent for your budget. */
+  by?: string
 }
 
 /** What this node spent this month on the key a runtime or provider uses, with the key's label; `unknown: <reason>` when it could not be read. */

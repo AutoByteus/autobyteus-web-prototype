@@ -1,6 +1,6 @@
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { vaultKeyringId, type AccessKeyRecord, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type SecretOwner, type VaultKeyring } from '~/types/keyVault'
-import type { KeySpend, VaultSpending } from '~/types/usageFigures'
+import type { KeyBudget, VaultSpending } from '~/types/usageFigures'
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
 
 export class VaultRefusal extends Error {
@@ -51,7 +51,9 @@ export function keyVaultApi() {
     use: (id: string, keyId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { keyId }),
     remove: (id: string, keyId: string) => request<VaultKeyring>(key(id, keyId), 'DELETE'),
     spend: () => request<VaultSpending>('/spend'),
-    setBudget: (id: string, keyId: string, amountUsd: number | null, stopWhenLeftUsd: number) => request<KeySpend>(key(id, keyId) + '/budget', 'PUT', { amountUsd, stopWhenLeftUsd }),
+    /** The monthly budget, or with `month` that month's own. */
+    setBudget: (id: string, keyId: string, budget: KeyBudget | null, month?: string) =>
+      request<unknown>(key(id, keyId) + '/budget', 'PUT', { ...(month ? { month } : {}), ...(budget ?? { budgetUsd: null, stopWhenLeftUsd: null }) }),
     others: () => request<Others>('/others'),
     replace: ({ kind, ownerId }: SecretOwner, field: string, value: string) =>
       request<Others>('/others', 'PUT', { kind, ownerId, field, value }),
