@@ -37,3 +37,9 @@ Position of every row in every frame for 450 ms after the click (about 55 frames
 - The third: members that are folded away left with the motion meant for a finished part.
 - Agent Builder, first time: the members were drawn twice, from the list and then from the team's tree, and the first ones faded away. 2 px for two frames are left from that.
 - A finished part, watched in the browser with its members unfolded: fades and closes in about 200 ms, no row slides (`frames-finished-part-after.json`).
+
+## Integration
+
+- `Completed`, 2027-01-02: `f8171fe3` fast-forwarded to `origin/personal` and to the canonical checkout. The commit after it holds only this record.
+- Checked from `personal` after it: all click cases, the measurements and the new attribute, with the same results.
+- Worktree and branch removed. The preview on `127.0.0.1:3083` runs from the canonical checkout until the Solution Designer says it can stop.
