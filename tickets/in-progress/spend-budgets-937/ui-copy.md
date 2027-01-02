@@ -8,6 +8,8 @@ Names in both languages: **organization** is 机构 (组织 is the Agent Org, �
 
 An organization's label stands as the owner wrote it, in both languages, after its provider where that is not said already: "Anthropic · Company". Quotes stand only inside a sentence.
 
+The keys are those of the reference. In the app the word "Key" in Token Statistics is `usage.column.key`, here `spend.column.key`.
+
 ## Settings → Key Vault
 
 `vaultSettings.ts`

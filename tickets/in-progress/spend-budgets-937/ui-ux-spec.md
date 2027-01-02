@@ -18,7 +18,7 @@ The pictures show both parts together. **Part A alone has the tabs as today (API
 - Requirements and data contract: SR-016 (`requirements-doc.md`, `data-contract.md`)
 - Design repository/root: `/Users/normy/autobyteus_org/autobyteus-web-design`
 - Entry: Settings → Key Vault (`/settings?section=vault`, `&tab=budgets`, `&tab=spending`)
-- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-008)
+- Explicit user-confirmation reference: the founder, 2027-01-02, recorded in `requirements-doc.md` SR-016: "now you will review the UI validates the logical consistencies, whether your data model actually can drive the business correctly ... if you don't find any problem, it's one automatic approval from my side." The Solution Designer's review of the pages ended with nothing open (UI-F-001 to UI-F-009)
 - Final check date: 2027-01-02
 
 ## Repository And Baseline Provenance
@@ -26,7 +26,7 @@ The pictures show both parts together. **Part A alone has the tabs as today (API
 - Source repository: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (read only); selected frontend `autobyteus-web`
 - Pinned source revision of these screens: `c13b29eb617d9d84b4ce1055cae7c0ab52afbe7f` (section `token-area-baseline-refresh-687` of `ui-baseline-report.md`)
 - Accepted baseline: `d89e77ed`; the default branch `personal` at `83086760` is merged in
-- UI reference: branch `design/spend-budgets-937`, the pages at `84640455`, merged at `276bb603`; the later commits only add documents and pictures
+- UI reference: branch `design/spend-budgets-937`, the pages at `84640455`, merged at `276bb603`; after that only the button Add organization changed (UI-F-009, K-8 and K-9)
 - Ticket folder: `tickets/done/spend-budgets-937/` after integration, until then `tickets/in-progress/spend-budgets-937/`
 
 ## Problem And Design Rationale
@@ -118,18 +118,18 @@ Other ways: Cancel or Esc at any step changes nothing. What is refused is in For
 
 ### K. API keys (part A)
 
-- **K-1.** As today, with these changes. A provider's rows are its organizations. From two rows on they have the heads "Organization" and "API key" (GitHub: "Token"); a single one has none. Under 34 rem of list width there are no heads.
+- **K-1.** As today, with these changes. A provider's rows are its organizations. From two rows on, open new ones counted, they have the heads "Organization" and "API key" (GitHub: "Token"); a single one has none. Under 34 rem of list width there are no heads.
 - **K-2. A row:** the label (click it to rename it) with "Added Dec 26, 2026" below; the key; "In use" or **Use**; the removing link. The row's one link names what goes: **Remove key** where there is a key, **Remove** where there is none.
 - **K-3. The key's field is the app's own, without any new control:** 16 dots for a saved key; with the focus "Enter new API key"; typing brings **Save** in the place of "In use" or Use; Save or Enter saves; Esc brings the dots back. Nothing moves while this happens.
 - **K-4. Remove key asks in the row:** "Remove the key of “Company”?", below it only what else happens (in use; on other nodes), then **Remove key** in red and Cancel. After it: the message "Key of “Company” removed.", the row stays, and the empty field has the focus.
 - **K-5. Without a key** the row says "No key" below the label: amber where it is in use, gray otherwise. "In use" stays and is amber. It has an empty field and no Use, because it can't be chosen.
 - **K-6.** A key entered while none is in use, and no other organization there has one, puts its organization in use.
 - **K-7. Remove** (no key) asks "Remove the organization “Private”?", then **Remove** in red and Cancel. It is gone from every list. If it was in use: "No key in use. Choose one.", when another one has a key.
-- **K-8. Add organization** opens a last row: label ("Company, Private, …"), key, Save, Cancel. The label has the focus.
-- **K-9. A provider without any** shows that row at once, with the label "Default" and no Cancel. Its Save puts it in use.
+- **K-8. Add organization is always there** where one can be added, also while rows are open, as the app has it since autobyteus-912. Each click opens one more row at the end: label ("Company, Private, …"), key, Save, Cancel, with the cursor in its label. The rows are independent: saving or cancelling one, and Remove key or Remove in a saved one, leave the others and what was typed in them alone. Leaving the provider drops them. No button for another node's vault, Ollama, Gemini's Vertex project and a custom provider.
+- **K-9. A provider without any** has the button and one open row "Default". The last open row there has no Cancel, so there is always one. The first one saved is in use, whichever row it was. After the last organization is removed, the row "Default" is there again, when no other row is open.
 - **K-10.** Qwen also has its base URL and is tested before it is saved; Vertex AI Search has its path; Gemini's two ways and the web search services work by the same rules.
 - **K-11. A node that uses another node's vault** shows its organizations to choose only: label, the day it was added or "No key", In use or Use. No fields, no adding, no removing. An organization that was removed there: "The organization used here was removed from Work. Choose another one."
-- **K-12. On a phone** the row is label, key over the full width, then "In use" or Use at the left and the removing link at the right; Add organization below, full width.
+- **K-12. On a phone** the row is label, key over the full width, then "In use" or Use at the left and the removing link at the right; Add organization below all rows, also the open ones, full width.
 
 ### B. Budgets (part B)
 
@@ -224,7 +224,7 @@ Every text in both languages, with its part: `ui-copy.md`.
 
 ### Form And Input Validation
 
-Checked on Save. The first wrong field gets the focus; the line below the form goes when he types. Nothing is saved.
+Checked on Save. Nothing is saved, and the line goes when he types. In a budget's form the wrong field gets the focus; in API keys the line stands in its own row.
 
 | Part | Field | Required | Rule | Exact Message |
 | --- | --- | --- | --- | --- |
@@ -285,8 +285,8 @@ In `visual-references/`, file name `VIS-<number>-<name>.png`. Window 1440 × 819
 | VIS-001 keys-two-organizations | A | Two rows with heads, one in use | K-1, K-2 |
 | VIS-002 keys-one-organization | A | One row without heads | K-1 |
 | VIS-003 keys-new-key-typed | A | Save in the place of "In use" | K-3 |
-| VIS-004 keys-add-organization | A | The new row | K-8 |
-| VIS-005 keys-first-organization | A | A provider without any | K-9 |
+| VIS-004 keys-add-organization, 016 keys-several-rows-open | A | One new row; two, one of them typed | K-8 |
+| VIS-005 keys-first-organization, 017 keys-phone-first-organization | A | A provider without any | K-9 |
 | VIS-006 keys-remove-key-question | A | Asked before the key goes | K-4 |
 | VIS-007 keys-key-removed | A | No key, in use, empty field, message | K-4, K-5 |
 | VIS-008 keys-remove-organization-question | A | Asked before the organization goes | K-7 |
@@ -335,6 +335,7 @@ Number 061 is not used.
 - To preserve: the rules, texts and pictures above; for part A the app's present key field and row as they are, except where K-1 to K-12 say otherwise.
 - Not prescribed: components, stores and the simulation in the reference; test IDs.
 - May vary: what the inventory names as invented.
+- **Where this specification says nothing, the app's present state counts, not the reference.** The app moved on after the source pin. Compared with `origin/personal` at `6db0e7a26c` on 2027-01-02, the reference still has the older state of three things this design does not change: the message after another runtime account is chosen (Agent Runtimes), "partly priced" for older usage whose unpriced tokens are not known (Token tab, Token Statistics), and the shown names of applications (Key Vault → Others). Some text keys have other names in the app, such as `usage.column.key`, here `spend.column.key`.
 
 ## Out Of Scope
 

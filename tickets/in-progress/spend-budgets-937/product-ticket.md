@@ -30,7 +30,7 @@
 
 ## Delivery
 
-- UI/UX specification: `ui-ux-spec.md`; texts: `ui-copy.md`; final pictures: `visual-references/`, 60
+- UI/UX specification: `ui-ux-spec.md`; texts: `ui-copy.md`; final pictures: `visual-references/`, 62
 - Runnable UI reference entry points: `/settings?section=vault&tab=budgets`, `/settings?section=vault&tab=spending`
 - Starting states: `prototype-scenarios.md`, section "Starting states of spend-budgets-937"
 - Checked in the browser on 2027-01-02: see below
@@ -65,6 +65,7 @@
 | "Private" removed: first the key, then the organization | gone from API keys and Spending; its usage is "removed organization" in Token Statistics |
 | One added; the first one of a provider | with its key; the first one is in use |
 | The organization in use removed | "No key in use. Choose one."; a conversation that needs it: "No Anthropic key in use" |
+| Add organization (UI-F-009), at 1440 and 390 px, English and Chinese: no organization; two clicks; the second row saved first; Cancel; Remove key and Remove with a row open; the last one removed; a taken name | the button is always there, every row keeps its text, as in the app; none for a connected node, Ollama, the Vertex project, a custom provider |
 | None in use and only organizations without a key: a key entered | that organization is in use at once |
 | Key removed while a run is running | the run goes on with the key it has; stopped or refused, it needs the new one |
 | One organization only | no headings, "Default" prefilled; a new key typed over the dots, Enter |
