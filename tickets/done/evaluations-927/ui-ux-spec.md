@@ -227,7 +227,8 @@ The app's own view, of a team or of an agent, whichever the builder is: header, 
 - **A team as builder:** a small arrow at the left edge, dot, name, age. No people sign: arrow and members say "team", as in Workspaces, and the name has the room. Unfolded, its members stand below it with their own dots, drawn by the app's own list of members (`WorkspaceTeamExecutionTree`); the one he sees is highlighted.
   - Opening the conversation unfolds it, also when he opens it by sending the first message; the coordinator is chosen.
   - A click on a member opens that member's conversation.
-  - The arrow only folds and unfolds; it opens nothing. A click on the row of the open conversation does the same.
+  - The arrow only folds and unfolds; it opens nothing. A click on the row of the open conversation does the same. The row tells a screen reader, as the arrow does, whether it is unfolded.
+  - Nothing slides when rows are folded or unfolded (`tickets/done/app-builder-page-1083/ui-ux-spec.md`, autobyteus-1083).
   - A conversation he has not opened is folded. An opened one stays unfolded until he folds it, also when he opens another one (D9a, VIS-159). The page keeps this until it is loaded again.
 - The menu above Workspaces scrolls, as today. At 1512 x 862 it shows the other places down to Memory with one team unfolded (VIS-156), and all five conversations and Projects with three (VIS-159). The names of the members are never cut off.
 - The dot is the app's: blue working, green idle, grey offline. For a team it is the highest state of all members: blue also while only the reviewer works (VIS-151).

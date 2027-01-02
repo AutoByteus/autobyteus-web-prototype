@@ -1,7 +1,7 @@
 # Product Ticket: app-builder-rows-1083 (two corrections in the rows below App Builder)
 
 - Requester: Solution Designer, run `solution_designer_ee73d8c163d6483da4c02451badf5685`. Project Task autobyteus-1083
-- Status: `Awaiting User Review` (the Solution Designer checks; merge only on his word)
+- Status: `Completed`. Approved by the Solution Designer on 2027-01-02 (`2d228b47` passes), with the order to integrate
 - Mode: Product Experience UI/UX Design. Request: `design-review-3.md` in the requester's ticket folder
 - Specification, corrected in its place: `tickets/done/app-builder-page-1083/ui-ux-spec.md`, "Conversations and team in the left menu"
 - Base: `d89e77ed` (`origin/personal`). Branch `design/app-builder-rows-1083`, worktree `autobyteus-web-design-worktrees/app-builder-rows-1083`
@@ -14,6 +14,9 @@
 | --- | --- | --- |
 | 1 | Nothing slides in the rows of both builders | `components/builder/builderRows.css` |
 | 2 | A click on the row opens and unfolds; on the open one it folds and unfolds | `components/appBuilder/AppBuilderWorkRows.vue`; what is unfolded is kept in `stores/appBuilderStore.ts`, because the menu is built anew when it opens in a narrow window |
+| 3 | Agent Builder's row tells a screen reader whether it is unfolded (added on his word) | `components/builder/BuilderWorkRows.vue` |
+
+Confirmed by him: folding the team's own arrow has no fade; in a narrow window the menu stays open while the open conversation is folded or unfolded; the 2 px of Agent Builder's first unfold. Bin and Space stay as they are. The run list's own two small movements are his follow-up.
 
 ## Measurements
 

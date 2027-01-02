@@ -156,7 +156,7 @@ His conversations stand below App Builder, as Agent Builder's below its item: th
   | The arrow | It folds or unfolds, and opens nothing |
 
   - Once unfolded by a click, a conversation stays so until he folds it: on every page, for the next part's team, and also when it was opened before its team was there. Without such a click it is folded at first: when he begins it, when a message from the main page leads into it, and after the app starts anew.
-  - Enter on the row does the same as the click. The row tells a screen reader, as the arrow does, whether it is unfolded.
+  - Enter on the row does the same as the click. The row tells a screen reader, as the arrow does, whether it is unfolded; Agent Builder's row of a team does so too.
   - Narrow window, where the menu lies over the page: opening a conversation closes the menu, and the rows are unfolded when he opens it again. Folding and unfolding the open one leaves the menu there.
   - The line with the Task never folds a row.
 - **Nothing slides, in the rows below App Builder and below Agent Builder.** Unfolded rows stand in their final place at once, complete with the line of the Task; folded ones are gone at once, also the members below the team's own arrow. Rows below them are at their new place at once, also when a row above them grows or comes. Only the arrow turns. One motion stays: the row of a finished part fades and closes in 200 ms, with the members below it, as in the run lists. Workspaces and Projects keep their motion.

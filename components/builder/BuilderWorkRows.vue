@@ -10,6 +10,7 @@
           class="flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
           :class="work.id === openId ? `font-semibold text-gray-900 ${unfolded ? 'hover:bg-gray-100' : 'bg-gray-100'}` : 'text-gray-700 hover:bg-gray-100'"
           :aria-current="work.id === openId ? 'page' : undefined"
+          :aria-expanded="team ? unfolded : undefined"
           :title="[nameOf(work), work.target && work.sentence, statusText(work)].filter(Boolean).join(' · ')"
           data-test="builder-work-row"
           :data-work="work.id"
